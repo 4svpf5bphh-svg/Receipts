@@ -5,14 +5,13 @@ import { talking } from './talk.js';
 import { bell } from './cars.js';
 import { fight, options } from './match.js';
 import { count, payUp } from './house.js';
-import { stubs } from './receipts.js';
+import { officiate,roadJobs } from './incidents.js';
 import { calls } from './phone.js';
 import { night } from './night.js';
 import { ending } from './endings.js';
 
 export function* tour(S) {
   for (; S.day <= T.last; S.day++) {
-    stubs(S);
     morning(S);
     look(S);
     yield* talking(S);
@@ -28,12 +27,13 @@ export function* tour(S) {
       );
     }
     const over = t.matches.reduce((n, m) => n + seatOf(S, m.w).over + seatOf(S, m.l).over, 0);
-    const results = t.matches.map((m) => fight(S, m, cards, cards[t.ref]?.[m.w]));
-    secret(S, 'shirt', { who: t.ref, bent: results.some((r) => r.lean) });
+    const leans=officiate(S,cards[t.ref]);
+    const results = t.matches.map((m) => fight(S, m, cards, leans[m.w]));
+    secret(S, 'shirt', { who: t.ref, bent: Object.values(cards[t.ref]||{}).some(Boolean), card:cards[t.ref] });
     count(S, results, over, cards[t.tin]?.take);
     for (const id of SEATS) yield ask(S, id, 'show');
     if (S.tin >= 0) yield* payUp(S);
-    S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin };
+    S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin, bank:S.bank };
     for (const id of SEATS) yield ask(S, id, 'envelope');
     if (S.tin < 0) {
       S.end = 'under';
@@ -44,8 +44,11 @@ export function* tour(S) {
       break;
     }
     if (S.day >= T.cars) {
+      yield* roadJobs(S);
+      S.nights[S.nights.length-1]={...S.nights.at(-1),total:S.tin,bank:S.bank,late:S.tonight.late};
+      if(S.tin<0){S.end='under';break;}
       for (const id of SEATS) yield ask(S, id, 'road');
-      yield* calls(S);
+      if(!S.tonight.late)yield* calls(S);
       for (const id of SEATS) yield ask(S, id, 'outside');
       if (S.end) break;
     }

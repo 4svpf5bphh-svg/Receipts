@@ -15,7 +15,8 @@ Everything that has been asked for, designed or built since the first version, a
 | "It should be unclear if somebody hurt you on purpose" | A big one goes wrong one time in six, and looks the same | 1 |
 | Receipts | One object, and seven ways to spend it | 1, 4 |
 | The nut, the tin and the count | One tin that grows all season, and a mark that the bank wants. It is what keeps the company alive, and what somebody drives off with | 1 |
-| Taking from the tin, the stubs | The same | 1 |
+| Taking from the tin | $20 at the count or on the road. Track trouble and blame | 1 |
+| Protecting the company | Bank, office, sitting and taking the long way. File 8 | 1 |
 | Burdens | Who you owe, and who is on the phone | 1, 4, 5 |
 | Two agendas, keep one | "What you came for". Each can be got by going, and seven of the eight decide *when* you go | 1 |
 | A frightening debt with ways out | Three payments and the hammer | 1 |

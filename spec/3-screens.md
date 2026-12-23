@@ -25,6 +25,7 @@ From top to bottom: the night and the town, both bookings with your match first 
 
 - Tap a **face** to talk to them. Tap an **empty seat** to ask somebody into your car. Tap the **tin**, the **keys** or the **belt** to see who has had it this season. Tap a **number** to see what moved it. Tap **Hurts** for the bump card.
 - When two of the others agree to ride together, their faces move into a car while you are looking at it. **This is how the player sees that the world goes on without them.**
+- Tap *What went wrong* below the company bar for dates and people nearby. Show live and banked money separately. Ask or tell who was responsible and give a source. A packed-case receipt puts the option to demand unpacking on the face.
 - Tap the bookings to see the board, wall and receipts. The shirt badge says who counts your match.
 - Before the first ride, give the call a page of its own. Explain the National’s one job, $300 of company property, the packed case and why the other rider gets left at the garage. Staying can win too. Repeat the offer in one line on night three.
 - Tap a car for its occupants, value and what is possible tonight. Say whether your own case is packed. Never disclose somebody else’s case here.
@@ -57,7 +58,7 @@ Your match in five to seven beats of no more than 12 words, with the picture, th
 **This is where the game happens, so it gets the most care.**
 
 1. **In the car.** The road, and whoever is beside you. Vic can tell the bins story and Silk the hotel story, with one answer apiece. Otherwise a line from the passenger or the road. If the car can go, show what is in it.
-2. **The garage.** Only if the car can go. The phone box in the rain, the list with yes or no beside each line, including “It would pay what you owe” and “It is what you came for”. Put “If two ring, both are caught” above two equal buttons.
+2. **The garage.** The keys holder can take the long way and the tin passenger can dip before a stop. A late truck cancels all stops. Offer coffees, sitting once, banking the tin and ringing the National only where possible. Show the passenger, case, value, debt and goal, and the engaged warning before the buttons.
 3. **Then one of these four:**
 
 | | What it is like |
@@ -69,7 +70,7 @@ Your match in five to seven beats of no more than 12 words, with the picture, th
 
 If somebody in *another* car goes, you find out in the morning: the room has an empty peg, and everybody is looking at it.
 
-After the garage: where you sleep, the case, a receipt, and a name for the tin. Four quick taps, on one screen.
+After the garage: where you sleep, the case, a receipt, and a name for the tin. Offer an office inspection here if the call is still available. Show the result in the morning.
 
 ## 7. The morning
 
@@ -79,7 +80,7 @@ The Courier, on newsprint. Three or four lines, in this order: what happened, wh
 
 Open with three or four sentences about the season. Explain your aim, each condition and the result, then how often a car could have gone. Show the lie you acted on, the broken promise and the closest missed call when they happened. Give each of the five a portrait page with their aim in words, progress, outcome, debt and something private.
 
-*Every night, one by one* opens the optional record of deals, votes and lies. Always name the subject. A later handshake followed through is a change of mind. *Copy the season* follows the same order and includes the replay code without real names.
+*Every night, one by one* opens the optional record of deals, votes and lies. Lead with trouble, intent, blame, lies and packing. Summarise kept promises together. Always name the subject. A later handshake followed through is a change of mind. *Copy the season* follows the same order and includes the replay code without real names.
 
 ## 9. The look and the sound
 

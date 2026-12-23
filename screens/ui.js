@@ -96,6 +96,8 @@ export function draw(html, on = {}, cls = '') {
   void pane.offsetWidth;
   pane.style.animation = '';
   pane.innerHTML = html;
+  const nodes=document.createTreeWalker(pane,NodeFilter.SHOW_TEXT);
+  while(nodes.nextNode())nodes.currentNode.data=nodes.currentNode.data.replace(/"([^"]*)"/g,'“$1”').replace(/(\w)'(\w)/g,'$1’$2');
   pane.scrollTop = 0;
   pane.tabIndex = -1;
   pane.focus({ preventScroll: true });
@@ -104,6 +106,8 @@ export function draw(html, on = {}, cls = '') {
 export const patch = (html) => {
   const t = pane.scrollTop;
   pane.innerHTML = html;
+  const nodes=document.createTreeWalker(pane,NodeFilter.SHOW_TEXT);
+  while(nodes.nextNode())nodes.currentNode.data=nodes.currentNode.data.replace(/"([^"]*)"/g,'“$1”').replace(/(\w)'(\w)/g,'$1’$2');
   pane.style.animation = 'none';
   pane.scrollTop = t;
   more();

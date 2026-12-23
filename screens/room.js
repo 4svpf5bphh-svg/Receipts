@@ -1,3 +1,4 @@
+import {problem} from '../story/trouble.js';
 import { draw, btn, small, mem, item, place, $ } from './ui.js';
 import { SEATS, PARTS, T } from '../rules/table.js';
 import { balance, hurts, foeOf, seatOf } from '../rules/state.js';
@@ -37,7 +38,7 @@ export function bar(total, d, from = total) {
   const mark = T.note * d,
     max = Math.max(T.note * T.last, total, from),
     diff = total - mark;
-  return `<div class="tin"><div>In the tin <strong>$${total}</strong></div>
+  return `<div class="tin"><div>Company money <strong>$${total}</strong></div>
     <div class="meter"><i style="--from:${(Math.max(0, from) / max) * 100}%;width:${(Math.max(0, total) / max) * 100}%"></i>
     <u style="left:${(mark / max) * 100}%"></u></div>
     <p>${diff ? '$' + Math.abs(diff) + (diff > 0 ? ' ahead of' : ' short of') : 'On'} tonight’s mark of $${mark}</p></div>`;
@@ -144,6 +145,7 @@ function details({ pg, q, v, go, view, again }) {
         btn('again', 'Yes, start a new season', '', 'red'),
       { close: () => view({ seen: true }), again }
     );
+  if(k==='trouble')return draw(btn('close','Back to the room')+'<h2>What went wrong</h2>'+ (pg.log.filter(e=>e.k==='trouble').map(e=>'<p>'+problem(e)+'</p>').join('')||'<p>Nothing yet.</p>'),{close:()=>view({seen:true})});
   if (k === 'board') {
     h = board(t) + '<p>' + target(p) + '</p><h3>On the wall</h3>';
     const wall = pg.log.filter((e) => e.k === 'wall');
@@ -220,7 +222,7 @@ export function room(ctx) {
       : previous.offer?.give.concat(previous.offer.want).includes('ride') ||
         previous.a?.offer?.give.concat(previous.a.offer.want).includes('ride');
     const text =
-      last.by === 'you'
+      last.rumour?'“'+N(last.rumour)+' says your case is packed. I’ll find another car.”':last.by === 'you'
         ? 'You turned down the offer.'
         : previous.a?.yes
           ? VOICE[id].glad
@@ -254,7 +256,7 @@ export function room(ctx) {
       .sort((a, b) => Number([b.w, b.l].includes('you')) - Number([a.w, a.l].includes('you')))
       .map((m, i) => fixture(t, m, i))
       .join('<br>')} ›</button>
-    ${bar(pg.tin, d)}
+    ${bar(pg.tin+pg.bank,d)}<button data-a="panel" data-v="trouble">What went wrong › <span>$${pg.bank} banked. $${pg.tin} in the tin. ${p.called?'Call spent.':'One call left.'}</span></button>
     <div class="three">${Object.entries(own)
       .map(
         ([k, x]) =>

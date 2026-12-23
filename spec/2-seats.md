@@ -19,7 +19,8 @@ The five are Vic, Silk, Colt, Birdie and Ox. Each sits in a seat that a friend w
 | Day | They ask you this. Well? | A claim, or silence |
 | Bell | Your card | Neck, their neck, the finish. Or the shirt. Or the tin |
 | After the show, if you can't pay | How? | One of three |
-| Road | **Ring him?** Only if the car can go | Yes or no |
+| Road | Riding with the tin, holding keys, at the garage | Pocket $20, delay, coffees, sit, bank or National |
+| Night | One unused call | Name a case for the office |
 | Night | Where you sleep, and if you look in their case | |
 | Night | Pack, unpack, or leave it | |
 | Night | Spend a receipt? | Which, and how |
@@ -47,9 +48,9 @@ So being good to somebody makes them slower to leave you. It doesn't make you sa
 
 - Start at 0.5. Add 0.6 × trust.
 - Add 0.5 for a free bed, and 0.15 more for each box that they have lost. Otherwise add 0.2.
-- From show 3, if the other one has the tin, the keys or the belt: take away 1.1 × how much they seem like somebody who would go, and add 0.15 × their Word. If this seat has seen their case packed, take away 6.
-- If this seat's own case is packed, what the car is worth pulls the other way. Add 1.5 if the other one is the name on their Receipt.
-- Over 0.3, they will say yes.
+- From show 3 a $300 car adds 1.6 times trust and subtracts 0.95 and 1.1 times danger. On cheaper rides with another carrier, use 0.15 times Word less 1.1 times danger. Packing adds a pull towards valuable cars and the Receipt target. Both scores must exceed 0.3.
+- Trouble adds 0.12 danger shared between the people nearby. Hearsay depends on trust in the speaker. An observed packed case counts six and a denial cannot clear it.
+- Price each side by cash, later payment risk, favours, trust, the job and tonight’s ride. Ask for more or refuse a poor deal. Call in favours and trade silence for unpacking. The road and telephone chances are in `seats/temper.js` following file 8.
 
 **Who they write down for the tin:** trust, and 0.35 × Word, less 1.2 × how much they seem like somebody who would go, and never somebody whose packed case they have seen. If they promised you their vote, they keep it as often as they keep anything.
 

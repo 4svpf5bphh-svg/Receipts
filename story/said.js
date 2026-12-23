@@ -6,7 +6,7 @@ import { N, aimName } from './start.js';
 import { cashOf } from '../rules/deals.js';
 
 export const terms = {
-  stay: 'Stay down',
+  unpack:'Unpack the case now',stay: 'Stay down',
   light: 'Cover light',
   care: 'Look after you',
   straight: 'Count straight',
@@ -62,17 +62,24 @@ export const plans = {
   take: 'take from the tin',
   count: 'count every penny'
 };
+export function aimWords(aim,pick){
+ const who=pick?obj(pick):'somebody';
+ return {receipt:'leave '+who+' behind',kingmaker:'make '+who+' champion',shepherd:'give '+who+' $50 and see them paid up',company:'keep the company alive and earn the office’s trust',lastrun:'have one last great match',outlaw:'steal two wins',draw:'be the biggest name on the poster',climber:'take the belt'}[aim];
+}
 export function fact(c, by) {
   const mine = by === c.who,
     name = mine ? 'I' : N(c.who);
   if (c.k === 'plan') return name + ' will ' + plans[c.v] + '.';
   if (c.k === 'case') return (mine ? 'My' : name === 'You' ? 'Your' : name + '’s') + ' case is ' + (c.v ? 'packed.' : 'open.');
-  if (c.k === 'aim') return name + ' came for ' + aimName({ aim: c.v, pick: c.pick }) + '.';
+  if(c.k==='aim')return name+' came to '+aimWords(c.v,c.pick)+'.';
+ if(c.k==='blame')return c.v==='nobody'?'Nobody did it on purpose.':N(c.v)+' did it.';
   return 'I ' + (c.v ? 'trust ' : 'wouldn’t trust ') + WHO[c.who].n + '.';
 }
 // Both the face and the reveal use the same public statement.
-export function quote(e) {
+export const quote=e=>line(e).replace(/"([^"]*)"/g,'“$1”').replace(/(\w)'(\w)/g,'$1’$2');
+function line(e) {
   const { by, c } = e;
+  if(c.k==='blame')return '“'+fact(c,by)+' '+(c.src==='say'?'I just think so.':c.src==='saw'?'I saw it.':N(c.src)+' told me.')+'”';
   if (by !== 'you' && by !== c.who && c.who !== 'you') {
     const voice = VOICE[by],
       text = c.k === 'aim' ? voice.aim[c.v] : c.k === 'plan' && c.v === 'up' ? voice.up : null;

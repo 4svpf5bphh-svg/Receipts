@@ -1,5 +1,6 @@
 import { N, date, aimName } from './start.js';
 
+import {news} from './trouble.js';
 import { hear, beds, cold } from './ordinary.js';
 import { verb } from './said.js';
 import { obj } from './plain.js';
@@ -17,7 +18,8 @@ export function proof(r) {
     y = obj(r.by),
     k = r.proof?.term;
   if (r.why === 'case') return x + ' packed a case.';
-  if (r.why === 'tin') return 'Rev’s stubs show that ' + obj(r.on) + ' took $' + r.proof.n + '.';
+  if(r.why==='attempt')return x+' tried to leave '+y+' at the garage.';
+  if(r.why==='named')return x+' named '+y+' to the office. The case was empty.';
   if (r.why === 'hurt') return x + ' hurt ' + y + ' on purpose.';
   const act =
     k === 'care'
@@ -53,6 +55,8 @@ export function morningNotes(pg) {
   const yesterday = pg.log.filter((e) => e.day === pg.day - 1),
     rows = [];
   for (const e of yesterday) {
+    if(news(e))rows.push(news(e));
+    if(e.unpacked)continue;
     if (e.k === 'slept') {
       const list = e.bed === 'half' ? shared : e.bed === 'bed' ? beds : cold;
       const index = pg.log.filter((x) => x.k === 'slept' && x.bed === e.bed).length - 1;
@@ -64,6 +68,5 @@ export function morningNotes(pg) {
     if (e.k === 'moved') rows.push('Your case has been moved.');
     if (e.k === 'wall') rows.push(wall(pg, e));
   }
-  for (const e of pg.log) if (e.k === 'receipt' && e.day === pg.day && e.why === 'tin') rows.push(proof(e));
   return rows;
 }

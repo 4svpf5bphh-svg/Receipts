@@ -21,7 +21,9 @@ export const TEMPER = {
   ox: profile(0.2, 0.95, 0.08, 0.3, 0.85, 0.08, 1, 0.05, 1, 0.65, 0.25)
 };
 export const W = {
-  itchPack: 0.4,
+  itchPack: 0.4, cargo:0.5, road:0.6, arrears:0.2, stall:0.5, delay:0.12, loyalDelay:0.24,
+bank:0.25, loyalBank:0.5, enough:200, name:0.2, frame:0.03, reluctant:0.3, watch:0.24, friendlyWatch:0.08, guard:0.35,
+danger:0.12, richTrust:1.6, wary:0.95, bluff:0.23, gossip:0.48, money:10, discount:0.65, favour:0.25, pressure:2,
   behind: 0.15,
   ring: 1.3,
   impatient: 0.1,

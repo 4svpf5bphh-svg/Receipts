@@ -14,7 +14,7 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
           ' about ' +
           N(a.ask.who) +
           '’s ' +
-          { plan: 'plan', case: 'case', aim: 'reason for coming', trust: 'reputation' }[a.ask.k] +
+          { plan: 'plan', blame: 'account of the incident',case: 'case', aim: 'reason for coming', trust: 'reputation' }[a.ask.k] +
           '.'
         );
       if (a?.offer) return 'You offered a deal. ' + handshake({ a: 'you', b: to, ...a.offer }).replaceAll('promised', 'would agree');
@@ -46,7 +46,10 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
         );
       return 'Off the card.';
     }
+    case 'dip':return a?'You took $20 on the road.':'You left the money alone.';
+    case 'route':return a?'You took the long way.':'You went straight there.';
     case 'ring':
+      if(a==='bank'||a==='sit')return a==='bank'?'You rang the bank.':'You sat with the car.';
       return a === true || a?.ring ? 'Rang him.' : 'Not tonight.';
     case 'night':
       return (

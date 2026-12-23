@@ -8,7 +8,7 @@ Anything marked **[step 2]**, **[3]**, **[4]** or **[5]** arrives in that step o
 
 December 1984. Six wrestlers, ten shows, and a company that is nearly bust. You owe money to somebody frightening, and you came for something that you haven't told anybody about.
 
-The National has **one job**, and everybody has his number. Each of you can ring him **once**. If you go, you take whatever is in the car with you, and you leave whoever you were riding with at a petrol station, 200 miles from home.
+The National has **one job**, and everybody has his number. You have one call for the season, shared between the National, the bank and the office. If you go, you take whatever is in the car with you, and you leave whoever you were riding with at a petrol station, 200 miles from home.
 
 He won't get out of bed for less than **$300** worth. So first you have to be trusted with something. Every night you ask yourself the same thing: *now, or wait?*
 
@@ -50,9 +50,13 @@ This is the question that everybody has to answer every night: *do I get in a ca
 
 ## 4. The phone
 
-After the show, a car stops for petrol. If it can go, **both of the people in it are asked, separately: ring him, or not tonight.** The phone box is outside. The coffee is inside.
+The keys holder can take the long way. Snow delays an honest truck one time in six. Either delay costs $20 and cancels every garage stop. The passenger riding with the tin can take $20 on the road.
 
-**You can ring if all of these are true.** The phone screen shows them as a list, with a yes or a no beside each one:
+On nights 3 to 9 both riders in a $300 car choose independently. The tin holder also chooses. Take coffees, sit with the car once a season, call the bank with the tin or call the National if eligible. Sitting or banking blocks a passenger before dialling, preserves their call and earns proof. Sitting without an attempt costs two Word, trust and a night in the car.
+
+Banking protects the tin permanently, adds one Word and empties the travelling tin. Savings count towards the mark and cover shortfalls first. On nights 2 to 9 you can instead phone the office at bedtime. It opens a named case after packing. A packed case catches its owner and earns the caller one Word and one Office. A miss costs two Word and trust and gives the accused a receipt. Only the National can be engaged.
+
+**The National.** **You can ring if all of these are true.** The phone screen shows them as a list, with a yes or a no beside each one:
 
 1. It is after show 3 or later, and before show 10. Christmas night, after show 9, is the last time that he answers.
 2. There is $300 or more in the car.
@@ -147,7 +151,7 @@ You have a receipt on somebody when they owe you one and you both know it. It is
 |---|---|
 | They broke something that they had promised you | Yes. A slip, with both halves of the deal on it |
 | You saw their case, and it was packed | Yes |
-| Rev gave you the ticket stubs, and the tin was short | Yes. They don't know who has it |
+| They tried to leave you or named your empty case | Yes |
 | They hurt you on purpose (section 14) | No |
 | You took their picture **[4]** | Yes |
 
@@ -245,7 +249,7 @@ At the start you choose one of six **burdens**: family, sick parents, the ex, pi
 
 | | |
 |---|---|
-| **Take it from the tin** | Only if you have the tin tonight. Rev's stubs still go to somebody |
+| **Take it from the tin** | Only with the tin, up to one $20 dip per person per night |
 | **Ask somebody** | One other person can pay it. They are asked, and they know. You owe them whatever they want, once |
 | **Take what is coming** | The hammer. Both boxes come off your knee. Tomorrow, everybody can see that you are limping. They can't see why |
 
@@ -328,7 +332,7 @@ Booked to lose: *stay down,* or *get up.* Booked to win: *cover them light,* or 
 
 **The belt is on the line at shows 2, 4, 6, 8 and 10.** The champion against whoever is most over of the others who are wrestling. At show 2, nobody has it yet, so it is the two who are most over. The champion never has the shirt on those nights.
 
-**The shirt.** Whoever has worn it least. Count each match straight, or bend it to one of the two. Bent to the one booked to win: getting up doesn't work. Bent to the other: getting up works, even if they are held. Everybody sees it. $10 less, nobody goes up, and you lose 1 Word.
+**The shirt.** Whoever has worn it least. Count each match straight, or bend it to one of the two. Bent to the one booked to win: getting up doesn't work. Bent to the other: getting up works, even if they are held. An honest referee gets one count wrong on one night in six. Either way it costs $10 and nobody goes up. A promise to count straight stays uncertain.
 
 ## 15. Court [step 4]
 
@@ -357,9 +361,9 @@ It sits in the night after shows 5 and 8, wherever there is a boiler. Rev is the
 | 9. Tue 25 | Port Calder | $195 | **Christmas Day.** $60 more in the house, double envelopes. **Last payment.** The last night that he answers the phone. Two names | 1 (going home and the names, 5) |
 | 10. Mon 31 | St Orrin | $145 | **New Year's Night. The belt.** Loser Leaves Town | 1 (Loser Leaves Town, 5) |
 
-**The tin** starts with $40. After each show: add $5 for each point of Over that the four wrestlers have, add what the matches brought, take away the price of the hall. Show the bar moving. **Never show the sum.**
+**The tin** starts with $100. After each show: add $5 for each point of Over that the four wrestlers have, add what the matches brought, take away the price of the hall. Show the bar moving. **Never show the sum.**
 
-**Whoever has the tin** can count it right, or put $20 or $40 in their pocket. In the morning, Rev gives the stubs to one other seat, picked by lot. That is a receipt, and whoever took it isn't told who has it.
+**Whoever has the tin** can pocket $20. An honest count is $20 short one time in six. What went wrong names everybody nearby, including the passenger. Ask and tell who did it, even nobody, and give a source. Only the last page reveals intent. A packed-case receipt can buy immediate unpacking in front of the holder.
 
 ## 17. The rest of it
 

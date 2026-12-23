@@ -36,7 +36,7 @@ export function fixture(t, m, second = false) {
   );
 }
 export const lesson =
-  'The National has one job. Whoever rings first with $' +
+  'You have one call for the National, the bank or the office. The National has one job. Whoever rings first with $' +
   T.ask +
   ' worth of the company gets it. Nobody would let you take the boys’ money. You drive away while your passenger is in the café, leaving them at the garage. Pack your case the night before. You never have to go. You can stay, look after the tin and win on New Year’s Night.';
 export const help = {
@@ -44,12 +44,15 @@ export const help = {
     'On nights 3 to 9, ring once with a passenger and $' +
     T.ask +
     ' aboard to take the job and leave them at the garage. If two ring, both are caught.',
+  'The bank':'Spend your call to bank the tin at the garage. The money counts towards the mark and covers losses.',
+  'The office':'From night two, spend your call to have a case opened after packing. An empty case costs you two Word.',
+  'The car':'Sit with the car once to stop a passenger leaving. Guess wrong and lose two Word and your bed.',
   Packing: 'Pack before the night you ring. Someone sharing your room can look inside.',
   'The tin': 'Write a name for tomorrow’s tin each night. Word breaks a tie and the pair carrying it sleep free.',
   'The keys':
-    'The office gives the truck keys to the highest eligible Office score. They bring $10 for petrol and count for $100 in the car.',
+    'The man from the office gives them to whoever he likes best, if he didn’t have them last night. They bring $10 for petrol and count for $100 in the car.',
   'The belt': 'Win a title match to take the belt. It travels with the champion and counts for $200.',
-  'The shirt': 'The wrestler in the shirt counts both matches. They can bend the count and lose Word for it.',
+  'The shirt': 'The wrestler in the shirt counts both matches. A bad count costs $10, even if it was a mistake.',
   'The wall':
     'Pin a receipt to make it public and cost somebody two Word. Proof of a packed case gets them caught and stops them ringing.'
 };

@@ -10,18 +10,18 @@ export function phone({ q, pg, go }) {
     c = q.checks;
   place('phone');
   draw(
-    `<div class="head">Fallow Cross</div><div class="space"></div>
-    <h2>National</h2><div class="check">
-    ${check(c.open, 'Open', pg.day === T.lastCall ? 'Christmas' : 'Tonight')}
-    ${check(c.enough, 'Aboard', '$' + q.value)}
-    ${check(c.passenger, 'Passenger', N(q.mate))}
-    ${check(c.packed, 'Packed', date(p.packed).slice(4))}
-    ${check(c.call, 'Call left')}
-    ${check(q.clear, 'It would pay what you owe', '$' + balance(p, pg.day))}
-    ${check(q.good, 'It is what you came for')}</div>
-    <p>If two ring, both are caught.</p>
-    <div class="two">${btn('ring', 'Ring him', 'Leave ' + N(q.mate) + ' here', 'red')}${btn('wait', 'Not tonight', 'Get the coffees')}</div>`,
-    { ring: () => go(true), wait: () => go(false) },
+    `<div class="head">One call</div><div class="space"></div>
+    <h2>Fallow Cross</h2><div class="check">
+    ${check(c.enough,'Aboard','$'+q.value)}
+    ${check(c.passenger,'Passenger',N(q.mate))}
+    ${check(c.packed,'Packed',p.packed?date(p.packed).slice(4):'')}
+    ${check(!p.called,'Call left')}
+    ${q.can?check(q.clear,'It would pay what you owe','$'+balance(p,pg.day))+check(q.good,'It is what you came for'):''}</div>
+    ${q.can?'<p>If two ring, both are caught.</p>':''}
+    <div class="two">${q.can?btn('ring','Ring the National','Leave '+N(q.mate)+' here','red'):''}${btn('wait','Get the coffees','Keep things as they are')}
+    ${q.bank?btn('bank','Ring the bank','Save $'+pg.tin+' for good. Gain 1 Word.'):''}
+    ${q.sit?btn('sit','Sit with the car','Once only. Stop a getaway or lose 2 Word and sleep here.'):''}</div>`,
+    {ring:()=>go(true),wait:()=>go(false),bank:()=>go('bank'),sit:()=>go('sit')},
     'road garage'
   );
 }
@@ -42,6 +42,12 @@ export async function outside({ pg, go, g }) {
     });
   };
   draw('');
+  const blocked=last('blocked'),sat=pg.log.find(e=>e.day===pg.day&&e.k==='sat'&&e.id==='you');
+  if(blocked||sat||last('bank')?.who==='you'){
+   await place('phone');
+   const line=blocked?blocked.id==='you'?N(mate)+' stopped you before you dialled. You keep your call.':N(mate)+' tried to leave you. You have a receipt.':sat?'Nobody tried to go. You lose 2 Word and sleep in the car.':'';
+   return done((last('bank')?.who==='you'?'You banked $'+last('bank').n+' and gained 1 Word. ':'')+line,'guard');
+  }
   if (gone?.mate === 'you') {
     await place('phone');
     snd.silence();
@@ -77,7 +83,7 @@ export async function outside({ pg, go, g }) {
   } else if (gone) {
     await place('locker');
     done('In the morning, one peg is bare. Nobody has sat down.', 'morning', 'Read the paper');
-  } else if (mate && pg.day >= T.phone && haul(pg, 'you').value >= T.ask) {
+  } else if (!pg.tonight.late && mate && pg.day >= T.phone && haul(pg, 'you').value >= T.ask) {
     await place('carnight');
     done(coffees(pg.day), 'quiet');
   } else go(null);

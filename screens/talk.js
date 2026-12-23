@@ -3,7 +3,8 @@ import { AIMS, NAMED, SEATS, T } from '../rules/table.js';
 import { lines, valid } from '../rules/deals.js';
 import { seatOf, others, matchOf } from '../rules/state.js';
 import { N, aimNames } from '../story/start.js';
-import { promise, quote, action } from '../story/said.js';
+import {problem} from '../story/trouble.js';
+import { aimWords,promise, quote, action } from '../story/said.js';
 import { remember } from '../story/remember.js';
 import { VOICE } from '../story/voices/index.js';
 import { fill } from '../story/people.js';
@@ -54,11 +55,13 @@ function say(ctx, to, v, send) {
           trust: 'Who I trust',
           other: 'Tell about somebody else'
         };
+    if(pg.log.some(e=>e.k==='trouble'))qs.blame=v.ask?'Who do you think did it?':'Say who did it';
     return stage(
       v.ask ? 'Ask ' + N(to) : 'Tell ' + N(to),
       Object.keys(v.other ? topics : qs).filter((k) => (k !== 'case' || pg.day >= T.cars) && (k !== 'plan' || !who || canPlan(who))),
       (k) => (v.other ? topics : qs)[k],
       (k) => {
+        if(k==='blame')return next({k});
         if (k === 'other') return view({ ...v, other: true });
         if (!who || k === 'trust') return next({ k });
         if (v.ask) return send({ ask: { k, who } });
@@ -66,6 +69,15 @@ function say(ctx, to, v, send) {
       }
     );
   }
+  if(c.k==='blame'&&c.key==null){
+    const events=pg.log.filter(e=>e.k==='trouble').reverse();
+    return stage('Which night?',events.map(e=>e.key),key=>problem(events.find(e=>e.key===key)),value=>{
+     const key=Number(value),who=events.find(e=>e.key===key).near[0];
+     if(v.ask)return send({ask:{k:c.k,who,key}});
+     next({who,key});
+    });
+  }
+  if(c.k==='blame'&&!c.v)return stage('Who did it?',[...SEATS,'nobody'],x=>x==='nobody'?'Nobody':faceLabel(x),v=>next({v}));
   if (!c.who)
     return stage(
       topics[c.k],
@@ -78,7 +90,7 @@ function say(ctx, to, v, send) {
       return stage(
         N(c.who),
         AIMS,
-        (x) => aimNames[x],
+        (x) => aimNames[x]+'<span>To '+aimWords(x)+'.</span>',
         (x) => next({ v: x })
       );
     if (c.k === 'plan') {
@@ -169,7 +181,7 @@ export function talk(ctx) {
   setLooks({ [to]: q.rounds ? 'guarded' : lookOf(pg, to) });
   draw(
     `<div class="head"><button data-a="leave">‹ Room</button> ${N(to)} has ${p.over} Over and ${p.word} Word</div>
-    ${face(to, '<p class="say">' + text + '</p>')}${mem(remember(pg, to))}
+    ${face(to, '<p class="say">' + text + '</p>')}${pg.receipts.some(r=>r.by==='you'&&r.on===to&&r.why==='case'&&r.open)?'<p>You have proof of a packed case. Offer to keep quiet for money, a vote or a promise to unpack now.</p>':''}${mem(remember(pg, to))}
     ${pitch ? '<p>“' + pitch + '”</p>' : ''}${q.offer ? '<p class="lab">' + (q.rounds ? 'Instead' : 'On the table') + '</p>' : ''}
     <div class="hand">${slot('give', 'You give', offer.give, to)}${slot('want', 'You get', offer.want)}</div>
     ${can ? btn('shake', accepted ? 'Shake on it' : 'Hold out your hand') : '<p>Tap a slot to set the terms.</p>'}

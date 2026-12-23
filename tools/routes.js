@@ -14,7 +14,7 @@ export function routes() {
         const { ask, allowed, offer, pack, page } = game.q;
         const card =
           allowed && Object.fromEntries(Object.entries(allowed).map(([k, x]) => [k, k === 'neck' ? x.at(-1) : x[0]]));
-        if (ask === 'ring') offered = true;
+        if(ask==='ring'&&game.q.can)offered=true;
         const to = ask === 'room' && !met ? 'vic' : null;
         if (to) met = true;
         game.go(
@@ -24,7 +24,7 @@ export function routes() {
             talk: offer ? { yes: true } : null,
             card,
             night: { bed: 'car', pack: !!pack },
-            ring,
+            ring:ring&&game.q.can,
             debt: 'hammer'
           }[ask] ?? null
         );

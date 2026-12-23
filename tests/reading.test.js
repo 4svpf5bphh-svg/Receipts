@@ -8,7 +8,7 @@ import { ending } from '../rules/endings.js';
 import { elect, morning } from '../rules/jobs.js';
 import { night } from '../rules/night.js';
 import { payUp } from '../rules/house.js';
-import { open, pin, stubs } from '../rules/receipts.js';
+import { open, pin } from '../rules/receipts.js';
 import { shake } from '../rules/deals.js';
 import { player, habits } from '../tools/bots.js';
 import { routes } from '../tools/routes.js';
@@ -103,11 +103,12 @@ test('tin election, receipt proof, shared healing and catching a packed case', (
   assert.equal(open(S, 'you').length, 0);
   assert.ok(page(S, 'vic').log.some((e) => e.k === 'moved'));
 });
-test('debt · hammer, help, tin and private stubs', () => {
+test('debt · hammer, help and a $20 dip without stubs', () => {
   for (const how of ['hammer', 'vic', 'tin']) {
     const S = ready(),
       p = S.seats[0];
     S.tonight.tin = 'you';
+    if(how==='tin')p.cash=40;
     seatOf(S, 'vic').cash = 200;
     resolve(payUp(S), (q) => (q.ask === 'help' ? true : how));
     if (how === 'hammer') {
@@ -118,10 +119,9 @@ test('debt · hammer, help, tin and private stubs', () => {
     } else assert.equal(p.arrears, 0);
     if (how === 'vic') assert.ok(S.favours.some((f) => f.by === 'you' && f.to === 'vic'));
     if (how === 'tin') {
-      stubs(S);
-      assert.equal(S.tin, 270);
+      assert.equal(S.tin, 280);
       assert.equal(page(S, 'you').receipts.length, 0);
-      assert.equal(S.receipts[0].on, 'you');
+      assert.equal(S.receipts.length,0);
     }
   }
 });

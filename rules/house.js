@@ -1,28 +1,29 @@
 import { SHOWS, T } from './table.js';
 import { ask, change, seatOf, others, secret, throwFor, note } from './state.js';
-import { pick } from './dice.js';
+import { incident, cover } from './incidents.js';
 import { transfer, cashOf, sides, settle } from './deals.js';
 
-function skim(S, p, n) {
-  p.skim += n;
-  change(S, p, 'cash', n, 'tin');
-  S.tin -= n;
-  secret(S, 'took', { who: p.id, n });
-  S.stubs.push({ by: pick(others(p.id), throwFor(S, 'stubs|' + S.stubs.length)), on: p.id, n });
+export function shortage(S,who){
+ const n=T.take[1],t=S.tonight;
+ if(who){const p=seatOf(S,who);p.skim+=n;change(S,p,'cash',n,'tin');secret(S,'took',{who,n});}
+ S.tin-=n;
+ incident(S,'tin',[t.tin,t.cars[t.tin]],who,{n});
+ cover(S);
 }
 export function count(S, results, over, take) {
   const t = S.tonight,
-    before = S.tin,
+    before = S.tin+S.bank,
     christmas = S.day === T.christmas;
   S.tin += T.gate * over + results.reduce((v, r) => v + r.points, 0) + (christmas ? T.crowd : 0) - SHOWS[S.day].hall;
-  if (take) skim(S, seatOf(S, t.tin), take);
-  const loss = S.tin < before;
+  if(t.tin && (take || throwFor(S,'miscount')<T.wrong)) shortage(S,take?t.tin:null);
+  cover(S);
+  const loss = S.tin+S.bank < before;
   for (const p of S.seats) {
     const pay = Math.round((T.pay + T.payOver * p.over) * (loss ? T.halve : 1) * (christmas ? T.double : 1));
     change(S, p, 'cash', pay, 'pay');
     if (p.id === t.keys) change(S, p, 'cash', T.petrol, 'keys');
   }
-  S.nights.push({ ...t, belt: S.belt, before, total: S.tin, results });
+  S.nights.push({ ...t, belt: S.belt, before, total: S.tin, bank:S.bank, results });
 }
 export function* payUp(S) {
   for (const d of S.deals)
@@ -45,10 +46,10 @@ export function* payUp(S) {
     if (!paid) {
       p.late = true;
       const short = n - p.cash,
-        tin = p.id === S.tonight.tin;
+        tin = p.id === S.tonight.tin && short<=T.take[1] && !S.secret.some(x=>x.day===S.day&&x.k==='took'&&x.who===p.id);
       const how = yield ask(S, p.id, 'debt', { short, tin });
       if (how === 'tin' && tin) {
-        skim(S, p, short);
+        shortage(S,p.id);
         paid = true;
       } else if (others(p.id).includes(how)) {
         const can = seatOf(S, how).cash >= short;

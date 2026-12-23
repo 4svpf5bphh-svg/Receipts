@@ -55,7 +55,7 @@ export function card({ pg, q, v, view, go }) {
   else if (key === 'treat') h = held('bumpcard', '<h2>Their neck</h2><p>' + N(foe) + ' comes down in your hands.</p>');
   else if (key === 'finish') h = face(foe, '<h2>The finish</h2><p>Booked to ' + (list[0] === 'stay' ? 'lose' : 'win') + '.</p>');
   else if (match) h = held('refshirt', '<h2>The count</h2><p>' + N(match.w) + ' to beat ' + N(match.l) + '</p>');
-  else h = held('tin-open', '<h2>' + title + '</h2><p>Rev keeps the ticket stubs.</p>');
+  else h = held('tin-open', '<h2>' + title + '</h2><p>A wrong count can leave the tin $20 short.</p>');
   draw(
     `<div class="head"><button data-a="back">${step ? '‹ Back' : '‹ Board'}</button> Your card · ${pg.day}</div>
     <p>${referee(t)}</p>${v.board ? board(t) : h}

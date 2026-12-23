@@ -15,6 +15,7 @@ export function lines(pg, a, b) {
   if (t.ref === a && matchOf(t, b)) out.push('bend', 'straight');
   if (pg.day >= T.cars && !t.cars[a] && !t.cars[b]) out.push('ride');
   if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
+  if(open(pg,b,a).some(r=>r.why==='case'))out.push('unpack');
   if (open(pg, a, b).length) out.push('tear', 'quiet');
   if (pg.favours.some((f) => f.by === b && f.to === a && f.open)) out.push('callin');
   for (const n of T.now) if (!p || p.cash >= n) out.push('now' + n);
@@ -55,6 +56,9 @@ export function shake(S, a, b, give, want) {
   const d = { day: S.day, a, b, give, want, fate: {} };
   for (const [x, y, terms] of sides(d))
     for (const k of terms) {
+      if(k==='unpack'){
+        seatOf(S,x).packed=0;seatOf(S,y).cases[x]=false;note(S,[x,y],'case',{who:x,packed:false,unpacked:true});
+      }
       if (k === 'ride') ride(S, x, y);
       if (k.startsWith('now')) transfer(S, x, y, cashOf(k));
       if (k === 'tear') open(S, x, y)[0].open = false;
@@ -76,5 +80,6 @@ export function verdict(k, r, to) {
   if (k === 'care') return r.necks[to] === 'wrong' ? 'unknown' : yes(['small', 'big'].includes(r.necks[to]));
   if (k === 'light') return yes(!r.hold);
   if (k === 'stay') return (r.hold && !r.robbed) || r.lean === r.w ? 'unknown' : yes(!r.robbed);
+  if(k==='straight'&&r.lean)return 'unknown';
   return yes(k === 'bend' ? r.lean === to : !r.lean);
 }

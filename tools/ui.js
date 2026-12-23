@@ -86,7 +86,7 @@ async function run([goal, { seed, ring, day }]) {
   let met = false,
     result = false,
     reloaded = false,
-    panels = ['help', 'restart', 'board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
+    panels = ['help', 'trouble','restart', 'board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
     asked = false,
     returned = false,
     checkedCar = false,
@@ -200,7 +200,7 @@ async function run([goal, { seed, ring, day }]) {
       i = find('stop');
     } else if (s === 'ring') {
       await photo('garage');
-      i = find(ring ? 'ring' : 'wait');
+      i = find(ring && has("ring") ? 'ring' : 'wait');
     } else if (s === 'outside') {
       if (outcome === goal) {
         result = true;

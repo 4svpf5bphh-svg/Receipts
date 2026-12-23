@@ -17,7 +17,7 @@ export const SHOWS = [
   { date: 31, town: 'orrin', hall: 145 }
 ];
 export const T = {
-  start: { cash: 30, over: 3, word: 3, office: 3, box: 2, tin: 40 },
+  start: { cash: 30, over: 3, word: 3, office: 3, box: 2, tin: 100 },
   max: 10,
   first: 1,
   cars: 2,
@@ -53,7 +53,7 @@ export const T = {
   halve: 0.5,
   due: { 3: 60, 6: 90, 9: 120 },
   late: 20,
-  take: [0, 20, 40],
+  take: [0, 20], delay:20, penalty:2, clue:0.19,
   bed: 20,
   half: 10,
   mend: 2,

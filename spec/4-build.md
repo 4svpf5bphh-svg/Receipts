@@ -43,6 +43,8 @@ Each step is a whole game, from the first night to the last page.
 
 **Words for step 1:** about 12,000. Use what is in `old-words/` where it fits (see `6-words.md`). Most lines are under 25 words. If you are writing paragraphs, stop.
 
+For this round also check the four jobs in pairs, the bank, shared call, office, trust and independent seat knowledge. Use the balance targets in file 8 and report misses.
+
 ## 4. Tests that have to pass, in every step
 
 Run with `npm test`. Keep it under a minute.

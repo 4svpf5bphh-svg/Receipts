@@ -38,7 +38,7 @@ export function newTour(seed, setup = {}) {
     nights: [],
     tonight: null,
     nextTin: null,
-    stubs: [],
+    bank:0,
     end: null
   };
   for (const id of SEATS) {
@@ -64,7 +64,7 @@ export function newTour(seed, setup = {}) {
       held: false,
       packed: 0,
       caught: false,
-      called: false,
+      called: false, sat:false,
       robs: 0,
       great: false,
       gave: 0,
@@ -114,7 +114,7 @@ export function page(S, id) {
       out: out === S.day,
       missing: out === S.day + 1
     })),
-    tin: S.tin,
+    tin: S.tin, bank:S.bank,
     belt: S.belt,
     tonight: t && { ...t, cars: { ...t.cars } },
     nights: S.nights.slice(),
@@ -142,7 +142,9 @@ export function look(S) {
   for (const p of S.seats)
     for (const q of S.seats) {
       const label = 'look|' + p.id + '|' + q.id;
-      if (p === q || throwFor(S, label) >= T.notice) continue;
+      if(p===q)continue;
+      const sign=q.packed&&!q.caught&&throwFor(S,label+'|case')<T.clue;
+      if(!sign&&throwFor(S,label)>=T.notice)continue;
       const h = throwFor(S, label + '|kind'),
         part = PARTS.find((k) => q.body[k] < T.start.box && !(k === 'knee' && q.held));
       let sight;
@@ -150,6 +152,7 @@ export function look(S) {
       else if (h < T.short) sight = q.cash < (later(S.day - 1)[0] || 0) + q.arrears && { short: true };
       else if (h < T.aim) sight = { aim: q.aim, pick: q.pick };
       else if (q.packed) sight = { packed: true };
+      if(sign) sight={packed:true};
       if (sight) note(S, [p.id], 'sight', { who: q.id, ...sight });
     }
 }

@@ -1,5 +1,6 @@
 import { T } from './table.js';
 import { seatOf, throwFor, tick, change, trust, note, secret, matchOf } from './state.js';
+import {incident} from './incidents.js';
 import { open, owes } from './receipts.js';
 import { verdict, ringTerms, sides, settle } from './deals.js';
 
@@ -27,6 +28,7 @@ function catchFall(S, p, q, big, treat, r) {
     r.points += big ? T.big : T.small;
     return big ? 'big' : 'small';
   }
+  incident(S,'drop',[q.id],treat==='care'?null:q.id,{victim:p.id});
   tick(S, p, 'neck');
   if (big) tick(S, p, 'back');
   if (treat === 'hurt') {
@@ -70,7 +72,7 @@ export function fight(S, m, cards, lean = null) {
   r.points += robbed ? T.robbed : hold ? 0 : T.finish;
   if (lean) {
     r.points -= T.bent;
-    change(S, seatOf(S, S.tonight.ref), 'word', -1, 'bent');
+
   } else if (!hold) change(S, win, 'over', 1, 'win');
   win.lost = 0;
   if (++lose.lost >= T.losses) {

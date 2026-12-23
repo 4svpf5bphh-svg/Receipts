@@ -6,6 +6,7 @@ import { talk, question } from './talk.js';
 import { card } from './card.js';
 import { show, money } from './show.js';
 import { night } from './night.js';
+import {dip,route} from './jobs.js';
 import { road } from './road.js';
 import { phone, outside } from './phone.js';
 import { end } from './end.js';
@@ -24,7 +25,7 @@ const screens = {
   help: money,
   envelope: money,
   night,
-  road,
+  dip,route,road,
   ring: phone,
   outside,
   end

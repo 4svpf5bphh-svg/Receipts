@@ -1,3 +1,4 @@
+import {problem,news} from './trouble.js';
 import { truthOf } from '../rules/talk.js';
 import { sides } from '../rules/deals.js';
 import { T } from '../rules/table.js';
@@ -18,7 +19,7 @@ export const results = {
 };
 const was = (id) => (id === 'you' ? 'were' : 'was');
 const bank = (S) => T.note * S.day;
-const alive = (S) => S.tin >= bank(S);
+const alive = (S) => S.tin+S.bank >= bank(S);
 const packed = (S, id) => S.secret.find((x) => x.k === 'cases' && x.packed[id]);
 const missed = (S) => S.secret.filter((x) => x.k === 'phone' && !x.yes);
 const departures = (S) => S.secret.filter((x) => x.k === 'phone' && x.yes);
@@ -46,7 +47,7 @@ export function ending(S) {
   return (
     start +
     ' ' +
-    (S.tin < 0 ? 'The tin was $' + -S.tin + ' in the red' : 'The tin held $' + S.tin) +
+    (S.tin < 0 ? 'The tin was $' + -S.tin + ' in the red' : 'The company had $' + (S.tin+S.bank) + ' including $'+S.bank+' banked') +
     ', and the bank wanted $' +
     bank(S) +
     '. ' +
@@ -90,17 +91,17 @@ function why(S, p) {
   const n = N(p.id),
     went = S.gone === p.id,
     debt = went ? S.clear : !p.arrears;
-  const money = debt ? n + ' paid up.' : n + ' still owed ' + burdens[p.burden][1].toLowerCase() + ' $' + p.arrears + '.';
+  const money = debt ? (p.id==='you'?'You paid up.':'') : n + ' still owed ' + burdens[p.burden][1].toLowerCase() + ' $' + p.arrears + '.';
   const condition = went
     ? 'The car and cash had to cover everything through Christmas.'
     : S.left === p.id
       ? 'Being left behind ruled out a win.'
       : alive(S)
-        ? 'The company survived.'
-        : 'The company missed the bank’s mark.';
+        ? (p.id==='you'?'The company survived.':'')
+        : (p.id==='you'?'The company missed the bank’s mark.':'');
   const verdict =
     p.id === 'you' ? results[p.end] + '.' : n + (p.end === 'win' ? ' got what ' : ' didn’t get what ') + WHO[p.id].he + ' came for.';
-  return [goal(S, p), money + ' ' + condition, verdict];
+  return [goal(S,p),(money+' '+condition).trim(),verdict].filter(Boolean);
 }
 function hidden(S, p) {
   const pack = packed(S, p.id),
@@ -113,40 +114,26 @@ function hidden(S, p) {
 }
 export const standings = (S) => S.seats.map((p) => why(S, p).join(' ') + ' ' + hidden(S, p));
 function closeCalls(S) {
-  const nights = S.nights.flatMap((n, i) => {
-    const d = i + 1;
-    if (d < T.phone || d > T.lastCall || n.total < 0) return [];
-    const cars = Object.keys(n.cars).filter(
-      (id) => id < n.cars[id] && haul({ tonight: n, tin: n.total, belt: n.belt }, id).value >= T.ask
-    );
-    return cars.length ? [d] : [];
-  });
-  const calls = S.secret.filter((x) => x.k === 'phone');
-  const rows = [
-    nights.length
-      ? 'A car carried at least $' + T.ask + ' on ' + nights.length + (nights.length === 1 ? ' night.' : ' nights.')
-      : 'No pair carried enough while the phone was open.',
-    calls.length
-      ? calls.length === 1
-        ? N(calls[0].who) + ' had the only chance to ring and ' + (calls[0].yes ? 'took it.' : 'let it pass.')
-        : 'Of ' + calls.length + ' chances to ring, the six of you took ' + departures(S).length + '.'
-      : 'Nobody could make the call.'
-  ];
-  for (const p of S.seats) {
-    const pack = packed(S, p.id);
-    if (!pack || pack.day >= T.lastCall) continue;
-    const rides = S.nights.slice(pack.day, T.lastCall).filter((n) => n.cars[p.id]);
-    if (!rides.length && S.day > pack.day) {
-      rows.push(N(p.id) + ' packed on ' + date(pack.day) + ' and rode alone for the rest of the calling nights.');
-      break;
-    }
+  const rows=[];
+  for(const [i,n] of S.nights.entries()){
+   const day=i+1;
+   if(day<T.phone||day>T.lastCall||n.late||n.total<0)continue;
+   for(const [a,b] of Object.entries(n.cars)){
+     if(a>b)continue;
+     const value=haul({tonight:n,tin:n.total,belt:n.belt},a).value;
+     if(value<T.ask)continue;
+     const packed=S.secret.find(e=>e.k==='cases'&&e.day===day-1)?.packed;
+     const calls=S.secret.filter(e=>e.day===day&&e.k==='phone'&&[a,b].includes(e.who));
+     const action=calls.map(x=>N(x.who)+' had packed and '+(x.blocked?'was stopped before dialling.':x.yes?'rang the National.':x.action==='bank'?'banked the tin.':x.action==='sit'?'sat with the car.':'got the coffees.')).join(' ');
+     rows.push(date(day)+', leaving '+town(day)+'. '+names([a,b])+' carried $'+value+'. '+(action||([a,b].some(id=>packed?.[id])?'Neither could use the call.':'Neither had packed.')));
+   }
   }
-  return rows;
+  return rows.length?rows:['No pair carried enough on a night the truck reached the garage in time.'];
 }
 function report(S, x) {
   const t = truthOf(S, x),
     e = x.said;
-  const subject = e.c.who === 'you' ? 'you' : N(e.c.who);
+  const subject = e.c.k==='blame'?'the trouble on '+date(S.log.find(x=>x.event.k==='trouble'&&x.event.key===e.c.key).event.day):obj(e.c.who);
   const actual = { ...e.c, ...t.fact };
   const truth =
     actual.k === 'plan'
@@ -242,42 +229,42 @@ export function reveal(S, d) {
   const data = S.secret.filter((x) => x.day === d),
     votes = data.find((x) => x.k === 'votes')?.votes,
     rows = [];
-  for (const deal of S.deals.filter((x) => x.day === d)) {
-    rows.push(names([deal.a, deal.b]) + ' shook hands.');
-    for (const [a, b, terms] of sides(deal))
-      for (const k of terms) {
-        let f = deal.fate[a + k];
-        if (k === 'vote') f = !votes ? 'lapsed' : votes[a] === b ? 'kept' : 'broken';
-        if (k === 'quiet' && f === 'pending') f = 'kept';
-        if (f === 'unknown') {
-          const m = data.find((y) => y.k === 'cards' && [y.w, y.l].includes(a)),
-            card = a === m.w ? m.first : m.second;
-          f = (k === 'stay' ? card.finish === 'stay' : card.treat === 'care') ? 'kept' : 'broken';
-        }
-        rows.push(outcome(a, b, k, f));
-      }
+  for(const {event:e} of S.log){
+    if(e.day!==d)continue;
+    if(e.k==='trouble'){
+      const cause=data.find(x=>x.k==='cause'&&x.key===e.key);
+      const blame=S.log.map(x=>x.event).filter(x=>x.k==='claim'&&x.c.k==='blame'&&x.c.key===e.key);
+      rows.push(problem(e)+' '+(cause.culprit?N(cause.culprit)+' did it on purpose.':'It was an accident.')+' '+blame.map(x=>N(x.by)+' blamed '+(x.c.v==='nobody'?'nobody':obj(x.c.v))+'.').join(' '));
+    }else if(news(e))rows.push(news(e));
+    if(e.k==='blocked')rows.push(N(e.mate)+' stopped '+obj(e.id)+' from ringing.');
+    if(e.k==='sat')rows.push(N(e.id)+' sat with the car for nothing.');
   }
-  for (const x of data) {
-    if (x.k === 'took') rows.push(N(x.who) + ' took $' + x.n + ' from the tin.');
-    if (x.k === 'said' && truthOf(S, x).changed) rows.push(report(S, x));
-    if (x.k === 'cards') {
-      for (const [id, card, other] of [
-        [x.w, x.first, x.l],
-        [x.l, x.second, x.w]
-      ])
-        if (!['big', 'small'].includes(x.necks[other]))
-          rows.push(
-            N(id) +
-              ' dropped ' +
-              obj(other) +
-              { care: ' by accident.', liberty: ' by taking a liberty.', hurt: ' on purpose.' }[card.treat]
-          );
-      if (x.hold) rows.push(N(x.l) + (x.up ? ' tried to get up.' : ' stayed down anyway.'));
+  rows.push(...lies(S,d));
+  const cases=data.find(x=>x.k==='cases')?.packed;
+  if(cases){const ids=Object.keys(cases).filter(id=>cases[id]===d);if(ids.length)rows.push(names(ids)+' packed.');}
+  let kept=false;
+  for(const deal of S.deals.filter(x=>x.day===d)){
+    for(const [a,b,terms] of sides(deal))for(const k of terms){
+      let f=deal.fate[a+k];
+      if(k==='vote')f=!votes?'lapsed':votes[a]===b?'kept':'broken';
+      if(k==='quiet'&&f==='pending')f='kept';
+      if(f==='unknown'){
+        const m=data.find(y=>y.k==='cards'&&[y.w,y.l].includes(k==='straight'?b:a));
+        const card=a===m.w?m.first:m.second;
+        f=(k==='straight'?!data.find(x=>x.k==='shirt')?.card?.[m.w]:k==='stay'?card.finish==='stay':card.treat==='care')?'kept':'broken';
+      }
+      if(f==='kept')kept=true;
+      else rows.push(outcome(a,b,k,f));
     }
+  }
+  if(kept)rows.push('The other promises were kept.');
+  for(const x of data){
+    if(x.k==='said'&&truthOf(S,x).changed)rows.push(report(S,x));
+    if(x.k==='cards'&&x.hold)rows.push(N(x.l)+(x.up?' tried to get up.':' stayed down anyway.'));
   }
   if (votes)
     for (const [id, x] of Object.entries(votes)) rows.push(N(id) + (x ? ' named ' + obj(x) + ' for the tin.' : ' wrote no name.'));
-  return [...rows, ...lies(S, d), ...nearly(S, d)];
+  return [...rows, ...nearly(S, d)];
 }
 export function asText(S, name, trail, code) {
   const diary = record(trail, S);
@@ -287,7 +274,7 @@ export function asText(S, name, trail, code) {
     ...summary(S, trail).flatMap((x) => ['', x.title, ...x.lines]),
     '',
     'Every night, one by one',
-    ...S.nights.flatMap((_, i) => ['', date(i + 1) + ' · ' + town(i + 1), ...diary[i], ...reveal(S, i + 1)]),
+    ...S.nights.flatMap((_, i) => ['', date(i + 1) + ' · ' + town(i + 1), ...reveal(S, i + 1), ...diary[i]]),
     code
-  ].join('\n');
+  ].join('\n').replace(/"([^"\n]*)"/g,'“$1”').replace(/(\w)'(\w)/g,'$1’$2');
 }

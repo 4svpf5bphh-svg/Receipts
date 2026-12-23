@@ -107,7 +107,7 @@ const result = (r) =>
   won(r) +
   (r.title ? ' The belt.' : '') +
   (r.lean
-    ? ' Bent for ' + N(r.lean) + '.'
+    ? ' The count went wrong for ' + N(r.lean) + '.'
     : r.robbed
       ? ' Stolen.'
       : r.hold

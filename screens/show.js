@@ -17,7 +17,7 @@ export function show({ pg, v, go, view }) {
     const slips = pg.log.filter((e) => e.day === pg.day && e.k === 'word');
     return draw(
       '<h2>The house</h2>' +
-        bar(n.total, pg.day, n.before) +
+        bar(n.total+n.bank, pg.day, n.before) +
         btn('next', 'Open the envelope') +
         slips.map((e) => '<p>' + outcome(e.from, e.to, e.term, e.fate) + '</p>').join('') +
         [...new Set(slips.filter((e) => e.from === 'you' && e.fate !== 'unknown').map((e) => e.to))]
