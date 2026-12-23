@@ -1,5 +1,7 @@
 # Receipts
 
+The next version of the game is described in `spec/`. Read `AGENTS.md` first. What follows is about the older game that is still in the code.
+
 Read `README.md` first: it has the folders and the rules for the code. Run `npm test` before pushing.
 
 - Put numbers in `rules/table.js` and temperaments in `seats/temper.js`, and nowhere else.

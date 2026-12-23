@@ -1,0 +1,129 @@
+// Receipts, the season: Wednesday 19 December, The Lakes. All of it is built from what you did on Sunday and Tuesday.
+import { keep, has, lied, learns, WHO } from './engine.js';
+import { BURDENS, AGENDAS } from './burdens.js';
+import { act, rem, val } from './view.js';
+import { lent } from './sunday.js';
+import { accused, GAP } from './tuesday.js';
+
+const caught = S => S.f.bag === 'found';
+export const opponent = S => S.f.opp ??= caught(S) || (accused(S) === 'colt' && ['quiet', 'gone'].includes(S.f.court)) ? 'colt' : 'silk';
+
+/* who you let down most. The numbers are never shown */
+export function letDown(S) {
+  const f = S.f, silk = accused(S) === 'silk';
+  const vic = (f.vic === 'ring' ? 3 : 0) + (f.vic === 'hold' && !f.vicWanted ? 2 : 0) + (f.step ? 2 : 0) + (f.knee === 'go' ? 2 : 0) + (f.vicSaw ? 2 : 0) - (f.drove ? 2 : 0) - (f.vicNear ? 1 : 0) - (f.vicBroke ? 2 : 0);
+  const colt = (f.named === 'colt' ? 2 : 0) + (f.named === 'colt' && f.coltTold === 'owes' ? 2 : 0) + (f.coltTold === 'yes' && f.named !== 'colt' ? 1 : 0) + (!silk && f.court === 'quiet' ? 2 : 0) + (!silk && f.court === 'gone' ? 1 : 0) + (silk && f.court === 'ask' ? 2 : 0) - (f.court === 'own' ? 3 : 0);
+  const home = S.slip > 0 ? S.slip * 2 + (f.tin === 'drank' ? 6 : 0) : 0;
+  return home > 0 && home >= vic && home >= colt ? 'home' : colt > vic ? 'colt' : 'vic';
+}
+
+/* who has found out what you are carrying, and what they do with it */
+export function knower(S) {
+  const k = S.know, on = !caught(S);
+  if (k.silk && on) return { kind: 'use', who: 'silk' };
+  const h = ['rev', 'marlowe', 'birdie', 'dutch', 'colt'].find(w => k[w] && !(w === 'marlowe' && S.f.vicMood < 0) && !(w === 'colt' && S.truth === 'colt'));
+  if (h) return { kind: 'help', who: h };
+  if (on && (S.f.court === 'ask' || S.f.named === 'silk' || S.f.thirty === 'back')) return { kind: 'use', who: 'silk', fresh: 1 };
+  return { kind: 'quiet', who: 'birdie' };
+}
+
+function report(S) {
+  const f = S.f, c = f.court, silk = accused(S) === 'silk', n = S.name, out = [];
+  out.push(`<b>${f.won ? `${n} beat Victor Marlowe` : `Victor Marlowe beat ${n}`} at Halloway on Sunday.</b> ${f.knee === 'hide' ? 'Our reporter found it slow.' : f.knee === 'go' ? 'Marlowe left on one leg.' : 'Both men finished the match. One of them limped.'}`);
+  const bags = `${n} will carry everybody's bags for a week`;
+  out.push(c === 'own' ? `<b>In court.</b> ${n} admitted ${lent(S) ? 'lending the keys' : 'seeing an empty hook, and keeping it quiet,'}, and will carry everybody's bags for a week. ${silk ? 'Mr Delacroix leaves without a stain on his character, or on his shirt.' : 'Mr Ransom was told to go and buy some boots.'}`
+    : caught(S) ? '<b>In court.</b> A contract from the National was found in Mr Delacroix\'s bag. He is no longer with the company. He leaves behind four cans of hair lacquer.'
+    : f.bag === 'empty' ? `<b>In court.</b> Mr Delacroix's bag was opened at the request of ${n}. It contained nothing. By the rules of the court, ${bags}.`
+    : f.bag === 'shut' ? `<b>In court.</b> The matter of the truck was not settled. ${silk ? 'Mr Ransom was told to ride alone for a week, for telling tales late.' : 'Mr Ransom was told to ride alone for a week.'} Mr Delacroix will buy a round.`
+    : silk ? '<b>In court.</b> Mr Delacroix was fined a round for the sandwich. The matter of the truck was dropped, and landed on nobody.' : '<b>In court.</b> Mr Ransom was found guilty of the truck. He will carry everybody\'s bags for a week, and ride alone.');
+  out.push(f.fell ? '<b>Port Calder is lost.</b> The hall has signed with the National. The owner said that it was nothing personal, and also that it was mainly the window.' : '<b>Port Calder is safe.</b> The hat covered it. There was also a button.');
+  const big = f.put >= GAP[f.tin] && !f.ownTin, stole = ['took', 'paid', 'lights'].includes(f.tin) && !f.ownTin;
+  const untrue = f.tin === 'drank' ? `${n} was taken ill on Tuesday with something that they ate.` : big ? 'It is widely believed that the hat was filled by Mr Delacroix, who does not like to talk about it.' : stole ? 'The tin, we are told, could not have been in safer hands.' : f.named === 'nobody' && c === 'quiet' ? 'It is understood that nobody but Mr Ransom knew about the keys.' : f.tin === 'silk' ? 'Mr Delacroix, who minded the tin for part of the evening, reports that it was all there.' : 'The company wishes it to be known that its trucks are always locked at night.';
+  S.f.untrue = untrue; out.push(untrue + ' <i>You know that this is not true.</i>'); return out;
+}
+
+const vicWhy = S => S.f.vic === 'ring' ? ['vicDid', '"You could have asked me for anything," he says. "You asked me for that." He turns it round on his finger. "She used to ask me to take it off as well. Towards the end."'] : S.f.vicSaw ? ['toldKeys', '"I gave you a good long time in there," he says. "I had a towel on my head, and I was still the most embarrassed person in the room. You sat there."'] : S.f.knee === 'go' ? ['vicDid', '"You kicked it," he says. He is not asking. "I would have told you which one was the good one, if you had wanted to know. I would have told you anything."'] : S.f.vic === 'hold' && !S.f.vicWanted ? ['vicDid', '"I was lying there," he says. "I was already lying there. I had told you that I would be." He rubs his knee. "What did you think was going to happen?"'] : S.f.step ? ['vicNight', '"Dutch took me, in the end," he says. "At midnight. He sang." He looks at you. "You walked right past. You said good night. You were very polite about it."'] : S.f.vicWanted && S.f.vic === 'hold' ? ['vicRes', '"You knew," he says. "You had hold of me before I had even moved. And you have not told anybody. I have been waiting for somebody to come and laugh at me since Sunday." He pushes the coffee at you.'] : S.f.vicBroke ? ['vicRes', '"I have been trying to be somewhere else all morning," he says. "I gave you my word. I had it in my hand, and I gave it to you, and then somebody rang me up." He can\'t look at you. "You have not said anything. I wish that you would."'] : null;
+
+export const WEDNESDAY = {
+  courier(S) { return { place: 'motel', h: 'The Lakes', paper: ['<div class="mast">The Orrin Courier</div>', ...report(S), '<b>Tonight, The Lakes. Nut, $1,000. Tin, Ox Palmer.</b>'], p: [], a: [{ t: 'Put the paper down', s: 'Somebody is waiting for you', to: { home: 'lethome', colt: 'letcolt', vic: 'letvic' }[letDown(S)] }] }; },
+
+  lethome(S) {
+    const L = BURDENS[S.b].let(S); S.f.let = 'home';
+    return { place: 'motel', who: { Dutch: 'dutch' }[L.h], h: L.h, p: L.p, a: L.a.map(a => act(S, a, 'envelope')) };
+  },
+
+  letvic(S) {
+    const w = vicWhy(S), knows = !!S.know.marlowe; S.f.let = 'vic';
+    const after = 'envelope';
+    return { place: 'locker', who: 'marlowe', h: 'Vic is waiting for you', p: ['He is sitting on your bench with his leg up on your bag. He has brought two coffees. One of them is for you, and it is cold, so he has been here for a while.', w ? w[1] : '"I have been trying to work out what you want," he says. "You have been decent to me since Sunday. Nobody is that decent in December. I thought that I would just come and ask."'],
+      rem: rem(S, w?.[0], 'vicRes', 'vicNight'),
+      a: [
+        S.f.vicBroke && w?.[0] === 'vicRes' ? { t: '"What did they offer you?"', go: S => { S.f.vicMood = 1; keep(S, 'vicTalk', 'Vic told you what the office offered him to kick out.', { who: 'marlowe' }); return { to: after, p: ['"January," says Vic. "They said that I could have January, if I looked strong on Sunday." He drinks your coffee, by mistake. "It is a very short month, when you think about it. For what it cost."'] }; } }
+          : S.f.vicWanted && w?.[0] === 'vicRes' ? { t: '"It was worth a try."', go: S => { S.f.vicMood = 1; keep(S, 'vicTalk', 'you told Vic that it had been worth a try.', { who: 'marlowe' }); return { to: after, p: ['That is what he had said to you. It takes him a second. Then he laughs so suddenly that it hurts his knee.', '"It was, though," says Vic.'] }; } }
+          : { t: w ? '"I am sorry. I should not have done that."' : '"Nothing. I just thought that you needed a hand."', go: S => { S.f.vicMood = 1; keep(S, 'vicTalk', w ? 'you told Vic that you were sorry.' : 'you told Vic that you did not want anything.', { who: 'marlowe' }); return { to: after, p: ['He looks at that from a few different sides. "Right," says Vic. He hands you the coffee. "I have not got anything ready for that. I had a whole speech for the other one."'] }; } },
+        { t: S.f.vicBroke && w?.[0] === 'vicRes' ? '"I will remember it."' : '"You would have done the same."', go: S => { S.f.vicMood = -1; keep(S, 'vicTalk', 'you and Vic did not make it up.', { who: 'marlowe' }); return { to: after, p: ['"Yes," says Vic, after a while. "I expect that is what I will be thinking about." He gets up. It takes him two goes. He leaves both of the coffees.'] }; } },
+        knows ? null : { t: 'Tell him what you are carrying', s: BURDENS[S.b].name, go: S => { S.f.vicMood = 2; learns(S, 'marlowe', 'you told him, over a cold coffee'); keep(S, 'vicTalk', 'you told Vic what you were carrying.', { who: 'marlowe' }); return { to: after, p: ['You tell him. You had not planned to. He listens to the whole thing with his head down, like somebody hearing the price of something.', '"I have one of those," he says. "Not the same one. Mine has got a hanger in it, with nothing on it." He taps his locker. "I will not say anything. I would not know who to say it to."'] }; } }
+      ].filter(Boolean) };
+  },
+
+  letcolt(S) {
+    const f = S.f, silk = accused(S) === 'silk', to = 'envelope'; S.f.let = 'colt';
+    const why = silk ? '"Silk won\'t ride with me," says Colt. "Nobody will. You asked me in front of him. You could have asked me in the car."' : f.named === 'colt' && f.coltTold === 'owes' ? '"You told me that you\'d said nobody," says Colt. "I said I\'d do anything for you. I meant it, as well. The man in the hat had my name written down before I sat down."' : f.named === 'colt' ? '"They had my name written down before I sat down," says Colt. "It wasn\'t in my handwriting." He is trying to be angry. He has not had much practice.' : '"It\'s all right," says Colt. "I said that I\'d do it, and I did it. I just thought that you might stand up. I kept looking at your chair."';
+    return { place: 'locker', who: 'colt', h: 'Colt is waiting for you', p: [f.court === 'quiet' && !silk || f.court === 'gone' ? 'He has seven bags. One of them is yours. He is trying to put them down without letting any of them touch the wet part of the floor.' : 'He is standing next to your locker. He has been practising something, and you can see him lose the first line of it.', why],
+      rem: rem(S, 'named', 'owes', 'courtDid', 'coltTold'),
+      a: [
+        f.court !== 'own' ? { t: '"I will tell the office that it was me."', s: 'You will be carrying bags until New Year', go: S => { f.coltMood = 2; f.ownLate = 1; keep(S, 'coltTalk', lent(S) ? 'you told the office that you had lent Colt the keys.' : 'you told the office that Colt had asked you for the keys on Friday, and that you had seen the empty hook.', { who: 'colt' }); return { to, p: ['You use the phone in the corridor, with Colt watching. The man from the office does not sound surprised. "And today is Wednesday," he says, and you hear him write that down.', 'Colt has picked up your bag again. "Force of habit," he says.'] }; } } : { t: '"I said so in the end."', go: S => { f.coltMood = 1; keep(S, 'coltTalk', 'you and Colt more or less made it up.', { who: 'colt' }); return { to, p: ['"You did," says Colt. "That\'s true. You did say so in the end." You can see him deciding to have it be enough.'] }; } },
+        { t: '"You should have told me the truth on Friday."', go: S => { f.coltMood = -1; keep(S, 'coltTalk', 'you told Colt that it was his own fault.', { who: 'colt' }); return { to, p: ['"Yeah," says Colt. "I know. I\'ve been told that by everybody." He does not say anything else. He has stopped trying to think of the first line.'] }; } },
+        { t: '"Ride with me tonight."', s: 'Everybody will see', go: S => { f.coltMood = 1; keep(S, 'coltTalk', 'you told Colt to ride with you.', { who: 'colt' }); return { to, p: ['"I\'m not supposed to ride with anybody," says Colt. You say that you know. He thinks about it. "Can I do the radio?" he says.'] }; } }
+      ] };
+  },
+
+  envelope(S) {
+    const to = 'knows';
+    return { place: 'locker', h: 'An envelope',
+      p: [caught(S) ? 'It is in your locker, under your boots. You have seen one of these before. Silk\'s was folded smaller.' : 'It is in your locker, under your boots. The locker was locked. There is a crest on the paper. It is from the National.' + (S.f.letter ? ' The last one of these had been drawn round a plate. You hold it up to the light, and look for the pencil. There isn\'t any.' : ''), val(BURDENS[S.b].env, S), AGENDAS[S.ag].offer, 'All that they want is one small favour, now and again. Nobody would get hurt. They have underlined that.'],
+      a: [
+        { t: 'Sign it', c: 'ox', go: S => { S.f.env = 'sign'; keep(S, 'env', 'you signed with the National. "Take your eyes off the tin for two minutes tonight, and we will settle your other matter. Not before," they said.'); return { to, p: ['It is a very good pen. They had put a pen in.', 'There is a second page, under the first. "Tonight, somebody will hand you the tin. Take your eyes off it for two minutes. That is all." Under that, it says, "Then we will settle your other matter. Not before." It really is only two minutes.'] }; } },
+        { t: 'Send it back', go: S => { S.f.env = 'back'; keep(S, 'env', 'you sent the National\'s envelope back.'); return { to, p: ['You write "No, thank you" on the front. Then you cross out "thank you". Then you put it back in, because you were brought up properly.', 'You carry the thing around for an hour before you find a postbox. It gets heavier.'] }; } },
+        { t: 'Show it to somebody', s: 'It has your whole life in it. They will know what you are carrying', to: 'show' }
+      ] };
+  },
+
+  show(S) {
+    const to = 'knows', did = (w, text) => { S.f.env = w; learns(S, w, 'you showed them the envelope'); keep(S, 'env', text, { who: w }); };
+    return { place: 'locker', h: 'Who do you show it to?', p: ['You will only get to do this once. Whoever it is will know what the National knows.', '"Do you trust me?" is a question that people ask in this business all the time. You have never known it to be asked by somebody that you could.'],
+      a: [
+        { t: 'Vic', s: rem(S, 'vicTalk', 'vicRes')[0], go: S => { did('marlowe', 'you showed Vic the envelope, and he burned it.'); S.f.vicMood = Math.max(S.f.vicMood ?? 0, 0); return { to, p: ['He reads it at arm\'s length, because he will not admit to needing glasses. He gets to the part about you, and he stops, and he goes back to the beginning.', '"I had one in August," says Vic. "They had even found out about the hanger." He has a lighter with him. He doesn\'t smoke. You both watch it burn, in the sink.'] }; } },
+        { t: 'Birdie', s: S.f.ownTin ? 'She wrote down what you said about the tin, and underlined nothing' : 'She counts everything, and she reads it all out', go: S => { did('birdie', 'you showed Birdie the envelope, and she put it in her robe.'); return { to, p: ['She does not read it out. It is the first piece of paper that you have ever seen her not read out.', '"It is a good offer," says Birdie. She puts it away inside her robe. "It is a better one than mine was. Do you want a sandwich?" She has cheese. You sit there and eat it.'] }; } },
+        { t: 'Colt', s: rem(S, 'coltTalk', 'owes', 'courtDid')[0] || 'He is twenty-three', go: S => { did('colt', 'you showed Colt the envelope. "Is it a lot, what they pay?" he said.'); return { to, p: ['Colt reads it twice, with his lips moving. "Is it a lot?" he says. "What they pay?" You say that it depends what you need.', '"Yeah," says Colt. He gives it back to you by one corner. "I won\'t say anything. Thanks for telling me. Nobody tells me things." You post it back together.'] }; } }
+      ] };
+  },
+
+  knows(S) {
+    const K = knower(S), B = BURDENS[S.b], w = K.who, W = WHO[w].n, to = 'ox', opp = opponent(S); S.f.knower = K.kind;
+    if (K.fresh) learns(S, 'silk', 'he had been watching you');
+    if (K.kind === 'help') return { place: 'locker', who: w, h: W, p: [`${W} knows. ${w === 'rev' && S.f.tin === 'poured' ? 'Rev saw the label in the bucket' : S.know[w].how[0].toUpperCase() + S.know[w].how.slice(1)}. ${W} waits until there is nobody else in the corridor, and then waits a bit longer.`, B.help.replaceAll('{W}', W), 'It is said very quickly, to the wall, like somebody giving directions.'],
+      a: [{ t: 'Say yes', s: 'You are not good at it', go: S => { S.f.helped = w; keep(S, 'help', `${W} offered to help you, and you said yes.`, { who: w }); return { to, p: ['"Yes," you say. It comes out sounding like a question.', `"Good," says ${W}, and goes to look for something that does not need finding.`] }; } }, { t: '"I am all right."', go: S => { S.f.refused = w; lied(S, W, 'I am all right.', 'You were not.'); keep(S, 'help', `${W} offered to help you, and you said that you were all right.`, { who: w }); return { to, p: [`"Course you are," says ${W}. "I only thought that I would say." The offer goes back wherever it came from. You hear it go.`] }; } }] };
+    if (K.kind === 'quiet') { learns(S, 'birdie', 'she had noticed'); return { place: 'locker', who: 'birdie', h: 'Birdie', p: [`Birdie is doing her hair, with eleven pins in her mouth. "${B.leak.birdie}" she says, round the pins.`, 'She does not say anything else about it. She puts in the last pin. She has let you see that she knows, and now she is letting you see that she is not going to do anything with it.'],
+      a: [{ t: '"Keep it to yourself."', go: S => { S.f.quietB = 1; keep(S, 'help', 'you asked Birdie to keep it to herself. "Keep what?" she said.', { who: 'birdie' }); return { to, p: ['"Keep what?" says Birdie. She looks at you in the mirror for exactly as long as it takes, and then she goes out and hits somebody with a chair.'] }; } }, { t: '"I could do with some help."', go: S => { S.f.helped = 'birdie'; keep(S, 'help', 'you asked Birdie for help.', { who: 'birdie' }); return { to, p: ['She stops. "That must have been horrible to say," says Birdie.', B.help.replaceAll('{W}', 'Birdie')] }; } }] }; }
+    const want = opp === 'silk' ? '"So tonight I am going to win," says Silk. "You are going to lie down for me, and look sorry about it. It will hardly take any acting."' : `"So I would like you to stop asking things in front of people," says Silk. "Until New Year. That is all. I am a very cheap man."`;
+    keep(S, 'silkKnows', `Silk let you know that he had found out about you. "${opp === 'silk' ? 'So tonight I am going to win' : 'Stop asking things in front of people'}," he said.`, { who: 'silk' });
+    return { place: 'locker', who: 'silk', h: 'Silk', p: [`Silk leans on the locker next to yours. ${K.fresh ? `"${B.leak.silk}"` : `He knows. ${S.know.silk.how[0].toUpperCase() + S.know.silk.how.slice(1)}.`}`, `"${B.use.replace(/\.$/, ',')}" he says.`, want], rem: rem(S, 'bagDid', 'bite', 'named'),
+      a: [{ t: '"All right."', s: opp === 'silk' ? 'Now it is you who has given their word' : 'And you will', go: S => { S.f.deal = opp === 'silk' ? 'lie' : 'hush'; keep(S, 'deal2', opp === 'silk' ? 'you told Silk that you would lie down for him tonight.' : 'you told Silk that you would stop asking.', { who: 'silk' }); return { to, p: ['"See?" says Silk. "Easy to talk to." He fixes your collar for you before he goes. You had not known that it was crooked.'] }; } },
+        { t: '"Tell whoever you like."', go: S => { S.f.called = 1; S.f.silkTold = S.roll.test < .5 ? 1 : 0; keep(S, 'deal2', 'you told Silk that he could tell whoever he liked.', { who: 'silk' }); return { to, p: S.f.silkTold ? ['He does. He is very quick. By six o\'clock, conversations are stopping when you walk in. They are not unkind. They just all happen to be finished.'] : ['Silk looks at you for a while. "You are supposed to say something else," he says. He goes away. You wait all afternoon for him to tell somebody, and he does not, and that is nearly as bad.'] }; } },
+        { t: 'Tell everybody yourself, first', s: 'Then he has nothing', go: S => { S.f.toldAll = 1; S.slip--; for (const x of ['marlowe', 'rev', 'birdie', 'dutch', 'ox', 'colt']) learns(S, x, 'you told the whole locker room'); keep(S, 'deal2', 'you told the whole locker room, before Silk could.', { who: 'silk' }); return { to, p: ['You stand on the bench to do it, which you regret at once. It takes about four sentences. You say them to the clock.', 'Nobody says anything. Then Dutch says, "I thought that you were going to say that you were leaving," and everybody breathes out. Silk is looking at his nails. There is nothing on them.'] }; } }] };
+  },
+
+  ox(S) {
+    const own = S.f.ownTin, signed = S.f.env === 'sign', same = S.b === 'pills' || S.b === 'drink', to = 'due';
+    return { place: 'locker', who: 'ox', h: 'Five minutes',
+      p: ['Ox has had the tin on his knees since six. "Can you hold this?" he says. "Five minutes. I only want some air."' + (own ? ' He thinks about it. "They told me not to give it to you. I said that you are the only one who ever owned up."' : ''), 'He is holding one of his hands in the other, to keep it still. The lid of the tin is rattling anyway. He knows that you can see. He is fifty-one, and he is asking you very nicely not to say it.', ...(S.f.door === 'shut' ? ['When he sees that it is you, he puts them behind his back.'] : []), ...(same ? ['You know what five minutes means. You have asked people for five minutes.'] : []), ...(S.f.soldOx ? ['"A man came to see me today," says Ox. "He knew my first name. I do not know how he knew it."'] : [])],
+      rem: rem(S, signed ? 'env' : null, 'door', 'oxnext', 'oxDate', 'oxLetter', 'doze', own || S.f.tin === 'drank' ? null : 'tin'),
+      a: [
+        { t: 'Hold the tin, and say nothing', go: S => { S.f.ox = 'quiet'; keep(S, 'ox', 'you held the tin for Ox, and did not ask him anything.', { who: 'ox' }); return { to, p: ['He is gone for eleven minutes. When he comes back, his hands are still, and he will not look at you. "All there?" says Ox.', 'It is all there. You are not sure that he is. "Thank you," he says. "For not asking."'] }; } },
+        { t: 'Go outside with him', s: 'Rev can have the tin. You will be late for your own match', go: S => { S.f.ox = 'help'; S.f.late = 1; keep(S, 'ox', 'you went outside with Ox, and stayed there.', { who: 'ox' }); return { to, p: ['"I said that I wanted some air," says Ox. You say that you want some as well. He is furious with you for about ten minutes. You stand in the yard, in the snow, and let him be.', `Then he sits down on a crate. "It is every night," says Ox. "It has been since the shoulder." ${S.f.oxCar ? 'You had known about the car. You had not known about this.' : 'He has never told anybody.'} You can hear your music starting. You let it play.`] }; } },
+        signed ? { t: 'Hold the tin, and look the other way', s: 'It is only two minutes. Then you are safe', c: 'ox', go: S => { S.f.ox = 'look'; S.f.lakes = 1; keep(S, 'ox', 'you took your eyes off the tin for two minutes.', { who: 'ox' }); return { to, p: ['You go and look at a poster. It is a good poster. You read the printer\'s address. Behind you, somebody comes in for a mop, and is very quick about it.', 'Ox gets back, and you give him the tin. He says thank you. It will be his name on the wall, not yours.'] }; } }
+          : { t: 'Hold it, and tell him that he owes you one', s: 'He will not be able to say no', go: S => { S.f.ox = 'use'; S.cash += 20; keep(S, 'ox', 'you told Ox that he owed you for keeping quiet, and he gave you $20.', { who: 'ox' }); return { to, p: ['"I won\'t tell anybody," you say. "You owe me one." It sounded different before it was out loud.', 'Ox gives you $20. You had not asked for money. He counts it into your hand with both of his, and it takes him a long time, and you stand there and let him.'] }; } }
+      ] };
+  }
+};

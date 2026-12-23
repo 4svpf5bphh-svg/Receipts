@@ -1,5 +1,7 @@
 # Receipts
 
+> **The next version is described in [`spec/`](spec/1-rules.md), and hasn't been built yet.** To build it, start with [`AGENTS.md`](AGENTS.md). The rest of this page is about the older game that is in the code now.
+
 A betrayal game about wrestlers on the road in December 1984. It is played solo, against five NPCs. Later, friends can take over their places.
 
 **This is step 1 of 7: the five.** Three nights, with the other five wrestlers, their deals and their lies.

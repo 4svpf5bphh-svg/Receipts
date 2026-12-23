@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Receipts, four screens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Libre+Franklin:wght@400;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{--bone:#efe4c8;--dim:#b9ab8f;--ink:#17110e;--ox:#c23a2c;--lamp:#eaa64c;--g:"League Gothic",Impact,sans-serif;--n:"Old Standard TT",Georgia,serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#1b1714;color:var(--bone);font:15px/1.4 "Libre Franklin",system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:24px;padding:24px;justify-content:center}
+h2,h3,p{margin:0}h2,h3{font-family:var(--g);font-weight:400;line-height:1}h2{font-size:38px}h3{font-size:25px}
+.ph{position:relative;width:390px;height:780px;overflow:hidden;background:#070605 top center/cover;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:14px 18px 22px;font:21px/1 var(--g);background:linear-gradient(#070605e6,#07060500)}
+.top span{color:var(--dim)}
+.pane{margin-top:auto;padding:40px 18px 20px;display:grid;gap:13px;background:linear-gradient(#07060500,#070605ee 46px,#070605)}
+.mug{display:block;width:44px;height:52px;background:#241c17 50% 20%/cover;border:3px solid #d8c79f;flex:none}
+.mug.s{width:34px;height:40px;border-width:2px}.mug.me{background:linear-gradient(#7c2620,#3a1613);display:grid;place-items:center;font:15px/1 var(--g)}
+/* the tin */
+.tin{padding:0 18px;margin-top:-6px}.tin p{display:flex;justify-content:space-between;align-items:baseline;font:22px/1 var(--g)}.tin b{font-weight:400;font-size:40px;color:var(--lamp)}
+.bar{height:12px;border:1px solid #efe4c866;margin-top:7px;position:relative;background:#070605a0}.bar i{display:block;height:100%;background:var(--lamp)}.bar u{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--bone)}
+.tin small{color:var(--dim);font-size:13px;display:block;margin-top:9px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 18px 0}
+.three div{background:#0d0a08d9;border:1px solid #efe4c840;padding:9px 9px 10px;display:grid;grid-template-columns:34px 1fr;gap:0 9px;align-items:center}
+.three b{font:400 20px/1 var(--g)}.three div{min-height:62px}.three span{font-size:12.5px;color:var(--dim);line-height:1.2}.three .mug{grid-row:1/3}
+.cars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.car{border:1px solid #efe4c840;padding:9px 6px 8px;text-align:center;font-size:12.5px;color:var(--dim);display:grid;gap:7px;justify-items:center;line-height:1.2}.car div{display:flex;gap:4px}.car.hot{border-color:var(--ox);color:#f0b3a6}
+.car .no{width:34px;height:40px;border:2px dashed #efe4c859}
+.crew{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:12.5px;color:var(--dim);line-height:1.2}.crew div{display:grid;justify-items:center;gap:4px}.crew .mug{width:58px;height:68px}.crew b{color:var(--bone);font:400 19px/1 var(--g)}
+.lab{font:19px/1 var(--g);color:var(--lamp)}
+.stat{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #efe4c840;border-bottom:1px solid #efe4c840;padding:9px 0;text-align:center;font-size:12px;color:var(--dim)}.stat b{display:block;font:400 25px/1 var(--g);color:var(--bone)}
+.tk{display:block;background:var(--bone);color:var(--ink);font:27px/1 var(--g);padding:14px 16px 12px;text-align:center;-webkit-mask:radial-gradient(7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.tk small{display:block;font:13px/1.3 "Libre Franklin",sans-serif;margin-top:4px}.tk.red{background:var(--ox);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who{display:flex;gap:14px;align-items:center}.face{width:104px;height:130px;padding:6px;transform:rotate(-1.6deg);background:linear-gradient(#e0d1a8,#cdbb8c);flex:none}.face i{display:block;height:100%;background:50% 22%/cover}
+.say{font:21px/1.3 var(--n)}
+.rem{border-left:2px solid var(--lamp);padding-left:12px;display:grid;gap:4px}.rem p{font:16.5px/1.35 var(--n)}
+.hand{display:grid;grid-template-columns:1fr 1fr;gap:10px}.slot{border:1px solid #efe4c859;padding:10px;display:grid;gap:7px;align-content:start}.slot p{font-size:12.5px;color:var(--dim)}.chip{background:var(--bone);color:var(--ink);padding:9px 10px;font-weight:600;font-size:14.5px;line-height:1.2}.chip.o{background:none;color:var(--dim);border:1px dashed #efe4c859;font-weight:400}
+.ck{display:grid;gap:0}.ck p{display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:10px 0;border-top:1px solid #efe4c833;align-items:baseline}.ck i{font-style:normal;color:var(--lamp);font-weight:600}#car .ck p{grid-template-columns:46px 1fr auto}.ck span{color:var(--dim);font-size:14px}
+</style></head><body>
+
+<section class="ph" id="room" style="background-image:linear-gradient(#07060566,#070605c9 60%),url(../../art/places/locker.jpg)">
+ <div class="top"><b style="font-weight:400">Night 7 of 10 · St Orrin</b><span>Fri 21 Dec</span></div>
+ <div class="tin"><p><span>In the tin</span><b>$310</b></p><div class="bar"><i style="width:77%"></i><u style="left:70%"></u></div><small>$30 ahead of what the bank wants tonight</small></div>
+ <div class="three"><div><i class="mug s" style="background-image:url(../../art/faces/colt.jpg)"></i><b>The tin</b><span>Colt</span></div><div><i class="mug s me">You</i><b>The keys</b><span>You</span></div><div><i class="mug s" style="background-image:url(../../art/faces/birdie.jpg)"></i><b>The belt</b><span>Birdie</span></div></div>
+ <div class="pane">
+  <p class="lab">Who is in whose car tonight</p>
+  <div class="cars"><div class="car"><div><i class="mug s me">You</i><i class="no"></i></div>Nobody yet</div><div class="car hot"><div><i class="mug s" style="background-image:url(../../art/faces/colt.jpg)"></i><i class="mug s" style="background-image:url(../../art/faces/silk.jpg)"></i></div>$310 in this car</div><div class="car"><div><i class="mug s" style="background-image:url(../../art/faces/birdie.jpg)"></i><i class="no"></i></div>$200 in this car</div></div>
+  <div class="crew"><div><i class="mug" style="background-image:url(../../art/faces/vic-friendly.jpg)"></i><b>Vic</b>wants a word</div><div><i class="mug" style="background-image:url(../../art/faces/silk.jpg)"></i><b>Silk</b>owes you</div><div><i class="mug" style="background-image:url(../../art/faces/colt-friendly.jpg)"></i><b>Colt</b>has the tin</div><div><i class="mug" style="background-image:url(../../art/faces/birdie-guarded.jpg)"></i><b>Birdie</b>you, tonight</div><div><i class="mug" style="background-image:url(../../art/faces/ox.jpg)"></i><b>Ox</b>by himself</div></div>
+  <div class="stat"><p><b>6</b>Over</p><p><b>7</b>Word</p><p><b>5</b>Office</p><p><b>$84</b>Cash</p><p><b>3</b>Hurts</p></div>
+  <p style="font-size:14px;color:var(--dim)"><b style="color:var(--bone)">You came for the belt.</b> $120 to pay by Christmas. Your case is packed.</p>
+  <a class="tk">Go to the ring</a>
+ </div>
+</section>
+
+<section class="ph" id="hand" style="background-image:linear-gradient(#07060580,#070605c9 60%),url(../../art/places/curtain.jpg)">
+ <div class="top"><b style="font-weight:400">Birdie</b><span>Over 7 · Word 8</span></div>
+ <div class="pane" style="padding-top:60px">
+  <div class="who"><div class="face"><i style="background-image:url(../../art/faces/birdie-guarded.jpg)"></i></div><p class="say">"You've got the keys, then. Somebody must like you."</p></div>
+  <div class="rem"><span class="lab">You remember</span><p>On Tuesday she looked after your neck, and it hurt her shoulder.</p><p>Vic says that her case is packed. Vic says a lot of things.</p></div>
+  <div class="hand"><div class="slot"><p>You give</p><span class="chip">I'll look after you tonight</span><span class="chip o">Add something</span></div><div class="slot"><p>You get</p><span class="chip">Ride with me tonight</span><span class="chip o">Add something</span></div></div>
+  <a class="tk">Hold out your hand</a>
+  <div class="two"><a class="tk" style="background:#a89878;font-size:22px">Ask her something</a><a class="tk" style="background:#a89878;font-size:22px">Tell her something</a></div>
+ </div>
+</section>
+
+<section class="ph" id="car" style="background-image:linear-gradient(#07060533,#070605b0 62%),url(../../art/places/drive.jpg)">
+ <div class="top"><b style="font-weight:400">The road to The Lakes</b><span>11.40 pm</span></div>
+ <div class="pane">
+  <div class="who"><div class="face"><i style="background-image:url(../../art/faces/birdie-friendly.jpg)"></i></div><p class="say">Birdie won. She has the belt on under her coat. She says it is for the warmth.</p></div>
+  <div class="ck"><p><i>$200</i>The belt<span>hers</span></p><p><i>$100</i>The keys to the truck<span>yours</span></p><p style="border-bottom:1px solid #efe4c833"><i></i><b>$300 in this car</b><span>enough</span></p></div>
+  <p>You need petrol. There is a light on ahead. Birdie says that she will get the coffees.</p>
+  <a class="tk">Stop at the garage</a>
+ </div>
+</section>
+
+<section class="ph" id="phone" style="background-image:linear-gradient(#07060500,#07060590 58%),url(../../art/places/phonebox.jpg)">
+ <div class="top"><b style="font-weight:400">Fallow Cross garage</b><span>12.10 am</span></div>
+ <div class="pane">
+  <h2>There is one job. You have one call.</h2>
+  <div class="ck"><p><i>Yes</i>Your case is packed<span>since Thursday</span></p><p><i>Yes</i>$300 in the car<span>he wants $300</span></p><p><i>Yes</i>It would pay what you owe<span>$120</span></p><p style="border-bottom:1px solid #efe4c833"><i>Yes</i>It is what you came for<span>the belt</span></p></div>
+  <p>Birdie is inside, getting two coffees. She will be left here. <b>If she is ringing him as well,</b> you will both hear it engaged, and everybody will know.</p>
+  <div class="two"><a class="tk red">Ring him<small>Gone tonight, or finished</small></a><a class="tk">Not tonight<small>Go and help with the coffees</small></a></div>
+ </div>
+</section>
+</body></html>
