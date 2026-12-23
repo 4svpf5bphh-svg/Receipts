@@ -61,6 +61,7 @@ export function fight(S, m, cards, lean = null) {
     tick(S, w, 'hands');
     l.held = true;
   }
+  if (lean === w.id) l.held = true;
   if (up) tick(S, l, 'knee');
   if (robbed) {
     l.robs++;

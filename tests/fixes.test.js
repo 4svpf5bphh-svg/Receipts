@@ -80,6 +80,6 @@ test('the wall names the promise, breach and cost and explains Word once', () =>
   const first = { k: 'wall', by: 'colt', on: 'silk', why: 'word', proof: { term: 'care', day: 2 } };
   const second = { ...first },
     pg = { log: [first, second] };
-  assert.match(wall(pg, first), /Silk promised to look after Colt .* and dropped Colt\. Silk loses 2 Word.*gets the tin/);
+  assert.match(wall(pg, first), /Silk promised to look after Colt .* and failed to protect Colt\. Silk loses 2 Word.*gets the tin/);
   assert.doesNotMatch(wall(pg, second), /gets the tin/);
 });

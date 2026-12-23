@@ -1,6 +1,7 @@
-import { T, AIMS } from '../rules/table.js';
+import { T, AIMS, NAMED } from '../rules/table.js';
 import { others, foeOf, matchOf, later } from '../rules/state.js';
 import { lines, cashOf, valid } from '../rules/deals.js';
+import { pick, hash } from '../rules/dice.js';
 import { W } from './temper.js';
 import { roll, score, rumour, witnessed } from './worth.js';
 import { card } from './mind.js';
@@ -37,7 +38,19 @@ export function say(pg, t, k, who, to, key) {
     return null;
   }
   if (k === 'case') return { ...c, v: !lie && !!p.packed };
-  if (k === 'aim') return lie ? { ...c, v: AIMS[0] } : { ...c, v: p.aim, pick: p.pick };
+  if (k === 'aim') {
+    const honest = hash(p.storyLuck + '|tell') <= t.plan;
+    const v = honest
+      ? p.aim
+      : pick(
+          AIMS.filter((a) => a !== p.aim),
+          p.storyLuck
+        );
+    const target = honest ? p.pick : pick(others(id), hash(p.storyLuck + '|target'));
+    // Silence in front of the target must be possible for either story.
+    if (v === 'receipt' && target === to) return null;
+    return { ...c, v, pick: NAMED.includes(v) ? target : null };
+  }
   if (k === 'plan') {
     const action = card(pg, t),
       m = matchOf(pg.tonight, id);

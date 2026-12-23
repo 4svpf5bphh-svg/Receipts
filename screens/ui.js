@@ -49,7 +49,8 @@ const fetchPic = (k) =>
   }));
 export const warm = async () => {
   for (const k in PLACE) await fetchPic(k);
-  for (const f of [...PEOPLE.flatMap((p) => [p, p + '-friendly', p + '-guarded']), 'office']) new Image().src = `art/faces/${f}.jpg`;
+  for (const f of [...PEOPLE.flatMap((p) => [p, p + '-friendly', p + '-guarded']), 'office'])
+    new Image().src = `art/faces/${f}.jpg`;
   for (const f of ITEMS) new Image().src = `art/items/${f}.jpg`;
 };
 export async function place(k) {
@@ -72,8 +73,14 @@ export const ps = (l) =>
     .filter(Boolean)
     .map((t) => `<p>${t}</p>`)
     .join('');
-export const face = (id, h, big = '') =>
-  `<div class="who"><div class="face ${big}" role="img" aria-label="${WHO[id]?.full || 'The man from the office'}"><i style="background-image:url(art/faces/${id}${looks[id] ? '-' + looks[id] : ''}.jpg)"></i></div><div>${h}</div></div>`;
+export function face(id, h, big = '', action) {
+  const tag = action ? 'button' : 'div';
+  const attrs = action ? 'data-a="' + action + '"' : 'role="img"';
+  const label = (WHO[id]?.full || 'The man from the office') + (action ? ' · View programme' : '');
+  const src = id + (looks[id] ? '-' + looks[id] : '');
+  return `<div class="who"><${tag} ${attrs} class="face ${big}" aria-label="${label}">
+    <i style="background-image:url(art/faces/${src}.jpg)"></i></${tag}><div>${h}</div></div>`;
+}
 export const item = (k, c = '') => `<i class="item ${c}" style="background-image:url(art/items/${k}.jpg)"></i>`;
 /* a heading with a thing beside it */
 export const held = (k, h) => `<div class="who"><div>${h}</div>${item(k, 'big')}</div>`;

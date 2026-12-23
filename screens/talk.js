@@ -1,3 +1,4 @@
+import { programme } from './profile.js';
 import { draw, btn, face, place, mem, small, setLooks } from './ui.js';
 import { AIMS, NAMED, SEATS, T } from '../rules/table.js';
 import { stranded } from '../rules/cars.js';
@@ -5,10 +6,10 @@ import { lines, valid } from '../rules/deals.js';
 import { seatOf, others, matchOf } from '../rules/state.js';
 import { N, aimNames } from '../story/start.js';
 import { problem } from '../story/trouble.js';
-import { aimWords, promise, quote, action } from '../story/said.js';
+import { askAbout, aimWords, promise, quote, action } from '../story/said.js';
 import { remember } from '../story/remember.js';
 import { VOICE } from '../story/voices/index.js';
-import { fill } from '../story/people.js';
+import { fill, WHO } from '../story/people.js';
 import { role } from '../story/plain.js';
 import { atBench } from '../story/bench.js';
 import { lookOf } from '../story/looks.js';
@@ -44,15 +45,9 @@ function say(ctx, to, v, send) {
     const who = v.other ? null : v.ask ? to : 'you';
     const qs = v.ask
       ? {
-          plan: matchOf(t, to)
-            ? role(t, to) === 'your match'
-              ? 'What will you do in our match tonight?'
-              : 'What will you do in your match tonight?'
-            : t.ref === to
-              ? 'How will you count?'
-              : 'Will you take from the tin?',
-          aim: 'What did you come for?',
-          case: 'Is your case packed?',
+          plan: askAbout('plan', to),
+          aim: askAbout('aim', to),
+          case: askAbout('case', to),
           other: 'Ask about somebody else'
         }
       : {
@@ -116,9 +111,22 @@ function say(ctx, to, v, send) {
       );
     if (c.k === 'plan') {
       const m = matchOf(t, c.who);
-      const xs = m ? (m.w === c.who ? ['light', 'hold'] : ['stay', 'up']) : t.ref === c.who ? ['straight', 'bend'] : ['count', 'take'];
+      const xs = m
+        ? m.w === c.who
+          ? ['light', 'hold']
+          : ['stay', 'up']
+        : t.ref === c.who
+          ? ['straight', 'bend']
+          : ['count', 'take'];
       return stage(N(c.who), xs, action, (x) => next({ v: x }));
     }
+    if (c.k === 'trust' && c.who === to)
+      return stage(
+        'Your word',
+        ['yes', 'no'],
+        (x) => 'Tell ' + N(to) + ' that you ' + (x === 'yes' ? 'trust ' : 'don’t trust ') + WHO[to].him,
+        (x) => next({ v: x === 'yes' })
+      );
     return stage(
       N(c.who),
       ['yes', 'no'],
@@ -133,7 +141,7 @@ function say(ctx, to, v, send) {
         '<h2>Tell ' +
         N(to) +
         '</h2><p class="say">' +
-        quote({ by: 'you', c }) +
+        quote({ by: 'you', to, c }) +
         '</p>' +
         btn('confirm', 'Say it'),
       { back: () => next({ src: null }), confirm: () => send({ tell: c }) }
@@ -149,10 +157,17 @@ export function question(ctx) {
   const { q, v, go } = ctx;
   place('arena');
   if (v.claim) return say(ctx, q.from, v, (a) => go(a.tell));
-  draw(face(q.from, '<h3>' + topics[q.k] + ' about ' + N(q.who) + '</h3>') + btn('talk', 'Tell them') + btn('leave', 'Say nothing'), {
-    talk: () => ctx.view({ claim: { k: q.k, who: q.who } }),
-    leave: () => go(null)
-  });
+  const subject = q.who === q.from ? WHO[q.from].him : q.who === 'you' ? 'you' : N(q.who);
+  draw(
+    face(q.from, '<h3>' + topics[q.k] + ' about ' + subject + '</h3>', '', 'profile') +
+      btn('talk', 'Tell them') +
+      btn('leave', 'Say nothing'),
+    {
+      profile: () => programme(ctx.pg, () => question(ctx), q.from),
+      talk: () => ctx.view({ claim: { k: q.k, who: q.who } }),
+      leave: () => go(null)
+    }
+  );
 }
 export function talk(ctx) {
   const { pg, q, g, v, go, view } = ctx,
@@ -192,7 +207,7 @@ export function talk(ctx) {
         : atBench(pg, to, 'quiet')
       : quote(last)
     : atBench(pg, to, 'hello');
-  const text = previous?.a?.tell ? 'You said ' + quote({ by: 'you', c: previous.a.tell }) + ' ' + voice.heard : greeting;
+  const text = previous?.a?.tell ? 'You said ' + quote({ by: 'you', to, c: previous.a.tell }) + ' ' + voice.heard : greeting;
   const phrase = (keys, side) =>
     keys.map((k) => fill(voice[side][k.replace(/\d/g, '')] || '', { n: k.replace(/\D/g, '') })).find(Boolean);
   const pitch = q.offer ? [phrase(q.offer.give, 'want'), phrase(q.offer.want, 'give')].filter(Boolean).join(' ') : '';
@@ -203,12 +218,13 @@ export function talk(ctx) {
   setLooks({ [to]: q.rounds ? 'guarded' : lookOf(pg, to) });
   draw(
     `<div class="head"><button data-a="leave">‹ Room</button> ${N(to)} has ${p.over} Over and ${p.word} Word</div>
-    ${face(to, '<p class="say">' + text + '</p>')}${pg.receipts.some((r) => r.by === 'you' && r.on === to && r.why === 'case' && r.open) ? '<p>You have proof of a packed case. Offer to keep quiet for money, a vote or a promise to unpack now.</p>' : ''}${alone ? '<p>That would leave ' + N(alone) + ' alone with the ' + (alone === pg.tonight.tin ? 'tin' : 'keys') + '.</p>' : ''}${mem(remember(pg, to))}
+    ${face(to, '<p class="say">' + text + '</p>', '', 'profile')}${pg.receipts.some((r) => r.by === 'you' && r.on === to && r.why === 'case' && r.open) ? '<p>You have proof of a packed case. Offer to keep quiet for money, a vote or a promise to unpack now.</p>' : ''}${alone ? '<p>That would leave ' + N(alone) + ' alone with the ' + (alone === pg.tonight.tin ? 'tin' : 'keys') + '.</p>' : ''}${mem(remember(pg, to))}
     ${pitch ? '<p>“' + pitch + '”</p>' : ''}${q.offer ? '<p class="lab">' + (q.rounds ? 'Instead' : 'On the table') + '</p>' : ''}
     <div class="hand">${slot('give', 'You give', offer.give, to)}${slot('want', 'You get', offer.want)}</div>
     ${can ? btn('shake', accepted ? 'Shake on it' : 'Hold out your hand') : '<p>Tap a slot to set the terms.</p>'}
     <div class="two">${btn('ask', 'Ask', '', 'alt')}${btn('tell', 'Tell', '', 'alt')}</div>${q.offer ? btn('refuse', 'Turn down the offer', '', 'alt') : ''}`,
     {
+      profile: () => programme(pg, () => talk(ctx), to),
       leave: () => go({ pause: true, draft: offer }),
       refuse: () => go({ no: 'price' }),
       give: edit('give'),

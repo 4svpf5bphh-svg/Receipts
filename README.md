@@ -1,6 +1,6 @@
 # Receipts
 
-December 1984. Seven wrestlers, ten shows and one job at the National. You have until Christmas to pay $270. To leave, you need a passenger, a case packed on an earlier night and $300 worth of company property in the car. Your passenger can make the same call.
+December 1984. Seven wrestlers, ten shows and one job at the National. You have until Christmas to pay $270. To leave, you need a passenger, a case packed on an earlier night and company property worth $400 on nights 3 and 4 and $300 from night 5. Your passenger can make the same call.
 
 ## Play The Call
 
@@ -12,7 +12,7 @@ node tools/serve.js
 
 Open [localhost:8000](http://localhost:8000) in a browser. If that port is busy, run `PORT=3100 node tools/serve.js` and open [localhost:3100](http://localhost:3100). The helper only serves static files on this computer. The game itself is plain HTML, CSS and JavaScript with relative paths, local art and fonts, and synthesised sound. There is no install or build.
 
-Pick who you owe and keep one of the two envelopes. Tap Vic on the first evening. Tap a slot to change the deal or ask him a question. The board shows who is booked to win. Your card stays open until you seal it.
+Pick who you owe and keep one of the two envelopes. Choose your finisher. The ring name, hometown and move name are optional. Open **Who’s who** or tap a portrait during a conversation to check the programme without spending a visit. Tap Vic on the first evening. Tap a slot to change the deal or ask him a question. The board shows who is booked to win. Your card stays open until you seal it.
 
 Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls to the National catch everybody who rang it. Spend your one call at the bank to protect the tin or ring the office at night to have a case opened. Sitting with the car once or taking the long way in the truck can stop a departure without spending a call. Use **What went wrong** to compare who was nearby. To win, get what you came for and cover your debts. If you stay, the company must also survive.
 
@@ -26,7 +26,7 @@ The browser saves locally at each choice under `receipts-call-2`. Reopen the sam
 node tools/replay.js CODE
 ```
 
-The code contains the seed, setup and answers. It omits names supplied by players. **Go again** starts another season. For a repeatable opening, use a fresh browser profile with a seed such as `/?season=1`.
+The code contains the seed, setup and answers. It keeps the chosen move and omits custom programme text. **Go again** starts another season. For a repeatable opening, use a fresh browser profile with a seed such as `/?season=1`.
 
 ## Checks
 

@@ -15,7 +15,7 @@ import { routes } from '../tools/routes.js';
 
 function ready() {
   const S = newTour(9, { you: { aim: 'climber' }, vic: { aim: 'outlaw' } });
-  S.day = 3;
+  S.day = 5;
   S.tin = 300;
   S.belt = 'vic';
   S.tonight = { keys: 'you', tin: 'ox', cars: {}, matches: [] };
@@ -58,7 +58,7 @@ test('phone · all five gates and all ten nights', () => {
   const S = ready(),
     p = S.seats[0];
   p.packed = 1;
-  for (S.day = 1; S.day <= 10; S.day++) assert.equal(phone(S, p).can, S.day >= 3 && S.day <= 9);
+  for (S.day = 1; S.day <= 10; S.day++) assert.equal(phone(S, p).can, S.day >= 5 && S.day <= 9);
   S.day = 5;
   for (const patch of [{ packed: 0 }, { packed: 5 }, { caught: true }, { called: true }])
     assert.equal(phone(S, { ...p, ...patch }).can, false);
@@ -107,6 +107,7 @@ test('debt · hammer, help and a $20 dip without stubs', () => {
   for (const how of ['hammer', 'vic', 'tin']) {
     const S = ready(),
       p = S.seats[0];
+    S.day = 3;
     S.tonight.tin = 'you';
     if (how === 'tin') p.cash = 40;
     seatOf(S, 'vic').cash = 200;
@@ -154,7 +155,7 @@ test('every face uses the same line when a claim is true or false, then remember
       S.day++;
       assert.ok(remember(page(S, 'you'), id).some((x) => x.includes(line)));
       assert.equal(
-        reveal(S, 3).some((x) => x.includes(line)),
+        reveal(S, 5).some((x) => x.includes(line)),
         !packed
       );
       return line;

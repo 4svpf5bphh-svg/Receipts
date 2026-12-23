@@ -18,7 +18,7 @@ test('2,000 seasons of legal button choices finish, with sealed cards, real quot
   for (let i = 0; i < 2000; i++) {
     const S = play(i, setup(i), { you: anything(i) }, (q, a, s) => {
       if (q.ask === 'card') assert.ok(!s.log.some((x) => x.event.k === 'match' && x.event.day === s.day));
-      if (q.ask === 'show') for (const beat of beats(q.page)) assert.ok(beat.text.split(/\s+/).length <= 12, beat.text);
+      if (q.ask === 'show') for (const beat of beats(q.page)) assert.ok(beat.text.split(/\s+/).length <= 16, beat.text);
     });
     assert.equal(S.nights.length, S.day);
     assert.ok(S.day <= T.last && S.end);

@@ -30,12 +30,12 @@ The six are Vic, Silk, Colt, Birdie, Ox and El Presidente. Each sits in a seat t
 
 This is what the whole game leans on. **Everybody can go. Nobody has to.** Even Ox has a night when he would.
 
-**Packing.** Each night from show 2, if the case isn't packed: chance = `itch × 0.7`, and 0.15 more if they are behind with what they owe. Add half their itch if their car carries the tin, belt or keys. El Presidente adds 0.8 on nights 2 and 3. The Company Man never packs.
+**Packing.** Each night from show 2, if the case isn't packed: chance = `itch × 0.2`, and 0.15 more if they are behind with what they owe. Add half their itch if their car carries the tin, belt or keys. El Presidente adds 0.2 on nights 2 and 3. The Company Man never packs.
 
 **Ringing.** These chances apply to the National when the car can go. Sitting and the bank are separate options in section 4 of the rules.
 
 - If it wouldn't pay what they owe: no.
-- If going tonight, and leaving *you* there, would give them what they came for: `itch × 1.3`.
+- If going tonight, and leaving *you* there, would give them what they came for: `itch × 2.6`.
 - If not: `itch × (0.14 + 0.07 × the number of the show)`.
 - Then multiply by `1 − 0.12 × how much they trust whoever is in the car` (trust goes from −3 to 3).
 - Never more than 95%.
@@ -48,7 +48,7 @@ So being good to somebody makes them slower to leave you. It doesn't make you sa
 
 - Start at 0.5. Add 0.6 × trust.
 - Add 0.5 for a free bed, and 0.15 more for each box that they have lost. Otherwise add 0.2.
-- From show 3 a $300 car adds 1.6 times trust and subtracts 0.95 and 1.1 times danger. On cheaper rides with another carrier, use 0.15 times Word less 1.1 times danger. Packing adds a pull towards valuable cars and the Receipt target. Both scores must exceed 0.3.
+- From show 3 a car meeting tonight’s price adds 1.6 times trust and subtracts 0.95 and 1.1 times danger. On cheaper rides with another carrier, use 0.15 times Word less 1.1 times danger. Packing adds a pull towards valuable cars and the Receipt target. Both scores must exceed 0.3.
 - Trouble adds 0.12 danger shared between the people nearby. Hearsay depends on trust in the speaker. An observed packed case counts six and a denial cannot clear it.
 - Price each side by cash, later payment risk, favours, trust, the job and tonight’s ride. Ask for more or refuse a poor deal. Call in favours and trade silence for unpacking. The road and telephone chances are in `seats/temper.js` following file 8.
 
@@ -85,6 +85,7 @@ The same code runs all six. Only the numbers are different. These are the ones t
 ## 4. What they say
 
 - An NPC talks only through offers, answers, questions and claims, told in its own voice. `story/voices/` has the pattern.
+- Each seat picks one story about why they came for the whole season. A bluff uses a different reason, with a name when needed. Do not volunteer a bluff about leaving the listener behind.
 - **A lie uses the same line as the truth.** Whoever writes a line has to read it twice: once as if it is true, and once as if it isn't. If it only works one way, rewrite it.
 - When a claim is a lie, it should be a lie *for a reason*: to get into a car, to get the tin, to stop somebody else getting it, or to send you after the wrong person. **At least three seasons in four should have a lie told to the player that changed something.** In the last build, it was three in five.
 - **They want things from you.** Somebody who has packed starts being nice to whoever can get them the tin, just as you would. That is the only sign, and it looks exactly like somebody being nice.

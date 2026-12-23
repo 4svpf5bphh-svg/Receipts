@@ -11,7 +11,7 @@ export function tally(kind, n) {
   let days = 0;
   const sample = [],
     extra = {
-      none: 0,
+      none: 0, packed3: 0, gone4: 0,
       full: 0,
       sign: 0,
       wrong: 0,
@@ -41,6 +41,9 @@ export function tally(kind, n) {
     const me = S.seats[0],
       events = S.log.map((x) => x.event),
       causes = S.secret.filter((x) => x.k === 'cause');
+    const cases = S.secret.find(x => x.k === 'cases' && x.day === 3);
+    extra.packed3 += Object.entries(cases?.packed || {}).filter(([id,v]) => id !== 'you' && v).length;
+    extra.gone4 += !!S.gone && S.day <= 4;
     extra.none += !S.secret.some((x) => x.k === 'phone');
     extra.full += S.end === 'stayed';
     extra.sign += S.log.some((x) => (x.see === 'all' || x.see.includes('you')) && x.event.who !== 'you' && x.event.packed);

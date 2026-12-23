@@ -51,8 +51,8 @@ export function player(kind, packed, checks) {
       return (
         careful &&
         pg.day >= 3 &&
-        Object.entries(b.cars).some(([x, y]) => x !== 'you' && y !== 'you' && read(x) > 0.5 && haul(pg, x).value >= T.ask) &&
-        !(p.packed && haul(pg, 'you').value >= T.ask)
+        Object.entries(b.cars).some(([x, y]) => x !== 'you' && y !== 'you' && read(x) > 0.5 && haul(pg, x).value >= T.ask(pg.day)) &&
+        !(p.packed && haul(pg, 'you').value >= T.ask(pg.day))
       );
     if (q.ask === 'dip') return false;
     if (q.ask === 'approach') return { wait: true };
@@ -62,7 +62,7 @@ export function player(kind, packed, checks) {
     function evaluate(x) {
       if (pg.day < T.cars || b.cars[x] || b.cars.you) return -Infinity;
       let v = score(pg, x) + roll(pg, 'car|' + x);
-      const rich = haul(pg, 'you', x).value >= T.ask;
+      const rich = haul(pg, 'you', x).value >= T.ask(pg.day);
       if (careful && pg.day >= T.phone) {
         const keep = ['shepherd', 'kingmaker'].includes(p.aim) && x === p.pick;
         const ready =

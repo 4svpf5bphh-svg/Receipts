@@ -24,7 +24,7 @@ export function proof(r) {
   if (r.why === 'hurt') return x + ' hurt ' + y + ' on purpose.';
   const act =
     k === 'care'
-      ? 'dropped ' + y
+      ? 'failed to protect ' + y
       : k === 'stay'
         ? 'got up'
         : k === 'light'

@@ -10,7 +10,7 @@ December 1984. Seven wrestlers, ten shows, and a company that is nearly bust. Yo
 
 The National has **one job**, and everybody has his number. You have one call for the season, shared between the National, the bank and the office. If you go, you take whatever is in the car with you, and you leave whoever you were riding with at a petrol station, 200 miles from home.
 
-He won't get out of bed for less than **$300** worth. So first you have to be trusted with something. Every night you ask yourself the same thing: *now, or wait?*
+He won't get out of bed for less than **$400 on nights 3 and 4 and $300 from night 5**. He doesn’t believe the company is finished yet. You need that much aboard. So first you have to be trusted with something. Every night you ask yourself the same thing: *now, or wait?*
 
 - **Wait,** and there is more to take. You may never be handed it again, and the person next to you may be thinking the same.
 - **Ring the National,** and if anybody else is ringing the National on the same night, it is engaged. You are both finished, and everybody knows.
@@ -30,7 +30,7 @@ They are always on the main screen, with the face of whoever has them. **Each on
 
 - **Nobody has the tin or the keys two nights running.** Tonight may be your only chance for a week.
 - The belt stays with the champion until somebody beats them.
-- The belt and the keys come to exactly $300. The tin alone usually gets there at about the sixth show.
+- The belt and the keys come to exactly $300, enough from night 5. The tin alone usually gets there at about the sixth show.
 - Whoever has the tin doesn't wrestle that night.
 
 **Giving out the tin.** In the night, each seat writes down one name. You can't write your own, whoever has it now, anybody who has been caught, anybody who is off the card, or the champion when the belt is on the line tomorrow. The most names wins. On a tie, the most Word, and then a lot. Nobody is told who wrote what until the last page. On the first night it is drawn out of a hat. If nobody is left who can have it, Rev looks after it, and it can't be stolen.
@@ -43,7 +43,7 @@ They are always on the main screen, with the face of whoever has them. **Each on
 
 Every night three pairs ride together and one person drives alone. The office pairs off the remaining riders at the bell. Nobody can offer or accept a ride that would strand the tin or keys. **Before the bell, you agree who you ride with,** or take your chances at the bell. It is one of the things that can go into a deal (section 9), it happens as soon as they say yes, and it can't be taken back. Everybody sees the cars, and what each car is worth.
 
-- **What is in the car is in the car.** If one of you has the belt and the other has the keys, then there is $300 in it, and *either of you* could go.
+- **What is in the car is in the car.** If one of you has the belt and the other has the keys, then there is $300 in it, and *either of you* could go from night 5.
 - **The tin and the keys never travel alone.** If you have one and nobody has agreed to ride with you by the bell, the office puts somebody in with you, by lot, from whoever is on their own. The champion can go alone.
 - The belt can change hands after the cars are settled. Work out what a car is worth again after the show.
 - **Going alone** is safe. It costs you half a room, a free bed, and whatever you would have heard.
@@ -54,14 +54,14 @@ This is the question that everybody has to answer every night: *do I get in a ca
 
 The keys holder can take the long way. Snow delays an honest truck one time in six. Either delay costs $20 and cancels every garage stop. The passenger riding with the tin can take $20 on the road.
 
-On nights 3 to 9 both riders in a $300 car choose independently. The tin holder also chooses. Take coffees, sit with the car once a season, call the bank with the tin or call the National if eligible. Sitting or banking blocks a passenger before dialling, preserves their call and earns proof. Sitting without an attempt costs two Word, trust and a night in the car.
+On nights 3 to 9 both riders in a car meeting tonight’s price choose independently. The tin holder also chooses. Take coffees, sit with the car once a season, call the bank with the tin or call the National if eligible. Sitting or banking blocks a passenger before dialling, preserves their call and earns proof. Sitting without an attempt costs two Word, trust and a night in the car.
 
 Banking protects the tin permanently, adds one Word and empties the travelling tin. Savings count towards the mark and cover shortfalls first. On nights 2 to 9 you can instead phone the office at bedtime. It opens a named case after packing. A packed case catches its owner and earns the caller one Word and one Office. A miss costs two Word and trust and gives the accused a receipt. Only the National can be engaged.
 
 **The National.** **You can ring if all of these are true.** The phone screen shows them as a list, with a yes or a no beside each one:
 
 1. It is after show 3 or later, and before show 10. Christmas night, after show 9, is the last time that he answers.
-2. There is $300 or more in the car.
+2. The car meets the asking price of $400 on nights 3 and 4 and $300 from night 5.
 3. Somebody is riding with you.
 4. **Your case was packed on an earlier night** (section 5).
 5. You haven't used your call, and you haven't been caught.
@@ -222,7 +222,7 @@ Each morning there is a 20% chance, for each other person, that you notice one t
 
 ## 11. What you came for
 
-You are dealt two and keep one. So does everybody else, and each person's stays the same all season. The ones with a name are dealt a name.
+You are dealt two and keep one. So does everybody else, and each person's stays the same all season. The ones with a name are dealt a name. No more than two of the six opponents share a reason.
 
 | | If you go | If you stay |
 |---|---|---|
@@ -230,10 +230,10 @@ You are dealt two and keep one. So does everybody else, and each person's stays 
 | **The Outlaw** | You have won two matches that you were booked to lose | The same |
 | **The Receipt** (a name) | **They** are the one that you leave behind | They lose Loser Leaves Town, or they were found guilty and you voted for it **[4, 5]** |
 | **The Kingmaker** (a name) | They are the champion, and you didn't leave them behind | They are the champion at the end |
-| **The Shepherd** (a name) | You have given them $125, they are paid up, and you didn't leave them behind | The same, and they are still here |
-| **The Last Run** | You have had one great match, from show 6 on: you both gave them something big, you both came down safely, and it ended the way it was booked | The same |
+| **The Shepherd** (a name) | You have given them $145, they are paid up, and you didn't leave them behind | The same, and they are still here |
+| **The Last Run** | You have had one great match, from show 3 on: you both gave them something big, you both came down safely, and it ended the way it was booked | The same |
 | **The Draw** | Nobody is more over than you, and you are at 5 or more | The same |
-| **The Company Man** | **He can't.** He never packs | The company is alive, you have 6 Office or more, and you never took from the tin |
+| **The Company Man** | **He can't.** He never packs | The company is alive, you have 5 Office or more, and you never took from the tin |
 
 Nobody ever knows which of you the Company Man is, or if there is one.
 
@@ -318,6 +318,8 @@ Booked to lose: *stay down,* or *get up.* Booked to win: *cover them light,* or 
 - **Hurting them** is never in doubt. They lose the same boxes, and you don't go up. If you had a receipt on them, you are square. If you didn't, they have one on you.
 
 ### The finish
+
+Show the move and cover before counting. A kick-out ends that count. Only a second move and reversed cover can win it for the wrestler who got up. Use the six sequences in file 11. The programme and the names of moves change no odds.
 
 | | They stay down | They get up |
 |---|---|---|

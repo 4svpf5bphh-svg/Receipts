@@ -21,7 +21,7 @@
 | | At most |
 |---|---|
 | A line from somebody | 25 words |
-| A beat in a match | 12 |
+| A beat in a match | 16 |
 | A line in the paper | 20 |
 | A trouble on the road, before the answers | 90 |
 | The last page, for each night | 80 |

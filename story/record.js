@@ -1,5 +1,5 @@
 import { N } from './start.js';
-import { handshake, quote } from './said.js';
+import { askAbout, handshake, quote } from './said.js';
 import { foeOf } from '../rules/state.js';
 
 function line({ ask, a, page: pg, to, offer, who, short }) {
@@ -7,6 +7,7 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
     case 'room':
       return a?.to ? 'Went to see ' + N(a.to) + '.' : null;
     case 'talk':
+      if (a?.ask?.who === to) return askAbout(a.ask.k, to, true);
       if (a?.ask)
         return (
           'You asked ' +
@@ -14,11 +15,14 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
           ' about ' +
           N(a.ask.who) +
           '’s ' +
-          { plan: 'plan', blame: 'account of the incident', case: 'case', aim: 'reason for coming', trust: 'reputation' }[a.ask.k] +
+          { plan: 'plan', blame: 'account of the incident', case: 'case', aim: 'reason for coming', trust: 'reputation' }[
+            a.ask.k
+          ] +
           '.'
         );
-      if (a?.offer) return 'You offered a deal. ' + handshake({ a: 'you', b: to, ...a.offer }).replaceAll('promised', 'would agree');
-      if (a?.tell) return 'Told ' + N(to) + ' ' + quote({ by: 'you', c: a.tell });
+      if (a?.offer)
+        return 'You offered a deal. ' + handshake({ a: 'you', b: to, ...a.offer }).replaceAll('promised', 'would agree');
+      if (a?.tell) return 'Told ' + N(to) + ' ' + quote({ by: 'you', to, c: a.tell });
       if (a?.yes) return 'Shook hands with ' + N(to) + '.';
       return null;
     case 'card': {
@@ -69,10 +73,4 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
       return '$' + short + ' short. You chose ' + N(a) + '.';
   }
 }
-export const record = (trail, S) =>
-  S.nights.map((_, i) =>
-    trail
-      .filter((x) => x.page.day === i + 1)
-      .map(line)
-      .filter(Boolean)
-  );
+export const record = (trail) => trail.map(line).filter(Boolean).join(' ');

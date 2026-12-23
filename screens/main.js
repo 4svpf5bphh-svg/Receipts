@@ -1,3 +1,4 @@
+import { results } from '../story/goals.js';
 import { Game, load, keep } from '../solo/game.js';
 import { $, always, snd, warm, setLooks } from './ui.js';
 import { start } from './start.js';
@@ -52,8 +53,9 @@ function begin(save) {
   render();
 }
 function again() {
+  const last = game.S.end ? results[game.S.seats[0].end] : game.page.me.print?.last;
   game = null;
-  start(begin);
+  start(begin, null, last);
 }
 function render() {
   const g = game,

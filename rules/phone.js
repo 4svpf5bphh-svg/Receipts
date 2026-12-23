@@ -9,7 +9,7 @@ export function phone(S, p) {
     { value, cargo } = haul(S, p.id);
   const checks = {
     open: !S.tonight.late && S.day >= T.phone && S.day <= T.lastCall,
-    enough: value >= T.ask,
+    enough: value >= T.ask(S.day),
     passenger: !!mate,
     packed: !!p.packed && p.packed < S.day,
     call: !p.called && !p.caught

@@ -2,12 +2,12 @@ import { place, draw, btn, face } from './ui.js';
 import { haul } from '../rules/cars.js';
 import { T } from '../rules/table.js';
 import { N, town } from '../story/start.js';
-import { carStory } from '../story/plain.js';
+import { carStory, price } from '../story/plain.js';
 import { wheel } from '../story/road.js';
 export function road({ pg, go, v, view }) {
   const mate = pg.tonight.cars.you,
     { value, cargo } = haul(pg, 'you');
-  const hot = !pg.tonight.late && value >= T.ask && mate && pg.day >= T.phone;
+  const hot = !pg.tonight.late && value >= T.ask(pg.day) && mate && pg.day >= T.phone;
   place('drive');
   const stories = {
     vic: [
@@ -30,8 +30,8 @@ export function road({ pg, go, v, view }) {
     `<div class="head">The road to ${town(pg.day + 1)}</div><div class="space"></div>
     ${mate ? face(mate, line) : line}
     <button class="check load" data-a="load" aria-expanded="${!!v.details}">${cargo.map((x) => `<p><b>$${x.value}</b>The ${x.k}<span>${N(x.owner)}</span></p>`).join('')}
-    <p><b>$${value}</b>In this car<span>${hot ? 'Enough' : mate ? '' : 'Alone'}</span></p></button>
-    ${v.details ? '<p>' + detail + '</p>' : ''}
+    <p><b>$${value}</b>In car · Need $${T.ask(pg.day)}<span>${hot ? 'Enough' : mate ? '' : 'Alone'}</span></p></button>
+    ${v.details ? '<p>' + detail + '</p><p>' + price + '</p>' : ''}
     ${btn('stop', hot || (!pg.tonight.late && pg.day >= T.phone && pg.tonight.tin === 'you' && !pg.me.called) ? 'Stop at the garage' : 'Drive on')}
     ${(hot || pg.tonight.late) && !v.details ? '<p>' + detail + '</p>' : ''}`,
     { load: () => view({ ...v, details: !v.details }), stop: () => go(null) },

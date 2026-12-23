@@ -15,7 +15,6 @@ export const role = (t, x) => {
   if (x === t.keys) return 'drives the truck';
   if (x === t.tin) return 'has the tin';
   if (foe === 'you') return 'your match';
-  if (t.cars.you === x) return 'in your car';
   return foe ? 'wrestles ' + N(foe) : 'off tonight';
 };
 export function referee(t) {
@@ -36,15 +35,18 @@ export function fixture(t, m, second = false) {
     (second ? (t.ref === 'you' ? 'You count this one too.' : N(t.ref || 'rev') + ' counts.') : referee(t))
   );
 }
+export const price =
+  'The National wants $' +
+  T.ask(T.phone) +
+  ' on nights 3 and 4, then $' +
+  T.ask(T.lastCall) +
+  '. He doesn’t believe the company is finished yet.';
 export const lesson =
-  'You have one call for the National, the bank or the office. The National has one job. Whoever rings first with $' +
-  T.ask +
-  ' worth of the company gets it. Nobody would let you take the boys’ money. You drive away while your passenger is in the café, leaving them at the garage. Pack your case the night before. Going is optional. You can stay, look after the tin and win on New Year’s Night.';
+  'One call. The National, the bank or the office. ' +
+  price +
+  ' Pack the night before. Ring first with enough aboard and the job is yours. You take the car and leave your passenger at the garage. Or stay and win on New Year’s Night.';
 export const help = {
-  'The call':
-    'On nights 3 to 9, ring once with a passenger and $' +
-    T.ask +
-    ' aboard to take the job and leave them at the garage. If two ring, both are caught.',
+  'The call': price + ' Ring with a passenger on nights 3 to 9. If two ring, both are caught.',
   'The bank': 'Spend your call to bank the tin at the garage. The money counts towards the mark and covers losses.',
   'The office': 'From night two, spend your call to have a case opened after packing. An empty case costs you two Word.',
   'The car': 'Sit with the car once to stop a passenger leaving. Guess wrong and lose two Word and your bed.',
@@ -73,16 +75,16 @@ export function carStory(pg, x, y, value) {
         : pg.me.caught
           ? ' You were caught.'
           : '');
-  const enough = value >= T.ask,
+  const enough = value >= T.ask(pg.day),
     open = pg.day >= T.phone && pg.day <= T.lastCall;
   const line = !y
     ? 'Nobody can go alone.'
     : !open
       ? 'The phone only works on nights 3 to 9.'
       : !enough
-        ? 'The National wants $' + T.ask + ', so nobody can go in it tonight.'
+        ? 'The National wants $' + T.ask(pg.day) + ', so nobody can go in it tonight.'
         : mine
           ? 'That’s enough. Whoever rings first leaves the other at the garage.'
           : 'That’s enough. If either packed earlier and can still ring, they could leave the other at the garage.';
-  return lead + line + (mine ? ' ' + packed : '');
+  return lead + (enough && open ? 'The National wants $' + T.ask(pg.day) + '. ' : '') + line + (mine ? ' ' + packed : '');
 }

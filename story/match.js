@@ -1,4 +1,5 @@
-import { names } from './plain.js';
+import { printed } from './programme.js';
+import { names, obj } from './plain.js';
 import { N } from './start.js';
 
 const opening = [
@@ -9,143 +10,127 @@ const opening = [
   'There is a dog under the timekeeper’s table.',
   'The front row moves its chairs back a foot.'
 ];
-const falls = {
-  small: [
-    'You keep both feet low. X takes your weight.',
-    'A short fall. X has a hand under your head.',
-    'X lets you down like something borrowed.',
-    'You go over. A hand takes the weight.',
-    '“Breathe,” says X. You can.',
-    'A tidy fall. Somebody opens a flask.'
-  ],
+
+const landings = {
+  small: ['Both feet down quietly.', 'Soft as a pillow.', 'Barely a sound.', 'Nobody spills a drink.'],
   big: [
-    'X catches you. It sounds like a piano being delivered.',
-    'The roof, the lights, then X. They stand.',
-    'X takes your whole weight. The front row jumps.',
-    'You go high enough to see the exit. X catches you.',
-    'Up over the ropes. X takes you on one shoulder.',
-    'The chairs scrape back. X brings you down safely.'
+    'A safe landing. They stand.',
+    'The boards sing. Safe.',
+    'A clean landing. Chairs scrape.',
+    'Perfect. Even the boys clap.'
   ],
   wrong: [
-    'X dropped you. You don’t know if it was meant.',
-    'The big one goes wrong. You can’t tell why.',
-    'X drops you. Accident or not, you can’t tell.',
-    'Your neck hits first. You don’t know if X meant it.',
-    'X drops you from there. You’ll never know why.',
-    'You land alone. You can’t tell if X meant it.'
+    'It lands wrong. The hall hushes.',
+    'A bad landing. Nobody moves.',
+    'It goes wrong. Chairs scrape.',
+    'A hard landing. Bells rattle.'
   ],
   dropped: [
-    'A short fall. X lets go. Everybody sees it.',
-    'X drops you on the easy one. A man whistles.',
-    'It’s a little one. X steps away in plain sight.',
-    'X drops you. Even the boy on the bell knows.',
-    'Nothing big. X lets you hit the boards anyway.',
-    'X leaves you there. They can see it from outside.'
+    'No care taken. Everybody sees.',
+    'Careless. The front row whistles.',
+    'No protection. Everybody sees.',
+    'Careless. The shirt sees it.'
   ],
-  hurt: [
-    'X hurts you. It was meant.',
-    'X puts it in for real.',
-    'X means it. Your teeth meet.',
-    'X hurts you. There’s no question about that one.',
-    'X does it on purpose. You hear it first.',
-    'That was deliberate. X knows you know.'
-  ],
+  hurt: ['Deliberate. No question.', 'That was meant.', 'On purpose. A chair flies.', 'No mistake. That was deliberate.'],
   bigHurt: [
-    'X drops you from the top on purpose.',
-    'The big one. X means to hurt you.',
-    'From up there. X does it deliberately.',
-    'X puts you down hard, on purpose.',
-    'You take the big one. X makes it hurt.',
-    'X hurts you deliberately. It’s a long way down.'
+    'Cruel, and deliberate.',
+    'Meant to hurt. Somebody shouts.',
+    'On purpose. Children look away.',
+    'That was meant. The hall roars.'
   ]
 };
-const other = {
-  small: [
-    'You ease X down.',
-    'X keeps it small. You take the weight.',
-    'You put X down quietly.',
-    'A little one. You give X a hand.',
-    'X rolls over your arm. Both feet touch first.',
-    'You lower X onto the boards.'
-  ],
-  big: [
-    'You catch X. Your shoulder has something to say.',
-    'X comes down sideways. You make the catch.',
-    'You get under X. The hall comes up.',
-    'X hangs there. Your shoulder takes the lot.',
-    'You catch X just above the wood.',
-    'X lands safely. You feel it through your boots.'
-  ],
-  wrong: [
-    'X falls hard. Nobody can tell why.',
-    'X comes down badly. The hall goes quiet.',
-    'You hear X hit the boards. Then nothing.',
-    'X lands on the neck. They stop eating.',
-    'The boards jump. X doesn’t.',
-    'X comes down wrong. A chair falls over.'
-  ],
-  dropped: [
-    'You drop X. They see it.',
-    'X goes down alone. Everybody sees.',
-    'You stand aside. X lands hard.',
-    'You drop X on the easy one.',
-    'You drop X. They can tell.',
-    'The front row watches you let go.'
-  ],
-  hurt: [
-    'You hurt X.',
-    'You put it in. X knows.',
-    'You give X the real thing.',
-    'You leave it in. X feels it.',
-    'You hurt X on purpose.',
-    'You do it to X for real.'
-  ]
-};
-const cycle = (list, i) => list[i % list.length];
-const won = (r) => (r.win === 'you' ? 'You win.' : N(r.win) + ' wins.');
-const result = (r) =>
-  won(r) +
-  (r.title ? ' The belt.' : '') +
-  (r.lean
-    ? ' Wrong count for ' + N(r.lean) + '.'
-    : r.robbed
-      ? ' Stolen.'
-      : r.hold
-        ? ' Nobody claps.'
-        : r.bonus
-          ? ' Both kept faith.'
-          : ' As booked.');
+const big = (k) => ['big', 'wrong', 'bigHurt'].includes(k);
+const cycle = (xs, n) => xs[n % xs.length];
+function fall(pg, history, actor, victim, k) {
+  const previous = history.filter((r) => r.necks[actor]).map((r) => r.necks[r.w === actor ? r.l : r.w]);
+  const moves = printed(pg, actor)[big(k) ? 'big' : 'small'];
+  const move = cycle(moves, previous.filter((x) => big(x) === big(k)).length);
+  const line = cycle(landings[k], previous.filter((x) => x === k).length);
+  const pain = ['small', 'big'].includes(k)
+    ? ''
+    : ' ' + (victim === 'you' ? 'Your' : N(victim) + '’s') + (big(k) ? ' back hurts.' : ' neck hurts.');
+  const lead = actor === 'you' ? 'Your' : N(actor) + '’s';
+  const describe = (name) => lead + ' ' + name + '. ' + line + pain;
+  const full = describe(move);
+  return full.split(/\s+/).length <= 16 ? full : describe(move.split(',')[0]);
+}
+function fin(pg, id) {
+  const move = printed(pg, id);
+  if (id === 'you' && move.fin === move.detail) return move.fin === 'DDT' ? 'a DDT' : 'a ' + move.fin.toLowerCase();
+  return move.fin.replace(/^The /, 'the ');
+}
+export function result(pg, r) {
+  const loser = r.robbed ? r.w : r.l;
+  return (
+    N(r.win) +
+    (r.robbed ? ' kicked out of ' + fin(pg, r.w) + ' and' : '') +
+    ' pinned ' +
+    obj(loser) +
+    ' with ' +
+    fin(pg, r.win) +
+    '.' +
+    (r.hold && !r.robbed ? ' Nobody clapped.' : '') +
+    (r.lean ? ' Wrong count for ' + obj(r.lean) + '.' : '')
+  );
+}
+function cover(pg, a, b, hold) {
+  const mine = a === 'you';
+  const move = printed(pg, a);
+  const hit = mine ? 'You hit ' : N(a) + ' hits ';
+  const shoulders = move.detail === 'Figure-four leglock' ? ' Both shoulders touch.' : '';
+  return {
+    text:
+      hit +
+      fin(pg, a) +
+      '.' +
+      shoulders +
+      ' ' +
+      (mine ? 'You cover ' : N(a) + ' covers ') +
+      obj(b) +
+      (hold ? (mine ? ' and lean.' : ' and leans.') : '.'),
+    covering: a
+  };
+}
 export function beats(pg) {
   const n = pg.nights.at(-1),
     bout = n.results.find((r) => r.necks.you),
     list = [];
+  const count = (text, delay = false) => list.push({ text, count: true, delay });
   if (bout) {
-    const x = bout.w === 'you' ? bout.l : bout.w;
-    const previous = pg.nights
-      .slice(0, -1)
-      .flatMap((n) => n.results)
-      .filter((r) => r.necks.you);
-    const fall = (mine, k) => {
-      const times = previous.filter((r) => r.necks[mine ? 'you' : r.w === 'you' ? r.l : r.w] === k).length;
-      return cycle((mine ? falls : other)[k] || other.hurt, times).replace('X', N(x));
-    };
+    const { w, l, necks, win, hold, lean, robbed } = bout;
+    const x = w === 'you' ? l : w;
+    const history = pg.nights.slice(0, -1).flatMap((n) => n.results);
     list.push(
-      { text: cycle(opening, previous.length) },
-      { text: fall(true, bout.necks.you) },
-      { text: fall(false, bout.necks[x]) },
-      { text: 'One.', count: true },
-      { text: 'Two.', count: true },
-      { text: 'Three. ' + result(bout), count: true, delay: true }
+      { text: cycle(opening, history.filter((r) => r.necks.you).length) },
+      { text: fall(pg, history, x, 'you', necks.you) },
+      { text: fall(pg, history, 'you', x, necks[x]) },
+      cover(pg, w, l, hold)
     );
-    if (bout.hold && bout.w === 'you' && !bout.robbed) list.push({ text: 'You don’t know if they would have stayed there.' });
+    const fast = lean === w,
+      restart = lean === l;
+    count(restart ? 'One. The hand stops.' : 'One.');
+    if (!fast) count(restart ? 'Start again. One. Two.' : 'Two.');
+    if (robbed) {
+      list.push(
+        { text: (l === 'you' ? 'You kick' : N(l) + ' kicks') + ' out. The front row stands up.', delay: true },
+        cover(pg, l, w, false)
+      );
+      count('One. Two.');
+    }
+    const end = hold && !robbed ? ' Nobody claps.' : robbed ? ' Stolen.' : bout.bonus ? ' Both kept faith.' : '';
+    count(
+      (fast ? 'Two! ' : '') +
+        'Three. ' +
+        (win === 'you' ? 'You win.' : N(win) + ' wins.') +
+        (bout.title ? ' The belt.' : '') +
+        end,
+      !fast && !robbed
+    );
   }
   for (const r of n.results)
     if (r !== bout) {
-      const dropped = Object.keys(r.necks).filter((x) => !['small', 'big'].includes(r.necks[x]));
-      list.push({
-        text: N(r.w) + ' v ' + N(r.l),
-        second: result(r) + (dropped.length ? ' ' + names(dropped) + (dropped.length === 1 ? ' was' : ' were') + ' dropped.' : '')
-      });
+      const hurt = Object.keys(r.necks).filter((id) => !['small', 'big'].includes(r.necks[id]));
+      list.push({ text: N(r.w) + ' v ' + N(r.l), second: result(pg, r) + (hurt.length ? ' ' + names(hurt) + ' got hurt.' : '') });
     }
   return list;
 }
@@ -166,8 +151,8 @@ export function paperLines(pg) {
   const dropped = n.results.flatMap((r) => Object.keys(r.necks).filter((x) => !['small', 'big'].includes(r.necks[x])));
   const plural = (xs) => (xs.length > 1 || xs.includes('you') ? ' were ' : ' was ');
   return [
-    n.results.length ? names(n.results.map((r) => r.win)) + ' won last night.' : 'No matches last night.',
-    dropped.length ? names(dropped) + plural(dropped) + 'dropped last night.' : 'Nobody was dropped.',
+    ...(n.results.length ? n.results.map((r) => result(pg, r)) : ['No matches last night.']),
+    dropped.length ? names(dropped) + plural(dropped) + 'hurt last night.' : 'Nobody was hurt.',
     'There is $' +
       n.total +
       ' in the tin. ' +

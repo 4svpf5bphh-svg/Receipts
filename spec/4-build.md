@@ -44,7 +44,7 @@ Each step is a whole game, from the first night to the last page.
 
 **Words for step 1:** about 12,000. Use what is in `old-words/` where it fits (see `6-words.md`). Most lines are under 25 words. If you are writing paragraphs, stop.
 
-For this round also check the four jobs in pairs, the bank, shared call, office, trust and independent seat knowledge. Check seven distinct jobs, the solo driver, the speech, burdens, portraits and six-seat save recovery. Use the balance targets in files 8 and 9 and report misses.
+For this round also check the four jobs in pairs, the bank, shared call, office, trust and independent seat knowledge. Check seven distinct jobs, the solo driver, the speech, burdens, portraits and six-seat save recovery. Use the balance targets in files 8 to 10 and report misses.
 
 ## 4. Tests that have to pass, in every step
 
@@ -56,7 +56,7 @@ Run with `npm test`. Keep it under a minute.
 2. **The secrets.** Change something that a seat couldn't know, and its page doesn't change. Cover, by name: whose case is packed, what somebody came for, who wrote which name, who took from the tin, Office, cash, who could have rung.
 3. **A liberty is an accident.** Play the same big one twice, once as each. The page of every seat except the one who did it must be identical, and so must every word and every beat that the victim sees.
 4. **Held down.** The page of the winner is the same whether the loser had tried to get up or not. So are all the things that can be noticed.
-5. **The phone.** One ring ends the season. Two rings, from the same car or from different ones, catch everybody who rang, and the season goes on. The tin and the keys always have a passenger, if there is anybody to put in. Nobody rings before show 3, after show 9, with less than $300, or with a case that was packed tonight.
+5. **The phone.** One ring ends the season. Two rings, from the same car or from different ones, catch everybody who rang, and the season goes on. The tin and the keys always have a passenger, if there is anybody to put in. Nobody rings before show 3, after show 9, below tonight’s asking price ($400 on nights 3 and 4 and $300 from night 5), or with a case that was packed tonight.
 6. **Every "not tonight" is on the last page,** with the night, who it was, and who was in the car.
 7. **A lie on the last page was really said,** in those words, by that person, on that day.
 8. **Nothing gets stuck.** 2,000 seasons where the player presses anything that they are allowed to press, and every one reaches the last page.

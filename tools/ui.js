@@ -1,3 +1,4 @@
+import { readProgramme } from './programme.js';
 // Start tools/serve.js first. Playwright is a test runner supplied by the host.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function run([goal, { seed, ring, day }]) {
     panels = ['help', 'trouble', 'restart', 'board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
     asked = false,
     returned = false,
-    checkedCar = false,
+    checkedProfiles = false, checkedCar = false,
     time = 0;
   let last = '',
     repeat = 0;
@@ -143,7 +144,7 @@ async function run([goal, { seed, ring, day }]) {
       await p.screenshot({ path: dir + '/' + k + '.jpg', quality: 92 });
     }
     let i = 0;
-    if (['lesson', 'aim'].includes(s) || (s === 'night' && has('office'))) await photo(s);
+    if (['lesson', 'aim', 'register'].includes(s) || (s === 'night' && has('office'))) await photo(s);
     if (['route', 'dip'].includes(s)) await photo(s);
     if (s === 'room' && !has('ring') && text.includes('What went wrong') && !text.includes('Nothing yet.')) await photo('trouble');
     if (s === 'show' && text.includes('shirt')) await photo('show');
@@ -154,7 +155,15 @@ async function run([goal, { seed, ring, day }]) {
     if (s === 'room' && text.includes('Shaken on')) await photo('shake');
     if (s === 'talk' && !has('shake')) await photo('ask');
     if (s === 'card' && text.includes('The finish')) await photo('finish');
+    if (goal === 'quiet' && ((s === 'talk' && has('profile') && !asked && !returned) ||
+      (s === 'room' && has('programme') && text.startsWith('Night 3 ') && !checkedProfiles))) {
+      if (s === 'room') checkedProfiles = true;
+      await readProgramme(p, inspect, photo, text, s === 'room');
+    }
+    if (goal === 'quiet' && s === 'show' && /Silk kicks out|Silk covers you|Three. Silk wins/.test(text))
+      await photo(text.includes('kicks') ? 'kickout' : text.includes('covers') ? 'cover' : 'pin');
     if (s === 'room') {
+      if (has('ring')) assert.ok(await p.locator('.crew').first().evaluate(el => el.getBoundingClientRect().bottom <= innerHeight),text);
       if (has('ring')) {
         if (!met) {
           await photo('first');

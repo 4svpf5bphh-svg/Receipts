@@ -1,3 +1,4 @@
+import { price } from '../story/plain.js';
 import { place, draw, btn, snd, $ } from './ui.js';
 import { T } from '../rules/table.js';
 import { balance } from '../rules/state.js';
@@ -12,7 +13,7 @@ export function phone({ q, pg, go }) {
   draw(
     `<div class="head">One call</div><div class="space"></div>
     <h2>Fallow Cross</h2><div class="check">
-    ${check(c.enough, 'Aboard', '$' + q.value)}
+    ${check(c.enough, 'Need $' + T.ask(pg.day), '$' + q.value)}
     ${check(c.passenger, 'Passenger', N(q.mate))}
     ${check(c.packed, 'Packed', p.packed ? date(p.packed).slice(4) : '')}
     ${check(!p.called, 'Call left')}
@@ -20,7 +21,7 @@ export function phone({ q, pg, go }) {
     ${q.can ? '<p>If two ring, both are caught.</p>' : ''}
     <div class="two">${q.can ? btn('ring', 'Ring the National', 'Leave ' + N(q.mate) + ' here', 'red') : ''}${btn('wait', 'Get the coffees', 'Keep things as they are')}
     ${q.bank ? btn('bank', 'Ring the bank', 'Save $' + pg.tin + ' for good. Gain 1 Word.') : ''}
-    ${q.sit ? btn('sit', 'Sit with the car', 'Once only. Stop a getaway or lose 2 Word and sleep here.') : ''}</div>`,
+    ${q.sit ? btn('sit', 'Sit with the car', 'Once only. Stop a getaway or lose 2 Word and sleep here.') : ''}</div><p>${price}</p>`,
     { ring: () => go(true), wait: () => go(false), bank: () => go('bank'), sit: () => go('sit') },
     'road garage'
   );
@@ -90,7 +91,7 @@ export async function outside({ pg, go, g }) {
   } else if (gone) {
     await place('locker');
     done('In the morning, one peg is bare. Nobody has sat down.', 'morning', 'Read the paper');
-  } else if (!pg.tonight.late && mate && pg.day >= T.phone && haul(pg, 'you').value >= T.ask) {
+  } else if (!pg.tonight.late && mate && pg.day >= T.phone && haul(pg, 'you').value >= T.ask(pg.day)) {
     await place('carnight');
     done(coffees(pg.day), 'quiet');
   } else go(null);

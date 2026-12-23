@@ -14,7 +14,7 @@ const profile = (itch, honest, nerve, tight, care, nosy, grudge, skim, plan, qui
   greed
 });
 export const TEMPER = {
-  presidente: { ...profile(0.54, 0.7, 0.75, 0.2, 0.8, 0.15, 0.2, 0.2, 0.6, 0, 0.1), early: 0.8 },
+  presidente: { ...profile(0.54, 0.7, 0.75, 0.2, 0.8, 0.15, 0.2, 0.2, 0.6, 0, 0.1), early: 0.2 },
   you: profile(0.5, 0.8, 0.2, 0.3, 0.8, 0, 0.5, 0, 0.8, 0, 0.4),
   vic: profile(0.53, 0.6, 0.3, 0.3, 0.75, 0.25, 0.3, 0.15, 0.1, 0, 0.3),
   silk: profile(0.74, 0.35, 0.55, 0.5, 0.5, 0.6, 0.4, 0.45, 0.08, 0, 0.9),
@@ -23,17 +23,17 @@ export const TEMPER = {
   ox: profile(0.4, 0.95, 0.08, 0.3, 0.85, 0.08, 1, 0.05, 1, 0.65, 0.25)
 };
 export const W = {
-  itchPack: 0.7,
+  itchPack: 0.2,
   cargo: 0.5,
   road: 0.6,
   arrears: 0.2,
   stall: 0.5,
   delay: 0.12,
   loyalDelay: 0.24,
-  bank: 0.25,
-  loyalBank: 0.5,
-  enough: 200,
-  name: 0.15,
+  bank: 0.1,
+  loyalBank: 0.36,
+  enough: 250,
+  name: 0.1,
   frame: 0.03,
   reluctant: 0.3,
   watch: 0.24,
@@ -49,7 +49,7 @@ export const W = {
   favour: 0.25,
   pressure: 2,
   behind: 0.15,
-  ring: 1.3,
+  ring: 2.6,
   impatient: 0.14,
   later: 0.07,
   nice: 0.12,

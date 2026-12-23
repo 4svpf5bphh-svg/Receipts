@@ -21,13 +21,15 @@ This is home. You are here for most of the game.
 
 Each envelope says whether you must stay, must go or can do either. The Company Man can be dealt on the first night.
 
-From top to bottom: the night and the town, both bookings with your match first and the name of the person counting each one. **The tin,** with a bar, and a mark for what the bank wants tonight. **The three things,** each with the face of whoever has it. El Presidente’s first morning speech. A line about the town and one about somebody in the room. **The cars:** who is with whom, and what each car is worth. A car worth $300 or more has a red edge, from show 3. **The six, in two rows of three,** with one or two true words under each. **Your six numbers. One line** with what you came for, and what is still missing. Then *Go to the ring*. Below it, *How it works* covers the call, packing, tin, keys, belt, shirt and wall in two sentences each. *Start a new season* takes a second tap to confirm.
+Show the date and town, a line per booking, the company bar with savings, and the tin, keys and belt. All six faces, tonight’s roles and possible rides fit above the fold at 390 × 664. Put Who’s who, trouble, news, cars, numbers, goals and the ring below. A car meeting tonight’s price has a red edge from show 3.
+
+Choose a finisher before entering the first room. Who’s who opens the programme for all seven. The face in a conversation and a completed visit open that person’s page. Use only what the player knows. See file 11 for the printed copy and records.
 
 - Tap a **face** to talk to them. Tap an **empty seat** to ask somebody into your car. Tap the **tin**, the **keys** or the **belt** to see who has had it this season. Tap a **number** to see what moved it. Tap **Hurts** for the bump card.
 - When two of the others agree to ride together, their faces move into a car while you are looking at it. **This is how the player sees that the world goes on without them.**
 - Tap *What went wrong* below the company bar for dates and people nearby. Show live and banked money separately. Ask or tell who was responsible and give a source. A packed-case receipt puts the option to demand unpacking on the face.
 - Tap the bookings to see the board, wall and receipts. The shirt badge says who counts your match.
-- Before the first ride, give the call a page of its own. Explain the National’s one job, $300 of company property, the packed case and why the other rider gets left at the garage. Staying can win too. Repeat the offer in one line on night three.
+- Before the first ride, give the call a page of its own. Explain the National’s one job, $400 on nights 3 and 4 and $300 from night 5 in company property, the packed case and why the other rider gets left at the garage. Staying can win too. Repeat the offer in one line on night three.
 - Tap a car for its occupants, value and what is possible tonight. Say whether your own case is packed. Never disclose somebody else’s case here.
 - In the first season, a thing isn't on the screen until the night when it arrives.
 
@@ -47,9 +49,9 @@ Three big questions, one after the other, each answered with one tap. **Show who
 
 ## 5. The show
 
-Your match in five to seven beats of no more than 12 words, with the picture, the crowd and the count. Tap to go on. The other match in two lines. Under a minute.
+Your match in up to seven beats, or ten for a stolen finish, with moves of at most 16 words, with the picture, the crowd and the count. Tap to go on. The other match in two lines. Under a minute.
 
-- **The count is slow.** One. Two. The gap before three is the best second in the match.
+- **The count is slow.** One. Two. Pause before three or before a kick-out. A fast count runs two and three together. See file 11.
 - A big one that goes wrong has the same beats, words and timing, whether it was meant or not. Use the same list of lines, and pick from it with the same dice.
 - Name the referee during the count. Then the tin moves against the mark. Only let people comment on promises they know were kept or broken.
 
@@ -80,7 +82,7 @@ The Courier, on newsprint. Three or four lines, in this order: what happened, wh
 
 Open with three or four sentences about the season. Explain your aim, each condition and the result, then how often a car could have gone. Show the lie you acted on, the broken promise and the closest missed call when they happened. Give each of the six a portrait page with their aim in words, progress, outcome, debt and something private.
 
-*Every night, one by one* opens the optional record of deals, votes and lies. Lead with trouble, intent, blame, lies and packing. Summarise kept promises together. Always name the subject. A later handshake followed through is a change of mind. *Copy the season* follows the same order and includes the replay code without real names.
+*Every night, one by one* opens the optional record of deals, votes and lies. Choose a date from the index. Use at most 80 words per night, one date, one vote line and one line of visits. Name the haul and highlight a kept promise followed by abandonment, a rival, a false accusation or a lie the player acted on. Always name the subject. A later handshake followed through is a change of mind. *Copy the season* follows the same order and includes the replay code without real names.
 
 ## 9. The look and the sound
 

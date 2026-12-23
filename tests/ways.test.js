@@ -17,7 +17,7 @@ import { problem } from '../story/trouble.js';
 import { morningNotes } from '../story/morning.js';
 function setup(seed = 1) {
   const s = newTour(seed, { you: { aim: 'climber' }, vic: { aim: 'outlaw' } });
-  s.day = 3;
+  s.day = 5;
   s.tin = 350;
   s.tonight = { tin: 'you', keys: 'ox', ref: 'silk', cars: { you: 'vic', vic: 'you' }, matches: [{ w: 'colt', l: 'birdie' }] };
   seatOf(s, 'vic').packed = 2;
@@ -154,6 +154,6 @@ test('a false accusation hurts the innocent player, but only the ending settles 
   claim(s, 'silk', 'ox', { k: 'blame', who: 'you', key: 0, v: 'you', src: 'saw' });
   assert.ok(danger(page(s, 'ox'), 'you') > before);
   assert.equal(danger(page(s, 'colt'), 'you'), before);
-  assert.match(reveal(s, 3)[0], /Vic did it on purpose. Silk blamed you/);
-  assert.match(reveal(s, 4).join(' '), /source didn’t check out/);
+  assert.match(reveal(s, 5).join(' '), /It was Vic. Silk blamed you/);
+  assert.match(reveal(s, 6).join(' '), /source didn’t check out/);
 });

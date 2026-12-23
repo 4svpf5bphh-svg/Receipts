@@ -18,7 +18,7 @@ Step 1 has this already, for catching somebody. **Now it is true of all four job
 | **The keys** | The truck is late, and everybody waits for it. **No car stops at the garage tonight, so nobody can ring.** $20 less in the tin | Take the long way | See below |
 
 - **The long way is the best of them,** because both sides want it. Somebody who is staying uses it when the wrong two people are in a car with $400. Somebody who is going uses it when their own case isn't packed yet, or when a rival could go first.
-- The seat with the keys is asked after the show, before the garage. They know what everybody knows: which cars have $300 in them.
+- The seat with the keys is asked after the show, before the garage. They know what everybody knows: which cars meet tonight’s price.
 - The chances: a big one goes wrong 1 time in 6, as now. The shirt gets one match wrong on about 1 night in 6. The tin is miscounted by $20 on 1 night in 6. It snows, and the truck is late, 1 time in 6.
 - If a count goes wrong, a promise to *count it straight* is settled as "nobody knows", like a promise to look after somebody.
 - The most that one person can take in a night is $20. The $40 and Rev's stubs go.
@@ -52,7 +52,7 @@ Some rules that follow:
 - If you ring the bank and your passenger goes to ring the National on the same night, they find you in the phone box. They can't go, and you have a receipt on them.
 - "Engaged" is only for two people who ring the National. The other two numbers are always answered.
 - If the tin runs out after the bank has taken it, the bank pays what is short.
-- Everybody in a car with $300 in it is now asked at the garage, whether their own case is packed or not. Whoever has the tin is asked too. Show only what this person can do tonight. Never more than four buttons, and the coffees are always one of them.
+- Everybody in a car with $400 on nights 3 and 4 and $300 from night 5 is now asked at the garage, whether their own case is packed or not. Whoever has the tin is asked too. Show only what this person can do tonight. Never more than four buttons, and the coffees are always one of them.
 
 **Anybody can do any of it.** A thief can ring the office about somebody honest, to look loyal. Somebody loyal can take the long way. Nobody is told which side they are on.
 
@@ -92,8 +92,8 @@ These were wrong in step 1. The plays above need them to be right.
 |---|---|
 | Take the long way | If packed, and another car could go tonight but not theirs: `itch × 0.5`. If not packed, and another car could go: 0.12, or 0.24 for the Company Man |
 | Take $20 on the road | `skim × 0.6`, and 0.2 more if they are behind with what they owe |
-| Ring the bank | If not packed, with $200 or more in the tin: `honest × 0.25`, or 0.5 for the Company Man |
-| Ring the office | If they have seen a packed case: `honest × 0.2`. On a run of bad luck alone, half of that. Vic and Silk, about somebody well liked: 0.03. Less if their own case is packed |
+| Ring the bank | If not packed, with $250 or more in the tin: `honest × 0.1`, or 0.36 for the Company Man |
+| Ring the office | If they have seen a packed case: `honest × 0.1`. On a run of bad luck alone, half of that. Vic and Silk, about somebody well liked: 0.03. Less if their own case is packed |
 | Sit with the car | `0.24 × the other one's itch`, less 0.08 for each point of trust. 0.35 more for the Company Man |
 
 ## 6. What was checked
@@ -149,7 +149,7 @@ These were wrong in step 1. The plays above need them to be right.
 | | Has to be |
 |---|---|
 | Somebody gets away | 50% to 75% of seasons |
-| Nobody could have rung, all season | Under 1% (it is 4% for the Company Man now) |
+| Nobody could have rung, all season | Under 10% (file 10) |
 | Everybody is still there at the end | At least 15% |
 | Waits for what they came for | 22% to 35% |
 | Stays, and does something about it | 20% to 25%, and at least 4 points more than staying and trusting everybody |

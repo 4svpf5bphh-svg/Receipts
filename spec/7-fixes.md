@@ -22,12 +22,12 @@ The dot has become the game's grammar: "Dropped · Birdie", "Belt · Silk", "Sil
 
 On the car page, the owner read "A packed case, a passenger and $300 in the car. Either of you could take the job from night 3." They didn't know what it meant, and asked why somebody must be left behind. It also said "either of you" about two other people.
 
-**What to say, in these words or close to them:** the National has one job. It goes to whoever rings him first and brings $300 worth of the company. You can only do it while the other one is in the café, because nobody would let you drive away with the boys' money. So whoever was riding with you is left at the garage. **You never have to do it.** You can also stay, look after the tin, and win on New Year's Night.
+**What to say, in these words or close to them:** the National has one job. It goes to whoever rings him first and brings $400 on nights 3 and 4 and $300 from night 5. You can only do it while the other one is in the café, because nobody would let you drive away with the boys' money. So whoever was riding with you is left at the garage. **You never have to do it.** You can also stay, look after the tin, and win on New Year's Night.
 
 - **Say it once, properly,** before the first ride, on a page of its own. No more than 80 words. Then again in one line on the first night that the phone works.
 - **The car page says what is true of that car tonight,** with the names in it. Samples:
   - *There is $280 in Vic and Birdie's car. The National wants $300, so nobody can go in it tonight.*
-  - *There is $335 in Vic and Birdie's car. That is enough. If one of them has packed a case, they could ring tonight, drive off with it, and leave the other at the garage.*
+  - *From night 5, there is $335 in Vic and Birdie's car. That is enough. If one of them has packed a case, they could ring tonight, drive off with it, and leave the other at the garage.*
   - For your own car, say "you", and say if your own case is packed.
 - **Put a "How it works" button on the room,** with the call, packing, the tin, the keys, the belt, the shirt and the wall, two sentences each. Nobody should have to remember the first page.
 - **When you choose what you came for, say which kind each one is.** The Company Man: *You are here to stay. You can't ring. Your job is to see that nobody else does.* The Receipt: *You have to go.* The others: *You can go or stay.* The Company Man stays in the game as he is, and can be offered in the first season. The owner chose him, set out never to ring, and enjoyed it.
@@ -36,7 +36,7 @@ On the car page, the owner read "A packed case, a passenger and $300 in the car.
 
 The owner saw "On the wall · Colt pinned this on Silk. Colt · Look after Silk · Cover light / Silk · Look after Colt · Stay down". Nothing said which promise was broken, or what pinning does. The receipt already holds the broken promise (`proof.term`). Use it:
 
-> *Colt has pinned a note on the wall for everybody to read. Silk promised to look after him on Thursday, and dropped him. Silk loses 2 Word.*
+> *Colt has pinned a note on the wall for everybody to read. Silk promised to look after him on Thursday, and failed to protect him. Silk loses 2 Word.*
 
 The first time that this happens, add: *Word is how far the boys believe somebody. It decides who gets the tin.*
 
@@ -47,9 +47,9 @@ The first time that this happens, add: *Word is how far the boys believe somebod
 1. **What happened, in three or four sentences.** For the owner's season it would have been: *Ten shows, and nobody rang. There is $515 in the tin, and the bank wanted $400. You finished as champion. You came to keep the company alive, and you did.*
 2. **Why you won or didn't.** What you came for in a sentence, each thing it needed, and if you had it.
 3. **How close it came,** from what really happened. The owner's "Not tonight" page was empty. It could have said: *There was $300 or more in a car on seven nights. Nobody in it had packed. Silk packed on 13 December, and from the 18th nobody would ride with him.*
-4. **The three moments that mattered most,** as sentences: the biggest lie that you believed, a promise broken to you, and the night that somebody nearly went. Leave out any that didn't happen.
+4. **The two or three moments that mattered most (see file 10),** as sentences: the biggest lie that you believed, a promise broken to you, and the night that somebody nearly went. Leave out any that didn't happen.
 5. **The six, one at a time, with their face.** What they wanted in a sentence, how far they got, and one thing that you didn't know. No reason is ever shown by its name alone. Samples from the owner's season:
-   - *Silk was looking after Ox. He had to give Ox $125 and see him paid up, and he did. He had also packed his case on 13 December.*
+   - *Silk was looking after Ox. He had to give Ox $145 and see him paid up, and he did. He had also packed his case on 13 December.*
    - *Vic wanted to drive off and leave Silk at the garage. He never packed. He took $20 out of the tin on the third night.*
    - *Ox wanted to be the biggest name on the poster. He got to 8 Over. You had 10.*
 6. **Then "Every night, one by one"** behind a button, for anybody who wants it: the deals, the votes and the lies, in sentences.

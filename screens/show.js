@@ -1,4 +1,4 @@
-import { place, draw, btn, small, snd, $, held } from './ui.js';
+import { esc, place, draw, btn, small, snd, $, held } from './ui.js';
 import { beats } from '../story/match.js';
 import { bar } from './room.js';
 import { N, burdens, dueLine } from '../story/start.js';
@@ -37,7 +37,7 @@ export function show({ pg, v, go, view }) {
   const reveal = () => {
     snd.hit(b.count ? 'count' : 'big');
     draw(
-      `<p class="lab">The show · ${i + 1} / ${list.length}</p>${b.count ? '<p>' + referee(pg.tonight) + '</p>' : ''}<h2>${b.text}</h2>${b.second ? '<p>' + b.second + '</p>' : ''}
+      `<p class="lab">${b.second ? 'On the same bill' : 'The show · ' + (i + 1) + ' / ' + list.filter((x) => !x.second).length}</p>${b.count ? '<p>' + referee(pg.tonight) + '</p>' : ''}<h2>${esc(b.text)}</h2>${b.second ? '<p>' + esc(b.second) + '</p>' : ''}
     ${btn('beat', i === list.length - 1 ? 'Count the house' : 'Go on')}`,
       { beat: () => view({ i: i + 1 }) }
     );
@@ -60,7 +60,15 @@ export function money({ pg, q, v, view, go }) {
           others('you')
             .map(
               (x) =>
-                '<button data-a="ask" data-v="' + x + '">' + small(x) + N(x) + '<span>' + role(pg.tonight, x) + '</span>' + '</button>'
+                '<button data-a="ask" data-v="' +
+                x +
+                '">' +
+                small(x) +
+                N(x) +
+                '<span>' +
+                role(pg.tonight, x) +
+                '</span>' +
+                '</button>'
             )
             .join('') +
           '</div><p>They can ask for anything once. A refusal means the hammer.</p>' +

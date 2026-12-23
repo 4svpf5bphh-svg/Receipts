@@ -34,6 +34,7 @@ export async function missedPayment(browser, url, inspect, dir) {
   }
   await tap('burden', 'business');
   await tap('pick', '0');
+  await tap('finish');
   await tap('meet', 'vic');
   await tap('tell');
   for (const pick of ['aim', 'receipt', 'ox', 'say']) await tap('pick', pick);
@@ -95,7 +96,7 @@ export async function missedPayment(browser, url, inspect, dir) {
   });
   wall.on('pageerror', (e) => errors.push(e.message));
   await wall.goto(url + '/?season=2');
-  for (const action of ['burden', 'pick', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
+  for (const action of ['burden', 'pick', 'finish', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
     await wall
       .locator('#pane [data-a=' + action + ']')
       .first()
@@ -144,7 +145,7 @@ export async function missedPayment(browser, url, inspect, dir) {
   });
   passenger.on('pageerror', (e) => errors.push(e.message));
   await passenger.goto(url + '/?season=19');
-  for (const action of ['burden', 'pick', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
+  for (const action of ['burden', 'pick', 'finish', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
     await passenger
       .locator('#pane [data-a=' + action + ']')
       .first()

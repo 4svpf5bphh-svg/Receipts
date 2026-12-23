@@ -194,3 +194,9 @@ button:active{filter:brightness(1.25)}
 .room [data-v=trouble] span{display:block;font:15px var(--n)}
 .crew button span{font-size:12.5px}
 #pane .paper{color:var(--ink)}
+
+[data-screen=register] input{display:block;width:100%;padding:10px;background:var(--bone);color:var(--ink);font:18px var(--n)}
+.programme,.rem,.say,#pane h2{overflow-wrap:anywhere}
+.programme h2:last-of-type{color:#86291c}
+.room .crew button span{color:var(--lamp);min-height:15px}
+.room .crew button{padding:3px 0}

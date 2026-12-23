@@ -8,7 +8,7 @@ Everything that has been asked for, designed or built since the first version, a
 |---|---|---|
 | The Cylon | Everybody's own choice, on any night. Nobody is dealt it | 1 |
 | Leaving a mate 200 miles from home | The garage | 1 |
-| Not knowing when to ring | $300, a passenger, a packed case, one call each, and somebody else who might | 1 |
+| Not knowing when to ring | $400 on nights 3 and 4 and $300 from night 5, a passenger, a packed case, one call each, and somebody else who might | 1 |
 | Your neck in their hands (*The Shoot*) | The match | 1 |
 | Promises that nobody can enforce (*The Handshake*) | Deals, and who you ride with | 1 |
 | The morning paper, and leaks (*The Dirt Sheet*) | The Courier, and Doreen | 1, 4 |

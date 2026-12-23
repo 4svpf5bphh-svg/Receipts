@@ -1,25 +1,27 @@
 import { problem } from '../story/trouble.js';
-import { draw, btn, small, mem, item, place, $ } from './ui.js';
+import { draw, btn, small, esc, item, place, $ } from './ui.js';
 import { SEATS, PARTS, T } from '../rules/table.js';
 import { balance, hurts, foeOf, seatOf } from '../rules/state.js';
 import { haul } from '../rules/cars.js';
 import { N, date, town, aimName, target, progress } from '../story/start.js';
 import { VOICE } from '../story/voices/index.js';
-import { help, role, fixture, carStory } from '../story/plain.js';
+import { help, role, fixture, carStory, price } from '../story/plain.js';
 import { speeches, seen, towns } from '../story/ordinary.js';
 import { wall as pinned } from '../story/morning.js';
 import { handshake } from '../story/said.js';
-import { remember } from '../story/remember.js';
+import { programme } from './profile.js';
+import { result } from '../story/match.js';
+import { lines } from '../rules/deals.js';
 import { lookOf } from '../story/looks.js';
 import { proof } from '../story/morning.js';
 import { atBench } from '../story/bench.js';
 import { rideLine } from '../story/road.js';
 
-export function bar(total, d, from = total) {
+export function bar(total, d, from = total, bank) {
   const mark = T.note * d,
     max = Math.max(T.note * T.last, total, from),
     diff = total - mark;
-  return `<div class="tin"><div>Company money <strong>$${total}</strong></div>
+  return `<div class="tin"><div>Company${bank == null ? ' money' : ' · $' + bank + ' banked'} <strong>$${total}</strong></div>
     <div class="meter"><i style="--from:${(Math.max(0, from) / max) * 100}%;width:${(Math.max(0, total) / max) * 100}%"></i>
     <u style="left:${(mark / max) * 100}%"></u></div>
     <p>${diff ? '$' + Math.abs(diff) + (diff > 0 ? ' ahead of' : ' short of') : 'On'} tonight’s mark of $${mark}</p></div>`;
@@ -27,7 +29,7 @@ export function bar(total, d, from = total) {
 const mug = (x) => (x ? small(x) : '<i class="mug empty">–</i>');
 function car(pg, a, b) {
   const { value } = haul(pg, a, b),
-    hot = pg.day >= T.phone && value >= T.ask;
+    hot = pg.day >= T.phone && value >= T.ask(pg.day);
   const label = N(a) + (b ? ' and ' + N(b) : ', empty seat');
   return `<button class="car ${hot ? 'hot' : ''}" aria-label="${label} · $${value}" data-a="car" data-v="${a}">
     <span>${mug(a)}${mug(b)}</span>${hot ? '★ ' : ''}$${value} ${b ? 'together' : 'open'}</button>`;
@@ -45,19 +47,10 @@ function cars(pg) {
   return groups.join('');
 }
 function badge(pg, q, id) {
-  const t = pg.tonight,
-    x = seatOf(pg, id);
-  if (!q.available.includes(id)) return 'you’ve talked';
-  if (id === t.ref) return role(t, id);
-  if (q.visitors.some((y) => y.from === id)) return 'wants a word';
-  if (x.caught) return 'caught';
-  if (x.limp) return 'limping';
-  if (x.out) return 'off tonight';
-  if (t.cars.you === id) return 'with you';
-  if (foeOf(t, id) === 'you') return 'your match';
-  if (pg.receipts.some((r) => r.by === 'you' && r.on === id && r.open)) return 'receipt';
-  if (pg.favours.some((f) => f.by === id && f.to === 'you' && f.open)) return 'owes you';
-  return t.cars[id] ? 'riding' : role(t, id);
+  const t = pg.tonight;
+  const status = !q.available.includes(id) ? 'Visited' : t.cars[id] ? 'With ' + (t.cars[id] === 'you' ? 'you' : N(t.cars[id])) :
+    lines(pg,'you',id).includes('ride') ? 'Ask for a ride' : q.visitors.some(y => y.from === id) ? 'Wants a word' : '';
+  return role(t,id) + '<span>' + status + '</span>';
 }
 const info = {
   tin: 'The boys write one name tonight. Most votes win. Two free beds.',
@@ -109,7 +102,7 @@ function details({ pg, q, v, go, view, again }) {
   const { panel: k } = v,
     t = pg.tonight,
     p = pg.me;
-  const faces = q.available.filter((x) => !t.cars[x]);
+  const faces = q.available.filter(x => lines(pg,'you',x).includes('ride'));
   place(k === 'board' ? 'board' : 'locker');
   let h = '';
   if (k === 'help')
@@ -142,6 +135,7 @@ function details({ pg, q, v, go, view, again }) {
     h = board(t) + '<p>' + target(p) + '</p><h3>On the wall</h3>';
     const wall = pg.log.filter((e) => e.k === 'wall');
     h += wall.map((e) => '<p>' + pinned(pg, e) + '</p>').join('') || '<p>No receipts pinned up.</p>';
+    h += pg.log.filter(e => e.k === 'match').map(e => '<p>' + date(e.day) + ' · ' + esc(result(pg,e)) + '</p>').join('');
     h += '<h3>In your pocket</h3>';
     h +=
       pg.receipts
@@ -160,7 +154,7 @@ function details({ pg, q, v, go, view, again }) {
       }</p>`
       : `<div class="crew">${faces.map((f) => `<button data-a="meet" data-v="${f}">${small(f)}${N(f)}<span>${role(t, f)}</span></button>`).join('')}</div>
       <p>${faces.length ? 'Ask for a ride. A handshake settles it.' : 'No more offers today.'}</p>`;
-    h += '<p>' + carStory(pg, x, y, haul(pg, x).value) + '</p>';
+    h += '<p>' + carStory(pg, x, y, haul(pg, x).value) + '</p><p>' + price + '</p>';
   } else if (info[k]) {
     h = '<p>' + info[k] + '</p>';
     if (k === 'body')
@@ -191,7 +185,7 @@ function details({ pg, q, v, go, view, again }) {
         .reverse()
         .map((e) => '<p>' + date(e.day) + ', ' + (reason[e.why] || N(e.why)) + ' ' + (e.n > 0 ? '+' : '') + e.n + '</p>')
         .join('');
-  } else h = mem(remember(pg, k)) || '<p>Nothing else to say today.</p>';
+  }
   draw(btn('close', 'Back to the room', '', 'alt') + '<h2>' + N(k) + '</h2>' + h, {
     close: () => view({ seen: true }),
     meet: (to) => go({ to, ride: true })
@@ -249,23 +243,25 @@ export function room(ctx) {
     <button class="pinboard" data-a="panel" data-v="board">${t.matches
       .slice()
       .sort((a, b) => Number([b.w, b.l].includes('you')) - Number([a.w, a.l].includes('you')))
-      .map((m, i) => fixture(t, m, i))
+      .map(m => (m.title ? 'Belt · ' : '') + N(m.w) + ' to beat ' + (m.l === 'you' ? 'you' : N(m.l)))
       .join('<br>')} ›</button>
-    ${bar(pg.tin + pg.bank, d)}<button data-a="panel" data-v="trouble">What went wrong › <span>$${pg.bank} banked. $${pg.tin} in the tin. ${p.called ? 'Call spent.' : 'One call left.'}</span></button>
+    ${bar(pg.tin + pg.bank, d, pg.tin + pg.bank, pg.bank)}
     <div class="three">${Object.entries(own)
       .map(
         ([k, x]) =>
           `<button data-a="panel" data-v="${k}">${mug(x)}<b>The ${k}</b>${x ? (x === 'presidente' ? 'Presidente' : N(x)) : k === 'tin' ? 'Rev' : k === 'belt' ? 'Vacant' : 'Nobody'}</button>`
       )
       .join('')}</div>
-    <div class="local"><p>${towns[d - 1]}</p>${t.speech != null ? '<p>' + speeches[t.speech] + '</p>' : ''}<p>${seen[d - 1]}</p>${d === T.first && q.available.includes('vic') ? '<p>Tap Vic to hear his offer.</p>' : d === T.phone ? '<p>From tonight, a packed case and $300 aboard let a caller take the job and leave their passenger.</p>' : ''}</div>
-    ${d >= T.cars ? `<div class="lab">Who’s riding together</div><div class="cars" aria-live="polite">${cars(newCars ? previous.page : pg)}</div>` : ''}
     <div class="crew">${SEATS.slice(1)
       .map(
         (x) =>
           `<button data-a="meet" data-v="${x}">${small(x).replace(x + '.jpg', x + (lookOf(pg, x) ? '-' + lookOf(pg, x) : '') + '.jpg')}<b>${x === 'presidente' ? 'Presidente' : N(x)}</b>${badge(pg, q, x)}</button>`
       )
       .join('')}</div>
+    <div class="two"><button data-a="programme">Who’s who</button><button data-a="panel" data-v="trouble">What went wrong ›</button></div>
+    <p>$${pg.tin} in the tin. ${p.called ? 'Call spent.' : 'One call left.'}</p>
+    <div class="local"><p>${towns[d - 1]}</p>${t.speech != null ? '<p>' + speeches[t.speech] + '</p>' : ''}<p>${seen[d - 1]}</p>${d === T.first && q.available.includes('vic') ? '<p>Tap Vic to hear his offer.</p>' : d === T.phone ? '<p>Tonight the National wants $' + T.ask(d) + ' aboard.</p>' : ''}</div>
+    ${d >= T.cars ? `<div class="lab">Who’s riding together</div><div class="cars" aria-live="polite">${cars(newCars ? previous.page : pg)}</div>` : ''}
     <div class="stats">${Object.entries(stats)
       .map(
         ([k, n]) =>
@@ -276,7 +272,8 @@ export function room(ctx) {
     <div class="ticket">${btn('ring', 'Go to the ring')}</div><div class="two"><button data-a="panel" data-v="help">How it works</button><button data-a="panel" data-v="restart">Start a new season</button></div>`,
     {
       ring: () => go(null),
-      meet: (to) => (q.available.includes(to) ? go({ to }) : view({ panel: to })),
+      programme: () => programme(pg, () => room(ctx)),
+      meet: to => q.available.includes(to) ? go({to}) : programme(pg, () => room(ctx), to),
       panel: (k) => view({ panel: k }),
       car: (id) => view({ panel: 'car', id })
     },

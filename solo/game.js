@@ -73,6 +73,7 @@ const b64 = (u) =>
   un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const through = async (u, s) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
 export async function toCode({ seed, setup, answers }) {
+  if (setup.print) setup = { ...setup, print: { move: setup.print.move } };
   const u = new TextEncoder().encode(JSON.stringify([seed, setup, answers]));
   try {
     return 'C2.' + b64(await through(u, new CompressionStream('deflate-raw')));

@@ -30,10 +30,10 @@ export function remember(pg, who) {
         2,
         N(who) +
           (['small', 'big'].includes(fall)
-            ? ' caught you.'
+            ? ' kept you safe.'
             : fall === 'wrong'
-              ? ' dropped you. You don’t know if it was meant.'
-              : ' dropped you on purpose.')
+              ? ' made the move. You landed wrong.'
+              : ' hurt you on purpose.')
       );
     }
   }

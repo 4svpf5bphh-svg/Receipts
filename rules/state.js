@@ -43,16 +43,22 @@ export function newTour(seed, setup = {}) {
   };
   for (const id of SEATS) {
     const roll = (label) => hash(seed + '|start|' + id + '|' + label);
-    const mine = setup[id]?.aim ? setup[id] : pick(choices(seed, id), roll('keep'));
+    let mine = setup[id]?.aim ? setup[id] : pick(choices(seed, id), roll('keep'));
+    const available = (aim) => S.seats.filter((p) => p.id !== 'you' && p.aim === aim).length < T.aimLimit;
+    if (!available(mine.aim)) mine = { aim: pick(AIMS.filter(available), roll('redraw')) };
     const body = Object.fromEntries(PARTS.map((k) => [k, T.start.box]));
     body[pick(PARTS, roll('sore'))]--;
     S.seats.push({
+      storyLuck: roll('story'),
+      ...(id === 'you' ? { print: setup[id]?.print } : {}),
       id,
       body,
       aim: mine.aim,
       pick: NAMED.includes(mine.aim) ? mine.pick || pick(others(id), roll('pick')) : null,
       burden:
-        id === 'presidente' ? pick(['family', 'ex', 'business'], roll('burden')) : setup[id]?.burden || pick(BURDENS, roll('burden')),
+        id === 'presidente'
+          ? pick(['family', 'ex', 'business'], roll('burden'))
+          : setup[id]?.burden || pick(BURDENS, roll('burden')),
       cash: T.start.cash,
       over: T.start.over,
       word: T.start.word,
@@ -132,6 +138,18 @@ export function change(S, p, k, n, why) {
   const before = p[k];
   p[k] = Math.max(0, Math.min(k === 'cash' || k === 'arrears' ? Infinity : T.max, before + n));
   if (before !== p[k]) p.changes.push({ day: S.day, k, why, n: p[k] - before });
+  if (k === 'word' && before !== p[k]) {
+    const reason = {
+      bank: 'Banked the tin',
+      caught: 'Caught',
+      wall: 'On the wall',
+      office: 'Office inspection',
+      robbed: 'Stolen finish',
+      deal: 'Kept the deal',
+      dropped: 'Careless move'
+    }[why];
+    if (reason) note(S, 'all', 'reputation', { id: p.id, reason, n: p[k] - before });
+  }
 }
 export function tick(S, p, k) {
   if (p.body[k]) p.body[k]--;

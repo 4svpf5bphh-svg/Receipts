@@ -1,3 +1,4 @@
+import { T } from '../rules/table.js';
 import { player, habits } from './bots.js';
 import { haul } from '../rules/cars.js';
 import { witnessed, suspicion, rumour } from '../seats/worth.js';
@@ -35,8 +36,8 @@ export function strategy(kind, packed, changes) {
         !!s.slow &&
         pg.day >= 3 &&
         pg.day <= 9 &&
-        !(p.packed && haul(pg, 'you').value >= 300) &&
-        Object.entries(t.cars).some(([x, y]) => x !== 'you' && y !== 'you' && haul(pg, x).value >= 300)
+        !(p.packed && haul(pg, 'you').value >= T.ask(pg.day)) &&
+        Object.entries(t.cars).some(([x, y]) => x !== 'you' && y !== 'you' && haul(pg, x).value >= T.ask(pg.day))
       );
     if (q.ask === 'ring') {
       if (s.go && base(q)) return true;
