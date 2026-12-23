@@ -37,7 +37,7 @@ Everything that has been asked for, designed or built since the first version, a
 | Pills | The man in the alley | 2 |
 | The slate, a push, being buried, the hat | The office | 2 |
 | Good guys and bad guys | What a robbery does to you | 2 |
-| Wrestlers' court | Opens somebody's case | 4 |
+| Wrestlers' court | Opens somebody's case. See `13-court.md` | 1, fifth round |
 | Shooting on the microphone | A way to spend a receipt | 4 |
 | Telling the office | A way to spend a receipt | 4 |
 | Night troubles, going out with the boys, being arrested | The road. Each one touches the car, the case or the money | 4 |

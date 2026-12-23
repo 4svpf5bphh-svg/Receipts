@@ -21,6 +21,11 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 
 Where files 8 to 11 differ from files 1 to 5, they win, and the later one wins over the earlier. When both are in, update pull request 3, and stop.
 
+**Next, and not yet.** Don't start either of these until the owner sends you to it by name:
+
+12. `spec/12-one-thing-at-a-time.md`, with `spec/mock/round-4.html`: one decision on each screen, and a notice board
+13. `spec/13-court.md`: wrestlers' court, ahead of the cupboard and the money
+
 Don't start step 2 of `spec/4-build.md` until the owner has played this round.
 
 ## Never
