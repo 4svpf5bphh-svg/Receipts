@@ -8,6 +8,8 @@ import { newTour, page } from '../rules/state.js';
 import { SEATS } from '../rules/table.js';
 import { lookOf } from '../story/looks.js';
 import { VOICE } from '../story/voices/index.js';
+import { Game, newSave, toCode, fromCode } from '../solo/game.js';
+import { asText } from '../story/lastpage.js';
 import { anything } from './helpers.js';
 
 const setup = s => ({ you: { aim: ['outlaw', 'lastrun', 'draw', 'receipt', 'shepherd'][s % 5], pick: SEATS[1 + s % 5], burden: 'family' } });
@@ -48,6 +50,15 @@ test('a face never gives a lie away: the look is the same whatever they have sai
     for (const { id } of q.page.seats) if (id !== 'you') { const l = lookOf(q.page, id); seen[l] = true; assert.equal(l, lookOf(quiet, id)); }
   });
   assert.deepEqual(Object.keys(seen).sort(), ['', 'friendly', 'guarded']);
+});
+
+test('the copied text covers every day, has no holes in it, and its code plays the same tour back', async () => {
+  for (let s = 0; s < 60; s++) {
+    const save = { ...newSave(s, 'Nobody'), setup: setup(s).you }, g = new Game(save), a = anything(s); while (g.q) g.answer(a(g.q));
+    const code = await toCode(save), text = asText(g.S, 'Nobody', g.trail, code), again = new Game(await fromCode(code));
+    for (const w of [/undefined|NaN|\[object|null|\{/]) assert.ok(!w.test(text), text.match(/.*(undefined|NaN|\[object|null|\{).*/)?.[0]);
+    assert.equal(text.match(/WHAT I DID ON/g).length, 3); assert.equal(asText(again.S, 'Nobody', again.trail, code), text);
+  }
 });
 
 test('the season: whatever anybody presses, a tour finishes, and nobody goes below nothing', () => {

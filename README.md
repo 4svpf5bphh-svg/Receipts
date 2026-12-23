@@ -31,4 +31,5 @@ A betrayal game about wrestlers on the road in December 1984. It is played solo,
     npm test                 every check, about half a minute
     npm run seasons          thousands of automated tours, with different kinds of player
     node tools/serve.js      open the game at http://localhost:8000
+    node tools/replay.js R1.abc   play back a tour from the code at the end of the copied text
     node tools/ui.js 6       press everything on the real screens (needs the line above, and Playwright)
