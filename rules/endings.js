@@ -1,22 +1,33 @@
-// What everybody came for, and who got it.
-import { KEEP } from './table.js';
+import { T } from './table.js';
 import { seatOf } from './state.js';
-
-/* Works from a seat's own page as well, so that the game can always say where you stand */
-export function standing(aim, me, seats, log) {
-  const who = seats.find(p => p.id === me.pick), top = Math.max(...seats.map(p => p.over));
-  if (aim === 'outlaw') return me.robs > 0;
-  if (aim === 'lastrun') return !!me.great;
-  if (aim === 'draw') return me.over === top;
-  if (aim === 'receipt') return who.over < me.over && who.over <= 3;
-  if (aim === 'shepherd') return who.over >= 4 && me.over >= 3;
+import { haul } from './cars.js';
+export function aimed(S, p, left = null, going = false) {
+  switch (p.aim) {
+    case 'climber':
+      return going ? haul(S, p.id).cargo.some((x) => x.k === 'belt') : S.belt === p.id && S.day === T.last;
+    case 'outlaw':
+      return p.robs >= T.outlaw;
+    case 'receipt':
+      return going && left === p.pick;
+    case 'kingmaker':
+      return S.belt === p.pick && left !== p.pick;
+    case 'shepherd':
+      return p.gave >= T.fund && !seatOf(S, p.pick).arrears && left !== p.pick && S.gone !== p.pick;
+    case 'lastrun':
+      return p.great;
+    case 'draw':
+      return p.over >= T.draw && S.seats.every((q) => q.over <= p.over);
+    case 'company':
+      return !going && p.office >= T.loyal && !p.skim;
+  }
 }
 export function ending(S) {
-  const towns = S.nights.filter(n => n.ok).length, saved = towns >= KEEP, seats = {};
+  const alive = S.tin >= T.note * S.day;
   for (const p of S.seats) {
-    const got = standing(p.aim, p, S.seats, S.log), held = S.receipts.filter(r => r.on === p.id && r.open);
-    seats[p.id] = { got, wins: saved && got, paid: p.paid, clean: saved && got && p.paid && !held.length, receipts: held.length };
+    if (S.gone === p.id) p.end = S.clear ? (S.good ? 'win' : 'away') : 'lost';
+    else if (S.left === p.id) p.end = 'left';
+    else if (!alive || p.arrears) p.end = 'lost';
+    else p.end = aimed(S, p, S.left) ? 'win' : 'standing';
   }
-  return { towns, saved, seats };
+  return S;
 }
-export { seatOf };

@@ -4,38 +4,83 @@ import { newTour, page } from '../rules/state.js';
 import { tour } from '../rules/tour.js';
 import { answer as npc } from '../seats/npc.js';
 
-const KEY = 'receipts-tour-1';
-export const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s?.v === 1 ? s : null; } catch { return null; } };
-export const keep = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* a private window. The game still works, and is forgotten */ } };
+const KEY = 'receipts-call-1';
+export const load = () => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    return s?.v === 1 ? s : null;
+  } catch {
+    return null;
+  }
+};
+export const keep = (s) => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* a private window. The game still works, and is forgotten */
+  }
+};
 export const newSave = (seed, name) => ({ v: 1, seed, name, setup: {}, answers: [] });
 
 export class Game {
   constructor(save) {
-    this.save = save; this.S = newTour(save.seed, { you: { name: save.name, ...save.setup } }); this.run = tour(this.S); this.seen = 0; this.q = null; this.trail = [];
+    this.save = save;
+    this.S = newTour(save.seed, { you: { name: save.name, ...save.setup } });
+    this.run = tour(this.S);
+    this.seen = 0;
+    this.q = null;
+    this.trail = [];
     this.step(this.run.next());
     for (let i = 0; i < save.answers.length; i++) {
       const [ask, a] = save.answers[i];
-      if (!this.q || this.q.ask !== ask) { save.answers.length = i; break; }          // the rules have changed since. Carry on from here
+      if (!this.q || this.q.ask !== ask) {
+        save.answers.length = i;
+        break;
+      } // the rules have changed since. Carry on from here
       this.go(a);
     }
   }
   step(r) {
     while (!r.done && r.value.seat !== 'you') r = this.run.next(r.value.seat ? npc(r.value) : undefined);
-    this.q = r.done ? null : r.value; this.page = this.q?.page || page(this.S, 'you'); this.fresh = this.page.log.filter(e => e.i >= this.seen);
+    this.q = r.done ? null : r.value;
+    this.page = this.q?.page || page(this.S, 'you');
+    this.fresh = this.page.log.slice(this.seen);
   }
   /* the trail is every question and what you answered, with what you could see happen next. The last page is made from it */
-  go(a) { const x = { ...this.q, a }; this.trail.push(x); this.seen = this.S.log.length; this.step(this.run.next(a)); x.events = this.fresh; }
-  answer(a) { this.save.answers.push([this.q.ask, a ?? null]); keep(this.save); this.go(a); }
+  go(a) {
+    const x = { ...this.q, a };
+    this.trail.push(x);
+    this.seen = this.page.log.length;
+    this.step(this.run.next(a));
+    x.events = this.fresh;
+  }
+  answer(a) {
+    this.save.answers.push([this.q.ask, a ?? null]);
+    keep(this.save);
+    this.go(a);
+  }
 }
 
 /* a tour as a short piece of text, so that somebody else can play exactly the same one back. It has no name in it */
-const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const b64 = (u) =>
+    btoa(String.fromCharCode(...u))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, ''),
+  un64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const through = async (u, s) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(s)).arrayBuffer());
 export async function toCode({ seed, setup, answers }) {
   const u = new TextEncoder().encode(JSON.stringify([seed, setup, answers]));
-  try { return 'R1.' + b64(await through(u, new CompressionStream('deflate-raw'))); } catch { return 'R0.' + b64(u); }          // an old phone can't squash it
+  try {
+    return 'C1.' + b64(await through(u, new CompressionStream('deflate-raw')));
+  } catch {
+    return 'C0.' + b64(u);
+  } // an old phone can't squash it
 }
 export async function fromCode(code) {
-  const u = un64(code.trim().slice(3)), [seed, setup, answers] = JSON.parse(new TextDecoder().decode(code.trim().startsWith('R1.') ? await through(u, new DecompressionStream('deflate-raw')) : u));
+  const u = un64(code.trim().slice(3)),
+    [seed, setup, answers] = JSON.parse(
+      new TextDecoder().decode(code.trim().startsWith('C1.') ? await through(u, new DecompressionStream('deflate-raw')) : u)
+    );
   return { ...newSave(seed, 'Replay'), setup, answers };
 }

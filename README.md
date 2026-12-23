@@ -1,37 +1,40 @@
 # Receipts
 
-> **The next version is described in [`spec/`](spec/1-rules.md), and hasn't been built yet.** To build it, start with [`AGENTS.md`](AGENTS.md). The rest of this page is about the older game that is in the code now.
+December 1984. Six wrestlers, ten shows and one job at the National. You have until Christmas to pay $270. To leave, you need a passenger, a case packed on an earlier night and $300 worth of company property in the car. Your passenger can make the same call.
 
-A betrayal game about wrestlers on the road in December 1984. It is played solo, against five NPCs. Later, friends can take over their places.
+## Play The Call
 
-**This is step 1 of 7: the five.** Three nights, with the other five wrestlers, their deals and their lies.
+Use a recent Node.js (tested with Node 24). From this directory run
 
-## Where things are
+```sh
+node tools/serve.js
+```
 
-| Folder | What is in it |
-|---|---|
-| `rules/` | What happens. `table.js` holds every price, bonus and limit |
-| `seats/` | How an NPC decides. `temper.js` is what makes the five different from each other |
-| `story/` | Every word that you read. One file for each voice |
-| `screens/` | What you see and press, one file for each kind of screen |
-| `solo/` | Runs the game on one phone, and saves it there |
-| `art/` | Portraits and places |
-| `tests/` | The checks that have to pass before anything goes out |
-| `tools/` | Automated tours, and a way to open the game on a computer |
+Open [localhost:8000](http://localhost:8000) in a browser. If that port is busy, run `PORT=3100 node tools/serve.js` and open [localhost:3100](http://localhost:3100). The helper only serves static files on this computer. The game itself is plain HTML, CSS and JavaScript with relative paths, local art and fonts, and synthesised sound. There is no install or build.
 
-## The rules for the code
+Pick who you owe and keep one of the two envelopes. Tap Vic on the first evening. Tap a slot to change the deal or ask him a question. The board shows who is booked to win. Your card stays open until you seal it.
 
-1. `rules/` and `seats/` know nothing about words, screens or saving.
-2. A seat decides from its **page**, which holds only what that wrestler knows. NPCs and people are asked the same questions.
-3. The words are given a page as well, so a line can't give a lie away. Only `story/lastpage.js` is told the truth.
-4. Every throw of the dice has a label made from the tour, the day and the seat. One seat's choices never move another seat's luck.
-5. No file is longer than 300 lines. There are no libraries and there is no build step.
-6. **No keys, passwords or personal details in any file.** This repository is public.
+Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls catch everybody who rang. To win, get what you came for and cover your debts. If you stay, the company must also survive.
 
-## Commands
+## Save and replay
 
-    npm test                 every check, about half a minute
-    npm run seasons          thousands of automated tours, with different kinds of player
-    node tools/serve.js      open the game at http://localhost:8000
-    node tools/replay.js R1.abc   play back a tour from the code at the end of the copied text
-    node tools/ui.js 6       press everything on the real screens (needs the line above, and Playwright)
+The browser saves locally at each choice under `receipts-call-1`. Reopen the same address to resume. An earlier game's save is left alone. Private browsing may discard the save.
+
+**Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
+
+```sh
+node tools/replay.js CODE
+```
+
+The code contains the seed, setup and answers. It omits names supplied by players. **Go again** starts another season. For a repeatable opening, use a fresh browser profile with a seed such as `/?season=1`.
+
+## Checks
+
+- `npm test` checks the rules, privacy, NPC replacement, dialogue, replay, four reachable garage outcomes and 2,000 random seasons.
+- `npm run seasons` plays 4,000 seasons per player strategy against the five seats. It prints outcomes, the eight aims and a sample of first decisions. The careful strategies use controlled readings of the cases for comparison. The game never gives the five these readings.
+- `node spec/sim.mjs step1` runs the design's reference model for The Call. `node spec/sim.mjs` runs its full reference model. Both are independent of the playable game.
+- With the static helper running, `node tools/ui.js review` plays four seasons and a muted missed-payment scenario by touch in Chromium at 390 × 664 and writes the review pictures. Omit the directory to leave the pictures alone. The test host needs Playwright and Chromium. Use `NODE_PATH` for an external Playwright installation, `CHROMIUM` for a browser executable and `URL` for a different local address.
+
+## Source
+
+The design and build order live in [spec](spec/4-build.md). This build covers step 1. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other five answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.

@@ -1,36 +1,80 @@
-// Which screen comes next. The game asks a question, and the screen for that question answers it.
-import { Game, load } from '../solo/game.js';
-import { $, always, scenes, snd, warm, setLooks } from './ui.js';
-import { title } from './start.js';
-import { morning } from './board.js';
-import { approach, move, answer, told, question, counter, between } from './talk.js';
+import { Game, load, keep } from '../solo/game.js';
+import { $, always, snd, warm, setLooks } from './ui.js';
+import { start } from './start.js';
+import { room, paper } from './room.js';
+import { talk, question } from './talk.js';
 import { card } from './card.js';
-import { show } from './show.js';
-import { owed, night, room, inCase } from './night.js';
+import { show, money } from './show.js';
+import { night } from './night.js';
+import { road } from './road.js';
+import { phone, outside } from './phone.js';
 import { end } from './end.js';
-import { diaryPage, bodyPage } from './book.js';
 import { lookOf } from '../story/looks.js';
-import { SHOWS } from '../rules/table.js';
-import { TOWNS } from '../story/start.js';
+import { SEATS, T } from '../rules/table.js';
 
-const SCREEN = { morning, approach, move, answer, told, question, counter, card, owed, night, room, case: inCase };
-let game = null;
-
-const bar = () => {
-  if (!game) { $('#top').innerHTML = ''; return; } const p = game.page;
-  $('#top').innerHTML = `<span>${TOWNS[SHOWS[p.day].id].d.slice(0, 3)} ${SHOWS[p.day].date} Dec</span><span>$${p.me.cash}</span><span class="r"><button data-a="body">Body</button><button data-a="diary">Diary</button><button data-a="sound">${snd.state.on ? 'Sound on' : 'Sound off'}</button></span>`;
+const screens = {
+  approach: paper,
+  room,
+  talk,
+  question,
+  card,
+  show,
+  owed: money,
+  debt: money,
+  help: money,
+  envelope: money,
+  night,
+  road,
+  ring: phone,
+  outside,
+  end
 };
-async function next() {
-  bar(); setLooks(Object.fromEntries(game.page.seats.filter(s => s.id !== 'you').map(s => [s.id, lookOf(game.page, s.id)]))); const before = [...between(game), ...show(game)];
-  await scenes(before, () => game.q ? SCREEN[game.q.ask](game, a => { game.answer(a); return next(); }) : end(game, home));
+let game;
+function sound() {
+  $('#top').innerHTML =
+    '<button data-a="sound" aria-label="Toggle sound" aria-pressed="' +
+    snd.state.on +
+    '">' +
+    (snd.state.on ? 'Sound on' : 'Muted') +
+    '</button>';
 }
-const begin = save => { game = new Game(save); return next(); };
-export const home = () => { game = null; setLooks({}); bar(); $('#book').hidden = true; $('#call').textContent = ''; return title(load(), begin); };
-
-const book = html => { const b = $('#book'); b.innerHTML = `<div class="in">${html}</div>`; b.hidden = false; b.scrollTop = 0; b.focus(); };
-Object.assign(always, {
-  body: () => book(bodyPage(game.page, game.save)), diary: () => book(diaryPage(game.page)), shut() { $('#book').hidden = true; }, home,
-  sound() { snd.toggle(); bar(); }
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#book').hidden = true; });
-home().then(warm);
+always.sound = () => {
+  snd.toggle();
+  sound();
+};
+function begin(save) {
+  game = new Game(save);
+  keep(save);
+  render();
+}
+function again() {
+  game = null;
+  start(begin);
+}
+function render() {
+  const g = game,
+    ask = g.q?.ask || 'end',
+    pg = g.page;
+  if (ask !== 'outside') document.querySelector('#plate').classList.remove('snow');
+  const v = g.save.view || {};
+  const go = (a) => {
+    delete g.save.view;
+    g.answer(a);
+    render();
+  };
+  const view = (next) => {
+    g.save.view = next;
+    keep(g.save);
+    render();
+  };
+  if (ask === 'approach' && pg.day === T.first) return go({ wait: true });
+  document.body.dataset.screen = ask;
+  $('#top').hidden = ask === 'outside';
+  setLooks(Object.fromEntries(SEATS.slice(1).map((x) => [x, lookOf(pg, x)])));
+  screens[ask]({ g, pg, q: g.q, v, go, view, again });
+}
+sound();
+const save = load();
+if (save?.setup?.aim) begin(save);
+else again();
+warm();

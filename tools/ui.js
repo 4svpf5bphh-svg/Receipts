@@ -1,23 +1,211 @@
-// Plays the real screens at iPhone size, and presses anything. Fails on an error, a stuck screen or a word that didn't get filled in.
-//   node tools/ui.js [tours] [folder for pictures]     (needs node tools/serve.js running)
+// Start tools/serve.js first. Playwright is a test runner supplied by the host.
 import { createRequire } from 'node:module';
+import { existsSync, mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { missedPayment } from './debt-route.js';
+import { routes } from './routes.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const tours = +process.argv[2] || 5, dir = process.argv[3], b = await chromium.launch(), problems = new Set(), words = new Set();
-await Promise.all(Array.from({ length: tours }, async (_, n) => {
-  const p = await (await b.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, reducedMotion: 'reduce' })).newPage(); let shot = 0;
-  p.on('pageerror', e => problems.add('error: ' + e.stack.slice(0, 300))); p.on('console', m => m.type() === 'error' && !/fonts|ERR_/.test(m.text()) && problems.add('console: ' + m.text()));
-  await p.goto('http://localhost:8000'); await p.waitForSelector('[data-a=new]'); await p.fill('#nm', 'Fusion');
-  for (let i = 0; i < 400; i++) {
-    const text = await p.innerText('#pane'); if (/undefined|NaN|\{|\[object|null/.test(text)) problems.add('words: ' + text.match(/.{0,80}(undefined|NaN|\{|\[object|null).{0,60}/)[0]); text.split('\n').forEach(t => words.add(t));
-    const wide = await p.evaluate(() => document.querySelector('#pane').scrollWidth > document.querySelector('#pane').clientWidth); if (wide) problems.add('too wide: ' + text.slice(0, 80));
-    if (dir && n < 2) await p.screenshot({ path: `${dir}/${n}-${String(shot++).padStart(3, '0')}.jpg`, type: 'jpeg', quality: 70 });
-    if (await p.locator('[data-a=copy]').count()) break;
-    if (i % 40 === 20 && await p.locator('#top [data-a=diary]').count()) { await p.click('#top [data-a=diary]'); const t = await p.innerText('#book'); if (/undefined|NaN|\{/.test(t)) problems.add('diary: ' + t.match(/.{0,80}(undefined|NaN|\{).{0,60}/)[0]); await p.click('[data-a=shut]'); await p.click('#top [data-a=body]'); await p.click('[data-a=shut]'); if (n) { await p.reload(); await p.waitForSelector('[data-a=back]'); await p.click('[data-a=back]'); await p.waitForTimeout(60); } }
-    const seal = p.locator('#pane [data-a=seal]');
-    if (await seal.count()) { const rows = p.locator('.pick'); for (let k = 0; k < await rows.count(); k++) { const o = rows.nth(k).locator('button:not([disabled])'); await o.nth(Math.floor(Math.random() * await o.count())).click(); } await seal.click(); }
-    else { const o = p.locator('#pane button:not([disabled])'), c = await o.count(); if (!c) { problems.add('stuck: ' + text.slice(0, 200)); break; } await o.nth(Math.floor(Math.random() * c)).click(); }
-    await p.waitForTimeout(25); if (i === 399) problems.add('never ended');
+const dir = process.argv[2],
+  url = process.env.URL || 'http://127.0.0.1:8000';
+if (dir) mkdirSync(dir, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
+});
+const saved = new Set(),
+  errors = [],
+  visited = new Set();
+let steps = 0,
+  max = 0;
+const cases = routes();
+assert.equal(Object.keys(cases).length, 4);
+console.log(cases);
+
+function inspect() {
+  const pane = document.querySelector('#pane'),
+    screen = document.body.dataset.screen;
+  const buttons = [...pane.querySelectorAll('button:not([disabled])')];
+  if (!buttons.length) return null;
+  const range = document.createRange();
+  range.setStart(pane, 0);
+  range.setEndBefore(buttons[0]);
+  const walk = document.createTreeWalker(range.cloneContents(), NodeFilter.SHOW_TEXT);
+  let words = 0;
+  while (walk.nextNode())
+    words += walk.currentNode.textContent
+      .trim()
+      .split(/\s+/)
+      .filter((x) => /[A-Za-z0-9]/.test(x)).length;
+  const problems = [];
+  for (const el of [pane, ...pane.querySelectorAll('*')]) {
+    const box = el.getBoundingClientRect();
+    if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) problems.push('overflow ' + el.className);
+    if (box.left < -1 || box.right > innerWidth + 1) problems.push('outside ' + el.className);
+    if (parseFloat(getComputedStyle(el).fontSize) < 12.5) problems.push('small text ' + el.className);
   }
-}));
-await b.close(); console.log(problems.size ? [...problems].join('\n\n') : `${tours} tours on the real screens, no problems`);
-if (dir) (await import('node:fs')).writeFileSync(`${dir}/words.txt`, [...words].join('\n')); process.exitCode = problems.size ? 1 : 0;
+  for (const b of document.querySelectorAll('button')) {
+    if (!b.getClientRects().length) continue;
+    const box = b.getBoundingClientRect();
+    if (box.width < 44 || box.height < 44) problems.push('small target ' + b.outerHTML);
+    if (b.scrollHeight > b.clientHeight + 1) problems.push('clipped ' + b.outerHTML);
+  }
+  if (document.documentElement.scrollWidth > innerWidth) problems.push('page width');
+  return {
+    screen,
+    words,
+    problems,
+    text: pane.innerText,
+    outcome: document.body.dataset.outcome,
+    buttons: buttons.map((x) => ({
+      a: x.dataset.a,
+      v: x.dataset.v,
+      t: x.innerText,
+      pressed: x.getAttribute('aria-pressed')
+    }))
+  };
+}
+async function run([goal, { seed, ring, day }]) {
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 664 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  });
+  p.on('pageerror', (e) => {
+    errors.push(e.stack);
+    console.error(e.stack);
+  });
+  p.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  p.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  p.setDefaultTimeout(20000);
+  await p.goto(url + '/?season=' + seed);
+  await p.evaluate(() => document.fonts.ready);
+  let met = false,
+    result = false,
+    reloaded = false,
+    panels = ['board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
+    asked = false,
+    time = 0;
+  let last = '',
+    repeat = 0;
+  for (let count = 0; count < 500; count++) {
+    await p.waitForSelector('#pane button', { state: 'attached' });
+    const state = await p.evaluate(inspect);
+    if (!state) continue;
+    const { screen: s, text, words, buttons: bs, problems, outcome } = state;
+    if (last === s + text) {
+      if (++repeat > 4) throw Error('stalled ' + s + ' ' + text);
+    } else repeat = 0;
+    last = s + text;
+    if (process.env.TRACE) console.log(count, s, text.slice(0, 35));
+    visited.add(s);
+    steps++;
+    if (!['end', 'debt'].includes(s)) max = Math.max(words, max);
+    if (words > (['end', 'debt'].includes(s) ? 90 : 40)) problems.push(words + ' words');
+    if (/undefined|NaN|\{|\[object|null/.test(text)) problems.push('unfilled text');
+    if (problems.length) console.error('problem', s, problems, text.slice(0, 70));
+    if (problems.length) errors.push([goal, s, problems, text.slice(0, 100)]);
+    const has = (a) => bs.some((b) => b.a === a);
+    const find = (a, v) => bs.findIndex((b) => b.a === a && (v === undefined || b.v === v));
+    async function photo(k) {
+      if (!dir || saved.has(k)) return;
+      saved.add(k);
+      await p.waitForTimeout(200);
+      await p.screenshot({ path: dir + '/' + k + '.jpg', quality: 92 });
+    }
+    let i = 0;
+    if (s === 'room') {
+      if (has('ring')) {
+        if (!met) {
+          await photo('first');
+          i = find('meet', 'vic');
+          met = true;
+        } else if (goal === 'quiet' && panels.length) {
+          i = find('panel', panels.shift());
+        } else {
+          if (/Night [4-9] of/.test(text)) {
+            if (!saved.has('room')) {
+              await p.waitForTimeout(740);
+              await photo('room');
+            }
+          }
+          i = find('ring');
+        }
+      } else i = find('close');
+    } else if (s === 'talk') {
+      if (has('shake')) {
+        await photo('face');
+        if (goal === 'quiet' && !asked) {
+          i = find('ask');
+          asked = true;
+        } else i = find('shake');
+      } else i = find('pick');
+    } else if (s === 'card') {
+      if (text.includes('Your neck')) await photo('card');
+      if (text.includes('Their neck') && !reloaded && goal === 'quiet') {
+        await p.reload();
+        await p.waitForSelector('#pane button');
+        assert.equal(await p.innerText('#pane'), text);
+        reloaded = true;
+      }
+      i = has('seal') ? find('seal') : text.includes('Your neck') ? bs.findLastIndex((x) => x.a === 'pick') : find('pick');
+    } else if (s === 'night')
+      i = find('pack', 'true') >= 0 && bs[find('pack', 'true')].pressed !== 'true' ? find('pack', 'true') : find('seal');
+    else if (s === 'road' && has('stop')) {
+      if (text.includes('Enough')) await photo('car');
+      i = find('stop');
+    } else if (s === 'ring') {
+      await photo('garage');
+      i = find(ring ? 'ring' : 'wait');
+    } else if (s === 'outside') {
+      if (outcome === goal) {
+        result = true;
+        if (goal === 'left' || goal === 'engaged') assert.ok(Date.now() - time >= (goal === 'left' ? 3000 : 2000));
+        await photo(goal);
+      }
+    } else if (s === 'approach') await photo('paper');
+    else if (s === 'debt') i = find('hammer');
+    else if (s === 'end') {
+      if (!has('back')) {
+        await photo('last');
+        const savedDay = await p.evaluate(
+          () => JSON.parse(localStorage.getItem('receipts-call-1')).answers.filter((x) => x[0] === 'card').length
+        );
+        assert.equal(savedDay, day);
+      }
+      if (has('again')) {
+        assert.ok(result, goal + ' was not seen');
+        console.log(goal, 'through night', day, 'in', count, 'taps');
+        await p.locator('[data-a=again]').tap();
+        await p.waitForSelector('[data-a=burden]');
+        await p.close();
+        return;
+      }
+      i = find('next');
+    }
+    assert.ok(i >= 0, JSON.stringify(state));
+    const pos = await p.evaluate((i) => {
+      const b = document.querySelectorAll('#pane button:not([disabled])')[i];
+      b.scrollIntoView({ block: 'nearest' });
+      const rect = b.getBoundingClientRect(),
+        x = rect.x + rect.width / 2,
+        y = rect.y + rect.height / 2;
+      if (document.elementFromPoint(x, y)?.closest('button') !== b) throw Error('covered ' + b.outerHTML);
+      return { x, y };
+    }, i);
+    time = Date.now();
+    await p.touchscreen.tap(pos.x, pos.y);
+  }
+  throw Error('stuck ' + goal + ' ' + (await p.innerText('#pane')));
+}
+try {
+  for (const pair of Object.entries(cases)) await run(pair);
+  console.log(steps, 'checks. Maximum before first button', max, 'words.', [...visited]);
+  assert.deepEqual(errors.slice(0, 10), []);
+  await missedPayment(browser, url, inspect);
+} finally {
+  await browser.close();
+}

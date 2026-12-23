@@ -1,69 +1,161 @@
-// The day: one seat can go to one person, and two at most can come to it. Everything said is an offer, an answer, a question or a claim.
-import { T, AIMS } from './table.js';
-import { page, note, seatOf, others, throwFor, matchOf, secret } from './state.js';
-import { dealt, lines, same, sane, shake } from './deals.js';
+import { T, SEATS } from './table.js';
+import { ask, note, others, seatOf, secret, shuffle } from './state.js';
+import { shake, valid } from './deals.js';
+import { ride } from './cars.js';
 
-export function* talking(S) {
-  const came = Object.fromEntries(S.seats.map(p => [p.id, 0]));
-  let queue = S.seats.map(p => p.id).sort((a, b) => throwFor(S, 'turn|' + a) - throwFor(S, 'turn|' + b));
-  const waited = new Set();
-  while (queue.length) {
-    const id = queue.shift(), free = others(id).filter(x => came[x] < T.visits);
-    const go = yield { seat: id, ask: 'approach', page: page(S, id), free, last: waited.has(id) || !queue.length };
-    if (go?.wait && !waited.has(id) && queue.length) { waited.add(id); queue.push(id); continue; }
-    if (!go?.to || !free.includes(go.to)) continue;
-    came[go.to]++; note(S, 'all', 'met', { a: id, b: go.to }); yield* visit(S, id, go.to);
-  }
-}
-
-/* One visit. Whoever came can ask one thing, say one thing and offer one thing, in any order. A question never shuts the door */
-function* visit(S, a, b) {
-  const done = new Set();
-  for (;;) {
-    const mv = yield { seat: a, ask: 'move', page: page(S, a), to: b, done: [...done], dealt: dealt(S, a, b) };
-    if (!mv || mv.do === 'leave' || done.has(mv.do)) return; done.add(mv.do);
-    if (mv.do === 'ask') yield* question(S, a, b, mv);
-    if (mv.do === 'tell') { claim(S, a, b, mv.claim); yield { seat: b, ask: 'told', page: page(S, b), from: a }; }
-    if (mv.do === 'offer') yield* offer(S, a, b, mv.give, mv.want);
-  }
-}
-function* question(S, a, b, { q, about }) {
-  const c = yield { seat: b, ask: 'question', page: page(S, b), from: a, q, about };
-  if (c) claim(S, b, a, { ...c, asked: { q, about } }); else note(S, [a, b], 'silent', { who: b, to: a, q, about });
-}
-const legal = (S, x, y, term) => lines(page(S, x), x, y).some(l => same(l, term));
-function* offer(S, a, b, give, want) {
-  if (dealt(S, a, b) || !sane(give, want) || !legal(S, a, b, give) || !legal(S, b, a, want)) return;
-  note(S, [a, b], 'offer', { a, b, give, want });
-  let asked = false;
-  for (;;) {
-    const r = yield { seat: b, ask: 'answer', page: page(S, b), from: a, give, want, asked };
-    if (r?.ask && !asked) { asked = true; yield* question(S, b, a, r.ask); continue; }
-    if (r?.yes) return void shake(S, a, b, give, want);
-    if (r?.counter && sane(r.counter.give, want) && legal(S, a, b, r.counter.give)) {
-      note(S, [a, b], 'counter', { a, b, give: r.counter.give, want });
-      const y = yield { seat: a, ask: 'counter', page: page(S, a), from: b, give: r.counter.give, want };
-      if (y?.yes) return void shake(S, a, b, r.counter.give, want);
-    }
-    return void note(S, [a, b], 'refused', { who: b, to: a, give, want, why: ['trust', 'price', 'aim'].includes(r?.no) ? r.no : 'price' });
-  }
-}
-
-/* A claim: something that a seat says is so. It is written down with who said it. If it is true is written somewhere else */
-const KINDS = ['plan', 'aim', 'word', 'did', 'nothing'];
 export function claim(S, by, to, c) {
-  if (!c || !KINDS.includes(c.k)) return;
-  const e = note(S, [by, to], 'claim', { by, to, c: { k: c.k, who: c.who ?? by, v: c.v ?? null, to: c.to ?? null, term: c.term ?? null, pick: c.pick ?? null, src: c.src ?? null, asked: c.asked ?? null } });
-  S.said = S.said || []; S.said.push({ i: e.i, day: S.day, by, to, c: e.c });
+  if (!c || !SEATS.includes(c.who)) return;
+  const p = seatOf(S, c.who);
+  // Repetitions in this conversation are public to both parties. Keep the count with the original claim.
+  const prior = S.log.filter(
+    ({ event: e }) => e.k === 'claim' && e.by === by && e.to === to && e.c.k === c.k && e.c.v === c.v
+  ).length;
+  const said = note(S, [by, to], 'claim', { by, to, c, prior });
+  let actual;
+  if (c.k === 'aim') actual = { v: p.aim, pick: p.pick };
+  if (c.k === 'case') actual = { v: !!p.packed };
+  if (c.k === 'trust') actual = { v: seatOf(S, by).trust[c.who] >= 0 };
+  const heard = S.log.some(
+    ({ event: e }) =>
+      e.k === 'claim' &&
+      e.by === c.src &&
+      e.to === by &&
+      e.c.k === c.k &&
+      e.c.who === c.who &&
+      e.c.v === c.v &&
+      (e.c.pick ?? null) === (c.pick ?? null)
+  );
+  const saw =
+    by === p.id ||
+    S.log.some(
+      ({ see, event: e }) =>
+        see.includes(by) &&
+        e.who === p.id &&
+        ['sight', 'case'].includes(e.k) &&
+        (c.k === 'aim' ? e.aim : c.k === 'case' && e.packed != null)
+    );
+  secret(S, 'said', { said, actual, source: c.src === 'saw' ? saw : SEATS.includes(c.src) ? heard : true });
 }
-/* worked out only when the season is over, or when the show has shown it */
-export function truthOf(S, said) {
-  const { c, day, by } = said;
-  if (c.k === 'aim') return AIMS.includes(c.v) ? seatOf(S, c.who).aim === c.v && (seatOf(S, c.who).pick ?? null) === (c.pick ?? null) : null;
-  if (c.k === 'word') return S.deals.some(d => d.day <= day && [[d.a, d.b, d.give], [d.b, d.a, d.want]].some(([x, y, t]) => x === c.who && y === c.to && same(t, c.term)));
-  if (c.k === 'plan') { const f = S.secret.find(x => x.k === 'finish' && x.day === day && (x.w === c.who || x.l === c.who)); if (f) return f.l === c.who ? (c.v === 'up') === f.up : (c.v === 'hold') === f.hold;
-    const s = S.secret.find(x => x.k === 'shirt' && x.day === day && x.who === c.who); return s ? (c.v === 'straight') === !s.bent : null; }
-  if (c.k === 'did') return S.secret.some(x => x.k === 'took' && x.who === c.who);
-  return null;
+export function truthOf(S, x) {
+  const {
+    said: { c, day },
+    actual,
+    source
+  } = x;
+  let fact = actual;
+  if (c.k === 'plan') {
+    const bout = S.secret.find((e) => e.day === day && e.k === 'cards' && [e.w, e.l].includes(c.who));
+    const ref = S.secret.find((e) => e.day === day && e.k === 'shirt' && e.who === c.who);
+    const took = S.secret.some((e) => e.day === day && e.k === 'took' && e.who === c.who);
+    fact = {
+      v: bout
+        ? (bout.w === c.who ? bout.first : bout.second).finish
+        : ref
+          ? ref.bent
+            ? 'bend'
+            : 'straight'
+          : took
+            ? 'take'
+            : 'count'
+    };
+  }
+  return { fact, source, true: source && fact?.v === c.v && (c.pick ?? null) === (fact?.pick ?? null) };
 }
-export { matchOf, secret };
+
+// Offers always face the seat holding the question. Asking or telling keeps the hand open.
+function* visit(S, a, b, opening) {
+  note(S, 'all', 'met', { a, b });
+  let offer = opening,
+    rounds = 0;
+  for (;;) {
+    const move = yield ask(S, a, 'talk', { to: b, offer, rounds });
+    if (!move) return;
+    if (move.ask) {
+      const c = yield ask(S, b, 'question', { from: a, ...move.ask });
+      if (c) claim(S, b, a, c);
+      else note(S, [a, b], 'silent', { by: b, to: a });
+    } else if (move.tell) claim(S, a, b, move.tell);
+    else if (move.yes && offer) {
+      if (!shake(S, a, b, offer.give, offer.want)) note(S, [a, b], 'refused', { by: b, to: a, why: 'price' });
+      return;
+    } else if (move.offer && rounds <= T.counters) {
+      const { give, want } = move.offer;
+      if (!valid(S, a, b, give, want)) {
+        note(S, [a, b], 'refused', { by: b, to: a, why: 'price' });
+        return;
+      }
+      offer = { give: want, want: give };
+      [a, b] = [b, a];
+      rounds++;
+    } else {
+      if (offer) note(S, [a, b], 'refused', { by: a, to: b, why: move.no || 'price' });
+      return;
+    }
+  }
+}
+export function* talking(S) {
+  const plans = {},
+    pending = {},
+    met = {},
+    later = [];
+  const order = shuffle(SEATS, S.seed + '|' + S.day + '|visits');
+  for (const id of SEATS) {
+    plans[id] = (yield ask(S, id, 'approach')) || {};
+    pending[id] = [];
+    met[id] = [];
+  }
+  const free = (a, b) => others(a).includes(b) && !met[a].includes(b);
+  function* meet(a, b, offer) {
+    met[a].push(b);
+    met[b].push(a);
+    yield* visit(S, a, b, offer);
+  }
+  // Invitations are made before any car moves. A visitor waits for the other seat to open the door.
+  if (S.day === T.first) order.sort((a, b) => Number(b === 'vic') - Number(a === 'vic'));
+  const waiting = SEATS.some((x) => plans[x].wait);
+  const occupied = () => Object.keys(S.tonight.cars).length > 0;
+  for (const a of order) {
+    const { to: b, offer, tell } = plans[a];
+    if (!offer || !free(a, b) || pending[b].length >= T.visits) continue;
+    if (waiting && occupied() && !plans[b].wait && offer.give.concat(offer.want).includes('ride')) {
+      later.push({ a, b, offer, tell });
+      continue;
+    }
+    if (tell && !plans[b].wait) claim(S, a, b, tell);
+    pending[b].push({ from: a, offer });
+    if (!plans[b].wait && valid(S, b, a, offer.give, offer.want)) yield* meet(b, a, offer);
+  }
+  const pairs = [];
+  for (const a of order)
+    for (const b of others(a))
+      if (a < b && free(a, b)) {
+        const score = Math.min(plans[a].rides?.[b], plans[b].rides?.[a]);
+        if (!plans[a].wait && !plans[b].wait && score > 0) pairs.push({ a, b, score });
+      }
+  pairs.sort((x, y) => y.score - x.score);
+  for (const { a, b } of pairs)
+    if (!(waiting && occupied()) && ride(S, a, b)) {
+      met[a].push(b);
+      met[b].push(a);
+      if (SEATS.some((x) => plans[x].wait)) break;
+    }
+  for (const id of SEATS) {
+    for (;;) {
+      const available = others(id).filter((x) => free(id, x));
+      const visitors = pending[id].filter((x) => available.includes(x.from));
+      const choice = yield ask(S, id, 'room', { available, visitors });
+      if (!available.includes(choice?.to)) break;
+      const incoming = visitors.find((x) => x.from === choice.to);
+      const offer = incoming?.offer;
+      if (incoming && plans[choice.to].tell) claim(S, choice.to, id, plans[choice.to].tell);
+      yield* meet(id, choice.to, offer && valid(S, choice.to, id, offer.want, offer.give) ? offer : null);
+    }
+  }
+  for (const { a, b, offer, tell } of later)
+    if (free(a, b) && pending[b].length < T.visits && valid(S, b, a, offer.give, offer.want)) {
+      pending[b].push({ from: a, offer });
+      if (tell) claim(S, a, b, tell);
+      yield* meet(b, a, offer);
+    }
+  for (const { a, b } of pairs) if (free(a, b)) ride(S, a, b);
+}

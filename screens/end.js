@@ -1,23 +1,50 @@
-// The last page: how you did, and then everything that was hidden.
-import { $, draw, btn, ps, place } from './ui.js';
-import { lastPage, asText } from '../story/lastpage.js';
+import { place, btn, draw, ps, esc, $ } from './ui.js';
+import { standings, results, ending, reveal, nearly, asText } from '../story/lastpage.js';
+import { date, town, aimName } from '../story/start.js';
 import { toCode } from '../solo/game.js';
-import { AIMS } from '../story/start.js';
 
-export async function end(g, home) {
-  await place('arena'); const S = g.S, o = S.over, y = o.seats.you, others = S.seats.filter(p => p.id !== 'you' && o.seats[p.id].wins).length;
-  const h = y.clean ? 'You won, and you got out clean' : y.wins ? 'You won' : 'You didn\'t win';
-  const t = [`You kept ${['none', 'one', 'two', 'all three'][o.towns]} of the towns. ${o.saved ? 'The company is still going.' : 'The company is finished. A man from the National is measuring the ring.'}`,
-    `${AIMS[S.seats[0].aim].n}: ${y.got ? 'you got what you came for.' : 'you didn\'t get what you came for.'}`,
-    y.paid ? 'You paid what you owed.' : 'You didn\'t pay what you owed.', y.receipts ? `${y.receipts === 1 ? 'There is one receipt' : `There are ${y.receipts} receipts`} out there with your name on.` : 'Nobody has a receipt on you.'];
-  if (o.saved) t.push(others ? `${['', 'One', 'Two', 'Three', 'Four', 'All five'][others]} of the others got what they came for as well.` : 'None of the others got what they came for.');
-  const text = asText(S, g.save.name, g.trail, await toCode(g.save));                  // ready before the press, or an iPhone won't copy it
-  const sum = () => draw(`<h2>${h}</h2>${ps(t)}${btn('truth', 'What was true', 'Every lie, and who told it')}`, { truth });
-  const truth = () => draw(`<h2>What was true</h2><div class="paper">${lastPage(S).map(([a, l]) => `<div class="sec"><h3>${a}</h3>${ps(l)}</div>`).join('')}</div>
-    <h3>One question for you</h3><p>Did you ever change your mind about somebody? Who, and what did it?</p>${btn('copy', 'Copy all of this as text', 'What you did, what was true, and a code to play it back')}<div id="txt"></div>${btn('again', 'Go round again', 'They will want different things next time', 'alt')}`, {
-    async copy() {
-      const s = text; try { await navigator.clipboard.writeText(s); $('#txt').innerHTML = '<p role="status">Copied. You can paste it into the chat.</p>'; }
-      catch { $('#txt').innerHTML = '<p role="status">Your phone wouldn\'t let me copy it. Press and hold the text to select it.</p>'; const a = document.createElement('textarea'); a.readOnly = true; a.value = s; a.setAttribute('aria-label', 'Your three nights as text'); $('#txt').append(a); a.select(); }
-    }, again: home });
-  sum();
+
+function pages(lines) {
+  const pages = [''];
+  for (const text of lines) {
+    if ((pages.at(-1) + ' ' + text).trim().split(/\s+/).length > 80) pages.push('');
+    pages[pages.length - 1] += text + '\n';
+  }
+  return pages.map((x) => x.trim().split('\n'));
+}
+export function end({ g, v, view, again }) {
+  const S = g.S,
+    p = S.seats[0];
+  place(S.gone === 'you' ? 'office' : S.left === 'you' ? 'car' : S.gone ? 'locker' : 'ring');
+  const sections = [{ title: 'The six', lines: standings(S) }];
+  S.nights.forEach((_, i) =>
+    pages(reveal(S, i + 1)).forEach((lines) => sections.push({ title: date(i + 1) + ' · ' + town(i + 1), lines }))
+  );
+  const calls = S.nights.flatMap((_, i) => nearly(S, i + 1));
+  for (const lines of pages(calls.length ? calls : ['Nobody passed up a call.'])) sections.push({ title: 'Not tonight', lines });
+  const i = v.i ?? -1,
+    s = sections[i];
+  const next = sections[i + 1];
+  const copy = async () => {
+    const text = asText(S, 'You', g.trail, await toCode(g.save));
+    try {
+      await navigator.clipboard.writeText(text);
+      $('[data-a=copy]').textContent = 'Copied';
+    } catch {
+      draw('<textarea readonly aria-label="Your season">' + esc(text) + '</textarea>' + btn('back', 'Back'), {
+        back: () => view(v)
+      });
+      $('textarea').select();
+    }
+  };
+  const front = `<p class="lab">Receipts · ${date(S.day)}</p><h2>${results[p.end]}</h2>
+    <p class="say">${ending(S)}</p><p>${aimName(p)} · ${town(S.day)}</p>`;
+  draw(
+    (s ? btn('back', '‹ Previous', '', 'alt') + '<div class="paper"><h3>' + s.title + '</h3>' + ps(s.lines) + '</div>' : front) +
+      (next ? btn('next', i < 0 ? 'What they came for' : next.title) : '') +
+      btn('copy', 'Copy the season', '', 'alt') +
+      (!next ? btn('again', 'Go again') : ''),
+    { copy, again, next: () => view({ i: i + 1 }), back: () => view({ i: i - 1 }) },
+    'low'
+  );
 }

@@ -1,66 +1,155 @@
-// The whole world, and the page that each seat is allowed to see of it.
-import { T, PARTS, SEATS, SHOWS, AIMS, NAMED } from './table.js';
+import { T, PARTS, SEATS, AIMS, NAMED, BURDENS } from './table.js';
 import { hash, pick, shuffle, throwFor } from './dice.js';
-
-export const seatOf = (S, id) => S.seats.find(p => p.id === id);
-export const others = id => SEATS.filter(x => x !== id);
-
-/* setup: { you: { name, aim, pick, burden } }. Anything that is left out is dealt */
+export { throwFor, shuffle };
+export const seatOf = (S, id) => S.seats.find((p) => p.id === id);
+export const others = (id) => SEATS.filter((x) => x !== id);
+export const matchOf = (t, id) => t.matches.find((m) => m.w === id || m.l === id);
+export const foeOf = (t, id) => {
+  const m = matchOf(t, id);
+  return m && (m.w === id ? m.l : m.w);
+};
+export const hurts = (p) => PARTS.reduce((n, k) => n + T.start.box - p.body[k], 0);
+export const later = (day) =>
+  Object.entries(T.due)
+    .filter(([d]) => +d > day)
+    .map(([, v]) => v);
+export const balance = (p, day) => p.arrears + later(day).reduce((a, b) => a + b, 0);
+export function choices(seed, id) {
+  const key = seed + '|start|' + id;
+  return shuffle(AIMS, key + '|aim')
+    .slice(0, T.choices)
+    .map((aim) => ({
+      aim,
+      pick: NAMED.includes(aim) ? pick(others(id), hash(key + '|' + aim)) : null
+    }));
+}
 export function newTour(seed, setup = {}) {
-  const S = { v: 1, seed, day: 0, stage: 'morning', seats: [], log: [], deals: [], receipts: [], favours: [], secret: [], nights: [], tonight: null };
+  const S = {
+    seed,
+    day: T.first,
+    tin: T.start.tin,
+    belt: null,
+    seats: [],
+    log: [],
+    secret: [],
+    deals: [],
+    receipts: [],
+    favours: [],
+    nights: [],
+    tonight: null,
+    nextTin: null,
+    stubs: [],
+    end: null
+  };
   for (const id of SEATS) {
-    const key = `${seed}|start|${id}`, mine = setup[id] || {};
-    const aim = mine.aim || pick(AIMS, hash(key + 'aim'));
-    const body = Object.fromEntries(PARTS.map(p => [p, T.start.box]));
-    const sore = pick(PARTS, hash(key + 'sore')); body[sore]--;               // nobody starts December new
+    const roll = (label) => hash(seed + '|start|' + id + '|' + label);
+    const mine = setup[id]?.aim ? setup[id] : pick(choices(seed, id), roll('keep'));
+    const body = Object.fromEntries(PARTS.map((k) => [k, T.start.box]));
+    body[pick(PARTS, roll('sore'))]--;
     S.seats.push({
-      id, name: mine.name || id, cash: T.start.cash, over: T.start.over, body, bag: {}, cut: false,
-      aim, pick: NAMED.includes(aim) ? mine.pick || pick(others(id), hash(key + 'pick')) : null,
-      burden: mine.burden || null, knows: id === 'you' ? null : pick(others(id).filter(x => x !== 'you'), hash(key + 'knows')),
-      lost: 0, cars: 0, robs: 0, great: false, prints: [], jobs: [], met: [], out: false
+      id,
+      body,
+      aim: mine.aim,
+      pick: NAMED.includes(mine.aim) ? mine.pick || pick(others(id), roll('pick')) : null,
+      burden: setup[id]?.burden || pick(BURDENS, roll('burden')),
+      cash: T.start.cash,
+      over: T.start.over,
+      word: T.start.word,
+      office: T.start.office,
+      lost: 0,
+      shirts: 0,
+      booked: null,
+      out: 0,
+      limp: 0,
+      held: false,
+      packed: 0,
+      caught: false,
+      called: false,
+      robs: 0,
+      great: false,
+      gave: 0,
+      skim: 0,
+      arrears: 0,
+      late: false,
+      trust: Object.fromEntries(others(id).map((x) => [x, 0])),
+      cases: {},
+      changes: []
     });
   }
-  for (const p of S.seats) if (p.knows) note(S, [p.id], 'aim', { who: p.knows, aim: seatOf(S, p.knows).aim, pick: seatOf(S, p.knows).pick, src: 'saw' });
   return S;
 }
-
-/* see: 'all', or a list of seats. Nobody else's page will ever hold it */
-export function note(S, see, k, what) { const e = { i: S.log.length, day: S.day, see, k, ...what }; S.log.push(e); return e; }
-/* the truth, for the last page. No page holds it before then */
-export function secret(S, k, what) { S.secret.push({ day: S.day, k, ...what }); }
-
-const visible = (e, id) => e.see === 'all' || e.see.includes(id);
-const copy = x => JSON.parse(JSON.stringify(x));
-
-/* Everything that one seat knows. Seats decide from this and from nothing else */
-export function page(S, id) {
-  const me = seatOf(S, id);
-  return copy({
-    day: S.day, last: S.day === SHOWS.length - 1, me, luck: hash(`${S.seed}|${id}|${S.day}|luck`).toString(36),
-    seats: S.seats.map(p => ({ id: p.id, name: p.name, over: p.over, lost: p.lost, cut: p.cut, robs: p.robs })),
-    tonight: S.tonight, nights: S.nights,
-    log: S.log.filter(e => visible(e, id)).map(({ see, ...e }) => e),
-    deals: S.deals.filter(d => d.a === id || d.b === id).map(({ fate, ...d }) => ({ ...d, fate: id === d.a || id === d.b ? fate : null })),
-    receipts: S.receipts.filter(r => r.by === id || (r.on === id && r.told)),
-    favours: S.favours.filter(f => f.by === id || f.to === id)
-  });
+// Public events have no global serial numbers. Even gaps in them would reveal private events.
+export function note(S, see, k, data) {
+  const event = { day: S.day, k, ...data };
+  S.log.push({ see, event });
+  return event;
 }
-export const matchOf = (tonight, id) => tonight.matches.find(m => m.w === id || m.l === id) || null;
-export const foeOf = (tonight, id) => { const m = matchOf(tonight, id); return m ? (m.w === id ? m.l : m.w) : null; };
-export { throwFor, shuffle };
-
-/* a box off a part. True if there was nothing left to take */
-export function tick(p, part) { if (p.body[part] <= 0) return true; p.body[part]--; return false; }
-export function lift(p, n) { p.over = Math.max(0, Math.min(T.overMax, p.over + n)); }
-export function owes(S, by, on, why, told = true) { const r = { i: S.receipts.length, by, on, why, day: S.day, open: true, told }; S.receipts.push(r); note(S, told ? [by, on] : [by], 'receipt', { by, on, why }); return r; }
-
-/* What anybody can see by looking: what somebody wants, if you can read it, or where it hurts. A few each day, and different ones for each seat.
-   A knee is never shown on somebody who has been held down, because it would tell whoever held them that they had tried to get up */
-export function look(S) {
-  for (const p of S.seats) for (const q of S.seats) {
-    if (p === q) continue; const h = hash(`${S.seed}|${S.day}|look|${p.id}|${q.id}`), held = S.log.some(e => e.k === 'match' && e.hold && e.l === q.id);
-    const part = PARTS.find(k => q.body[k] < T.start.box && !(k === 'knee' && held));
-    if (h < .3) note(S, [p.id], 'sight', { who: q.id, sight: { k: 'aim', aim: q.aim, pick: q.pick, who: q.id, day: S.day } });
-    else if (h < .55 && part) note(S, [p.id], 'sight', { who: q.id, sight: { k: 'sore', part, who: q.id, day: S.day } });
+export function secret(S, k, data) {
+  S.secret.push({ day: S.day, k, ...data });
+}
+// The log is append-only. Index visible events once for each reader.
+const views = new WeakMap();
+function visible(log, id) {
+  if (!views.has(log)) views.set(log, {});
+  const entry = (views.get(log)[id] ??= { cursor: 0, events: [] });
+  while (entry.cursor < log.length) {
+    const { see, event } = log[entry.cursor++];
+    if (see === 'all' || see.includes(id)) entry.events.push(event);
   }
+  return entry.events.slice();
+}
+export function page(S, id) {
+  const p = seatOf(S, id),
+    t = S.tonight;
+  return {
+    day: S.day,
+    luck: hash(S.seed + '|' + S.day + '|' + id + '|luck').toString(T.radix),
+    me: { ...p, body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases }, changes: p.changes.slice() },
+    seats: S.seats.map(({ id, over, word, caught, limp, out }) => ({
+      id,
+      over,
+      word,
+      caught,
+      limp: limp === S.day,
+      out: out === S.day,
+      missing: out === S.day + 1
+    })),
+    tin: S.tin,
+    belt: S.belt,
+    tonight: t && { ...t, cars: { ...t.cars } },
+    nights: S.nights.slice(),
+    log: visible(S.log, id),
+    deals: S.deals.filter((d) => d.a === id || d.b === id).map((d) => ({ ...d, fate: { ...d.fate } })),
+    receipts: S.receipts.filter((r) => r.by === id || (r.told && r.on === id)).map((r) => ({ ...r })),
+    favours: S.favours.filter((f) => f.by === id || f.to === id).map((f) => ({ ...f }))
+  };
+}
+export const ask = (S, id, k, extra) => ({ seat: id, ask: k, page: page(S, id), ...extra });
+export function change(S, p, k, n, why) {
+  const before = p[k];
+  p[k] = Math.max(0, Math.min(k === 'cash' || k === 'arrears' ? Infinity : T.max, before + n));
+  if (before !== p[k]) p.changes.push({ day: S.day, k, why, n: p[k] - before });
+}
+export function tick(S, p, k) {
+  if (p.body[k]) p.body[k]--;
+  else p.out = S.day + 1;
+  p.changes.push({ day: S.day, k: 'body', why: k, n: -1 });
+}
+export function trust(p, id, n) {
+  p.trust[id] = Math.max(-T.trust.limit, Math.min(T.trust.limit, p.trust[id] + n));
+}
+export function look(S) {
+  for (const p of S.seats)
+    for (const q of S.seats) {
+      const label = 'look|' + p.id + '|' + q.id;
+      if (p === q || throwFor(S, label) >= T.notice) continue;
+      const h = throwFor(S, label + '|kind'),
+        part = PARTS.find((k) => q.body[k] < T.start.box && !(k === 'knee' && q.held));
+      let sight;
+      if (h < T.sore) sight = part && { part };
+      else if (h < T.short) sight = q.cash < (later(S.day - 1)[0] || 0) + q.arrears && { short: true };
+      else if (h < T.aim) sight = { aim: q.aim, pick: q.pick };
+      else if (q.packed) sight = { packed: true };
+      if (sight) note(S, [p.id], 'sight', { who: q.id, ...sight });
+    }
 }
