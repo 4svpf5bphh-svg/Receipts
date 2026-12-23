@@ -85,13 +85,13 @@ It has up to six lines to read and four buttons. Make it three steps:
 
 **A receipt that is pinned up is a handwritten note, on a cork board, in the words of whoever wrote it.** It isn't a sentence from the game about a note.
 
-- One to three on the screen, the newest at the top and the biggest. Tap one to read it larger. Older ones are behind *Older notes*.
+- One to three on the screen, the newest at the top and the biggest. Tap a small one and it changes places with the big one, as in the drawing. The big one is never under 18 pixels, and the small ones can be. Older ones are behind *Older notes*.
 - Under them, in the game's own words, only what it did, and only if it is new: *Silk's note cost you 2 Word. The boys believe you less now.*
-- **Everybody has their own handwriting.** The seven are in `screens/fonts/hand/`, with their licences: Vic, Nothing You Could Do. Silk, Homemade Apple. Colt, Gochi Hand. Birdie, Shadows Into Light. Ox, Just Me Again Down Here. El Presidente, Permanent Marker. You, Reenie Beanie. Nothing under 18 pixels, and dark brown on pale paper.
+- **Everybody has their own handwriting.** The seven are in `screens/fonts/hand/`, with their licences: Vic, Nothing You Could Do. Silk, Homemade Apple. Colt, Gochi Hand. Birdie, Shadows Into Light. Ox, Just Me Again Down Here. El Presidente, Permanent Marker. You, Reenie Beanie. Dark brown on pale paper.
 - Every note is signed. The handwriting is never a clue to something that isn't.
 - For a screen reader, a note is ordinary text.
 - **Pictures.** The owner may make a cork board, for `art/places/corkboard.jpg`. If it is there, use it. If it isn't, use the plain one in the drawing.
-- **The paper is the owner's own torn slip, with the thumbprint:** `art/items/note.png`, cut out of `art/items/receipt.jpg`. Every note is written on it. The words go above the thumbprint and the name goes beside it, and nothing covers it. If a note is long, stretch the plain middle of the paper (a nine-slice `border-image` does it), and never the torn edges or the print. If it still doesn't fit, cut the words. The print is the same on every note, so it is never a clue.
+- **The paper is the owner's own torn slip, with the thumbprint:** `art/items/note.webp`, cut out of `art/items/receipt.jpg`. Every note is written on it. The words go above the thumbprint and the name goes beside it, and nothing covers it. The picture is 600 by 601. The print starts 360 rows down, so the writing ends above that. If a note is long, stretch only the plain middle: keep the top 180 rows and the bottom 261 (`border-image-slice: 180 0 261`). Never squeeze it: for a small note, make the whole slip smaller. If a hairline shows where the parts meet, overlap them by a pixel. If it still doesn't fit, cut the words. The print is the same on every note, so it is never a clue.
 
 **The words.** `{X}` is who it is about, or *You*, when it is about the player. Everything is in the past tense, so that one sentence does for both. `{said}` and `{did}` are in the second table. These can be edited, but a note can only say what the receipt proves, and add a joke about the person writing it.
 

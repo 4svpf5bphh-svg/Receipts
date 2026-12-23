@@ -47,9 +47,12 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 .paper{margin:auto 18px 0;background:#e9dfc3;color:#1b1613;padding:18px 20px 20px;box-shadow:0 10px 40px #000b;transform:rotate(-.6deg)}.paper .name{font:700 34px/1 var(--n);text-align:center;border-bottom:4px double #1b1613;padding-bottom:9px}.paper .date{display:flex;justify-content:space-between;font:15px/1 var(--n);padding:7px 0;border-bottom:1px solid #1b161360}.paper h3{font:700 27px/1.08 var(--n);margin:15px 0 7px}.paper p{font:18px/1.38 var(--n)}.paper p+p{border-top:1px solid #1b161340;margin-top:10px;padding-top:10px}
 /* the notice board */
 #board{background:radial-gradient(#0000 40%,#000a),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.55 0 0 0 .12 .4 0 0 0 .06 .22 0 0 0 .02 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}#board .top{background:#1c120ae6}
-.pins{position:relative;flex:1}.note{position:absolute;color:#2a1a12;padding:26px 20px 18px;background:linear-gradient(#efe0b8,#dcc794);box-shadow:3px 7px 14px #0009;font-size:23px;line-height:1.22;clip-path:polygon(0 2%,9% 0,22% 1.5%,40% 0,61% 1.6%,80% 0,100% 1.4%,99% 24%,100% 49%,98.6% 73%,100% 98%,83% 100%,66% 98.4%,47% 100%,28% 98.7%,12% 100%,1% 98.4%,1.2% 72%,0 47%,1.4% 22%)}
-.note::before{content:"";position:absolute;left:50%;top:8px;width:13px;height:13px;border-radius:9px;background:radial-gradient(circle at 35% 30%,#f0776a,#a51f15 60%);box-shadow:2px 3px 3px #0007}
-.note .sig{display:block;text-align:right;margin-top:6px}
+.pins{position:relative;flex:1}
+/* The slip. Every note here fits the plain paper. For a longer one, see section 7 of file 12 */
+.note{--w:290px;position:absolute;width:var(--w);height:var(--w);background:url(../../art/items/note.webp) center/100% 100%;padding:calc(var(--w)*.1) calc(var(--w)*.12) calc(var(--w)*.42);color:#2a1a12;text-align:left;filter:drop-shadow(3px 6px 6px #000a);transition:.35s;isolation:isolate}
+.note::before{content:"";position:absolute;left:50%;top:5%;width:13px;height:13px;border-radius:9px;background:radial-gradient(circle at 35% 30%,#f0776a,#a51f15 60%);box-shadow:2px 3px 3px #0007}
+.note .sig{position:absolute;right:11%;bottom:12%;max-width:28%;text-align:right;line-height:1;font-size:.85em}
+.pins .note:nth-child(1){left:50%;top:0;transform:translateX(-50%) rotate(-1.5deg)}.pins .note:nth-child(2),.pins .note:nth-child(3){transform-origin:0 0;top:62%}.pins .note:nth-child(2){left:3%;transform:scale(.6) rotate(2deg)}.pins .note:nth-child(3){left:51%;transform:scale(.6) rotate(-2deg)}
 /* the card */
 .chalk{position:absolute;left:21%;width:59%;top:12.5%;height:26%;display:grid;align-content:center;gap:10px;transform:rotate(1.6deg);text-align:center;font:22px/1.15 hand-birdie;color:#f1ecdf}.chalk small{display:block;font-size:17px;color:#cfc8b6}
 .rows{display:grid}.rows p{display:grid;grid-template-columns:1fr auto;gap:12px;padding:10px 0;border-top:1px solid #efe4c833}.rows b{font-weight:600}.rows span{color:var(--dim)}
@@ -57,7 +60,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:14px;color:var(--dim)}.stat b{display:block;font:400 32px/1 var(--g);color:var(--bone)}
 .pair{display:flex;gap:6px;align-items:center}.pair span{margin-left:8px}
 .link{font:20px/1 var(--g);color:var(--dim);text-align:center;width:100%}
-.big{position:relative;margin:auto 34px;font-size:27px;transform:rotate(-1.5deg);padding-bottom:26px}
+.big{position:relative;--w:330px;margin:auto;transform:rotate(-1.5deg)}
 </style></head><body>
 
 <section class="ph on" id="wake" style="background-image:url(../../art/places/carnight.jpg)"><div class="pane"><h2>You slept in the car</h2><p class="say">It is four below. You wear everything that you own, in order, and then you put your boots on your hands. Nobody comes.</p><button class="tk" data-to="paper">Get up</button></div></section>
@@ -65,10 +68,10 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 <section class="ph" id="paper" style="background-image:linear-gradient(#0706058c,#070605e0),url(../../art/places/motel.jpg)"><div class="paper"><p class="name">The Courier</p><div class="date"><span>Thu 13 Dec</span><span>Port Calder</span></div><h3>Silk lands on his head in The Lakes</h3><p>You and Birdie both won.</p><p>Port Calder, and it is raining sideways. The whole town smells of fish and rope.</p></div><div class="pane" style="background:none;margin:0 0 auto;padding-top:22px"><button class="tk" data-to="board">Go in</button></div></section>
 
 <section class="ph" id="board"><div class="top">The notice board<span>1 new</span></div><div class="pins">
- <div class="note" style="left:9%;top:4%;width:82%;transform:rotate(-2deg);font:20px/1.55 hand-silk">You hurt me on purpose on Wednesday. I do not wish to discuss it. Ask me anything.<span class="sig">Silk</span></div>
- <div class="note" style="left:4%;top:55%;width:56%;transform:rotate(2.5deg);font:18px/1.14 hand-presidente">Vic said he’d count it straight. He bent it. Under this government, that is a crime.<span class="sig">El Presidente</span></div>
- <div class="note" style="left:60%;top:61%;width:37%;transform:rotate(-3deg);font:23px/1.1 hand-ox;padding-inline:15px">Colt said he’d pay me $10. He didn’t.<span class="sig">Ox</span></div></div>
- <div class="pane" style="background:linear-gradient(#0000,#1c120af2 40px)"><p>Silk’s note cost you <b>2 Word</b>. The boys believe you less now.</p><button class="tk" data-to="room">Into the room</button></div></section>
+ <button class="note" style="font:19px/1.36 hand-silk">You hurt me on purpose on Wednesday. I do not wish to discuss it. Ask me anything.<span class="sig">Silk</span></button>
+ <button class="note" style="font:20px/1.15 hand-presidente">Vic said he’d count it straight. He bent it. Under this government, that is a crime.<span class="sig">El Presidente</span></button>
+ <button class="note" style="font:32px/1.1 hand-ox">Colt said he’d pay me $10. He didn’t. I don’t say much. I’m saying this.<span class="sig">Ox</span></button></div>
+ <div class="pane" style="background:linear-gradient(#0000,#1c120af2 40px)"><p>Tap a note to read it. Silk’s cost you <b>2 Word</b>. </p><button class="tk" data-to="room">Into the room</button></div></section>
 
 <section class="ph" id="room" style="background-image:url(../../art/places/locker.jpg)"><div class="top" style="background:#0706058c">Night 3 of 10<span>Port Calder</span></div><div class="pane">
  <button class="match" data-to="card">You lose to Silk tonight. El Presidente counts. ›</button>
@@ -108,7 +111,7 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 
 <section class="ph" id="hall" style="background-image:url(../../art/places/motelroom.jpg)"><button class="top" data-to="name">‹ Back</button><div class="pane"><h2>Anything else?</h2><p>There is a phone in the hall, and you have a receipt on Vic.</p><button class="tk" data-to="done">Lights out</button><div class="ch"><button data-to="pin">Write a note about Vic<i>›</i></button><button data-to="office">Ring the office<small>It uses your one call</small><i>›</i></button></div></div></section>
 
-<section class="ph" id="pin" style="background-image:linear-gradient(#070605b0,#070605e8),url(../../art/places/motelroom.jpg)"><button class="top" data-to="hall">‹ Back</button><div class="note big" style="font:32px/1.08 hand-you;padding-top:34px">Vic said he’d count it straight on Wednesday. He didn’t. Ask him why.<span class="sig">You</span></div><div class="pane"><p>Everybody will read it. Vic loses <b>2 Word</b>, and your receipt is spent.</p><button class="tk" data-to="done">Pin it up</button><button class="link" data-to="hall">Keep it in your pocket</button></div></section>
+<section class="ph" id="pin" style="background-image:linear-gradient(#070605b0,#070605e8),url(../../art/places/motelroom.jpg)"><button class="top" data-to="hall">‹ Back</button><div class="note big" style="font:34px/1.05 hand-you">Vic said he’d count it straight on Wednesday. He didn’t. Ask him why.<span class="sig">You</span></div><div class="pane"><p>Everybody will read it. Vic loses <b>2 Word</b>, and your receipt is spent.</p><button class="tk" data-to="done">Pin it up</button><button class="link" data-to="hall">Keep it in your pocket</button></div></section>
 
 <section class="ph" id="office" style="background-image:url(../../art/places/office.jpg)"><button class="top" data-to="hall">‹ Back</button><div class="pane"><h2>Whose case is packed?</h2><p class="dim">The office will open it tonight.</p><div class="crew">
  <button data-to="sure"><i class="mug" style="background-image:url(../../art/faces/vic.jpg)"></i><b>Vic</b></button><button data-to="sure"><i class="mug" style="background-image:url(../../art/faces/silk.jpg)"></i><b>Silk</b></button><button data-to="sure"><i class="mug" style="background-image:url(../../art/faces/colt.jpg)"></i><b>Colt</b></button><button data-to="sure"><i class="mug" style="background-image:url(../../art/faces/birdie.jpg)"></i><b>Birdie</b></button><button data-to="sure"><i class="mug" style="background-image:url(../../art/faces/ox.jpg)"></i><b>Ox</b></button><button data-to="sure"><i class="mug" style="background-image:url(../../art/faces/presidente.jpg)"></i><b>Presidente</b></button></div></div></section>
@@ -137,5 +140,6 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 const all=[...document.querySelectorAll('.ph')],start=()=>show(location.hash.slice(1)||'wake')
 const show=id=>{document.body.className=id==='all'?'all':'';all.forEach(x=>x.classList.toggle('on',x.id===id))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b&&!document.body.className)show(b.dataset.to)})
+document.querySelectorAll('.pins .note').forEach(n=>n.addEventListener('click',()=>n.parentNode.prepend(n)))
 addEventListener('hashchange',start);start()
 </script></body></html>
