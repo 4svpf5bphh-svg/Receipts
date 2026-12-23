@@ -1,6 +1,6 @@
 # 8. More ways to play
 
-This is the second round on step 1, after `7-fixes.md`. The owner agreed to it on 23 December. **Start it when they send you to it,** after `7-fixes.md` has been reviewed. Where it differs from files 1 to 5, this page wins, and they should be changed to match.
+This is the second round on step 1. The owner agreed to it on 23 December. `7-fixes.md` is done and reviewed, so **this is the round to do now.** Then do `9-el-presidente.md`, in the same pull request. Where it differs from files 1 to 5, this page wins, and they should be changed to match.
 
 **Why.** The owner liked guarding the tin, and wants more options and strategy, for good players and bad ones. Driving off and leaving somebody stays, as one way to play. What makes games like this good is quieter. Everybody starts out straight. Then somebody does a job that they were trusted with a little bit badly, for a reason, and it looks like bad luck, or like somebody else.
 
@@ -184,3 +184,14 @@ These were wrong in step 1. The plays above need them to be right.
 | 5 | **The union** | It still locks the tin until after show 8, and costs nobody a call. While it is locked, nobody can ring the bank |
 | 5 | **Christmas** | The tin may have been banked already, so check that the last night still has something worth taking |
 | 5 | **The second season** | The five remember what you did badly on purpose, because the last page told them |
+
+## 10. Left over from the first round
+
+Small things that the review of `7-fixes.md` found. Everything else on that page is right, so don't change it.
+
+1. **Telling somebody why you came** still shows the name alone: *Tell Vic: "I came for The Receipt (Ox)."* Say what it means, there and everywhere that a reason is offered as a button or repeated as a claim: *I came to leave Ox behind.*
+2. **"How close it came" is thin.** *Of 3 chances to ring, the six of you took 2* is a sum. Name the night, the car and the two people: *Thursday, on the way out of Port Calder. Silk had you in the car, and $310. He had packed. He got the coffees.*
+3. **The last page repeats itself.** In the owner's season, "paid up. The company survived." comes up six times. Say once that the company survived, and then only name who didn't pay.
+4. **"Every night, one by one" is a list of handshakes.** One night has more than 30 lines. Lead with what went wrong, who lied and who packed. Put kept promises in one line: *Everybody else kept their word.*
+5. **"Highest eligible Office score"** in "How it works" is a rule, and not a sentence. *The man from the office gives them to whoever he likes best, if they didn't have them last night.*
+6. **Quotation marks** are straight in the old voices and curly in the new ones. Use curly ones everywhere.

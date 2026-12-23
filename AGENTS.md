@@ -1,6 +1,6 @@
 # Receipts: start here
 
-A betrayal game about wrestlers on the road in December 1984. Solo for now, on a phone, against five NPCs whose seats friends can take later.
+A betrayal game about wrestlers on the road in December 1984. Solo for now, on a phone, against NPCs whose seats friends can take later.
 
 **The job is to build the game in `spec/`.** Read it in this order:
 
@@ -13,10 +13,13 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 
 **Step 1 is built, and the owner has played it. What is left of it, one round at a time:**
 
-7. `spec/7-fixes.md`: what they didn't understand, the last page, and the humour. **Do this, update pull request 3, and stop**
-8. `spec/8-more-ways.md`: more ways to play. The owner has said yes to it. Start when they send you to it, after `7-fixes.md` has been reviewed. Where it differs from files 1 to 5, it wins
+7. `spec/7-fixes.md`: what they didn't understand, the last page, and the humour. **Done, and reviewed**
+8. `spec/8-more-ways.md`: more ways to play. **This is the round to do now**
+9. `spec/9-el-presidente.md`: a seventh wrestler, in the same round. Start it when file 8 works with six
 
-Don't start step 2 of `spec/4-build.md` until the owner has played both.
+Where files 8 and 9 differ from files 1 to 5, they win. When both are in, do the balance once, update pull request 3, and stop.
+
+Don't start step 2 of `spec/4-build.md` until the owner has played this round.
 
 ## Never
 
