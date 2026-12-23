@@ -11,7 +11,12 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 5. `spec/5-features.md`: what is in, and what was turned down
 6. `spec/6-words.md`: how it sounds, and the writing that can be reused
 
-**Do step 1 of `spec/4-build.md`, open a pull request into `main`, and stop.** Don't start step 2 until the owner has played step 1.
+**Step 1 is built, and the owner has played it. What is left of it, one round at a time:**
+
+7. `spec/7-fixes.md`: what they didn't understand, the last page, and the humour. **Do this, update pull request 3, and stop**
+8. `spec/8-more-ways.md`: more ways to play. Wait until the owner says yes. Where it differs from files 1 to 5, it wins
+
+Don't start step 2 of `spec/4-build.md` until the owner has played both.
 
 ## Never
 
