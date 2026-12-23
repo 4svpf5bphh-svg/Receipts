@@ -90,7 +90,8 @@ It has up to six lines to read and four buttons. Make it three steps:
 - **Everybody has their own handwriting.** The seven are in `screens/fonts/hand/`, with their licences: Vic, Nothing You Could Do. Silk, Homemade Apple. Colt, Gochi Hand. Birdie, Shadows Into Light. Ox, Just Me Again Down Here. El Presidente, Permanent Marker. You, Reenie Beanie. Nothing under 18 pixels, and dark brown on pale paper.
 - Every note is signed. The handwriting is never a clue to something that isn't.
 - For a screen reader, a note is ordinary text.
-- **Pictures.** The owner may make a cork board, for `art/places/corkboard.jpg`. If it is there, use it. If it isn't, use the plain one in the drawing. The paper is drawn with CSS, so that it fits what is written on it.
+- **Pictures.** The owner may make a cork board, for `art/places/corkboard.jpg`. If it is there, use it. If it isn't, use the plain one in the drawing.
+- **The paper is the owner's own torn slip, with the thumbprint:** `art/items/note.png`, cut out of `art/items/receipt.jpg`. Every note is written on it. The words go above the thumbprint and the name goes beside it, and nothing covers it. If a note is long, stretch the plain middle of the paper (a nine-slice `border-image` does it), and never the torn edges or the print. If it still doesn't fit, cut the words. The print is the same on every note, so it is never a clue.
 
 **The words.** `{X}` is who it is about, or *You*, when it is about the player. Everything is in the past tense, so that one sentence does for both. `{said}` and `{did}` are in the second table. These can be edited, but a note can only say what the receipt proves, and add a joke about the person writing it.
 
