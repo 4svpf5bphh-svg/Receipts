@@ -11,7 +11,7 @@ export function start(begin) {
   const seed = new URL(location.href).searchParams.get('season') || String(crypto.getRandomValues(new Uint32Array(1))[0]);
   const save = newSave(seed, 'You');
   draw(
-    `<div><p class="lab">December 1984 · Ten shows</p><h1>Receipts</h1></div>
+    `<div><p class="lab">Ten shows in December 1984</p><h1>Receipts</h1></div>
     <div class="foot"><h3>Who’s waiting for the money?</h3>
     <div class="tiles">${BURDENS.map((k) => btn('burden', burdens[k][0], burdens[k][1], 'alt', k)).join('')}</div>
     <p>$${Object.values(T.due).reduce((a, b) => a + b)} by Christmas. Six wrestlers. One job at the National.</p></div>`,
@@ -30,7 +30,7 @@ function envelopes(save, begin) {
   const two = choices(save.seed, 'you');
   draw(
     `<p class="say">${burdens[save.setup.burden][2]}</p><h2>Keep one.</h2>
-    <div class="two letters">${two.map((p, i) => btn('pick', aimName(p), target(p), '', i)).join('')}</div>
+    <div class="two letters">${two.map((p, i) => btn('pick', aimName(p), (p.aim === 'company' ? 'You are here to stay. You can’t ring. Your job is to see that nobody else does. ' : p.aim === 'receipt' ? 'You have to go. ' : 'You can go or stay. ') + target(p), '', i)).join('')}</div>
     <p>Pay what you owe. Get what you came for. Keep the company alive or take a car worth $${T.ask} to the National.</p>`,
     {
       pick: (i) => {

@@ -86,8 +86,10 @@ async function run([goal, { seed, ring, day }]) {
   let met = false,
     result = false,
     reloaded = false,
-    panels = ['board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
+    panels = ['help', 'restart', 'board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
     asked = false,
+    returned = false,
+    checkedCar = false,
     time = 0;
   let last = '',
     repeat = 0;
@@ -100,11 +102,11 @@ async function run([goal, { seed, ring, day }]) {
       if (++repeat > 4) throw Error('stalled ' + s + ' ' + text);
     } else repeat = 0;
     last = s + text;
-    if (process.env.TRACE) console.log(count, s, text.slice(0, 35));
+    if (process.env.TRACE) console.log(goal, count, s, text.replaceAll('\n', ' '));
     visited.add(s);
     steps++;
-    if (!['end', 'debt'].includes(s)) max = Math.max(words, max);
-    if (words > (['end', 'debt'].includes(s) ? 90 : 40)) problems.push(words + ' words');
+    if (s !== 'end' && s !== 'lesson') max = Math.max(words, max);
+    if (words > (s === 'lesson' ? 80 : s === 'end' ? 90 : 40)) problems.push(words + ' words');
     if (/undefined|NaN|\{|\[object|null/.test(text)) problems.push('unfilled text');
     if (problems.length) console.error('problem', s, problems, text.slice(0, 70));
     if (problems.length) errors.push([goal, s, problems, text.slice(0, 100)]);
@@ -112,17 +114,55 @@ async function run([goal, { seed, ring, day }]) {
     const find = (a, v) => bs.findIndex((b) => b.a === a && (v === undefined || b.v === v));
     async function photo(k) {
       if (!dir || saved.has(k)) return;
+      if (
+        [
+          'first',
+          'room',
+          'aim',
+          'face',
+          'card',
+          'finish',
+          'show',
+          'lesson',
+          'shake',
+          'paper',
+          'car',
+          'garage',
+          'night',
+          'last',
+          'why',
+          'detail',
+          'wall'
+        ].includes(k) &&
+        goal !== 'quiet'
+      )
+        return;
       saved.add(k);
       await p.waitForTimeout(200);
       await p.screenshot({ path: dir + '/' + k + '.jpg', quality: 92 });
     }
     let i = 0;
+    if (['lesson', 'aim', 'night'].includes(s)) await photo(s);
+    if (s === 'show' && text.includes('shirt')) await photo('show');
+    if (s === 'room' && text.includes('How it works') && !has('ring')) await photo('help');
+    if (s === 'room' && text.includes('Leave this season?')) await photo('restart');
+    if (s === 'room' && text.includes('Your car holds')) await photo('load');
+    if (s === 'room' && text.includes('On the wall')) await photo('board');
+    if (s === 'room' && text.includes('Shaken on')) await photo('shake');
+    if (s === 'talk' && !has('shake')) await photo('ask');
+    if (s === 'card' && text.includes('The finish')) await photo('finish');
     if (s === 'room') {
       if (has('ring')) {
         if (!met) {
           await photo('first');
           i = find('meet', 'vic');
           met = true;
+        } else if (goal === 'quiet' && !returned) {
+          i = find('meet', 'vic');
+          returned = true;
+        } else if (goal === 'quiet' && !checkedCar && has('car')) {
+          i = find('car');
+          checkedCar = true;
         } else if (goal === 'quiet' && panels.length) {
           i = find('panel', panels.shift());
         } else {
@@ -138,7 +178,8 @@ async function run([goal, { seed, ring, day }]) {
     } else if (s === 'talk') {
       if (has('shake')) {
         await photo('face');
-        if (goal === 'quiet' && !asked) {
+        if (goal === 'quiet' && !returned) i = find('leave');
+        else if (goal === 'quiet' && !asked) {
           i = find('ask');
           asked = true;
         } else i = find('shake');
@@ -166,8 +207,16 @@ async function run([goal, { seed, ring, day }]) {
         if (goal === 'left' || goal === 'engaged') assert.ok(Date.now() - time >= (goal === 'left' ? 3000 : 2000));
         await photo(goal);
       }
-    } else if (s === 'approach') await photo('paper');
-    else if (s === 'debt') i = find('hammer');
+    } else if (s === 'approach') {
+      await photo('paper');
+      if (text.includes('pinned a note') && text.includes('promised to')) {
+        await p
+          .getByText(/pinned a note.*promised to/)
+          .first()
+          .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await photo('wall');
+      }
+    } else if (s === 'debt') i = find('hammer');
     else if (s === 'end') {
       if (!has('back')) {
         await photo('last');
@@ -176,7 +225,16 @@ async function run([goal, { seed, ring, day }]) {
         );
         assert.equal(savedDay, day);
       }
-      if (has('again')) {
+      if (text.includes('Why it ended this way') && has('back')) await photo('why');
+      if (text.includes('How close it came') && has('back') && !text.includes('Why it ended') && goal === 'quiet')
+        await photo('close');
+      if (goal === 'quiet' && has('back')) {
+        const title = await p.locator('#pane h2').first().innerText();
+        if (['Vic', 'Ox', 'Colt', 'Birdie', 'Silk', 'What mattered'].includes(title))
+          await photo(title.toLowerCase().replace('what ', ''));
+      }
+      if (has('again') && !text.includes('Every night, one by one')) await photo('detail');
+      if (has('again') && !has('next')) {
         assert.ok(result, goal + ' was not seen');
         console.log(goal, 'through night', day, 'in', count, 'taps');
         await p.locator('[data-a=again]').tap();
@@ -202,10 +260,10 @@ async function run([goal, { seed, ring, day }]) {
   throw Error('stuck ' + goal + ' ' + (await p.innerText('#pane')));
 }
 try {
-  for (const pair of Object.entries(cases)) await run(pair);
+  await Promise.all(Object.entries(cases).map(run));
   console.log(steps, 'checks. Maximum before first button', max, 'words.', [...visited]);
   assert.deepEqual(errors.slice(0, 10), []);
-  await missedPayment(browser, url, inspect);
+  await missedPayment(browser, url, inspect, dir);
 } finally {
   await browser.close();
 }

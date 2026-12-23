@@ -2,7 +2,9 @@ import { place, draw, btn, small, snd, $, held } from './ui.js';
 import { beats } from '../story/match.js';
 import { bar } from './room.js';
 import { N, burdens, dueLine } from '../story/start.js';
-import { promise } from '../story/said.js';
+import { VOICE } from '../story/voices/index.js';
+import { referee, role } from '../story/plain.js';
+import { outcome } from '../story/said.js';
 import { others } from '../rules/state.js';
 
 export function show({ pg, v, go, view }) {
@@ -17,15 +19,14 @@ export function show({ pg, v, go, view }) {
       '<h2>The house</h2>' +
         bar(n.total, pg.day, n.before) +
         btn('next', 'Open the envelope') +
-        slips
+        slips.map((e) => '<p>' + outcome(e.from, e.to, e.term, e.fate) + '</p>').join('') +
+        [...new Set(slips.filter((e) => e.from === 'you' && e.fate !== 'unknown').map((e) => e.to))]
           .map(
-            (e) =>
-              '<p>' +
-              N(e.from) +
-              ' · ' +
-              promise(e.term, e.to) +
-              ' · ' +
-              (e.fate === 'unknown' ? 'Nobody knows' : e.fate) +
+            (id) =>
+              '<p class="say">' +
+              (slips.some((e) => e.to === id && e.fate === 'broken')
+                ? VOICE[id].broke[pg.day % VOICE[id].broke.length]
+                : VOICE[id].kept) +
               '</p>'
           )
           .join(''),
@@ -36,7 +37,7 @@ export function show({ pg, v, go, view }) {
   const reveal = () => {
     snd.hit(b.count ? 'count' : 'big');
     draw(
-      `<p class="lab">The show · ${i + 1} / ${list.length}</p><h2>${b.text}</h2>${b.second ? '<p>' + b.second + '</p>' : ''}
+      `<p class="lab">The show · ${i + 1} / ${list.length}</p>${b.count ? '<p>' + referee(pg.tonight) + '</p>' : ''}<h2>${b.text}</h2>${b.second ? '<p>' + b.second + '</p>' : ''}
     ${btn('beat', i === list.length - 1 ? 'Count the house' : 'Go on')}`,
       { beat: () => view({ i: i + 1 }) }
     );
@@ -57,7 +58,10 @@ export function money({ pg, q, v, view, go }) {
           q.short +
           '?</h2><div class="crew">' +
           others('you')
-            .map((x) => '<button data-a="ask" data-v="' + x + '">' + small(x) + N(x) + '</button>')
+            .map(
+              (x) =>
+                '<button data-a="ask" data-v="' + x + '">' + small(x) + N(x) + '<span>' + role(pg.tonight, x) + '</span>' + '</button>'
+            )
             .join('') +
           '</div><p>They can ask for anything once. A refusal means the hammer.</p>' +
           btn('back', 'Back'),

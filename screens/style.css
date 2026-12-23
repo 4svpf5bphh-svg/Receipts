@@ -174,3 +174,13 @@ button:active{filter:brightness(1.25)}
 .check.load p:last-child::after{content:'›';position:absolute;right:0}
 .check.load p:last-child{position:relative;padding-right:14px}
 @media(max-height:570px){.hint{display:none}}
+#pane.room{grid-template-rows:auto;gap:6px}
+#pane.room .head{font-size:20px}
+#pane.room .pinboard{font:16px/1.25 var(--n);padding:6px 0}
+.local{font:15px/1.25 var(--n);padding:6px 0}
+.local p+p{margin-top:4px}
+.room .two button{text-align:center;text-decoration:underline;font-size:15px}
+#pane.room .space{display:none}
+.opt button .mug{margin-bottom:6px}
+.crew button span{font-size:12.5px}
+#pane .paper{color:var(--ink)}

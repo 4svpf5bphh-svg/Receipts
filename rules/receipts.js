@@ -15,13 +15,13 @@ export function pin(S, id, index) {
   const r = open(S, id)[index];
   if (!r) return;
   r.open = false;
-  note(S, 'all', 'wall', { by: id, on: r.on, why: r.why, proof: r.proof });
+  note(S, 'all', 'wall', { by: id, on: r.on, why: r.why, proof: r.proof, earned: r.day });
   change(S, seatOf(S, r.on), 'word', -T.pinned, 'wall');
   if (r.why === 'case') catchOut(S, r.on);
   for (const d of S.deals)
     if (d.fate[id + 'quiet'] === 'pending' && [d.a, d.b].includes(r.on)) {
       d.fate[id + 'quiet'] = 'broken';
-      owes(S, r.on, id, 'word', true, { a: d.a, b: d.b, give: d.give, want: d.want });
+      owes(S, r.on, id, 'word', true, { a: d.a, b: d.b, give: d.give, want: d.want, term: 'quiet', day: d.day });
     }
 }
 export function stubs(S) {

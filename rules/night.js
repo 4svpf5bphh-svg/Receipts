@@ -61,12 +61,9 @@ export function* night(S) {
     const ids = eligible(S, p.id),
       name = plans[p.id].vote;
     votes[p.id] =
-      name === false
-        ? null
-        : ids.includes(name)
-          ? name
-          : ids.sort((a, b) => seatOf(S, b).word - seatOf(S, a).word)[0] || null;
+      name === false ? null : ids.includes(name) ? name : ids.sort((a, b) => seatOf(S, b).word - seatOf(S, a).word)[0] || null;
   }
+  secret(S, 'cases', { packed: Object.fromEntries(S.seats.map((p) => [p.id, p.packed])) });
   secret(S, 'votes', { votes });
   elect(S, votes);
 }

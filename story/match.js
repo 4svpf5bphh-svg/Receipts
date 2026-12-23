@@ -1,3 +1,4 @@
+import { names } from './plain.js';
 import { N } from './start.js';
 
 const opening = [
@@ -143,33 +144,35 @@ export function beats(pg) {
       const dropped = Object.keys(r.necks).filter((x) => !['small', 'big'].includes(r.necks[x]));
       list.push({
         text: N(r.w) + ' v ' + N(r.l),
-        second: result(r) + (dropped.length ? ' Down hard · ' + dropped.map(N).join(', ') : '')
+        second: result(r) + (dropped.length ? ' ' + names(dropped) + (dropped.length === 1 ? ' was' : ' were') + ' dropped.' : '')
       });
     }
   return list;
 }
-const odd = [
-  'Two families claim the dog under the timekeeper’s table.',
-  'One glove found. Apply at the hall with the other one.',
-  'The office denies there was a second raffle.',
-  'A man in row three wants his chair back.',
-  'The hall clock is right. The town clock needs seeing to.',
-  'A blue car outside the hall is still playing music.',
-  'The office would like to borrow a ladder until Thursday.',
-  'The band apologises for knowing only the one tune.',
-  'Paper hat found in the truck. It was still warm.'
+const notices = [
+  'Room 6 against Room 7, in the matter of a wall.',
+  'The boys against the city over eleven car radios.',
+  'The night porter against persons unknown over a mirror.',
+  'The motel against a person unknown over eleven fish.',
+  'The Anchor against everybody over a bill.',
+  'The motel against the night porter over a toasted sandwich.',
+  'Colt against himself over a name.',
+  'The motel against a guest over the snoring.',
+  'The boys against a motor car that does not exist.'
 ];
 export function paperLines(pg) {
   const n = pg.nights.at(-1),
-    news = pg.log.filter((e) => e.day === pg.day - 1),
-    engaged = news.find((e) => e.k === 'engaged');
+    caught = pg.log.find((e) => e.day === pg.day - 1 && e.k === 'engaged');
   const dropped = n.results.flatMap((r) => Object.keys(r.necks).filter((x) => !['small', 'big'].includes(r.necks[x])));
+  const plural = (xs) => (xs.length > 1 || xs.includes('you') ? ' were ' : ' was ');
   return [
-    engaged
-      ? 'Engaged. Caught · ' + engaged.rang.map(N).join(', ')
-      : 'Winners last night · ' + n.results.map((r) => N(r.win)).join(' and '),
-    dropped.length ? 'Dropped · ' + dropped.map(N).join(', ') : 'Nobody dropped last night.',
-    '$' + n.total + ' in the tin. Belt · ' + (n.belt ? N(n.belt) : 'Vacant'),
-    cycle(odd, pg.day - 2)
+    n.results.length ? names(n.results.map((r) => r.win)) + ' won last night.' : 'No matches last night.',
+    dropped.length ? names(dropped) + plural(dropped) + 'dropped last night.' : 'Nobody was dropped.',
+    'There is $' +
+      n.total +
+      ' in the tin. ' +
+      (n.belt ? N(n.belt) + (n.belt === 'you' ? ' have' : ' has') + ' the belt.' : 'The belt is vacant.'),
+    ...(caught ? [names(caught.rang) + plural(caught.rang) + 'caught ringing.'] : [])
   ];
 }
+export const notice = (d) => notices[d - 2];

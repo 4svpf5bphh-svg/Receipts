@@ -7,9 +7,7 @@ export function claim(S, by, to, c) {
   if (!c || !SEATS.includes(c.who)) return;
   const p = seatOf(S, c.who);
   // Repetitions in this conversation are public to both parties. Keep the count with the original claim.
-  const prior = S.log.filter(
-    ({ event: e }) => e.k === 'claim' && e.by === by && e.to === to && e.c.k === c.k && e.c.v === c.v
-  ).length;
+  const prior = S.log.filter(({ event: e }) => e.k === 'claim' && e.by === by && e.to === to && e.c.k === c.k && e.c.v === c.v).length;
   const said = note(S, [by, to], 'claim', { by, to, c, prior });
   let actual;
   if (c.k === 'aim') actual = { v: p.aim, pick: p.pick };
@@ -48,32 +46,33 @@ export function truthOf(S, x) {
     const ref = S.secret.find((e) => e.day === day && e.k === 'shirt' && e.who === c.who);
     const took = S.secret.some((e) => e.day === day && e.k === 'took' && e.who === c.who);
     fact = {
-      v: bout
-        ? (bout.w === c.who ? bout.first : bout.second).finish
-        : ref
-          ? ref.bent
-            ? 'bend'
-            : 'straight'
-          : took
-            ? 'take'
-            : 'count'
+      v: bout ? (bout.w === c.who ? bout.first : bout.second).finish : ref ? (ref.bent ? 'bend' : 'straight') : took ? 'take' : 'count'
     };
+  }
+  if (source && c.k === 'plan' && c.who === x.said.by && c.v !== fact.v) {
+    const after = S.log.slice(S.log.findIndex((y) => y.event === x.said) + 1);
+    const changed = after.some(
+      ({ event: e }) => e.k === 'deal' && e.day === day && (e.a === c.who ? e.give : e.b === c.who ? e.want : []).includes(fact.v)
+    );
+    if (changed) return { fact, source, changed, true: true };
   }
   return { fact, source, true: source && fact?.v === c.v && (c.pick ?? null) === (fact?.pick ?? null) };
 }
 
 // Offers always face the seat holding the question. Asking or telling keeps the hand open.
-function* visit(S, a, b, opening) {
-  note(S, 'all', 'met', { a, b });
+function* visit(S, a, b, opening, resume) {
+  if (!resume) note(S, 'all', 'met', { a, b });
   let offer = opening,
-    rounds = 0;
+    rounds = resume?.rounds ?? 0;
   for (;;) {
-    const move = yield ask(S, a, 'talk', { to: b, offer, rounds });
+    const move = yield ask(S, a, 'talk', { to: b, offer, rounds, draft: resume?.draft });
+    resume = null;
+    if (move?.pause) return { offer, rounds, draft: move.draft };
     if (!move) return;
     if (move.ask) {
       const c = yield ask(S, b, 'question', { from: a, ...move.ask });
       if (c) claim(S, b, a, c);
-      else note(S, [a, b], 'silent', { by: b, to: a });
+      else note(S, [a, b], 'silent', { by: b, to: a, who: move.ask.who });
     } else if (move.tell) claim(S, a, b, move.tell);
     else if (move.yes && offer) {
       if (!shake(S, a, b, offer.give, offer.want)) note(S, [a, b], 'refused', { by: b, to: a, why: 'price' });
@@ -105,10 +104,17 @@ export function* talking(S) {
     met[id] = [];
   }
   const free = (a, b) => others(a).includes(b) && !met[a].includes(b);
+  const paused = {};
   function* meet(a, b, offer) {
+    const key = a + '|' + b;
+    const rest = yield* visit(S, a, b, offer, paused[key]);
+    if (rest) {
+      paused[key] = rest;
+      return;
+    }
+    delete paused[key];
     met[a].push(b);
     met[b].push(a);
-    yield* visit(S, a, b, offer);
   }
   // Invitations are made before any car moves. A visitor waits for the other seat to open the door.
   if (S.day === T.first) order.sort((a, b) => Number(b === 'vic') - Number(a === 'vic'));
@@ -146,8 +152,9 @@ export function* talking(S) {
       const choice = yield ask(S, id, 'room', { available, visitors });
       if (!available.includes(choice?.to)) break;
       const incoming = visitors.find((x) => x.from === choice.to);
-      const offer = incoming?.offer;
-      if (incoming && plans[choice.to].tell) claim(S, choice.to, id, plans[choice.to].tell);
+      const resume = paused[id + '|' + choice.to];
+      const offer = resume ? resume.offer : incoming?.offer;
+      if (!resume && incoming && plans[choice.to].tell) claim(S, choice.to, id, plans[choice.to].tell);
       yield* meet(id, choice.to, offer && valid(S, choice.to, id, offer.want, offer.give) ? offer : null);
     }
   }

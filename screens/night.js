@@ -1,5 +1,6 @@
 import { draw, place, small, btn } from './ui.js';
 import { N } from '../story/start.js';
+import { role } from '../story/plain.js';
 import { open } from '../rules/receipts.js';
 import { T } from '../rules/table.js';
 
@@ -22,8 +23,8 @@ export function night({ pg, q, v, view, go }) {
     ${q.pack ? '<div class="opt">' + select('pack', true, 'Pack', 'For another night') + select('pack', false, 'Unpacked') + '</div>' : ''}
     ${receipts.length ? '<p class="lab">Pin a receipt to the wall</p><div class="opt">' + select('pin', null, 'Keep them') + receipts.map((r, i) => select('pin', i, N(r.on), receiptNames[r.why])).join('') + '</div>' : ''}
     <p class="lab">One name for tomorrow’s tin</p>
-    <div class="crew">${q.names.map((x) => select('vote', x, small(x) + N(x))).join('')}</div>
-    ${btn('seal', 'Lights out', !a.vote ? 'Default · highest Word' : 'Your vote stays private')}
+    <div class="crew">${q.names.map((x) => select('vote', x, small(x) + N(x) + '<span>' + role(pg.tonight, x) + '</span>')).join('')}</div>
+    ${btn('seal', 'Lights out', !a.vote ? 'Default to highest Word' : 'Your vote stays private')}
     ${pg.day === T.cars ? '<p>Pack tonight to ring tomorrow. A roommate can look inside.</p>' : ''}`,
     {
       bed: toggle('bed'),

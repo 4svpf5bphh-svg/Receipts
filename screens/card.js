@@ -1,6 +1,7 @@
 import { draw, btn, face, held, place } from './ui.js';
 import { foeOf } from '../rules/state.js';
-import { promises } from '../rules/deals.js';
+import { handshake } from '../story/said.js';
+import { referee } from '../story/plain.js';
 import { N } from '../story/start.js';
 import { promise, action } from '../story/said.js';
 import { board } from './room.js';
@@ -26,9 +27,10 @@ export function card({ pg, q, v, view, go }) {
   const key = keys[step],
     list = q.allowed[key],
     match = t.matches.find((m) => m.w === key);
-  const pledged = promises(pg, 'you')
-    .map(({ k, to }) => N(to) + ' · ' + promise(k, to))
-    .join(' / ');
+  const pledged = pg.deals
+    .filter((d) => d.day === pg.day)
+    .map(handshake)
+    .join(' ');
   const label = (k, x) =>
     k === 'treat'
       ? { care: 'Look after ' + N(foe), liberty: 'Take a liberty', hurt: 'Hurt ' + N(foe) }[x]
@@ -46,7 +48,7 @@ export function card({ pg, q, v, view, go }) {
   if (!key)
     h = keys.length
       ? '<h2>Under the door</h2><div class="paper">' +
-        keys.map((k) => '<p>' + (t.ref === 'you' ? N(k) + '’s match · ' : '') + label(k, picks[k]) + '</p>').join('') +
+        keys.map((k) => '<p>' + (t.ref === 'you' ? N(k) + '’s match, ' : '') + label(k, picks[k]) + '</p>').join('') +
         '</div>'
       : board(t);
   else if (key === 'neck') h = face(foe, '<h2>Your neck</h2><p>' + N(foe) + ' catches you.</p>');
@@ -56,7 +58,7 @@ export function card({ pg, q, v, view, go }) {
   else h = held('tin-open', '<h2>' + title + '</h2><p>Rev keeps the ticket stubs.</p>');
   draw(
     `<div class="head"><button data-a="back">${step ? '‹ Back' : '‹ Board'}</button> Your card · ${pg.day}</div>
-    ${v.board ? board(t) : h}
+    <p>${referee(t)}</p>${v.board ? board(t) : h}
     ${
       v.board
         ? btn('back', 'My card')
@@ -69,7 +71,7 @@ export function card({ pg, q, v, view, go }) {
               .join('')}</div>`
           : btn('seal', keys.length ? 'Seal the card' : 'Watch from the back')
     }
-    ${pledged ? '<p class="aim">Your word · ' + pledged + '</p>' : ''}`,
+    ${pledged ? '<p class="aim">' + pledged + '</p>' : ''}`,
     {
       back: () => view(v.board ? { ...v, board: false } : step ? { picks, step: step - 1 } : { ...v, board: true }),
       pick: (i) => view({ step: step + 1, picks: { ...picks, [key]: list[i] } }),

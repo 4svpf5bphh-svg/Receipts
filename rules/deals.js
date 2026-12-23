@@ -37,7 +37,7 @@ export function promises(pg, id) {
     );
 }
 export function valid(pg, a, b, give, want) {
-  if ((!give.length && !want.length) || (give.includes('ride') && want.includes('ride'))) return false;
+  if ((!give.length && !want.length) || give.some((k) => k !== 'care' && want.includes(k))) return false;
   return sides({ a, b, give, want }).every(([x, y, terms]) => {
     const options = lines(pg, x, y);
     const kinds = terms.map((k) => k.replace(/\d/g, '').replace('bend', 'straight').replace('quiet', 'tear'));
@@ -69,7 +69,7 @@ export function shake(S, a, b, give, want) {
 export function settle(S, d, from, to, term, fate) {
   d.fate[from + term] = fate;
   note(S, [from, to], 'word', { from, to, term, fate });
-  if (fate === 'broken') owes(S, to, from, 'word', true, { a: d.a, b: d.b, give: d.give, want: d.want, term });
+  if (fate === 'broken') owes(S, to, from, 'word', true, { a: d.a, b: d.b, give: d.give, want: d.want, term, day: d.day });
 }
 export function verdict(k, r, to) {
   const yes = (b) => (b ? 'kept' : 'broken');

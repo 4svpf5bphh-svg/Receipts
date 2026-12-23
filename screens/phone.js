@@ -2,7 +2,7 @@ import { place, draw, btn, snd, $ } from './ui.js';
 import { T } from '../rules/table.js';
 import { balance } from '../rules/state.js';
 import { haul } from '../rules/cars.js';
-import { N, date, aimName } from '../story/start.js';
+import { N, date } from '../story/start.js';
 import { left, mirror, coffees } from '../story/road.js';
 const check = (yes, label, detail = '') => `<p><b>${yes ? 'Yes' : 'No'}</b>${label}<span>${detail}</span></p>`;
 export function phone({ q, pg, go }) {
@@ -10,17 +10,17 @@ export function phone({ q, pg, go }) {
     c = q.checks;
   place('phone');
   draw(
-    `<div class="head">Fallow Cross garage</div><div class="space"></div>
-    <h2>One job. One call.</h2><div class="check">
-    ${check(c.open, 'He answers', pg.day === T.lastCall ? 'Last chance' : 'Night ' + pg.day)}
-    ${check(c.enough, '$' + q.value + ' aboard', '$' + T.ask + ' minimum')}
+    `<div class="head">Fallow Cross</div><div class="space"></div>
+    <h2>National</h2><div class="check">
+    ${check(c.open, 'Open', pg.day === T.lastCall ? 'Christmas' : 'Tonight')}
+    ${check(c.enough, 'Aboard', '$' + q.value)}
     ${check(c.passenger, 'Passenger', N(q.mate))}
-    ${check(c.packed, 'Packed since', date(p.packed))}
-    ${check(c.call, 'Call unused')}
-    ${check(q.clear, 'Covers debt', '$' + balance(p, pg.day))}
-    ${check(q.good, aimName(p))}</div>
-    <div class="two">${btn('ring', 'Ring him', 'Leave ' + N(q.mate) + ' here', 'red')}${btn('wait', 'Not tonight', 'Get the coffees')}</div>
-    <p>If two ring, both are caught.</p>`,
+    ${check(c.packed, 'Packed', date(p.packed).slice(4))}
+    ${check(c.call, 'Call left')}
+    ${check(q.clear, 'It would pay what you owe', '$' + balance(p, pg.day))}
+    ${check(q.good, 'It is what you came for')}</div>
+    <p>If two ring, both are caught.</p>
+    <div class="two">${btn('ring', 'Ring him', 'Leave ' + N(q.mate) + ' here', 'red')}${btn('wait', 'Not tonight', 'Get the coffees')}</div>`,
     { ring: () => go(true), wait: () => go(false) },
     'road garage'
   );
@@ -43,7 +43,7 @@ export async function outside({ pg, go, g }) {
   };
   draw('');
   if (gone?.mate === 'you') {
-    await place('car');
+    await place('phone');
     snd.silence();
     await pause(3000);
     done(left[mate], 'left', 'Wait');

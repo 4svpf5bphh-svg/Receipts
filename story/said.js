@@ -1,4 +1,6 @@
-import { WHO, cap } from './people.js';
+import { VOICE } from './voices/index.js';
+import { obj } from './plain.js';
+import { WHO, cap, fill } from './people.js';
 import { spoken } from './bench.js';
 import { N, aimName } from './start.js';
 import { cashOf } from '../rules/deals.js';
@@ -28,7 +30,28 @@ export function promise(k, to) {
     }[k] || term(k)
   );
 }
-export const slip = (xs, to) => xs.map((k) => promise(k, to)).join(' · ') || 'Nothing';
+export const verb = (k, to) => (cashOf(k) ? 'pay ' + obj(to) + ' ' + term(k) : promise(k, to).replace(/^./, (c) => c.toLowerCase()));
+export const slip = (xs, to) => xs.map((k) => verb(k, to)).join(' and ') || 'nothing';
+export const handshake = (d) =>
+  [
+    [d.a, d.b, d.give],
+    [d.b, d.a, d.want]
+  ]
+    .filter(([a, b, xs]) => xs.length)
+    .map(([a, b, xs]) => N(a) + ' promised to ' + slip(xs, b) + '.')
+    .join(' ');
+export const outcome = (a, b, k, f) =>
+  N(a) +
+  ' promised to ' +
+  verb(k, b) +
+  '. ' +
+  {
+    kept: N(a) + ' kept that promise.',
+    broken: N(a) + ' broke it.',
+    unknown: 'Nobody knows if it was kept.',
+    lapsed: 'The promise lapsed.',
+    pending: 'The season ended first.'
+  }[f];
 export const plans = {
   stay: 'stay down',
   light: 'cover light',
@@ -50,9 +73,14 @@ export function fact(c, by) {
 // Both the face and the reveal use the same public statement.
 export function quote(e) {
   const { by, c } = e;
+  if (by !== 'you' && by !== c.who && c.who !== 'you') {
+    const voice = VOICE[by],
+      text = c.k === 'aim' ? voice.aim[c.v] : c.k === 'plan' && c.v === 'up' ? voice.up : null;
+    if (text) return fill(text, { X: c.who, P: c.pick });
+  }
   if (by !== 'you' && !WHO[c.src]) return spoken(e, fact(c, by));
   const src = c.src === 'saw' ? 'I saw it' : WHO[c.src] ? N(c.src) + ' told me' : '';
   return '“' + (src ? src + '. ' : '') + fact(c, by) + '”';
 }
-export const attribution = (e) => N(e.by) + ' · ' + quote(e);
+export const attribution = (e) => N(e.by) + ' said ' + quote(e);
 export const action = (k) => cap(plans[k] || terms[k] || k);

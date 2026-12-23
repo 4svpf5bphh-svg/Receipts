@@ -1,7 +1,7 @@
 // Exercise the controls that a player who always takes the first deal never sees.
 import assert from 'node:assert/strict';
 
-export async function missedPayment(browser, url, inspect) {
+export async function missedPayment(browser, url, inspect, dir) {
   const p = await browser.newPage({
     viewport: { width: 390, height: 664 },
     hasTouch: true,
@@ -22,7 +22,7 @@ export async function missedPayment(browser, url, inspect) {
     await p.waitForSelector('#pane button');
     const s = await p.evaluate(inspect);
     assert.deepEqual(s.problems, [], s.text);
-    assert.ok(s.words <= (s.screen === 'debt' ? 90 : 40), s.text);
+    assert.ok(s.words <= (s.screen === 'lesson' ? 80 : 40), s.text);
     checks++;
     return s;
   }
@@ -36,7 +36,9 @@ export async function missedPayment(browser, url, inspect) {
   await tap('pick', '0');
   await tap('meet', 'vic');
   await tap('tell');
-  for (const pick of ['aim', 'you', 'receipt', 'ox', 'say']) await tap('pick', pick);
+  for (const pick of ['aim', 'receipt', 'ox', 'say']) await tap('pick', pick);
+  if (dir) await p.screenshot({ path: dir + '/tell.jpg', quality: 92 });
+  await tap('confirm');
   assert.match(await p.innerText('#pane'), /You said/);
   for (const side of ['give', 'want']) {
     for (let i = 0; i < 2; i++) {
@@ -61,7 +63,7 @@ export async function missedPayment(browser, url, inspect) {
     else if (s.screen === 'night') {
       await tap('bed', '"bed"');
       await tap('seal');
-    } else if (s.screen === 'road') {
+    } else if (s.screen === 'road' && s.buttons.some((b) => b.a === 'stop')) {
       await tap('load');
       await tap('stop');
     } else if (s.screen === 'owed') {
@@ -82,4 +84,44 @@ export async function missedPayment(browser, url, inspect) {
   assert.deepEqual(errors, []);
   console.log('Muted play, tell, edited handshake, deferred cash, room, hammer ·', checks, 'checks');
   await p.close();
+
+  // Ox saw Silk get up after promising to stay down. Follow that receipt to the wall.
+  const wall = await browser.newPage({
+    viewport: { width: 390, height: 664 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  });
+  wall.on('pageerror', (e) => errors.push(e.message));
+  await wall.goto(url + '/?season=21');
+  for (const action of ['burden', 'pick', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
+    await wall
+      .locator('#pane [data-a=' + action + ']')
+      .first()
+      .tap();
+  }
+  for (let i = 0; i < 16; i++) {
+    await wall.waitForSelector('#pane button');
+    const state = await wall.evaluate(inspect);
+    assert.deepEqual(state.problems, []);
+    assert.ok(state.words <= 40);
+    if (state.screen === 'approach') break;
+    await wall.locator('#pane button:not([data-a=bed]):not([data-a=vote]):not([data-a=pin])').first().tap();
+  }
+  const text = await wall.innerText('#pane');
+  console.log('On the wall', text.replaceAll('\n', ' '));
+  assert.match(text, /Ox has pinned .*Silk promised to stay down .*got up\. Silk loses 2 Word.*gets the tin/);
+  await wall
+    .getByText(/Ox has pinned/)
+    .first()
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  if (dir) await wall.screenshot({ path: dir + '/word.jpg', quality: 92 });
+  assert.deepEqual(errors, []);
+  await wall.locator('[data-a=room]').tap();
+  await wall.locator('[data-a=room]').tap();
+  await wall.locator('[data-v=restart]').tap();
+  await wall.locator('[data-a=again]').tap();
+  await wall.waitForSelector('[data-a=burden]');
+  assert.deepEqual(errors, []);
+  await wall.close();
 }

@@ -61,8 +61,7 @@ export const burdens = {
     'The man from the school has two lists. You are on both.'
   ]
 };
-export const dueLine = (day, key) =>
-  burdens[key][Object.keys(T.due).indexOf(String(day)) + 3] || 'He has come back for the rest.';
+export const dueLine = (day, key) => burdens[key][Object.keys(T.due).indexOf(String(day)) + 3] || 'He has come back for the rest.';
 export const aimNames = {
   climber: 'The Belt',
   outlaw: 'The Outlaw',
@@ -73,7 +72,7 @@ export const aimNames = {
   draw: 'The Draw',
   company: 'The Company Man'
 };
-export const aimName = (p) => aimNames[p.aim] + (p.pick ? ' · ' + N(p.pick) : '');
+export const aimName = (p) => aimNames[p.aim] + (p.pick ? ' (' + N(p.pick) + ')' : '');
 export function target(p) {
   const x = N(p.pick);
   return {
@@ -98,8 +97,7 @@ export function progress(pg) {
     kingmaker: pg.belt === p.pick ? 'Keep ' + x + ' on top.' : x + ' needs the belt.',
     shepherd: p.gave < T.fund ? 'Give ' + x + ' $' + (T.fund - p.gave) + ' more.' : 'Keep ' + x + ' paid up.',
     lastrun: p.great ? 'You had that match.' : 'Both big, both safe, as booked from night ' + T.great + '.',
-    draw:
-      p.over >= T.draw && pg.seats.every((q) => q.over <= p.over) ? ready : 'Lead the crowd with ' + T.draw + ' Over or more.',
+    draw: p.over >= T.draw && pg.seats.every((q) => q.over <= p.over) ? ready : 'Lead the crowd with ' + T.draw + ' Over or more.',
     company: p.skim ? 'You dipped into the tin.' : p.office < T.loyal ? 'Reach ' + T.loyal + ' Office. Stay.' : ready
   }[p.aim];
 }
