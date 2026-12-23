@@ -4,7 +4,8 @@ import { WHO, cap, fill } from '../story/people.js';
 import { theyWill, AIM_SAID } from '../story/said.js';
 import { TOWNS, BURDENS } from '../story/start.js';
 import { KEEP, T } from '../rules/table.js';
-import { small } from './ui.js';
+import { TAPES, tuneOf } from '../story/tapes.js';
+import { small, held } from './ui.js';
 
 const N = id => WHO[id].n, C = id => cap(N(id));
 export function show(g) {
@@ -17,12 +18,13 @@ export function show(g) {
     const r = fresh.find(e => e.k === 'ring'), beats = yours(mine, r, g.save.answers.at(-1)[1]?.finish, { seed: g.save.seed, n: pg.day }, t.ref);
     if (all('true').some(e => [e.w, e.l].includes('you'))) beats[2].t.push('And they can tell. A hall always can, when two people have looked after each other. They stand up for both of you, and <b>you both go up one</b>.');
     else if (mine.great) beats[2].t.push('That was the one. You both know it. Neither of you says so, because it would frighten it away.');
+    if (pg.me.tape) beats[0].t.unshift(TAPES[tuneOf(g.save)].in[pg.last ? 1 : 0]);
     beats.forEach(b => out.push({ place: 'ring', ...b }));
     out.push(after(g, mine));
   }
   const c = all('count')[0]; if (c) out.push(count(g, c));
   const n = night(g); if (n) out.push(n);
-  for (const e of all('stubs')) out.push({ place: 'office', h: pg.log.some(x => x.k === 'owing') ? 'Before anybody goes home' : 'Rev is up early', t: [`Rev gives you a roll of ticket stubs with a rubber band round it. "I counted them, and I counted the tin," he says. "They do not agree."`, `<b>${C(e.who)} took $${e.n} last night.</b> You have a receipt on ${WHO[e.who].him}, and ${WHO[e.who].he} doesn't know that.`] });
+  for (const e of all('stubs')) out.push({ place: 'office', top: held('receipt', `<h2>${pg.log.some(x => x.k === 'owing') ? 'Before anybody goes home' : 'Rev is up early'}</h2>`), t: [`Rev gives you a roll of ticket stubs with a rubber band round it. "I counted them, and I counted the tin," he says. "They do not agree."`, `<b>${C(e.who)} took $${e.n} last night.</b> You have a receipt on ${WHO[e.who].him}, and ${WHO[e.who].he} doesn't know that.`] });
   for (const e of all('owing')) out.push({ place: 'phone', h: e.paid ? 'You paid' : 'You couldn\'t pay', t: [BURDENS[pg.me.burden][e.paid ? 'paid' : 'short']] });
   return out;
 }
@@ -39,7 +41,8 @@ function after(g, m) {
   if (r.treat[foe] === 'potato' && !r.squared.includes('you') && r.treat.you !== 'potato' && !r.squared.includes(foe)) put(good, `You have a receipt on ${N(foe)}, for the one that was real.`);
   if (r.treat.you === 'potato' && !r.squared.includes(foe) && r.treat[foe] !== 'potato' && !r.squared.includes('you')) put(bad, `${N(foe)} has a receipt on you.`);
   const me = pg.seats.find(s => s.id === 'you'), them = pg.seats.find(s => s.id === foe);
-  return { place: 'arena', h: 'Behind the curtain', t: [`Your Over is <b>${me.over}</b>. ${N(foe)}'s is <b>${them.over}</b>.${me.lost && !pg.last ? ' You lost. If you lose again next time, they will start to forget you.' : ''}`], after: l.length ? `<div class="sum">${l.join('')}</div>` : '' };
+  const got = l.some(x => /receipt on/.test(x)), h = 'Behind the curtain';
+  return { place: 'arena', ...(got ? { top: held('receipt', `<h2>${h}</h2>`) } : { h }), t: [`Your Over is <b>${me.over}</b>. ${N(foe)}'s is <b>${them.over}</b>.${me.lost && !pg.last ? ' You lost. If you lose again next time, they will start to forget you.' : ''}`], after: l.length ? `<div class="sum">${l.join('')}</div>` : '' };
 }
 function count(g, c) {
   const { page: pg, fresh } = g, pay = fresh.find(e => e.k === 'pay'), gap = c.house - c.nut, who = c.tin === 'you' ? 'You count' : `${N(c.tin)} counts`, kept = pg.nights.filter(n => n.ok).length, left = 2 - pg.day;

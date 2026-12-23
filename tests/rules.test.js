@@ -6,6 +6,7 @@ import { play } from '../solo/drive.js';
 import { answer } from '../seats/npc.js';
 import { newTour, page } from '../rules/state.js';
 import { SEATS } from '../rules/table.js';
+import { lookOf } from '../story/looks.js';
 import { VOICE } from '../story/voices/index.js';
 import { anything } from './helpers.js';
 
@@ -38,6 +39,15 @@ test('a sore knee is never seen on somebody who has been held down', () => {
   for (let i = 0; i < 300; i++) { const S = play(i, setup(i), { you: anything(i) });
     for (const e of S.log) { if (e.k === 'match' && e.hold) held++; if (e.k !== 'sight' || e.sight.part !== 'knee') continue; knees++; assert.ok(!S.log.some(m => m.k === 'match' && m.i < e.i && m.hold && m.l === e.who)); } }
   assert.ok(held > 50 && knees > 0);
+});
+
+test('a face never gives a lie away: the look is the same whatever they have said', () => {
+  const seen = {};
+  for (let s = 0; s < 60; s++) play(s, setup(s), { you: anything(s) }, q => {
+    if (q.seat !== 'you') return; const quiet = { ...q.page, log: q.page.log.filter(e => !['claim', 'sight', 'aim', 'stubs', 'heard'].includes(e.k)) };
+    for (const { id } of q.page.seats) if (id !== 'you') { const l = lookOf(q.page, id); seen[l] = true; assert.equal(l, lookOf(quiet, id)); }
+  });
+  assert.deepEqual(Object.keys(seen).sort(), ['', 'friendly', 'guarded']);
 });
 
 test('the season: whatever anybody presses, a tour finishes, and nobody goes below nothing', () => {

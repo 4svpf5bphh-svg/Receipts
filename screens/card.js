@@ -1,5 +1,5 @@
 // The sealed card. Four taps if you are wrestling, two if you have the shirt, and one if you have the tin.
-import { draw, patch, btn, place, face, small, mem } from './ui.js';
+import { draw, patch, btn, place, face, small, mem, held } from './ui.js';
 import { WHO, cap } from '../story/people.js';
 import { remember, standingDeal } from '../story/remember.js';
 import { theyWill } from '../story/said.js';
@@ -34,14 +34,14 @@ export async function card(g, answer) {
 async function shirt(pg, answer) {
   await place('ring'); const t = pg.tonight, lean = [undefined, undefined];
   const words = wordsOf(pg.deals, pg.day, 'you');
-  const html = () => `<h2>You have the shirt</h2><p>It is much too small for you, and there is a button missing. Count it straight, or bend it. If you bend it, everybody sees, and it costs 10 people.</p>${words.length ? mem(words.map(s => `You gave ${N(s.to)} your word that you would ${theyWill(s.term).replace(/\byour\b/, WHO[s.to].his).replace(/\byou\b/, WHO[s.to].him)}.`)) : ''}`
+  const html = () => `${held('refshirt', '<h2>You have the shirt</h2><p>It is much too small for you, and there is a button missing.</p>')}<p>Count it straight, or bend it. If you bend it, everybody sees, and it costs 10 people.</p>${words.length ? mem(words.map(s => `You gave ${N(s.to)} your word that you would ${theyWill(s.term).replace(/\byour\b/, WHO[s.to].his).replace(/\byou\b/, WHO[s.to].him)}.`)) : ''}`
     + t.matches.map((m, i) => row(i, `${N(m.w)} to beat ${N(m.l)}`, [['none', 'Straight', 'It is up to them'], [m.w, `${N(m.w)}'s way`, 'Getting up won\'t work'], [m.l, `${N(m.l)}'s way`, 'Getting up works, even if they are held']], lean[i] === undefined ? null : lean[i] || 'none')).join('')
     + aimHtml(pg) + `<button class="tk" data-a="seal" ${lean.includes(undefined) ? 'disabled' : ''}>Do the button up</button>`;
   draw(html(), { set: v => { const [i, x] = v.split(':'); lean[i] = x === 'none' ? null : x; patch(html()); }, seal: () => answer({ lean }) });
 }
 async function tin(pg, answer) {
   await place('tin'); let take; const t = pg.tonight;
-  const html = () => `<h2>You have the tin</h2><p>It is a biscuit tin, with a picture of a castle on it. You are in a cupboard with it, and there is a chair, and nobody else. The nut is ${t.nut}. You have <b>$${pg.me.cash}</b>, and you owe $60 on Thursday night.</p><p>If anything goes missing, Rev gives the ticket stubs to one other person in the morning. You won't know who.</p>`
+  const html = () => `${held('tin-open', '<h2>You have the tin</h2><p>You are in a cupboard with it, and there is a chair, and nobody else.</p>')}<p>The nut is ${t.nut}. You have <b>$${pg.me.cash}</b>, and you owe $60 on Thursday night.</p><p>If anything goes missing, Rev gives the ticket stubs to one other person in the morning. You won't know who.</p>`
     + `<p class="q">Tonight: ${t.matches.map(m => `${N(m.w)} and ${N(m.l)}`).join(', then ')}</p>`
     + row('take', 'What do you do?', [['0', 'Count it right', 'All of it goes on the table'], ['20', 'Take $20', '20 people off the house'], ['40', 'Take $40', '40 people off the house']], take === undefined ? null : String(take)) + aimHtml(pg)
     + `<button class="tk" data-a="seal" ${take === undefined ? 'disabled' : ''}>Put the lid on</button>`;
