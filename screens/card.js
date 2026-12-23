@@ -50,7 +50,9 @@ export function card({ pg, q, v, view, go }) {
       ? '<h2>Under the door</h2><div class="paper">' +
         keys.map((k) => '<p>' + (t.ref === 'you' ? N(k) + '’s match, ' : '') + label(k, picks[k]) + '</p>').join('') +
         '</div>'
-      : board(t);
+      : t.keys === 'you'
+        ? '<h2>You drive tonight</h2><p>Choose your route after the show. You get $10 for petrol and 1 Office if the truck’s on time.</p>'
+        : board(t);
   else if (key === 'neck') h = face(foe, '<h2>Your neck</h2><p>' + N(foe) + ' catches you.</p>');
   else if (key === 'treat') h = held('bumpcard', '<h2>Their neck</h2><p>' + N(foe) + ' comes down in your hands.</p>');
   else if (key === 'finish') h = face(foe, '<h2>The finish</h2><p>Booked to ' + (list[0] === 'stay' ? 'lose' : 'win') + '.</p>');
@@ -69,7 +71,7 @@ export function card({ pg, q, v, view, go }) {
     ${hints[x] ? '<span>' + hints[x] + '</span>' : ''}</button>`
               )
               .join('')}</div>`
-          : btn('seal', keys.length ? 'Seal the card' : 'Watch from the back')
+          : btn('seal', keys.length ? 'Seal the card' : t.keys === 'you' ? 'Get the truck ready' : 'Watch from the back')
     }
     ${pledged ? '<p class="aim">' + pledged + '</p>' : ''}`,
     {

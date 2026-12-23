@@ -1,39 +1,20 @@
-import {problem} from '../story/trouble.js';
+import { problem } from '../story/trouble.js';
 import { draw, btn, small, mem, item, place, $ } from './ui.js';
 import { SEATS, PARTS, T } from '../rules/table.js';
 import { balance, hurts, foeOf, seatOf } from '../rules/state.js';
 import { haul } from '../rules/cars.js';
 import { N, date, town, aimName, target, progress } from '../story/start.js';
 import { VOICE } from '../story/voices/index.js';
-import { lesson, help, role, fixture, carStory } from '../story/plain.js';
-import { seen, towns } from '../story/ordinary.js';
-import { notice } from '../story/match.js';
+import { help, role, fixture, carStory } from '../story/plain.js';
+import { speeches, seen, towns } from '../story/ordinary.js';
 import { wall as pinned } from '../story/morning.js';
 import { handshake } from '../story/said.js';
 import { remember } from '../story/remember.js';
 import { lookOf } from '../story/looks.js';
-import { morningNotes, proof } from '../story/morning.js';
-import { paperLines } from '../story/match.js';
+import { proof } from '../story/morning.js';
 import { atBench } from '../story/bench.js';
 import { rideLine } from '../story/road.js';
 
-export function paper({ pg, go, v, view }) {
-  if (v.lesson) {
-    document.body.dataset.screen = 'lesson';
-    place('phone');
-    return draw('<h2>One job at the National</h2><p>' + lesson + '</p>' + btn('room', 'Into the room'), {
-      room: () => go({ wait: true })
-    });
-  }
-  place('motel');
-  const news = paperLines(pg),
-    notes = morningNotes(pg);
-  draw(
-    `<div class="paper"><h2>The Courier</h2><p>${date(pg.day)} · ${town(pg.day)}</p>
-    ${news.map((x) => '<div class="sec"><p>' + x + '</p></div>').join('')}</div>${btn('room', pg.day === T.cars ? 'What’s the call?' : 'Into the room')}<div class="paper"><p>Small court notices</p><p>${notice(pg.day)}</p></div><div class="rem">${notes.map((x) => '<p>' + x + '</p>').join('')}</div>`,
-    { room: () => (pg.day === T.cars ? view({ lesson: true }) : go({ wait: true })) }
-  );
-}
 export function bar(total, d, from = total) {
   const mark = T.note * d,
     max = Math.max(T.note * T.last, total, from),
@@ -90,6 +71,7 @@ const info = {
   arrears: 'If you fall behind they come back with a hammer.'
 };
 const reason = {
+  truck: 'Truck on time',
   paid: 'Payment',
   gave: 'Given away',
   given: 'Received',
@@ -114,6 +96,7 @@ const reason = {
 const effect = ['Next time out', 'Nothing big', 'Half go wrong', 'No holding', 'Stay down'];
 export function board(t) {
   return (
+    (t.speech != null ? '<p>' + speeches[t.speech] + '</p>' : '') +
     '<div class="board">' +
     t.matches.map((m, i) => '<div class="bout">' + small(m.w) + '<p>' + fixture(t, m, i) + '</p>' + small(m.l) + '</div>').join('') +
     '<p>' +
@@ -145,7 +128,16 @@ function details({ pg, q, v, go, view, again }) {
         btn('again', 'Yes, start a new season', '', 'red'),
       { close: () => view({ seen: true }), again }
     );
-  if(k==='trouble')return draw(btn('close','Back to the room')+'<h2>What went wrong</h2>'+ (pg.log.filter(e=>e.k==='trouble').map(e=>'<p>'+problem(e)+'</p>').join('')||'<p>Nothing yet.</p>'),{close:()=>view({seen:true})});
+  if (k === 'trouble')
+    return draw(
+      btn('close', 'Back to the room') +
+        '<h2>What went wrong</h2>' +
+        (pg.log
+          .filter((e) => e.k === 'trouble')
+          .map((e) => '<p>' + problem(e) + '</p>')
+          .join('') || '<p>Nothing yet.</p>'),
+      { close: () => view({ seen: true }) }
+    );
   if (k === 'board') {
     h = board(t) + '<p>' + target(p) + '</p><h3>On the wall</h3>';
     const wall = pg.log.filter((e) => e.k === 'wall');
@@ -221,8 +213,9 @@ export function room(ctx) {
       ? last.give.concat(last.want).includes('ride')
       : previous.offer?.give.concat(previous.offer.want).includes('ride') ||
         previous.a?.offer?.give.concat(previous.a.offer.want).includes('ride');
-    const text =
-      last.rumour?'“'+N(last.rumour)+' says your case is packed. I’ll find another car.”':last.by === 'you'
+    const text = last.rumour
+      ? '“' + N(last.rumour) + ' says your case is packed. I’ll find another car.”'
+      : last.by === 'you'
         ? 'You turned down the offer.'
         : previous.a?.yes
           ? VOICE[id].glad
@@ -230,7 +223,9 @@ export function room(ctx) {
             ? rideLine(pg, id, ok)
             : ok
               ? atBench(pg, id, 'yes')
-              : VOICE[id].no[last.why] || VOICE[id].no.price;
+              : id === 'presidente' && last.why === 'price'
+                ? atBench(pg, id, 'no')
+                : VOICE[id].no[last.why] || VOICE[id].no.price;
     draw(
       `<div class="who">${small(id)}<h2>${ok ? 'Shaken on' : 'No deal'}</h2></div><p class="say">${text}</p>` +
         btn('close', 'Back to the room') +
@@ -256,19 +251,19 @@ export function room(ctx) {
       .sort((a, b) => Number([b.w, b.l].includes('you')) - Number([a.w, a.l].includes('you')))
       .map((m, i) => fixture(t, m, i))
       .join('<br>')} ›</button>
-    ${bar(pg.tin+pg.bank,d)}<button data-a="panel" data-v="trouble">What went wrong › <span>$${pg.bank} banked. $${pg.tin} in the tin. ${p.called?'Call spent.':'One call left.'}</span></button>
+    ${bar(pg.tin + pg.bank, d)}<button data-a="panel" data-v="trouble">What went wrong › <span>$${pg.bank} banked. $${pg.tin} in the tin. ${p.called ? 'Call spent.' : 'One call left.'}</span></button>
     <div class="three">${Object.entries(own)
       .map(
         ([k, x]) =>
-          `<button data-a="panel" data-v="${k}">${mug(x)}<b>The ${k}</b>${x ? N(x) : k === 'tin' ? 'Rev' : k === 'belt' ? 'Vacant' : 'Nobody'}</button>`
+          `<button data-a="panel" data-v="${k}">${mug(x)}<b>The ${k}</b>${x ? (x === 'presidente' ? 'Presidente' : N(x)) : k === 'tin' ? 'Rev' : k === 'belt' ? 'Vacant' : 'Nobody'}</button>`
       )
       .join('')}</div>
-    <div class="local"><p>${towns[d - 1]}</p><p>${seen[d - 1]}</p>${d === T.first && q.available.includes('vic') ? '<p>Tap Vic to hear his offer.</p>' : d === T.phone ? '<p>From tonight, a packed case and $300 aboard let a caller take the job and leave their passenger.</p>' : ''}</div>
+    <div class="local"><p>${towns[d - 1]}</p>${t.speech != null ? '<p>' + speeches[t.speech] + '</p>' : ''}<p>${seen[d - 1]}</p>${d === T.first && q.available.includes('vic') ? '<p>Tap Vic to hear his offer.</p>' : d === T.phone ? '<p>From tonight, a packed case and $300 aboard let a caller take the job and leave their passenger.</p>' : ''}</div>
     ${d >= T.cars ? `<div class="lab">Who’s riding together</div><div class="cars" aria-live="polite">${cars(newCars ? previous.page : pg)}</div>` : ''}
     <div class="crew">${SEATS.slice(1)
       .map(
         (x) =>
-          `<button data-a="meet" data-v="${x}">${small(x).replace(x + '.jpg', x + (lookOf(pg, x) ? '-' + lookOf(pg, x) : '') + '.jpg')}<b>${N(x)}</b>${badge(pg, q, x)}</button>`
+          `<button data-a="meet" data-v="${x}">${small(x).replace(x + '.jpg', x + (lookOf(pg, x) ? '-' + lookOf(pg, x) : '') + '.jpg')}<b>${x === 'presidente' ? 'Presidente' : N(x)}</b>${badge(pg, q, x)}</button>`
       )
       .join('')}</div>
     <div class="stats">${Object.entries(stats)

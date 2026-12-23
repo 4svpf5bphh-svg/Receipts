@@ -31,9 +31,9 @@
 ## 4. The lines that matter most, in this order
 
 1. **You come back with the coffees, and the car has gone.** Six versions, by who left you. Never more than 25 words.
-2. **You are the one who goes.** What they are doing when you look back. One for each of the five, and different if they trusted you.
+2. **You are the one who goes.** What they are doing when you look back. One for each of the six, and different if they trusted you.
 3. **Engaged.**
-4. **Getting into a car:** what each of the five says when they say yes, and when they say no. Every one of them has to work whether their case is packed or not.
+4. **Getting into a car:** what each of the six says when they say yes, and when they say no. Every one of them has to work whether their case is packed or not.
 5. **Nothing happened.** You come back with the coffees, and they say thank you. It has to be exactly the same whether they stood at that phone or not.
 6. **He dropped you.** Accident or not.
 7. **The nights that somebody nearly went,** on the last page.
@@ -60,11 +60,11 @@ Some to start from. They are samples, so change them if they don't fit.
 | What you are carrying, for each burden | `burdens.txt`, `carry.txt` | 1, 4, 5 |
 | Ordinary nights, and what people say in a bar | `nightwords.txt`, `nights.txt` | 1, 4 |
 | Two matches, told in beats | `lastmatch.txt`, `sunday.txt` | 1 |
-| The five, one car at a time | `stories.txt` | 3, 4 |
+| The six, one car at a time | `stories.txt` | 3, 4 |
 | Troubles in the car, the motel and the bar | `troubles-car.txt`, `troubles-motel.txt`, `troubles-out.txt` | 4 |
 | The letter, which door, pulled over, the goose | `road.txt` | 4 |
 | The tin, the hat and court | `tuesday.txt` | 1, 4. The court scenes are the ones that the owner found funniest |
 | Early shows | `week1.txt`, `week1b.txt`, `wednesday.txt` | Anything that fits |
 | Who is on the phone, and what was true | `ending.txt` | 1, 5 |
 
-`story/voices/` has how each of the five talks. Keep it.
+`story/voices/` has how each of the six talks. Keep it.

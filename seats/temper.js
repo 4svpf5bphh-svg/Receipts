@@ -1,6 +1,7 @@
-// The five use the same questions, with different appetites and memories.
+// The six use the same questions, with different appetites and memories.
 const profile = (itch, honest, nerve, tight, care, nosy, grudge, skim, plan, quiet, greed) => ({
   itch,
+  early: 0,
   honest,
   nerve,
   tight,
@@ -13,21 +14,44 @@ const profile = (itch, honest, nerve, tight, care, nosy, grudge, skim, plan, qui
   greed
 });
 export const TEMPER = {
+  presidente: { ...profile(0.54, 0.7, 0.75, 0.2, 0.8, 0.15, 0.2, 0.2, 0.6, 0, 0.1), early: 0.8 },
   you: profile(0.5, 0.8, 0.2, 0.3, 0.8, 0, 0.5, 0, 0.8, 0, 0.4),
-  vic: profile(0.46, 0.6, 0.3, 0.3, 0.75, 0.25, 0.3, 0.15, 0.1, 0, 0.3),
-  silk: profile(0.82, 0.35, 0.55, 0.5, 0.5, 0.6, 0.4, 0.45, 0.08, 0, 0.9),
-  colt: profile(0.3, 0.9, 0.2, 0.15, 0.85, 0.15, 0.1, 0.04, 1, 0, 0.2),
-  birdie: profile(0.32, 0.95, 0.5, 0.55, 0.7, 0.2, 0.9, 0.02, 1, 0, 0.3),
-  ox: profile(0.2, 0.95, 0.08, 0.3, 0.85, 0.08, 1, 0.05, 1, 0.65, 0.25)
+  vic: profile(0.53, 0.6, 0.3, 0.3, 0.75, 0.25, 0.3, 0.15, 0.1, 0, 0.3),
+  silk: profile(0.74, 0.35, 0.55, 0.5, 0.5, 0.6, 0.4, 0.45, 0.08, 0, 0.9),
+  colt: profile(0.45, 0.9, 0.2, 0.15, 0.85, 0.15, 0.1, 0.04, 1, 0, 0.2),
+  birdie: profile(0.48, 0.95, 0.5, 0.55, 0.7, 0.2, 0.9, 0.02, 1, 0, 0.3),
+  ox: profile(0.4, 0.95, 0.08, 0.3, 0.85, 0.08, 1, 0.05, 1, 0.65, 0.25)
 };
 export const W = {
-  itchPack: 0.4, cargo:0.5, road:0.6, arrears:0.2, stall:0.5, delay:0.12, loyalDelay:0.24,
-bank:0.25, loyalBank:0.5, enough:200, name:0.2, frame:0.03, reluctant:0.3, watch:0.24, friendlyWatch:0.08, guard:0.35,
-danger:0.12, richTrust:1.6, wary:0.95, bluff:0.23, gossip:0.48, money:10, discount:0.65, favour:0.25, pressure:2,
+  itchPack: 0.7,
+  cargo: 0.5,
+  road: 0.6,
+  arrears: 0.2,
+  stall: 0.5,
+  delay: 0.12,
+  loyalDelay: 0.24,
+  bank: 0.25,
+  loyalBank: 0.5,
+  enough: 200,
+  name: 0.15,
+  frame: 0.03,
+  reluctant: 0.3,
+  watch: 0.24,
+  friendlyWatch: 0.08,
+  guard: 0.35,
+  danger: 0.12,
+  richTrust: 1.6,
+  wary: 0.95,
+  bluff: 0.18,
+  gossip: 0.32,
+  money: 10,
+  discount: 0.65,
+  favour: 0.25,
+  pressure: 2,
   behind: 0.15,
   ring: 1.3,
-  impatient: 0.1,
-  later: 0.05,
+  impatient: 0.14,
+  later: 0.07,
   nice: 0.12,
   cap: 0.95,
   base: 0.5,
@@ -49,6 +73,7 @@ danger:0.12, richTrust:1.6, wary:0.95, bluff:0.23, gossip:0.48, money:10, discou
   last: 0.3,
   neck: 0.4,
   protect: 0.1,
+  caution: 0.105,
   angry: -1.2,
   force: 0.6,
   outlaw: 0.45,
@@ -68,6 +93,6 @@ danger:0.12, richTrust:1.6, wary:0.95, bluff:0.23, gossip:0.48, money:10, discou
   seek: 0.62,
   demand: 0.55,
   insist: 0.35,
-  cheap: 0.15,
+  report: 0.62,
   bait: 0.4
 };

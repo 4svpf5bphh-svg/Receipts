@@ -6,7 +6,7 @@ export const eligible = (pg, id) =>
       (p) =>
         p.id !== id &&
         !p.caught &&
-        p.id !== pg.tonight.tin &&
+        p.id !== pg.tonight?.tin &&
         !p.missing &&
         p.out !== pg.day + 1 &&
         !(T.titles.includes(pg.day + 1) && p.id === pg.belt)
@@ -17,8 +17,7 @@ export function elect(S, votes) {
   const tally = {};
   for (const id of Object.values(votes)) if (id) tally[id] = (tally[id] || 0) + 1;
   S.nextTin =
-    lot(S, Object.keys(tally), 'votes').sort((a, b) => tally[b] - tally[a] || seatOf(S, b).word - seatOf(S, a).word)[0] ||
-    null;
+    lot(S, Object.keys(tally), 'votes').sort((a, b) => tally[b] - tally[a] || seatOf(S, b).word - seatOf(S, a).word)[0] || null;
 }
 export function morning(S) {
   const first = S.day === T.first,
@@ -31,16 +30,25 @@ export function morning(S) {
         active.filter((x) => !['you', 'vic'].includes(x)),
         'hat'
       )[0]
-    : S.nextTin;
+    : active.includes(S.nextTin) && !seatOf(S, S.nextTin).caught && S.nextTin !== S.tonight?.tin && !(title && S.nextTin === S.belt)
+      ? S.nextTin
+      : lot(
+          S,
+          active.filter((id) => !seatOf(S, id).caught && S.tonight?.tin !== id && !(title && S.belt === id)),
+          'reserve'
+        )[0] || null;
   const keys =
     lot(
       S,
-      active.filter((x) => x !== previous && !seatOf(S, x).caught),
+      active.filter(
+        (x) =>
+          x !== tin && x !== previous && !seatOf(S, x).caught && !(title && x === S.belt) && !(first && ['you', 'vic'].includes(x))
+      ),
       'keys'
     ).sort((a, b) => seatOf(S, b).office - seatOf(S, a).office)[0] || null;
   const pool = lot(
     S,
-    active.filter((x) => x !== tin),
+    active.filter((x) => x !== tin && x !== keys),
     'card'
   );
   const shirt = pool
@@ -62,5 +70,5 @@ export function morning(S) {
     seatOf(S, w).booked = 'win';
     seatOf(S, l).booked = 'lose';
   }
-  S.tonight = { tin, keys, ref, matches, cars: {} };
+  S.tonight = { tin, keys, ref, matches, cars: {}, speech: first ? lot(S, [0, 1, T.pair], 'speech')[0] : null };
 }

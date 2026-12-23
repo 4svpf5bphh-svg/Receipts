@@ -19,8 +19,8 @@ export function remember(pg, who) {
     }
     if (e.k === 'deal' && [e.a, e.b].includes(who)) add(1, handshake(e));
     if (e.k === 'word' && [e.from, e.to].includes(who)) add(1, outcome(e.from, e.to, e.term, e.fate));
-    if(e.unpacked&&e.who===who)add(1,N(who)+' unpacked in front of you.');
-    if (!e.unpacked&&e.k === 'case' && e.who === who)
+    if (e.unpacked && e.who === who) add(1, N(who) + ' unpacked in front of you.');
+    if (!e.unpacked && e.k === 'case' && e.who === who)
       add(2, N(who) + (e.packed ? ' packed.' : ' left the case open.') + ' The envelope said “' + aimName(e) + '”.');
     if (e.k === 'moved' && e.by === who) add(2, 'Your case moved. You shared with ' + N(who) + '.');
     if (e.k === 'sight' && e.who === who) add(3, sight(e, pg.log));

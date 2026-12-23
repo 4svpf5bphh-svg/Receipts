@@ -1,12 +1,13 @@
 import { Game, load, keep } from '../solo/game.js';
 import { $, always, snd, warm, setLooks } from './ui.js';
 import { start } from './start.js';
-import { room, paper } from './room.js';
+import { room } from './room.js';
+import { paper } from './paper.js';
 import { talk, question } from './talk.js';
 import { card } from './card.js';
 import { show, money } from './show.js';
 import { night } from './night.js';
-import {dip,route} from './jobs.js';
+import { dip, route } from './jobs.js';
 import { road } from './road.js';
 import { phone, outside } from './phone.js';
 import { end } from './end.js';
@@ -25,7 +26,9 @@ const screens = {
   help: money,
   envelope: money,
   night,
-  dip,route,road,
+  dip,
+  route,
+  road,
   ring: phone,
   outside,
   end
@@ -77,5 +80,5 @@ function render() {
 sound();
 const save = load();
 if (save?.setup?.aim) begin(save);
-else again();
+else start(begin, save?.restart);
 warm();

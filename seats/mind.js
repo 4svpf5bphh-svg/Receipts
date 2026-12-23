@@ -1,9 +1,9 @@
 import { T } from '../rules/table.js';
 import { later, hurts, matchOf, foeOf } from '../rules/state.js';
 import { promises } from '../rules/deals.js';
-import {haul} from '../rules/cars.js';
-import { W,TEMPER } from './temper.js';
-import { roll, chooseVote, witnessed,suspicion } from './worth.js';
+import { haul } from '../rules/cars.js';
+import { W, TEMPER } from './temper.js';
+import { roll, chooseVote, witnessed, suspicion } from './worth.js';
 
 export function card(pg, t) {
   const p = pg.me,
@@ -41,16 +41,12 @@ export function card(pg, t) {
               : p.aim === 'kingmaker'
                 ? W.king
                 : 0;
-  const big =
-    p.body.back && die('big') < W.big + W.brave * trust + (p.aim === 'lastrun' ? W.last : 0) - (p.body.neck ? 0 : W.neck);
+  const big = p.body.back && die('big') < W.big + W.brave * trust + (p.aim === 'lastrun' ? W.last : 0) - (p.body.neck ? 0 : W.neck);
   const promised = (k) => keeps && terms.some((x) => x.k === k);
-  const care = promised('care') || die('care') < t.care + W.protect * trust;
+  const care = promised('care') || die('care') < t.care + W.caution + W.protect * trust;
   const hurt = trust < W.angry && die('grudge') < t.grudge;
-  const told = pg.log.some(
-    (e) => e.day === pg.day && e.k === 'claim' && e.c.k === 'plan' && e.c.who === foe && e.c.v === 'up'
-  );
-  const hold =
-    p.body.hands && !promised('light') && die('hold') < t.tight + need * W.force - W.nice * trust + (told ? W.bait : 0);
+  const told = pg.log.some((e) => e.day === pg.day && e.k === 'claim' && e.c.k === 'plan' && e.c.who === foe && e.c.v === 'up');
+  const hold = p.body.hands && !promised('light') && die('hold') < t.tight + need * W.force - W.nice * trust + (told ? W.bait : 0);
   const up = p.body.knee && (!promised('stay') || need >= W.need) && die('up') < t.nerve + need;
   return {
     neck: big ? 'big' : 'small',
@@ -70,31 +66,43 @@ export function bedtime(q, t, read) {
   const receipts = pg.receipts.filter((r) => r.by === p.id && r.open);
   const pin = receipts.findIndex(
     (r) =>
-      !terms.some((x) => x.k === 'quiet' && x.to === r.on) &&
-      die('pin|' + r.on) < (r.why === 'case' ? t.honest : t.grudge) * W.pin
+      !terms.some((x) => x.k === 'quiet' && x.to === r.on) && die('pin|' + r.on) < (r.why === 'case' ? t.honest : t.grudge) * W.pin
   );
-  const candidates=pg.seats.filter(x=>x.id!==p.id&&!x.caught);
-  const target=candidates.find(x=>witnessed(pg,x.id))||candidates.sort((a,b)=>suspicion(pg,b.id)-suspicion(pg,a.id))[0];
-  const frame=['silk','vic'].includes(p.id)&&die('frame')<W.frame;
-  const office=frame?candidates.sort((a,b)=>b.word-a.word)[0]?.id:target&&die('office')<t.honest*W.name*(witnessed(pg,target.id)?1:suspicion(pg,target.id)>=W.danger?W.cargo:0)?target.id:null;
+  const candidates = pg.seats.filter((x) => x.id !== p.id && !x.caught);
+  const target =
+    candidates.find((x) => witnessed(pg, x.id)) || candidates.sort((a, b) => suspicion(pg, b.id) - suspicion(pg, a.id))[0];
+  const frame = ['silk', 'vic'].includes(p.id) && die('frame') < W.frame;
+  const office = frame
+    ? candidates.sort((a, b) => b.word - a.word)[0]?.id
+    : target && die('office') < t.honest * W.name * (witnessed(pg, target.id) ? 1 : suspicion(pg, target.id) >= W.danger ? W.cargo : 0)
+      ? target.id
+      : null;
   return {
-    office:q.office&&(!p.packed||die('reluctant')<W.reluctant)?office:null,
+    office: q.office && (!p.packed || die('reluctant') < W.reluctant) ? office : null,
     bed: want ? bed : 'car',
     look: die('look') < t.nosy,
-    pack: !!q.pack && (!!p.packed || die('pack') < t.itch * (W.itchPack+(haul(pg,p.id).cargo.length?W.cargo:0)) + (p.arrears ? W.behind : 0)),
+    pack:
+      !!q.pack &&
+      (!!p.packed ||
+        die('pack') <
+          (pg.day <= T.phone ? t.early : 0) +
+            t.itch * (W.itchPack + (haul(pg, p.id).cargo.length ? W.cargo : 0)) +
+            (p.arrears ? W.behind : 0)),
     pin: pin < 0 ? null : pin,
     vote: chooseVote(pg, q.names, terms, die('keep') < t.honest, read) ?? false
   };
 }
 export function call(q, t) {
   const p = q.page.me;
-  const chance = q.can&&q.clear
-    ? Math.min(W.cap, t.itch * (q.good ? W.ring : W.impatient + W.later * q.page.day) * (1 - W.nice * p.trust[q.mate]))
-    : 0;
+  const chance =
+    q.can && q.clear
+      ? Math.min(W.cap, t.itch * (q.good ? W.ring : W.impatient + W.later * q.page.day) * (1 - W.nice * p.trust[q.mate]))
+      : 0;
   const margin = roll(q.page, 'ring') - chance;
-  if(margin<0)return {ring:true,margin};
-  const loyal=p.aim==='company';
-  if(q.bank&&!p.packed&&q.page.tin>=W.enough&&roll(q.page,'bank')<(loyal?W.loyalBank:t.honest*W.bank))return 'bank';
-  if(q.sit&&roll(q.page,'sit')<W.watch*TEMPER[q.mate].itch-W.friendlyWatch*p.trust[q.mate]+(loyal?W.guard:0))return 'sit';
-  return {ring:false,margin};
+  if (margin < 0) return { ring: true, margin };
+  const loyal = p.aim === 'company';
+  if (q.bank && !p.packed && q.page.tin >= W.enough && roll(q.page, 'bank') < (loyal ? W.loyalBank : t.honest * W.bank)) return 'bank';
+  if (q.sit && roll(q.page, 'sit') < W.watch * TEMPER[q.mate].itch - W.friendlyWatch * p.trust[q.mate] + (loyal ? W.guard : 0))
+    return 'sit';
+  return { ring: false, margin };
 }

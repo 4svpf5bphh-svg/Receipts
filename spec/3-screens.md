@@ -21,7 +21,7 @@ This is home. You are here for most of the game.
 
 Each envelope says whether you must stay, must go or can do either. The Company Man can be dealt on the first night.
 
-From top to bottom: the night and the town, both bookings with your match first and the name of the person counting each one. **The tin,** with a bar, and a mark for what the bank wants tonight. **The three things,** each with the face of whoever has it. A line about the town and one about somebody in the room. **The cars:** who is with whom, and what each car is worth. A car worth $300 or more has a red edge, from show 3. **The five,** with one or two true words under each. **Your six numbers. One line** with what you came for, and what is still missing. Then *Go to the ring*. Below it, *How it works* covers the call, packing, tin, keys, belt, shirt and wall in two sentences each. *Start a new season* takes a second tap to confirm.
+From top to bottom: the night and the town, both bookings with your match first and the name of the person counting each one. **The tin,** with a bar, and a mark for what the bank wants tonight. **The three things,** each with the face of whoever has it. El Presidente’s first morning speech. A line about the town and one about somebody in the room. **The cars:** who is with whom, and what each car is worth. A car worth $300 or more has a red edge, from show 3. **The six, in two rows of three,** with one or two true words under each. **Your six numbers. One line** with what you came for, and what is still missing. Then *Go to the ring*. Below it, *How it works* covers the call, packing, tin, keys, belt, shirt and wall in two sentences each. *Start a new season* takes a second tap to confirm.
 
 - Tap a **face** to talk to them. Tap an **empty seat** to ask somebody into your car. Tap the **tin**, the **keys** or the **belt** to see who has had it this season. Tap a **number** to see what moved it. Tap **Hurts** for the bump card.
 - When two of the others agree to ride together, their faces move into a car while you are looking at it. **This is how the player sees that the world goes on without them.**
@@ -39,7 +39,7 @@ One line from them. Up to three lines of **"You remember"**, with who said it, c
 
 Start *Ask* with whole questions for the person in front of you. *Tell* starts with your own news. Both can turn to somebody else. Show tonight’s role under each face and offer a finish only for the wrestlers, referee and tin holder. Preview the whole statement before sending it.
 
-Going back keeps the offer, draft, questions and counter-offers for the day. Only accepting or refusing closes the conversation and changes the badge to “you’ve talked”. Never trade an identical payment both ways. Let the five react in their own words to news and deals. On *Shaken on*, write out who promised what.
+Going back keeps the offer, draft, questions and counter-offers for the day. Only accepting or refusing closes the conversation and changes the badge to “you’ve talked”. Never trade an identical payment both ways. Let the six react in their own words to news and deals. On *Shaken on*, write out who promised what.
 
 ## 4. The card
 
@@ -78,7 +78,7 @@ The Courier, on newsprint. Three or four lines, in this order: what happened, wh
 
 ## 8. The last page
 
-Open with three or four sentences about the season. Explain your aim, each condition and the result, then how often a car could have gone. Show the lie you acted on, the broken promise and the closest missed call when they happened. Give each of the five a portrait page with their aim in words, progress, outcome, debt and something private.
+Open with three or four sentences about the season. Explain your aim, each condition and the result, then how often a car could have gone. Show the lie you acted on, the broken promise and the closest missed call when they happened. Give each of the six a portrait page with their aim in words, progress, outcome, debt and something private.
 
 *Every night, one by one* opens the optional record of deals, votes and lies. Lead with trouble, intent, blame, lies and packing. Summarise kept promises together. Always name the subject. A later handshake followed through is a change of mind. *Copy the season* follows the same order and includes the replay code without real names.
 

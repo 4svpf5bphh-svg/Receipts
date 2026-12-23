@@ -34,7 +34,7 @@ Each step is a whole game, from the first night to the last page.
 | **1. The call** | Everything in the rules that isn't marked with a later step: ten shows, the tin, the keys, the belt, cars, the match, deals and lies, receipts (the ring, the wall, a deal), the packed case, the phone, payments and the hammer, beds, all eight reasons for coming, the paper, the last page, going again | **When did you decide to ring? And did you press Go again?** |
 | **1, second round. More ways to play** | `8-more-ways.md`: honest jobs that go wrong, one call with three numbers, sitting with the car. And `9-el-presidente.md`: a seventh wrestler | Who did you blame, and were you right? |
 | **2. The money and the ring** | The cupboard, moves, the cage, the collar, falls count anywhere, colour, pills, the slate, a push and being buried, the hat, good and bad | What did you buy so that somebody would trust you? |
-| **3. The five, better** | Nothing new. More for them to say, more that they do to each other, and whatever step 1 and 2 showed was thin | Who did you leave, and did you feel bad? |
+| **3. The six, better** | Nothing new. More for them to say, more that they do to each other, and whatever step 1 and 2 showed was thin | Who did you leave, and did you feel bad? |
 | **4. The knives and the road** | Court, the office, Doreen, the microphone, the camera, night troubles, ribs, the road stories, home, a night out | What will you tell your mates about? |
 | **5. The season** | The union, tag night, Christmas, the names, Loser Leaves Town, the mask, burden endings, the second season | Did you start a third season? |
 | **6. Friends** | Not now. People in the seats, and a server | |
@@ -43,7 +43,7 @@ Each step is a whole game, from the first night to the last page.
 
 **Words for step 1:** about 12,000. Use what is in `old-words/` where it fits (see `6-words.md`). Most lines are under 25 words. If you are writing paragraphs, stop.
 
-For this round also check the four jobs in pairs, the bank, shared call, office, trust and independent seat knowledge. Use the balance targets in file 8 and report misses.
+For this round also check the four jobs in pairs, the bank, shared call, office, trust and independent seat knowledge. Check seven distinct jobs, the solo driver, the speech, burdens, portraits and six-seat save recovery. Use the balance targets in files 8 and 9 and report misses.
 
 ## 4. Tests that have to pass, in every step
 
@@ -78,7 +78,7 @@ Run with `npm test`. Keep it under a minute.
 | At least one lie that mattered, told to the player | 75% of seasons |
 | Misses at least one payment | 20% to 35%, from step 2 |
 
-If a number is outside, change the tables in this order: what the five want (`itch`), what the National asks for, what the hall costs, what you owe. **Don't change a rule to make a number fit.** Put the final table in the pull request, including what didn't pass.
+If a number is outside, change the tables in this order: what the six want (`itch`), what the National asks for, what the hall costs, what you owe. **Don't change a rule to make a number fit.** Put the final table in the pull request, including what didn't pass.
 
 The simulation doesn't manage the second half of *reading people*, so expect to work on it. The likeliest cure is to let what you know about somebody change what they do: call out a packed case, talk somebody out of it, get a name written down.
 

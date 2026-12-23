@@ -83,10 +83,11 @@ async function run([goal, { seed, ring, day }]) {
   p.setDefaultTimeout(20000);
   await p.goto(url + '/?season=' + seed);
   await p.evaluate(() => document.fonts.ready);
-  let met = false,
+  let viewed = false,
+    met = false,
     result = false,
     reloaded = false,
-    panels = ['help', 'trouble','restart', 'board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
+    panels = ['help', 'trouble', 'restart', 'board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
     asked = false,
     returned = false,
     checkedCar = false,
@@ -142,7 +143,9 @@ async function run([goal, { seed, ring, day }]) {
       await p.screenshot({ path: dir + '/' + k + '.jpg', quality: 92 });
     }
     let i = 0;
-    if (['lesson', 'aim', 'night'].includes(s)) await photo(s);
+    if (['lesson', 'aim'].includes(s) || (s === 'night' && has('office'))) await photo(s);
+    if (['route', 'dip'].includes(s)) await photo(s);
+    if (s === 'room' && !has('ring') && text.includes('What went wrong') && !text.includes('Nothing yet.')) await photo('trouble');
     if (s === 'show' && text.includes('shirt')) await photo('show');
     if (s === 'room' && text.includes('How it works') && !has('ring')) await photo('help');
     if (s === 'room' && text.includes('Leave this season?')) await photo('restart');
@@ -172,7 +175,13 @@ async function run([goal, { seed, ring, day }]) {
               await photo('room');
             }
           }
-          i = find('ring');
+          if (goal === 'quiet' && !viewed && /Night [4-9] of/.test(text)) {
+            const crew = p.locator('.crew').first();
+            await crew.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+            await photo('six');
+            viewed = true;
+            i = find('panel', 'trouble');
+          } else i = find('ring');
         }
       } else i = find('close');
     } else if (s === 'talk') {
@@ -199,8 +208,9 @@ async function run([goal, { seed, ring, day }]) {
       if (text.includes('Enough')) await photo('car');
       i = find('stop');
     } else if (s === 'ring') {
-      await photo('garage');
-      i = find(ring && has("ring") ? 'ring' : 'wait');
+      if (has('ring')) await photo('garage');
+      if (has('bank') && has('sit') && has('ring')) await photo('four');
+      i = find(ring && has('ring') ? 'ring' : 'wait');
     } else if (s === 'outside') {
       if (outcome === goal) {
         result = true;
@@ -209,7 +219,7 @@ async function run([goal, { seed, ring, day }]) {
       }
     } else if (s === 'approach') {
       await photo('paper');
-      if (text.includes('pinned a note') && text.includes('promised to')) {
+      if (/pinned a note[^\n]*promised to/.test(text)) {
         await p
           .getByText(/pinned a note.*promised to/)
           .first()
@@ -221,7 +231,7 @@ async function run([goal, { seed, ring, day }]) {
       if (!has('back')) {
         await photo('last');
         const savedDay = await p.evaluate(
-          () => JSON.parse(localStorage.getItem('receipts-call-1')).answers.filter((x) => x[0] === 'card').length
+          () => JSON.parse(localStorage.getItem('receipts-call-2')).answers.filter((x) => x[0] === 'card').length
         );
         assert.equal(savedDay, day);
       }
@@ -230,8 +240,8 @@ async function run([goal, { seed, ring, day }]) {
         await photo('close');
       if (goal === 'quiet' && has('back')) {
         const title = await p.locator('#pane h2').first().innerText();
-        if (['Vic', 'Ox', 'Colt', 'Birdie', 'Silk', 'What mattered'].includes(title))
-          await photo(title.toLowerCase().replace('what ', ''));
+        if (['Vic', 'Ox', 'Colt', 'Birdie', 'Silk', 'El Presidente', 'What mattered'].includes(title))
+          await photo(title.toLowerCase().replace('what ', '').replace('el ', ''));
       }
       if (has('again') && !text.includes('Every night, one by one')) await photo('detail');
       if (has('again') && !has('next')) {

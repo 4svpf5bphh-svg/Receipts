@@ -1,5 +1,13 @@
 // Nothing here takes a case, a card or an unspent call as an argument.
 const yes = {
+  presidente: [
+    '“You may ride with me. Wave when I wave.”',
+    '“I accept. I’ll sit in the front, where they can see me.”',
+    '“The motorcade leaves in ten minutes.” It is the one car.',
+    '“Yes. You can be in charge of the horn.”',
+    '“Very good. We leave after the applause.”',
+    '“I appoint you minister of maps.”'
+  ],
   vic: [
     '“Of course. I was going to ask you. I thought I already had.”',
     '“I’ll come round the front. Don’t stand out in this.”',
@@ -42,6 +50,14 @@ const yes = {
   ]
 };
 const no = {
+  presidente: [
+    '“Not tonight. The seat has been promised.”',
+    '“I’d be delighted. No.”',
+    '“I can’t be seen to have favourites.”',
+    '“I regret the vote went against you.”',
+    '“The motorcade is spoken for.”',
+    '“We must be seen arriving separately.”'
+  ],
   vic: [
     '“I’d only keep you waiting. I know what I’m like.”',
     '“I ought to say no now. It’ll be much worse at the door.”',
@@ -86,13 +102,19 @@ const no = {
 export function rideLine(pg, id, ok) {
   const lines = (ok ? yes : no)[id];
   const n = pg.log.filter((e) =>
-    ok
-      ? e.k === 'ride' && [e.a, e.b].includes(id) && [e.a, e.b].includes('you')
-      : e.k === 'refused' && e.by === id && e.to === 'you'
+    ok ? e.k === 'ride' && [e.a, e.b].includes(id) && [e.a, e.b].includes('you') : e.k === 'refused' && e.by === id && e.to === 'you'
   ).length;
   return lines[Math.max(0, n - 1) % lines.length];
 }
 const drive = {
+  presidente: [
+    'El Presidente waves at every car that you pass. Some of them wave back.',
+    'He makes a short speech to the man at the petrol pump. The man claps. You get the stamps.',
+    'You ask him who voted for him. “I’d only gone in to use the telephone,” says El Presidente.',
+    'He sings all the way to the bridge. He knows the first verse of everything.',
+    'El Presidente tips the boy who wipes the windscreen. The boy does the back as well.',
+    '“The people have spoken.” The people want you to dip the lights.'
+  ],
   vic: [
     'Vic adjusts the mirror so he can see you when he talks. He talks all the way to the lights.',
     '“They used to leave the hall lights on till I got out,” says Vic. “Electric was cheap then.”',
@@ -146,10 +168,11 @@ export function wheel(pg, id) {
     ];
     return alone[(pg.nights.slice(1).filter((n) => !n.cars.you).length - 1) % alone.length];
   }
-  const times = pg.nights.filter((n) => n.cars.you === id).length;
+  const times = pg.nights.slice(1).filter((n) => n.cars.you === id).length;
   return drive[id][(times - 1) % drive[id].length];
 }
 export const left = {
+  presidente: 'The car has gone. There is a signed photograph on your bag. To my people.',
   vic: 'Two coffees. Your bag is on the step. He has done up the little pocket that never stays shut.',
   silk: 'The car has gone. He has left you the bill for the petrol.',
   colt: 'He has brushed the snow off a square of pavement for your things. The square is going white again.',
@@ -158,6 +181,10 @@ export const left = {
   you: 'Two lids, two little spoons. The snow is filling up the tracks.'
 };
 const leaving = {
+  presidente: [
+    'He is standing on a chair, and everybody in the café is listening. He has got to the part about loyalty.',
+    'El Presidente sees the car move, and raises one hand. The whole café waves with him.'
+  ],
   vic: [
     'Vic is standing very straight at the window with the cups.',
     'Vic waves you past, smiling. He thinks you’re coming round for him.'
@@ -167,10 +194,7 @@ const leaving = {
     'Silk has saved you the window seat. He pulls it out with his foot.'
   ],
   colt: ['Colt is trying to get the door open with his elbow.', 'He is holding both cups up, so you can see he got the lids.'],
-  birdie: [
-    'Birdie takes one sip. She puts your cup on the sill.',
-    'Birdie writes your name in the steam. Your lights go across it.'
-  ],
+  birdie: ['Birdie takes one sip. She puts your cup on the sill.', 'Birdie writes your name in the steam. Your lights go across it.'],
   ox: ['Ox watches your lights go by. One cup in each hand.', 'Ox holds the door for you. He is still holding it when you turn.']
 };
 export const mirror = (id, trust) => leaving[id][Number(trust > 0)];

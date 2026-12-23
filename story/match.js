@@ -70,7 +70,7 @@ const other = {
   ],
   big: [
     'You catch X. Your shoulder has something to say.',
-    'X comes down like a wardrobe. You catch it.',
+    'X comes down sideways. You make the catch.',
     'You get under X. The hall comes up.',
     'X hangs there. Your shoulder takes the lot.',
     'You catch X just above the wood.',
@@ -107,7 +107,7 @@ const result = (r) =>
   won(r) +
   (r.title ? ' The belt.' : '') +
   (r.lean
-    ? ' The count went wrong for ' + N(r.lean) + '.'
+    ? ' Wrong count for ' + N(r.lean) + '.'
     : r.robbed
       ? ' Stolen.'
       : r.hold

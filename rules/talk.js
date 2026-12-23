@@ -5,36 +5,43 @@ import { ride } from './cars.js';
 
 export function claim(S, by, to, c) {
   if (!c || !SEATS.includes(c.who)) return;
-  const problem=c.k==='blame'&&S.log.find(x=>x.event.k==='trouble'&&x.event.key===c.key)?.event;
-  if(c.k==='blame'&&!problem)return;
+  const problem = c.k === 'blame' && S.log.find((x) => x.event.k === 'trouble' && x.event.key === c.key)?.event;
+  if (c.k === 'blame' && !problem) return;
   const p = seatOf(S, c.who);
   // Repetitions in this conversation are public to both parties. Keep the count with the original claim.
   const prior = S.log.filter(({ event: e }) => e.k === 'claim' && e.by === by && e.to === to && e.c.k === c.k && e.c.v === c.v).length;
   const said = note(S, [by, to], 'claim', { by, to, c, prior });
   let actual;
-  if(problem)actual={v:S.secret.find(x=>x.k==='cause'&&x.key===c.key).culprit||'nobody'};
+  if (problem) actual = { v: S.secret.find((x) => x.k === 'cause' && x.key === c.key).culprit || 'nobody' };
   if (c.k === 'aim') actual = { v: p.aim, pick: p.pick };
   if (c.k === 'case') actual = { v: !!p.packed };
   if (c.k === 'trust') actual = { v: seatOf(S, by).trust[c.who] >= 0 };
-  const heard = S.log.some(
-    ({ event: e }) =>
-      e.k === 'claim' &&
-      e.by === c.src &&
-      e.to === by &&
-      e.c.k === c.k && e.c.key===c.key &&
-      e.c.who === c.who &&
-      e.c.v === c.v &&
-      (e.c.pick ?? null) === (c.pick ?? null)
-  );
-  const saw = problem?problem.near.length===1&&problem.near[0]===by:
-    by === p.id ||
+  const heard =
+    SEATS.includes(c.src) &&
     S.log.some(
-      ({ see, event: e }) =>
-        see.includes(by) &&
-        e.who === p.id &&
-        ['sight', 'case'].includes(e.k) &&
-        (c.k === 'aim' ? e.aim : c.k === 'case' && e.packed != null)
+      ({ event: e }) =>
+        e.k === 'claim' &&
+        e.by === c.src &&
+        e.to === by &&
+        e.c.k === c.k &&
+        e.c.key === c.key &&
+        e.c.who === c.who &&
+        e.c.v === c.v &&
+        (e.c.pick ?? null) === (c.pick ?? null)
     );
+  const saw =
+    c.src !== 'saw'
+      ? false
+      : problem
+        ? problem.near.length === 1 && problem.near[0] === by
+        : by === p.id ||
+          S.log.some(
+            ({ see, event: e }) =>
+              (see === 'all' || see.includes(by)) &&
+              e.who === p.id &&
+              ['sight', 'case', 'inspection'].includes(e.k) &&
+              (c.k === 'aim' ? e.aim : c.k === 'case' && e.packed != null)
+          );
   secret(S, 'said', { said, actual, source: c.src === 'saw' ? saw : SEATS.includes(c.src) ? heard : true });
 }
 export function truthOf(S, x) {
@@ -90,7 +97,7 @@ function* visit(S, a, b, opening, resume) {
       [a, b] = [b, a];
       rounds++;
     } else {
-      if (offer) note(S, [a, b], 'refused', { by: a, to: b, why: move.no || 'price',rumour:move.rumour });
+      if (offer) note(S, [a, b], 'refused', { by: a, to: b, why: move.no || 'price', rumour: move.rumour });
       return;
     }
   }

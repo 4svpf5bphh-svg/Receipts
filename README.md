@@ -1,6 +1,6 @@
 # Receipts
 
-December 1984. Six wrestlers, ten shows and one job at the National. You have until Christmas to pay $270. To leave, you need a passenger, a case packed on an earlier night and $300 worth of company property in the car. Your passenger can make the same call.
+December 1984. Seven wrestlers, ten shows and one job at the National. You have until Christmas to pay $270. To leave, you need a passenger, a case packed on an earlier night and $300 worth of company property in the car. Your passenger can make the same call.
 
 ## Play The Call
 
@@ -14,11 +14,11 @@ Open [localhost:8000](http://localhost:8000) in a browser. If that port is busy,
 
 Pick who you owe and keep one of the two envelopes. Tap Vic on the first evening. Tap a slot to change the deal or ask him a question. The board shows who is booked to win. Your card stays open until you seal it.
 
-Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls catch everybody who rang. To win, get what you came for and cover your debts. If you stay, the company must also survive.
+Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls to the National catch everybody who rang it. Spend your one call at the bank to protect the tin or ring the office at night to have a case opened. Sitting with the car once or taking the long way in the truck can stop a departure without spending a call. Use **What went wrong** to compare who was nearby. To win, get what you came for and cover your debts. If you stay, the company must also survive.
 
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-1`. Reopen the same address to resume. An earlier game's save is left alone. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-2`. Reopen the same address to resume. A six-seat save restarts with a notice. Replay codes start with C2. or R2. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 
@@ -31,10 +31,11 @@ The code contains the seed, setup and answers. It omits names supplied by player
 ## Checks
 
 - `npm test` checks the rules, privacy, NPC replacement, dialogue, replay, four reachable garage outcomes and 2,000 random seasons.
-- `npm run seasons` plays 4,000 seasons per player strategy against the five seats. It prints outcomes, the eight aims and a sample of first decisions. The careful strategies use controlled readings of the cases for comparison. The game never gives the five these readings.
+- `npm run seasons` plays 4,000 seasons per player strategy against the six seats. It prints outcomes, the eight aims and a sample of first decisions. The careful strategies use controlled readings of the cases for comparison. The game never gives the six these readings.
+- `node tools/garages.js` replays the same garages on nights four, six and eight for each available decision.
 - `node spec/sim.mjs step1` runs the design's reference model for The Call. `node spec/sim.mjs` runs its full reference model. Both are independent of the playable game.
 - With the static helper running, `node tools/ui.js review` plays four seasons and a muted missed-payment scenario by touch in Chromium at 390 × 664 and writes the review pictures. Omit the directory to leave the pictures alone. The test host needs Playwright and Chromium. Use `NODE_PATH` for an external Playwright installation, `CHROMIUM` for a browser executable and `URL` for a different local address.
 
 ## Source
 
-The design and build order live in [spec](spec/4-build.md). This build covers step 1. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other five answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.
+The design and build order live in [spec](spec/4-build.md). This build covers step 1. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other six answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.

@@ -47,9 +47,19 @@ export function player(kind, packed, checks) {
       b = pg.tonight,
       foe = foeOf(b, p.id);
     if (kind === 'like an NPC') return answer(q);
+    if (q.ask === 'route')
+      return (
+        careful &&
+        pg.day >= 3 &&
+        Object.entries(b.cars).some(([x, y]) => x !== 'you' && y !== 'you' && read(x) > 0.5 && haul(pg, x).value >= T.ask) &&
+        !(p.packed && haul(pg, 'you').value >= T.ask)
+      );
+    if (q.ask === 'dip') return false;
     if (q.ask === 'approach') return { wait: true };
     const help = p.aim === 'shepherd' && p.gave < T.fund && p.cash >= T.now.at(-1);
-    function ride(x) {
+    const rides = {};
+    const ride = (x) => (rides[x] ??= evaluate(x));
+    function evaluate(x) {
       if (pg.day < T.cars || b.cars[x] || b.cars.you) return -Infinity;
       let v = score(pg, x) + roll(pg, 'car|' + x);
       const rich = haul(pg, 'you', x).value >= T.ask;
@@ -110,9 +120,7 @@ export function player(kind, packed, checks) {
         gift = help && to === p.pick,
         opponent = to === foe;
       if (!q.rounds) {
-        const said = pg.log.filter(
-          (e) => e.day === pg.day && e.by === to && e.to === 'you' && ['claim', 'silent'].includes(e.k)
-        );
+        const said = pg.log.filter((e) => e.day === pg.day && e.by === to && e.to === 'you' && ['claim', 'silent'].includes(e.k));
         if (opponent && !said.length) return { ask: { k: 'plan', who: to } };
         if (pg.day >= T.phone && !said.some((e) => e.k === 'silent' || e.c.k === 'case')) {
           const preferred = chooseVote(
@@ -125,11 +133,7 @@ export function player(kind, packed, checks) {
           const rival = pg.seats.find((x) => x.id === preferred);
           if (rival) return { ask: { k: 'case', who: rival.id } };
         }
-        if (
-          careful &&
-          pg.day >= T.phone &&
-          !pg.log.some((e) => e.day === pg.day && e.by === 'you' && e.to === to && e.k === 'claim')
-        ) {
+        if (careful && pg.day >= T.phone && !pg.log.some((e) => e.day === pg.day && e.by === 'you' && e.k === 'claim')) {
           const risk = pg.seats
             .filter((x) => x.id !== 'you' && x.id !== to && read(x.id) > 0.5 && !x.caught)
             .sort((a, b) => b.word - a.word)[0];
@@ -183,21 +187,29 @@ export function player(kind, packed, checks) {
         a.vote = rivals.sort((x, y) => y.over - x.over)[0]?.id || a.vote;
       }
       a.pack = q.pack && !never && pg.day >= Math.max(T.cars, start - 2);
+      a.office =
+        careful && q.office && (!p.packed || pg.day >= 6 || p.aim === 'company')
+          ? pg.seats.filter((x) => x.id !== 'you' && !x.caught && read(x.id) > 0.5).sort((x, y) => y.word - x.word)[0]?.id
+          : null;
       if (careful && a.bed === 'half') a.look = true;
       return a;
     }
-    if (q.ask === 'ring')
+    if (q.ask === 'ring') {
+      if (q.sit && careful && read(q.mate) > 0.5 && !(q.can && q.good)) return 'sit';
+      if (q.bank && careful && (!p.packed || (!q.good && read(q.mate) > 0.5)) && pg.tin >= 200) return 'bank';
       return (
+        q.can &&
         !never &&
         pg.day >= start &&
         q.clear &&
         (kind === 'rings the first time' || q.good || (careful && read(q.mate) > 0.7 && pg.day >= 8))
       );
+    }
     return answer(q, t);
   }
   return (q) => {
     const a = decide(q);
-    if (['night', 'room', 'card'].includes(q.ask)) {
+    if (checks && ['night', 'room', 'card'].includes(q.ask)) {
       for (const e of q.page.log)
         if (e.k === 'claim' && e.to === 'you' && e.day === q.page.day) {
           const alt = decide({ ...q, page: { ...q.page, log: q.page.log.filter((x) => x !== e) } });

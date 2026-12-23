@@ -17,7 +17,7 @@ export function show({ pg, v, go, view }) {
     const slips = pg.log.filter((e) => e.day === pg.day && e.k === 'word');
     return draw(
       '<h2>The house</h2>' +
-        bar(n.total+n.bank, pg.day, n.before) +
+        bar(n.total + n.bank, pg.day, n.before) +
         btn('next', 'Open the envelope') +
         slips.map((e) => '<p>' + outcome(e.from, e.to, e.term, e.fate) + '</p>').join('') +
         [...new Set(slips.filter((e) => e.from === 'you' && e.fate !== 'unknown').map((e) => e.to))]
@@ -71,7 +71,7 @@ export function money({ pg, q, v, view, go }) {
       `<h2>${burdens[p.burden][1]}</h2><p class="say">${dueLine(pg.day, p.burden)}</p>
       <div class="paper"><h3>$${p.arrears} due · $${q.short} short</h3></div>
       <div class="two">${btn('ask', 'Ask for help')}${btn('hammer', 'Take the hammer', 'Lose both knee boxes', 'red')}</div>
-      ${q.tin ? btn('tin', 'Reach into the tin', 'Rev still has the stubs') : ''}`,
+      ${q.tin ? btn('tin', 'Reach into the tin', 'The tin will be $20 short') : ''}`,
       { ask: () => view({ ask: true }), hammer: () => go('hammer'), tin: () => go('tin') }
     );
   }

@@ -4,11 +4,14 @@ import { newTour, page } from '../rules/state.js';
 import { tour } from '../rules/tour.js';
 import { answer as npc } from '../seats/npc.js';
 
-const KEY = 'receipts-call-1';
+const KEY = 'receipts-call-2';
+export const newCompany = 'The company has a new wrestler, El Presidente. Start a new season with seven.';
+
 export const load = () => {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    return s?.v === 1 ? s : null;
+    if (s?.v === 2) return s;
+    return s || localStorage.getItem('receipts-call-1') ? { restart: newCompany } : null;
   } catch {
     return null;
   }
@@ -20,7 +23,7 @@ export const keep = (s) => {
     /* a private window. The game still works, and is forgotten */
   }
 };
-export const newSave = (seed, name) => ({ v: 1, seed, name, setup: {}, answers: [] });
+export const newSave = (seed, name) => ({ v: 2, seed, name, setup: {}, answers: [] });
 
 export class Game {
   constructor(save) {
@@ -72,15 +75,16 @@ const through = async (u, s) => new Uint8Array(await new Response(new Blob([u]).
 export async function toCode({ seed, setup, answers }) {
   const u = new TextEncoder().encode(JSON.stringify([seed, setup, answers]));
   try {
-    return 'C1.' + b64(await through(u, new CompressionStream('deflate-raw')));
+    return 'C2.' + b64(await through(u, new CompressionStream('deflate-raw')));
   } catch {
-    return 'C0.' + b64(u);
+    return 'R2.' + b64(u);
   } // an old phone can't squash it
 }
 export async function fromCode(code) {
+  if (!/^[CR]2\./.test(code.trim())) throw new Error(newCompany);
   const u = un64(code.trim().slice(3)),
     [seed, setup, answers] = JSON.parse(
-      new TextDecoder().decode(code.trim().startsWith('C1.') ? await through(u, new DecompressionStream('deflate-raw')) : u)
+      new TextDecoder().decode(code.trim().startsWith('C2.') ? await through(u, new DecompressionStream('deflate-raw')) : u)
     );
   return { ...newSave(seed, 'Replay'), setup, answers };
 }

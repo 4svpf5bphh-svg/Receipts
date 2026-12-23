@@ -108,7 +108,7 @@ test('debt · hammer, help and a $20 dip without stubs', () => {
     const S = ready(),
       p = S.seats[0];
     S.tonight.tin = 'you';
-    if(how==='tin')p.cash=40;
+    if (how === 'tin') p.cash = 40;
     seatOf(S, 'vic').cash = 200;
     resolve(payUp(S), (q) => (q.ask === 'help' ? true : how));
     if (how === 'hammer') {
@@ -121,7 +121,7 @@ test('debt · hammer, help and a $20 dip without stubs', () => {
     if (how === 'tin') {
       assert.equal(S.tin, 280);
       assert.equal(page(S, 'you').receipts.length, 0);
-      assert.equal(S.receipts.length,0);
+      assert.equal(S.receipts.length, 0);
     }
   }
 });

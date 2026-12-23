@@ -35,7 +35,7 @@ const PEOPLE = Object.keys(WHO).filter((k) => WHO[k].full && k !== 'you'),
 let shown = null,
   requested = null,
   looks = {};
-/* how the five are looking at you today: friendly, guarded, or neither */
+/* how the six are looking at you today: friendly, guarded, or neither */
 export const setLooks = (l) => {
   looks = l;
 };
@@ -49,8 +49,7 @@ const fetchPic = (k) =>
   }));
 export const warm = async () => {
   for (const k in PLACE) await fetchPic(k);
-  for (const f of [...PEOPLE.flatMap((p) => [p, p + '-friendly', p + '-guarded']), 'office'])
-    new Image().src = `art/faces/${f}.jpg`;
+  for (const f of [...PEOPLE.flatMap((p) => [p, p + '-friendly', p + '-guarded']), 'office']) new Image().src = `art/faces/${f}.jpg`;
   for (const f of ITEMS) new Image().src = `art/items/${f}.jpg`;
 };
 export async function place(k) {
@@ -89,15 +88,19 @@ export const mem = (l) => (l.length ? `<div class="rem"><b>You remember...</b>${
 /* what the buttons on this screen do. Each screen brings its own */
 let acts = {},
   busy = false;
+function contents(html) {
+  pane.innerHTML = html;
+  const nodes = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
+  while (nodes.nextNode())
+    nodes.currentNode.data = nodes.currentNode.data.replace(/"([^"]*)"/g, '“$1”').replace(/(\w)'(\w)/g, '$1’$2');
+}
 export function draw(html, on = {}, cls = '') {
   acts = on;
   pane.className = cls;
   pane.style.animation = 'none';
   void pane.offsetWidth;
   pane.style.animation = '';
-  pane.innerHTML = html;
-  const nodes=document.createTreeWalker(pane,NodeFilter.SHOW_TEXT);
-  while(nodes.nextNode())nodes.currentNode.data=nodes.currentNode.data.replace(/"([^"]*)"/g,'“$1”').replace(/(\w)'(\w)/g,'$1’$2');
+  contents(html);
   pane.scrollTop = 0;
   pane.tabIndex = -1;
   pane.focus({ preventScroll: true });
@@ -105,9 +108,7 @@ export function draw(html, on = {}, cls = '') {
 }
 export const patch = (html) => {
   const t = pane.scrollTop;
-  pane.innerHTML = html;
-  const nodes=document.createTreeWalker(pane,NodeFilter.SHOW_TEXT);
-  while(nodes.nextNode())nodes.currentNode.data=nodes.currentNode.data.replace(/"([^"]*)"/g,'“$1”').replace(/(\w)'(\w)/g,'$1’$2');
+  contents(html);
   pane.style.animation = 'none';
   pane.scrollTop = t;
   more();

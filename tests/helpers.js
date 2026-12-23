@@ -47,14 +47,18 @@ export function anything(seed) {
         return q.can && coin('pay');
       case 'night':
         return {
+          office: q.office ? any([null, ...others(id)], 'office') : null,
           bed: any(Object.keys(q.prices), 'bed'),
           pack: q.pack && coin('pack'),
           look: coin('look'),
           vote: any(q.names, 'name') || null,
           pin: any([null, ...open(pg, id).keys()], 'pin')
         };
+      case 'route':
+      case 'dip':
+        return coin(q.ask);
       case 'ring':
-        return coin('ring');
+        return any([false, ...(q.can ? [true] : []), ...(q.bank ? ['bank'] : []), ...(q.sit ? ['sit'] : [])], 'ring');
       default:
         return null;
     }

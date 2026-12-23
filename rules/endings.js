@@ -22,7 +22,7 @@ export function aimed(S, p, left = null, going = false) {
   }
 }
 export function ending(S) {
-  const alive = S.tin+S.bank >= T.note * S.day;
+  const alive = S.tin + S.bank >= T.note * S.day;
   for (const p of S.seats) {
     if (S.gone === p.id) p.end = S.clear ? (S.good ? 'win' : 'away') : 'lost';
     else if (S.left === p.id) p.end = 'left';

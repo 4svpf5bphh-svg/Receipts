@@ -2,7 +2,7 @@
 
 The owner has played all ten nights of step 1. They said that it is more like a game, and that they would go again. They enjoyed working out if somebody had enough in the car to drive off with. **Keep that.** What got in the way was the wording: they didn't understand several screens, the ending didn't explain itself, and the humour had gone.
 
-**How to do it.** Stay on `codex/step-1`, merge `claude/project-thread-bekhcl` into it (it only adds to `spec/` and `AGENTS.md`), and update pull request 3. Do everything on this page, and nothing from `8-more-ways.md` yet. Don't change how the five decide, or any number: that is for the next round. Then stop. Where a fix changes a screen, change `3-screens.md` to match. At the end, run `npm test` and the browser check, and put new pictures of the changed screens in the pull request.
+**How to do it.** Stay on `codex/step-1`, merge `claude/project-thread-bekhcl` into it (it only adds to `spec/` and `AGENTS.md`), and update pull request 3. Do everything on this page, and nothing from `8-more-ways.md` yet. Don't change how the six decide, or any number: that is for the next round. Then stop. Where a fix changes a screen, change `3-screens.md` to match. At the end, run `npm test` and the browser check, and put new pictures of the changed screens in the pull request.
 
 ## 1. Write in sentences
 
@@ -48,8 +48,8 @@ The first time that this happens, add: *Word is how far the boys believe somebod
 2. **Why you won or didn't.** What you came for in a sentence, each thing it needed, and if you had it.
 3. **How close it came,** from what really happened. The owner's "Not tonight" page was empty. It could have said: *There was $300 or more in a car on seven nights. Nobody in it had packed. Silk packed on 13 December, and from the 18th nobody would ride with him.*
 4. **The three moments that mattered most,** as sentences: the biggest lie that you believed, a promise broken to you, and the night that somebody nearly went. Leave out any that didn't happen.
-5. **The five, one at a time, with their face.** What they wanted in a sentence, how far they got, and one thing that you didn't know. No reason is ever shown by its name alone. Samples from the owner's season:
-   - *Silk was looking after Ox. He had to give Ox $50 and see him paid up, and he did. He had also packed his case on 13 December.*
+5. **The six, one at a time, with their face.** What they wanted in a sentence, how far they got, and one thing that you didn't know. No reason is ever shown by its name alone. Samples from the owner's season:
+   - *Silk was looking after Ox. He had to give Ox $125 and see him paid up, and he did. He had also packed his case on 13 December.*
    - *Vic wanted to drive off and leave Silk at the garage. He never packed. He took $20 out of the tin on the third night.*
    - *Ox wanted to be the biggest name on the poster. He got to 8 Over. You had 10.*
 6. **Then "Every night, one by one"** behind a button, for anybody who wants it: the deals, the votes and the lies, in sentences.
@@ -58,7 +58,7 @@ The first time that this happens, add: *Word is how far the boys believe somebod
 
 ## 5. Asking and telling
 
-"Who you're supposed to choose is confusing." At present you pick a topic, then one of five faces, with nothing to say who any of them is tonight.
+"Who you're supposed to choose is confusing." At present you pick a topic, then one of six faces, with nothing to say who any of them is tonight.
 
 - **Start with the person in front of you.** The first choices are whole questions about them: *What will you do in our match tonight? What did you come for? Is your case packed?* Then *Ask about somebody else*.
 - **Under every face in a list, say who they are tonight:** "your match", "counts your match", "has the tin", "wrestles Vic", "in your car".
@@ -85,7 +85,7 @@ Opening somebody's face and going back uses up the only talk that you get with t
 
 The jokes are there in the hellos and the car. They are missing from every moment that matters, because those are labels. Most of it is already written. **Read each line again before you use it,** as `spec/6-words.md` says: no towns lost, no traitor, and nobody who isn't in this game.
 
-- **Use the voices that nothing calls.** Each of the five has lines in `story/voices/` for these moments, and step 1 never shows them:
+- **Use the voices that nothing calls.** Each of the six has lines in `story/voices/` for these moments, and step 1 never shows them:
 
 | List | When | For example |
 |---|---|---|
@@ -138,6 +138,6 @@ Play one season on a screen 390 × 664 as somebody who has never seen the game, 
 1. Why might somebody drive off tonight, and who would be left?
 2. Who is counting your match?
 3. What was broken when a note goes up on the wall?
-4. What did each of the five want, and did they get it?
+4. What did each of the six want, and did they get it?
 
 If any answer needs the spec, that screen isn't finished. Keep to the limit of 40 words before the first button, except on the first page about the call, "How it works" and the last page.

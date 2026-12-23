@@ -1,20 +1,20 @@
-export const SEATS = ['you', 'vic', 'silk', 'colt', 'birdie', 'ox'];
+export const SEATS = ['you', 'vic', 'silk', 'colt', 'birdie', 'ox', 'presidente'];
 export const PARTS = ['neck', 'back', 'shoulder', 'hands', 'knee'];
 export const AIMS = ['climber', 'outlaw', 'receipt', 'kingmaker', 'shepherd', 'lastrun', 'draw', 'company'];
 export const NAMED = ['receipt', 'kingmaker', 'shepherd'];
 export const BURDENS = ['family', 'parents', 'ex', 'pills', 'drink', 'business'];
 export const SHOWS = [
   null,
-  { date: 10, town: 'orrin', hall: 95 },
-  { date: 12, town: 'lakes', hall: 100 },
-  { date: 13, town: 'calder', hall: 105 },
-  { date: 15, town: 'halloway', hall: 110 },
-  { date: 16, town: 'fork', hall: 115 },
-  { date: 18, town: 'calder', hall: 120 },
-  { date: 21, town: 'orrin', hall: 125 },
-  { date: 23, town: 'lakes', hall: 135 },
-  { date: 25, town: 'calder', hall: 195 },
-  { date: 31, town: 'orrin', hall: 145 }
+  { date: 10, town: 'orrin', hall: 75 },
+  { date: 12, town: 'lakes', hall: 80 },
+  { date: 13, town: 'calder', hall: 85 },
+  { date: 15, town: 'halloway', hall: 90 },
+  { date: 16, town: 'fork', hall: 95 },
+  { date: 18, town: 'calder', hall: 100 },
+  { date: 21, town: 'orrin', hall: 105 },
+  { date: 23, town: 'lakes', hall: 115 },
+  { date: 25, town: 'calder', hall: 175 },
+  { date: 31, town: 'orrin', hall: 125 }
 ];
 export const T = {
   start: { cash: 30, over: 3, word: 3, office: 3, box: 2, tin: 100 },
@@ -47,13 +47,16 @@ export const T = {
   christmas: 9,
   crowd: 60,
   double: 2,
-  pay: 10,
+  pay: 13,
   payOver: 5,
   petrol: 10,
   halve: 0.5,
   due: { 3: 60, 6: 90, 9: 120 },
   late: 20,
-  take: [0, 20], delay:20, penalty:2, clue:0.19,
+  take: [0, 20],
+  delay: 20,
+  penalty: 2,
+  clue: 0.105,
   bed: 20,
   half: 10,
   mend: 2,
@@ -67,9 +70,9 @@ export const T = {
   wrestlers: 4,
   pair: 2,
   radix: 36,
-  fund: 50,
+  fund: 125,
   draw: 5,
-  great: 4,
+  great: 6,
   outlaw: 2,
   loyal: 6,
   notice: 0.2,

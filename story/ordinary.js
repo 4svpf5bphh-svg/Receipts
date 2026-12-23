@@ -1,6 +1,11 @@
+export const speeches = [
+  'El Presidente has addressed the locker room. He is leaving with the tin, the belt and, if there is room, the truck. Everybody laughed. He laughed last.',
+  'El Presidente has announced that he will be robbing the company. He thanked everybody for their support.',
+  '“One of us will drive away with everything,” El Presidente told the locker room. “I would like it to be me.” There was applause.'
+];
 export const seen = [
   'Silk is explaining to the desk that he has a booking. He has not got a booking. He will have one in a minute.',
-  'Vic is putting his seat down, one notch at a time, like a man who is winding a clock.',
+  'El Presidente tips the man who sweeps up. He thanks him by name. The man raises his broom in reply.',
   'Colt has got his good jacket on. The price is still on the sleeve, in case he has to take it back.',
   'Birdie is holding the door open with her foot. "Are we going out," she says, "or are we decorating?"',
   'Ox has put a coat over his car window. Nobody has parked next to him.',
@@ -23,6 +28,8 @@ export const towns = [
   'St Orrin is counting down to midnight. The clock over the door has stopped.'
 ];
 export const hear = {
+  presidente:
+    'El Presidente tells you the man who sweeps up used to put out six chairs for his speeches. “I thanked him tonight,” he says. “He’s put out seven.”',
   vic: 'Vic tells you about a flat with two wardrobes in it. "I did hers first," he says. "When I packed. I did not know that I was not coming back. I just thought that I was being helpful."',
   silk: 'Silk is sitting on the bed, putting a stamp on a postcard. "She likes a card from every town," he says. Then he looks at you. "My agent," says Silk. "I am talking about my agent."',
   colt: 'Colt tells you that he has not been home since the summer. He told them that he was a champion. "It was only so that they would stop asking," he says. "Now they want to come and see."',

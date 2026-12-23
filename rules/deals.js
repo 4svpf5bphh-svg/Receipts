@@ -2,7 +2,7 @@ import { T } from './table.js';
 import { note, seatOf, matchOf, foeOf } from './state.js';
 import { change } from './state.js';
 import { open, owes } from './receipts.js';
-import { ride } from './cars.js';
+import { ride, stranded } from './cars.js';
 import { eligible } from './jobs.js';
 
 export const ringTerms = ['stay', 'light', 'care', 'bend', 'straight'];
@@ -13,9 +13,9 @@ export function lines(pg, a, b) {
     p = pg.me?.id === a ? pg.me : !pg.me ? seatOf(pg, a) : null;
   if (foeOf(t, a) === b) out.push(matchOf(t, a).l === a ? 'stay' : 'light', 'care');
   if (t.ref === a && matchOf(t, b)) out.push('bend', 'straight');
-  if (pg.day >= T.cars && !t.cars[a] && !t.cars[b]) out.push('ride');
+  if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b)) out.push('ride');
   if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
-  if(open(pg,b,a).some(r=>r.why==='case'))out.push('unpack');
+  if (open(pg, b, a).some((r) => r.why === 'case')) out.push('unpack');
   if (open(pg, a, b).length) out.push('tear', 'quiet');
   if (pg.favours.some((f) => f.by === b && f.to === a && f.open)) out.push('callin');
   for (const n of T.now) if (!p || p.cash >= n) out.push('now' + n);
@@ -54,14 +54,20 @@ export function transfer(S, a, b, n) {
 export function shake(S, a, b, give, want) {
   if (!valid(S, a, b, give, want)) return false;
   const d = { day: S.day, a, b, give, want, fate: {} };
+  // Agreeing to tear up the very proof that buys unpacking spends it just once.
+  const tears = new Map(sides(d).map(([x, y]) => [x, open(S, x, y)[0]]));
+  const cases = new Map(sides(d).map(([x, y]) => [x, open(S, y, x).find((r) => r.why === 'case')]));
   for (const [x, y, terms] of sides(d))
     for (const k of terms) {
-      if(k==='unpack'){
-        seatOf(S,x).packed=0;seatOf(S,y).cases[x]=false;note(S,[x,y],'case',{who:x,packed:false,unpacked:true});
+      if (k === 'unpack') {
+        cases.get(x).open = false;
+        seatOf(S, x).packed = 0;
+        seatOf(S, y).cases[x] = false;
+        note(S, [x, y], 'case', { who: x, packed: false, unpacked: true });
       }
       if (k === 'ride') ride(S, x, y);
       if (k.startsWith('now')) transfer(S, x, y, cashOf(k));
-      if (k === 'tear') open(S, x, y)[0].open = false;
+      if (k === 'tear') tears.get(x).open = false;
       if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open).open = false;
       if (k === 'favour') S.favours.push({ by: x, to: y, open: true });
       d.fate[x + k] = ringTerms.includes(k) || k.startsWith('after') || ['quiet', 'vote'].includes(k) ? 'pending' : 'kept';
@@ -80,6 +86,6 @@ export function verdict(k, r, to) {
   if (k === 'care') return r.necks[to] === 'wrong' ? 'unknown' : yes(['small', 'big'].includes(r.necks[to]));
   if (k === 'light') return yes(!r.hold);
   if (k === 'stay') return (r.hold && !r.robbed) || r.lean === r.w ? 'unknown' : yes(!r.robbed);
-  if(k==='straight'&&r.lean)return 'unknown';
+  if (k === 'straight' && r.lean) return 'unknown';
   return yes(k === 'bend' ? r.lean === to : !r.lean);
 }

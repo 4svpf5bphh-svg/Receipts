@@ -66,7 +66,8 @@ export async function missedPayment(browser, url, inspect, dir) {
     } else if (s.screen === 'road' && s.buttons.some((b) => b.a === 'stop')) {
       await tap('load');
       await tap('stop');
-    } else if (s.screen === 'owed') {
+    } else if (s.screen === 'ring') await tap('wait');
+    else if (s.screen === 'owed') {
       await tap('yes');
       paid = true;
     } else if (s.screen === 'debt') {
@@ -85,7 +86,7 @@ export async function missedPayment(browser, url, inspect, dir) {
   console.log('Muted play, tell, edited handshake, deferred cash, room, hammer ·', checks, 'checks');
   await p.close();
 
-  // Ox saw Silk get up after promising to stay down. Follow that receipt to the wall.
+  // Ox saw El Presidente get up after promising to stay down. Follow that receipt to the wall.
   const wall = await browser.newPage({
     viewport: { width: 390, height: 664 },
     hasTouch: true,
@@ -93,7 +94,7 @@ export async function missedPayment(browser, url, inspect, dir) {
     reducedMotion: 'reduce'
   });
   wall.on('pageerror', (e) => errors.push(e.message));
-  await wall.goto(url + '/?season=21');
+  await wall.goto(url + '/?season=2');
   for (const action of ['burden', 'pick', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
     await wall
       .locator('#pane [data-a=' + action + ']')
@@ -106,11 +107,11 @@ export async function missedPayment(browser, url, inspect, dir) {
     assert.deepEqual(state.problems, []);
     assert.ok(state.words <= 40);
     if (state.screen === 'approach') break;
-    await wall.locator('#pane button:not([data-a=bed]):not([data-a=vote]):not([data-a=pin])').first().tap();
+    await wall.locator('#pane button:not([data-a=bed]):not([data-a=vote]):not([data-a=pin]):not([data-a=office])').first().tap();
   }
   const text = await wall.innerText('#pane');
   console.log('On the wall', text.replaceAll('\n', ' '));
-  assert.match(text, /Ox has pinned .*Silk promised to stay down .*got up\. Silk loses 2 Word.*gets the tin/);
+  assert.match(text, /Ox has pinned .*El Presidente promised to stay down .*got up\. El Presidente loses 2 Word.*gets the tin/);
   await wall
     .getByText(/Ox has pinned/)
     .first()
@@ -119,9 +120,48 @@ export async function missedPayment(browser, url, inspect, dir) {
   assert.deepEqual(errors, []);
   await wall.locator('[data-a=room]').tap();
   await wall.locator('[data-a=room]').tap();
+  for (const selector of ['[data-a=meet][data-v=presidente]', '[data-a=ask]', '[data-a=pick][data-v=blame]', '[data-a=pick]']) {
+    await wall.locator(selector).first().tap();
+    const state = await wall.evaluate(inspect);
+    assert.deepEqual(state.problems, []);
+    assert.ok(state.words <= 40);
+  }
+  console.log('Asked El Presidente', await wall.innerText('#pane'));
+  if (dir) await wall.screenshot({ path: dir + '/blame.jpg', quality: 92 });
+  await wall.locator('[data-a=leave]').tap();
   await wall.locator('[data-v=restart]').tap();
   await wall.locator('[data-a=again]').tap();
   await wall.waitForSelector('[data-a=burden]');
   assert.deepEqual(errors, []);
   await wall.close();
+
+  // This opening puts you in the car with Silk and the tin.
+  const passenger = await browser.newPage({
+    viewport: { width: 390, height: 664 },
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: 'reduce'
+  });
+  passenger.on('pageerror', (e) => errors.push(e.message));
+  await passenger.goto(url + '/?season=19');
+  for (const action of ['burden', 'pick', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
+    await passenger
+      .locator('#pane [data-a=' + action + ']')
+      .first()
+      .tap();
+  }
+  for (let i = 0; i < 16; i++) {
+    await passenger.waitForSelector('#pane button');
+    const state = await passenger.evaluate(inspect);
+    assert.deepEqual(state.problems, []);
+    assert.ok(state.words <= 40);
+    if (state.screen === 'dip') break;
+    await passenger.locator('#pane button').first().tap();
+  }
+  await passenger.waitForSelector('[data-a=take]', { timeout: 3000 });
+  if (dir) await passenger.screenshot({ path: dir + '/dip.jpg', quality: 92 });
+  await passenger.locator('[data-a=take]').tap();
+  await passenger.waitForSelector('[data-a=seal]');
+  assert.deepEqual(errors, []);
+  await passenger.close();
 }

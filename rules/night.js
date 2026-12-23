@@ -1,10 +1,10 @@
 import { T, PARTS } from './table.js';
 import { ask, note, secret, change, seatOf, trust } from './state.js';
-import { owes, pin, open,catchOut } from './receipts.js';
+import { owes, pin, open, catchOut } from './receipts.js';
 import { elect, eligible } from './jobs.js';
 
 export function rooms(S, p) {
-  if(p.carNight===S.day)return {car:0};
+  if (p.carNight === S.day) return { car: 0 };
   const mate = S.tonight.cars[p.id],
     free = [p.id, mate].includes(S.tonight.tin);
   const prices = { car: 0, bed: free ? 0 : T.bed };
@@ -18,7 +18,8 @@ export function* night(S) {
     const prices = rooms(S, p);
     plans[p.id] =
       (yield ask(S, p.id, 'night', {
-        prices,office:!p.called&&S.day>=T.cars&&S.day<=T.lastCall,
+        prices,
+        office: !p.called && S.day >= T.cars && S.day <= T.lastCall,
         pack: S.day >= T.cars && p.aim !== 'company' && !p.caught,
         names: eligible(S, p.id)
       })) || {};
@@ -59,15 +60,20 @@ export function* night(S) {
     if (a.pin != null && open(S, p.id)[a.pin]?.day <= S.day) pin(S, p.id, a.pin);
   }
   // Everyone packs before any office inspection. All requests use the same night's cases.
-  for(const p of S.seats){
-    const id=plans[p.id].office;
-    if(p.called||S.day<T.cars||S.day>T.lastCall||id===p.id||!S.seats.some(x=>x.id===id))continue;
-    const target=seatOf(S,id);p.called=true;
-    note(S,'all','inspection',{by:p.id,who:id,packed:!!target.packed});
-    if(target.packed){
-      catchOut(S,id);change(S,p,'word',1,'office');change(S,p,'office',1,'office');
-    }else{
-      change(S,p,'word',-T.penalty,'office');trust(target,p.id,T.trust.betrayed);owes(S,id,p.id,'named',true,{day:S.day});
+  for (const p of S.seats) {
+    const id = plans[p.id].office;
+    if (p.called || S.day < T.cars || S.day > T.lastCall || id === p.id || !S.seats.some((x) => x.id === id)) continue;
+    const target = seatOf(S, id);
+    p.called = true;
+    note(S, 'all', 'inspection', { by: p.id, who: id, packed: !!target.packed });
+    if (target.packed) {
+      catchOut(S, id);
+      change(S, p, 'word', 1, 'office');
+      change(S, p, 'office', 1, 'office');
+    } else {
+      change(S, p, 'word', -T.penalty, 'office');
+      trust(target, p.id, T.trust.betrayed);
+      owes(S, id, p.id, 'named', true, { day: S.day });
     }
   }
   for (const p of S.seats) {

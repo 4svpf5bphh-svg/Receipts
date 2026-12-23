@@ -31,7 +31,7 @@ Everything that has been asked for, designed or built since the first version, a
 | Stat blocks and points | Six numbers, and three ways to be trusted | 1 |
 | The ending reveals every lie | The last page, and now everybody who nearly went | 1 |
 | Sealed matches, planned before | The card | 1 |
-| Vic, Silk, Colt, Birdie and Ox, and NPCs that people replace later | The same six seats | 1 |
+| Vic, Silk, Colt, Birdie, Ox and El Presidente, and NPCs that people replace later | The seven seats | 1 |
 | The shop, boots, songs, a robe | The cupboard | 2 |
 | Risky moves | Learned from Rev and Dutch. A third answer to "your neck" | 2 |
 | Cage, dog collar, falls count anywhere, colour | Part of a deal | 2 |
@@ -50,7 +50,7 @@ Everything that has been asked for, designed or built since the first version, a
 | Christmas | The fullest tin, and the last night that he answers | 5 |
 | Tag | Show 7 | 5 |
 | "Say the name", and Loser Leaves Town | Every night, for the tin. Then once, for New Year's Night | 1, 5 |
-| Carrying on into another season | The five remember | 5 |
+| Carrying on into another season | The six remember | 5 |
 
 **The wrestling words:** over, work, shoot, receipt, bump card, colour, liberty, hurt ("potato"), heat, push, bury, job, mark, draw, rib and Dusty finish can all be used by the people. Never make the player need one to understand a button.
 
