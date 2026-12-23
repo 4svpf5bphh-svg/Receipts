@@ -1,6 +1,6 @@
 # 8. More ways to play
 
-This is the second round on step 1, after `7-fixes.md`. **Don't start it until the owner has agreed to it.** Where it differs from files 1 to 5, this page wins, and they should be changed to match.
+This is the second round on step 1, after `7-fixes.md`. The owner agreed to it on 23 December. **Start it when they send you to it,** after `7-fixes.md` has been reviewed. Where it differs from files 1 to 5, this page wins, and they should be changed to match.
 
 **Why.** The owner liked guarding the tin, and wants more options and strategy, for good players and bad ones. Driving off and leaving somebody stays, as one way to play. What makes games like this good is quieter. Everybody starts out straight. Then somebody does a job that they were trusted with a little bit badly, for a reason, and it looks like bad luck, or like somebody else.
 
@@ -165,3 +165,22 @@ These were wrong in step 1. The plays above need them to be right.
 3. The bank's money can't be stolen, counts towards the mark, and is spent before the company shuts.
 4. One call each, whichever number it was. Sitting with the car and driving the long way don't use it.
 5. An NPC never names somebody because of something that isn't on its own page.
+
+## 9. The later steps still hold
+
+**Nothing in `4-build.md` is dropped, and the order is the same.** This round comes before step 2. These are the places where a later feature meets the new rules. They are for when each step is built, so don't build any of them now.
+
+| Step | Feature | What changes |
+|---|---|---|
+| 2 | **The padlock and the second case** | They work on the bench as well. A padlock doesn't stop the office, because they cut it off. A second case can be put there in place of the real one, once |
+| 2 | **The cage** | Nobody can bend the count in there, and it can't go wrong either |
+| 2 | **The dog collar** | Everybody is dropped, so it isn't on the "What went wrong" page |
+| 2 | **The hat** | What the bank has taken counts towards the mark |
+| 2 | **Prices** | People can now take $20 on the road, and the tin starts higher. Check the "misses a payment" target again when there is something to buy |
+| 4 | **Court** | It uses "What went wrong". The silly charge comes from it, and so does the evidence. Ringing the office is quick and costs you your call. Court costs no call, but it needs three votes |
+| 4 | **Taking a receipt to the office** | It isn't the same thing as ringing them. It spends a receipt, and not your call. Call it *Have a quiet word with him* |
+| 4 | **The camera** | It is the only way to prove who took money, now that Rev's stubs are gone. It has to be able to catch somebody at the tin |
+| 4 | **Troubles on the road** | A trouble can be the reason that something went wrong. It never says so |
+| 5 | **The union** | It still locks the tin until after show 8, and costs nobody a call. While it is locked, nobody can ring the bank |
+| 5 | **Christmas** | The tin may have been banked already, so check that the last night still has something worth taking |
+| 5 | **The second season** | The five remember what you did badly on purpose, because the last page told them |

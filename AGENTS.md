@@ -14,7 +14,7 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 **Step 1 is built, and the owner has played it. What is left of it, one round at a time:**
 
 7. `spec/7-fixes.md`: what they didn't understand, the last page, and the humour. **Do this, update pull request 3, and stop**
-8. `spec/8-more-ways.md`: more ways to play. Wait until the owner says yes. Where it differs from files 1 to 5, it wins
+8. `spec/8-more-ways.md`: more ways to play. The owner has said yes to it. Start when they send you to it, after `7-fixes.md` has been reviewed. Where it differs from files 1 to 5, it wins
 
 Don't start step 2 of `spec/4-build.md` until the owner has played both.
 
