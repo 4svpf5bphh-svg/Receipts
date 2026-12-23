@@ -33,6 +33,13 @@ test('nobody sees a sealed card before the bell', () => {
   play(3, setup(3), { you: anything(3) }, (q, a, S) => { if (q.ask === 'card') assert.ok(!S.log.some(e => e.k === 'match' && e.day === S.day)); });
 });
 
+test('a sore knee is never seen on somebody who has been held down', () => {
+  let held = 0, knees = 0;
+  for (let i = 0; i < 300; i++) { const S = play(i, setup(i), { you: anything(i) });
+    for (const e of S.log) { if (e.k === 'match' && e.hold) held++; if (e.k !== 'sight' || e.sight.part !== 'knee') continue; knees++; assert.ok(!S.log.some(m => m.k === 'match' && m.i < e.i && m.hold && m.l === e.who)); } }
+  assert.ok(held > 50 && knees > 0);
+});
+
 test('the season: whatever anybody presses, a tour finishes, and nobody goes below nothing', () => {
   for (let s = 0; s < 400; s++) {
     const S = play(s, setup(s), { you: anything(s) });

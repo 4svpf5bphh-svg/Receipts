@@ -37,7 +37,7 @@ export function page(S, id) {
   const me = seatOf(S, id);
   return copy({
     day: S.day, last: S.day === SHOWS.length - 1, me, luck: hash(`${S.seed}|${id}|${S.day}|luck`).toString(36),
-    seats: S.seats.map(p => ({ id: p.id, name: p.name, over: p.over, lost: p.lost, limp: p.body.knee === 0, cut: p.cut, robs: p.robs })),
+    seats: S.seats.map(p => ({ id: p.id, name: p.name, over: p.over, lost: p.lost, cut: p.cut, robs: p.robs })),
     tonight: S.tonight, nights: S.nights,
     log: S.log.filter(e => visible(e, id)).map(({ see, ...e }) => e),
     deals: S.deals.filter(d => d.a === id || d.b === id).map(({ fate, ...d }) => ({ ...d, fate: id === d.a || id === d.b ? fate : null })),
@@ -54,10 +54,12 @@ export function tick(p, part) { if (p.body[part] <= 0) return true; p.body[part]
 export function lift(p, n) { p.over = Math.max(0, Math.min(T.overMax, p.over + n)); }
 export function owes(S, by, on, why, told = true) { const r = { i: S.receipts.length, by, on, why, day: S.day, open: true, told }; S.receipts.push(r); note(S, told ? [by, on] : [by], 'receipt', { by, on, why }); return r; }
 
-/* What anybody can see by looking: what somebody wants, if you can read it, or where it hurts. A few each day, and different ones for each seat */
+/* What anybody can see by looking: what somebody wants, if you can read it, or where it hurts. A few each day, and different ones for each seat.
+   A knee is never shown on somebody who has been held down, because it would tell whoever held them that they had tried to get up */
 export function look(S) {
   for (const p of S.seats) for (const q of S.seats) {
-    if (p === q) continue; const h = hash(`${S.seed}|${S.day}|look|${p.id}|${q.id}`), part = PARTS.find(k => q.body[k] < T.start.box);
+    if (p === q) continue; const h = hash(`${S.seed}|${S.day}|look|${p.id}|${q.id}`), held = S.log.some(e => e.k === 'match' && e.hold && e.l === q.id);
+    const part = PARTS.find(k => q.body[k] < T.start.box && !(k === 'knee' && held));
     if (h < .3) note(S, [p.id], 'sight', { who: q.id, sight: { k: 'aim', aim: q.aim, pick: q.pick, who: q.id, day: S.day } });
     else if (h < .55 && part) note(S, [p.id], 'sight', { who: q.id, sight: { k: 'sore', part, who: q.id, day: S.day } });
   }
