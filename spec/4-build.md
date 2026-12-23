@@ -33,6 +33,7 @@ Each step is a whole game, from the first night to the last page.
 |---|---|---|
 | **1. The call** | Everything in the rules that isn't marked with a later step: ten shows, the tin, the keys, the belt, cars, the match, deals and lies, receipts (the ring, the wall, a deal), the packed case, the phone, payments and the hammer, beds, all eight reasons for coming, the paper, the last page, going again | **When did you decide to ring? And did you press Go again?** |
 | **1, second round. More ways to play** | `8-more-ways.md`: honest jobs that go wrong, one call with three numbers, sitting with the car. And `9-el-presidente.md`: a seventh wrestler | Who did you blame, and were you right? |
+| **1, third round. The ring and the people** | `10-third-round.md` and `11-ring-and-profiles.md`: the count, wrestling moves, profiles, waiting longer to go | Who did you look up, and did it help? |
 | **2. The money and the ring** | The cupboard, moves, the cage, the collar, falls count anywhere, colour, pills, the slate, a push and being buried, the hat, good and bad | What did you buy so that somebody would trust you? |
 | **3. The five, better** | Nothing new. More for them to say, more that they do to each other, and whatever step 1 and 2 showed was thin | Who did you leave, and did you feel bad? |
 | **4. The knives and the road** | Court, the office, Doreen, the microphone, the camera, night troubles, ribs, the road stories, home, a night out | What will you tell your mates about? |
