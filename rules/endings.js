@@ -9,7 +9,7 @@ export function standing(aim, me, seats, log) {
   if (aim === 'lastrun') return !!me.great;
   if (aim === 'draw') return me.over === top;
   if (aim === 'receipt') return who.over < me.over && who.over <= 3;
-  if (aim === 'shepherd') return who.over >= 4 && me.over >= 4;
+  if (aim === 'shepherd') return who.over >= 4 && me.over >= 3;
 }
 export function ending(S) {
   const towns = S.nights.filter(n => n.ok).length, saved = towns >= KEEP, seats = {};

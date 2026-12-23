@@ -45,7 +45,7 @@ function* offer(S, a, b, give, want) {
       const y = yield { seat: a, ask: 'counter', page: page(S, a), from: b, give: r.counter.give, want };
       if (y?.yes) return void shake(S, a, b, r.counter.give, want);
     }
-    return void note(S, [a, b], 'refused', { who: b, to: a, give, want });
+    return void note(S, [a, b], 'refused', { who: b, to: a, give, want, why: ['trust', 'price', 'aim'].includes(r?.no) ? r.no : 'price' });
   }
 }
 

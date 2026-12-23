@@ -53,3 +53,12 @@ export { throwFor, shuffle };
 export function tick(p, part) { if (p.body[part] <= 0) return true; p.body[part]--; return false; }
 export function lift(p, n) { p.over = Math.max(0, Math.min(T.overMax, p.over + n)); }
 export function owes(S, by, on, why, told = true) { const r = { i: S.receipts.length, by, on, why, day: S.day, open: true, told }; S.receipts.push(r); note(S, told ? [by, on] : [by], 'receipt', { by, on, why }); return r; }
+
+/* What anybody can see by looking: what somebody wants, if you can read it, or where it hurts. A few each day, and different ones for each seat */
+export function look(S) {
+  for (const p of S.seats) for (const q of S.seats) {
+    if (p === q) continue; const h = hash(`${S.seed}|${S.day}|look|${p.id}|${q.id}`), part = PARTS.find(k => q.body[k] < T.start.box);
+    if (h < .3) note(S, [p.id], 'sight', { who: q.id, sight: { k: 'aim', aim: q.aim, pick: q.pick, who: q.id, day: S.day } });
+    else if (h < .55 && part) note(S, [p.id], 'sight', { who: q.id, sight: { k: 'sore', part, who: q.id, day: S.day } });
+  }
+}

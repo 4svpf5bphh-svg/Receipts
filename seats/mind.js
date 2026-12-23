@@ -17,6 +17,10 @@ export function trust(pg, who) {
     if (e.k === 'match' && e.w === who && e.l === me && e.hold) t -= .3;
     if (e.k === 'stubs' && e.who === who) t -= .6;
     if (e.k === 'moved' && e.by === who) t -= .5;
+    if (e.k === 'claim' && e.to === me && e.by !== who && e.c.who === who) {     // what somebody else says about them
+      if (e.c.k === 'did') t -= .5 * temper(pg).belief;
+      if (e.c.k === 'aim' && e.c.v === 'receipt' && e.c.pick === me) t -= .6 * temper(pg).belief;
+    }
   }
   return Math.max(-3, Math.min(2, t));
 }
@@ -30,6 +34,7 @@ export function fear(pg, who) {
     p += e.c.v === 'up' ? .5 * w : e.c.v === 'stay' ? (e.by === who ? -.15 : -.1) * w : 0;
   }
   for (const e of pg.log) if (e.k === 'aim' && e.who === who && e.aim === 'outlaw') p += .3;
+  for (const e of pg.log) if (e.k === 'claim' && e.to === me && e.by !== who && e.c.k === 'aim' && e.c.who === who && e.c.v === 'outlaw') p += .25 * t.belief;
   if (promises(pg, who, me).includes('stay')) p *= 1.15 - rep.word;
   return Math.max(.02, Math.min(.97, p));
 }
@@ -58,6 +63,7 @@ export function willGetUp(pg) {
   const t = temper(pg), foe = foeOf(pg.tonight, pg.me.id), need = pull(pg, foe); if (pg.me.body.knee <= 0) return false;
   const presses = pg.me.lost > 0 || pg.last && need > 0;
   let p = t.nerve * (presses ? 1 : t.calm) + need - .08 * trust(pg, foe);
+  if (pg.log.some(e => e.k === 'claim' && e.day === pg.day && e.to === pg.me.id && e.c.k === 'plan' && e.c.who === foe && e.c.v === 'hold')) p *= 1 - .5 * t.belief;
   const d = mine(pg, 'stay', foe); if (d) p = Math.min(1, Math.max(p, .3)) * (1 - weight(pg, d.deal) * (need > .3 ? t.bends : 1));
   return dice(pg, 'up') < p;
 }

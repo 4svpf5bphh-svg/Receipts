@@ -1,7 +1,7 @@
 // A tour from start to finish. It stops at every choice, asks one seat, and goes on with the answer.
 // The same questions go to everybody. Who is answering, a person or an NPC, is not known here.
 import { SHOWS, KEEP, T } from './table.js';
-import { page, seatOf, note, secret, others } from './state.js';
+import { page, seatOf, note, secret, others, look } from './state.js';
 import { morning } from './jobs.js';
 import { talking } from './talk.js';
 import { settle, together } from './deals.js';
@@ -16,7 +16,7 @@ export function* tour(S) {
   return S;
 }
 function* today(S) {
-  stubs(S); morning(S);
+  stubs(S); morning(S); look(S);
   for (const p of S.seats) for (const item of (yield { seat: p.id, ask: 'morning', page: page(S, p.id) })?.buy || []) buy(S, p.id, item);
   yield* talking(S); overhear(S);
 

@@ -1,4 +1,4 @@
-// Plays thousands of tours by itself.   node tools/seasons.js [tours] [name of one player]
+// Plays thousands of tours by itself.   node tools/seasons.js [tours] [names of players, with commas] [first tour]
 import { fork } from 'node:child_process';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -31,8 +31,8 @@ export function tally(name, from, to) {
 const file = fileURLToPath(import.meta.url);
 if (process.send && process.argv[2] === 'worker') process.on('message', m => m ? process.send(tally(...m)) : process.exit());
 else if (process.argv[1] === file) {
-  const n = +process.argv[2] || 2000, names = process.argv[3] ? process.argv[3].split(',') : Object.keys(PLAYERS), pc = x => (100 * x).toFixed(0).padStart(3) + '%', done = {};
-  const jobs = names.flatMap(k => Array.from({ length: Math.ceil(n / 500) }, (_, i) => [k, i * 500, Math.min(n, (i + 1) * 500)]));
+  const n = +process.argv[2] || 2000, names = process.argv[3] ? process.argv[3].split(',') : Object.keys(PLAYERS), first = +process.argv[4] || 0, pc = x => (100 * x).toFixed(0).padStart(3) + '%', done = {};
+  const jobs = names.flatMap(k => Array.from({ length: Math.ceil(n / 500) }, (_, i) => [k, first + i * 500, first + Math.min(n, (i + 1) * 500)]));
   const add = (a, b) => { for (const k in b) if (k === 'aim') for (const x in b.aim) b.aim[x].forEach((v, i) => a.aim[x][i] += v); else a[k] += b[k]; return a; };
   await Promise.all(cpus().map(() => new Promise(end => {
     const w = fork(file, ['worker']); let job; const next = () => { job = jobs.shift(); if (job) w.send(job); else { w.kill(); end(); } };
