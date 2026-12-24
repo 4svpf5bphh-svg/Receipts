@@ -26,7 +26,7 @@ function incident(e, culprit, events) {
   return N(e.victim) + ' landed wrong. ' + N(a) + was(a) + ' meant to catch ' + WHO[e.victim].him + '. ' + cause;
 }
 function visits(events, questions) {
-  const ids = events.filter((e) => e.k === 'met' && [e.a, e.b].includes('you')).map((e) => (e.a === 'you' ? e.b : e.a));
+  const ids = [...new Set(events.filter((e) => e.k === 'met' && [e.a, e.b].includes('you')).map((e) => (e.a === 'you' ? e.b : e.a)))];
   if (!ids.length) return '';
   const lead = 'You saw ' + names(ids);
   const first = questions[0]?.a.ask;
@@ -47,7 +47,7 @@ function visits(events, questions) {
   return lead + '.' + (questions.length ? ' ' + record(questions.slice(0, 1)) : '');
 }
 
-export function diary({ day, log, data, winner, trail, reports, promises }) {
+export function diary({ day, log, data, winner, trail, reports, promises, social = [] }) {
   const events = log.filter((e) => e.day === day);
   const votes = data.find((x) => x.k === 'votes')?.votes;
   const rows = [];
@@ -59,6 +59,7 @@ export function diary({ day, log, data, winner, trail, reports, promises }) {
     rows.push(line);
     left -= size;
   }
+  if (social.length) add('What got changed on the way. ' + social.join(' '));
   const actions = trail.filter((q) => q.page.day === day);
   if (votes) {
     const chosen = actions.find((q) => q.ask === 'night')?.a?.vote;

@@ -3,11 +3,13 @@ import { note, seatOf, matchOf, foeOf } from './state.js';
 import { change } from './state.js';
 import { open, owes } from './receipts.js';
 import { ride, stranded } from './cars.js';
+import { apart } from './rows.js';
 import { eligible } from './jobs.js';
 
 export const ringTerms = ['stay', 'light', 'care', 'bend', 'straight', 'name'];
 export const cashOf = (k) => Number(k.replace(/\D/g, '')) || 0;
 export function lines(pg, a, b) {
+  if (apart(pg, a, b)) return [];
   const t = pg.tonight,
     out = [],
     p = pg.me?.id === a ? pg.me : !pg.me ? seatOf(pg, a) : null;
@@ -18,7 +20,7 @@ export function lines(pg, a, b) {
       out.push(...T.specials.filter((k) => !(k === 'collar' && m.title) && !pg.nights.some((n) => n.matches.some((x) => x.kind === k))));
   }
   if (t.ref === a && matchOf(t, b)?.kind !== 'cage' && matchOf(t, b)) out.push('bend', 'straight');
-  if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b)) out.push('ride');
+  if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b, pg)) out.push('ride');
   if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
   if (T.list.includes(pg.day) && (!p || p.office > 0)) out.push('putInWord');
   if (t.trial && t.trial !== a) out.push('open', 'shut');

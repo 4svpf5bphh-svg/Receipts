@@ -1,3 +1,5 @@
+import { report, reportSource } from '../rules/social.js';
+import { apart } from '../rules/rows.js';
 import { T, AIMS, NAMED } from '../rules/table.js';
 import { others, foeOf, matchOf, later } from '../rules/state.js';
 import { lines, cashOf, valid } from '../rules/deals.js';
@@ -15,22 +17,22 @@ export function say(pg, t, k, who, to, key) {
   if (k === 'blame') {
     const trouble = pg.log.find((e) => e.k === 'trouble' && e.key === key);
     if (!trouble) return null;
-    const heard = pg.log.findLast((e) => e.k === 'claim' && e.to === id && e.c.k === k && e.c.key === key);
-    if (heard && !lie) return { ...heard.c, src: heard.by };
+    const heard = pg.log.findLast((e) => report(e, id) && e.c.k === k && e.c.key === key);
+    if (heard && !lie) return { ...heard.c, src: reportSource(heard) };
     const suspect = trouble.near.filter((x) => x !== id).sort((a, b) => p.trust[a] - p.trust[b])[0];
     const v = suspect && roll(pg, 'blame|' + key) < t.grudge ? suspect : 'nobody';
     return { ...c, key, v, src: lie && v === suspect ? 'saw' : 'say' };
   }
   if (who !== id) {
-    const heard = pg.log.findLast((e) => e.k === 'claim' && e.c.k === k && e.c.who === who && e.to === id);
+    const heard = pg.log.findLast((e) => report(e, id) && e.c.k === k && e.c.who === who);
     const saw = pg.log.findLast((e) => ['case', 'sight'].includes(e.k) && e.who === who);
-    if (k !== 'case' && !lie && heard) return { ...heard.c, src: heard.by };
+    if (k !== 'case' && !lie && heard) return { ...heard.c, src: reportSource(heard) };
     if (k === 'case') {
       const known = witnessed(pg, who);
       const motive = who !== p.pick && pg.seats.find((x) => x.id === who).word >= p.word;
       if (motive && lie && roll(pg, 'smear|' + who) < W.bluff) return { ...c, v: true, src: 'saw' };
       if (known != null && roll(pg, 'tell|' + who) < W.report) return { ...c, v: known, src: 'saw' };
-      if (heard && roll(pg, 'pass|' + who) < W.report) return { ...heard.c, src: heard.by };
+      if (heard && roll(pg, 'pass|' + who) < W.report) return { ...heard.c, src: reportSource(heard) };
       return null;
     }
     if (k === 'aim' && saw?.aim) return { ...c, v: saw.aim, pick: saw.pick, src: 'saw' };
@@ -81,17 +83,17 @@ export function approach(pg, t) {
   const p = pg.me,
     id = p.id,
     foe = foeOf(pg.tonight, id),
-    candidates = others(id);
+    candidates = others(id).filter((x) => !apart(pg, id, x));
   const rides = {};
   if (pg.day >= T.cars) for (const x of candidates) rides[x] = score(pg, x) - W.threshold;
   const gift =
     p.aim === 'shepherd' && p.gave < T.fund && T.now.filter((n) => p.cash - n >= (later(pg.day)[0] || 0) * W.giftReserve).at(-1);
   const first = pg.day === T.first && id === 'vic';
   const wrestle = first || (foe && roll(pg, 'visit') < W.approach);
-  const to = first ? 'you' : gift ? p.pick : wrestle ? foe : candidates.sort((a, b) => score(pg, b) - score(pg, a))[0];
+  const to = first ? 'you' : gift && candidates.includes(p.pick) ? p.pick : wrestle && candidates.includes(foe) ? foe : candidates.sort((a, b) => score(pg, b) - score(pg, a))[0];
   const give = [],
     want = [];
-  if (gift && !first) want.push('now' + gift);
+  if (gift && !first && to === p.pick) want.push('now' + gift);
   if (to === foe) {
     const allowed = lines(pg, id, to);
     const receipt = pg.receipts.some((r) => r.by === id && r.on === to && r.open);

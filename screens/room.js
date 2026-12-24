@@ -1,3 +1,5 @@
+import { apart, rowMate } from '../rules/rows.js';
+import { boilerResult, shut, socialNotice } from './social.js';
 import { lessons, alley } from '../rules/cupboard.js';
 import { hearing } from './court.js';
 import { account } from './you.js';
@@ -53,6 +55,7 @@ export function room(ctx) {
     last = previous?.ask === 'talk' && g.fresh.find((e) => e.k === 'deal' || e.k === 'refused');
   const id = previous?.to,
     ok = last?.k === 'deal';
+  if (previous?.ask === 'boiler' && previous.a && !v.seen) return boilerResult(ctx, () => view({ seen: true }));
   if (last && !v.seen) {
     const ride = ok
       ? last.give.concat(last.want).includes('ride')
@@ -128,7 +131,8 @@ export function room(ctx) {
       'fixture'
     );
   };
-  const meet = (to) => (q.available.includes(to) ? go({ to }) : programme(pg, close, to));
+  const meet = (to) => apart(pg, 'you', to) ? shut(ctx, to, close) :
+    q.available.includes(to) ? go({ to }) : programme(pg, close, to);
   const cars = () => {
     place('car');
     const free = q.available.filter((x) => lines(pg, 'you', x).includes('ride'));
@@ -196,7 +200,8 @@ export function room(ctx) {
       '%, calc(100% - 3px))"></u></i></button>' +
       crew(SEATS.slice(1), (x) => {
         const wants = q.available.includes(x) && q.visitors.some((y) => y.from === x);
-        const label = !q.available.includes(x)
+        const row = rowMate(pg, x);
+        const label = row ? apart(pg, 'you', x) ? 'won’t speak to you' : 'not speaking to ' + N(row.a === x ? row.b : row.a) : !q.available.includes(x)
           ? 'visited'
           : wants
             ? 'wants a word'
@@ -224,12 +229,15 @@ export function room(ctx) {
       p.cash +
       '</small></button></div>' +
       '<div class="room-extras">' +
+      (q.boiler ? '<button data-a="boiler">' + N(q.boiler.a) + ' and ' + N(q.boiler.b) + ' are by the boiler ›</button>' : '') +
+      (socialNotice(pg) ? '<p>' + socialNotice(pg) + '</p>' : '') +
       (lessons(pg).length && !q.tried?.includes('mattress') ? '<button data-a="mattress">Rev has put a mattress down ›</button>' : '') +
       (alley(pg).length && !q.tried?.includes('alley') ? '<button data-a="alley">There’s a man in the alley ›</button>' : '') +
       '</div>' + btn('ring', 'Go to the ring'),
     {
       charge: () => (t.trial ? hearing(pg, close, true) : card()),
       ring: () => go(null),
+      boiler: () => go({ boiler: true }),
       mattress: () => go({ morning: 'mattress' }),
       alley: () => go({ morning: 'alley' }),
       meet,

@@ -32,6 +32,9 @@ export const SPEND = {
   presidente: { boots: 0.3, tape: 1, robe: 1.2, razor: 0.15, padlock: 0.5, case: 0.55, camera: 0.35, learn: 0.5 }
 };
 export const W = {
+  rowRelay: 0.72,
+  smallRelay: 0.13,
+  preferredRunner: 0.4,
   special: 0.72,
   putInWord: 0.63,
   buryWord: 0.55,
@@ -136,4 +139,14 @@ export const W = {
   insist: 0.35,
   report: 0.62,
   bait: 0.4
+};
+
+export const RELAY = {
+  you: { carry: 1, change: 0 },
+  vic: { carry: 0.55, change: 0.35 },
+  silk: { carry: 0.4, change: 0.45 },
+  colt: { carry: 1, change: 0 },
+  birdie: { carry: 0.8, change: 0, ack: true },
+  ox: { carry: 0.6, change: 0 },
+  presidente: { carry: 0.75, change: 0.15, public: true }
 };

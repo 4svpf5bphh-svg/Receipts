@@ -53,7 +53,8 @@ export function profile(pg, id) {
     : (known
         ? 'Kept ' + kept + ' of ' + known + (known === 1 ? ' settled promise.' : ' settled promises.')
         : 'None settled yet.') + (count('unknown') ? ' Nobody knows about ' + count('unknown') + '.' : '');
-  const claims = pg.log.filter((e) => e.k === 'claim' && e.to === 'you' && (mine ? e.c.who === id || e.c.v === id : e.by === id));
+  const claims = pg.log.filter((e) => ((e.k === 'claim' && e.to === 'you') || ['heard', 'repeat'].includes(e.k)) &&
+    e.c && (mine ? e.c.who === id || e.c.v === id : e.by === id));
   const matches = pg.log.filter((e) => e.k === 'match' && e.necks[id]);
   const wins = matches.filter((r) => r.win === id);
   const jobs = [],
@@ -102,7 +103,7 @@ export function profile(pg, id) {
         ...promises.map((x) => x.text + ' · ' + ({ unknown: 'Nobody knows', pending: 'Still open' }[x.fate] || x.fate))
       ],
       [mine ? 'What they have on you' : 'What they told you']: [
-        ...claims.map((e) => date(e.day) + ' · ' + N(e.by) + ' ' + quote(e) + ' ' + check(pg, e)),
+        ...claims.map((e) => date(e.day) + ' · ' + N(e.by) + ' ' + quote(e) + (e.k === 'heard' ? ' You heard it through a door.' : ' ' + check(pg, e))),
         ...pg.receipts
           .filter((r) => mine && r.on === id && r.open)
           .map((r) => N(r.by) + (r.by === 'you' ? ' hold a receipt. ' : ' holds a receipt. ') + proof(r))

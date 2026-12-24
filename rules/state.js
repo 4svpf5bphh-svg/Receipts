@@ -33,6 +33,9 @@ export function newTour(seed, setup = {}) {
     log: [],
     secret: [],
     deals: [],
+    rows: [],
+    rowsUsed: {},
+    relays: [],
     receipts: [],
     favours: [],
     nights: [],
@@ -141,6 +144,7 @@ export function page(S, id) {
     tonight: t && { ...t, cars: { ...t.cars } },
     nights: S.nights.slice(),
     log: visible(S.log, id),
+    rows: S.rows.slice(),
     deals: S.deals.filter((d) => d.a === id || d.b === id).map((d) => ({ ...d, fate: { ...d.fate } })),
     receipts: S.receipts.filter((r) => r.by === id || (r.told && r.on === id)).map(({ folded, ...r }) => ({ ...r, ...(folded && r.on === id ? { open: true } : {}) })),
     favours: S.favours.filter((f) => f.by === id || f.to === id).map((f) => ({ ...f }))

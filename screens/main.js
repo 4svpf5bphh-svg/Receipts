@@ -5,6 +5,7 @@ import { results } from '../story/goals.js';
 import { Game, load, keep } from '../solo/game.js';
 import { $, always, snd, warm, setLooks } from './ui.js';
 import { start } from './start.js';
+import { boiler, relayResponse } from './social.js';
 import { room } from './room.js';
 import { paper } from './paper.js';
 import { talk, question } from './talk.js';
@@ -25,8 +26,9 @@ const screens = {
   approach: paper,
   cupboard, purchase, mattress, alley, picture,
   officeList, booking, slate, officeRequest, hat, alignment, turn,
-  room,
+  room, boiler, relayResponse,
   talk,
+  listenAfter: ({ go }) => go(false),
   question,
   card,
   show,

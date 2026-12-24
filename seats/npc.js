@@ -1,3 +1,4 @@
+import { roomAnswer, socialTalk } from './social.js';
 import { officeAnswer, shouldBorrow } from './office.js';
 import { writeName, testify, vote } from './court.js';
 import { T, LESSONS } from '../rules/table.js';
@@ -15,7 +16,13 @@ export function answer(q, t = TEMPER[q.seat]) {
     case 'approach':
       return { ...approach(pg, t), morning: morningChoice(pg) };
     case 'talk':
-      return respond(q, t);
+      return socialTalk(q, t) || respond(q, t);
+    case 'room':
+      return roomAnswer(q);
+    case 'listenAfter':
+      return roll(pg, 'listenAfter') < t.nosy;
+    case 'relayResponse':
+      return { ack: true };
     case 'question':
       return say(pg, t, q.k, q.who, q.from, q.key);
     case 'plea':

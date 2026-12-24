@@ -2,11 +2,10 @@ import { TEMPER } from '../seats/temper.js';
 import { writeName } from '../seats/court.js';
 import { answer } from '../seats/npc.js';
 import { bedtime } from '../seats/mind.js';
-import { roll, score, witnessed, rumour } from '../seats/worth.js';
+import { roll, score, witnessed, rumour, chooseVote } from '../seats/worth.js';
 import { T } from '../rules/table.js';
 import { foeOf } from '../rules/state.js';
 import { eligible } from '../rules/jobs.js';
-import { chooseVote } from '../seats/worth.js';
 import { lines } from '../rules/deals.js';
 import { haul } from '../rules/cars.js';
 
@@ -274,5 +273,28 @@ export function playTowards(aim, base) {
     if (q.ask === 'hat' && aim === 'company') return q.amounts.at(-1);
     if (q.ask === 'help' && aim === 'shepherd' && q.who === p.pick) return q.can;
     return a;
+  };
+}
+export const socialKinds = ['social: listen', 'social: never listen', 'social: change', 'social: carry'];
+export function socialPlayer(kind, base) {
+  if (!socialKinds.includes(kind)) return base;
+  const listen = kind !== 'social: never listen';
+  const relay = kind === 'social: carry' || kind === 'social: change';
+  return (q) => {
+    if (q.ask === 'boiler') return 'listen';
+    if (q.ask === 'room' && q.boiler && listen) return { boiler: true };
+    if (q.ask === 'relayResponse') return { ack: true };
+    if (relay && q.ask === 'room' && q.carryTo) return { to: q.carryTo };
+    if (relay && q.ask === 'talk' && q.delivery) {
+      const c = q.delivery.c;
+      const changed = c.k === 'blame' ? { ...c, v: c.v === 'nobody' ? c.who : 'nobody' } :
+        typeof c.v === 'boolean' ? { ...c, v: !c.v } : { k: 'trust', who: q.to, v: false, src: 'say' };
+      return { deliver: kind === 'social: change' ? { change: changed } : { carry: true } };
+    }
+    if (relay && q.ask === 'talk' && q.pass) {
+      const to = q.pass.find((id) => q.page.rows.some((r) => [r.a, r.b].includes(id) && [r.a, r.b].includes('you'))) || q.pass[0];
+      return { pass: { to, c: { k: 'trust', who: to, v: true, src: 'say' } } };
+    }
+    return base(q);
   };
 }

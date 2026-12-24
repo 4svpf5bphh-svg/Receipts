@@ -1,3 +1,4 @@
+import { socialNotice } from './social.js';
 import { T } from '../rules/table.js';
 import { hand } from './court.js';
 import { read, crew, portrait } from './steps.js';
@@ -35,7 +36,7 @@ export function card({ pg, q, v, view, go }) {
     step = v.step || 0;
   const special = t.matches.find((m) => T.specials.includes(m.kind));
   const thanked = pg.log.some((e) => e.k === 'myWord' && e.day === pg.day);
-  const notice = special && (special.kind === 'cage' ? 'Cage · ' : 'Dog collar · ') + N(special.w) + ' v ' + N(special.l);
+  const notice = socialNotice(pg) || special && (special.kind === 'cage' ? 'Cage · ' : 'Dog collar · ') + N(special.w) + ' v ' + N(special.l);
   if (q.jury && step === keys.length)
     return hand(pg, (jury) => go({ ...picks, jury }), step ? () => view({ picks, step: step - 1 }) : null, !step && notice);
   const key = keys[step],

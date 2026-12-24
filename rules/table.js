@@ -28,6 +28,8 @@ export const GOODS = {
 export const TAPES = ['slow', 'fast', 'nasty'];
 export const LESSONS = { top: 50, lift: 30 };
 export const T = {
+  social: { from: 2, caught: 0.25, misheard: -0.3, rowAt: -2, rowNights: 2, rowLimit: 2, rowSeats: 3, peace: -1,
+    thanks: 0.4, compare: 0.5 },
   specials: ['cage', 'collar'],
   specialFrom: 4,
   specialGate: 30,

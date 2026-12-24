@@ -10,6 +10,7 @@ import { N, date, town } from './start.js';
 import { WHO } from './people.js';
 import { outcome, saidOnly, fact, plans, verb } from './said.js';
 import { obj, names } from './plain.js';
+import { changedWords } from './social.js';
 import { diary } from './diary.js';
 
 import { bank, alive, champion, why } from './goals.js';
@@ -289,6 +290,7 @@ export function reveal(S, day, trail = []) {
     log: S.log.map(x => x.event),
     winner: S.nights[day]?.tin,
     reports: reports.map(x => report(S,x,true)),
-    promises: promises(S,day,data)
+    promises: promises(S,day,data),
+    social: changedWords((S.relays || []).filter((m) => m.day === day), data.filter((x) => x.k === 'listen'))
   });
 }

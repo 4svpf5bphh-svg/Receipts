@@ -1,6 +1,7 @@
 import { smallCourt, verdict, serve } from './court.js';
 import { T, SEATS } from './table.js';
 import { ask, seatOf, look, secret } from './state.js';
+import { startRows } from './rows.js';
 import { morning } from './jobs.js';
 import { talking } from './talk.js';
 import { bell } from './cars.js';
@@ -18,6 +19,7 @@ export function* tour(S) {
   for (; S.day <= T.last; S.day++) {
     officeMorning(S);
     morning(S);
+    startRows(S);
     serve(S);
     look(S);
     yield* talking(S);

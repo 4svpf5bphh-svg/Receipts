@@ -134,14 +134,14 @@ export const saidOnly = (e) => {
 };
 function line(e, to) {
   const { by, c } = e;
-  const src = c.src === 'saw' ? 'I saw it' : WHO[c.src] ? (c.src === to ? 'You' : N(c.src)) + ' told me' : '';
+  const src = c.src === 'overheard' ? 'I heard them say it' : c.src === 'saw' ? 'I saw it' : WHO[c.src] ? (c.src === to ? 'You' : N(c.src)) + ' told me' : '';
   if (c.k === 'blame') return '“' + fact(c, by, to) + ' ' + (src || 'I just think so') + '.”';
   if (by !== 'you' && by !== c.who && c.who !== 'you' && c.who !== to && (!c.pick || ![by, to].includes(c.pick))) {
     const voice = VOICE[by],
       text = c.k === 'aim' ? voice.aim[c.v] : c.k === 'plan' && c.v === 'up' ? voice.up : null;
     if (text) return fill(text, { X: c.who, P: c.pick });
   }
-  if (by !== 'you' && !WHO[c.src]) return spoken(e, fact(c, by, to));
+  if (by !== 'you' && c.src !== 'overheard' && !WHO[c.src]) return spoken(e, fact(c, by, to));
   return '“' + (src ? src + '. ' : '') + fact(c, by, to) + '”';
 }
 export const attribution = (e) => N(e.by) + ' said ' + quote(e);

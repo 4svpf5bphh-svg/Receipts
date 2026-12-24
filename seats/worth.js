@@ -1,3 +1,4 @@
+import { report } from '../rules/social.js';
 import { T } from '../rules/table.js';
 import { haul } from '../rules/cars.js';
 import { seatOf, hurts } from '../rules/state.js';
@@ -17,13 +18,13 @@ export function emptyWeight(pg) {
   return pg.log.some((e) => e.k === 'shelfGone' && e.item === 'case') ? T.emptyDoubt : 1;
 }
 export function rumour(pg, id) {
-  return pg.log.findLast((e) => e.k === 'claim' && e.to === pg.me.id && e.c.k === 'case' && e.c.who === id && e.c.v && e.by !== id);
+  return pg.log.findLast((e) => report(e, pg.me.id) && e.c.k === 'case' && e.c.who === id && e.c.v && e.by !== id);
 }
 export function suspicion(pg, id) {
   let risk = 0;
   for (const e of pg.log) {
     if (e.k === 'trouble' && e.near.includes(id)) risk += W.danger / e.near.length;
-    if (e.k === 'claim' && e.to === pg.me.id && e.c.k === 'blame' && e.c.v === id)
+    if (report(e, pg.me.id) && e.c.k === 'blame' && e.c.v === id)
       risk += W.danger * Math.max(0, 1 + pg.me.trust[e.by]);
   }
   return risk + (wearing(pg, id, 'padlock') ? W.padlock : 0);

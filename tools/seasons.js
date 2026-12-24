@@ -4,19 +4,22 @@ import { kinds, courtPlayer, observe, measures, countCourt } from './court.js';
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
 import { play } from '../solo/drive.js';
 import { styles, strategy } from './strategies.js';
-import { habits } from './bots.js';
+import { habits, socialKinds, socialPlayer } from './bots.js';
+import { socialMeasures, socialWatch, countSocial } from './social-balance.js';
 import { AIMS } from '../rules/table.js';
 import { truthOf } from '../rules/talk.js';
 
 export function tally(kind, n) {
   const office = process.env.RECEIPTS_ROUND === 'office';
-  const measureInfluence = !office && process.env.RECEIPTS_ROUND !== 'money';
+  const social = process.env.RECEIPTS_ROUND === 'social';
+  const measureInfluence = !office && !social && process.env.RECEIPTS_ROUND !== 'money';
   const counts = { win: 0, away: 0, standing: 0, left: 0, lost: 0, gone: 0, engaged: 0, late: 0, lie: 0 };
   const aims = Object.fromEntries(AIMS.map((k) => [k, [0, 0]]));
   let days = 0;
   const sample = [],
     extra = {
       court: measures(),
+      social: socialMeasures(),
       office: officeMeasures(),
       money: moneyMeasures(),
       none: 0,
@@ -41,16 +44,20 @@ export function tally(kind, n) {
       observed = new Map(),
       packed = {},
       changes = new Set(),
-      bot = officePlayer(kind, spending(kind, courtPlayer(kind, strategy(kinds.includes(kind) || moneyKinds.includes(kind) || officeKinds.includes(kind) ? habits[2] : kind, packed, measureInfluence ? changes : undefined))));
+      bot = socialPlayer(kind, officePlayer(kind, spending(kind, courtPlayer(kind,
+        strategy(kinds.includes(kind) || moneyKinds.includes(kind) || officeKinds.includes(kind) || socialKinds.includes(kind) ? habits[2] : kind,
+          packed, measureInfluence ? changes : undefined)))));
     let first;
     const S = play(i + 1, { you: { aim } }, { you: bot }, (q, a, s) => {
       // A controlled perception experiment only. Never pass the world into a seat.
+      if (social) socialWatch(extra.social, q, s);
       if (office) officeWatch(observed, q, a, s);
       if (measureInfluence) observe(changes, q, a, bot);
       if (q.ask === 'approach' && q.seat === 'you') for (const p of s.seats) packed[p.id] = !!p.packed;
       if (q.ask === 'ring' && q.can && q.seat === 'you' && !first) first = [i + 1, s.day, q.mate, q.value, q.clear, q.good];
     });
     if (first && sample.length < 20) sample.push(first);
+    if (social) countSocial(extra.social, S);
     if (office) countOffice(extra.office, S, observed);
     else countMoney(extra.money, S);
     const me = S.seats[0],
@@ -111,6 +118,7 @@ else if (process.argv[1]?.endsWith('seasons.js')) {
   console.log(n, 'per player. Win | away | standing | left | lost | gone | engaged | late | consequential lie | mean night');
   const jobs = process.argv.slice(3).length
     ? process.argv.slice(3)
+    : process.env.RECEIPTS_ROUND === 'social' ? [...socialKinds, ...AIMS.map((aim) => 'aim: ' + aim)]
     : process.env.RECEIPTS_ROUND === 'office' ? officeKinds.slice() : [...new Set([habits[2], habits[7], habits[9], ...habits, ...kinds, ...moneyKinds, ...Object.keys(styles)])];
   async function run() {
     while (jobs.length) {

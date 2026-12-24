@@ -1,3 +1,5 @@
+import { apart } from './rows.js';
+import { compareNotes } from './social.js';
 import { nominate } from './court.js';
 import { T, PARTS } from './table.js';
 import { ask, note, secret, change, seatOf, trust } from './state.js';
@@ -11,7 +13,7 @@ export function rooms(S, p) {
   const mate = S.tonight.cars[p.id],
     free = [p.id, mate].includes(S.tonight.tin);
   const prices = { car: 0, bed: free ? 0 : T.bed };
-  if (mate) prices.half = free ? 0 : T.half;
+  if (mate && !apart(S, p.id, mate)) prices.half = free ? 0 : T.half;
   return Object.fromEntries(Object.entries(prices).filter(([, n]) => n <= p.cash));
 }
 export function* night(S) {
@@ -49,6 +51,7 @@ export function* night(S) {
     }
     let looked = false;
     if (shared) {
+      compareNotes(S, id, mate);
       trust(p, mate, T.trust.shared);
       if (a.look) {
         const q = seatOf(S, mate);
