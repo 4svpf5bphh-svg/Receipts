@@ -3,12 +3,11 @@ import { writeName } from '../seats/court.js';
 import { answer } from '../seats/npc.js';
 import { bedtime } from '../seats/mind.js';
 import { roll, score, witnessed, rumour, chooseVote } from '../seats/worth.js';
-import { T } from '../rules/table.js';
+import { T, AIMS, NAMED } from '../rules/table.js';
 import { foeOf } from '../rules/state.js';
 import { eligible } from '../rules/jobs.js';
 import { lines } from '../rules/deals.js';
 import { haul } from '../rules/cars.js';
-
 export const habits = [
   'never rings',
   'rings the first time',
@@ -22,7 +21,6 @@ export const habits = [
   'careful, and reads people wrong',
   'like an NPC'
 ];
-
 export function player(kind, packed, checks) {
   const careful = kind.startsWith('careful'),
     never = kind.includes('never rings'),
@@ -57,6 +55,7 @@ export function player(kind, packed, checks) {
         !(p.packed && haul(pg, 'you').value >= T.ask(pg.day))
       );
     if (q.ask === 'dip') return false;
+    if (q.ask === 'road' && q.story != null && !('reply' in q)) return { reply: roll(pg, 'readStory') < 0.5 ? 'left' : 'right' };
     if (q.ask === 'approach') return { wait: true };
     const help = p.aim === 'shepherd' && p.gave < T.fund && p.cash >= T.now.at(-1);
     const rides = {};
@@ -232,7 +231,6 @@ export function player(kind, packed, checks) {
     return a;
   };
 }
-
 export function playTowards(aim, base) {
   return (q) => {
     const a = base(q);
@@ -288,7 +286,9 @@ export function socialPlayer(kind, base) {
     if (relay && q.ask === 'talk' && q.delivery) {
       const c = q.delivery.c;
       const changed = c.k === 'blame' ? { ...c, v: c.v === 'nobody' ? c.who : 'nobody' } :
-        typeof c.v === 'boolean' ? { ...c, v: !c.v } : { k: 'trust', who: q.to, v: false, src: 'say' };
+        typeof c.v === 'boolean' ? { ...c, v: !c.v } : c.k === 'aim' ? { ...c, v: AIMS.find((x) => x !== c.v && !NAMED.includes(x)), pick: null } :
+          c.k === 'plan' ? { ...c, v: ({ self: 'other', other: 'self', light: 'hold', hold: 'light', stay: 'up', up: 'stay',
+            count: 'take', take: 'count', bend: 'straight', straight: 'bend' })[c.v] } : { ...c, v: 0 };
       return { deliver: kind === 'social: change' ? { change: changed } : { carry: true } };
     }
     if (relay && q.ask === 'talk' && q.pass) {

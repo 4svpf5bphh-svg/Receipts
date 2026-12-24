@@ -4,7 +4,7 @@ import { sides } from '../rules/deals.js';
 import { printed } from './programme.js';
 import { N, date, aimName } from './start.js';
 import { WHO } from './people.js';
-import { quote, verb } from './said.js';
+import { quote, verb, handshake, slip } from './said.js';
 import { obj } from './plain.js';
 import { result } from './match.js';
 import { proof } from './morning.js';
@@ -54,7 +54,11 @@ export function profile(pg, id) {
         ? 'Kept ' + kept + ' of ' + known + (known === 1 ? ' settled promise.' : ' settled promises.')
         : 'None settled yet.') + (count('unknown') ? ' Nobody knows about ' + count('unknown') + '.' : '');
   const claims = pg.log.filter((e) => ((e.k === 'claim' && e.to === 'you') || ['heard', 'repeat'].includes(e.k)) &&
-    e.c && (mine ? e.c.who === id || e.c.v === id : e.by === id));
+    e.c && !e.deal && (mine ? e.c.who === id || e.c.v === id : e.by === id));
+  const throughDoor = pg.log.filter((e) => e.k === 'heard' && e.deal && (mine || [e.a, e.b].includes(id)))
+    .map(({ deal: d, day }) => date(day) + ' · ' +
+      (d.k === 'offer' ? N(d.a) + ' offered to ' + slip(d.give, d.b) + '.' : handshake(d)) +
+      ' You heard it through a door.');
   const matches = pg.log.filter((e) => e.k === 'match' && e.necks[id]);
   const wins = matches.filter((r) => r.win === id);
   const jobs = [],
@@ -92,6 +96,7 @@ export function profile(pg, id) {
   return {
     print: printed(pg, id),
     sections: {
+      ...(throughDoor.length ? { 'Through a door': throughDoor } : {}),
       ['Over ' + p.over + ' · Word ' + p.word]: [
         'What the boys believe.',
         ...pg.log

@@ -4,7 +4,8 @@ import { ask, note, others, seatOf, secret, shuffle } from './state.js';
 import { shake, valid } from './deals.js';
 import { morningChoice } from './cupboard.js';
 import { ride } from './cars.js';
-import { apart } from './rows.js';
+import { greeting } from './company-talk.js';
+import { apart, startRows } from './rows.js';
 import { claimLike, compareNotes, finishRelay, listening, overhear, pendingRelay, relayOut, relayTargets, sameClaim, sendRelay } from './social.js';
 
 export function claim(S, by, to, c, relay) {
@@ -89,19 +90,23 @@ export function truthOf(S, x) {
 function* visit(S, a, b, opening, resume, tell) {
   if (apart(S, a, b)) return;
   if (!resume) {
+    greeting(S, a, b);
+    greeting(S, b, a);
     note(S, 'all', 'met', { a, b });
     compareNotes(S, a, b);
-    if (opening) note(S, [a, b], 'offer', { a, b, ...opening });
+    if (opening) note(S, [a, b], 'offer', { a: b, b: a, give: opening.want, want: opening.give });
     if (tell) claim(S, b, a, tell);
   }
   let offer = opening,
     rounds = resume?.rounds ?? 0;
   for (;;) {
     const delivery = pendingRelay(S, a, b);
+    const unanswered = S.relays.findLast((m) => m.from === a && m.runner === b && !m.asked && m.day < S.day);
     const targets = relayOut(S, a) ? [] : relayTargets(S, a, b);
     const move = yield ask(S, a, 'talk', {
       to: b, offer, rounds, draft: resume?.draft,
       ...(targets.length ? { pass: targets } : {}),
+      ...(unanswered ? { canAskRelay: true } : {}),
       ...(delivery ? { delivery: { from: delivery.from, c: delivery.c } } : {})
     });
     resume = null;
@@ -116,6 +121,10 @@ function* visit(S, a, b, opening, resume, tell) {
       if (!sendRelay(S, a, b, move.pass.to, move.pass.c)) return;
       const reply = yield ask(S, b, 'relayResponse', { from: a, to: move.pass.to });
       if (reply?.ack) note(S, [a], 'relayReply', { runner: b, to: move.pass.to });
+    } else if (move.askRelay && unanswered) {
+      unanswered.asked = true;
+      if (unanswered.willSay) note(S, [a, b], 'relayKept', { runner: b, to: unanswered.to });
+      else note(S, [a, b], 'relayReply', { runner: b, to: unanswered.to });
     } else if (move.deliver && delivery) finishRelay(S, delivery, move.deliver, claim);
     else if (move.yes && offer) {
       if (!shake(S, a, b, offer.give, offer.want)) note(S, [a, b], 'refused', { by: b, to: a, why: 'price' });
@@ -150,6 +159,7 @@ export function* talking(S) {
   }
   for (const id of SEATS) if (plans[id].morning) yield* morningChoice(S, id, plans[id].morning);
   yield* hear(S);
+  startRows(S);
   const free = (a, b) => others(a).includes(b) && !met[a].includes(b) && !apart(S, a, b);
   const paused = {}, boilerUsed = new Set();
   function* meet(a, b, offer, tell) {

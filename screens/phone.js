@@ -1,11 +1,12 @@
 import { back, row } from './steps.js';
 import { aimName } from '../story/start.js';
-import { place, draw, btn, snd, $ } from './ui.js';
+import { place, draw, btn, snd, $, item } from './ui.js';
 import { T } from '../rules/table.js';
 import { balance } from '../rules/state.js';
 import { haul } from '../rules/cars.js';
 import { N, date } from '../story/start.js';
 import { left, mirror, coffees } from '../story/road.js';
+import { afterDeparture, keepsakeNames } from '../story/keepsakes.js';
 import { film } from './film.js';
 const check = (yes, label, detail = '') => `<p><b>${yes ? 'Yes' : 'No'}</b>${label}<span>${detail}</span></p>`;
 
@@ -92,20 +93,30 @@ export function phone({ q, pg, go }) {
   garage();
 }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-export async function outside({ pg, go, g }) {
+export async function outside({ pg, go, g, v, view }) {
   const mate = pg.tonight.cars.you,
     last = (k) => pg.log.find((e) => e.k === k && e.day === pg.day);
   const gone = last('gone'),
     engaged = last('engaged')?.rang || [];
-  const done = (text, kind, button = 'Drive on') => {
+  const done = (text, kind, button = 'Drive on', next) => {
     document.body.dataset.outcome = kind;
     draw('<p class="say">' + text + '</p>' + btn('next', button), {
       next: () => {
         delete document.body.dataset.outcome;
-        go(null);
+        if (next) next();
+        else go(null);
       }
     });
   };
+  const departure = gone && (gone.id === 'you' || gone.mate === 'you');
+  if (departure && v.departure) {
+    const { gift, keepsake, rescue } = afterDeparture(pg, gone);
+    place(gone.id === 'you' ? 'mirror' : 'garage');
+    return draw((gift ? '<div class="keepsake">' + item(gift, 'big') + '<h2>' + keepsakeNames[gift] + '</h2></div>' : '') +
+      (keepsake ? '<p class="say">' + keepsake + '</p>' : '') + (rescue ? '<p class="say">' + rescue + '</p>' : '') +
+      btn('next', 'The letter'), { next: () => go(null) }, 'steps');
+  }
+  const follow = departure ? () => view({ departure: true }) : null;
   draw('');
   const blocked = last('blocked'),
     sat = pg.log.find((e) => e.day === pg.day && e.k === 'sat' && e.id === 'you');
@@ -124,9 +135,9 @@ export async function outside({ pg, go, g }) {
     await place('garageCar');
     snd.silence();
     void film('garage-leaving');
-    await pause(3000);
+    await pause(4000);
     await place('garage');
-    done(left[mate], 'left', 'Wait');
+    done(left[mate], 'left', 'Wait', follow);
     $('#plate').classList.add('snow');
   } else if (gone?.id === 'you') {
     await place('phone');
@@ -143,7 +154,7 @@ export async function outside({ pg, go, g }) {
     await pause(800);
     await place('mirror');
     snd.signal('leave');
-    done(mirror(mate, g.S.seats.find((x) => x.id === mate).trust.you), 'gone', 'The gate');
+    done(mirror(mate, g.S.seats.find((x) => x.id === mate).trust.you), 'gone', 'The gate', follow);
   } else if (engaged.includes('you')) {
     await place('phone');
     snd.silence();

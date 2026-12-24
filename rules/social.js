@@ -3,7 +3,9 @@ import { pick } from './dice.js';
 import { note, seatOf, secret, throwFor, trust } from './state.js';
 import { apart, makePeace, pairKey } from './rows.js';
 
-export const sameClaim = (a, b) => ['k', 'who', 'v', 'key', 'pick', 'target'].every((k) => (a[k] ?? null) === (b[k] ?? null));
+const sameFields = (a, b, keys) => keys.every((k) => (a[k] ?? null) === (b[k] ?? null));
+const sameSubject = (a, b) => sameFields(a, b, ['k', 'who', 'key', 'target']);
+export const sameClaim = (a, b) => sameSubject(a, b) && sameFields(a, b, ['v', 'pick']);
 export const kinds = ['blame', 'plan', 'aim', 'trust', 'case', 'bought', 'hatGift', 'slate', 'buried', 'officeUp'];
 export const claimLike = (c) => !!c && kinds.includes(c.k) && SEATS.includes(c.who) && c.v != null;
 export const report = (e, id) => (e.k === 'claim' && e.to === id) || e.k === 'heard' && !!e.c || e.k === 'repeat';
@@ -29,7 +31,12 @@ export function listening(S, id, excluded = []) {
 export function overhear(S, id, { a, b, said }) {
   const caught = throwFor(S, 'boilerCaught|' + id) < T.social.caught;
   const { by, to, c, prior, day } = said;
-  const words = c ? { by, to, c, prior, saidDay: day } : { deal: said };
+  const plan = ['stay', 'light', 'bend', 'straight'];
+  const side = said.k === 'deal' ? [[said.a, said.b, said.give], [said.b, said.a, said.want]]
+    .find(([, , terms]) => terms.some((k) => plan.includes(k))) : null;
+  const [from, listener, terms] = side || [];
+  const promise = side ? { by: from, to: listener, c: { k: 'plan', who: from, v: terms.find((k) => plan.includes(k)) } } : {};
+  const words = c ? { by, to, c, prior, saidDay: day } : { deal: said, ...promise };
   note(S, [id], 'heard', { listener: id, a, b, ...words });
   secret(S, 'listen', { listener: id, a, b, said, caught });
   if (caught) {
@@ -54,9 +61,9 @@ export function sendRelay(S, from, runner, to, c) {
 
 export function finishRelay(S, m, answer, claim) {
   if (m.state) return;
-  if (!answer?.carry && !claimLike(answer?.change)) {
+  if (!answer?.carry && !(claimLike(answer?.change) && sameSubject(m.c, answer.change))) {
     m.state = 'kept';
-    if (answer?.ack) note(S, [m.from, m.runner], 'relayKept', { runner: m.runner, to: m.to });
+    m.willSay = !!answer?.ack;
     return;
   }
   const c = answer.carry ? m.c : answer.change;
@@ -64,9 +71,9 @@ export function finishRelay(S, m, answer, claim) {
   const delivered = { ...c, src: m.from };
   m.state = faithful ? 'carried' : 'changed';
   m.delivered = delivered;
-  claim(S, m.runner, m.to, delivered, m);
+  m.said = claim(S, m.runner, m.to, delivered, m);
   if (answer.public && m.runner === 'presidente' && faithful)
-    note(S, 'all', 'repeat', { by: m.runner, to: m.to, c: delivered });
+    note(S, SEATS.filter((id) => id !== m.to), 'repeat', { by: m.runner, to: m.to, c: delivered });
   if (faithful) makePeace(S, m.from, m.to, m.runner);
 }
 

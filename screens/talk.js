@@ -12,9 +12,9 @@ import { seatOf } from '../rules/state.js';
 import { N } from '../story/start.js';
 import { promise, quote } from '../story/said.js';
 import { remember } from '../story/remember.js';
+import { doorWords, rowWords, relayWords } from '../story/talk-words.js';
 import { VOICE } from '../story/voices/index.js';
 import { fill, WHO } from '../story/people.js';
-import { role } from '../story/plain.js';
 import { atBench } from '../story/bench.js';
 import { lookOf } from '../story/looks.js';
 
@@ -74,16 +74,23 @@ export function talk(ctx) {
   const alone = pg.day >= T.cars && !pg.tonight.cars.you && !pg.tonight.cars[to] && stranded(pg.tonight, 'you', to);
   const last = pg.log.findLast((e) => e.day === pg.day && e.by === to && e.to === 'you' && ['claim', 'silent'].includes(e.k));
   const voice = VOICE[to];
-  const greeting = last
+  const keys = ['stole', 'robbed', 'hurt', 'sore', 'ourTin', 'theirTin', 'rode', 'silence'];
+  const visit = pg.log.findLast((e) => e.k === 'greeting' && e.day === pg.day && e.who === 'you' && e.from === to);
+  const hello = visit?.key === 'over' ? rowWords[to][1] : doorWords[to][keys.indexOf(visit?.key)] || atBench(pg, to, 'hello');
+  const first = previous?.ask !== 'talk' || previous?.to !== to || previous?.a?.pause;
+  const greeting = last && !first
     ? last.k === 'silent'
       ? last.who && last.who !== to
         ? fill(voice.nothing[pg.day % voice.nothing.length], { X: last.who })
         : atBench(pg, to, 'quiet')
       : quote(last)
-    : atBench(pg, to, 'hello');
+    : hello;
+  const relay = previous?.to === to && (previous?.a?.askRelay || previous?.a?.pass)
+    ? pg.log.findLast((e) => e.day === pg.day && e.runner === to && ['relayReply', 'relayKept'].includes(e.k)) : null;
   const told = previous?.a?.tell;
   const denial = last?.c?.k === 'officeUp' || told?.k === 'officeUp';
-  const text = (told ? 'You said ' + quote({ by: 'you', to, c: told }) + (denial ? '' : ' ' + voice.heard) : greeting) +
+  const text = (told ? 'You said ' + quote({ by: 'you', to, c: told }) + (denial ? '' : ' ' + voice.heard) :
+    relay?.k === 'relayKept' ? '“I kept it to myself.”' : relay ? relayWords[to][1] : greeting) +
     (denial ? ' The office says he has no idea what anybody means.' : '');
   const phrase = (keys, side) =>
     keys.map((k) => fill(voice[side][k.replace(/\d/g, '')] || '', { n: k.replace(/\D/g, '') })).find(Boolean);
@@ -138,7 +145,7 @@ export function talk(ctx) {
       (lines(pg, 'you', to).some((k) => T.specials.includes(k)) ? row('special', 'Kind of match') : '') + '</div>' +
       row('ask', 'Ask ' + him + ' something') +
       row('tell', 'Tell ' + him + ' something') +
-      (q.pass ? row('pass', 'Ask ' + him + ' to pass something on') : ''),
+      (q.canAskRelay && !q.offer ? row('askRelay', 'Did you pass it on?') : ''),
     {
       profile: () => programme(pg, () => talk(ctx), to, true),
       memory: () => read('You remember', memory, () => talk(ctx), 2),
@@ -148,7 +155,7 @@ export function talk(ctx) {
       offer: () => view({ offer: accepted ? { give: [], want: [] } : offer, deal: true }),
       ask: chat(true),
       tell: chat(false),
-      pass: () => view({ offer, pass: true })
+      askRelay: () => go({ askRelay: true, draft: offer })
     },
     'steps chat'
   );

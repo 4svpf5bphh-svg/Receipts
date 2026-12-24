@@ -39,7 +39,7 @@ export const sides = (d) => [
 ];
 export function promises(pg, id) {
   return pg.deals
-    .filter((d) => d.day === pg.day)
+    .filter((d) => !d.row && d.day === pg.day)
     .flatMap((d) =>
       sides(d)
         .filter(([a]) => a === id)

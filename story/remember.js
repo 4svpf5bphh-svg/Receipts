@@ -13,10 +13,11 @@ export function remember(pg, who) {
   const last = known.find((e) => e.k === 'claim' && e.by === who);
   for (const e of known) {
     const add = (rank, t) => out.push({ rank, t: date(e.day) + ', ' + t });
-    if (((e.k === 'claim' && e.to === 'you') || ['heard', 'repeat'].includes(e.k)) && e.c && (e.c.who === who || e.by === who || e.c.who === last?.c.who)) {
+    if (((e.k === 'claim' && e.to === 'you') || ['heard', 'repeat'].includes(e.k)) && e.c && !e.deal && (e.c.who === who || e.by === who || e.c.who === last?.c.who)) {
       const conflict = last && e.c.who === last.c.who && e.c.k === last.c.k && e.c.v !== last.c.v;
       if (e !== last || e.day !== pg.day) add(conflict ? 0 : 3, N(e.by) + ' ' + quote(e));
     }
+    if (e.k === 'heard' && e.deal?.k === 'deal' && [e.a, e.b].includes(who)) add(1, handshake(e.deal));
     if (e.k === 'deal' && [e.a, e.b].includes(who)) add(1, handshake(e));
     if (e.k === 'word' && [e.from, e.to].includes(who)) add(1, outcome(e.from, e.to, e.term, e.fate));
     if (e.unpacked && e.who === who) add(1, N(who) + ' unpacked in front of you.');

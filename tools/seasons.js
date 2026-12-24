@@ -59,7 +59,7 @@ export function tally(kind, n) {
     if (first && sample.length < 20) sample.push(first);
     if (social) countSocial(extra.social, S);
     if (office) countOffice(extra.office, S, observed);
-    else countMoney(extra.money, S);
+    else if (!social) countMoney(extra.money, S);
     const me = S.seats[0],
       events = S.log.map((x) => x.event),
       causes = S.secret.filter((x) => x.k === 'cause');
@@ -100,7 +100,7 @@ export function tally(kind, n) {
     counts.gone += !!S.gone;
     counts.late += me.late;
     counts.engaged += S.log.some((e) => e.event.k === 'engaged');
-    const swung = countCourt(extra.court, S, changes);
+    const swung = !social && countCourt(extra.court, S, changes);
     counts.lie += measureInfluence && (swung || S.secret.some((x) => x.k === 'said' && changes.has(x.said) && !truthOf(S, x).true));
   }
   const pct = (x) => ((100 * x) / n).toFixed(2) + '%';

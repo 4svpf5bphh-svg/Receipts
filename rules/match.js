@@ -67,7 +67,7 @@ export function fight(S, m, cards, lean = null, protectedByOffice = false) {
     lose = robbed ? w : l;
   const r = { ...m, win: win.id, lean, hold, robbed, necks: {}, points: m.title ? T.title : 0 };
   colour(S, r, w, l, cards);
-  const deal = S.deals.find((d) => d.day === S.day && [d.a, d.b].includes(w.id) && [d.a, d.b].includes(l.id));
+  const deal = S.deals.find((d) => !d.row && d.day === S.day && [d.a, d.b].includes(w.id) && [d.a, d.b].includes(l.id));
   for (const [p, q] of [[w, l], [l, w]]) {
     if (m.kind === 'collar') {
       collar(S, p, q, cards[q.id].treat);
@@ -86,7 +86,7 @@ export function fight(S, m, cards, lean = null, protectedByOffice = false) {
   } else ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice });
   colourResult(S, r, w, l);
   for (const d of S.deals)
-    if (d.day === S.day)
+    if (!d.row && d.day === S.day)
       for (const [a, b, terms] of sides(d)) {
         for (const k of terms) {
           if (!ringTerms.includes(k) || ![m.w, m.l].includes(['bend', 'straight'].includes(k) ? b : a)) continue;

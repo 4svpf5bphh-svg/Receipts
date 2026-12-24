@@ -4,6 +4,7 @@ import { small } from './ui.js';
 import { AIMS, NAMED, SEATS, T } from '../rules/table.js';
 import { others, matchOf } from '../rules/state.js';
 import { N, aimNames } from '../story/start.js';
+import { role } from '../story/plain.js';
 import { problem } from '../story/trouble.js';
 import { askAbout, aimWords, action } from '../story/said.js';
 import { WHO } from '../story/people.js';
@@ -62,6 +63,8 @@ export function say(ctx, to, v, send) {
           other: 'Tell about somebody else'
         };
     if (!v.other) Object.assign(qs, officeTopics(pg, v.ask));
+    if (!v.other && !v.ask && !v.pass && !v.change && ctx.q.pass)
+      qs.pass = 'Ask ' + WHO[to].him + ' to pass something on';
     if (pg.log.some((e) => e.k === 'shelfGone' && e.item === 'case')) qs.bought = v.ask ? 'Did you buy the second case?' : 'What I bought';
     if (pg.log.some((e) => e.k === 'trouble')) qs.blame = v.ask ? 'Who do you think did it?' : 'Say who did it';
     return stage(
@@ -71,6 +74,7 @@ export function say(ctx, to, v, send) {
       ),
       (k) => (v.other ? topics : qs)[k],
       (k) => {
+        if (k === 'pass') return view({ offer: v.offer, pass: true });
         if (k === 'blame') return next({ k });
         if (k === 'other') return view({ ...v, chosen: null, prev: { ...v, chosen }, other: true });
         if (!who || k === 'trust') return next({ k });

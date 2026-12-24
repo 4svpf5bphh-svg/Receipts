@@ -1,22 +1,28 @@
 import { say } from './claim.js';
 import { back, crew, portrait, row } from './steps.js';
 import { btn, draw, face, place } from './ui.js';
+import { caughtWords, relayWords, rowWords, stairsWords } from '../story/talk-words.js';
+import { fill } from '../story/people.js';
 import { N } from '../story/start.js';
 import { fact, handshake, quote, slip } from '../story/said.js';
 
-const line = (e) => e.c ? N(e.by) + ' to ' + N(e.to) + ' · ' + quote(e) : e.deal.k === 'offer' ? N(e.deal.a) + ' offered to ' + slip(e.deal.give, e.deal.b) + '.' : handshake(e.deal);
+const line = (e) => !e.deal ? N(e.by) + ' to ' + N(e.to) + ' · ' + quote(e) :
+  e.deal.k === 'offer' ? N(e.deal.a) + (e.deal.give.length ? ' offered to ' + slip(e.deal.give, e.deal.b) :
+    ' wanted ' + N(e.deal.b) + ' to ' + slip(e.deal.want, e.deal.a)) + '.' : handshake(e.deal);
 
 export function boilerResult(ctx, leave) {
   const events = ctx.g.fresh;
   const heard = events.find((e) => e.k === 'heard' && e.listener === 'you');
   const walk = events.find((e) => e.k === 'walkedIn');
   const reply = walk && events.find((e) => e.k === 'claim' && e.by === walk.by && e.to === 'you');
+  const caught = heard && events.find((e) => e.k === 'listener' && e.listener === 'you');
+  const lineFrom = caught && caughtWords[caught.a];
   place('boiler');
   draw(
     '<h2>By the boiler</h2><p class="say">' +
     (heard ? line(heard) : reply ? quote(reply) : 'They stop talking.') + '</p>' +
-    (heard && events.some((e) => e.k === 'listener' && e.listener === 'you') ? '<p>They heard you on the stairs.</p>' : '') +
-    btn('leave', 'Back to the room'),
+    btn('leave', 'Back to the room') +
+    (lineFrom ? '<p class="say">' + lineFrom + '</p>' : ''),
     { leave }, 'steps'
   );
 }
@@ -56,23 +62,30 @@ export function relayPrompt(ctx, offer) {
 
 export function relayResponse({ q, go }) {
   place('arena');
-  draw(face(q.from, '<p class="say">' + N(q.from) + ' asks you to take a word to ' + N(q.to) + '.</p>') +
+  draw(face(q.from, '<p class="say">' + fill(relayWords[q.from]?.[0] || '“Would you pass a word to {X}?”', { X: q.to }) + '</p>') +
     row('yes', 'I’ll look for them') + row('no', 'Not now'),
     { yes: () => go({ ack: true }), no: () => go(null) }, 'steps');
 }
 
 export function shut(ctx, id, close) {
   place('arena');
-  draw(back('Room') + face(id, '<p class="say">“I’m not speaking to you.”</p>'), { back: close }, 'steps');
+  draw(back('Room') + face(id, '<p class="say">' + rowWords[id][0] + '</p>'), { back: close }, 'steps');
 }
 
-export function socialNotice(pg) {
-  const e = pg.log.findLast((e) => e.day === pg.day && ['listener', 'relayFound', 'peacemaker', 'relayReply', 'relayKept'].includes(e.k));
+export function socialNotice(pg, inRoom = false) {
+  const e = pg.log.findLast((e) => e.day === pg.day &&
+    ((inRoom && e.k === 'claim' && e.to === 'you' && e.c.src !== 'you' && relayWords[e.c.src]) ||
+      ['listener', 'relayFound', 'peacemaker', 'relayReply', 'relayKept'].includes(e.k)));
+  if (e?.k === 'claim') return N(e.by) + ' ' + quote(e);
   if (!e) return '';
-  if (e.k === 'listener') return e.listener === 'you' ? '' : N(e.listener) + ' was on the stairs.';
+  if (e.k === 'listener') {
+    if (e.listener === 'you') return '';
+    const i = pg.log.filter((x) => x.k === 'listener' && x.listener !== 'you').indexOf(e);
+    return fill(stairsWords[i % stairsWords.length], { X: e.listener });
+  }
   if (e.k === 'relayFound') return e.first ? '“You could have misheard.”' : 'They compared notes.';
-  if (e.k === 'peacemaker' && e.runner === 'you') return N(e.a) + ' and ' + N(e.b) + ' are speaking again.';
-  if (e.k === 'relayReply') return N(e.runner) + ' said they would look for ' + N(e.to) + '.';
+  if (e.k === 'peacemaker' && e.runner === 'you') return N(e.a) + ' and ' + N(e.b) + ' are speaking again. They thanked you.';
+  if (e.k === 'relayReply' && relayWords[e.runner]) return fill(relayWords[e.runner][1], { X: e.to });
   if (e.k === 'relayKept') return N(e.runner) + ' said they kept it to themselves.';
   return '';
 }

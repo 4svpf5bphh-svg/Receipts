@@ -119,7 +119,7 @@
 .talk-terms:has(button:nth-child(2)){display:flex;gap:8px}.talk-terms>button{flex:1;min-width:0}
 
 @media(max-height:700px){
-  #pane.room:has(.room-extras button){gap:4px}
+  #pane.room:has(.room-extras button){gap:3px}
   #pane.room:has(.room-extras button) .nav button{min-height:52px;padding-block:4px}
   #pane.room:has(.room-extras button) .match{padding-block:5px}
 }
@@ -137,4 +137,13 @@
 .shop-links{display:flex;align-items:center}
 .cargo-icon{display:inline-block;width:24px;height:24px;vertical-align:middle}
 .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(prefers-reduced-motion:reduce){.film{display:none}}
 body[data-place="mirror"] #pane,body[data-place="beltUp"] #pane{background:linear-gradient(transparent,#070605f5 26%,#070605)}
+
+#pane.room .room-extras p{margin:0;font-size:14px;line-height:1.2}
+.keepsake{display:flex;align-items:center;gap:9px}
+.keepsake .item:not(.big){width:36px;height:36px;flex:none}
+#pane.letter{grid-template-rows:auto 1fr auto}
+.departure-letter{position:relative;align-self:center;margin:0 12px;padding:28px 22px;background:#f0e0bb;color:#21150e;box-shadow:0 8px 16px #0d0908ba;transform:rotate(-1.5deg);font:27px/1.25 var(--hand)}
+.departure-letter::before{content:'';position:absolute;left:50%;top:4px;width:12px;height:12px;border-radius:50%;background:#9b281f;box-shadow:2px 2px 4px #423511}
+.departure-letter p+p{margin-top:12px}

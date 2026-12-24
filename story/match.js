@@ -140,7 +140,7 @@ export function beats(pg) {
       if (robbed) {
         const promised = pg.deals.some(
           (d) =>
-            d.day === pg.day && [d.a, d.b].includes(w) && [d.a, d.b].includes(l) && (d.a === l ? d.give : d.want).includes('stay')
+            !d.row && d.day === pg.day && [d.a, d.b].includes(w) && [d.a, d.b].includes(l) && (d.a === l ? d.give : d.want).includes('stay')
         );
         list.push(
           {

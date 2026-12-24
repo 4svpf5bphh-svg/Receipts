@@ -1,30 +1,27 @@
-import { place, draw, btn, face, cargoIcon } from './ui.js';
+import { place, draw, btn, face, cargoIcon, item } from './ui.js';
 import { haul } from '../rules/cars.js';
 import { T } from '../rules/table.js';
 import { N, town } from '../story/start.js';
 import { carStory, price } from '../story/plain.js';
 import { wheel } from '../story/road.js';
-export function road({ pg, go, v, view }) {
+import { carWords } from '../story/road-words.js';
+import { keepsakeNames } from '../story/keepsakes.js';
+export function road({ q, pg, go, v, view }) {
   const mate = pg.tonight.cars.you,
     { value, cargo } = haul(pg, 'you');
   const hot = !pg.tonight.late && value >= T.ask(pg.day) && mate && pg.day >= T.phone;
   place('drive');
-  const stories = {
-    vic: [
-      '“I did the bins,” says Vic. “She’s got a dentist doing them now. He puts them out on the wrong day.”',
-      '“How do you know?”',
-      '“I drive past,” says Vic. “I don’t stop. I slow down.”'
-    ],
-    silk: [
-      '“I was discovered in a hotel,” says Silk. “A man said, who’s that? They said, the porter. He said, not any more.”',
-      '“Do you miss it?”',
-      '“I can still do hospital corners,” says Silk. “You could bounce a coin on it.”'
-    ]
-  };
-  const story = pg.nights.slice(1).filter((n) => n.cars.you === mate).length === 1 && stories[mate];
-  if (story && !v.heard)
-    return draw(face(mate, '<p class="say">' + story[0] + '</p>') + btn('hear', story[1]), { hear: () => view({ heard: true }) });
-  const line = '<p class="say">' + (story ? story[2] : wheel(pg, mate)) + '</p>';
+  const story = mate && carWords[mate]?.[q.story];
+  if (story && !('reply' in q))
+    return draw(
+      face(mate, '<p class="say">' + story.line + '</p>') +
+      story.choices.map((text, i) => btn('reply', text, '', '', i ? 'right' : 'left')).join(''),
+      { reply: (reply) => go({ reply }) }, 'steps'
+    );
+  const spoken = story && q.reply ? story.answers[Number(q.reply === 'right')] : wheel(pg, mate);
+  const gift = story && q.story === T.social.giftRide && pg.me.keepsakes[mate];
+  const line = '<p class="say">' + spoken + '</p>' +
+    (gift ? '<p class="keepsake">' + item(gift) + ' ' + keepsakeNames[gift] + '</p>' : '');
   const detail = pg.tonight.late ? 'The truck is late. No stop tonight. The company loses $20.' : carStory(pg, 'you', mate, value);
   if (v.details)
     return draw(btn('load', 'Back', '', 'alt') + '<h2>In the car</h2><p>' + detail + '</p><p>' + price + '</p>', {

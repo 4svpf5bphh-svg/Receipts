@@ -47,7 +47,7 @@ export function* pickBookings(S) {
     note(S, [id], 'booking', { kind, mentions });
   }
   for (const d of S.deals)
-    if (d.day === S.day)
+    if (!d.row && d.day === S.day)
       for (const [a, b, terms] of sides(d))
         if (terms.includes('putInWord'))
           settle(S, d, a, b, 'putInWord', words.some((e) => e.by === a && e.who === b && e.kind === 'push') ? 'kept' : 'broken');

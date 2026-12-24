@@ -194,6 +194,8 @@ async function run([goal, { seed, ring, day }]) {
                 -1
               )
             : find(act);
+    } else if (s === 'road' && has('reply')) {
+      i = find('reply');
     } else if (s === 'road' && has('stop')) {
       if (goal === 'quiet' && !saved.has('road-info') && dir) {
         await p.locator('[data-a=load]').tap();

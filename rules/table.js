@@ -29,7 +29,16 @@ export const TAPES = ['slow', 'fast', 'nasty'];
 export const LESSONS = { top: 50, lift: 30 };
 export const T = {
   social: { from: 2, caught: 0.25, misheard: -0.3, rowAt: -2, rowNights: 2, rowLimit: 2, rowSeats: 3, peace: -1,
-    thanks: 0.4, compare: 0.5 },
+    thanks: 0.4, compare: 0.5, silence: 3, stories: 3, giftRide: 1, storyGood: 0.2 },
+  keepsakes: { vic: 'gloves', silk: 'postcard', colt: 'keyring', birdie: 'buckle', ox: 'coat', presidente: 'medal' },
+  roadReplies: {
+    vic: ['left', 'right', 'left'],
+    silk: ['left', 'right', 'left'],
+    colt: ['left', 'right', 'right'],
+    birdie: ['right', 'left', 'right'],
+    ox: ['left', 'right', 'left'],
+    presidente: ['left', 'right', 'right']
+  },
   specials: ['cage', 'collar'],
   specialFrom: 4,
   specialGate: 30,
@@ -102,7 +111,7 @@ export const T = {
   take: [0, 20],
   delay: 20,
   penalty: 2,
-  clue: 0.2,
+  clue: 0.27,
   bed: 20,
   half: 10,
   mend: 2,

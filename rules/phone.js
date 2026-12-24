@@ -1,3 +1,4 @@
+import { prepareDeparture } from './company-talk.js';
 import { T } from './table.js';
 import { ask, balance, note, change, secret, seatOf, trust } from './state.js';
 import { haul } from './cars.js';
@@ -95,5 +96,6 @@ export function* calls(S) {
     if (cargo.some((x) => x.k === 'belt')) S.belt = null;
     cover(S);
     note(S, 'all', 'gone', { id, mate });
+    prepareDeparture(S, id, mate);
   }
 }

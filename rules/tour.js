@@ -1,6 +1,7 @@
 import { smallCourt, verdict, serve } from './court.js';
 import { T, SEATS } from './table.js';
 import { ask, seatOf, look, secret } from './state.js';
+import { roadTrip } from './company-talk.js';
 import { startRows } from './rows.js';
 import { morning } from './jobs.js';
 import { talking } from './talk.js';
@@ -23,6 +24,7 @@ export function* tour(S) {
     serve(S);
     look(S);
     yield* talking(S);
+    startRows(S);
     bell(S);
     bookSpecial(S);
     const favours = yield* requests(S);
@@ -75,7 +77,7 @@ export function* tour(S) {
       break;
     }
     if (S.day >= T.cars) {
-      for (const id of SEATS) yield ask(S, id, 'road');
+      for (const id of SEATS) yield* roadTrip(S, id);
       if (!S.tonight.late) yield* calls(S);
       for (const id of SEATS) yield ask(S, id, 'outside');
       if (S.end) break;

@@ -5,7 +5,7 @@ import { use } from './cupboard.js';
 import { settle, sides } from './deals.js';
 
 export function bookSpecial(S) {
-  const deals = S.deals.filter((d) => d.day === S.day && d.give.some((k) => T.specials.includes(k)));
+  const deals = S.deals.filter((d) => !d.row && d.day === S.day && d.give.some((k) => T.specials.includes(k)));
   const matches = S.tonight.matches;
   const bids = deals.flatMap((d) => {
     const kind = d.give.find((k) => T.specials.includes(k));

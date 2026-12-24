@@ -1,6 +1,6 @@
 import { T, SEATS } from './table.js';
 import { others, shuffle, throwFor, note } from './state.js';
-import { apart } from './rows.js';
+import { apart, dropRide } from './rows.js';
 import { compareNotes } from './social.js';
 import { pick } from './dice.js';
 export function haul(S, id, withWhom = S.tonight.cars[id]) {
@@ -32,6 +32,11 @@ export function ride(S, a, b, forced = false) {
 }
 export function bell(S) {
   const { tin, keys, cars } = S.tonight;
+  if (tin && keys && !cars[tin] && !cars[keys] && apart(S, tin, keys) &&
+      SEATS.filter((id) => !cars[id]).length === T.social.rowSeats) {
+    const a = SEATS.find((id) => cars[id]);
+    if (a) dropRide(S, a, cars[a]);
+  }
   for (const id of [tin, keys])
     if (id && !cars[id])
       ride(

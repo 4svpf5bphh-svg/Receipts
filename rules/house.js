@@ -37,7 +37,7 @@ export function count(S, results, over, take) {
 }
 export function* payUp(S) {
   for (const d of S.deals)
-    if (d.day === S.day)
+    if (!d.row && d.day === S.day)
       for (const [a, b, terms] of sides(d))
         for (const k of terms) {
           if (!k.startsWith('after')) continue;

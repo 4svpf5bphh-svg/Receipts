@@ -1,4 +1,5 @@
 import { officeRecord } from './office.js';
+import { letter } from './keepsakes.js';
 import { warning } from './warning.js';
 import { goods, pictureText } from './cupboard.js';
 import {records} from './court.js';
@@ -10,7 +11,7 @@ import { N, date, town } from './start.js';
 import { WHO } from './people.js';
 import { outcome, saidOnly, fact, plans, verb } from './said.js';
 import { obj, names } from './plain.js';
-import { changedWords } from './social.js';
+import { changedWords, heardWarning } from './social.js';
 import { diary } from './diary.js';
 
 import { bank, alive, champion, why } from './goals.js';
@@ -228,7 +229,7 @@ export function summary(S, trail) {
   return [
     { title: 'Why it ended this way', lines: why(S, S.seats[0]) },
     { title: 'How close it came', lines: closeCalls(S) },
-    ...(S.gone && S.gone !== 'you' ? [{ title: 'What gave them away', lines: warning(S, S.secret) }] : []),
+    ...(S.gone && S.gone !== 'you' ? [{ title: 'What gave them away', lines: warning(S, S.secret, heardWarning(S.secret, S.gone, (e) => truthOf(S, e).true)) }] : []),
     ...(key.length ? [{ title: 'What mattered', lines: key }] : []),
     ...records(S.secret),
     ...officeRecord(S.secret),
@@ -264,9 +265,10 @@ function promises(S,d,data) {
   return rows;
 }
 export function asText(S, name, trail, code) {
-
+  const sent = letter(S);
   return [
     'RECEIPTS',
+    ...(sent ? ['', 'A letter for ' + N(sent.to), sent.prose, sent.signed, ''] : []),
     ending(S),
     ...summary(S, trail).flatMap((x) => ['', x.title, ...x.lines]),
     '',
@@ -291,6 +293,6 @@ export function reveal(S, day, trail = []) {
     winner: S.nights[day]?.tin,
     reports: reports.map(x => report(S,x,true)),
     promises: promises(S,day,data),
-    social: changedWords((S.relays || []).filter((m) => m.day === day), data.filter((x) => x.k === 'listen'))
+    social: changedWords((S.relays || []).filter((m) => m.day === day), data.filter((x) => x.k === 'listen'), new Set(S.secret.filter((x) => x.k === 'wordsMattered').map((x) => x.event)))
   });
 }

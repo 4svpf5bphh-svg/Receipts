@@ -1,11 +1,20 @@
 import { face, place, btn, draw, ps, esc, $ } from './ui.js';
 import { summary, results, ending, reveal, asText } from '../story/lastpage.js';
-import { date, town } from '../story/start.js';
+import { date, town, N } from '../story/start.js';
+import { letter } from '../story/keepsakes.js';
 import { toCode } from '../solo/game.js';
 
 export function end({ g, v, view, again }) {
   const S = g.S,
     p = S.seats[0];
+  const sent = letter(S);
+  if (sent && !v.letterRead) {
+    place('board');
+    return draw('<div class="head">A letter for ' + N(sent.to) + '</div>' +
+      '<article class="departure-letter" style="--hand:hand-' + sent.hand + '"><p>' +
+      esc(sent.prose) + '</p><p>' + esc(sent.signed) + '</p></article>' + btn('next', 'How it ended'),
+      { next: () => view({ letterRead: true }) }, 'cork letter');
+  }
   place(S.gone === 'you' ? 'office' : S.left === 'you' ? 'garage' : S.gone ? 'locker' : 'ring');
   const sections = summary(S, g.trail).flatMap((s) => {
       const chunks = [[]];
@@ -60,7 +69,7 @@ export function end({ g, v, view, again }) {
       (next && i !== firstNight ? btn('next', i + 1 === firstNight ? 'Every night, one by one' : next.title) : '') +
       (i < firstNight || !next ? '<button class="link" data-a="copy">Copy the season</button>' : '') +
       (i + 1 === firstNight || !next ? btn('again', 'Go again') : ''),
-    { copy, again, night: (x) => view({ i: Number(x) }), next: () => view({ i: i + 1 }), back: () => view({ i: i - 1 }) },
+    { copy, again, night: (x) => view({ ...v, i: Number(x) }), next: () => view({ ...v, i: i + 1 }), back: () => view({ ...v, i: i - 1 }) },
     i === firstNight ? 'scroll' : 'low'
   );
 }

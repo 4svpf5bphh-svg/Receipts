@@ -230,7 +230,7 @@ export function room(ctx) {
       '</small></button></div>' +
       '<div class="room-extras">' +
       (q.boiler ? '<button data-a="boiler">' + N(q.boiler.a) + ' and ' + N(q.boiler.b) + ' are by the boiler ›</button>' : '') +
-      (socialNotice(pg) ? '<p>' + socialNotice(pg) + '</p>' : '') +
+      (socialNotice(pg, true) ? '<p>' + socialNotice(pg, true) + '</p>' : '') +
       (lessons(pg).length && !q.tried?.includes('mattress') ? '<button data-a="mattress">Rev has put a mattress down ›</button>' : '') +
       (alley(pg).length && !q.tried?.includes('alley') ? '<button data-a="alley">There’s a man in the alley ›</button>' : '') +
       '</div>' + btn('ring', 'Go to the ring'),

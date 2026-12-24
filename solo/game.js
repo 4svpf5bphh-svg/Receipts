@@ -3,6 +3,7 @@ import { secret } from '../rules/state.js';
 // A save is the number that the tour grew from, plus your answers in order. Playing them again always lands in the same place.
 import { newTour, page } from '../rules/state.js';
 import { tour } from '../rules/tour.js';
+import { reviewWords } from './social-review.js';
 import { answer as npc } from '../seats/npc.js';
 
 const KEY = 'receipts-call-7';
@@ -72,6 +73,7 @@ export class Game {
             const without = npc({ ...q, page: { ...q.page, log: q.page.log.filter((x) => x !== e) } });
             if (without.jury !== answer.jury) secret(this.S, 'influence', { by: e.by, voter: q.seat });
           }
+      if (q.seat) reviewWords(this.S, q, answer, npc);
       r = this.run.next(answer);
     }
     this.q = r.done ? null : r.value;
