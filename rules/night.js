@@ -1,7 +1,7 @@
 import { nominate } from './court.js';
 import { T, PARTS } from './table.js';
 import { ask, note, secret, change, seatOf, trust } from './state.js';
-import { owes, pin, open, catchOut } from './receipts.js';
+import { owes, pin, open, catchOut, exposeCase } from './receipts.js';
 import { elect, eligible } from './jobs.js';
 
 export function rooms(S, p) {
@@ -52,6 +52,7 @@ export function* night(S) {
         p.cases[mate] = !!q.packed;
         note(S, [id], 'case', { who: mate, packed: !!q.packed, aim: q.aim, pick: q.pick });
         note(S, [mate], 'moved', { by: id });
+        exposeCase(S, mate, !!q.packed, [id]);
         if (q.packed) owes(S, id, mate, 'case', false);
       }
     }

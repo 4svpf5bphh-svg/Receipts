@@ -81,6 +81,7 @@ export function writing(r) {
   };
   const voice = voices[by];
   let line = voice[['case', 'hurt', 'attempt', 'named'].indexOf(why)];
+  if (why === 'caseClaim') line = 'What ' + who.n + ' told me about ' + N(proof.who) + '’s case.';
   if (why === 'word') {
     const [said, did] = broken[proof.term] || ['pay me $' + cashOf(proof.term), 'didn’t'];
     line = '{X} said {he}’d ' + said + (by === 'you' ? ' on {day}' : '') + '. {He} ' + did + '.';

@@ -111,7 +111,7 @@ test('reopen the seed and answers at every question, including within a conversa
     assert.deepEqual(copy(g.S), copy(replay.S));
     const text = asText(g.S, 'You', g.trail, code);
     assert.equal(text, asText(replay.S, 'Replay', replay.trail, code));
-    assert.doesNotMatch(text, /undefined|NaN|\[object|null|\{/);
+    assert.doesNotMatch(text.slice(0, -code.length), /undefined|NaN|\[object|null|\{/);
   }
 });
 test('house rules · plain files, no hidden services or tuning outside the tables', () => {

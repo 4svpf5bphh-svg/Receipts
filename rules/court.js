@@ -1,6 +1,6 @@
 import { SEATS, T } from './table.js';
 import { ask, page, change, others, seatOf, note, secret, shuffle, trust } from './state.js';
-import { open, catchOut } from './receipts.js';
+import { open, catchOut, exposeCase } from './receipts.js';
 import { settle, sides } from './deals.js';
 
 const order = (s, tag) => shuffle(SEATS, s.seed + '|' + s.day + '|' + tag);
@@ -64,7 +64,7 @@ export function evidence(pg, id) {
   const facts = [];
   for (const e of pg.log) {
     if (e.k === 'case' && e.who === id) facts.push({ kind: 'case', against: e.packed, when: e.day });
-    if (e.k === 'sight' && e.packed && e.who === id) facts.push({ kind: 'sight', against: true, when: e.day });
+    if (e.k === 'sight' && e.who === id) facts.push({ kind: 'sight', against: !!e.packed, when: e.day });
     if (e.k === 'claim' && e.to === pg.me.id && e.c.k === 'case' && e.c.who === id)
       facts.push({ kind: 'heard', against: !!e.c.v, source: e.by, when: e.day });
     if (e.k === 'word' && e.from === id && ['broken', 'kept'].includes(e.fate))
@@ -95,7 +95,7 @@ export function* hear(s) {
     const candidates = order(s, 'witness').filter((x) => x !== who && !speakers.includes(x));
     for (const by of candidates) {
       const facts = evidence(page(s, by), who).filter(
-        (f) => f.against === against || ['heard', 'case', 'catch', 'promise'].includes(f.kind)
+        (f) => f.against === against || ['heard', 'case', 'sight', 'catch', 'promise'].includes(f.kind)
       );
       if (!facts.length) continue;
       const index = yield ask(s, by, 'testify', { facts, against });
@@ -134,7 +134,11 @@ export function* verdict(s, votes) {
         for (const k of terms)
           if (['open', 'shut'].includes(k)) settle(s, d, a, b, k, hands.includes(a) === (k === 'open') ? 'kept' : 'broken');
   for (const id of hands) trust(p, id, T.trust.wrong);
-  if (opened && packed) catchOut(s, who);
+  if (opened) exposeCase(s, who, packed, SEATS);
+  if (opened && packed) {
+    catchOut(s, who);
+    for (const id of hands) change(s, seatOf(s, id), 'word', 1, 'court');
+  }
   if (opened && !packed) {
     change(s, p, 'word', 1, 'court');
     for (const x of hands) change(s, seatOf(s, x), 'word', -1, 'court');

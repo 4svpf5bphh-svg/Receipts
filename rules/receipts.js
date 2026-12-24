@@ -5,6 +5,20 @@ export function owes(S, by, on, why, told = true, proof = null) {
   S.receipts.push({ by, on, why, day: S.day, open: true, told, proof });
   note(S, told ? [by, on] : [by], 'receipt', { by, on, why, proof });
 }
+export function exposeCase(S, who, packed, viewers) {
+  for (const { event: e } of S.log.slice()) {
+    if (e.day !== S.day) continue;
+    const direct = e.k === 'claim' && e.c.k === 'case' && e.c.src === 'saw' && e.c.who === who && !!e.c.v !== packed;
+    const sworn = e.k === 'witness' && ['case', 'sight'].includes(e.kind) && e.who === who && e.against !== packed;
+    if (!direct && !sworn) continue;
+    for (const id of viewers) {
+      if (id === e.by || (direct && id !== e.to)) continue;
+      if (S.receipts.some((r) => r.day === S.day && r.by === id && r.on === e.by && r.why === 'caseClaim' && r.proof.who === who)) continue;
+      owes(S, id, e.by, 'caseClaim', false, { who, day: S.day });
+      trust(seatOf(S, id), e.by, T.trust.exposed);
+    }
+  }
+}
 export function catchOut(S, id) {
   const p = seatOf(S, id);
   p.caught = true;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 export async function readProgramme(p, inspect, photo, text, room) {
-  const save = () => p.evaluate(() => localStorage.getItem('receipts-call-4'));
+  const save = () => p.evaluate(() => localStorage.getItem('receipts-call-5'));
   const before = await save();
   const tap = async (a, v) => {
     await p

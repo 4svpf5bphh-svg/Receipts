@@ -96,6 +96,7 @@ export const T = {
     hurt: -1.5,
     wrong: -0.7,
     dropped: -1.1,
+    exposed: -1.6,
     shared: 0.3
   }
 };

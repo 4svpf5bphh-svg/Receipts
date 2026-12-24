@@ -46,6 +46,11 @@ export const measures = () => ({
   frames: 0,
   cost: 0,
   worked: 0,
+  playerVotes: 0,
+  playerRight: 0,
+  signs: 0,
+  signsPacked: 0,
+  signsFalse: 0,
   answers: [
     [0, 0, 0],
     [0, 0, 0]
@@ -56,6 +61,15 @@ export function countCourt(m, s, changed) {
   m.nights += s.secret.filter((e) => e.k === 'slips').length;
   for (const t of s.secret.filter((e) => e.k === 'trial')) {
     m.trials++;
+    if (t.who !== 'you') {
+      m.playerVotes++;
+      m.playerRight += t.hands.includes('you') === t.packed;
+    }
+    for (const e of s.secret.filter((x) => x.k === 'testimony' && x.day === t.day && x.said.kind === 'sight' && x.said.against)) {
+      m.signs++;
+      m.signsPacked += t.packed;
+      m.signsFalse += e.lie;
+    }
     m.packed += t.packed;
     m.opened += t.opened;
     const name = s.secret.find((e) => e.k === 'slips' && e.day === t.day - 1).names.you;

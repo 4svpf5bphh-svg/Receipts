@@ -26,7 +26,7 @@ The ending reveals the names and the contents of cases that stayed shut. Where a
 
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-4`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C4. or R4. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-5`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C5. or R5. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 

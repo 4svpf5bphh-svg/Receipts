@@ -117,6 +117,7 @@ test('three hands catch a packed defendant and honour a promise to open', () => 
   run(verdict(s, { ox: true, you: true, silk: true }));
   assert.equal(p.word, 0);
   assert.equal(p.caught, true);
+  assert.equal(seatOf(s, 'silk').word, T.start.word + 1);
   assert.equal(s.deals[0].fate.oxopen, 'kept');
 });
 test('answers and portraits do not depend on the case, votes can depend on a defence', () => {
@@ -157,14 +158,14 @@ test('a silly charge never repeats. Both pleas pay, only guilty gains Word', () 
   }
   assert.equal(new Set(s.log.filter((x) => x.event.k === 'small').map((x) => x.event.kind)).size, 2);
 });
-test('court never resumes or reinterprets a third-round save', async () => {
-  globalThis.localStorage = { getItem: (k) => (k === 'receipts-call-3' ? '{"v":3}' : null) };
+test('court never resumes or reinterprets a fourth-round save', async () => {
+  globalThis.localStorage = { getItem: (k) => (k === 'receipts-call-4' ? '{"v":4}' : null) };
   try {
     assert.deepEqual(load(), { restart: newCompany });
   } finally {
     delete globalThis.localStorage;
   }
-  await assert.rejects(fromCode('C3.abc'), /older game/);
+  await assert.rejects(fromCode('C4.abc'), /older game/);
 });
 
 test('an adverse statement can move a hand, but its lie flag stays sealed', () => {
@@ -206,4 +207,20 @@ test('the evidence comparison re-runs the same juror, including an NPC with a hu
   observe(changes, q, answer(q), () => assert.fail('the player cannot cast Birdie’s vote'));
   const without = answer({ ...q, page: { ...q.page, log: q.page.log.filter((x) => x !== e) } });
   assert.equal(changes.has(e), answer(q).jury !== without.jury);
+});
+
+test('same-day firsthand statements earn a private receipt when the listener sees the opposite', async () => {
+  const { claim } = await import('../rules/talk.js');
+  const s = trial();
+  claim(s, 'silk', 'ox', { k: 'case', who: 'vic', v: true, src: 'saw' });
+  claim(s, 'ox', 'colt', { k: 'case', who: 'vic', v: true, src: 'silk' });
+  s.day--;
+  claim(s, 'silk', 'birdie', { k: 'case', who: 'vic', v: true, src: 'saw' });
+  s.day++;
+  run(hear(s));
+  run(verdict(s, { silk: true, colt: true, ox: true }));
+  assert.deepEqual(open(s, 'ox', 'silk').map((r) => r.why), ['caseClaim']);
+  assert.equal(open(s, 'colt', 'ox').length, 0);
+  assert.equal(open(s, 'birdie', 'silk').length, 0);
+  assert.equal(page(s, 'silk').receipts.length, 0);
 });

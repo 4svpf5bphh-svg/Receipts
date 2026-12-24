@@ -62,7 +62,9 @@ export function witness(e, who = e.who) {
     truck: 'Truck late. ' + cap(they) + ' had the keys.',
     drop: 'A bad landing. ' + cap(they) + ' had the catch.'
   };
-  return date(e.when) + '. ' + line[e.kind];
+  return e.kind === 'sight' && !y
+    ? 'I had a good look at ' + x.him + ' on ' + date(e.when).split(' ')[0] + '. Nothing.'
+    : date(e.when) + '. ' + line[e.kind];
 }
 const contents = {
   vic: ['A spare wedding ring.', 'A pen from a building society.', 'Another spare wedding ring.', 'A timetable for the bus home.'],
@@ -104,7 +106,7 @@ export const verdict = (e) =>
   !e.opened
     ? 'Rev folds the towel. The case stays shut.'
     : e.packed
-      ? N(e.who) + (e.who === 'you' ? ' are' : ' is') + ' caught. All Word gone. No call to the National.'
+      ? N(e.who) + (e.who === 'you' ? ' are' : ' is') + ' caught. All Word gone. Each hand up gains 1 Word.'
       : 'Not packed. Just a bag. Nobody knows where to look. ' +
         N(e.who) +
         (e.who === 'you' ? ' gain' : ' gains') +

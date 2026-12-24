@@ -226,7 +226,7 @@ async function run([goal, { seed, ring, day }]) {
       if (!has('back')) {
         await photo('last');
         const savedDay = await p.evaluate(
-          () => JSON.parse(localStorage.getItem('receipts-call-4')).answers.filter((x) => x[0] === 'card').length
+          () => JSON.parse(localStorage.getItem('receipts-call-5')).answers.filter((x) => x[0] === 'card').length
         );
         assert.equal(savedDay, day);
       }
