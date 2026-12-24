@@ -26,7 +26,7 @@ export function bar(total, d, from = total, bank) {
     diff = total - mark;
   return `<div class="tin"><div>Company${bank == null ? ' money' : ' · $' + bank + ' banked'} <strong>$${total}</strong></div>
     <div class="meter"><i style="--from:${(Math.max(0, from) / max) * 100}%;width:${(Math.max(0, total) / max) * 100}%"></i>
-    <u style="left:${(mark / max) * 100}%"></u></div>
+    <u style="left:min(${(mark / max) * 100}%, calc(100% - 3px))"></u></div>
     <p>${diff ? '$' + Math.abs(diff) + (diff > 0 ? ' ahead of' : ' short of') : 'On'} tonight’s mark of $${mark}</p></div>`;
 }
 export function board(t) {
@@ -102,9 +102,10 @@ export function room(ctx) {
             (b) =>
               '<div>' +
               (b.title ? '★ ' : '') +
+              (b.kind === 'barn' ? N(b.w) + ' v ' + N(b.l) + ' in the barn' :
               N(b.w) +
               ' to beat ' +
-              (b.l === 'you' ? 'you' : N(b.l)) +
+              (b.l === 'you' ? 'you' : N(b.l))) +
               '<small>' +
               (t.ref === 'you' ? 'You count' : N(t.ref || 'rev') + ' counts') +
               '</small></div>'
@@ -162,6 +163,8 @@ export function room(ctx) {
       ' in court. Three votes open ' +
       (t.trial === 'you' ? 'your' : 'the') +
       ' case.'
+    : m?.kind === 'barn'
+      ? 'You face ' + N(m.w === 'you' ? m.l : m.w) + ' in the barn.'
     : m
       ? (m.w === 'you' ? 'You beat ' + N(m.l) : 'You lose to ' + N(m.w)) + '. ' + N(t.ref || 'rev') + ' counts.'
       : 'You ' +
@@ -188,9 +191,9 @@ export function room(ctx) {
       total +
       '</b></span><i class="meter"><i style="width:' +
       (100 * total) / max +
-      '%"></i><u style="left:' +
+      '%"></i><u style="left:min(' +
       (100 * T.note * d) / max +
-      '%"></u></i></button>' +
+      '%, calc(100% - 3px))"></u></i></button>' +
       crew(SEATS.slice(1), (x) => {
         const wants = q.available.includes(x) && q.visitors.some((y) => y.from === x);
         const label = !q.available.includes(x)

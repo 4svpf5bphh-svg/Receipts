@@ -17,13 +17,14 @@ export function proof(r) {
   const x = N(r.on),
     y = obj(r.by),
     k = r.proof?.term;
+  if (r.why === 'robe') return x + ' ruined ' + (r.by === 'you' ? 'your' : N(r.by) + '’s') + ' robe.';
   if (r.why === 'photo') return pictureText(r.proof);
   if (r.why === 'case') return x + ' packed a case.';
   if (r.why === 'attempt') return x + ' tried to leave ' + y + ' at the garage.';
   if (r.why === 'named') return x + ' named ' + y + ' to the office. The case was empty.';
   if (r.why === 'hurt') return x + ' hurt ' + y + ' on purpose.';
   if (r.why === 'caseClaim') return x + ' said something different about ' + N(r.proof.who) + '’s case.';
-  const act = ['open', 'shut'].includes(k)
+  const act = k === 'name' ? 'wrote another name' : ['open', 'shut'].includes(k)
     ? 'voted the other way'
     : k === 'care'
       ? 'failed to protect ' + y

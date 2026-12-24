@@ -63,11 +63,11 @@ export function countCourt(m, s, changed) {
     m.trials++;
     if (t.who !== 'you') {
       m.playerVotes++;
-      m.playerRight += t.hands.includes('you') === t.packed;
+      m.playerRight += t.hands.includes('you') === (t.actual ?? t.packed);
     }
     for (const e of s.secret.filter((x) => x.k === 'testimony' && x.day === t.day && x.said.kind === 'sight' && x.said.against)) {
       m.signs++;
-      m.signsPacked += t.packed;
+      m.signsPacked += t.actual ?? t.packed;
       m.signsFalse += e.lie;
     }
     m.packed += t.packed;

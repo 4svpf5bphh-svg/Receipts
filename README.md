@@ -20,9 +20,13 @@ Cars and packing arrive after the first show. Agree a ride before the bell. On n
 
 After shows five and eight Rev hears a minor charge. Both pleas cost $5. Pleading guilty adds 1 Word. Write a name after voting for the tin, or pass. Two nominations can bring somebody to court the next morning. Ties go to the lowest Word. If the office caught that wrestler overnight, the trial is off.
 
-Tap the court line in the room to review the defence and testimony. A receipt on the bench is spent without costing anyone Word. You can bargain for votes before the show. Everyone except the accused votes with their match card. The hands become public afterwards. Three open the case. A packed case costs all Word and the chance to leave. If it’s empty, the accused gains 1 Word and everybody with a hand up loses 1. The accused can sentence the witness who spoke against them.
+Tap the court line in the room to review the defence and testimony. A receipt on the bench is spent without costing anyone Word. You can bargain for votes before the show. Everyone except the accused votes with their match card. The hands become public afterwards. Three open the case. A packed case costs the accused all Word and the chance to leave. Each raised hand earns 1 Word. If it’s empty, the accused gains 1 Word and everybody with a hand up loses 1. The accused can sentence the witness who spoke against them.
 
 The ending reveals the names and the contents of cases that stayed shut. Where a false statement changed a computer juror’s hand, the report compares that decision with the same juror voting without that statement.
+
+## The cupboard and the ring
+
+The cupboard opens after shows 2, 4, 6 and 7. After the envelopes, seal one bid or keep your cash for the next payment. Your programme records what you wear and what you’ve learned. Your own page also has your bag. On training mornings, look for Rev’s mattress in the room. You can ask your opponent to put a cage or a dog collar on the poster from show 4. At Dry Fork, each wrestler writes a name for the finish in the barn.
 
 ## Save and replay
 
@@ -44,6 +48,8 @@ The code contains the seed, setup and answers. It keeps the chosen move and omit
 - `node spec/sim.mjs step1` runs the design's reference model for The Call. `node spec/sim.mjs` runs its full reference model. Both are independent of the playable game.
 - With the static helper running, `node tools/ui.js review` plays four seasons and a muted missed-payment scenario by touch in Chromium at 390 × 664 and 420 × 790 and writes the review pictures. Omit the directory to leave the pictures alone. The test host needs Playwright and Chromium. Use `NODE_PATH` for an external Playwright installation, `CHROMIUM` for a browser executable and `URL` for a different local address.
 
+- Run `node tools/money-ui.js` against the static helper to check the new screens at both phone sizes. Pass an output directory to save screenshots. Use `RECEIPTS_ROUND=money npm run seasons -- 4000 'money: buy what you can' 'money: buy nothing'` for the paired spending comparison.
+
 ## Source
 
-The design and build order live in [spec](spec/4-build.md). This build covers step 1. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other six answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.
+The design and build order live in [spec](spec/4-build.md). This build covers step 1 and the round-six portion of step 2. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other six answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.

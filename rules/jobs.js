@@ -54,9 +54,13 @@ export function morning(S) {
   const shirt = pool
     .filter((x) => !(title && x === S.belt) && !(first && ['you', 'vic'].includes(x)))
     .sort((a, b) => seatOf(S, a).shirts - seatOf(S, b).shirts);
-  const ref = pool.length > T.wrestlers ? shirt[0] : null;
-  if (ref) seatOf(S, ref).shirts++;
+  let ref = pool.length > T.wrestlers ? shirt[0] : null;
   const ring = pool.filter((x) => x !== ref);
+  if (S.day === T.barn && ring.length < T.wrestlers) {
+    ring.push(...[keys, tin].filter(Boolean).slice(0, T.wrestlers - ring.length));
+    ref = [tin, keys].find((id) => id && !ring.includes(id)) || null;
+  }
+  if (ref) seatOf(S, ref).shirts++;
   if (first) ring.sort((a, b) => Number(['you', 'vic'].includes(b)) - Number(['you', 'vic'].includes(a)));
   if (title) ring.sort((a, b) => Number(b === S.belt) - Number(a === S.belt) || seatOf(S, b).over - seatOf(S, a).over);
   const matches = [];
@@ -66,9 +70,9 @@ export function morning(S) {
         y = seatOf(S, b);
       return Number(y.booked === 'lose') - Number(x.booked === 'lose') || y.over - x.over;
     });
-    matches.push({ w, l, title: title && !matches.length && (!S.belt || [w, l].includes(S.belt)) });
-    seatOf(S, w).booked = 'win';
-    seatOf(S, l).booked = 'lose';
+    matches.push({ w, l, ...(S.day === T.barn ? { kind: 'barn' } : {}), title: title && !matches.length && (!S.belt || [w, l].includes(S.belt)) });
+    seatOf(S, w).booked = S.day === T.barn ? null : 'win';
+    seatOf(S, l).booked = S.day === T.barn ? null : 'lose';
   }
   S.tonight = { tin, keys, ref, matches, cars: {}, speech: first ? lot(S, [0, 1, T.pair], 'speech')[0] : null };
 }

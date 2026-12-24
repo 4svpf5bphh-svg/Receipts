@@ -10,6 +10,7 @@ import { officiate, roadJobs } from './incidents.js';
 import { calls } from './phone.js';
 import { night } from './night.js';
 import { cupboard, photos, finishTreatment } from './cupboard.js';
+import { bookSpecial } from './specials.js';
 import { ending } from './endings.js';
 
 export function* tour(S) {
@@ -19,6 +20,7 @@ export function* tour(S) {
     look(S);
     yield* talking(S);
     bell(S);
+    bookSpecial(S);
     const t = S.tonight,
       cards = {},
       votes = {};
@@ -33,9 +35,10 @@ export function* tour(S) {
       );
     }
     const over = t.matches.reduce((n, m) => n + seatOf(S, m.w).over + seatOf(S, m.l).over, 0);
-    const leans = officiate(S, cards[t.ref]);
+    const leans = officiate(S, cards[t.ref], cards);
     const results = t.matches.map((m) => fight(S, m, cards, leans[m.w]));
-    secret(S, 'shirt', { who: t.ref, bent: Object.values(cards[t.ref] || {}).some(Boolean), card: cards[t.ref] });
+    const shirt = Object.fromEntries(t.matches.filter((m) => m.kind !== 'cage').map((m) => [m.w, cards[t.ref]?.[m.w] || null]));
+    secret(S, 'shirt', { who: t.ref, bent: Object.values(shirt).some(Boolean), card: shirt });
     count(S, results, over, cards[t.tin]?.take);
     finishTreatment(S);
     for (const id of SEATS) yield ask(S, id, 'show');
@@ -44,6 +47,7 @@ export function* tour(S) {
     S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin, bank: S.bank };
     for (const id of SEATS) yield ask(S, id, 'envelope');
     if (S.tin < 0) {
+      yield* photos(S, cards);
       S.end = 'under';
       break;
     }

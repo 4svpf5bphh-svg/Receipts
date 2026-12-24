@@ -143,7 +143,7 @@ export function player(kind, packed, checks) {
           if (risk) return { tell: { k: 'case', who: risk.id, v: true, src: 'say' } };
         }
         if (liar && !pg.log.some((e) => e.day === pg.day && e.by === 'you' && e.to === to && e.k === 'claim'))
-          return { tell: { k: 'case', who: 'you', v: !p.packed, src: 'say' } };
+          return { tell: { k: 'case', who: 'you', v: !p.packed, src: 'saw' } };
         const give = [],
           want = [];
         if (gift) give.push('now' + T.now.at(-1));

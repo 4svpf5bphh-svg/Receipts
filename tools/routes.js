@@ -12,7 +12,7 @@ export function routes() {
         met = false;
       while (game.q) {
         const { ask, allowed, offer, pack, page } = game.q;
-        const card = allowed && Object.fromEntries(Object.entries(allowed).map(([k, x]) => [k, k === 'neck' ? x.at(-1) : x[0]]));
+        const card = allowed && Object.fromEntries(Object.entries(allowed).map(([k, x]) => [k, k === 'neck' ? x.at(-1) : k === 'finish' && x.includes('other') ? 'other' : x[0]]));
         if (ask === 'ring' && game.q.can) offered = true;
         const to = ask === 'room' && !met ? 'vic' : null;
         if (to) met = true;

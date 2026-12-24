@@ -27,7 +27,7 @@ function check(pg, { c, day, by }) {
   }
   if (c.k === 'plan') {
     const match = pg.nights[day - 1]?.results.find((r) => r.necks[c.who]);
-    if (match && (match.w === c.who || match.robbed || (!match.hold && match.lean !== match.w))) {
+    if (match && match.kind !== 'barn' && (match.w === c.who || match.robbed || (!match.hold && match.lean !== match.w))) {
       const actual = match.w === c.who ? (match.hold ? 'hold' : 'light') : match.robbed ? 'up' : 'stay';
       return actual === c.v ? 'That’s how it went.' : 'It went differently.';
     }
@@ -126,7 +126,7 @@ export function profile(pg, id) {
           }
         : {}),
       'In the ring': [
-        wins.length + ' won, ' + (matches.length - wins.length) + ' lost, ' + wins.filter((r) => r.robbed).length + ' stolen.',
+        wins.length + ' won, ' + matches.filter((r) => r.win && r.win !== id).length + ' lost, ' + wins.filter((r) => r.robbed).length + ' stolen.',
         ...matches
           .filter((r) => r.necks.you)
           .map(
@@ -147,8 +147,10 @@ export function profile(pg, id) {
           .filter((f) => relevant(f.by, f.to))
           .map((f) => N(f.by) + (f.by === 'you' ? ' owe ' : ' owes ') + obj(f.to) + ' a favour.' + (f.open ? '' : ' Called in.'))
       ],
-      'What they brought': pg.log.filter((e) => e.who === id && ['gear', 'gearLost', 'learned'].includes(e.k))
-        .map((e) => e.k === 'learned' ? moveName(pg, id, e.move) + ' · ' + date(e.day) : worn(e)),
+      'What they brought': [
+        ...(id === 'presidente' ? ['The Veto · off the top'] : []),
+        ...pg.log.filter((e) => e.who === id && ['gear', 'gearLost', 'learned'].includes(e.k))
+        .map((e) => e.k === 'learned' ? moveName(pg, id, e.move) + ' · ' + date(e.day) : worn(e))],
       ...(mine ? { 'Your bag': Object.entries(me.bag).map(([k, n]) =>
         goods[k][0] + (k === 'tape' ? ' · ' + tapeNames[n] : ['boots', 'razor'].includes(k) ? ' · ' + n + ' left' : '')) } : {}),
       'Off the card': privateNotes

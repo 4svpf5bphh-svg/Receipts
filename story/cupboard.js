@@ -14,7 +14,7 @@ export const tapeNames = { slow: 'Slow', fast: 'Fast', nasty: 'Nasty' };
 export const moveName = (pg, id, move) => {
   if (move === 'lift') return 'The big lift';
   const p = printed(pg, id);
-  return id === 'presidente' ? p.fin : /top-rope/i.test(p.detail) ? p.detail : p.big.find((x) => x.startsWith('top-rope')) || 'Off the top';
+  return id === 'presidente' ? p.fin : /top-rope/i.test(p.detail) ? p.fin : p.big.find((x) => x.startsWith('top-rope')) || 'Off the top';
 };
 const jobNames = { tin: 'with the tin', shirt: 'with the shirt', truck: 'with the keys', ring: 'by the ring', drop: 'at the catch' };
 export function pictureText(e) {

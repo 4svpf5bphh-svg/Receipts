@@ -26,6 +26,9 @@ export function referee(t) {
 }
 export function fixture(t, m, second = false) {
   const mine = [m.w, m.l].includes('you');
+  if (m.kind === 'barn') return N(m.w) + ' faces ' + N(m.l) + ' in the barn. Nobody is booked.';
+  if (m.kind === 'cage') return 'The cage. ' + N(m.w) + ' is booked to beat ' + N(m.l) + '. The shirt stays outside.';
+  if (m.kind === 'collar') return 'The dog collar. ' + N(m.w) + ' is booked to beat ' + N(m.l) + '.';
   return (
     (m.title ? 'Title match. ' : '') +
     (mine
@@ -48,7 +51,7 @@ export const lesson =
 export const help = {
   'The call': price + ' Ring with a passenger on nights 3 to 9. If two ring, both are caught.',
   'The bank': 'Spend your call to bank the tin at the garage. The money counts towards the mark and covers losses.',
-  'Court': 'Fold a name on nights five and eight. Two slips bring a charge. Three hands open a case after the show. An empty case costs each raised hand 1 Word.',
+  'Court': 'Fold a name on nights five and eight. Two slips bring a charge. Three hands open a case after the show. Each raised hand gains 1 Word for a packed case, or loses 1 for an empty one.',
   'The bench': 'Spend a receipt to show it in court. It costs nobody Word. Pin it at night instead to cost them Word.',
   'The office': 'From night two, spend your call to have a case opened after packing. An empty case costs you two Word.',
   'The car': 'Sit with the car once to stop a passenger leaving. Guess wrong and lose two Word and your bed.',

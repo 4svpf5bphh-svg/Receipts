@@ -1,3 +1,4 @@
+import { specialOffer } from './specials.js';
 import { pages, row, read, back as previousLink } from './steps.js';
 import { programme } from './profile.js';
 import { draw, btn, face, place, small, setLooks } from './ui.js';
@@ -129,7 +130,7 @@ function say(ctx, to, v, send) {
       );
     if (c.k === 'plan') {
       const m = matchOf(t, c.who);
-      const xs = m
+      const xs = m?.kind === 'barn' ? ['self', 'other'] : m
         ? m.w === c.who
           ? ['light', 'hold']
           : ['stay', 'up']
@@ -228,6 +229,8 @@ export function talk(ctx) {
   const chat = (ask) => () => view({ offer, say: true, ask, prev: { offer, home: true } });
   setLooks({ [to]: q.rounds ? 'guarded' : lookOf(pg, to) });
   const him = WHO[to].him;
+  const special = q.offer?.give.some((k) => T.specials.includes(k));
+  if (!v.home && (v.special || special && q.rounds && !v.deal)) return specialOffer(ctx, v.special === true);
   if (v.deal || (!v.home && (ride || (q.rounds && !v.say)))) {
     return draw(
       previousLink(N(to)) +
@@ -266,14 +269,16 @@ export function talk(ctx) {
       face(to, '<p class="say">' + text + '</p>', '', 'profile') +
       (memory.length ? '<button class="memory" data-a="memory">You remember · ' + memory[0] + ' ›</button>' : '') +
       (q.offer ? row('hear', 'Hear ' + WHO[to].his + ' offer') : '') +
-      row('offer', 'Offer ' + him + ' something') +
+      '<div class="talk-terms">' + row('offer', 'Offer ' + him + ' something') +
+      (lines(pg, 'you', to).some((k) => T.specials.includes(k)) ? row('special', 'Kind of match') : '') + '</div>' +
       row('ask', 'Ask ' + him + ' something') +
       row('tell', 'Tell ' + him + ' something'),
     {
       profile: () => programme(pg, () => talk(ctx), to),
       memory: () => read('You remember', memory, () => talk(ctx), 2),
       leave: () => go({ pause: true, draft: offer }),
-      hear: () => view({ offer: q.offer, deal: true }),
+      hear: () => special ? view({ special: 'incoming' }) : view({ offer: q.offer, deal: true }),
+      special: () => view({ special: true }),
       offer: () => view({ offer: accepted ? { give: [], want: [] } : offer, deal: true }),
       ask: chat(true),
       tell: chat(false)

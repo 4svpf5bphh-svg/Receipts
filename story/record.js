@@ -1,6 +1,6 @@
 import { N } from './start.js';
 import { askAbout, handshake, quote } from './said.js';
-import { foeOf } from '../rules/state.js';
+import { foeOf, matchOf } from '../rules/state.js';
 
 function line({ ask, a, page: pg, to, offer, who, short }) {
   switch (ask) {
@@ -15,7 +15,7 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
           ' about ' +
           N(a.ask.who) +
           '’s ' +
-          { plan: 'plan', blame: 'account of the incident', case: 'case', aim: 'reason for coming', trust: 'reputation' }[
+          { plan: 'plan', blame: 'account of the incident', case: 'case', aim: 'reason for coming', trust: 'reputation', bought: 'second case' }[
             a.ask.k
           ] +
           '.'
@@ -27,6 +27,9 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
       return null;
     case 'card': {
       const foe = foeOf(pg.tonight, 'you');
+      const m = matchOf(pg.tonight, 'you');
+      if (m?.kind === 'barn') return 'In the barn you wrote ' + (a.finish === 'self' ? 'your name' : N(foe)) + '.';
+      if (m?.kind === 'collar') return 'In the collar with ' + N(foe) + ', you chose to ' + (a.treat === 'hurt' ? 'hurt them.' : 'pull.');
       if (foe)
         return (
           'Against ' +

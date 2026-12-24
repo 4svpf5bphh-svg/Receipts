@@ -71,7 +71,7 @@ export function evidence(pg, id) {
     if (e.k === 'word' && e.from === id && ['broken', 'kept'].includes(e.fate))
       facts.push({ kind: 'promise', against: e.fate === 'broken', when: e.day });
     if (e.k === 'trouble' && e.near.includes(id)) facts.push({ kind: e.job, against: true, when: e.day });
-    if (e.k === 'match' && e.necks[id] && e.necks[pg.me.id])
+    if (e.k === 'match' && e.kind !== 'collar' && e.necks[id] && e.necks[pg.me.id])
       facts.push({ kind: 'catch', against: !['small', 'big'].includes(e.necks[pg.me.id]), when: e.day });
   }
   return facts.reverse();

@@ -1,4 +1,4 @@
-import { moveName } from './cupboard.js';
+import { moveName, tapeNames } from './cupboard.js';
 import { printed } from './programme.js';
 import { names, obj } from './plain.js';
 import { N } from './start.js';
@@ -37,7 +37,7 @@ const landings = {
 };
 const big = (k) => ['big', 'wrong', 'bigHurt'].includes(k);
 const cycle = (xs, n) => xs[n % xs.length];
-function fall(pg, history, actor, victim, k, learned) {
+function fall(pg, history, actor, victim, k, learned, boots) {
   const previous = history.filter((r) => r.necks[actor]).map((r) => r.necks[r.w === actor ? r.l : r.w]);
   const moves = printed(pg, actor)[big(k) ? 'big' : 'small'];
   const move = learned ? moveName(pg, victim, learned).replace(/^The big/, 'Big').toLowerCase() : cycle(moves, previous.filter((x) => big(x) === big(k)).length);
@@ -48,11 +48,11 @@ function fall(pg, history, actor, victim, k, learned) {
       ? ['A clean break.', 'The grip eases.']
       : k === 'small' && strike
         ? ['Just a touch.', 'The crowd flinches.']
-        : landings[k];
+        : landings[k] || landings.wrong;
   const line = cycle(lines, previous.filter((x) => x === k).length);
   const pain = ['small', 'big'].includes(k)
     ? ''
-    : ' ' + (victim === 'you' ? 'Your' : N(victim) + '’s') + (big(k) ? ' back hurts.' : ' neck hurts.');
+    : boots ? ' The boots take it.' : ' ' + (victim === 'you' ? 'Your' : N(victim) + '’s') + (big(k) ? ' back hurts.' : ' neck hurts.');
   const lead = actor === 'you' ? 'Your' : N(actor) + '’s';
   const describe = (name) => lead + ' ' + name + '. ' + line + pain;
   const full = describe(move);
@@ -64,6 +64,11 @@ function fin(pg, id) {
   return move.fin.replace(/^The /, 'the ');
 }
 export function result(pg, r) {
+  if (r.kind === 'barn') {
+    if (!r.win) return 'Forty minutes in the barn. Nobody wins.';
+    return N(r.win) + (r.win === 'you' ? ' win' : ' wins') +
+      (r.fight ? ' the fight in the barn.' : ' by agreement in the barn.');
+  }
   const loser = r.robbed ? r.w : r.l;
   return (
     N(r.win) +
@@ -74,7 +79,8 @@ export function result(pg, r) {
     fin(pg, r.win) +
     '.' +
     (r.hold && !r.robbed ? ' Nobody clapped.' : '') +
-    (r.lean ? ' Wrong count for ' + obj(r.lean) + '.' : '')
+    (r.lean ? ' Wrong count for ' + obj(r.lean) + '.' : '') +
+    (r.kind === 'cage' ? ' In the cage.' : r.kind === 'collar' ? ' In the dog collar.' : '')
   );
 }
 function cover(pg, a, b, hold) {
@@ -99,43 +105,61 @@ export function beats(pg) {
   const n = pg.nights.at(-1),
     bout = n.results.find((r) => r.necks.you),
     list = [];
-  const count = (text, delay = false) => list.push({ text, count: true, delay });
+  const count = (text, delay = false, extra = {}) => list.push({ text, count: true, delay, ...extra });
   if (bout) {
     const { w, l, necks, win, hold, lean, robbed } = bout;
     const x = w === 'you' ? l : w;
     const history = pg.nights.slice(0, -1).flatMap((n) => n.results);
-    list.push(
-      { text: cycle(opening, history.filter((r) => r.necks.you).length) },
-      { text: fall(pg, history, x, 'you', necks.you, bout.moves?.you) },
-      { text: fall(pg, history, 'you', x, necks[x], bout.moves?.[x]) },
-      cover(pg, w, l, hold)
+    const tape = pg.log.findLast((e) => e.k === 'gear' && e.item === 'tape' && [w, l].includes(e.who));
+    const start = bout.kind === 'barn' ? 'The tractor takes up one corner. The dog goes to sleep.'
+      : bout.kind === 'collar' ? 'The chain lies between you. The bell goes.'
+      : bout.kind === 'cage' ? 'The door shuts. The shirt stays outside.'
+      : tape ? tapeNames[tape.tape] + ' music over the loudspeaker. ' + N(tape.who) + ' comes through the curtain.'
+      : cycle(opening, history.filter((r) => r.necks.you).length);
+    list.push({ text: start });
+    if (bout.colour?.length) list.push({ text: 'There’s blood on the towel. Rev looks at it and says nothing.' });
+    if (bout.kind === 'collar') list.push({ text: 'The chain pulls tight. You both go down.' }, { text: 'You both get to your feet.' });
+    else list.push(
+      { text: fall(pg, history, x, 'you', necks.you, bout.moves?.you, bout.boots?.includes('you')) },
+      { text: fall(pg, history, 'you', x, necks[x], bout.moves?.[x], bout.boots?.includes(x)) }
     );
-    const fast = lean === w,
-      restart = lean === l;
-    count(restart ? 'One. The hand stops.' : 'One.');
-    if (!fast) count(restart ? 'Start again. One. Two.' : 'Two.');
-    if (robbed) {
-      const promised = pg.deals.some(
-        (d) =>
-          d.day === pg.day && [d.a, d.b].includes(w) && [d.a, d.b].includes(l) && (d.a === l ? d.give : d.want).includes('stay')
+    if (bout.kind === 'barn') {
+      list.push({ text: bout.fight ? 'Both come up swinging beside the hay bales.' : 'The hay bales move. The dog stays where it is.' });
+      if (win) {
+        count('One. Straw sticks to the hand.', false, { barn: true });
+        count('Two. The dog lifts its head.', false, { barn: true });
+        count('Three. ' + result(pg, bout), true, { barn: true });
+      } else list.push({ text: result(pg, bout) });
+    } else {
+      list.push(cover(pg, w, l, hold));
+      const fast = lean === w,
+        restart = lean === l;
+      const scene = { cage: bout.kind === 'cage' };
+      count(restart ? 'One. The hand stops.' : 'One.', false, scene);
+      if (!fast) count(restart ? 'Start again. One. Two.' : 'Two.', false, scene);
+      if (robbed) {
+        const promised = pg.deals.some(
+          (d) =>
+            d.day === pg.day && [d.a, d.b].includes(w) && [d.a, d.b].includes(l) && (d.a === l ? d.give : d.want).includes('stay')
+        );
+        list.push(
+          {
+            text:
+              (l === 'you' ? 'You kick' : N(l) + ' kicks') +
+              ' out.' +
+              (promised ? ' ' + N(x) + ' eyes the shirt, then you. You’d agreed otherwise.' : ' The front row stands up.'),
+            delay: true
+          },
+          cover(pg, l, w, false)
+        );
+        count('One. Two.', false, scene);
+      }
+      const end = hold && !robbed ? ' Nobody claps.' : robbed ? ' Stolen.' : bout.bonus ? ' Both kept faith.' : '';
+      count(
+        (fast ? 'Two! ' : '') + 'Three. ' + (win === 'you' ? 'You win.' : N(win) + ' wins.') + (bout.title ? ' The belt.' : '') + end,
+        !fast && !robbed, scene
       );
-      list.push(
-        {
-          text:
-            (l === 'you' ? 'You kick' : N(l) + ' kicks') +
-            ' out.' +
-            (promised ? ' ' + N(x) + ' eyes the shirt, then you. You’d agreed otherwise.' : ' The front row stands up.'),
-          delay: true
-        },
-        cover(pg, l, w, false)
-      );
-      count('One. Two.');
     }
-    const end = hold && !robbed ? ' Nobody claps.' : robbed ? ' Stolen.' : bout.bonus ? ' Both kept faith.' : '';
-    count(
-      (fast ? 'Two! ' : '') + 'Three. ' + (win === 'you' ? 'You win.' : N(win) + ' wins.') + (bout.title ? ' The belt.' : '') + end,
-      !fast && !robbed
-    );
   }
   for (const r of n.results)
     if (r !== bout) {

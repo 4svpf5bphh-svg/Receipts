@@ -32,8 +32,14 @@ export const SPEND = {
   presidente: { boots: 0.3, tape: 1, robe: 1.2, razor: 0.15, padlock: 0.5, case: 0.55, camera: 0.35, learn: 0.5 }
 };
 export const W = {
+  special: 0.72,
+  cageTrust: 0.15,
+  collarTrust: 0.1,
+  barnSelf: 0.54,
+  robeGrudge: 0.55,
+  razor: 0.28,
   shopNoise: 0.6,
-  shopFloor: 0.48,
+  shopFloor: 0.42,
   alley: 0.22,
   learned: 0.55,
   boots: 0.16,

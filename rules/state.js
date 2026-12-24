@@ -136,7 +136,7 @@ export function page(S, id) {
     nights: S.nights.slice(),
     log: visible(S.log, id),
     deals: S.deals.filter((d) => d.a === id || d.b === id).map((d) => ({ ...d, fate: { ...d.fate } })),
-    receipts: S.receipts.filter((r) => r.by === id || (r.told && r.on === id)).map((r) => ({ ...r })),
+    receipts: S.receipts.filter((r) => r.by === id || (r.told && r.on === id)).map(({ folded, ...r }) => ({ ...r, ...(folded && r.on === id ? { open: true } : {}) })),
     favours: S.favours.filter((f) => f.by === id || f.to === id).map((f) => ({ ...f }))
   };
 }

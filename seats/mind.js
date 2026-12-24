@@ -3,7 +3,7 @@ import { later, hurts, matchOf, foeOf } from '../rules/state.js';
 import { promises } from '../rules/deals.js';
 import { haul } from '../rules/cars.js';
 import { W, TEMPER } from './temper.js';
-import { roll, chooseVote, witnessed, suspicion } from './worth.js';
+import { roll, chooseVote, witnessed, suspicion, wearing } from './worth.js';
 
 export function card(pg, t) {
   const p = pg.me,
@@ -12,19 +12,19 @@ export function card(pg, t) {
   const die = (k) => roll(pg, 'card|' + k),
     terms = promises(pg, id);
   const keeps = die('keep') < t.honest;
+  const duties = {};
   if (board.tin === id)
-    return { take: p.aim !== 'company' && die('tin') < t.skim + (p.cash < T.due[pg.day] ? W.hungry : 0) ? T.take[1] : 0 };
+    duties.take = p.aim !== 'company' && die('tin') < t.skim + (p.cash < T.due[pg.day] ? W.hungry : 0) ? T.take[1] : 0;
   if (board.ref === id) {
-    const lean = {};
-    for (const { w, l } of board.matches) {
+    for (const { w, l, kind } of board.matches) {
+      if (kind === 'cage') continue;
       const deal = terms.find((x) => ['bend', 'straight'].includes(x.k) && [w, l].includes(x.to));
-      lean[w] = deal && keeps ? (deal.k === 'bend' ? deal.to : null) : die('bend|' + w) < W.bend ? l : null;
+      duties[w] = deal && keeps ? (deal.k === 'bend' ? deal.to : null) : die('bend|' + w) < W.bend ? l : null;
     }
-    return lean;
   }
   const m = matchOf(board, id),
     foe = foeOf(board, id);
-  if (!m) return {};
+  if (!m) return duties;
   const trust = p.trust[foe],
     win = m.w === id;
   const need =
@@ -49,10 +49,16 @@ export function card(pg, t) {
   const told = pg.log.some((e) => e.day === pg.day && e.k === 'claim' && e.c.k === 'plan' && e.c.who === foe && e.c.v === 'up');
   const hold = p.body.hands && !promised('light') && die('hold') < t.tight + need * W.force - W.nice * trust + (told ? W.bait : 0);
   const up = p.body.knee && (!promised('stay') || need >= W.need) && die('up') < t.nerve + need;
+  const receipt = pg.receipts.some((r) => r.by === id && r.on === foe && r.open);
+  const colour = !!p.bag.razor && !!p.body.neck &&
+    die('colour') < W.razor + (receipt && wearing(pg, foe, 'robe') ? W.robeGrudge : 0);
   return {
+    ...duties,
+    ...(p.bag.razor && p.body.neck ? { colour } : {}),
     neck: learned || (big ? 'big' : 'small'),
-    treat: hurt ? 'hurt' : care ? 'care' : 'liberty',
-    finish: win ? (hold ? 'hold' : 'light') : up ? 'up' : 'stay'
+    treat: m.kind === 'collar' ? (receipt || hurt ? 'hurt' : 'pull') : hurt ? 'hurt' : care ? 'care' : 'liberty',
+    finish: m.kind === 'barn' ? (promised('name') || die('barn') >= W.barnSelf ? 'other' : 'self')
+      : win ? (hold ? 'hold' : 'light') : up ? 'up' : 'stay'
   };
 }
 export function bedtime(q, t, read) {

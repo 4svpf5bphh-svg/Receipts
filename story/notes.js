@@ -57,6 +57,7 @@ const voices = {
   ]
 };
 const broken = {
+  name: ['write my name', 'wrote another'],
   open: ['vote to open it', 'didn’t'],
   shut: ['vote to leave it shut', 'didn’t'],
   care: ['look after me', 'dropped me'],
@@ -82,6 +83,7 @@ export function writing(r) {
   };
   const voice = voices[by];
   let line = voice[['case', 'hurt', 'attempt', 'named'].indexOf(why)];
+  if (why === 'robe') line = '{X} ruined my robe on {day}.';
   if (why === 'photo') line = pictureText(proof);
   if (why === 'caseClaim') line = 'What ' + who.n + ' told me about ' + N(proof.who) + '’s case.';
   if (why === 'word') {

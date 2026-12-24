@@ -135,6 +135,9 @@ async function run([goal, { seed, ring, day }]) {
           i = find('ask');
           asked = true;
         } else i = find(has('hear') ? 'hear' : 'offer');
+      } else if (has('ordinary')) {
+        const agreement = bs.findIndex((b) => b.t.startsWith('Shake on it'));
+        i = agreement >= 0 ? agreement : find('ordinary');
       } else if (has('shake')) {
         await photo('deal');
         i = find('shake');
@@ -149,14 +152,18 @@ async function run([goal, { seed, ring, day }]) {
       await photo('court-vote');
       i = find('shut');
     } else if (s === 'card') {
-      if (text.includes('Your neck')) await photo('card');
+      if (text.includes('What will you let')) await photo('card');
       if (text.includes('Their neck') && !reloaded && goal === 'quiet') {
         await p.reload();
         await p.waitForSelector('#pane button');
         assert.equal(await p.innerText('#pane'), text);
         reloaded = true;
       }
-      i = has('seal') ? find('seal') : text.includes('Your neck') ? bs.findLastIndex((x) => x.a === 'pick') : find('pick');
+      i = has('seal') ? find('seal') : has('other') ? find('other') : text.includes('What will you let') ? bs.findLastIndex((x) => x.a === 'pick') : find('pick');
+    } else if (s === 'cupboard') {
+      i = find('pass');
+    } else if (s === 'purchase' || s === 'picture') {
+      i = find('next');
     } else if (s === 'night') {
       if (has('nominate')) await photo('court-name');
       const act = ['bed', 'look', 'pack', 'vote', 'pass', 'seal'].find(has);
@@ -270,7 +277,7 @@ try {
   for (viewport of [
     { width: 390, height: 664 },
     { width: 420, height: 790 }
-  ]) {
+  ].filter(({ width }) => !process.env.RECEIPTS_TOUCH_WIDTH || width === Number(process.env.RECEIPTS_TOUCH_WIDTH))) {
     await slips(browser, url, viewport, dir);
     await preview(browser, url, viewport, inspect, dir);
     await silk(browser, url, viewport, inspect, dir);

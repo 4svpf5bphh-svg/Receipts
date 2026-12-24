@@ -84,7 +84,7 @@ test('the alley enables one part tonight and cannot restore a box or expose it t
   assert.equal(page(s, 'ox').log.some((e) => e.k === 'alley'), false);
 });
 
-test('unseen purchases and unsuccessful sealed bids stay out of other pages', () => {
+test('who has the second case, who has the camera and who lost a bid stay sealed', () => {
   const s = show(4);
   const before = page(s, 'you');
   seatOf(s, 'vic').bag.case = 1;

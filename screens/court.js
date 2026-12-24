@@ -181,11 +181,11 @@ export function court({ q, pg, go, v, view }) {
     'steps'
   );
 }
-export function hand(pg, go, prev) {
+export function hand(pg, go, prev, notice) {
   place('court');
   const who = pg.tonight.trial;
   draw(
-    (prev ? back() : '') +
+    (prev ? back() : '') + (notice ? '<p>' + notice + '</p>' : '') +
       '<h2>Open ' +
       caseName(who) +
       ' case?</h2><p>Rev is sitting on it. ' +

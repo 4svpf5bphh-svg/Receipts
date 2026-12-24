@@ -56,8 +56,8 @@ export function mattress({ pg, q, go }) {
 }
 export function alley({ q, go }) {
   place('arena');
-  pages(back('Leave it', 'pass') + '<h2>There’s a man in the alley</h2><p>$' + T.alley + '. It works tonight. You won’t get the box back.</p>',
-    q.choices, (k) => row('pick', N(k), '', '›', k), { pick: go, pass: () => go(null) }, 3, 'options');
+  pages(back('Leave it', 'pass') + '<h2>There’s a man in the alley</h2><p>It works tonight. You won’t get the box back.</p>',
+    q.choices, (k) => row('pick', N(k), '', '$' + T.alley, k), { pick: go, pass: () => go(null) }, 3, 'options');
 }
 export function picture({ q, go }) {
   place('arena');

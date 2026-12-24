@@ -7,6 +7,9 @@ import { N } from './start.js';
 import { cashOf } from '../rules/deals.js';
 
 export const terms = {
+  cage: 'Make it a cage',
+  collar: 'Make it a dog collar',
+  name: 'Write your name',
   open: 'Vote to open the case',
   shut: 'Vote to leave it shut',
   unpack: 'Unpack the case now',
@@ -28,6 +31,7 @@ export function promise(k, to) {
   return (
     {
       care: 'Look after ' + N(to),
+      name: 'Write ' + N(to) + '’s name',
       bend: 'Count for ' + N(to),
       vote: 'Name ' + N(to) + ' for the tin',
       favour: 'Owe ' + N(to) + ' one'
@@ -58,6 +62,8 @@ export const outcome = (a, b, k, f) =>
     pending: 'The season ended first.'
   }[f];
 export const plans = {
+  self: 'write my own name',
+  other: 'write the other wrestler’s name',
   stay: 'stay down',
   light: 'cover light',
   up: 'get up',
@@ -96,7 +102,8 @@ export function askAbout(k, to, past = false) {
 export function fact(c, by, to) {
   const subject = (id) => (id === by ? 'I' : id === to ? 'You' : N(id));
   const name = subject(c.who);
-  if (c.k === 'plan') return name + ' will ' + plans[c.v] + '.';
+  if (c.k === 'plan') return name + ' will ' +
+    (c.v === 'self' && name !== 'I' ? 'write ' + (name === 'You' ? 'your' : WHO[c.who].his) + ' own name' : plans[c.v]) + '.';
   if (c.k === 'case') {
     const whose = name === 'I' ? 'My' : name === 'You' ? 'Your' : name + '’s';
     return whose + ' case is ' + (c.v ? 'packed.' : 'open.');

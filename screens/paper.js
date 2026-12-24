@@ -1,4 +1,3 @@
-import { goods, worn } from '../story/cupboard.js';
 import { sentence } from '../story/court.js';
 import { esc, draw, btn, place } from './ui.js';
 import { T } from '../rules/table.js';
@@ -65,10 +64,9 @@ export function paper({ pg, go, v, view }) {
   }
   place('motel');
   const board = pinned(pg)[0]?.day === d - 1;
-  const purchases = pg.log.filter((e) => e.day === d - 1 && ['shelfGone', 'gear'].includes(e.k)).map((e) =>
-    e.k === 'shelfGone' ? 'The ' + goods[e.item][0].replace(/^A /, '').toLowerCase() + ' has gone from the cupboard.'
-      : N(e.who) + ' · ' + worn(e));
-  const news = purchases.length ? '<p>' + esc(purchases.join(' ')) + '</p>' : '';
+  const sales = pg.log.filter((e) => e.day === d - 1 && e.k === 'shelfGone')
+    .map((e) => e.item === 'case' ? 'second case' : 'camera');
+  const news = sales.length ? '<p>The ' + sales.join(' and ') + ' ' + (sales.length === 1 ? 'has' : 'have') + ' gone from the cupboard.</p>' : '';
   draw(
     '<div class="paper"><p class="name">The Courier</p><div class="date">' +
       date(d) +

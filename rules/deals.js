@@ -5,14 +5,19 @@ import { open, owes } from './receipts.js';
 import { ride, stranded } from './cars.js';
 import { eligible } from './jobs.js';
 
-export const ringTerms = ['stay', 'light', 'care', 'bend', 'straight'];
+export const ringTerms = ['stay', 'light', 'care', 'bend', 'straight', 'name'];
 export const cashOf = (k) => Number(k.replace(/\D/g, '')) || 0;
 export function lines(pg, a, b) {
   const t = pg.tonight,
     out = [],
     p = pg.me?.id === a ? pg.me : !pg.me ? seatOf(pg, a) : null;
-  if (foeOf(t, a) === b) out.push(matchOf(t, a).l === a ? 'stay' : 'light', 'care');
-  if (t.ref === a && matchOf(t, b)) out.push('bend', 'straight');
+  if (foeOf(t, a) === b) {
+    const m = matchOf(t, a);
+    out.push(m.kind === 'barn' ? 'name' : m.l === a ? 'stay' : 'light', 'care');
+    if (pg.day >= T.specialFrom && m.kind !== 'barn')
+      out.push(...T.specials.filter((k) => !(k === 'collar' && m.title) && !pg.nights.some((n) => n.matches.some((x) => x.kind === k))));
+  }
+  if (t.ref === a && matchOf(t, b)?.kind !== 'cage' && matchOf(t, b)) out.push('bend', 'straight');
   if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b)) out.push('ride');
   if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
   if (t.trial && t.trial !== a) out.push('open', 'shut');
@@ -39,7 +44,10 @@ export function promises(pg, id) {
     );
 }
 export function valid(pg, a, b, give, want) {
-  if ((!give.length && !want.length) || give.some((k) => k !== 'care' && want.includes(k))) return false;
+  if ((!give.length && !want.length) || give.some((k) => k !== 'care' && !T.specials.includes(k) && want.includes(k))) return false;
+  const specials = give.concat(want).filter((k) => T.specials.includes(k));
+  if (specials.length && (specials.length !== T.pair || specials[0] !== specials[1] || !give.includes(specials[0]) || !want.includes(specials[0])))
+    return false;
   return sides({ a, b, give, want }).every(([x, y, terms]) => {
     const options = lines(pg, x, y);
     const kinds = terms.map((k) =>
@@ -74,7 +82,7 @@ export function shake(S, a, b, give, want) {
       if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open).open = false;
       if (k === 'favour') S.favours.push({ by: x, to: y, open: true });
       d.fate[x + k] =
-        ringTerms.includes(k) || k.startsWith('after') || ['quiet', 'vote', 'open', 'shut'].includes(k) ? 'pending' : 'kept';
+        ringTerms.includes(k) || T.specials.includes(k) || k.startsWith('after') || ['quiet', 'vote', 'open', 'shut'].includes(k) ? 'pending' : 'kept';
     }
   S.deals.push(d);
   note(S, [a, b], 'deal', { a, b, give, want });

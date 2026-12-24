@@ -28,6 +28,14 @@ export const GOODS = {
 export const TAPES = ['slow', 'fast', 'nasty'];
 export const LESSONS = { top: 50, lift: 30 };
 export const T = {
+  specials: ['cage', 'collar'],
+  specialFrom: 4,
+  specialGate: 30,
+  barn: 5,
+  barnAgree: 20,
+  barnWin: 2,
+  collarHurt: 2,
+  colour: 20,
   shop: [2, 4, 6, 7],
   shelf: 4,
   bag: 3,
@@ -77,7 +85,7 @@ export const T = {
   christmas: 9,
   crowd: 60,
   double: 2,
-  pay: 13,
+  pay: 15,
   payOver: 5,
   petrol: 10,
   halve: 0.5,
@@ -119,7 +127,7 @@ export const T = {
     hurt: -1.5,
     wrong: -0.7,
     dropped: -1.1,
-    exposed: -1.6,
+    exposed: -3.5,
     alley: -0.4,
     shared: 0.3
   }

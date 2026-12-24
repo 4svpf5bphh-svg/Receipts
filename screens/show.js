@@ -20,7 +20,7 @@ export function show({ pg, v, go, view }) {
         bar(n.total + n.bank, pg.day, n.before) +
         btn('next', 'Open the envelope') +
         slips.map((e) => '<p>' + outcome(e.from, e.to, e.term, e.fate) + '</p>').join('') +
-        [...new Set(slips.filter((e) => e.from === 'you' && e.fate !== 'unknown').map((e) => e.to))]
+        [...new Set(slips.filter((e) => e.from === 'you' && ['kept', 'broken'].includes(e.fate)).map((e) => e.to))]
           .map(
             (id) =>
               '<p class="say">' +
@@ -33,11 +33,11 @@ export function show({ pg, v, go, view }) {
       { next: () => go(null) }
     );
   }
-  place('ring');
+  place(pg.tonight.matches.some((m) => m.kind === 'barn') ? 'barn' : 'ring');
   const reveal = () => {
     snd.hit(b.count ? 'count' : 'big');
     draw(
-      `<p class="lab">${b.second ? 'On the same bill' : 'The show · ' + (i + 1) + ' / ' + list.filter((x) => !x.second).length}</p>${b.count ? '<p>' + referee(pg.tonight) + '</p>' : ''}<h2>${esc(b.text)}</h2>${b.second ? '<p>' + esc(b.second) + '</p>' : ''}
+      `<p class="lab">${b.second ? 'On the same bill' : 'The show · ' + (i + 1) + ' / ' + list.filter((x) => !x.second).length}</p>${b.count && !b.barn && !b.cage ? '<p>' + referee(pg.tonight) + '</p>' : ''}<h2>${esc(b.text)}</h2>${b.second ? '<p>' + esc(b.second) + '</p>' : ''}
     ${btn('beat', i === list.length - 1 ? 'Count the house' : 'Go on')}`,
       { beat: () => view({ i: i + 1 }) }
     );

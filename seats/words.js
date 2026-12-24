@@ -58,11 +58,12 @@ export function say(pg, t, k, who, to, key) {
   if (k === 'plan') {
     const action = card(pg, t),
       m = matchOf(pg.tonight, id);
-    const expected = m ? (m.w === id ? 'light' : 'stay') : pg.tonight.ref === id ? 'straight' : 'count';
-    return {
-      ...c,
-      v: lie ? expected : action.finish || (action.take ? 'take' : Object.values(action).some(Boolean) ? 'bend' : expected)
-    };
+    const expected = m?.kind === 'barn' ? 'other' : m ? (m.w === id ? 'light' : 'stay') : pg.tonight.ref === id ? 'straight' : 'count';
+    const officiating = pg.tonight.ref === id;
+    const job = officiating
+      ? (pg.tonight.matches.some((match) => action[match.w]) ? 'bend' : 'straight')
+      : action.take ? 'take' : expected;
+    return { ...c, v: lie ? expected : action.finish || job };
   }
   return null;
 }
@@ -82,6 +83,13 @@ export function approach(pg, t) {
     want = [];
   if (gift && !first) want.push('now' + gift);
   if (to === foe) {
+    const allowed = lines(pg, id, to);
+    const receipt = pg.receipts.some((r) => r.by === id && r.on === to && r.open);
+    const shirt = pg.tonight.ref;
+    const special = shirt && p.trust[shirt] < W.cageTrust && allowed.includes('cage') ? 'cage'
+      : (receipt || p.trust[to] >= W.collarTrust) && allowed.includes('collar') ? 'collar' : null;
+    if (!gift && special && roll(pg, 'special') < W.special)
+      return { to, offer: { give: [special], want: [special] }, rides };
     want.push('care');
     give.push('care');
     if (!gift) {
@@ -112,6 +120,12 @@ export function respond(q, t) {
     p = pg.me,
     { give, want } = q.offer;
   const ride = give.includes('ride') || want.includes('ride');
+  const special = give.find((k) => T.specials.includes(k));
+  if (special) {
+    const receipt = pg.receipts.some((r) => r.by === p.id && r.on === q.to && r.open);
+    if (special === 'collar' && !receipt && p.trust[q.to] < W.collarTrust) return { no: 'trust' };
+    if (give.length === 1 && want.length === 1) return { yes: true };
+  }
   const car = ride ? score(pg, q.to) : 0;
   if (ride && car <= W.threshold) return { no: 'trust', rumour: rumour(pg, q.to)?.by };
   const trust = p.trust[q.to];

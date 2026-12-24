@@ -219,6 +219,8 @@ export function summary(S, trail) {
     if (e.k === 'caseOpened' && e.decoy)
       return [date(e.day) + ' · ' + N(e.who) + ' had a second case. ' +
         (e.place === 'room' ? 'The roommate' : 'The ' + e.place) + ' opened it. The real case was ' + (e.actual ? 'packed.' : 'empty.')];
+    if (e.k === 'barn')
+      return [date(e.day) + ' · ' + Object.entries(e.names).map(([who, choice]) => N(who) + ' wrote ' + obj(choice)).join('. ') + '.'];
     if (e.k === 'picture') return [date(e.day) + ' · ' + N(e.by) + ' took a picture. ' + pictureText(e)];
     return [];
   });
@@ -227,7 +229,7 @@ export function summary(S, trail) {
     { title: 'How close it came', lines: closeCalls(S) },
     ...(key.length ? [{ title: 'What mattered', lines: key }] : []),
     ...records(S.secret),
-    ...(cupboard.length ? [{ title: 'What they bought', lines: cupboard }] : []),
+    ...(cupboard.length ? [{ title: 'The cupboard and the barn', lines: cupboard }] : []),
     ...S.seats.slice(1).map((p) => ({ title: N(p.id), id: p.id, lines: [...why(S, p), hidden(S, p)] }))
   ];
 }

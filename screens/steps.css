@@ -116,3 +116,12 @@
 .room-extras:empty{display:none}
 .room-extras{display:flex;gap:8px}
 .room-extras button{flex:1;min-height:44px;border-top:1px solid #efe4c859;font:18px/1 var(--g)}
+.talk-terms:has(button:nth-child(2)){display:flex;gap:8px}.talk-terms>button{flex:1;min-width:0}
+
+@media(max-height:700px){
+  #pane.room:has(.room-extras button){gap:4px}
+  #pane.room:has(.room-extras button) .nav button{min-height:52px;padding-block:4px}
+  #pane.room:has(.room-extras button) .match{padding-block:5px}
+}
+#pane .opt.costed span{grid-column:1;grid-row:2;max-width:none}
+.opt.costed i{grid-column:2;grid-row:1/3;font-style:normal;color:var(--lamp)}

@@ -14,9 +14,11 @@ export function incident(S, job, near, culprit, details = {}) {
   note(S, 'all', 'trouble', { key, job, near: near.filter(Boolean), ...details });
   secret(S, 'cause', { key, culprit });
 }
-export function officiate(S, card = {}) {
-  const { ref, matches } = S.tonight,
-    out = { ...card };
+export function officiate(S, card = {}, cards = {}) {
+  const { ref } = S.tonight;
+  const matches = S.tonight.matches.filter((m) =>
+    m.kind !== 'cage' && (m.kind !== 'barn' || (cards[m.w]?.finish === 'self' && cards[m.l]?.finish === 'self')));
+  const out = Object.fromEntries(matches.map((m) => [m.w, card[m.w]]));
   if (!ref) return out;
   if (!Object.values(card).some(Boolean) && matches.length && throwFor(S, 'shirt') < T.wrong) {
     const { w, l } = pick(matches, throwFor(S, 'which'));

@@ -1,3 +1,4 @@
+import { moneyKinds, spending, moneyMeasures, countMoney } from './money.js';
 import { kinds, courtPlayer, observe, measures, countCourt } from './court.js';
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
 import { play } from '../solo/drive.js';
@@ -7,12 +8,14 @@ import { AIMS } from '../rules/table.js';
 import { truthOf } from '../rules/talk.js';
 
 export function tally(kind, n) {
+  const measureInfluence = process.env.RECEIPTS_ROUND !== 'money';
   const counts = { win: 0, away: 0, standing: 0, left: 0, lost: 0, gone: 0, engaged: 0, late: 0, lie: 0 };
   const aims = Object.fromEntries(AIMS.map((k) => [k, [0, 0]]));
   let days = 0;
   const sample = [],
     extra = {
       court: measures(),
+      money: moneyMeasures(),
       none: 0,
       packed3: 0,
       gone4: 0,
@@ -34,15 +37,16 @@ export function tally(kind, n) {
     const aim = AIMS[i % AIMS.length],
       packed = {},
       changes = new Set(),
-      bot = courtPlayer(kind, strategy(kinds.includes(kind) ? habits[2] : kind, packed, changes));
+      bot = spending(kind, courtPlayer(kind, strategy(kinds.includes(kind) || moneyKinds.includes(kind) ? habits[2] : kind, packed, measureInfluence ? changes : undefined)));
     let first;
     const S = play(i + 1, { you: { aim } }, { you: bot }, (q, a, s) => {
       // A controlled perception experiment only. Never pass the world into a seat.
-      observe(changes, q, a, bot);
+      if (measureInfluence) observe(changes, q, a, bot);
       if (q.ask === 'approach' && q.seat === 'you') for (const p of s.seats) packed[p.id] = !!p.packed;
       if (q.ask === 'ring' && q.can && q.seat === 'you' && !first) first = [i + 1, s.day, q.mate, q.value, q.clear, q.good];
     });
     if (first && sample.length < 20) sample.push(first);
+    countMoney(extra.money, S);
     const me = S.seats[0],
       events = S.log.map((x) => x.event),
       causes = S.secret.filter((x) => x.k === 'cause');
@@ -83,13 +87,13 @@ export function tally(kind, n) {
     counts.gone += !!S.gone;
     counts.late += me.late;
     counts.engaged += S.log.some((e) => e.event.k === 'engaged');
-    counts.lie +=
-      countCourt(extra.court, S, changes) || S.secret.some((x) => x.k === 'said' && changes.has(x.said) && !truthOf(S, x).true);
+    const swung = countCourt(extra.court, S, changes);
+    counts.lie += measureInfluence && (swung || S.secret.some((x) => x.k === 'said' && changes.has(x.said) && !truthOf(S, x).true));
   }
   const pct = (x) => ((100 * x) / n).toFixed(2) + '%';
   return {
     kind,
-    row: [kind, ...Object.values(counts).map(pct), (days / n).toFixed(2)].join(' | '),
+    row: [kind, ...Object.entries(counts).map(([k, v]) => k === 'lie' && !measureInfluence ? '—' : pct(v)), (days / n).toFixed(2)].join(' | '),
     aims: AIMS.map((x) => ((100 * aims[x][1]) / aims[x][0]).toFixed(1) + '%'),
     sample,
     extra
@@ -101,7 +105,7 @@ else if (process.argv[1]?.endsWith('seasons.js')) {
   console.log(n, 'per player. Win | away | standing | left | lost | gone | engaged | late | consequential lie | mean night');
   const jobs = process.argv.slice(3).length
     ? process.argv.slice(3)
-    : [...new Set([habits[2], habits[7], habits[9], ...habits, ...kinds, ...Object.keys(styles)])];
+    : [...new Set([habits[2], habits[7], habits[9], ...habits, ...kinds, ...moneyKinds, ...Object.keys(styles)])];
   async function run() {
     while (jobs.length) {
       const worker = new Worker(new URL(import.meta.url), { workerData: [jobs.shift(), n] });
