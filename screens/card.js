@@ -1,3 +1,4 @@
+import { read } from './steps.js';
 import { draw, btn, face, held, place } from './ui.js';
 import { foeOf } from '../rules/state.js';
 import { handshake } from '../story/said.js';
@@ -67,16 +68,21 @@ export function card({ pg, q, v, view, go }) {
         : key
           ? `<div class="opt">${list
               .map(
-                (x, i) => `<button data-a="pick" data-v="${i}">${label(key, x)}
+                (x, i) => `<button data-a="pick" aria-pressed="${picks[key] === x}" data-v="${i}">${label(key, x)}
     ${hints[x] ? '<span>' + hints[x] + '</span>' : ''}</button>`
               )
               .join('')}</div>`
           : btn('seal', keys.length ? 'Seal the card' : t.keys === 'you' ? 'Get the truck ready' : 'Watch from the back')
     }
-    ${pledged ? '<p class="aim">' + pledged + '</p>' : ''}`,
+    ${pledged && !v.board ? '<button class="memory" data-a="pledges">Your promises ›</button>' : ''}`,
     {
+      pledges: () =>
+        read('Your promises', pg.deals.filter((d) => d.day === pg.day).map(handshake), () => card({ pg, q, v, view, go })),
       back: () => view(v.board ? { ...v, board: false } : step ? { picks, step: step - 1 } : { ...v, board: true }),
-      pick: (i) => view({ step: step + 1, picks: { ...picks, [key]: list[i] } }),
+      pick: (i) => {
+        const answers = { ...picks, [key]: list[i] };
+        return step + 1 === keys.length ? go(answers) : view({ step: step + 1, picks: answers });
+      },
       seal: () => go(picks)
     }
   );

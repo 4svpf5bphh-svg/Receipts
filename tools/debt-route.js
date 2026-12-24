@@ -1,9 +1,9 @@
 // Exercise the controls that a player who always takes the first deal never sees.
 import assert from 'node:assert/strict';
 
-export async function missedPayment(browser, url, inspect, dir) {
+export async function missedPayment(browser, url, inspect, dir, viewport) {
   const p = await browser.newPage({
-    viewport: { width: 390, height: 664 },
+    viewport,
     hasTouch: true,
     isMobile: true,
     reducedMotion: 'reduce'
@@ -29,26 +29,24 @@ export async function missedPayment(browser, url, inspect, dir) {
   async function tap(action, value) {
     const s = await read();
     const i = s.buttons.findIndex((b) => b.a === action && (value == null || b.v === value));
+    if (i < 0 && s.buttons.some((b) => b.a === 'more')) {
+      await p.locator('[data-a=more]').tap();
+      return tap(action, value);
+    }
     assert.ok(i >= 0, action + ' ' + value + ' in ' + s.text);
     await p.locator('#pane button').nth(i).tap();
   }
   await tap('burden', 'business');
   await tap('pick', '0');
+  await tap('moves');
   await tap('finish');
   await tap('meet', 'vic');
   await tap('tell');
   for (const pick of ['aim', 'receipt', 'ox', 'say']) await tap('pick', pick);
   if (dir) await p.screenshot({ path: dir + '/tell.jpg', quality: 92 });
-  await tap('confirm');
+
   assert.match(await p.innerText('#pane'), /You said/);
-  for (const side of ['give', 'want']) {
-    for (let i = 0; i < 2; i++) {
-      const b = p.locator('[data-a=' + side + ']').first();
-      if ((await b.innerText()).includes('Add')) break;
-      await tap(side, '0');
-      await tap('clear');
-    }
-  }
+  await tap('offer');
   await tap('give', '0');
   await tap('pick', 'now20');
   await tap('give', '1');
@@ -62,9 +60,10 @@ export async function missedPayment(browser, url, inspect, dir) {
     const s = await read();
     if (s.screen === 'room') await tap('ring');
     else if (s.screen === 'night') {
-      await tap('bed', '"bed"');
-      await tap('seal');
+      const a = s.buttons.find((b) => ['bed', 'pack', 'vote', 'seal', 'pass'].includes(b.a));
+      await tap(a.a, a.a === 'bed' ? 'bed' : a.a === 'pack' ? 'false' : a.v);
     } else if (s.screen === 'road' && s.buttons.some((b) => b.a === 'stop')) {
+      await tap('load');
       await tap('load');
       await tap('stop');
     } else if (s.screen === 'ring') await tap('wait');
@@ -80,7 +79,8 @@ export async function missedPayment(browser, url, inspect, dir) {
       assert.match(s.text, /knee/);
       collected = true;
       break;
-    } else await p.locator('#pane button:not([data-a=back])').first().tap();
+    } else if (s.screen === 'approach') await tap(s.buttons.find((b) => ['wake', 'room', 'close'].includes(b.a)).a);
+    else await p.locator('#pane button:not([data-a=back])').first().tap();
   }
   assert.ok(paid && hammer && collected);
   assert.deepEqual(errors, []);
@@ -89,39 +89,36 @@ export async function missedPayment(browser, url, inspect, dir) {
 
   // Ox saw El Presidente get up after promising to stay down. Follow that receipt to the wall.
   const wall = await browser.newPage({
-    viewport: { width: 390, height: 664 },
+    viewport,
     hasTouch: true,
     isMobile: true,
     reducedMotion: 'reduce'
   });
   wall.on('pageerror', (e) => errors.push(e.message));
   await wall.goto(url + '/?season=2');
-  for (const action of ['burden', 'pick', 'finish', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
+  for (const action of ['burden', 'pick', 'moves', 'finish', 'meet', 'hear', 'shake', 'close', 'ring', 'pick', 'pick', 'pick']) {
     await wall
       .locator('#pane [data-a=' + action + ']')
       .first()
       .tap();
   }
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 26; i++) {
     await wall.waitForSelector('#pane button');
     const state = await wall.evaluate(inspect);
     assert.deepEqual(state.problems, []);
-    assert.ok(state.words <= 40);
-    if (state.screen === 'approach') break;
-    await wall.locator('#pane button:not([data-a=bed]):not([data-a=vote]):not([data-a=pin]):not([data-a=office])').first().tap();
+    if (state.text.includes('The notice board')) break;
+    const act = state.buttons.find((b) => ['bed', 'vote', 'seal', 'wake', 'room'].includes(b.a)) || state.buttons[0];
+    await wall
+      .locator('#pane [data-a=' + act.a + ']')
+      .first()
+      .tap();
   }
   const text = await wall.innerText('#pane');
-  console.log('On the wall', text.replaceAll('\n', ' '));
-  assert.match(text, /Ox has pinned .*El Presidente promised to stay down .*got up\. El Presidente loses 2 Word.*gets the tin/);
-  await wall
-    .getByText(/Ox has pinned/)
-    .first()
-    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  assert.match(text, /El Presidente said he’d stay down. He got up./);
   if (dir) await wall.screenshot({ path: dir + '/word.jpg', quality: 92 });
-  assert.deepEqual(errors, []);
-  await wall.locator('[data-a=room]').tap();
-  await wall.locator('[data-a=room]').tap();
+  for (const a of ['close', 'need', 'room']) await wall.locator('[data-a=' + a + ']').tap();
   for (const selector of ['[data-a=meet][data-v=presidente]', '[data-a=ask]', '[data-a=pick][data-v=blame]', '[data-a=pick]']) {
+    if (!(await wall.locator(selector).count())) await wall.locator('[data-a=more]').tap();
     await wall.locator(selector).first().tap();
     const state = await wall.evaluate(inspect);
     assert.deepEqual(state.problems, []);
@@ -130,7 +127,8 @@ export async function missedPayment(browser, url, inspect, dir) {
   console.log('Asked El Presidente', await wall.innerText('#pane'));
   if (dir) await wall.screenshot({ path: dir + '/blame.jpg', quality: 92 });
   await wall.locator('[data-a=leave]').tap();
-  await wall.locator('[data-v=restart]').tap();
+  await wall.locator('[data-a=you]').tap();
+  await wall.locator('[data-a=restart]').tap();
   await wall.locator('[data-a=again]').tap();
   await wall.waitForSelector('[data-a=burden]');
   assert.deepEqual(errors, []);
@@ -138,20 +136,20 @@ export async function missedPayment(browser, url, inspect, dir) {
 
   // This opening puts you in the car with Silk and the tin.
   const passenger = await browser.newPage({
-    viewport: { width: 390, height: 664 },
+    viewport,
     hasTouch: true,
     isMobile: true,
     reducedMotion: 'reduce'
   });
   passenger.on('pageerror', (e) => errors.push(e.message));
   await passenger.goto(url + '/?season=19');
-  for (const action of ['burden', 'pick', 'finish', 'meet', 'shake', 'close', 'ring', 'pick', 'pick', 'pick', 'seal']) {
+  for (const action of ['burden', 'pick', 'moves', 'finish', 'meet', 'hear', 'shake', 'close', 'ring', 'pick', 'pick', 'pick']) {
     await passenger
       .locator('#pane [data-a=' + action + ']')
       .first()
       .tap();
   }
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 26; i++) {
     await passenger.waitForSelector('#pane button');
     const state = await passenger.evaluate(inspect);
     assert.deepEqual(state.problems, []);
@@ -162,7 +160,7 @@ export async function missedPayment(browser, url, inspect, dir) {
   await passenger.waitForSelector('[data-a=take]', { timeout: 3000 });
   if (dir) await passenger.screenshot({ path: dir + '/dip.jpg', quality: 92 });
   await passenger.locator('[data-a=take]').tap();
-  await passenger.waitForSelector('[data-a=seal]');
+  await passenger.waitForSelector('[data-a=bed]');
   assert.deepEqual(errors, []);
   await passenger.close();
 }

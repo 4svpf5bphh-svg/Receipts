@@ -1,29 +1,78 @@
 import { esc, draw, btn, place } from './ui.js';
 import { T } from '../rules/table.js';
-import { date, town } from '../story/start.js';
-import { lesson } from '../story/plain.js';
-import { notice, paperLines } from '../story/match.js';
+import { date, town, N } from '../story/start.js';
+import { price } from '../story/plain.js';
 import { morningNotes } from '../story/morning.js';
+import { towns } from '../story/ordinary.js';
+import { notices, pinned } from './notes.js';
+import { back } from './steps.js';
+import { result } from '../story/match.js';
 
+function headline(pg) {
+  const events = pg.log.filter((e) => e.day === pg.day - 1);
+  const n = pg.nights.at(-1);
+  const caught = events.find((e) => e.k === 'engaged' || (e.k === 'inspection' && e.packed));
+  const hurt = events.find(
+    (e) => e.k === 'trouble' && e.job === 'drop' && !events.some((w) => w.k === 'wall' && w.why === 'hurt' && w.by === e.victim)
+  );
+  const title = n.results.find((r) => r.title);
+  if (caught) return N(caught.who || caught.rang[0]) + ' caught by the office';
+  if (hurt) return N(hurt.victim) + (hurt.victim === 'you' ? ' were' : ' was') + ' hurt in ' + town(pg.day - 1);
+  if (title) return N(title.win) + (title.win === 'you' ? ' take' : ' takes') + ' the belt';
+  if (n.late) return 'Truck late again. No stop for coffee.';
+  return n.results.length ? result(pg, n.results[0]) : 'No matches last night';
+}
 export function paper({ pg, go, v, view }) {
+  const d = pg.day,
+    enter = () => go({ wait: true });
+  const lesson = () => (d === T.cars ? view({ lesson: 1 }) : enter());
   if (v.lesson) {
-    document.body.dataset.screen = 'lesson';
     place('phone');
-    return draw('<h2>One job at the National</h2><p>' + lesson + '</p>' + btn('room', 'Into the room'), {
-      room: () => go({ wait: true })
-    });
+    document.body.dataset.screen = 'lesson';
+    return v.lesson === 1
+      ? draw(
+          '<h2>One job at the National</h2><p class="say">Ring first and the job is yours. Take the car. Leave your passenger at the garage. Or stay and win on New Year’s Night.</p>' +
+            btn('need', 'What do I need?'),
+          { need: () => view({ lesson: 2 }) }
+        )
+      : draw(
+          back() +
+            '<h2>One call</h2><p>Pack the night before. Bring a passenger. ' +
+            price +
+            '</p><p>Use the bank or the office and your call is gone.</p>' +
+            btn('room', 'Into the room'),
+          { back: lesson, room: enter }
+        );
+  }
+  if (v.board) return notices(pg, lesson, true);
+  if (!v.paper) {
+    const bed = pg.log.findLast((e) => e.k === 'slept');
+    place(bed?.bed === 'car' ? 'carnight' : 'room');
+    return draw(
+      '<h2>' +
+        (bed?.mate ? 'You shared with ' + N(bed.mate) : bed?.bed === 'bed' ? 'A room of your own' : 'You slept in the car') +
+        '</h2>' +
+        morningNotes(pg)
+          .map((x) => '<p class="say">' + esc(x) + '</p>')
+          .join('') +
+        btn('wake', 'Get up'),
+      { wake: () => view({ paper: true }) }
+    );
   }
   place('motel');
-  const news = paperLines(pg),
-    notes = morningNotes(pg);
-  const scores = Math.max(1, pg.nights.at(-1).results.length);
-  const section = (x) => '<div class="sec"><p>' + esc(x) + '</p></div>';
+  const board = pinned(pg)[0]?.day === d - 1;
   draw(
-    `<div class="paper"><h2>The Courier</h2><p>${date(pg.day)} · ${town(pg.day)}</p>
-    ${news.slice(0, scores).map(section).join('')}</div>
-    ${btn('room', pg.day === T.cars ? 'What’s the call?' : 'Into the room')}
-    <div class="paper">${news.slice(scores).map(section).join('')}
-    <p>Small court notices</p><p>${notice(pg.day)}</p></div><div class="rem">${notes.map((x) => '<p>' + esc(x) + '</p>').join('')}</div>`,
-    { room: () => (pg.day === T.cars ? view({ lesson: true }) : go({ wait: true })) }
+    '<div class="paper"><p class="name">The Courier</p><div class="date">' +
+      date(d) +
+      '<span>' +
+      town(d) +
+      '</span></div><h3>' +
+      esc(headline(pg)) +
+      '</h3><p>' +
+      towns[d - 1] +
+      '</p></div>' +
+      btn('room', board ? 'Read the board' : d === T.cars ? 'What’s the call?' : 'Go in'),
+    { room: board ? () => view({ board: true }) : lesson },
+    'courier'
   );
 }

@@ -7,7 +7,14 @@ export function end({ g, v, view, again }) {
   const S = g.S,
     p = S.seats[0];
   place(S.gone === 'you' ? 'office' : S.left === 'you' ? 'phone' : S.gone ? 'locker' : 'ring');
-  const sections = summary(S, g.trail),
+  const sections = summary(S, g.trail).flatMap((s) => {
+      const chunks = [[]];
+      for (const line of s.lines) {
+        if (chunks.at(-1).length && chunks.at(-1).join(' ').length + line.length > 295) chunks.push([]);
+        chunks.at(-1).push(line);
+      }
+      return chunks.map((lines, i) => ({ ...s, lines, title: s.title + (i ? ' · continued' : '') }));
+    }),
     firstNight = sections.length;
   sections.push({ title: 'Every night, one by one', lines: [] });
   S.nights.forEach((_, i) => sections.push({ title: date(i + 1) + ' · ' + town(i + 1), lines: reveal(S, i + 1, g.trail) }));
@@ -37,9 +44,9 @@ export function end({ g, v, view, again }) {
     ending(S) +
     '</p>';
   const body = s
-    ? btn('back', '‹ Previous', '', 'alt') +
+    ? '<button class="link" data-a="back">‹ Previous</button>' +
       (s.id ? face(s.id, '<h2>' + s.title + '</h2>') : '<h2>' + s.title + '</h2>') +
-      '<div class="paper">' +
+      '<div class="paper summary">' +
       (i === firstNight
         ? sections
             .slice(i + 1)
@@ -51,9 +58,9 @@ export function end({ g, v, view, again }) {
   draw(
     body +
       (next && i !== firstNight ? btn('next', i + 1 === firstNight ? 'Every night, one by one' : next.title) : '') +
-      btn('copy', 'Copy the season', '', 'alt') +
-      (i + 1 >= firstNight ? btn('again', 'Go again') : ''),
+      (i < firstNight || !next ? '<button class="link" data-a="copy">Copy the season</button>' : '') +
+      (i + 1 === firstNight || !next ? btn('again', 'Go again') : ''),
     { copy, again, night: (x) => view({ i: Number(x) }), next: () => view({ i: i + 1 }), back: () => view({ i: i - 1 }) },
-    'low'
+    i === firstNight ? 'scroll' : 'low'
   );
 }

@@ -12,13 +12,13 @@ node tools/serve.js
 
 Open [localhost:8000](http://localhost:8000) in a browser. If that port is busy, run `PORT=3100 node tools/serve.js` and open [localhost:3100](http://localhost:3100). The helper only serves static files on this computer. The game itself is plain HTML, CSS and JavaScript with relative paths, local art and fonts, and synthesised sound. There is no install or build.
 
-Pick who you owe and keep one of the two envelopes. Choose your finisher. The ring name, hometown and move name are optional. Open **Who’s who** or tap a portrait during a conversation to check the programme without spending a visit. Tap Vic on the first evening. Tap a slot to change the deal or ask him a question. The board shows who is booked to win. Your card stays open until you seal it.
+Pick who you owe and keep one of the two envelopes. Choose your finisher. The ring name, hometown and move name are optional. Open **You** and **Who’s who** or tap a portrait during a conversation to check the programme without spending a visit. Tap Vic on the first evening. Tap a slot to change the deal or ask him a question. Tap your match or the money bar to see the card. Your last pick submits it. Check **The cars** for rides and **The board** for signed notes. At bedtime you can go back through your choices until the last answer. Closing the game mid-draft returns you to the first bedtime question.
 
 Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls to the National catch everybody who rang it. Spend your one call at the bank to protect the tin or ring the office at night to have a case opened. Sitting with the car once or taking the long way in the truck can stop a departure without spending a call. Use **What went wrong** to compare who was nearby. To win, get what you came for and cover your debts. If you stay, the company must also survive.
 
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-2`. Reopen the same address to resume. A six-seat save restarts with a notice. Replay codes start with C2. or R2. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-3`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C3. or R3. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 
@@ -34,7 +34,7 @@ The code contains the seed, setup and answers. It keeps the chosen move and omit
 - `npm run seasons` plays 4,000 seasons per player strategy against the six seats. It prints outcomes, the eight aims and a sample of first decisions. The careful strategies use controlled readings of the cases for comparison. The game never gives the six these readings.
 - `node tools/garages.js` replays the same garages on nights four, six and eight for each available decision.
 - `node spec/sim.mjs step1` runs the design's reference model for The Call. `node spec/sim.mjs` runs its full reference model. Both are independent of the playable game.
-- With the static helper running, `node tools/ui.js review` plays four seasons and a muted missed-payment scenario by touch in Chromium at 390 × 664 and writes the review pictures. Omit the directory to leave the pictures alone. The test host needs Playwright and Chromium. Use `NODE_PATH` for an external Playwright installation, `CHROMIUM` for a browser executable and `URL` for a different local address.
+- With the static helper running, `node tools/ui.js review` plays four seasons and a muted missed-payment scenario by touch in Chromium at 390 × 664 and 420 × 790 and writes the review pictures. Omit the directory to leave the pictures alone. The test host needs Playwright and Chromium. Use `NODE_PATH` for an external Playwright installation, `CHROMIUM` for a browser executable and `URL` for a different local address.
 
 ## Source
 

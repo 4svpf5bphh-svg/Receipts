@@ -64,7 +64,7 @@ test('old saves restart with a message, and replay versions cannot be mixed', as
   } finally {
     delete globalThis.localStorage;
   }
-  await assert.rejects(fromCode('C1.abc'), /new wrestler/);
+  await assert.rejects(fromCode('C1.abc'), /older game/);
   const save = newSave('7', 'Replay');
   assert.deepEqual(await fromCode(await toCode(save)), save);
 });

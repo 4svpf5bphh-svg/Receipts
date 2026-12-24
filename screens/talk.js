@@ -1,5 +1,6 @@
+import { pages, row, read, back as previousLink } from './steps.js';
 import { programme } from './profile.js';
-import { draw, btn, face, place, mem, small, setLooks } from './ui.js';
+import { draw, btn, face, place, small, setLooks } from './ui.js';
 import { AIMS, NAMED, SEATS, T } from '../rules/table.js';
 import { stranded } from '../rules/cars.js';
 import { lines, valid } from '../rules/deals.js';
@@ -14,8 +15,6 @@ import { role } from '../story/plain.js';
 import { atBench } from '../story/bench.js';
 import { lookOf } from '../story/looks.js';
 
-const choices = (xs, label = N) =>
-  '<div class="opt">' + xs.map((x) => '<button data-a="pick" data-v="' + x + '">' + label(x) + '</button>').join('') + '</div>';
 const topics = {
   blame: 'What went wrong',
   plan: 'Tonight’s finish',
@@ -33,12 +32,29 @@ function say(ctx, to, v, send) {
   const { pg, view } = ctx,
     t = pg.tonight,
     c = v.claim || {};
-  const stage = (title, xs, label, change) =>
-    draw(btn('back', 'Back', '', 'alt') + '<h2>' + title + '</h2>' + choices(xs, label), {
-      back: () => view(v.prev || {}),
-      pick: (x) => change(x)
-    });
-  const next = (data) => view({ ...v, claim: { ...c, ...data } });
+  const stage = (title, xs, label, change) => {
+    const faces = xs.every((x) => SEATS.includes(x));
+    pages(
+      previousLink() + '<h2>' + title + '</h2>',
+      xs,
+      (x) =>
+        faces
+          ? '<button data-a="pick" data-v="' + x + '" aria-pressed="' + (v.chosen === x) + '">' + label(x) + '</button>'
+          : row('pick', String(label(x)).replace('<span>', '<small>').replace('</span>', '</small>'), '', '›', x, v.chosen === x),
+      {
+        back: () => view(v.prev || {}),
+        pick: (x) => {
+          chosen = x;
+          change(x);
+        }
+      },
+      faces ? 6 : xs.some((x) => String(label(x)).length > 95) ? 2 : 4,
+      faces ? 'crew' : 'options',
+      xs.indexOf(v.chosen)
+    );
+  };
+  let chosen;
+  const next = (data) => view({ ...v, chosen: null, prev: { ...v, chosen }, claim: { ...c, ...data } });
   const canPlan = (x) => matchOf(t, x) || t.ref === x || t.tin === x;
   const faceLabel = (x) => small(x) + N(x) + '<span>' + role(t, x) + '</span>';
   if (!c.k) {
@@ -66,7 +82,7 @@ function say(ctx, to, v, send) {
       (k) => (v.other ? topics : qs)[k],
       (k) => {
         if (k === 'blame') return next({ k });
-        if (k === 'other') return view({ ...v, other: true });
+        if (k === 'other') return view({ ...v, chosen: null, prev: { ...v, chosen }, other: true });
         if (!who || k === 'trust') return next({ k });
         if (v.ask) return send({ ask: { k, who } });
         next({ k, who });
@@ -135,22 +151,11 @@ function say(ctx, to, v, send) {
     );
   }
   if (NAMED.includes(c.v) && !c.pick) return stage('Whose name?', others(c.who), faceLabel, (x) => next({ pick: x }));
-  if (c.src)
-    return draw(
-      btn('back', 'Back', '', 'alt') +
-        '<h2>Tell ' +
-        N(to) +
-        '</h2><p class="say">' +
-        quote({ by: 'you', to, c }) +
-        '</p>' +
-        btn('confirm', 'Say it'),
-      { back: () => next({ src: null }), confirm: () => send({ tell: c }) }
-    );
   stage(
     'How do you know?',
     ['say', 'saw', ...others('you').filter((x) => x !== to)],
     (x) => (x === 'say' ? 'I just think so' : x === 'saw' ? 'I saw it' : N(x) + ' told me'),
-    (src) => next({ src })
+    (src) => send({ tell: { ...c, src } })
   );
 }
 export function question(ctx) {
@@ -176,8 +181,9 @@ export function talk(ctx) {
     previous = g.trail.at(-1);
   place('arena');
   const ride = previous?.a?.ride && lines(pg, 'you', to).includes('ride');
-  const offer = v.offer || previous?.a?.draft || q.draft || q.offer || { give: ride ? ['ride'] : [], want: [] };
-  const back = () => view({ offer });
+  const offer =
+    v.offer || (ride ? { give: ['ride'], want: [] } : previous?.a?.draft || q.draft || q.offer || { give: [], want: [] });
+  const back = () => view({ offer, deal: true });
   if (v.say) return say(ctx, to, v, (a) => go({ ...a, draft: offer }));
   if (v.side) {
     const give = v.side === 'give',
@@ -187,14 +193,14 @@ export function talk(ctx) {
       const o = update(x);
       return valid(pg, 'you', to, o.give, o.want);
     });
-    return draw(
-      btn('close', 'Back to the deal', '', 'alt') +
-        '<h2>' +
-        (give ? 'You give' : 'You get') +
-        '</h2>' +
-        choices(xs, (x) => promise(x, give ? to : 'you')) +
-        (offer[v.side][v.i] ? btn('clear', 'Take it out') : ''),
-      { close: back, pick: (x) => view({ offer: update(x) }), clear: () => view({ offer: update() }) }
+    if (offer[v.side][v.i]) xs.unshift('');
+    return pages(
+      previousLink('Deal', 'close') + '<h2>' + (give ? 'You give' : 'You get') + '</h2>',
+      xs,
+      (x) => row('pick', x ? promise(x, give ? to : 'you') : 'Take it out', '', '›', x, offer[v.side][v.i] === x),
+      { close: back, pick: (x) => view({ offer: update(x), deal: true }) },
+      4,
+      'options'
     );
   }
   const alone = pg.day >= T.cars && !pg.tonight.cars.you && !pg.tonight.cars[to] && stranded(pg.tonight, 'you', to);
@@ -214,25 +220,59 @@ export function talk(ctx) {
   const accepted = q.offer && JSON.stringify(offer) === JSON.stringify(q.offer);
   const can = accepted || (q.rounds <= T.counters && valid(pg, 'you', to, offer.give, offer.want));
   const edit = (side) => (i) => view({ offer, side, i: Number(i) });
-  const chat = (ask) => () => view({ offer, say: true, ask, prev: { offer } });
+  const chat = (ask) => () => view({ offer, say: true, ask, prev: { offer, home: true } });
   setLooks({ [to]: q.rounds ? 'guarded' : lookOf(pg, to) });
+  const him = WHO[to].him;
+  if (v.deal || (!v.home && (ride || (q.rounds && !v.say)))) {
+    return draw(
+      previousLink(N(to)) +
+        '<h2>' +
+        (accepted ? 'On the table' : 'Make a deal') +
+        '</h2>' +
+        (accepted && pitch ? '<p>“' + pitch + '”</p>' : '') +
+        '<div class="hand">' +
+        slot('give', 'You give', offer.give, to) +
+        slot('want', 'You get', offer.want) +
+        '</div>' +
+        (can ? btn('shake', accepted ? 'Shake on it' : 'Hold out your hand') : '<p>Tap a slot to set the terms.</p>') +
+        (q.offer ? '<button class="link" data-a="refuse">Turn down the offer</button>' : ''),
+      {
+        back: () => view({ home: true, offer }),
+        refuse: () => go({ no: 'price' }),
+        give: edit('give'),
+        want: edit('want'),
+        shake: () => go(accepted ? { yes: true } : { offer })
+      },
+      'steps'
+    );
+  }
+  const memory = remember(pg, to);
+  if (alone) memory.unshift('That would leave ' + N(alone) + ' alone.');
+  if (pg.receipts.some((r) => r.by === 'you' && r.on === to && r.why === 'case' && r.open))
+    memory.unshift('You have proof of packing. Offer silence for a promise to unpack.');
   draw(
-    `<div class="head"><button data-a="leave">‹ Room</button> ${N(to)} has ${p.over} Over and ${p.word} Word</div>
-    ${face(to, '<p class="say">' + text + '</p>', '', 'profile')}${pg.receipts.some((r) => r.by === 'you' && r.on === to && r.why === 'case' && r.open) ? '<p>You have proof of a packed case. Offer to keep quiet for money, a vote or a promise to unpack now.</p>' : ''}${alone ? '<p>That would leave ' + N(alone) + ' alone with the ' + (alone === pg.tonight.tin ? 'tin' : 'keys') + '.</p>' : ''}${mem(remember(pg, to))}
-    ${pitch ? '<p>“' + pitch + '”</p>' : ''}${q.offer ? '<p class="lab">' + (q.rounds ? 'Instead' : 'On the table') + '</p>' : ''}
-    <div class="hand">${slot('give', 'You give', offer.give, to)}${slot('want', 'You get', offer.want)}</div>
-    ${can ? btn('shake', accepted ? 'Shake on it' : 'Hold out your hand') : '<p>Tap a slot to set the terms.</p>'}
-    <div class="two">${btn('ask', 'Ask', '', 'alt')}${btn('tell', 'Tell', '', 'alt')}</div>${q.offer ? btn('refuse', 'Turn down the offer', '', 'alt') : ''}`,
+    '<div class="head"><button data-a="leave">‹ Room</button>' +
+      N(to) +
+      ' · ' +
+      p.over +
+      ' Over · ' +
+      p.word +
+      ' Word</div>' +
+      face(to, '<p class="say">' + text + '</p>', '', 'profile') +
+      (memory.length ? '<button class="memory" data-a="memory">You remember · ' + memory[0] + ' ›</button>' : '') +
+      (q.offer ? row('hear', 'Hear ' + WHO[to].his + ' offer') : '') +
+      row('offer', 'Offer ' + him + ' something') +
+      row('ask', 'Ask ' + him + ' something') +
+      row('tell', 'Tell ' + him + ' something'),
     {
       profile: () => programme(pg, () => talk(ctx), to),
+      memory: () => read('You remember', memory, () => talk(ctx), 2),
       leave: () => go({ pause: true, draft: offer }),
-      refuse: () => go({ no: 'price' }),
-      give: edit('give'),
-      want: edit('want'),
-      shake: () => go(accepted ? { yes: true } : { offer }),
+      hear: () => view({ offer: q.offer, deal: true }),
+      offer: () => view({ offer: accepted ? { give: [], want: [] } : offer, deal: true }),
       ask: chat(true),
       tell: chat(false)
     },
-    'low'
+    'steps chat'
   );
 }

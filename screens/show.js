@@ -13,7 +13,7 @@ export function show({ pg, v, go, view }) {
     b = list[i],
     n = pg.nights.at(-1);
   if (!b) {
-    place('tin');
+    place('count');
     const slips = pg.log.filter((e) => e.day === pg.day && e.k === 'word');
     return draw(
       '<h2>The house</h2>' +
@@ -33,7 +33,7 @@ export function show({ pg, v, go, view }) {
       { next: () => go(null) }
     );
   }
-  place(b.count ? 'count' : 'ring');
+  place('ring');
   const reveal = () => {
     snd.hit(b.count ? 'count' : 'big');
     draw(

@@ -23,7 +23,7 @@ export function remember(pg, who) {
     if (!e.unpacked && e.k === 'case' && e.who === who)
       add(2, N(who) + (e.packed ? ' packed.' : ' left the case open.') + ' The envelope said “' + aimName(e) + '”.');
     if (e.k === 'moved' && e.by === who) add(2, 'Your case moved. You shared with ' + N(who) + '.');
-    if (e.k === 'sight' && e.who === who) add(3, sight(e, pg.log));
+    if (e.k === 'sight' && e.who === who) add(e.day === pg.day ? -1 : 3, sight(e, pg.log));
     if (e.k === 'match' && e.necks.you && e.necks[who]) {
       const fall = e.necks.you;
       add(

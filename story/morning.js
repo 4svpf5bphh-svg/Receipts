@@ -1,7 +1,5 @@
 import { N, date, aimName } from './start.js';
 
-import { sight } from './notice.js';
-import { news } from './trouble.js';
 import { hear, beds, cold } from './ordinary.js';
 import { verb } from './said.js';
 import { obj } from './plain.js';
@@ -54,20 +52,19 @@ export function wall(pg, e) {
 }
 export function morningNotes(pg) {
   const yesterday = pg.log.filter((e) => e.day === pg.day - 1),
-    rows = pg.log.filter((e) => e.day === pg.day && e.k === 'sight' && e.packed).map((e) => sight(e, pg.log));
+    rows = [];
   for (const e of yesterday) {
-    if (news(e)) rows.push(news(e));
     if (e.unpacked) continue;
     if (e.k === 'slept') {
       const list = e.bed === 'half' ? shared : e.bed === 'bed' ? beds : cold;
       const index = pg.log.filter((x) => x.k === 'slept' && x.bed === e.bed).length - 1;
-      rows.push(list[index % list.length]);
+      const detail = list[index % list.length];
       if (e.mate && !pg.log.some((x) => x.k === 'slept' && x.mate === e.mate && x.day < e.day)) rows.push(hear[e.mate]);
+      else rows.push(detail);
     }
     if (e.k === 'case')
       rows.push(N(e.who) + ' had ' + (e.packed ? 'packed' : 'left the case open') + '. The envelope said “' + aimName(e) + '”.');
     if (e.k === 'moved') rows.push('Your case has been moved.');
-    if (e.k === 'wall') rows.push(wall(pg, e));
   }
   return rows;
 }

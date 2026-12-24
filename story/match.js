@@ -13,12 +13,7 @@ const opening = [
 
 const landings = {
   small: ['Both feet down quietly.', 'Soft as a pillow.', 'Barely a sound.', 'Nobody spills a drink.'],
-  big: [
-    'A safe landing. They stand.',
-    'The boards sing. Safe.',
-    'A clean landing. Chairs scrape.',
-    'Perfect. Even the boys clap.'
-  ],
+  big: ['A safe landing. They stand.', 'The boards sing. Safe.', 'A clean landing. Chairs scrape.', 'Perfect. Even the boys clap.'],
   wrong: [
     'It lands wrong. The hall hushes.',
     'A bad landing. Nobody moves.',
@@ -45,7 +40,15 @@ function fall(pg, history, actor, victim, k) {
   const previous = history.filter((r) => r.necks[actor]).map((r) => r.necks[r.w === actor ? r.l : r.w]);
   const moves = printed(pg, actor)[big(k) ? 'big' : 'small'];
   const move = cycle(moves, previous.filter((x) => big(x) === big(k)).length);
-  const line = cycle(landings[k], previous.filter((x) => x === k).length);
+  const hold = /lock|bear hug|headscissors/.test(move),
+    strike = /knee|chop|block|dropkick/.test(move);
+  const lines =
+    k === 'small' && hold
+      ? ['A clean break.', 'The grip eases.']
+      : k === 'small' && strike
+        ? ['Just a touch.', 'The crowd flinches.']
+        : landings[k];
+  const line = cycle(lines, previous.filter((x) => x === k).length);
   const pain = ['small', 'big'].includes(k)
     ? ''
     : ' ' + (victim === 'you' ? 'Your' : N(victim) + '’s') + (big(k) ? ' back hurts.' : ' neck hurts.');
@@ -111,19 +114,25 @@ export function beats(pg) {
     count(restart ? 'One. The hand stops.' : 'One.');
     if (!fast) count(restart ? 'Start again. One. Two.' : 'Two.');
     if (robbed) {
+      const promised = pg.deals.some(
+        (d) =>
+          d.day === pg.day && [d.a, d.b].includes(w) && [d.a, d.b].includes(l) && (d.a === l ? d.give : d.want).includes('stay')
+      );
       list.push(
-        { text: (l === 'you' ? 'You kick' : N(l) + ' kicks') + ' out. The front row stands up.', delay: true },
+        {
+          text:
+            (l === 'you' ? 'You kick' : N(l) + ' kicks') +
+            ' out.' +
+            (promised ? ' ' + N(x) + ' eyes the shirt, then you. You’d agreed otherwise.' : ' The front row stands up.'),
+          delay: true
+        },
         cover(pg, l, w, false)
       );
       count('One. Two.');
     }
     const end = hold && !robbed ? ' Nobody claps.' : robbed ? ' Stolen.' : bout.bonus ? ' Both kept faith.' : '';
     count(
-      (fast ? 'Two! ' : '') +
-        'Three. ' +
-        (win === 'you' ? 'You win.' : N(win) + ' wins.') +
-        (bout.title ? ' The belt.' : '') +
-        end,
+      (fast ? 'Two! ' : '') + 'Three. ' + (win === 'you' ? 'You win.' : N(win) + ' wins.') + (bout.title ? ' The belt.' : '') + end,
       !fast && !robbed
     );
   }

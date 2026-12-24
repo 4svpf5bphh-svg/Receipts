@@ -1,5 +1,5 @@
+import { pages, row, back } from './steps.js';
 import { finishers } from '../story/programme.js';
-import { price } from '../story/plain.js';
 import { draw, place, btn, $ } from './ui.js';
 import { newSave } from '../solo/game.js';
 import { choices } from '../rules/state.js';
@@ -13,18 +13,20 @@ export function start(begin, message, last) {
   const seed = new URL(location.href).searchParams.get('season') || String(crypto.getRandomValues(new Uint32Array(1))[0]);
   const save = newSave(seed, 'You');
   save.setup.print = { last };
-  draw(
+  pages(
     `<div><p class="lab">Ten shows in December 1984</p><h1>Receipts</h1>${message ? `<p>${message}</p>` : ''}</div>
     <div class="foot"><h3>Who’s waiting for the money?</h3>
-    <div class="tiles">${BURDENS.map((k) => btn('burden', burdens[k][0], burdens[k][1], 'alt', k)).join('')}</div>
     <p>$${Object.values(T.due).reduce((a, b) => a + b)} by Christmas. Seven wrestlers. One job at the National.</p></div>`,
+    BURDENS,
+    (k) => row('burden', burdens[k][0], burdens[k][1], '›', k),
     {
       burden: (k) => {
         save.setup.burden = k;
         envelopes(save, begin);
       }
     },
-    'title'
+    3,
+    'options'
   );
 }
 function envelopes(save, begin) {
@@ -32,10 +34,12 @@ function envelopes(save, begin) {
   place('locker');
   const two = choices(save.seed, 'you');
   draw(
-    `<p class="say">${burdens[save.setup.burden][2]}</p><h2>Keep one.</h2>
+    back() +
+      `<p class="say">${burdens[save.setup.burden][2]}</p><h2>Keep one.</h2>
     <div class="two letters">${two.map((p, i) => btn('pick', aimName(p), (p.aim === 'company' ? 'You stay. Use the bank or the office to stop a getaway. ' : p.aim === 'receipt' ? 'You have to go. ' : 'You can go or stay. ') + target(p), '', i)).join('')}</div>
-    <p>Pay what you owe. Get what you came for. ${price}</p>`,
+    <p>Pay what you owe. Get what you came for.</p>`,
     {
+      back: () => start(begin, null, save.setup.print.last),
       pick: (i) => {
         Object.assign(save.setup, two[i]);
         register(save, begin);
@@ -47,18 +51,35 @@ function envelopes(save, begin) {
 function register(save, begin) {
   document.body.dataset.screen = 'register';
   draw(
-    `<h2>In the programme</h2>
+    back() +
+      `<h2>In the programme</h2>
     <label>Ring name<input id="alias" maxlength="24" placeholder="You"></label>
     <label>From<input id="home" maxlength="32" placeholder="Parts unknown"></label>
     <label>Name your finisher<input id="fin" maxlength="24" placeholder="Optional"></label>
-    <h3>Choose your finish</h3><div class="two">${finishers.map((x) => btn('finish', x, '', 'alt', x)).join('')}</div>`,
+    ` +
+      btn('moves', 'Choose your finish'),
     {
-      finish: (move) => {
-        const print = save.setup.print;
-        print.move = move;
-        for (const k of ['alias', 'home', 'fin']) print[k] = $('#' + k).value.trim();
-        begin(save);
+      back: () => envelopes(save, begin),
+      moves: () => {
+        for (const k of ['alias', 'home', 'fin']) save.setup.print[k] = $('#' + k).value.trim();
+        pages(
+          back() + '<h2>Choose your finish</h2>',
+          finishers,
+          (x) => row('finish', x, '', '›', x),
+          {
+            back: () => register(save, begin),
+            finish: (move) => {
+              const print = save.setup.print;
+              print.move = move;
+              begin(save);
+            }
+          },
+          4,
+          'options'
+        );
       }
-    }
+    },
+    'steps'
   );
+  for (const k of ['alias', 'home', 'fin']) $('#' + k).value = save.setup.print[k] || '';
 }

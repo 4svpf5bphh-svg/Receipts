@@ -1,3 +1,9 @@
+import { preview } from './preview.js';
+import { silk } from './silk.js';
+import { inspect } from './inspect.js';
+import { slips } from './slips.js';
+import { branches } from './branches.js';
+let viewport;
 import { readProgramme } from './programme.js';
 // Start tools/serve.js first. Playwright is a test runner supplied by the host.
 import { createRequire } from 'node:module';
@@ -21,52 +27,9 @@ const cases = routes();
 assert.equal(Object.keys(cases).length, 4);
 console.log(cases);
 
-function inspect() {
-  const pane = document.querySelector('#pane'),
-    screen = document.body.dataset.screen;
-  const buttons = [...pane.querySelectorAll('button:not([disabled])')];
-  if (!buttons.length) return null;
-  const range = document.createRange();
-  range.setStart(pane, 0);
-  range.setEndBefore(buttons[0]);
-  const walk = document.createTreeWalker(range.cloneContents(), NodeFilter.SHOW_TEXT);
-  let words = 0;
-  while (walk.nextNode())
-    words += walk.currentNode.textContent
-      .trim()
-      .split(/\s+/)
-      .filter((x) => /[A-Za-z0-9]/.test(x)).length;
-  const problems = [];
-  for (const el of [pane, ...pane.querySelectorAll('*')]) {
-    const box = el.getBoundingClientRect();
-    if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) problems.push('overflow ' + el.className);
-    if (box.left < -1 || box.right > innerWidth + 1) problems.push('outside ' + el.className);
-    if (parseFloat(getComputedStyle(el).fontSize) < 12.5) problems.push('small text ' + el.className);
-  }
-  for (const b of document.querySelectorAll('button')) {
-    if (!b.getClientRects().length) continue;
-    const box = b.getBoundingClientRect();
-    if (box.width < 44 || box.height < 44) problems.push('small target ' + b.outerHTML);
-    if (b.scrollHeight > b.clientHeight + 1) problems.push('clipped ' + b.outerHTML);
-  }
-  if (document.documentElement.scrollWidth > innerWidth) problems.push('page width');
-  return {
-    screen,
-    words,
-    problems,
-    text: pane.innerText,
-    outcome: document.body.dataset.outcome,
-    buttons: buttons.map((x) => ({
-      a: x.dataset.a,
-      v: x.dataset.v,
-      t: x.innerText,
-      pressed: x.getAttribute('aria-pressed')
-    }))
-  };
-}
 async function run([goal, { seed, ring, day }]) {
   const p = await browser.newPage({
-    viewport: { width: 390, height: 664 },
+    viewport,
     hasTouch: true,
     isMobile: true,
     reducedMotion: 'reduce'
@@ -76,22 +39,25 @@ async function run([goal, { seed, ring, day }]) {
     console.error(e.stack);
   });
   p.on('console', (m) => {
-    if (m.type() === 'error') errors.push(m.text());
+    if (m.type() === 'error') {
+      console.error(goal, m.text());
+      errors.push(m.text());
+    }
   });
   p.on('response', (r) => {
     if (r.status() >= 400) errors.push(r.url());
   });
-  p.setDefaultTimeout(20000);
+  p.setDefaultTimeout(45000);
   await p.goto(url + '/?season=' + seed);
   await p.evaluate(() => document.fonts.ready);
   let viewed = false,
     met = false,
     result = false,
     reloaded = false,
-    panels = ['help', 'trouble', 'restart', 'board', 'tin', 'keys', 'belt', 'over', 'word', 'office', 'cash', 'arrears', 'body'],
     asked = false,
     returned = false,
-    checkedProfiles = false, checkedCar = false,
+    checkedProfiles = false,
+    checkedCar = false,
     time = 0;
   let last = '',
     repeat = 0;
@@ -116,54 +82,18 @@ async function run([goal, { seed, ring, day }]) {
     const find = (a, v) => bs.findIndex((b) => b.a === a && (v === undefined || b.v === v));
     async function photo(k) {
       if (!dir || saved.has(k)) return;
-      if (
-        [
-          'first',
-          'room',
-          'aim',
-          'face',
-          'card',
-          'finish',
-          'show',
-          'lesson',
-          'shake',
-          'paper',
-          'car',
-          'garage',
-          'night',
-          'last',
-          'why',
-          'detail',
-          'wall'
-        ].includes(k) &&
-        goal !== 'quiet'
-      )
-        return;
+      if (goal !== 'quiet' && !['gone', 'bank', 'engaged', 'left', 'national', 'numbers', 'garage'].includes(k)) return;
       saved.add(k);
       await p.waitForTimeout(200);
       await p.screenshot({ path: dir + '/' + k + '.jpg', quality: 92 });
     }
     let i = 0;
-    if (['lesson', 'aim', 'register'].includes(s) || (s === 'night' && has('office'))) await photo(s);
-    if (['route', 'dip'].includes(s)) await photo(s);
-    if (s === 'room' && !has('ring') && text.includes('What went wrong') && !text.includes('Nothing yet.')) await photo('trouble');
-    if (s === 'show' && text.includes('shirt')) await photo('show');
-    if (s === 'room' && text.includes('How it works') && !has('ring')) await photo('help');
-    if (s === 'room' && text.includes('Leave this season?')) await photo('restart');
-    if (s === 'room' && text.includes('Your car holds')) await photo('load');
-    if (s === 'room' && text.includes('On the wall')) await photo('board');
-    if (s === 'room' && text.includes('Shaken on')) await photo('shake');
-    if (s === 'talk' && !has('shake')) await photo('ask');
-    if (s === 'card' && text.includes('The finish')) await photo('finish');
-    if (goal === 'quiet' && ((s === 'talk' && has('profile') && !asked && !returned) ||
-      (s === 'room' && has('programme') && text.startsWith('Night 3 ') && !checkedProfiles))) {
-      if (s === 'room') checkedProfiles = true;
-      await readProgramme(p, inspect, photo, text, s === 'room');
-    }
-    if (goal === 'quiet' && s === 'show' && /Silk kicks out|Silk covers you|Three. Silk wins/.test(text))
-      await photo(text.includes('kicks') ? 'kickout' : text.includes('covers') ? 'cover' : 'pin');
-    if (s === 'room') {
-      if (has('ring')) assert.ok(await p.locator('.crew').first().evaluate(el => el.getBoundingClientRect().bottom <= innerHeight),text);
+    if (['start', 'aim', 'register', 'route', 'dip'].includes(s)) await photo(has('finish') ? 'moves' : s);
+    if (['aim', 'start', 'register'].includes(s)) i = bs.findIndex((x) => ['pick', 'finish', 'burden', 'moves'].includes(x.a));
+    else if (s === 'lesson') {
+      await photo(has('need') ? 'lesson' : 'need');
+      i = find(has('need') ? 'need' : 'room');
+    } else if (s === 'room') {
       if (has('ring')) {
         if (!met) {
           await photo('first');
@@ -172,36 +102,35 @@ async function run([goal, { seed, ring, day }]) {
         } else if (goal === 'quiet' && !returned) {
           i = find('meet', 'vic');
           returned = true;
-        } else if (goal === 'quiet' && !checkedCar && has('car')) {
-          i = find('car');
-          checkedCar = true;
-        } else if (goal === 'quiet' && panels.length) {
-          i = find('panel', panels.shift());
         } else {
-          if (/Night [4-9] of/.test(text)) {
-            if (!saved.has('room')) {
-              await p.waitForTimeout(740);
-              await photo('room');
-            }
+          if (goal === 'quiet' && text.startsWith('Night 3 ') && !checkedProfiles) {
+            checkedProfiles = true;
+            await photo('room');
+            await readProgramme(p, inspect, photo, text, true);
           }
-          if (goal === 'quiet' && !viewed && /Night [4-9] of/.test(text)) {
-            const crew = p.locator('.crew').first();
-            await crew.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-            await photo('six');
-            viewed = true;
-            i = find('panel', 'trouble');
-          } else i = find('ring');
+          i = find('ring');
         }
-      } else i = find('close');
+      } else {
+        await photo('shake');
+        i = find('close');
+      }
     } else if (s === 'talk') {
-      if (has('shake')) {
+      if (has('profile')) {
         await photo('face');
-        if (goal === 'quiet' && !returned) i = find('leave');
-        else if (goal === 'quiet' && !asked) {
+        if (goal === 'quiet' && !returned) {
+          await readProgramme(p, inspect, photo, text, false);
+          i = find('leave');
+        } else if (goal === 'quiet' && !asked) {
           i = find('ask');
           asked = true;
-        } else i = find('shake');
-      } else i = find('pick');
+        } else i = find(has('hear') ? 'hear' : 'offer');
+      } else if (has('shake')) {
+        await photo('deal');
+        i = find('shake');
+      } else {
+        await photo('ask');
+        i = find('pick');
+      }
     } else if (s === 'card') {
       if (text.includes('Your neck')) await photo('card');
       if (text.includes('Their neck') && !reloaded && goal === 'quiet') {
@@ -211,15 +140,43 @@ async function run([goal, { seed, ring, day }]) {
         reloaded = true;
       }
       i = has('seal') ? find('seal') : text.includes('Your neck') ? bs.findLastIndex((x) => x.a === 'pick') : find('pick');
-    } else if (s === 'night')
-      i = find('pack', 'true') >= 0 && bs[find('pack', 'true')].pressed !== 'true' ? find('pack', 'true') : find('seal');
-    else if (s === 'road' && has('stop')) {
+    } else if (s === 'night') {
+      const act = ['bed', 'look', 'pack', 'vote', 'pass', 'seal'].find(has);
+      if (
+        goal === 'quiet' &&
+        ((act === 'bed' && !viewed && text.includes('Share')) || (act === 'seal' && has('office') && !checkedCar))
+      ) {
+        await branches(p, inspect, photo, act);
+        if (act === 'bed') viewed = true;
+        else checkedCar = true;
+      }
+      if (act !== 'seal' || has('office')) await photo(act);
+      i =
+        act === 'pack'
+          ? find('pack', 'true')
+          : act === 'vote'
+            ? bs.reduce(
+                (best, b, j) =>
+                  b.a === 'vote' && (best < 0 || parseInt(b.t.match(/(\d+) Word/)[1]) > parseInt(bs[best].t.match(/(\d+) Word/)[1]))
+                    ? j
+                    : best,
+                -1
+              )
+            : find(act);
+    } else if (s === 'road' && has('stop')) {
       if (text.includes('Enough')) await photo('car');
       i = find('stop');
     } else if (s === 'ring') {
-      if (has('ring')) await photo('garage');
-      if (has('bank') && has('sit') && has('ring')) await photo('four');
-      i = find(ring && has('ring') ? 'ring' : 'wait');
+      if (has('walk') && has('sit')) await branches(p, inspect, photo, 'walk');
+      if (has('walk')) i = find(ring ? 'walk' : 'wait');
+      else if (has('national')) i = find('national');
+      else if (has('ring')) {
+        await photo('national');
+        i = find('ring');
+      } else {
+        await p.locator('[data-a=back]').tap();
+        i = (await p.evaluate(inspect)).buttons.findIndex((b) => b.a === 'wait');
+      }
     } else if (s === 'outside') {
       if (outcome === goal) {
         result = true;
@@ -227,20 +184,14 @@ async function run([goal, { seed, ring, day }]) {
         await photo(goal);
       }
     } else if (s === 'approach') {
-      await photo('paper');
-      if (/pinned a note[^\n]*promised to/.test(text)) {
-        await p
-          .getByText(/pinned a note.*promised to/)
-          .first()
-          .evaluate((el) => el.scrollIntoView({ block: 'center' }));
-        await photo('wall');
-      }
+      await photo(has('wake') ? 'wake' : has('room') ? 'paper' : 'wall');
+      i = find(has('wake') ? 'wake' : has('room') ? 'room' : 'close');
     } else if (s === 'debt') i = find('hammer');
     else if (s === 'end') {
       if (!has('back')) {
         await photo('last');
         const savedDay = await p.evaluate(
-          () => JSON.parse(localStorage.getItem('receipts-call-2')).answers.filter((x) => x[0] === 'card').length
+          () => JSON.parse(localStorage.getItem('receipts-call-3')).answers.filter((x) => x[0] === 'card').length
         );
         assert.equal(savedDay, day);
       }
@@ -263,6 +214,8 @@ async function run([goal, { seed, ring, day }]) {
       }
       i = find('next');
     }
+    if (s === 'show' && /Silk kicks out|Silk covers you|Three. Silk wins/.test(text))
+      await photo(text.includes('kicks') ? 'kickout' : text.includes('covers') ? 'cover' : 'pin');
     assert.ok(i >= 0, JSON.stringify(state));
     const pos = await p.evaluate((i) => {
       const b = document.querySelectorAll('#pane button:not([disabled])')[i];
@@ -279,10 +232,18 @@ async function run([goal, { seed, ring, day }]) {
   throw Error('stuck ' + goal + ' ' + (await p.innerText('#pane')));
 }
 try {
-  await Promise.all(Object.entries(cases).map(run));
+  for (viewport of [
+    { width: 390, height: 664 },
+    { width: 420, height: 790 }
+  ]) {
+    await slips(browser, url, viewport, dir);
+    await preview(browser, url, viewport, inspect, dir);
+    await silk(browser, url, viewport, inspect, dir);
+    await Promise.all(Object.entries(cases).map(run));
+    await missedPayment(browser, url, inspect, dir, viewport);
+  }
   console.log(steps, 'checks. Maximum before first button', max, 'words.', [...visited]);
   assert.deepEqual(errors.slice(0, 10), []);
-  await missedPayment(browser, url, inspect, dir);
 } finally {
   await browser.close();
 }

@@ -1,4 +1,5 @@
-import { price } from '../story/plain.js';
+import { back, row } from './steps.js';
+import { aimName } from '../story/start.js';
 import { place, draw, btn, snd, $ } from './ui.js';
 import { T } from '../rules/table.js';
 import { balance } from '../rules/state.js';
@@ -6,27 +7,85 @@ import { haul } from '../rules/cars.js';
 import { N, date } from '../story/start.js';
 import { left, mirror, coffees } from '../story/road.js';
 const check = (yes, label, detail = '') => `<p><b>${yes ? 'Yes' : 'No'}</b>${label}<span>${detail}</span></p>`;
+
 export function phone({ q, pg, go }) {
   const p = pg.me,
-    c = q.checks;
+    c = q.checks,
+    m = q.mate ? N(q.mate) : null;
   place('phone');
-  draw(
-    `<div class="head">One call</div><div class="space"></div>
-    <h2>Fallow Cross</h2><div class="check">
-    ${check(c.enough, 'Need $' + T.ask(pg.day), '$' + q.value)}
-    ${check(c.passenger, 'Passenger', N(q.mate))}
-    ${check(c.packed, 'Packed', p.packed ? date(p.packed).slice(4) : '')}
-    ${check(!p.called, 'Call left')}
-    ${q.can ? check(q.clear, 'It would pay what you owe', '$' + balance(p, pg.day)) + check(q.good, 'It is what you came for') : ''}</div>
-    ${q.can ? '<p>If two ring, both are caught.</p>' : ''}
-    <div class="two">${q.can ? btn('ring', 'Ring the National', 'Leave ' + N(q.mate) + ' here', 'red') : ''}${btn('wait', 'Get the coffees', 'Keep things as they are')}
-    ${q.bank ? btn('bank', 'Ring the bank', 'Save $' + pg.tin + ' for good. Gain 1 Word.') : ''}
-    ${q.sit ? btn('sit', 'Sit with the car', 'Once only. Stop a getaway or lose 2 Word and sleep here.') : ''}</div><p>${price}</p>`,
-    { ring: () => go(true), wait: () => go(false), bank: () => go('bank'), sit: () => go('sit') },
-    'road garage'
-  );
+  const garage = () =>
+    draw(
+      '<h2>Fallow Cross garage</h2><p class="say">' +
+        (m ? m + ' goes in for the coffees. ' : '') +
+        'There’s $' +
+        q.value +
+        ' in the car.</p>' +
+        row('walk', 'Walk over to the phone', p.called ? 'Call spent' : 'One call left') +
+        row('wait', m ? 'Go in and help' : 'Get the coffees') +
+        (q.sit ? row('sit', 'Sit with the car', 'Stop a getaway or lose 2 Word and sleep here', 'Once') : ''),
+      { walk: numbers, wait: () => go(false), sit: () => go('sit') },
+      'steps'
+    );
+  const reason = p.called
+    ? 'Call spent'
+    : p.caught
+      ? 'Caught'
+      : p.aim === 'company'
+        ? 'You came to stay'
+        : !c.passenger
+          ? 'No passenger'
+          : !c.enough
+            ? 'You need $' + T.ask(pg.day)
+            : !c.packed
+              ? 'Pack the night before'
+              : 'Leave ' + m + ' behind';
+  const numbers = () =>
+    draw(
+      back('Walk away') +
+        '<h2>One call. Who to?</h2>' +
+        row('national', 'The National', reason, q.can ? '›' : 'Closed', '', false, !q.can) +
+        row(
+          'bank',
+          'The bank',
+          q.bank ? 'Save $' + pg.tin + ' for good. Gain 1 Word.' : p.called ? 'Call spent' : 'Only the tin holder can bank it',
+          q.bank ? '›' : 'Closed',
+          '',
+          false,
+          !q.bank
+        ),
+      {
+        back: garage,
+        national: confirm,
+        bank: () =>
+          draw(
+            back('Put it down') +
+              '<h2>Ring the bank?</h2><p>Save $' +
+              pg.tin +
+              ' and gain 1 Word. This spends your only call.</p>' +
+              btn('spend', 'Ring the bank', '', 'red'),
+            { spend: () => go('bank'), back: numbers },
+            'steps'
+          )
+      },
+      'steps'
+    );
+  const confirm = () =>
+    draw(
+      back('Put it down') +
+        '<h2>Ring the National?</h2><div class="check">' +
+        check(c.enough, 'Need $' + T.ask(pg.day), '$' + q.value) +
+        check(c.packed, 'Packed', date(p.packed)) +
+        check(q.clear, 'Pays what you owe', '$' + balance(p, pg.day)) +
+        check(q.good, 'Your aim', aimName(p)) +
+        '</div><p>' +
+        m +
+        ' is left here. If two ring, both are caught.</p>' +
+        btn('ring', 'Ring the National', '', 'red'),
+      { back: numbers, ring: () => go(true) },
+      'steps'
+    );
+  garage();
 }
-
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 export async function outside({ pg, go, g }) {
   const mate = pg.tonight.cars.you,
