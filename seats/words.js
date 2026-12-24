@@ -3,7 +3,7 @@ import { others, foeOf, matchOf, later } from '../rules/state.js';
 import { lines, cashOf, valid } from '../rules/deals.js';
 import { pick, hash } from '../rules/dice.js';
 import { W } from './temper.js';
-import { roll, score, rumour, witnessed } from './worth.js';
+import { roll, score, rumour, witnessed, wearing } from './worth.js';
 import { card } from './mind.js';
 
 export function say(pg, t, k, who, to, key) {
@@ -38,6 +38,10 @@ export function say(pg, t, k, who, to, key) {
     return null;
   }
   if (k === 'case') return { ...c, v: !lie && !!p.packed };
+  if (k === 'bought') {
+    const bought = !!p.bag.case || pg.log.some((e) => e.k === 'decoyUsed');
+    return { ...c, v: lie ? !bought : bought };
+  }
   if (k === 'aim') {
     const honest = hash(p.storyLuck + '|tell') <= t.plan;
     const v = honest
@@ -115,6 +119,9 @@ export function respond(q, t) {
     const n = cashOf(k);
     if (n) return (n / W.money) * (getting && k.startsWith('after') ? Math.max(0, W.discount + trust * W.favour) : 1);
     if (k === 'ride') return 1;
+    if (k === 'care' && !getting && wearing(pg, q.to, 'boots')) return 1 - W.boots;
+    if (k === 'care' && getting && p.learned.includes('top')) return T.topCare;
+    if (k === 'care' && !getting && pg.log.some((e) => e.k === 'learned' && e.who === q.to && e.move === 'top')) return T.topCare;
     if (k === 'favour') return getting ? Math.max(0, W.favour * (1 + trust)) : W.discount;
     if (k === 'callin') return W.pressure;
     if (k === 'quiet' || k === 'tear') return W.pressure;

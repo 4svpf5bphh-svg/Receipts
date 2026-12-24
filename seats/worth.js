@@ -10,6 +10,12 @@ export function witnessed(pg, id) {
     pg.me.cases[id]
   );
 }
+export function wearing(pg, id, item) {
+  return pg.log.findLast((e) => ['gear', 'gearLost'].includes(e.k) && e.who === id && e.item === item)?.k === 'gear';
+}
+export function emptyWeight(pg) {
+  return pg.log.some((e) => e.k === 'shelfGone' && e.item === 'case') ? T.emptyDoubt : 1;
+}
 export function rumour(pg, id) {
   return pg.log.findLast((e) => e.k === 'claim' && e.to === pg.me.id && e.c.k === 'case' && e.c.who === id && e.c.v && e.by !== id);
 }
@@ -20,7 +26,7 @@ export function suspicion(pg, id) {
     if (e.k === 'claim' && e.to === pg.me.id && e.c.k === 'blame' && e.c.v === id)
       risk += W.danger * Math.max(0, 1 + pg.me.trust[e.by]);
   }
-  return risk;
+  return risk + (wearing(pg, id, 'padlock') ? W.padlock : 0);
 }
 // A question's log is a snapshot. A different log (including a comparison without a claim) gets a fresh index.
 const readings = new WeakMap();
@@ -34,7 +40,7 @@ export function danger(pg, id) {
   const seen = witnessed(pg, id),
     report = rumour(pg, id);
   return (risk[id] =
-    suspicion(pg, id) + (seen ? W.seen : TEMPER[id].itch + (report ? W.hearsay * Math.max(0, 1 + pg.me.trust[report.by]) : 0)));
+    suspicion(pg, id) - (seen === false ? W.padlock * emptyWeight(pg) : 0) + (seen ? W.seen : TEMPER[id].itch + (report ? W.hearsay * Math.max(0, 1 + pg.me.trust[report.by]) : 0)));
 }
 export function score(pg, id) {
   const p = pg.me,

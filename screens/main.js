@@ -1,3 +1,4 @@
+import { cupboard, purchase, mattress, alley, picture } from './cupboard.js';
 import { court } from './court.js';
 import { results } from '../story/goals.js';
 import { Game, load, keep } from '../solo/game.js';
@@ -21,6 +22,7 @@ const screens = {
     ['silly', 'plea', 'folded', 'defend', 'testify', 'bench', 'hearing', 'sentence', 'hands'].map((k) => [k, court])
   ),
   approach: paper,
+  cupboard, purchase, mattress, alley, picture,
   room,
   talk,
   question,

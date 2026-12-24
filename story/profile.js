@@ -1,3 +1,4 @@
+import { goods, worn, moveName, tapeNames } from './cupboard.js';
 import { seatOf, hurts, balance } from '../rules/state.js';
 import { sides } from '../rules/deals.js';
 import { printed } from './programme.js';
@@ -146,6 +147,10 @@ export function profile(pg, id) {
           .filter((f) => relevant(f.by, f.to))
           .map((f) => N(f.by) + (f.by === 'you' ? ' owe ' : ' owes ') + obj(f.to) + ' a favour.' + (f.open ? '' : ' Called in.'))
       ],
+      'What they brought': pg.log.filter((e) => e.who === id && ['gear', 'gearLost', 'learned'].includes(e.k))
+        .map((e) => e.k === 'learned' ? moveName(pg, id, e.move) + ' · ' + date(e.day) : worn(e)),
+      ...(mine ? { 'Your bag': Object.entries(me.bag).map(([k, n]) =>
+        goods[k][0] + (k === 'tape' ? ' · ' + tapeNames[n] : ['boots', 'razor'].includes(k) ? ' · ' + n + ' left' : '')) } : {}),
       'Off the card': privateNotes
     }
   };

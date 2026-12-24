@@ -1,3 +1,4 @@
+import { pictureText } from './cupboard.js';
 import { N, date } from './start.js';
 import { WHO, cap } from './people.js';
 import { cashOf } from '../rules/deals.js';
@@ -81,6 +82,7 @@ export function writing(r) {
   };
   const voice = voices[by];
   let line = voice[['case', 'hurt', 'attempt', 'named'].indexOf(why)];
+  if (why === 'photo') line = pictureText(proof);
   if (why === 'caseClaim') line = 'What ' + who.n + ' told me about ' + N(proof.who) + '’s case.';
   if (why === 'word') {
     const [said, did] = broken[proof.term] || ['pay me $' + cashOf(proof.term), 'didn’t'];

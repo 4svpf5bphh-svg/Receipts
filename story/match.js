@@ -1,3 +1,4 @@
+import { moveName } from './cupboard.js';
 import { printed } from './programme.js';
 import { names, obj } from './plain.js';
 import { N } from './start.js';
@@ -36,10 +37,10 @@ const landings = {
 };
 const big = (k) => ['big', 'wrong', 'bigHurt'].includes(k);
 const cycle = (xs, n) => xs[n % xs.length];
-function fall(pg, history, actor, victim, k) {
+function fall(pg, history, actor, victim, k, learned) {
   const previous = history.filter((r) => r.necks[actor]).map((r) => r.necks[r.w === actor ? r.l : r.w]);
   const moves = printed(pg, actor)[big(k) ? 'big' : 'small'];
-  const move = cycle(moves, previous.filter((x) => big(x) === big(k)).length);
+  const move = learned ? moveName(pg, victim, learned).replace(/^The big/, 'Big').toLowerCase() : cycle(moves, previous.filter((x) => big(x) === big(k)).length);
   const hold = /lock|bear hug|headscissors/.test(move),
     strike = /knee|chop|block|dropkick/.test(move);
   const lines =
@@ -105,8 +106,8 @@ export function beats(pg) {
     const history = pg.nights.slice(0, -1).flatMap((n) => n.results);
     list.push(
       { text: cycle(opening, history.filter((r) => r.necks.you).length) },
-      { text: fall(pg, history, x, 'you', necks.you) },
-      { text: fall(pg, history, 'you', x, necks[x]) },
+      { text: fall(pg, history, x, 'you', necks.you, bout.moves?.you) },
+      { text: fall(pg, history, 'you', x, necks[x], bout.moves?.[x]) },
       cover(pg, w, l, hold)
     );
     const fast = lean === w,

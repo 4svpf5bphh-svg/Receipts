@@ -9,7 +9,7 @@
 .money{display:grid;gap:6px;width:100%}.money span{display:flex;justify-content:space-between;align-items:baseline;font:22px/1 var(--g)}.money b{font-weight:400;color:var(--lamp);font-size:27px}
 .match{font:20px/1.25 var(--n);border-block:1px solid #efe4c845;padding:9px 0;width:100%;text-align:center}
 .nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nav button{border:1px solid #efe4c859;background:#0d0a08d9;padding:9px 6px;text-align:center;font:21px/1 var(--g)}.nav small{display:block;font:14px/1.2 "Libre Franklin",sans-serif;color:var(--dim);margin-top:4px}.nav .new small{color:var(--lamp)}
-#pane.cork{background:radial-gradient(#0000 40%,#000a),url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.55 0 0 0 .12 .4 0 0 0 .06 .22 0 0 0 .02 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}.cork .top{background:#1c120ae6}
+#pane.cork{background:url(../art/places/corkboard.jpg) top/100% 100% no-repeat}.cork .top{background:#1c120ae6}
 .pins{position:relative;flex:1}
 .note{--w:284px;display:block;position:absolute;width:var(--w);height:var(--w);background:url(../art/items/note.webp) center/100% 100%;padding:calc(var(--w)*.1) calc(var(--w)*.12) calc(var(--w)*.42);color:#2a1a12;text-align:left;filter:drop-shadow(3px 6px 6px #000a);transition:.35s;isolation:isolate}
 .note::before{content:"";position:absolute;left:50%;top:5%;width:13px;height:13px;border-radius:9px;background:radial-gradient(circle at 35% 30%,#f0776a,#a51f15 60%);box-shadow:2px 3px 3px #0007}
@@ -106,3 +106,13 @@
 .stat button{font-size:14px;color:var(--dim)}
 .rows p span{text-align:right}
 [data-screen=room] .fixture .rows span{color:var(--lamp)}
+
+.shelf{display:grid;gap:8px}
+.shelf button{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;background:#0d0a08e8;border:1px solid #efe4c859;padding:6px 12px 6px 6px;min-height:64px;text-align:left;font:25px/1 var(--g)}
+.shelf .item{width:56px;height:49px;background-size:contain}
+.shelf small{display:block;font:14px/1.2 "Libre Franklin",sans-serif;color:var(--dim);margin-top:3px}
+.shelf u{text-decoration:none;color:var(--lamp)}
+.shelf button:disabled{opacity:.75}
+.room-extras:empty{display:none}
+.room-extras{display:flex;gap:8px}
+.room-extras button{flex:1;min-height:44px;border-top:1px solid #efe4c859;font:18px/1 var(--g)}

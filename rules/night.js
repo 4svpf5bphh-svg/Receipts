@@ -1,7 +1,8 @@
 import { nominate } from './court.js';
 import { T, PARTS } from './table.js';
 import { ask, note, secret, change, seatOf, trust } from './state.js';
-import { owes, pin, open, catchOut, exposeCase } from './receipts.js';
+import { owes, pin, open, catchOut } from './receipts.js';
+import { caseContents } from './cupboard.js';
 import { elect, eligible } from './jobs.js';
 
 export function rooms(S, p) {
@@ -40,7 +41,7 @@ export function* night(S) {
       for (const k of PARTS.slice()
         .sort((a, b) => p.body[a] - p.body[b])
         .slice(0, T.mend))
-        if (p.body[k] < T.start.box) {
+        if (p.body[k] < (p.treatment[k] ? T.lastTreatment - p.treatment[k] : T.start.box)) {
           p.body[k]++;
           p.changes.push({ day: S.day, k: 'body', why: k, n: 1 });
         }
@@ -49,11 +50,13 @@ export function* night(S) {
       trust(p, mate, T.trust.shared);
       if (a.look) {
         const q = seatOf(S, mate);
-        p.cases[mate] = !!q.packed;
-        note(S, [id], 'case', { who: mate, packed: !!q.packed, aim: q.aim, pick: q.pick });
-        note(S, [mate], 'moved', { by: id });
-        exposeCase(S, mate, !!q.packed, [id]);
-        if (q.packed) owes(S, id, mate, 'case', false);
+        const packed = caseContents(S, q, 'room', [id]);
+        if (packed !== null) {
+          p.cases[mate] = packed;
+          note(S, [id], 'case', { who: mate, packed, ...(packed ? { aim: q.aim, pick: q.pick } : {}) });
+          note(S, [mate], 'moved', { by: id });
+          if (packed) owes(S, id, mate, 'case', false);
+        } else note(S, [id], 'lockedCase', { who: mate });
       }
     }
   }
@@ -69,8 +72,9 @@ export function* night(S) {
     if (p.called || S.day < T.cars || S.day > T.lastCall || id === p.id || !S.seats.some((x) => x.id === id)) continue;
     const target = seatOf(S, id);
     p.called = true;
-    note(S, 'all', 'inspection', { by: p.id, who: id, packed: !!target.packed });
-    if (target.packed) {
+    const packed = caseContents(S, target, 'office', []);
+    note(S, 'all', 'inspection', { by: p.id, who: id, packed });
+    if (packed) {
       catchOut(S, id);
       change(S, p, 'word', 1, 'office');
       change(S, p, 'office', 1, 'office');

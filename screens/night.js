@@ -190,7 +190,7 @@ export function night({ pg, q, go }) {
         row(
           'pick',
           N(receipts[i].on),
-          { case: 'Packed', word: 'Broken promise', hurt: 'Hurt', attempt: 'Tried to leave', named: 'False report', caseClaim: 'What they said about the case' }[
+          { case: 'Packed', word: 'Broken promise', hurt: 'Hurt', attempt: 'Tried to leave', named: 'False report', caseClaim: 'What they said about the case', photo: 'The picture' }[
             receipts[i].why
           ],
           '›',

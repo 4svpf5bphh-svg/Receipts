@@ -1,3 +1,4 @@
+import { pictureText } from './cupboard.js';
 import { N, date, aimName } from './start.js';
 
 import { hear, beds, cold } from './ordinary.js';
@@ -16,6 +17,7 @@ export function proof(r) {
   const x = N(r.on),
     y = obj(r.by),
     k = r.proof?.term;
+  if (r.why === 'photo') return pictureText(r.proof);
   if (r.why === 'case') return x + ' packed a case.';
   if (r.why === 'attempt') return x + ' tried to leave ' + y + ' at the garage.';
   if (r.why === 'named') return x + ' named ' + y + ' to the office. The case was empty.';
@@ -65,7 +67,7 @@ export function morningNotes(pg) {
       else rows.push(detail);
     }
     if (e.k === 'case')
-      rows.push(N(e.who) + ' had ' + (e.packed ? 'packed' : 'left the case open') + '. The envelope said “' + aimName(e) + '”.');
+      rows.push(N(e.who) + ' had ' + (e.packed ? 'packed' : 'left the case open') + '.' + (e.aim ? ' The envelope said “' + aimName(e) + '”.' : ''));
     if (e.k === 'moved') rows.push('Your case has been moved.');
   }
   return rows;

@@ -16,7 +16,30 @@ export const SHOWS = [
   { date: 25, town: 'calder', hall: 175 },
   { date: 31, town: 'orrin', hall: 125 }
 ];
+export const GOODS = {
+  boots: { price: 25, uses: 4, public: true },
+  tape: { price: 40, public: true },
+  robe: { price: 30, public: true },
+  razor: { price: 5, uses: 2 },
+  padlock: { price: 15, public: true },
+  case: { price: 20, anonymous: true },
+  camera: { price: 35, anonymous: true }
+};
+export const TAPES = ['slow', 'fast', 'nasty'];
+export const LESSONS = { top: 50, lift: 30 };
 export const T = {
+  shop: [2, 4, 6, 7],
+  shelf: 4,
+  bag: 3,
+  tapes: 3,
+  lessons: [3, 5, 7],
+  alley: 10,
+  lastTreatment: 2,
+  top: 25,
+  lift: 20,
+  topOver: 2,
+  topCare: 2,
+  emptyDoubt: 0.5,
   court: [5, 8],
   summons: 2,
   hands: 3,
@@ -97,6 +120,7 @@ export const T = {
     wrong: -0.7,
     dropped: -1.1,
     exposed: -1.6,
+    alley: -0.4,
     shared: 0.3
   }
 };

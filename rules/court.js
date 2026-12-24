@@ -1,6 +1,7 @@
 import { SEATS, T } from './table.js';
 import { ask, page, change, others, seatOf, note, secret, shuffle, trust } from './state.js';
-import { open, catchOut, exposeCase } from './receipts.js';
+import { open, catchOut } from './receipts.js';
+import { caseContents } from './cupboard.js';
 import { settle, sides } from './deals.js';
 
 const order = (s, tag) => shuffle(SEATS, s.seed + '|' + s.day + '|' + tag);
@@ -125,8 +126,8 @@ export function* verdict(s, votes) {
     jury = others(who),
     hands = jury.filter((x) => votes[x] === true);
   const opened = hands.length >= T.hands,
-    packed = !!p.packed;
-  secret(s, 'trial', { who, hands, packed, opened });
+    packed = opened ? caseContents(s, p, 'court', SEATS) : !!p.packed;
+  secret(s, 'trial', { who, hands, packed, actual: !!p.packed, opened });
   note(s, 'all', 'hands', { who, hands, opened, ...(opened ? { packed } : {}) });
   for (const d of s.deals)
     if (d.day === s.day)
@@ -134,7 +135,6 @@ export function* verdict(s, votes) {
         for (const k of terms)
           if (['open', 'shut'].includes(k)) settle(s, d, a, b, k, hands.includes(a) === (k === 'open') ? 'kept' : 'broken');
   for (const id of hands) trust(p, id, T.trust.wrong);
-  if (opened) exposeCase(s, who, packed, SEATS);
   if (opened && packed) {
     catchOut(s, who);
     for (const id of hands) change(s, seatOf(s, id), 'word', 1, 'court');

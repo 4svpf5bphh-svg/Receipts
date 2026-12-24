@@ -2,6 +2,7 @@ import { hear } from './court.js';
 import { T, SEATS } from './table.js';
 import { ask, note, others, seatOf, secret, shuffle } from './state.js';
 import { shake, valid } from './deals.js';
+import { morningChoice } from './cupboard.js';
 import { ride } from './cars.js';
 
 export function claim(S, by, to, c) {
@@ -17,6 +18,7 @@ export function claim(S, by, to, c) {
   let actual;
   if (problem) actual = { v: S.secret.find((x) => x.k === 'cause' && x.key === c.key).culprit || 'nobody' };
   if (c.k === 'aim') actual = { v: p.aim, pick: p.pick };
+  if (c.k === 'bought') actual = { v: S.secret.some((e) => e.k === 'purchase' && e.who === p.id && e.item === 'case') };
   if (c.k === 'case') actual = { v: !!p.packed };
   if (c.k === 'trust') actual = { v: seatOf(S, by).trust[c.who] >= 0 };
   const heard =
@@ -124,6 +126,7 @@ export function* talking(S) {
     pending[id] = [];
     met[id] = [];
   }
+  for (const id of SEATS) if (plans[id].morning) yield* morningChoice(S, id, plans[id].morning);
   yield* hear(S);
   const free = (a, b) => others(a).includes(b) && !met[a].includes(b);
   const paused = {};
@@ -168,10 +171,16 @@ export function* talking(S) {
       if (SEATS.some((x) => plans[x].wait)) break;
     }
   for (const id of SEATS) {
+    const tried = new Set();
     for (;;) {
       const available = others(id).filter((x) => free(id, x));
       const visitors = pending[id].filter((x) => available.includes(x.from));
-      const choice = yield ask(S, id, 'room', { available, visitors });
+      const choice = yield ask(S, id, 'room', { available, visitors, tried: [...tried] });
+      if (['mattress', 'alley'].includes(choice?.morning) && !tried.has(choice.morning)) {
+        tried.add(choice.morning);
+        yield* morningChoice(S, id, choice.morning);
+        continue;
+      }
       if (!available.includes(choice?.to)) break;
       const incoming = visitors.find((x) => x.from === choice.to);
       const resume = paused[id + '|' + choice.to];

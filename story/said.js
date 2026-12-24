@@ -84,6 +84,7 @@ export function askAbout(k, to, past = false) {
   const he = WHO[to].he;
   const clause = {
     plan: past ? 'what ' + he + ' would do' : 'what ' + he + ' is going to do',
+    bought: 'about the second case',
     case: 'if ' + he + (past ? ' had' : ' has') + ' packed',
     aim: 'why ' + he + ' came',
     trust: 'who to trust',
@@ -100,6 +101,7 @@ export function fact(c, by, to) {
     const whose = name === 'I' ? 'My' : name === 'You' ? 'Your' : name + '’s';
     return whose + ' case is ' + (c.v ? 'packed.' : 'open.');
   }
+  if (c.k === 'bought') return name + (c.v ? ' bought' : ' passed up') + ' the second case.';
   if (c.k === 'aim') return name + ' came to ' + aimWords(c.v, c.pick, to, by) + '.';
   if (c.k === 'blame') return c.v === 'nobody' ? 'Nobody did it on purpose.' : subject(c.v) + ' did it.';
   return 'I ' + (c.v ? 'trust ' : 'wouldn’t trust ') + (c.who === to ? 'you' : WHO[c.who].n) + '.';

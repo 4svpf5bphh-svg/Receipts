@@ -1,4 +1,4 @@
-import { roll, rumour, witnessed, suspicion } from './worth.js';
+import { roll, rumour, witnessed, suspicion, emptyWeight } from './worth.js';
 import { W } from './temper.js';
 import { promises } from '../rules/deals.js';
 
@@ -6,7 +6,7 @@ export function writeName(pg) {
   const p = pg.me;
   const frame = p.packed && roll(pg, 'deflect') < W.frameCourt;
   const risk = (id) =>
-    (witnessed(pg, id) ? 1 : witnessed(pg, id) === false ? -1 : 0) +
+    (witnessed(pg, id) ? 1 : witnessed(pg, id) === false ? -emptyWeight(pg) : 0) +
     (rumour(pg, id) ? W.reportCourt : 0) +
     suspicion(pg, id) -
     W.riskCourt * p.trust[id];
@@ -29,12 +29,13 @@ export function vote(pg, t) {
   const seen = witnessed(pg, who);
   let chance = W.chanceCourt - W.doubtCourt * p.trust[who];
   if (seen) chance += W.factCourt;
+  if (seen === false) chance -= W.factCourt * emptyWeight(pg);
   if (rumour(pg, who)) chance += W.leanCourt;
   for (const e of pg.log)
     if (e.day === pg.day) {
-      if (e.k === 'bench') chance += W.proofCourt;
+      if (e.k === 'bench') chance += e.why === 'photo' ? W.caseCourt : W.proofCourt;
       if (e.k === 'witness' && e.by !== p.id)
-        chance += (e.against ? 1 : -1) * (['case', 'sight', 'heard'].includes(e.kind) ? W.factCourt : W.riskCourt);
+        chance += (e.against ? 1 : -emptyWeight(pg)) * (['case', 'sight', 'heard'].includes(e.kind) ? W.factCourt : W.riskCourt);
       if (e.k === 'defence') {
         if (e.answer === 'open' && !seen) chance -= W.leanCourt;
         const x = e.redirect?.who;

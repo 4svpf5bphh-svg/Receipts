@@ -47,6 +47,13 @@ export function anything(seed) {
         for (const k of terms(q.to, id)) if (valid(pg, id, q.to, give, [...want, k])) want.push(k);
         return { offer: { give, want } };
       }
+      case 'cupboard': {
+        const item = any([null, ...q.shelf.filter((k) => !q.blocked[k])], 'buy');
+        return item ? { item, tape: any(['slow', 'fast', 'nasty'], 'tape') } : null;
+      }
+      case 'mattress':
+      case 'alley':
+        return any([null, ...q.choices], q.ask);
       case 'card':
         if (q.jury)
           return { ...Object.fromEntries(Object.entries(q.allowed).map(([k, xs]) => [k, any(xs, k)])), jury: coin('jury') };

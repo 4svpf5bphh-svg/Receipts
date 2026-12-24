@@ -9,6 +9,7 @@ import { count, payUp } from './house.js';
 import { officiate, roadJobs } from './incidents.js';
 import { calls } from './phone.js';
 import { night } from './night.js';
+import { cupboard, photos, finishTreatment } from './cupboard.js';
 import { ending } from './endings.js';
 
 export function* tour(S) {
@@ -36,6 +37,7 @@ export function* tour(S) {
     const results = t.matches.map((m) => fight(S, m, cards, leans[m.w]));
     secret(S, 'shirt', { who: t.ref, bent: Object.values(cards[t.ref] || {}).some(Boolean), card: cards[t.ref] });
     count(S, results, over, cards[t.tin]?.take);
+    finishTreatment(S);
     for (const id of SEATS) yield ask(S, id, 'show');
     yield* verdict(S, votes);
     if (S.tin >= 0) yield* payUp(S);
@@ -45,7 +47,9 @@ export function* tour(S) {
       S.end = 'under';
       break;
     }
+    yield* cupboard(S);
     yield* roadJobs(S);
+    yield* photos(S, cards);
     S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin, bank: S.bank, late: t.late };
     if (S.tin < 0) {
       S.end = 'under';

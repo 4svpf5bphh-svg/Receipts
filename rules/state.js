@@ -81,6 +81,10 @@ export function newTour(seed, setup = {}) {
       late: false,
       trust: Object.fromEntries(others(id).map((x) => [x, 0])),
       cases: {},
+      bag: {},
+      learned: id === 'presidente' ? ['top'] : [],
+      treatment: {},
+      patched: null,
       changes: []
     });
   }
@@ -112,7 +116,10 @@ export function page(S, id) {
   return {
     day: S.day,
     luck: hash(S.seed + '|' + S.day + '|' + id + '|luck').toString(T.radix),
-    me: { ...p, body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases }, changes: p.changes.slice() },
+    me: {
+      ...p, body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases },
+      bag: { ...p.bag }, learned: p.learned.slice(), treatment: { ...p.treatment }, changes: p.changes.slice()
+    },
     seats: S.seats.map(({ id, over, word, caught, limp, out }) => ({
       id,
       over,

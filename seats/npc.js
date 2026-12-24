@@ -1,17 +1,18 @@
 import { writeName, testify, vote } from './court.js';
-import { T } from '../rules/table.js';
+import { T, LESSONS } from '../rules/table.js';
 import { haul } from '../rules/cars.js';
 import { TEMPER, W } from './temper.js';
 import { card, bedtime, call } from './mind.js';
 import { approach, respond, say } from './words.js';
 import { roll } from './worth.js';
+import { buy, morningChoice, camera } from './spend.js';
 import { others } from '../rules/state.js';
 export function answer(q, t = TEMPER[q.seat]) {
   const pg = q.page,
     p = pg.me;
   switch (q.ask) {
     case 'approach':
-      return approach(pg, t);
+      return { ...approach(pg, t), morning: morningChoice(pg) };
     case 'talk':
       return respond(q, t);
     case 'question':
@@ -28,8 +29,14 @@ export function answer(q, t = TEMPER[q.seat]) {
       return roll(pg, 'bench') < t.honest ? 0 : null;
     case 'sentence':
       return q.choices[0];
+    case 'cupboard':
+      return buy(q, t);
+    case 'mattress':
+      return q.choices.find((k) => p.cash >= LESSONS[k]);
+    case 'alley':
+      return q.choices[0];
     case 'card':
-      return q.jury ? { ...card(pg, t), jury: vote(pg, t) } : card(pg, t);
+      return { ...card(pg, t), ...(p.bag.camera ? { camera: camera(pg) } : {}), ...(q.jury ? { jury: vote(pg, t) } : {}) };
     case 'owed':
       return q.can && roll(pg, 'pay|' + q.to) < t.honest;
     case 'debt':

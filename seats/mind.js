@@ -41,6 +41,7 @@ export function card(pg, t) {
               : p.aim === 'kingmaker'
                 ? W.king
                 : 0;
+  const learned = p.body.back && die('learned') < W.learned * (1 + trust * W.brave) ? p.learned[0] : null;
   const big = p.body.back && die('big') < W.big + W.brave * trust + (p.aim === 'lastrun' ? W.last : 0) - (p.body.neck ? 0 : W.neck);
   const promised = (k) => keeps && terms.some((x) => x.k === k);
   const care = promised('care') || die('care') < t.care + W.caution + W.protect * trust;
@@ -49,7 +50,7 @@ export function card(pg, t) {
   const hold = p.body.hands && !promised('light') && die('hold') < t.tight + need * W.force - W.nice * trust + (told ? W.bait : 0);
   const up = p.body.knee && (!promised('stay') || need >= W.need) && die('up') < t.nerve + need;
   return {
-    neck: big ? 'big' : 'small',
+    neck: learned || (big ? 'big' : 'small'),
     treat: hurt ? 'hurt' : care ? 'care' : 'liberty',
     finish: win ? (hold ? 'hold' : 'light') : up ? 'up' : 'stay'
   };

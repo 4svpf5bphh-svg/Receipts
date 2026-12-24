@@ -1,3 +1,4 @@
+import { lessons, alley } from '../rules/cupboard.js';
 import { hearing } from './court.js';
 import { account } from './you.js';
 import { read, portrait, crew, back, row } from './steps.js';
@@ -221,10 +222,15 @@ export function room(ctx) {
       ' · ' +
       (tags('you') || 'Your scores') +
       '</small></button></div>' +
-      btn('ring', 'Go to the ring'),
+      '<div class="room-extras">' +
+      (lessons(pg).length && !q.tried?.includes('mattress') ? '<button data-a="mattress">Rev has put a mattress down ›</button>' : '') +
+      (alley(pg).length && !q.tried?.includes('alley') ? '<button data-a="alley">There’s a man in the alley ›</button>' : '') +
+      '</div>' + btn('ring', 'Go to the ring'),
     {
       charge: () => (t.trial ? hearing(pg, close, true) : card()),
       ring: () => go(null),
+      mattress: () => go({ morning: 'mattress' }),
+      alley: () => go({ morning: 'alley' }),
       meet,
       card,
       cars,

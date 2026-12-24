@@ -2,35 +2,45 @@ import { T } from './table.js';
 import { seatOf, throwFor, tick, change, trust, note, secret, matchOf } from './state.js';
 import { incident } from './incidents.js';
 import { open, owes } from './receipts.js';
+import { use } from './cupboard.js';
 import { verdict, ringTerms, sides, settle } from './deals.js';
 
 export function options(pg) {
   const p = pg.me,
     t = pg.tonight;
-  if (t.tin === p.id) return { take: T.take };
-  if (t.ref === p.id) return Object.fromEntries(t.matches.map((m) => [m.w, [null, m.w, m.l]]));
+  const extra = p.bag.camera ? { camera: [null, ...pg.seats.filter((x) => x.id !== p.id).map((x) => x.id)] } : {};
+  if (t.tin === p.id) return { take: T.take, ...extra };
+  if (t.ref === p.id) return { ...Object.fromEntries(t.matches.map((m) => [m.w, [null, m.w, m.l]])), ...extra };
   const m = matchOf(t, p.id);
-  if (!m) return {};
+  if (!m) return extra;
   return {
-    neck: p.body.back ? ['small', 'big'] : ['small'],
+    neck: p.body.back ? ['small', 'big', ...p.learned] : ['small'],
     treat: ['care', 'liberty', 'hurt'],
-    finish: m.w === p.id ? (p.body.hands ? ['light', 'hold'] : ['light']) : p.body.knee ? ['stay', 'up'] : ['stay']
+    finish: m.w === p.id ? (p.body.hands ? ['light', 'hold'] : ['light']) : p.body.knee ? ['stay', 'up'] : ['stay'],
+    ...extra
   };
 }
-function catchFall(S, p, q, big, treat, r) {
+function catchFall(S, p, q, move, treat, r) {
+  const big = move !== 'small';
+  const learned = ['top', 'lift'].includes(move);
   const risk = !q.body.shoulder ? T.shoulder : big ? T.wrong : 0;
+  if (learned) tick(S, q, 'shoulder');
   if (treat === 'care' && throwFor(S, 'catch|' + p.id) >= risk) {
     if (big) {
-      tick(S, q, 'shoulder');
-      change(S, p, 'over', 1, 'big');
+      if (!learned) tick(S, q, 'shoulder');
+      change(S, p, 'over', move === 'top' ? T.topOver : 1, move);
+      if (move === 'lift') change(S, q, 'over', 1, 'lift');
     }
     trust(p, q.id, big ? T.trust.big : T.trust.small);
-    r.points += big ? T.big : T.small;
+    r.points += learned ? T[move] : big ? T.big : T.small;
     return big ? 'big' : 'small';
   }
   incident(S, 'drop', [q.id], treat === 'care' ? null : q.id, { victim: p.id });
   tick(S, p, 'neck');
-  if (big) tick(S, p, 'back');
+  const boots = use(p, 'boots');
+  if (move === 'top') p.out = S.day + 1;
+  if (move === 'lift') tick(S, q, 'back');
+  if (big && !boots) tick(S, p, 'back');
   if (treat === 'hurt') {
     const receipt = open(S, q.id, p.id)[0];
     if (receipt) receipt.open = false;
@@ -56,7 +66,9 @@ export function fight(S, m, cards, lean = null) {
     [w, l],
     [l, w]
   ])
-    r.necks[p.id] = catchFall(S, p, q, cards[p.id].neck === 'big', cards[q.id].treat, r);
+    r.necks[p.id] = catchFall(S, p, q, cards[p.id].neck || 'small', cards[q.id].treat, r);
+  const learned = [w, l].filter((p) => ['top', 'lift'].includes(cards[p.id].neck));
+  if (learned.length) r.moves = Object.fromEntries(learned.map((p) => [p.id, cards[p.id].neck]));
   if (hold) {
     tick(S, w, 'hands');
     l.held = true;

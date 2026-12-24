@@ -20,7 +20,8 @@ const topics = {
   plan: 'Tonight’s finish',
   aim: 'What they came for',
   trust: 'Who to trust',
-  case: 'A packed case'
+  case: 'A packed case',
+  bought: 'The second case'
 };
 const slot = (side, label, xs, to) =>
   `<div class="slot"><p>${label}</p>${Array.from(
@@ -73,11 +74,12 @@ function say(ctx, to, v, send) {
           trust: 'Who I trust',
           other: 'Tell about somebody else'
         };
+    if (pg.log.some((e) => e.k === 'shelfGone' && e.item === 'case')) qs.bought = v.ask ? 'Did you buy the second case?' : 'What I bought';
     if (pg.log.some((e) => e.k === 'trouble')) qs.blame = v.ask ? 'Who do you think did it?' : 'Say who did it';
     return stage(
       v.ask ? 'Ask ' + N(to) : 'Tell ' + N(to),
       Object.keys(v.other ? topics : qs).filter(
-        (k) => (k !== 'blame' || !v.other) && (k !== 'case' || pg.day >= T.cars) && (k !== 'plan' || !who || canPlan(who))
+        (k) => (k !== 'blame' || !v.other) && (k !== 'bought' || qs.bought) && (k !== 'case' || pg.day >= T.cars) && (k !== 'plan' || !who || canPlan(who))
       ),
       (k) => (v.other ? topics : qs)[k],
       (k) => {
@@ -136,6 +138,9 @@ function say(ctx, to, v, send) {
           : ['count', 'take'];
       return stage(N(c.who), xs, action, (x) => next({ v: x }));
     }
+    if (c.k === 'bought')
+      return stage('The second case', ['yes', 'no'], (x) => x === 'yes' ? 'Bought it' : 'Passed it up',
+        (x) => c.who === 'you' ? send({ tell: { ...c, v: x === 'yes', src: 'say' } }) : next({ v: x === 'yes' }));
     if (c.k === 'trust' && c.who === to)
       return stage(
         'Your word',

@@ -22,7 +22,23 @@ export const TEMPER = {
   birdie: profile(0.48, 0.95, 0.5, 0.55, 0.7, 0.2, 0.9, 0.02, 1, 0, 0.3),
   ox: profile(0.4, 0.95, 0.08, 0.3, 0.85, 0.08, 1, 0.05, 1, 0.65, 0.25)
 };
+export const SPEND = {
+  you: { boots: 0.7, tape: 0.8, robe: 0.65, razor: 0.4, padlock: 0.45, case: 0.55, camera: 0.4, learn: 0.65 },
+  vic: { boots: 0.5, tape: 0.35, robe: 0.25, razor: 0.2, padlock: 1, case: 0.65, camera: 0.6, learn: 0.35 },
+  silk: { boots: 0.3, tape: 0.98, robe: 1.3, razor: 0.4, padlock: 0.3, case: 0.95, camera: 0.4, learn: 0.45 },
+  colt: { boots: 0.55, tape: 0.5, robe: 0.45, razor: 0.25, padlock: 0.4, case: 0.5, camera: 0.6, learn: 1 },
+  birdie: { boots: 1.2, tape: 0.5, robe: 0.3, razor: 0.3, padlock: 0.5, case: 0.64, camera: 0.45, learn: 0.6 },
+  ox: { razor: 1, learn: 0 },
+  presidente: { boots: 0.3, tape: 1, robe: 1.2, razor: 0.15, padlock: 0.5, case: 0.55, camera: 0.35, learn: 0.5 }
+};
 export const W = {
+  shopNoise: 0.6,
+  shopFloor: 0.48,
+  alley: 0.22,
+  learned: 0.55,
+  boots: 0.16,
+  camera: 0.32,
+  padlock: 0.15,
   sayOpen: 0.34,
   sayPoint: 0.67,
   frameCourt: 0.95,
@@ -30,6 +46,7 @@ export const W = {
   noiseCourt: 1.1,
   chanceCourt: 0.375,
   factCourt: 0.39,
+  caseCourt: 1,
   proofCourt: 0.65,
   leanCourt: 0.18,
   pointCourt: 0.23,

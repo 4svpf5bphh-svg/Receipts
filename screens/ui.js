@@ -4,6 +4,8 @@ import { WHO } from '../story/people.js';
 export const $ = (q) => document.querySelector(q);
 const pane = $('#pane'),
   PLACE = {
+    cupboard: 'cupboard',
+    barn: 'barn',
     court: 'court',
     drive: 'drive',
     arena: 'curtain',
@@ -21,6 +23,8 @@ const pane = $('#pane'),
     board: 'board'
   };
 const SOUND = {
+  cupboard: 'locker',
+  barn: 'ring',
   court: 'locker',
   drive: 'car',
   carnight: 'car',
