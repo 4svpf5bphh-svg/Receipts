@@ -37,6 +37,7 @@ Each step is a whole game, from the first night to the last page.
 | **1, fourth round. One thing at a time** | `12-one-thing-at-a-time.md`: one decision on each screen, a short paper, a notice board with handwritten notes | Did you ever wonder what you were being asked? |
 | **1, fifth round. Court** | `13-court.md`: the owner asked for it to come next, ahead of step 2. It is no longer in step 4 | Who did you put in court, and were you right? |
 | **2, sixth round. Something to buy, and something for the poster** | `14-money-and-ring.md`: most of the row below, and the camera from step 4. Its section 8 says what is left for the round after | What did you buy so that somebody would trust you, and did it work? |
+| **2, seventh round. The man from the office** | `15-the-office.md`: what the owner's season showed, then the list, the slate, the hat, good and bad guys. That is the end of the row below | When somebody drove off, did you think "I should have seen that"? |
 | **2. The money and the ring** | The cupboard, moves, the cage, the collar, falls count anywhere, colour, pills, the slate, a push and being buried, the hat, good and bad | What did you buy so that somebody would trust you? |
 | **3. The six, better** | Nothing new. More for them to say, more that they do to each other, and whatever step 1 and 2 showed was thin | Who did you leave, and did you feel bad? |
 | **4. The knives and the road** | Court, the office, Doreen, the microphone, the camera, night troubles, ribs, the road stories, home, a night out | What will you tell your mates about? |
