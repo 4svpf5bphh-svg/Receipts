@@ -126,7 +126,11 @@ test('house rules · plain files, no hidden services or tuning outside the table
           assert.doesNotMatch(s, /(?:^|[^\w])(?:\d*\.\d+|[2-9]|[1-9]\d+)\b/m, path);
       }
       if (folder === 'story' && f !== 'lastpage.js') assert.doesNotMatch(s, /\.secret|truthOf/);
-      if (!['tools', 'tests'].includes(folder)) assert.doesNotMatch(s, /https?:\/\/|fetch\(|WebSocket/);
+      if (!['tools', 'tests'].includes(folder)) {
+        const clipFetch = "fetch('art/clips/'";
+        if (path === 'screens/film.js') assert.equal(s.split(clipFetch).length, 2);
+        assert.doesNotMatch(path === 'screens/film.js' ? s.replace(clipFetch, '') : s, /https?:\/\/|fetch\s*\(|WebSocket/);
+      }
     }
   }
   assert.doesNotMatch(readFileSync('index.html', 'utf8'), /https?:\/\//);

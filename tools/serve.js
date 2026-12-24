@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL('..', import.meta.url)),
     '.js': 'text/javascript',
     '.css': 'text/css',
     '.webp': 'image/webp',
+    '.mp4': 'video/mp4',
     '.jpg': 'image/jpeg'
   };
 createServer(async (q, r) => {

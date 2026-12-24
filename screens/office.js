@@ -1,7 +1,7 @@
 import { T } from '../rules/table.js';
 import { N, date, town } from '../story/start.js';
 import { quote } from '../story/said.js';
-import { draw, face, btn, esc, place } from './ui.js';
+import { draw, face, btn, esc, place, held } from './ui.js';
 import { back, crew, portrait, row } from './steps.js';
 
 const office = (text) => face('office', '<p class="say">' + esc(text) + '</p>');
@@ -59,7 +59,7 @@ export function officeRequest({ q, go }) {
 
 export function hat({ q, go }) {
   place('locker');
-  draw('<div class="head">After the show</div><h2>The hat is going round</h2>' +
+  draw('<div class="head">After the show</div>' + held('hat', '<h2>The hat is going round</h2>') +
     '<p>The company is $' + q.gap + ' short. The amounts are folded.</p><div class="options">' +
     q.amounts.map((n, i) => row('gift', ['Nothing', 'Something', 'What you can'][i], '', n ? '$' + n : '›', n)).join('') +
     '</div>', { gift: (n) => go(Number(n)) }, 'steps');

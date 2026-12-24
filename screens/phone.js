@@ -6,14 +6,16 @@ import { balance } from '../rules/state.js';
 import { haul } from '../rules/cars.js';
 import { N, date } from '../story/start.js';
 import { left, mirror, coffees } from '../story/road.js';
+import { film } from './film.js';
 const check = (yes, label, detail = '') => `<p><b>${yes ? 'Yes' : 'No'}</b>${label}<span>${detail}</span></p>`;
 
 export function phone({ q, pg, go }) {
   const p = pg.me,
     c = q.checks,
     m = q.mate ? N(q.mate) : null;
-  place('phone');
-  const garage = () =>
+  place('garageCar');
+  const garage = () => {
+    place('garageCar');
     draw(
       '<h2>Fallow Cross garage</h2><p class="say">' +
         (m ? m + ' goes in for the coffees. ' : '') +
@@ -26,6 +28,7 @@ export function phone({ q, pg, go }) {
       { walk: numbers, wait: () => go(false), sit: () => go('sit') },
       'steps'
     );
+  };
   const reason = p.called
     ? 'Call spent'
     : p.caught
@@ -39,7 +42,8 @@ export function phone({ q, pg, go }) {
             : !c.packed
               ? 'Pack the night before'
               : 'Leave ' + m + ' behind';
-  const numbers = () =>
+  const numbers = () => {
+    place('phone').then(() => film('phonebox-rain', true));
     draw(
       back('Walk away') +
         '<h2>One call. Who to?</h2>' +
@@ -69,6 +73,7 @@ export function phone({ q, pg, go }) {
       },
       'steps'
     );
+  };
   const confirm = () =>
     draw(
       back('Put it down') +
@@ -116,9 +121,11 @@ export async function outside({ pg, go, g }) {
     return done((last('bank')?.who === 'you' ? 'You banked $' + last('bank').n + ' and gained 1 Word. ' : '') + line, 'guard');
   }
   if (gone?.mate === 'you') {
-    await place('phone');
+    await place('garageCar');
     snd.silence();
+    void film('garage-leaving');
     await pause(3000);
+    await place('garage');
     done(left[mate], 'left', 'Wait');
     $('#plate').classList.add('snow');
   } else if (gone?.id === 'you') {
@@ -134,7 +141,7 @@ export async function outside({ pg, go, g }) {
     }
     draw('<h2>“Yes?”</h2>');
     await pause(800);
-    await place('carnight');
+    await place('mirror');
     snd.signal('leave');
     done(mirror(mate, g.S.seats.find((x) => x.id === mate).trust.you), 'gone', 'The gate');
   } else if (engaged.includes('you')) {

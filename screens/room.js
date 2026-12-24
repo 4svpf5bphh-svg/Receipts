@@ -5,7 +5,7 @@ import { read, portrait, crew, back, row } from './steps.js';
 import { notices, pinned } from './notes.js';
 import { matchOf } from '../rules/state.js';
 import { problem } from '../story/trouble.js';
-import { draw, btn, small, place } from './ui.js';
+import { draw, btn, small, place, cargoIcon } from './ui.js';
 import { SEATS, T } from '../rules/table.js';
 import { seatOf } from '../rules/state.js';
 import { haul } from '../rules/cars.js';
@@ -85,7 +85,7 @@ export function room(ctx) {
   const tags = (x) =>
     Object.entries({ Tin: t.tin, Keys: t.keys, Belt: pg.belt, Shirt: t.ref })
       .filter(([, id]) => id === x)
-      .map(([k]) => k)
+      .map(([k]) => k === 'Shirt' ? k : cargoIcon(k.toLowerCase()) + ' ' + k)
       .join(' · ');
   const close = () => room({ ...ctx, v: { seen: true } });
   const card = () => {

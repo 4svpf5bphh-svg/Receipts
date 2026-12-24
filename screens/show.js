@@ -13,7 +13,7 @@ export function show({ pg, v, go, view }) {
     b = list[i],
     n = pg.nights.at(-1);
   if (!b) {
-    place('count');
+    place(n.results.some((r) => r.title && r.win === 'you') ? 'beltUp' : 'count');
     const slips = pg.log.filter((e) => e.day === pg.day && e.k === 'word');
     return draw(
       '<h2>The house</h2>' +
@@ -33,7 +33,8 @@ export function show({ pg, v, go, view }) {
       { next: () => go(null) }
     );
   }
-  place(pg.tonight.matches.some((m) => m.kind === 'barn') ? 'barn' : 'ring');
+  const kind = b.kind || n.results.find((r) => r.necks.you)?.kind;
+  place(['barn', 'cage', 'collar'].includes(kind) ? kind : 'ring');
   const reveal = () => {
     snd.hit(b.count ? 'count' : 'big');
     draw(
@@ -52,6 +53,7 @@ export function money({ pg, q, v, view, go }) {
     yes = (label, can) => (can ? btn('yes', label) : '');
   place('office');
   if (q.ask === 'debt') {
+    place('collector');
     if (v.ask)
       return draw(
         '<h2>Who has $' +
@@ -92,6 +94,7 @@ export function money({ pg, q, v, view, go }) {
     );
   const pay = p.changes.find((e) => e.day === pg.day && e.why === 'pay');
   const receipt = pg.log.find((e) => e.day === pg.day && e.k === 'payment');
+  if (receipt && !receipt.paid) place('collector');
   const repayment = pg.log.find((e) => e.day === pg.day && e.k === 'slatePay');
   draw(
     `<div class="paper"><h3>Your envelope · $${pay.n}</h3>${receipt ? '<p>' + burdens[p.burden][1] + (receipt.paid ? ' · $' + receipt.n + ' paid' : ' · $' + p.arrears + ' next time') + '</p>' : ''}

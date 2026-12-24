@@ -11,10 +11,16 @@ const terms = {
 const offerFor = (kind) => ({ give: [kind], want: [kind] });
 
 export function specialOffer(ctx, prepared) {
-  const { q, pg, go, view } = ctx;
+  const { q, pg, go, view, v } = ctx;
   const kinds = lines(pg, 'you', q.to).filter((k) => T.specials.includes(k));
   const incoming = !prepared && q.offer?.give.find((k) => kinds.includes(k));
-  place('arena');
+  const picked = kinds.includes(v.specialKind) && v.specialKind;
+  place(incoming || picked || 'arena');
+  if (picked) return draw(
+    back('What goes on the poster?') + '<h2>' + terms[picked][0] + '</h2><p>' + terms[picked][1] + '</p>' +
+    row('offer', 'Make the offer'),
+    { back: () => view({ ...v, specialKind: null }), offer: () => go({ offer: offerFor(picked) }) }, 'steps'
+  );
   draw(
     back(N(q.to)) +
     (incoming
@@ -23,6 +29,6 @@ export function specialOffer(ctx, prepared) {
     kinds.map((k) => row('pick', incoming === k ? 'Shake on it' : terms[k][0], terms[k][1], '›', k)).join('') +
     row('ordinary', 'An ordinary match'),
     { back: () => view({ home: true }), ordinary: () => incoming ? go({ no: 'price' }) : view({ home: true }),
-      pick: (k) => go(k === incoming ? { yes: true } : { offer: offerFor(k) }) }, 'steps'
+      pick: (k) => k === incoming ? go({ yes: true }) : view({ ...v, specialKind: k }) }, 'steps'
   );
 }

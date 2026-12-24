@@ -6,7 +6,7 @@ import { toCode } from '../solo/game.js';
 export function end({ g, v, view, again }) {
   const S = g.S,
     p = S.seats[0];
-  place(S.gone === 'you' ? 'office' : S.left === 'you' ? 'phone' : S.gone ? 'locker' : 'ring');
+  place(S.gone === 'you' ? 'office' : S.left === 'you' ? 'garage' : S.gone ? 'locker' : 'ring');
   const sections = summary(S, g.trail).flatMap((s) => {
       const chunks = [[]];
       for (const line of s.lines) {

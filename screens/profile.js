@@ -41,7 +41,7 @@ export function programme(pg, close, id, fromTalk = false) {
       (id === 'you' ? '<h2>' + esc(p.name) + '</h2><p>' + esc(p.fin) + '</p>' :
         face(id, '<h2>' + esc(p.name) + '</h2><p>Finisher · ' + esc(p.fin) + '</p>')) +
       '<div class="profile-numbers">' + stats.map(([n, k]) => '<span><b>' + n + '</b>' + k + '</span>').join('') + '</div>' +
-      ps([kit.concat(jobs).join(' '), 'From ' + p.home + ' · ' + p.years + (Number(p.years) ? ' years' : ''), p.style].map(esc)) +
+      ps([kit.concat(jobs).join(' '), 'From ' + p.home.replace(/^The /, 'the ') + ' · ' + p.years + (Number(p.years) ? ' years' : ''), p.style].map(esc)) +
       row('know', 'What you know') + btn('next', 'Next · ' + N(next)),
     { close, know: () => topics(), next: () => programme(pg, close, next, fromTalk) }, 'steps person-page'
   );

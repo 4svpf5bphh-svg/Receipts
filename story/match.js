@@ -164,7 +164,7 @@ export function beats(pg) {
   for (const r of n.results)
     if (r !== bout) {
       const hurt = Object.keys(r.necks).filter((id) => !['small', 'big'].includes(r.necks[id]));
-      list.push({ text: N(r.w) + ' v ' + N(r.l), second: result(pg, r) + (hurt.length ? ' ' + names(hurt) + ' got hurt.' : '') });
+      list.push({ kind: r.kind, text: N(r.w) + ' v ' + N(r.l), second: result(pg, r) + (hurt.length ? ' ' + names(hurt) + ' got hurt.' : '') });
     }
   return list;
 }

@@ -1,4 +1,4 @@
-import { draw, btn, face, place, ps } from './ui.js';
+import { draw, btn, face, place, ps, item } from './ui.js';
 import { row, pages, back } from './steps.js';
 import { N, date } from '../story/start.js';
 import { obj } from '../story/plain.js';
@@ -150,6 +150,7 @@ export function court({ q, pg, go, v, view }) {
       'steps'
     );
   const result = last('hands');
+  if (result.opened) place('votes');
   const items = result.opened ? unpack(result.who, result.packed) : [];
   const i = v.item || 0;
   if (i) {
@@ -161,7 +162,7 @@ export function court({ q, pg, go, v, view }) {
         i +
         ' of ' +
         items.length +
-        '</p><h2>' +
+        '</p>' + (result.packed ? item('packed', 'big') : '') + '<h2>' +
         items[i - 1] +
         '</h2>' +
         (end ? '<p>' + verdict(result) + '</p>' : '') +

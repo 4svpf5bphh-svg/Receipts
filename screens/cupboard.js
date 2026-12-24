@@ -48,7 +48,7 @@ export function purchase({ q, go }) {
     btn('next', q.bought ? 'Put it in your bag' : 'Keep your $' + GOODS[q.item].price), { next: () => go(null) });
 }
 export function mattress({ pg, q, go }) {
-  place('ring');
+  place('mattress');
   const details = {
     top: ['Off the top', 'With Rev. If you fall wrong, you miss the next show.'],
     lift: ['The big lift', 'With Dutch. If it goes wrong, both backs take it.']
@@ -60,7 +60,7 @@ export function mattress({ pg, q, go }) {
   { learn: go, pass: () => go(null) });
 }
 export function alley({ q, go }) {
-  place('arena');
+  place('alley');
   pages(back('Leave it', 'pass') + '<h2>There’s a man in the alley</h2><p>It works tonight. You won’t get the box back.</p>',
     q.choices, (k) => row('pick', N(k), '', '$' + T.alley, k), { pick: go, pass: () => go(null) }, 3, 'options');
 }

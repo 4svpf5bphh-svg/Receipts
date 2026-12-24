@@ -1,4 +1,4 @@
-import { place, draw, btn, face } from './ui.js';
+import { place, draw, btn, face, cargoIcon } from './ui.js';
 import { haul } from '../rules/cars.js';
 import { T } from '../rules/table.js';
 import { N, town } from '../story/start.js';
@@ -33,7 +33,7 @@ export function road({ pg, go, v, view }) {
   draw(
     `<div class="head">The road to ${town(pg.day + 1)}</div><div class="space"></div>
     ${mate ? face(mate, line) : line}
-    <button class="check load" data-a="load" aria-expanded="${!!v.details}">${cargo.map((x) => `<p><b>$${x.value}</b>The ${x.k}<span>${N(x.owner)}</span></p>`).join('')}
+    <button class="check load" data-a="load" aria-expanded="${!!v.details}">${cargo.map((x) => `<p><b>$${x.value}</b><span>${cargoIcon(x.k)} The ${x.k}</span><span>${N(x.owner)}</span></p>`).join('')}
     <p><b>$${value}</b>In car · Need $${T.ask(pg.day)}<span>${hot ? 'Enough' : mate ? '' : 'Alone'}</span></p></button>
     ${btn('stop', hot || (!pg.tonight.late && pg.day >= T.phone && pg.tonight.tin === 'you' && !pg.me.called) ? 'Stop at the garage' : 'Drive on')}
     ${(hot || pg.tonight.late) && !v.details ? '<p>' + detail + '</p>' : ''}`,

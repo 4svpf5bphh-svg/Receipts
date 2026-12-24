@@ -1,4 +1,5 @@
 // The pieces that every screen is made of.
+import { stopFilm } from './film.js';
 import * as snd from './sound.js';
 import { WHO } from '../story/people.js';
 export const $ = (q) => document.querySelector(q);
@@ -20,6 +21,18 @@ const pane = $('#pane'),
     office: 'office',
     bar: 'bar',
     phone: 'phonebox',
+    garage: 'garage',
+    garageCar: 'garage-car',
+    town: 'town',
+    mirror: 'mirror',
+    mattress: 'mattress',
+    alley: 'alley',
+    cage: 'cage',
+    collar: 'collar',
+    votes: 'votes',
+    boiler: 'boiler',
+    collector: 'collector',
+    beltUp: 'belt-up',
     board: 'board'
   };
 const SOUND = {
@@ -30,10 +43,22 @@ const SOUND = {
   carnight: 'car',
   room: 'motel',
   phone: 'motel',
+  garage: 'motel',
+  garageCar: 'motel',
   bar: 'locker',
   tin: 'locker',
   count: 'locker',
   office: 'locker',
+  town: 'motel',
+  mirror: 'car',
+  mattress: 'locker',
+  alley: 'arena',
+  cage: 'ring',
+  collar: 'ring',
+  votes: 'locker',
+  boiler: 'locker',
+  collector: 'locker',
+  beltUp: 'ring',
   board: 'locker'
 };
 const PEOPLE = Object.keys(WHO).filter((k) => WHO[k].full && k !== 'you'),
@@ -60,7 +85,9 @@ export const warm = async () => {
   for (const f of ITEMS) new Image().src = `art/items/${f}.jpg`;
 };
 export async function place(k) {
+  if (requested !== k) stopFilm();
   requested = k;
+  document.body.dataset.place = k;
   if (shown === k) return;
   await fetchPic(k);
   if (requested !== k) return;
@@ -88,6 +115,7 @@ export function face(id, h, big = '', action) {
     <i style="background-image:url(art/faces/${src}.jpg)"></i></${tag}><div>${h}</div></div>`;
 }
 export const item = (k, c = '') => `<i class="item ${c}" style="background-image:url(art/items/${k}.jpg)"></i>`;
+export const cargoIcon = (k) => item(k === 'tin' ? 'tin-open' : k, 'cargo-icon');
 /* a heading with a thing beside it */
 export const held = (k, h) => `<div class="who"><div>${h}</div>${item(k, 'big')}</div>`;
 export const small = (id) =>

@@ -1,5 +1,5 @@
 import { sentence } from '../story/court.js';
-import { esc, draw, btn, place } from './ui.js';
+import { esc, draw, btn, place, item } from './ui.js';
 import { T } from '../rules/table.js';
 import { date, town, N } from '../story/start.js';
 import { price } from '../story/plain.js';
@@ -54,7 +54,7 @@ export function paper({ pg, go, v, view }) {
     const bed = pg.log.findLast((e) => e.k === 'slept');
     place(bed?.bed === 'car' ? 'carnight' : 'room');
     return draw(
-      '<h2>' +
+      (pg.log.some((e) => e.day === d - 1 && e.k === 'case' && e.packed) ? item('packed', 'big') : '') + '<h2>' +
         (bed?.mate ? 'You shared with ' + N(bed.mate) : bed?.bed === 'bed' ? 'A room of your own' : 'You slept in the car') +
         '</h2>' +
         morningNotes(pg)
@@ -64,12 +64,12 @@ export function paper({ pg, go, v, view }) {
       { wake: () => view({ paper: true }) }
     );
   }
-  place('motel');
+  place('town');
   const board = pinned(pg)[0]?.day === d - 1;
   const sales = pg.log.filter((e) => e.day === d - 1 && e.k === 'shelfGone')
     .map((e) => e.item === 'case' ? 'second case' : 'camera');
   const hat = pg.log.find((e) => e.k === 'hatTotal' && e.day === d);
-  const news = (hat ? '<p>Rev counted $' + hat.total + ' in the hat.</p>' : '') + (sales.length ? '<p>The ' + sales.join(' and ') + ' ' + (sales.length === 1 ? 'has' : 'have') + ' gone from the cupboard.</p>' : '');
+  const news = (hat ? '<p>' + item('hat') + ' Rev counted $' + hat.total + ' in the hat.</p>' : '') + (sales.length ? '<p>The ' + sales.join(' and ') + ' ' + (sales.length === 1 ? 'has' : 'have') + ' gone from the cupboard.</p>' : '');
   draw(
     '<div class="paper"><p class="name">The Courier</p><div class="date">' +
       date(d) +
