@@ -33,6 +33,12 @@ export const SPEND = {
 };
 export const W = {
   special: 0.72,
+  putInWord: 0.63,
+  buryWord: 0.55,
+  borrow: 0.61,
+  helpOffice: 0.86,
+  hat: 0.38,
+  turn: 0.32,
   cageTrust: 0.15,
   collarTrust: 0.1,
   barnSelf: 0.54,

@@ -20,6 +20,7 @@ export function lines(pg, a, b) {
   if (t.ref === a && matchOf(t, b)?.kind !== 'cage' && matchOf(t, b)) out.push('bend', 'straight');
   if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b)) out.push('ride');
   if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
+  if (T.list.includes(pg.day) && (!p || p.office > 0)) out.push('putInWord');
   if (t.trial && t.trial !== a) out.push('open', 'shut');
   if (t.trial !== a && open(pg, b, a).some((r) => r.why === 'case')) out.push('unpack');
   if (open(pg, a, b).length) out.push('tear', 'quiet');
@@ -82,7 +83,7 @@ export function shake(S, a, b, give, want) {
       if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open).open = false;
       if (k === 'favour') S.favours.push({ by: x, to: y, open: true });
       d.fate[x + k] =
-        ringTerms.includes(k) || T.specials.includes(k) || k.startsWith('after') || ['quiet', 'vote', 'open', 'shut'].includes(k) ? 'pending' : 'kept';
+        ringTerms.includes(k) || T.specials.includes(k) || k.startsWith('after') || ['quiet', 'vote', 'open', 'shut', 'putInWord'].includes(k) ? 'pending' : 'kept';
     }
   S.deals.push(d);
   note(S, [a, b], 'deal', { a, b, give, want });

@@ -38,6 +38,16 @@ export function say(pg, t, k, who, to, key) {
     return null;
   }
   if (k === 'case') return { ...c, v: !lie && !!p.packed };
+  if (k === 'slate') return { ...c, v: lie ? !p.slate : !!p.slate };
+  if (k === 'buried') {
+    const did = pg.log.some((e) => e.k === 'myWord' && e.who === to && e.kind === 'bury');
+    return { ...c, target: to, v: lie ? !did : did };
+  }
+  if (k === 'officeUp') {
+    const last = pg.nights.findLastIndex((n) => n.results.some((r) => [r.w, r.l].includes(id))) + 1;
+    const asked = pg.log.some((e) => e.day === last && e.k === 'officeAskedUp');
+    return { ...c, v: lie ? !asked : asked };
+  }
   if (k === 'bought') {
     const bought = !!p.bag.case || pg.log.some((e) => e.k === 'decoyUsed');
     return { ...c, v: lie ? !bought : bought };
@@ -109,7 +119,9 @@ export function approach(pg, t) {
     .filter((x) => x.id !== id && x.id !== to && x.id !== pg.tonight.tin && !x.caught)
     .sort((a, b) => b.word - a.word)[0];
   const tell =
-    pg.day >= T.phone && rival && roll(pg, 'gossip') < W.gossip && (id === 'vic' || id === 'silk')
+    id === 'colt' && p.changes.some((e) => e.day === pg.day - 1 && e.why === 'hat' && -e.n === T.hat.amounts.at(-1))
+      ? { k: 'hatGift', who: id, v: T.hat.amounts.at(-1), src: 'say' }
+      : pg.day >= T.phone && rival && roll(pg, 'gossip') < W.gossip && (id === 'vic' || id === 'silk')
       ? say(pg, t, 'case', rival.id, to)
       : say(pg, t, to === foe ? 'plan' : 'aim', id, to);
   return { to, offer: { give, want }, tell, rides };

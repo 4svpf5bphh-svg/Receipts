@@ -19,6 +19,13 @@ export function claim(S, by, to, c) {
   if (problem) actual = { v: S.secret.find((x) => x.k === 'cause' && x.key === c.key).culprit || 'nobody' };
   if (c.k === 'aim') actual = { v: p.aim, pick: p.pick };
   if (c.k === 'bought') actual = { v: S.secret.some((e) => e.k === 'purchase' && e.who === p.id && e.item === 'case') };
+  if (c.k === 'hatGift') actual = { v: S.secret.findLast((e) => e.k === 'hat' && e.day < S.day)?.gifts[p.id] || 0 };
+  if (c.k === 'slate') actual = { v: !!p.slate };
+  if (c.k === 'buried') actual = { v: S.secret.some((e) => e.k === 'recommend' && e.by === p.id && e.who === c.target && e.kind === 'bury') };
+  if (c.k === 'officeUp') {
+    const n = S.nights.findLast((n) => n.results.some((m) => [m.w, m.l].includes(p.id)));
+    actual = { v: !!n && S.secret.some((e) => e.k === 'officeRequest' && e.who === p.id && e.day === S.nights.indexOf(n) + 1 && e.request.kind === 'up') };
+  }
   if (c.k === 'case') actual = { v: !!p.packed };
   if (c.k === 'trust') actual = { v: seatOf(S, by).trust[c.who] >= 0 };
   const heard =

@@ -7,6 +7,7 @@ import { N } from './start.js';
 import { cashOf } from '../rules/deals.js';
 
 export const terms = {
+  putInWord: 'Put in a word for you',
   cage: 'Make it a cage',
   collar: 'Make it a dog collar',
   name: 'Write your name',
@@ -31,6 +32,7 @@ export function promise(k, to) {
   return (
     {
       care: 'Look after ' + N(to),
+      putInWord: 'Put in a word for ' + N(to),
       name: 'Write ' + N(to) + '’s name',
       bend: 'Count for ' + N(to),
       vote: 'Name ' + N(to) + ' for the tin',
@@ -91,6 +93,9 @@ export function askAbout(k, to, past = false) {
   const clause = {
     plan: past ? 'what ' + he + ' would do' : 'what ' + he + ' is going to do',
     bought: 'about the second case',
+    buried: 'who was named to the office',
+    officeUp: 'whether the office wanted a stolen finish',
+    slate: 'about the slate',
     case: 'if ' + he + (past ? ' had' : ' has') + ' packed',
     aim: 'why ' + he + ' came',
     trust: 'who to trust',
@@ -108,6 +113,10 @@ export function fact(c, by, to) {
     const whose = name === 'I' ? 'My' : name === 'You' ? 'Your' : name + '’s';
     return whose + ' case is ' + (c.v ? 'packed.' : 'open.');
   }
+  if (c.k === 'hatGift') return name + ' put $' + c.v + ' in the hat.';
+  if (c.k === 'slate') return (name === 'I' ? 'I am' : name === 'You' ? 'You are' : name + ' is') + (c.v ? ' on' : ' off') + ' the slate.';
+  if (c.k === 'officeUp') return c.v ? 'The office told ' + (name === 'I' ? 'me' : name === 'You' ? 'you' : WHO[c.who].him) + ' to get up.' : 'The office never asked.';
+  if (c.k === 'buried') return name + (c.v ? ' asked' : ' didn’t ask') + ' him to bury ' + (c.target === to ? 'you' : obj(c.target)) + '.';
   if (c.k === 'bought') return name + (c.v ? ' bought' : ' passed up') + ' the second case.';
   if (c.k === 'aim') return name + ' came to ' + aimWords(c.v, c.pick, to, by) + '.';
   if (c.k === 'blame') return c.v === 'nobody' ? 'Nobody did it on purpose.' : subject(c.v) + ' did it.';

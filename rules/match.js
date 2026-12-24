@@ -56,7 +56,7 @@ function catchFall(S, p, q, move, treat, r) {
   trust(p, q.id, big ? T.trust.wrong : T.trust.dropped);
   return big ? 'wrong' : 'dropped';
 }
-export function fight(S, m, cards, lean = null) {
+export function fight(S, m, cards, lean = null, protectedByOffice = false) {
   const w = seatOf(S, m.w),
     l = seatOf(S, m.l);
   if (m.kind === 'cage') lean = null;
@@ -83,7 +83,7 @@ export function fight(S, m, cards, lean = null) {
   if (m.kind === 'barn') {
     r.lean = null;
     barn(S, r, w, l, cards, lean);
-  } else ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal });
+  } else ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice });
   colourResult(S, r, w, l);
   for (const d of S.deals)
     if (d.day === S.day)
@@ -117,7 +117,7 @@ export function fight(S, m, cards, lean = null) {
   return r;
 }
 
-function ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal }) {
+function ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice }) {
   if (hold) {
     tick(S, w, 'hands');
     l.held = true;
@@ -126,18 +126,20 @@ function ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal
   if (up) tick(S, l, 'knee');
   if (robbed) {
     l.robs++;
-    change(S, l, 'office', -T.robbedOffice, 'robbed');
-    change(S, w, 'over', -1, 'robbed');
+    if (!protectedByOffice) change(S, l, 'office', -T.robbedOffice, 'robbed');
+    if (w.alignment !== 'good') change(S, w, 'over', -1, 'robbed');
     if (deal) change(S, l, 'word', -T.robbedWord, 'robbed');
     trust(w, l.id, deal ? T.trust.betrayed : T.trust.robbed);
   } else change(S, l, 'office', 1, 'booked');
   r.points += robbed ? T.robbed : hold ? 0 : T.finish;
   if (lean) {
     r.points -= T.bent;
-  } else if (!hold) change(S, win, 'over', 1, 'win');
+  }
+  if (robbed && win.alignment === 'bad') change(S, win, 'over', T.badOver, 'robbed');
+  else if (!lean && !hold) change(S, win, 'over', 1, 'win');
   win.lost = 0;
   if (++lose.lost >= T.losses) {
-    change(S, lose, 'over', -1, 'twice');
+    if (!robbed || lose.alignment !== 'good') change(S, lose, 'over', -1, 'twice');
     lose.lost = 0;
   }
   if (m.title) S.belt = win.id;

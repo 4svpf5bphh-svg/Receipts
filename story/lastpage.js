@@ -1,3 +1,4 @@
+import { officeRecord } from './office.js';
 import { warning } from './warning.js';
 import { goods, pictureText } from './cupboard.js';
 import {records} from './court.js';
@@ -226,9 +227,10 @@ export function summary(S, trail) {
   return [
     { title: 'Why it ended this way', lines: why(S, S.seats[0]) },
     { title: 'How close it came', lines: closeCalls(S) },
-    ...(S.gone && S.gone !== 'you' ? [{ title: 'What gave them away', lines: warning(S) }] : []),
+    ...(S.gone && S.gone !== 'you' ? [{ title: 'What gave them away', lines: warning(S, S.secret) }] : []),
     ...(key.length ? [{ title: 'What mattered', lines: key }] : []),
     ...records(S.secret),
+    ...officeRecord(S.secret),
     ...(cupboard.length ? [{ title: 'The cupboard and the barn', lines: cupboard }] : []),
     ...S.seats.slice(1).map((p) => ({ title: N(p.id), id: p.id, lines: [...why(S, p), hidden(S, p)] }))
   ];

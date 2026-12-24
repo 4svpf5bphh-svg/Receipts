@@ -1,3 +1,4 @@
+import { officeTopics, officeReplies } from './office-talk.js';
 import { specialOffer } from './specials.js';
 import { pages, row, read, back as previousLink } from './steps.js';
 import { programme } from './profile.js';
@@ -75,6 +76,7 @@ function say(ctx, to, v, send) {
           trust: 'Who I trust',
           other: 'Tell about somebody else'
         };
+    if (!v.other) Object.assign(qs, officeTopics(pg, v.ask));
     if (pg.log.some((e) => e.k === 'shelfGone' && e.item === 'case')) qs.bought = v.ask ? 'Did you buy the second case?' : 'What I bought';
     if (pg.log.some((e) => e.k === 'trouble')) qs.blame = v.ask ? 'Who do you think did it?' : 'Say who did it';
     return stage(
@@ -121,6 +123,10 @@ function say(ctx, to, v, send) {
       (who) => (v.ask ? send({ ask: { k: c.k, who } }) : next({ who }))
     );
   if (c.v == null) {
+    const reply = officeReplies[c.k];
+    if (reply) return stage(reply[0], ['yes', 'no'], (x) => reply[x === 'yes' ? 1 : 2],
+      (x) => send({ tell: { ...c, src: 'say', v: x === 'yes', ...(c.k === 'buried' ? { target: to } : {}) } }));
+
     if (c.k === 'aim')
       return stage(
         N(c.who),
@@ -170,7 +176,7 @@ export function question(ctx) {
   if (v.claim) return say(ctx, q.from, v, (a) => go(a.tell));
   const subject = q.who === q.from ? WHO[q.from].him : q.who === 'you' ? 'you' : N(q.who);
   draw(
-    face(q.from, '<h3>' + topics[q.k] + ' about ' + subject + '</h3>', '', 'profile') +
+    face(q.from, '<h3>' + (topics[q.k] || officeReplies[q.k]?.[0]) + ' about ' + subject + '</h3>', '', 'profile') +
       btn('talk', 'Tell them') +
       btn('leave', 'Say nothing'),
     {
@@ -219,7 +225,10 @@ export function talk(ctx) {
         : atBench(pg, to, 'quiet')
       : quote(last)
     : atBench(pg, to, 'hello');
-  const text = previous?.a?.tell ? 'You said ' + quote({ by: 'you', to, c: previous.a.tell }) + ' ' + voice.heard : greeting;
+  const told = previous?.a?.tell;
+  const denial = last?.c?.k === 'officeUp' || told?.k === 'officeUp';
+  const text = (told ? 'You said ' + quote({ by: 'you', to, c: told }) + (denial ? '' : ' ' + voice.heard) : greeting) +
+    (denial ? ' The office says he has no idea what anybody means.' : '');
   const phrase = (keys, side) =>
     keys.map((k) => fill(voice[side][k.replace(/\d/g, '')] || '', { n: k.replace(/\D/g, '') })).find(Boolean);
   const pitch = q.offer ? [phrase(q.offer.give, 'want'), phrase(q.offer.want, 'give')].filter(Boolean).join(' ') : '';

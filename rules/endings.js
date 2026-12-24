@@ -14,7 +14,7 @@ export function aimed(S, p, left = null, going = false) {
     case 'kingmaker':
       return wonBelt(S, p.pick) && left !== p.pick;
     case 'shepherd':
-      return p.gave >= T.fund && !seatOf(S, p.pick).arrears && left !== p.pick && S.gone !== p.pick;
+      return p.gave >= T.fund && !seatOf(S, p.pick).arrears && !seatOf(S, p.pick).slate && left !== p.pick && S.gone !== p.pick;
     case 'lastrun':
       return p.great;
     case 'draw':
@@ -28,7 +28,7 @@ export function ending(S) {
   for (const p of S.seats) {
     if (S.gone === p.id) p.end = S.clear ? (S.good ? 'win' : 'away') : 'lost';
     else if (S.left === p.id) p.end = 'left';
-    else if (p.arrears || (!alive && !(p.aim === 'receipt' && aimed(S, p)))) p.end = 'lost';
+    else if (p.arrears || p.slate || (!alive && !(p.aim === 'receipt' && aimed(S, p)))) p.end = 'lost';
     else p.end = aimed(S, p, S.left) ? 'win' : 'standing';
   }
   return S;

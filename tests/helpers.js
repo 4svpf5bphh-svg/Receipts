@@ -47,7 +47,19 @@ export function anything(seed) {
         for (const k of terms(q.to, id)) if (valid(pg, id, q.to, give, [...want, k])) want.push(k);
         return { offer: { give, want } };
       }
+      case 'officeList':
+        return any([null, ...q.names.map((who) => ({ who, kind: coin('push') ? 'push' : 'bury' }))], 'word');
+      case 'officeRequest':
+      case 'slate':
+        return coin(q.ask);
+      case 'alignment':
+        return any(['good', 'bad'], 'alignment');
+      case 'turn':
+        return any(['sorry', 'enjoy'], 'turn');
+      case 'hat':
+        return any(q.amounts, 'gift');
       case 'cupboard': {
+        if (q.loan && coin('loan')) return { borrow: true };
         const item = any([null, ...q.shelf.filter((k) => !q.blocked[k])], 'buy');
         return item ? { item, tape: any(['slow', 'fast', 'nasty'], 'tape') } : null;
       }

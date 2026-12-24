@@ -1,3 +1,4 @@
+import { officeList, booking, slate, officeRequest, hat, alignment, turn } from './office.js';
 import { cupboard, purchase, mattress, alley, picture } from './cupboard.js';
 import { court } from './court.js';
 import { results } from '../story/goals.js';
@@ -23,6 +24,7 @@ const screens = {
   ),
   approach: paper,
   cupboard, purchase, mattress, alley, picture,
+  officeList, booking, slate, officeRequest, hat, alignment, turn,
   room,
   talk,
   question,

@@ -67,14 +67,16 @@ for (const [label, actor] of [
   });
 test('bank covers losses, counts towards survival and blocks a passenger without spending their call', () => {
   const s = setup();
+  const reserve = T.note * s.day;
+  s.tin = reserve + 50;
   run(calls(s), (q) => (q.seat === 'you' ? 'bank' : true));
-  assert.equal(s.bank, 350);
+  assert.equal(s.bank, reserve + 50);
   assert.equal(s.tin, 0);
   assert.equal(phone(s, seatOf(s, 'vic')).value, 0);
   assert.ok(s.seats[0].called && !seatOf(s, 'vic').called && s.receipts[0].why === 'attempt');
   s.tin = -50;
   cover(s);
-  assert.equal(s.bank, 300);
+  assert.equal(s.bank, reserve);
   assert.equal(s.tin, 0);
   run(night(s), () => ({ office: 'vic' }));
   assert.ok(!s.log.some((x) => x.event.by === 'you' && x.event.k === 'inspection'));

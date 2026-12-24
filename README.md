@@ -28,9 +28,13 @@ The ending reveals the names and the contents of cases that stayed shut. Where a
 
 The cupboard opens after shows 2, 4, 6 and 7. After the envelopes, seal one bid or keep your cash for the next payment. Your programme records what you wear and what you’ve learned. Your own page also has your bag. On training mornings, look for Rev’s mattress in the room. You can ask your opponent to put a cage or a dog collar on the poster from show 4. At Dry Fork, each wrestler writes a name for the finish in the barn.
 
+## The man from the office
+
+On shows three and six you can spend 1 Office to recommend a push or a burial. The slate lends $20 at a time when you’re short, with $10 coming out of each envelope. You can choose what the crowd calls you after the first envelope, then turn once after stealing a win. When the company is close to the bank’s mark, you may be asked to put money in the hat.
+
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-5`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C5. or R5. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-6`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C6. or R6. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 
@@ -48,8 +52,9 @@ The code contains the seed, setup and answers. It keeps the chosen move and omit
 - `node spec/sim.mjs step1` runs the design's reference model for The Call. `node spec/sim.mjs` runs its full reference model. Both are independent of the playable game.
 - With the static helper running, `node tools/ui.js review` plays four seasons and a muted missed-payment scenario by touch in Chromium at 390 × 664 and 420 × 790 and writes the review pictures. Omit the directory to leave the pictures alone. The test host needs Playwright and Chromium. Use `NODE_PATH` for an external Playwright installation, `CHROMIUM` for a browser executable and `URL` for a different local address.
 
-- Run `node tools/money-ui.js` against the static helper to check the new screens at both phone sizes. Pass an output directory to save screenshots. Use `RECEIPTS_ROUND=money npm run seasons -- 4000 'money: buy what you can' 'money: buy nothing'` for the paired spending comparison.
+- Run `node tools/office-ui.js` for the office screens, or `node tools/money-ui.js` for the cupboard and match screens. Run `RECEIPTS_ROUND=office npm run seasons -- 4000` for the office balance comparisons.
+- Pass an output directory to either touch script to save screenshots at phone size. Use `RECEIPTS_ROUND=money npm run seasons -- 4000 'money: buy what you can' 'money: buy nothing'` for the paired spending comparison.
 
 ## Source
 
-The design and build order live in [spec](spec/4-build.md). This build covers step 1 and the round-six portion of step 2. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other six answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.
+The design and build order live in [spec](spec/4-build.md). This build covers steps 1 and 2. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other six answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.

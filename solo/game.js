@@ -5,14 +5,15 @@ import { newTour, page } from '../rules/state.js';
 import { tour } from '../rules/tour.js';
 import { answer as npc } from '../seats/npc.js';
 
-const KEY = 'receipts-call-5';
+const KEY = 'receipts-call-6';
 export const newCompany = 'That season is from an older game. Start a new season.';
 
 export const load = () => {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s?.v === 5) return s;
+    if (s?.v === 6) return s;
     return s ||
+      localStorage.getItem('receipts-call-5') ||
       localStorage.getItem('receipts-call-4') ||
       localStorage.getItem('receipts-call-3') ||
       localStorage.getItem('receipts-call-2') ||
@@ -30,7 +31,7 @@ export const keep = (s) => {
     /* a private window. The game still works, and is forgotten */
   }
 };
-export const newSave = (seed, name) => ({ v: 5, seed, name, setup: {}, answers: [] });
+export const newSave = (seed, name) => ({ v: 6, seed, name, setup: {}, answers: [] });
 
 export class Game {
   constructor(save) {
@@ -54,6 +55,14 @@ export class Game {
     while (!r.done && r.value.seat !== 'you') {
       const q = r.value;
       const answer = q.seat ? npc(q) : undefined;
+      if (q.ask === 'approach') {
+        const seen = q.page.log.filter((e) => e.packed && e.day >= q.page.day - 1 && ['case', 'sight'].includes(e.k));
+        for (const who of new Set(seen.map((e) => e.who))) {
+          const reply = npc({ ...q, ask: 'question', k: 'case', who, from: 'you' });
+          if (reply?.v === true && reply.src === 'saw')
+            secret(this.S, 'wouldTell', { by: q.seat, who });
+        }
+      }
       // Re-run a computer juror's actual decision without each statement.
       // Only the ending reads these comparisons. Never guess a human's motive.
       if (q.jury)
@@ -95,13 +104,13 @@ export async function toCode({ seed, setup, answers }) {
   if (setup.print) setup = { ...setup, print: { move: setup.print.move } };
   const u = new TextEncoder().encode(JSON.stringify([seed, setup, answers]));
   try {
-    return 'C5.' + b64(await through(u, new CompressionStream('deflate-raw')));
+    return 'C6.' + b64(await through(u, new CompressionStream('deflate-raw')));
   } catch {
-    return 'R5.' + b64(u);
+    return 'R6.' + b64(u);
   } // an old phone can't squash it
 }
 export async function fromCode(code) {
-  if (!/^[CR]5\./.test(code.trim())) throw new Error(newCompany);
+  if (!/^[CR]6\./.test(code.trim())) throw new Error(newCompany);
   const u = un64(code.trim().slice(3)),
     [seed, setup, answers] = JSON.parse(
       new TextDecoder().decode(code.trim().startsWith('C') ? await through(u, new DecompressionStream('deflate-raw')) : u)

@@ -134,3 +134,4 @@
 .profile-numbers{display:flex;text-align:center;border-block:1px solid #efe4c845;padding:6px 0;font-size:14px}
 .profile-numbers span{flex:1}
 .profile-numbers b{display:block;font:28px/1 var(--g)}
+.shop-links{display:flex;align-items:center}

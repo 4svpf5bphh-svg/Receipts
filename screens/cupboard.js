@@ -1,3 +1,4 @@
+import { slate } from './office.js';
 import { GOODS, TAPES, LESSONS, T } from '../rules/table.js';
 import { later } from '../rules/state.js';
 import { goods, tapeNames, pictureText } from '../story/cupboard.js';
@@ -12,6 +13,8 @@ const tile = (action, image, name, detail, price, value, disabled) =>
 export function cupboard({ pg, q, v, view, go }) {
   place('cupboard');
   const item = v.item;
+  if (v.loan) return slate({ q: { short: item ? GOODS[item].price - pg.me.cash : Math.max(0, (T.due[pg.day + 1] || 0) + pg.me.arrears - pg.me.cash) },
+    go: () => go({ borrow: true }), close: () => view(item ? { item } : {}) });
   const shelf = () => view({});
   if (item === 'tape')
     return draw(back('Shelf') + '<h2>Which one is you?</h2><div class="shelf">' +
@@ -20,7 +23,8 @@ export function cupboard({ pg, q, v, view, go }) {
   if (item)
     return draw(back('Shelf') + '<h2>' + goods[item][0] + '</h2><p class="say">' + goods[item][1] + '</p>' +
       (GOODS[item].anonymous ? '<p>They’ll see that it’s gone from the shelf.</p>' : '') +
-      btn('buy', 'Buy it for $' + GOODS[item].price), { back: shelf, buy: () => go({ item }) });
+      (q.blocked[item] === 'cash' ? btn('loan', 'Ask him to lend you it') : btn('buy', 'Buy it for $' + GOODS[item].price)),
+      { back: shelf, buy: () => go({ item }), loan: () => view({ item, loan: true }) });
   const due = Object.keys(T.due).map(Number).find((d) => d > pg.day);
   const debt = due ? ' You owe $' + (pg.me.arrears + later(pg.day)[0]) + ' on ' + date(due) + '.' : '';
   draw('<div class="head">After the show<span>You have $' + pg.me.cash + '</span></div>' +
@@ -29,9 +33,10 @@ export function cupboard({ pg, q, v, view, go }) {
       why[q.blocked[k]] || ({
         boots: 'Four drops', tape: 'Up 1 Over', robe: 'Up 1 Over', razor: 'Works twice',
         padlock: 'Keeps your case shut', case: 'One clean shirt', camera: 'One picture'
-      }[k]), GOODS[k].price, k, !!q.blocked[k])).join('') +
-    '</div><button class="link" data-a="pass">Keep your money</button>',
-  { item: (k) => view({ item: k }), pass: () => go(null) }, 'shop');
+      }[k]), GOODS[k].price, k, !!q.blocked[k] && !(q.loan && q.blocked[k] === 'cash' && k !== 'tape'))).join('') +
+    '</div><div class="shop-links"><button class="link" data-a="pass">Keep your money</button>' +
+    (q.loan ? '<button class="link" data-a="loan">Ask him to lend you it</button>' : '') + '</div>',
+  { item: (k) => view({ item: k }), pass: () => go(null), loan: () => view({ loan: true }) }, 'shop');
 }
 
 export function purchase({ q, go }) {

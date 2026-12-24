@@ -34,7 +34,7 @@ export async function missedPayment(browser, url, inspect, dir, viewport) {
       return tap(action, value);
     }
     assert.ok(i >= 0, action + ' ' + value + ' in ' + s.text);
-    await p.locator('#pane button').nth(i).tap();
+    await p.locator('#pane button:not([disabled])').nth(i).tap();
   }
   await tap('burden', 'business');
   await tap('pick', '0');
@@ -56,12 +56,12 @@ export async function missedPayment(browser, url, inspect, dir, viewport) {
   let paid = false,
     hammer = false,
     collected = false;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 120; i++) {
     const s = await read();
     if (s.screen === 'room') await tap('ring');
     else if (s.screen === 'night') {
       const a = s.buttons.find((b) => ['bed', 'pack', 'vote', 'seal', 'pass'].includes(b.a));
-      await tap(a.a, a.a === 'bed' ? 'bed' : a.a === 'pack' ? 'false' : a.v);
+      await tap(a.a, a.a === 'bed' && s.buttons.some((b) => b.a === 'bed' && b.v === 'bed') ? 'bed' : a.a === 'pack' ? 'false' : a.v);
     } else if (s.screen === 'road' && s.buttons.some((b) => b.a === 'stop')) {
       await tap('load');
       await tap('load');
@@ -79,7 +79,17 @@ export async function missedPayment(browser, url, inspect, dir, viewport) {
       assert.match(s.text, /knee/);
       collected = true;
       break;
-    } else if (s.screen === 'approach') await tap(s.buttons.find((b) => ['wake', 'room', 'close'].includes(b.a)).a);
+    } else if (s.screen === 'cupboard') {
+      const buys = s.buttons.filter((b) => b.a === 'item' && !b.t.includes('You’re short'));
+      const item = ['tape', 'camera', 'robe', 'boots', 'case', 'padlock', 'razor'].find((k) => buys.some((b) => b.v === k));
+      if (s.buttons.some((b) => b.a === 'buy')) await tap('buy');
+      else if (item) await tap('item', item);
+      else await tap('pass');
+    } else if (s.screen === 'end') break;
+    else if (['officeList', 'slate'].includes(s.screen)) await tap('pass');
+    else if (s.screen === 'officeRequest') await tap('no');
+    else if (s.screen === 'booking') await tap('next');
+    else if (s.screen === 'approach') await tap(s.buttons.find((b) => ['wake', 'room', 'close'].includes(b.a)).a);
     else await p.locator('#pane button:not([data-a=back])').first().tap();
   }
   assert.ok(paid && hammer && collected);

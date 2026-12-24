@@ -28,6 +28,7 @@ function goal(S, p) {
     x = obj(p.pick),
     friend = seatOf(S, p.pick),
     went = S.gone === id;
+  const friendDebt = friend ? friend.arrears + friend.slate : 0;
   const best = Math.max(...S.seats.map((q) => q.over));
   const leader = names(S.seats.filter((q) => q.over === best).map((q) => q.id));
   const reason = {
@@ -52,7 +53,7 @@ function goal(S, p) {
       (p.gave ? '$' + p.gave : 'nothing') +
       '. ' +
       N(p.pick) +
-      (friend?.arrears ? ' still owed $' + friend.arrears + '.' : ' paid up.') +
+      (friendDebt ? ' still owed $' + friendDebt + '.' : ' paid up.') +
       (S.left === p.pick ? ' Being left at the garage ruled that out.' : S.gone === p.pick ? ' But ' + x + ' left.' : ''),
     lastrun:
       `needed a match from night ${T.great} on with two big, safe falls and the booked finish. ` +
@@ -73,7 +74,7 @@ export function why(S, p) {
     ? p.id === 'you'
       ? 'You paid up.'
       : ''
-    : n + ' still owed ' + burdens[p.burden][1].toLowerCase() + ' $' + p.arrears + '.';
+    : n + ' still owed ' + burdens[p.burden][1].toLowerCase() + ' $' + (p.arrears + p.slate) + '.';
   const condition = went
     ? 'The car and cash had to cover everything through Christmas.'
     : S.left === p.id

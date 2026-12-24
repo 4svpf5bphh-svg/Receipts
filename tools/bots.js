@@ -233,3 +233,46 @@ export function player(kind, packed, checks) {
     return a;
   };
 }
+
+export function playTowards(aim, base) {
+  return (q) => {
+    const a = base(q);
+    const pg = q.page, p = pg.me, t = pg.tonight;
+    const m = t.matches.find((x) => [x.w, x.l].includes(p.id));
+    if (q.ask === 'officeList' && aim === 'company' && p.office <= T.loyal + 1) return null;
+    if (q.ask === 'officeList' && aim === 'kingmaker') return { who: p.pick, kind: 'push' };
+    if (q.ask === 'officeList' && ['climber', 'draw'].includes(aim)) {
+      const rival = pg.seats.filter((x) => x.id !== p.id).sort((a, b) => b.over - a.over)[0];
+      return { who: rival.id, kind: 'bury' };
+    }
+    if (q.ask === 'card') {
+      if (aim === 'climber' && m?.title) {
+        if (q.allowed.finish.includes('up')) a.finish = 'up';
+        if (q.allowed.finish.includes('hold')) a.finish = 'hold';
+      }
+      if (aim === 'outlaw' && m && p.robs < T.outlaw && q.allowed.finish?.includes('up')) a.finish = 'up';
+      if (aim === 'receipt' && q.jury && t.trial === p.pick) a.jury = witnessed(pg, p.pick) !== false;
+      if (aim === 'lastrun' && m && pg.day >= T.great && !p.great && q.allowed.neck?.includes('big')) {
+        a.neck = 'big';
+        a.finish = q.allowed.finish[0];
+        a.treat = 'care';
+      }
+      if (aim === 'draw' && m && q.allowed.neck?.includes('big')) {
+        a.neck = q.allowed.neck.at(-1);
+        if (q.allowed.colour) a.colour = true;
+      }
+      if (aim === 'company') {
+        if (q.allowed.take) a.take = 0;
+        if (m && q.allowed.treat?.includes('care')) a.treat = 'care';
+        if (m?.l === p.id && q.allowed.finish.includes('stay')) a.finish = 'stay';
+      }
+    }
+    if (q.ask === 'cupboard' && ['draw', 'climber'].includes(aim)) {
+      const item = ['tape', 'robe'].find((k) => q.shelf.includes(k) && !q.blocked[k] && p.cash >= 100);
+      if (item) return { item, tape: 'slow' };
+    }
+    if (q.ask === 'hat' && aim === 'company') return q.amounts.at(-1);
+    if (q.ask === 'help' && aim === 'shepherd' && q.who === p.pick) return q.can;
+    return a;
+  };
+}

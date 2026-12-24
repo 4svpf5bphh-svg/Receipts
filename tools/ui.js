@@ -160,6 +160,12 @@ async function run([goal, { seed, ring, day }]) {
         reloaded = true;
       }
       i = has('seal') ? find('seal') : has('other') ? find('other') : text.includes('What will you let') ? bs.findLastIndex((x) => x.a === 'pick') : find('pick');
+    } else if (['officeList', 'slate'].includes(s)) {
+      i = find('pass');
+    } else if (s === 'officeRequest') {
+      i = find('no');
+    } else if (s === 'booking') {
+      i = find('next');
     } else if (s === 'cupboard') {
       i = find('pass');
     } else if (s === 'purchase' || s === 'picture') {
@@ -233,7 +239,7 @@ async function run([goal, { seed, ring, day }]) {
       if (!has('back')) {
         await photo('last');
         const savedDay = await p.evaluate(
-          () => JSON.parse(localStorage.getItem('receipts-call-5')).answers.filter((x) => x[0] === 'card').length
+          () => JSON.parse(localStorage.getItem('receipts-call-6')).answers.filter((x) => x[0] === 'card').length
         );
         assert.equal(savedDay, day);
       }

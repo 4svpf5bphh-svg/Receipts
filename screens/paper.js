@@ -13,6 +13,8 @@ function headline(pg) {
   const events = pg.log.filter((e) => e.day === pg.day - 1);
   const served = pg.log.find((e) => e.k === 'served' && e.day === pg.day);
   if (served) return sentence(served);
+  const news = pg.log.find((e) => e.k === 'turn' && e.day === pg.day);
+  if (news) return N(news.who) + (news.who === 'you' ? ' turn ' : ' turns ') + news.alignment;
   const n = pg.nights.at(-1);
   const caught = events.find((e) => e.k === 'engaged' || (e.k === 'inspection' && e.packed));
   const hurt = events.find(
@@ -66,7 +68,8 @@ export function paper({ pg, go, v, view }) {
   const board = pinned(pg)[0]?.day === d - 1;
   const sales = pg.log.filter((e) => e.day === d - 1 && e.k === 'shelfGone')
     .map((e) => e.item === 'case' ? 'second case' : 'camera');
-  const news = sales.length ? '<p>The ' + sales.join(' and ') + ' ' + (sales.length === 1 ? 'has' : 'have') + ' gone from the cupboard.</p>' : '';
+  const hat = pg.log.find((e) => e.k === 'hatTotal' && e.day === d);
+  const news = (hat ? '<p>Rev counted $' + hat.total + ' in the hat.</p>' : '') + (sales.length ? '<p>The ' + sales.join(' and ') + ' ' + (sales.length === 1 ? 'has' : 'have') + ' gone from the cupboard.</p>' : '');
   draw(
     '<div class="paper"><p class="name">The Courier</p><div class="date">' +
       date(d) +

@@ -18,7 +18,7 @@ export function inspect() {
     const box = el.getBoundingClientRect();
     if (el.clientWidth && el.scrollWidth > el.clientWidth + 1) problems.push('overflow ' + el.className);
     if (box.left < -1 || box.right > innerWidth + 1) problems.push('outside ' + el.className);
-    if (parseFloat(getComputedStyle(el).fontSize) < 12.5) problems.push('small text ' + el.className);
+    if (parseFloat(getComputedStyle(el).fontSize) < 14) problems.push('small text ' + el.className);
   }
   for (const b of document.querySelectorAll('button')) {
     if (!b.getClientRects().length) continue;

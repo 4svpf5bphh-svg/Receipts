@@ -15,7 +15,7 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
           ' about ' +
           N(a.ask.who) +
           '’s ' +
-          { plan: 'plan', blame: 'account of the incident', case: 'case', aim: 'reason for coming', trust: 'reputation', bought: 'second case' }[
+          { plan: 'plan', blame: 'account of the incident', case: 'case', aim: 'reason for coming', trust: 'reputation', bought: 'second case', buried: 'word to the office', slate: 'slate', officeUp: 'match' }[
             a.ask.k
           ] +
           '.'

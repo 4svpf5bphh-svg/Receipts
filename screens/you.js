@@ -17,6 +17,11 @@ const info = {
   arrears: 'If you fall behind they come back with a hammer.'
 };
 const reason = {
+  slate: 'Borrowed',
+  slatePay: 'Off the slate',
+  officeDeclined: 'Turned down the office',
+  putInWord: 'Put in a word',
+  hat: 'Into the hat',
   truck: 'Truck on time',
   paid: 'Payment',
   gave: 'Given away',
@@ -61,6 +66,7 @@ export function account(ctx, close) {
         { back: you, more: () => read('Hurts', list, () => details(k)) },
         'steps'
       );
+    if (k === 'arrears' && p.slate) list.unshift('On the slate · $' + p.slate);
     if (k === 'arrears') list.unshift(...Object.entries(T.due).map(([d, n]) => date(+d) + ' · $' + n));
     read(N(k), [info[k], ...list], you, 5);
   };

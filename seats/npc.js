@@ -1,3 +1,4 @@
+import { officeAnswer, shouldBorrow } from './office.js';
 import { writeName, testify, vote } from './court.js';
 import { T, LESSONS } from '../rules/table.js';
 import { haul } from '../rules/cars.js';
@@ -30,7 +31,15 @@ export function answer(q, t = TEMPER[q.seat]) {
     case 'sentence':
       return q.choices[0];
     case 'cupboard':
+      if (q.loan && shouldBorrow(q, t)) return { borrow: true };
       return buy(q, t);
+    case 'officeList':
+    case 'officeRequest':
+    case 'slate':
+    case 'hat':
+    case 'alignment':
+    case 'turn':
+      return officeAnswer(q, t);
     case 'mattress':
       return q.choices.find((k) => p.cash >= LESSONS[k]);
     case 'alley':

@@ -48,7 +48,8 @@ export function card(pg, t) {
   const hurt = trust < W.angry && die('grudge') < t.grudge;
   const told = pg.log.some((e) => e.day === pg.day && e.k === 'claim' && e.c.k === 'plan' && e.c.who === foe && e.c.v === 'up');
   const hold = p.body.hands && !promised('light') && die('hold') < t.tight + need * W.force - W.nice * trust + (told ? W.bait : 0);
-  const up = p.body.knee && (!promised('stay') || need >= W.need) && die('up') < t.nerve + need;
+  const orderedUp = pg.log.some((e) => e.day === pg.day && e.k === 'officeUp');
+  const up = p.body.knee && (orderedUp || (!promised('stay') || need >= W.need) && die('up') < t.nerve + need);
   const receipt = pg.receipts.some((r) => r.by === id && r.on === foe && r.open);
   const colour = !!p.bag.razor && !!p.body.neck &&
     die('colour') < W.razor + (receipt && wearing(pg, foe, 'robe') ? W.robeGrudge : 0);
@@ -70,6 +71,7 @@ export function bedtime(q, t, read) {
     price = q.prices[bed];
   const spare = p.cash - (later(pg.day)[0] || 0) * W.reserve;
   const want = price === 0 || (price != null && (hurts(p) >= W.desperate || (hurts(p) >= W.hurtBed && spare >= price)));
+  const officeLook = 'half' in q.prices ? pg.log.some((e) => e.k === 'officeLook' && e.day === pg.day) : false;
   const receipts = pg.receipts.filter((r) => r.by === p.id && r.open);
   const pin = receipts.findIndex(
     (r) =>
@@ -86,8 +88,8 @@ export function bedtime(q, t, read) {
       : null;
   return {
     office: q.office && (!p.packed || die('reluctant') < W.reluctant) ? office : null,
-    bed: want ? bed : 'car',
-    look: die('look') < t.nosy,
+    bed: officeLook ? 'half' : want ? bed : 'car',
+    look: officeLook || die('look') < t.nosy,
     pack:
       !!q.pack &&
       (!!p.packed ||

@@ -2,6 +2,7 @@ import { nominate } from './court.js';
 import { T, PARTS } from './table.js';
 import { ask, note, secret, change, seatOf, trust } from './state.js';
 import { owes, pin, open, catchOut } from './receipts.js';
+import { settleLook } from './office.js';
 import { caseContents } from './cupboard.js';
 import { elect, eligible } from './jobs.js';
 
@@ -46,12 +47,14 @@ export function* night(S) {
           p.changes.push({ day: S.day, k: 'body', why: k, n: 1 });
         }
     }
+    let looked = false;
     if (shared) {
       trust(p, mate, T.trust.shared);
       if (a.look) {
         const q = seatOf(S, mate);
         const packed = caseContents(S, q, 'room', [id]);
         if (packed !== null) {
+          looked = true;
           p.cases[mate] = packed;
           note(S, [id], 'case', { who: mate, packed, ...(packed ? { aim: q.aim, pick: q.pick } : {}) });
           note(S, [mate], 'moved', { by: id });
@@ -59,6 +62,7 @@ export function* night(S) {
         } else note(S, [id], 'lockedCase', { who: mate });
       }
     }
+    settleLook(S, p, a, looked);
   }
   for (const p of S.seats) {
     const a = plans[p.id];

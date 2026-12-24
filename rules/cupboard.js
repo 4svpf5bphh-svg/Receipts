@@ -1,5 +1,6 @@
 import { GOODS, T, TAPES, SEATS, PARTS, LESSONS } from './table.js';
 import { ask, change, note, secret, seatOf, shuffle, trust } from './state.js';
+import { borrowable, lend } from './office.js';
 import { exposeCase, owes } from './receipts.js';
 
 const lot = (S, xs, label) => shuffle(xs, S.seed + '|' + S.day + '|' + label);
@@ -10,10 +11,20 @@ export function* cupboard(S) {
   const shelf = [...lot(S, stock, 'shelf').slice(0, T.shelf - 1), 'razor'];
   const requests = new Map();
   for (const p of S.seats) {
-    const blocked = Object.fromEntries(shelf.map((k) => [
-      k, p.bag[k] ? 'owned' : Object.keys(p.bag).length >= T.bag ? 'full' : p.cash < GOODS[k].price ? 'cash' : null
-    ]));
-    const a = yield ask(S, p.id, 'cupboard', { shelf, blocked });
+    const state = () => {
+      const blocked = Object.fromEntries(shelf.map((k) => [
+        k, p.bag[k] ? 'owned' : Object.keys(p.bag).length >= T.bag ? 'full' : p.cash < GOODS[k].price ? 'cash' : null
+      ]));
+      return { shelf, blocked, loan: borrowable(S, p, Object.values(blocked).includes('cash')) };
+    };
+    let stock = state();
+    let a = yield ask(S, p.id, 'cupboard', stock);
+    while (a?.borrow && stock.loan) {
+      lend(S, p);
+      stock = state();
+      a = yield ask(S, p.id, 'cupboard', stock);
+    }
+    const { blocked } = stock;
     if (!shelf.includes(a?.item) || blocked[a.item] || (a.item === 'tape' && !TAPES.includes(a.tape))) continue;
     requests.set(p.id, a);
     secret(S, 'wanted', { who: p.id, item: a.item });

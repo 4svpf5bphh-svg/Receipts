@@ -13,7 +13,7 @@ export const later = (day) =>
   Object.entries(T.due)
     .filter(([d]) => +d > day)
     .map(([, v]) => v);
-export const balance = (p, day) => p.arrears + later(day).reduce((a, b) => a + b, 0);
+export const balance = (p, day) => p.arrears + (p.slate || 0) + later(day).reduce((a, b) => a + b, 0);
 export function choices(seed, id) {
   const key = seed + '|start|' + id;
   return shuffle(AIMS, key + '|aim')
@@ -66,6 +66,10 @@ export function newTour(seed, setup = {}) {
       lost: 0,
       shirts: 0,
       booked: null,
+      booking: null,
+      slate: 0,
+      alignment: null,
+      turned: false,
       out: 0,
       limp: 0,
       held: false,
@@ -118,13 +122,14 @@ export function page(S, id) {
     day: S.day,
     luck: hash(S.seed + '|' + S.day + '|' + id + '|luck').toString(T.radix),
     me: {
-      ...p, caughtFor: p.caughtFor.slice(), body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases },
+      ...p, booking: p.booking && { ...p.booking }, caughtFor: p.caughtFor.slice(), body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases },
       bag: { ...p.bag }, learned: p.learned.slice(), treatment: { ...p.treatment }, changes: p.changes.slice()
     },
-    seats: S.seats.map(({ id, over, word, caught, limp, out }) => ({
+    seats: S.seats.map(({ id, over, word, caught, limp, out, alignment }) => ({
       id,
       over,
       word,
+      alignment,
       caught,
       limp: limp === S.day,
       out: out === S.day,

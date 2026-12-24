@@ -64,13 +64,25 @@ export function morning(S) {
   if (first) ring.sort((a, b) => Number(['you', 'vic'].includes(b)) - Number(['you', 'vic'].includes(a)));
   if (title) ring.sort((a, b) => Number(b === S.belt) - Number(a === S.belt) || seatOf(S, b).over - seatOf(S, a).over);
   const matches = [];
+  const desired = (id) => S.day !== T.barn ? seatOf(S, id).booking?.kind : null;
+  const clashes = (a, b) => desired(a) && desired(a) === desired(b);
   while (ring.length >= T.pair && matches.length < T.bouts) {
+    if (clashes(ring[0], ring[1])) {
+      const i = ring.findIndex((id) => !clashes(ring[0], id));
+      if (i < 0) break;
+      [ring[1], ring[i]] = [ring[i], ring[1]];
+    }
     const [w, l] = lot(S, ring.splice(0, T.pair), 'book|' + matches.length).sort((a, b) => {
       const x = seatOf(S, a),
         y = seatOf(S, b);
-      return Number(y.booked === 'lose') - Number(x.booked === 'lose') || y.over - x.over;
+      const rank = (id) => desired(id) === 'push' ? 1 : desired(id) === 'bury' ? -1 : 0;
+      return rank(b) - rank(a) || Number(y.booked === 'lose') - Number(x.booked === 'lose') || y.over - x.over;
     });
     matches.push({ w, l, ...(S.day === T.barn ? { kind: 'barn' } : {}), title: title && !matches.length && (!S.belt || [w, l].includes(S.belt)) });
+    for (const id of [w, l]) {
+      const p = seatOf(S, id);
+      if (desired(id) && !--p.booking.left) p.booking = null;
+    }
     seatOf(S, w).booked = S.day === T.barn ? null : 'win';
     seatOf(S, l).booked = S.day === T.barn ? null : 'lose';
   }

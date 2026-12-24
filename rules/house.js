@@ -1,6 +1,7 @@
 import { SHOWS, T } from './table.js';
 import { ask, change, seatOf, others, secret, throwFor, note } from './state.js';
 import { incident, cover } from './incidents.js';
+import { envelopeLoan, repay } from './office.js';
 import { transfer, cashOf, sides, settle } from './deals.js';
 
 export function shortage(S, who) {
@@ -29,6 +30,7 @@ export function count(S, results, over, take) {
   for (const p of S.seats) {
     const pay = Math.round((T.pay + T.payOver * p.over) * (loss ? T.halve : 1) * (christmas ? T.double : 1));
     change(S, p, 'cash', pay, 'pay');
+    envelopeLoan(S, p);
     if (p.id === t.keys) change(S, p, 'cash', T.petrol, 'keys');
   }
   S.nights.push({ ...t, belt: S.belt, before, total: S.tin, bank: S.bank, results });
@@ -47,7 +49,11 @@ export function* payUp(S) {
         }
   const due = T.due[S.day];
   for (const p of S.seats) {
-    if (due) change(S, p, 'arrears', due, 'due');
+    if (due) {
+      const slate = S.day === T.slate.due ? p.slate : 0;
+      change(S, p, 'arrears', due + slate, 'due');
+      repay(S, p, slate, 'slateDue');
+    }
     else if (!p.arrears || p.cash < p.arrears) continue;
     const n = p.arrears;
     let paid = p.cash >= n;

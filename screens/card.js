@@ -34,6 +34,7 @@ export function card({ pg, q, v, view, go }) {
     picks = v.picks || {},
     step = v.step || 0;
   const special = t.matches.find((m) => T.specials.includes(m.kind));
+  const thanked = pg.log.some((e) => e.k === 'myWord' && e.day === pg.day);
   const notice = special && (special.kind === 'cage' ? 'Cage · ' : 'Dog collar · ') + N(special.w) + ' v ' + N(special.l);
   if (q.jury && step === keys.length)
     return hand(pg, (jury) => go({ ...picks, jury }), step ? () => view({ picks, step: step - 1 }) : null, !step && notice);
@@ -108,7 +109,7 @@ export function card({ pg, q, v, view, go }) {
   else h = held('tin-open', '<h2>' + title + '</h2><p>A wrong count can leave the tin $20 short.</p>');
   draw(
     `<div class="head"><button data-a="back">${step ? '‹ Back' : '‹ Board'}</button> Your card · ${pg.day}</div>
-    <p>${step === 0 && notice ? notice : referee(t)}</p>${v.board ? board(t) : h}
+    <p>${step === 0 && notice ? notice : step === 0 && thanked ? 'He thanks you and writes it down.' : referee(t)}</p>${v.board ? board(t) : h}
     ${
       v.board
         ? btn('back', 'My card')

@@ -57,6 +57,7 @@ const voices = {
   ]
 };
 const broken = {
+  putInWord: ['put in a word for me', 'didn’t'],
   name: ['write my name', 'wrote another'],
   open: ['vote to open it', 'didn’t'],
   shut: ['vote to leave it shut', 'didn’t'],

@@ -92,9 +92,10 @@ export function money({ pg, q, v, view, go }) {
     );
   const pay = p.changes.find((e) => e.day === pg.day && e.why === 'pay');
   const receipt = pg.log.find((e) => e.day === pg.day && e.k === 'payment');
+  const repayment = pg.log.find((e) => e.day === pg.day && e.k === 'slatePay');
   draw(
     `<div class="paper"><h3>Your envelope · $${pay.n}</h3>${receipt ? '<p>' + burdens[p.burden][1] + (receipt.paid ? ' · $' + receipt.n + ' paid' : ' · $' + p.arrears + ' next time') + '</p>' : ''}
-    <p>In your pocket · $${p.cash}</p></div>${receipt ? '<p class="say">' + (receipt.paid ? dueLine(pg.day, p.burden) : 'He shuts the door. Two knocks. Your knee won’t bend.') + '</p>' : ''}
+    ${repayment ? '<p>Off the slate · $' + repayment.n + '</p>' : ''}<p>In your pocket · $${p.cash}</p></div>${receipt ? '<p class="say">' + (receipt.paid ? dueLine(pg.day, p.burden) : 'He shuts the door. Two knocks. Your knee won’t bend.') + '</p>' : ''}
     ${btn('next', pg.tin < 0 ? 'Close the doors' : 'Collect your things')}`,
     { next: () => go(null) },
     'low'
