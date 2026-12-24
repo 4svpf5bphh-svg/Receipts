@@ -1,0 +1,59 @@
+// Receipts, the season: Wednesday's match, against Silk or Colt. The same two questions as with Vic.
+import { keep, has, WHO } from './engine.js';
+import { rem } from './view.js';
+import { opponent } from './wednesday.js';
+import { DREAD } from './dread.js';
+import { bad, knock, crowd, pay } from './body.js';
+import { marked } from './week1.js';
+
+const clamp = x => Math.max(.05, Math.min(.85, x));
+export function odds(S, o) {
+  const f = S.f;
+  return clamp(o === 'silk' ? (S.truth === 'silk' ? .6 : .3) + (f.court === 'ask' ? .15 : 0) + (f.called || f.toldAll ? .1 : 0) - (f.thirty === 'keep' ? .1 : 0)
+    : (S.truth === 'colt' ? .6 : .15) + (f.named === 'colt' ? .15 : 0) + (f.court === 'quiet' ? .1 : 0) + (S.truth === 'colt' && f.env === 'colt' ? .15 : 0) - (f.court === 'own' ? .2 : 0) - (f.coltMood > 0 ? .2 : 0) + (f.coltMood < 0 ? .1 : 0));
+}
+/* the last thing that each of them says about it, in their own words */
+const WORD = { silk: '"I lose, you win, everybody goes home," says Silk. "On my mother\'s life. She sends her regards."', colt: '"I\'ll stay down," says Colt. "I\'m good at that. Dutch says that I\'ve got a gift for it."' };
+
+export const LAST = {
+  match(S) {
+    const o = opponent(S), n = WHO[o].n, late = S.f.late ? [`They have played your music twice. ${n} has been standing in the ring on his own, waving.`] : [];
+    if (S.f.deal === 'lie') return { place: 'ring', who: 'silk', h: 'You gave your word', p: [...late, 'Silk has a new robe. He has told four people that he is winning tonight, and he has told them all that it is a secret.', 'It is the sixth minute. He covers you with one arm. He is not even looking at you. He is looking at row two.'], rem: rem(S, 'deal2', 'silkKnows'),
+      a: [{ t: 'Stay down', s: 'You said that you would', go: S => { S.f.m = { o, lay: 1, win: 0 }; pay(S, 'm7'); return { to: 'phone', p: ['One. Two. Three. It is only the floor. You have been on it before.', '"Good match," says Silk. Now you know what it sounds like from down here.' + (S.f.vicBroke ? '' : ' You think of Vic, lying there on Sunday.'), '"I will not say a word," he says. He helps you up. He means it, you think. He will want to use it again.'] }; } }, { t: 'Kick out at two', s: 'He will tell them', c: 'ox', go: S => { S.f.m = { o, broke: 1, win: 1 }; S.f.silkTold = 1; pay(S, 'm7'); S.lies.push({ day: S.day, to: 'Silk', words: 'All right. I will lie down.', truth: 'You kicked out at two.' }); return { to: 'phone', p: ['You feel him start to get up at two, because he thinks that it is finished. So you go. It is the best noise that you have heard since November.', 'Silk loses, in front of row two, in a new robe. He sits on the floor and looks at you with real interest. "You gave me your word," he says.', 'By the time that you have had a wash, everybody knows about you. He was as good as his word. It is more than you were.'] }; } }] };
+    if (S.f.due === 'lay') return { place: 'ring', who: o, h: 'You said that you would lose', p: [...late, `${S.f.both ? 'Silk thinks that this is for him. You let him think it.' : `Only ${n} looks surprised.`} He has you down on the canvas with one arm across you, and he is waiting for you to do something, because the paper says that you win.`, S.b === 'pills' ? 'You can see the good coat in the fourth row. You can see the hammer as well. It has got its own seat.' : 'You can see the man from the office, standing by the curtain. He has his hat on. He is not looking at you. He is looking at his watch.'], rem: rem(S, 'due', 'env'),
+      a: [{ t: 'Stay down', s: 'One, two, three', go: S => { S.f.m = { o, lay: 1, win: 0 }; pay(S, 'm7'); return { to: 'phone', p: ['One. Two. You feel your own shoulders try to go. They have done it for nine years. You have to hold them down yourself. Three.', `"What was that?" says ${n}, into your ear. He looks worried. You say that you slipped. The place is very quiet. A child in the front row has stopped waving at you.`] }; } }, { t: 'Kick out at two', s: 'You know what happens then', c: 'ox', go: S => { S.f.m = { o, broke: 1, win: 1 }; S.f.due = 'worst'; S.lies.push({ day: S.day, to: S.b === 'pills' ? 'the man from the alley' : 'the office', words: 'I will lose tonight.', truth: 'You won.' }); return { to: 'ruin', p: ['You did not decide to. Your shoulders did. There is a noise like a roof coming off, and it is for you, and it lasts for about nine seconds.', 'Then you look at the curtain. They are not even angry. They are putting their gloves on.'] }; } }] };
+    return { place: 'locker', who: o, h: `You wrestle ${n} tonight`, p: [...late, o === 'silk' ? 'The office says that you win. Silk is lacing his boots with somebody watching, which is how he does everything.' : 'The office says that you win. Colt has been ready since four o\'clock. He has taped his wrists, and then taped them again.', WORD[o]],
+      rem: o === 'silk' ? rem(S, 'deal2', S.f.court === 'ask' ? 'bite' : 'thirty', 'silkSaid', 'ham') : rem(S, S.f.named === 'colt' ? 'coltSaid' : 'courtDid', 'coltTalk', 'admit', 'owes', 'boots'), q: 'What do you do about it?',
+      a: [{ t: 'Take his word', to: 'match2', go: S => { S.f.bel = 'word'; } }, { t: 'Test him first', s: o === 'silk' ? 'Make him say it again, in front of Birdie' : 'Make him look at you, and say it again', to: 'match2', go: S => { S.f.bel = 'test'; } }, { t: 'Be ready for him', s: bad(S, 'hands') ? 'Your hands are bad. You can\'t hold anybody down' : 'If he means it, he will know what you thought of him', off: bad(S, 'hands'), to: 'match2', go: S => { S.f.bel = 'ready'; } }] };
+  },
+
+  match2(S) {
+    const o = opponent(S), hot = odds(S, o) >= .45;
+    const t = S.f.bel === 'test' ? (o === 'silk' ? (hot ? 'He says it again, in front of Birdie. He says it a bit better than the first time. "On my mother\'s life," he says. Birdie raises one eyebrow, but she does that.' : 'He says it again, in front of Birdie, in the same words. He sounds bored. "Would you like it in writing?" says Silk.') : (hot ? 'He looks you in the eye, and says it again. He keeps on looking after he has finished. Somebody has told him that this is what honest people do.' : 'He goes red, and says it to your chin. But he goes red when he orders soup.'))
+      : S.f.bel === 'ready' ? 'You nod, and you shake his hand. You have already decided where your weight is going to be.' : 'You nod, and you shake his hand. That is all there is to it. It always feels as if there should be a form.';
+    return { place: 'locker', who: o, h: 'And if it goes wrong?', p: [t, 'It is the middle of December. Everybody is hurt, and the ring was put up by two men and a cousin. Something will go.'],
+      a: [{ t: 'Cover for him', s: 'Nobody in the building needs to know', to: 'match3', go: S => { S.f.plan = 'cover'; } }, { t: 'Carry on', s: 'People have paid', to: 'match3', go: S => { S.f.plan = 'carry'; } }, { t: 'Go after him', c: 'ox', to: 'match3', go: S => { S.f.plan = 'go'; } }] };
+  },
+
+  match3(S) {
+    const o = opponent(S), n = WHO[o].n, b = S.f.bel, plan = S.f.plan, planned = S.roll[o] < odds(S, o), silk = o === 'silk', B = [];
+    const beat = (call, ...t) => B.push({ call, t, hit: call !== 'Six minutes' });
+    const slip = silk ? 'Silk comes off the top rope, and one of his ankles goes the wrong way. He keeps smiling, but he has gone grey round it.' : 'Colt goes for something that he has only ever seen on television. He lands on the back of his neck. His eyes are open, but he is not using them.';
+    if (!planned) {
+      beat('Six minutes', slip, { cover: 'You fall on top of him, and stay there, and talk into his ear until he answers. The crowd thinks that you are choking him. "Can you feel your feet?" you say.', carry: 'You pick him up, because that is what comes next. He does what comes next. Neither of you is really in the building.', go: 'So that is where you hit him. The crowd stands up. You do it again, and they get louder, and he puts up one hand to ask you something.' }[plan]);
+      beat('One', b === 'ready' ? 'You get the trunks, and the leg, and the arm, and all of your weight. One.' : 'You put one arm across him. One.');
+      beat('Three', b === 'ready' ? `He was never going to move. ${n} has both of his hands open, flat on the canvas, so that you can see them. "I said," he says. "I did say."` : b === 'test' ? `He stays where he is. "Twice," says ${n}, when it is finished. "I told you twice."` : `He stays where he is. That is all that happens. It is a surprise how much it feels like winning something. "Good match," says ${n}.`);
+    } else if (b === 'word') {
+      beat('One', 'You put one arm across him. One.'); beat('Two', 'Two. He has stopped breathing out.');
+      beat('No', silk ? 'Silk goes off like a trap. There is a thumb in your eye, and then there is a lot of ceiling. "She does send her regards," he says.' : 'Colt kicks out. He looks as shocked as you are. Then he does the rest of it, very fast, as if he has been practising it on a pillow. "Sorry," he says. "Sorry. Sorry."');
+      beat('Three', { cover: 'You make it look like the plan. You sell it all the way up the aisle. Nobody in the building knows that you were robbed, except for you and one other person.', carry: 'You get up, and you finish it properly, and you lose. The programme says that you won. Somebody is going to have to cross that out.', go: silk ? 'He wins. Then you go after him. It takes three men and Birdie to get you off, and there is some blond hair in your hand. The crowd has not been this happy since the war.' : 'He wins. Then you go after him. He does not even put his hands up. You stop, in the end, because it is like hitting a coat.' }[plan]);
+    } else {
+      beat('One', b === 'ready' ? 'You get the trunks, and the leg, and the arm, and all of your weight. One.' : 'You put one arm across him, and watch his eyes. One.');
+      beat('Two', b === 'ready' ? 'Two. He goes, with everything that he has. He gets nowhere. It is like watching somebody try to get out of a car with the seat belt on.' : 'Two. He goes. You see it in his face a moment before he does it, because you had asked him, and he had said it twice.');
+      beat('Three', `You hold him there. ${{ cover: 'You make it look as though it was all part of the match. He knows that you have. He will have to think about that.', carry: 'You finish it, and you win, and you do not say anything. He was going to say something. He finds that he can\'t, until you do.', go: 'You keep hold of him for a bit longer than three. You lean on something that bends. He makes a noise, and the referee pretends that he has dropped something.' }[plan]}`);
+    }
+    knock(S, 'm7'); crowd(S, 4); pay(S, 'm7'); B.at(-1).t.push(...marked(S)); const win = !(planned && b === 'word'); S.f.m = { o, win: win ? 1 : 0, planned: planned ? 1 : 0, wrong: b === 'ready' && !planned ? 1 : 0 };
+    keep(S, 'm', planned ? `${n} gave you his word, and then he went for it.` : `${n} gave you his word, and he kept it.`, { who: o });
+    return { place: 'ring', beats: B, a: [{ t: 'Get out of the ring', to: 'phone' }] };
+  }
+};

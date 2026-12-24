@@ -1,0 +1,89 @@
+import { smallCourt, verdict, serve } from './court.js';
+import { T, SEATS } from './table.js';
+import { ask, seatOf, look, secret } from './state.js';
+import { roadTrip } from './company-talk.js';
+import { startRows } from './rows.js';
+import { morning } from './jobs.js';
+import { talking } from './talk.js';
+import { bell } from './cars.js';
+import { fight, options } from './match.js';
+import { count, payUp } from './house.js';
+import { officiate, roadJobs } from './incidents.js';
+import { calls } from './phone.js';
+import { night } from './night.js';
+import { cupboard, photos, finishTreatment } from './cupboard.js';
+import { bookSpecial } from './specials.js';
+import { officeMorning, requests, settleUps, recommendations, pickBookings, askForLoan, collectHat, crowd } from './office.js';
+import { ending } from './endings.js';
+
+export function* tour(S) {
+  for (; S.day <= T.last; S.day++) {
+    officeMorning(S);
+    morning(S);
+    startRows(S);
+    serve(S);
+    look(S);
+    yield* talking(S);
+    startRows(S);
+    bell(S);
+    bookSpecial(S);
+    const favours = yield* requests(S);
+    yield* recommendations(S);
+    const t = S.tonight,
+      cards = {},
+      votes = {};
+    for (const id of SEATS) {
+      const q = ask(S, id, 'card'),
+        allowed = options(q.page);
+      const jury = !!t.trial && t.trial !== id;
+      const answer = (yield { ...q, allowed, jury }) || {};
+      if (jury) votes[id] = answer.jury === true;
+      cards[id] = Object.fromEntries(
+        Object.entries(allowed).map(([k, list]) => [k, list.includes(answer[k]) ? answer[k] : list[0]])
+      );
+    }
+    const over = t.matches.reduce((n, m) => n + seatOf(S, m.w).over + seatOf(S, m.l).over, 0);
+    const leans = officiate(S, cards[t.ref], cards);
+    const covered = settleUps(S, favours, cards);
+    const results = t.matches.map((m) => fight(S, m, cards, leans[m.w], covered.has(m.l)));
+    const shirt = Object.fromEntries(t.matches.filter((m) => m.kind !== 'cage').map((m) => [m.w, cards[t.ref]?.[m.w] || null]));
+    secret(S, 'shirt', { who: t.ref, bent: Object.values(shirt).some(Boolean), card: shirt });
+    count(S, results, over, cards[t.tin]?.take);
+    finishTreatment(S);
+    for (const id of SEATS) yield ask(S, id, 'show');
+    yield* verdict(S, votes);
+    if (S.tin >= 0) yield* payUp(S);
+    S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin, bank: S.bank };
+    for (const id of SEATS) yield ask(S, id, 'envelope');
+    if (S.tin < 0) {
+      yield* photos(S, cards);
+      S.end = 'under';
+      break;
+    }
+    yield* crowd(S, results);
+    yield* pickBookings(S);
+    yield* cupboard(S);
+    yield* askForLoan(S);
+    yield* collectHat(S);
+    yield* roadJobs(S);
+    yield* photos(S, cards);
+    S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin, bank: S.bank, late: t.late };
+    if (S.tin < 0) {
+      S.end = 'under';
+      break;
+    }
+    if (S.day === T.last) {
+      S.end = 'stayed';
+      break;
+    }
+    if (S.day >= T.cars) {
+      for (const id of SEATS) yield* roadTrip(S, id);
+      if (!S.tonight.late) yield* calls(S);
+      for (const id of SEATS) yield ask(S, id, 'outside');
+      if (S.end) break;
+    }
+    yield* smallCourt(S);
+    yield* night(S);
+  }
+  return ending(S);
+}
