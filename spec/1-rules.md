@@ -6,14 +6,14 @@ Anything marked **[step 2]**, **[3]**, **[4]** or **[5]** arrives in that step o
 
 ## 1. The game in one minute
 
-December 1984. Six wrestlers, ten shows, and a company that is nearly bust. You owe money to somebody frightening, and you came for something that you haven't told anybody about.
+December 1984. Seven wrestlers, ten shows, and a company that is nearly bust. You owe money to somebody frightening, and you came for something that you haven't told anybody about.
 
-The National has **one job**, and everybody has his number. Each of you can ring him **once**. If you go, you take whatever is in the car with you, and you leave whoever you were riding with at a petrol station, 200 miles from home.
+The National has **one job**, and everybody has his number. You have one call for the season, shared between the National, the bank and the office. If you go, you take whatever is in the car with you, and you leave whoever you were riding with at a petrol station, 200 miles from home.
 
-He won't get out of bed for less than **$300** worth. So first you have to be trusted with something. Every night you ask yourself the same thing: *now, or wait?*
+He won't get out of bed for less than **$400 on nights 3 and 4 and $300 from night 5**. He doesn’t believe the company is finished yet. You need that much aboard. So first you have to be trusted with something. Every night you ask yourself the same thing: *now, or wait?*
 
 - **Wait,** and there is more to take. You may never be handed it again, and the person next to you may be thinking the same.
-- **Ring,** and if anybody else is ringing on the same night, it is engaged. You are both finished, and everybody knows.
+- **Ring the National,** and if anybody else is ringing the National on the same night, it is engaged. You are both finished, and everybody knows.
 - **Never ring,** and if the company lasts until New Year's Night, everybody who has paid what they owe and got what they came for wins together.
 
 **Everything else in the game has one job:** to change who trusts you, what is in the car, who is in the car, how badly you need to go, or how much you want to stay. If a feature does none of those, it isn't in.
@@ -30,18 +30,20 @@ They are always on the main screen, with the face of whoever has them. **Each on
 
 - **Nobody has the tin or the keys two nights running.** Tonight may be your only chance for a week.
 - The belt stays with the champion until somebody beats them.
-- The belt and the keys come to exactly $300. The tin alone usually gets there at about the sixth show.
+- The belt and the keys come to exactly $300, enough from night 5. The tin alone usually gets there at about the sixth show.
 - Whoever has the tin doesn't wrestle that night.
 
 **Giving out the tin.** In the night, each seat writes down one name. You can't write your own, whoever has it now, anybody who has been caught, anybody who is off the card, or the champion when the belt is on the line tomorrow. The most names wins. On a tie, the most Word, and then a lot. Nobody is told who wrote what until the last page. On the first night it is drawn out of a hat. If nobody is left who can have it, Rev looks after it, and it can't be stolen.
 
-**Giving out the keys.** The highest Office among those who didn't have them last night, haven't been caught, and are on the card. On a tie, a lot.
+**Giving out the keys.** The office chooses the highest Office among those available, breaking ties by lot. Leave out yesterday’s driver, anyone caught, the tin holder, the champion on a title night and both Vic and you on opening night. The driver gets $10 for petrol and gains 1 Office on time. Neither snow nor the long way earns it.
+
+**Seven jobs.** Give out the tin and the truck first, then book four wrestlers. The last person counts. Rev counts if an injury leaves the shirt empty. Every first morning El Presidente announces his intention to rob the company, whatever his reason for coming.
 
 ## 3. Who is in your car
 
-Every night there are up to three cars, with two people in each. **Before the bell, you agree who you ride with,** or you go alone. It is one of the things that can go into a deal (section 9), it happens as soon as they say yes, and it can't be taken back. Everybody sees the cars, and what each car is worth.
+Every night three pairs ride together and one person drives alone. The office pairs off the remaining riders at the bell. Nobody can offer or accept a ride that would strand the tin or keys. **Before the bell, you agree who you ride with,** or take your chances at the bell. It is one of the things that can go into a deal (section 9), it happens as soon as they say yes, and it can't be taken back. Everybody sees the cars, and what each car is worth.
 
-- **What is in the car is in the car.** If one of you has the belt and the other has the keys, then there is $300 in it, and *either of you* could go.
+- **What is in the car is in the car.** If one of you has the belt and the other has the keys, then there is $300 in it, and *either of you* could go from night 5.
 - **The tin and the keys never travel alone.** If you have one and nobody has agreed to ride with you by the bell, the office puts somebody in with you, by lot, from whoever is on their own. The champion can go alone.
 - The belt can change hands after the cars are settled. Work out what a car is worth again after the show.
 - **Going alone** is safe. It costs you half a room, a free bed, and whatever you would have heard.
@@ -50,12 +52,16 @@ This is the question that everybody has to answer every night: *do I get in a ca
 
 ## 4. The phone
 
-After the show, a car stops for petrol. If it can go, **both of the people in it are asked, separately: ring him, or not tonight.** The phone box is outside. The coffee is inside.
+The keys holder can take the long way. Snow delays an honest truck one time in six. Either delay costs $20 and cancels every garage stop. The passenger riding with the tin can take $20 on the road.
 
-**You can ring if all of these are true.** The phone screen shows them as a list, with a yes or a no beside each one:
+On nights 3 to 9 both riders in a car meeting tonight’s price choose independently. The tin holder also chooses. Take coffees, sit with the car once a season, call the bank with the tin or call the National if eligible. Sitting or banking blocks a passenger before dialling, preserves their call and earns proof. Sitting without an attempt costs two Word, trust and a night in the car.
+
+Banking protects the tin permanently, adds one Word and empties the travelling tin. Savings count towards the mark and cover shortfalls first. On nights 2 to 9 you can instead phone the office at bedtime. It opens a named case after packing. A packed case catches its owner and earns the caller one Word and one Office. A miss costs two Word and trust and gives the accused a receipt. Only the National can be engaged.
+
+**The National.** **You can ring if all of these are true.** The phone screen shows them as a list, with a yes or a no beside each one:
 
 1. It is after show 3 or later, and before show 10. Christmas night, after show 9, is the last time that he answers.
-2. There is $300 or more in the car.
+2. The car meets the asking price of $400 on nights 3 and 4 and $300 from night 5.
 3. Somebody is riding with you.
 4. **Your case was packed on an earlier night** (section 5).
 5. You haven't used your call, and you haven't been caught.
@@ -85,11 +91,11 @@ It also shows, without stopping you: whether what is in the car would pay what y
 - **Somebody can find out.** Anybody who shares a room with you can look in your case. So can the court. Now and then, somebody will notice (section 10).
 - Whoever sees it packed has a receipt on you (section 8), with proof. They can show everybody, keep quiet, or ask you for something.
 
-**Caught** means that everybody knows you were going. Your Word drops to 0. You can't be given the tin or the keys again, and you can't ring. You can still wrestle, hold the belt, pay what you owe, and win by staying. Being caught is never the end of somebody's game.
+**Caught** means that everybody knows you were going. Your Word drops to 0. You can't be given the tin or the keys again, and you can't ring the National. You can still wrestle, hold the belt, pay what you owe, and win by staying. Being caught is never the end of somebody's game.
 
 ## 6. How it ends, and who wins
 
-The season ends when somebody goes, when the tin drops below nothing, or after New Year's Night.
+The season ends when somebody goes, when the tin drops below nothing after drawing on the bank, or after New Year's Night.
 
 **You win if you are out from under what you owe, and you got what you came for.** You can do that by staying or by going.
 
@@ -98,7 +104,7 @@ The season ends when somebody goes, when the tin drops below nothing, or after N
 | **You went** | Your cash and what was in the car cover everything that you owe, up to Christmas | Section 11, "if you go" |
 | **You stayed** | You are paid up to date, **and the company is alive** | Section 11, "if you stay" |
 
-**The company is alive** if there is at least $40 in the tin for each show that has been played. That is the mark on the bar. After ten shows, it is the $400 that the bank wants.
+**The company is alive** if there is at least $40 between the bank and the tin for each show that has been played. That is the mark on the bar. After ten shows, it is the $400 that the bank wants.
 
 So what was taken matters to the people who are left. If somebody goes with the tin, everybody else has nothing. If they go with the belt and the truck, the rest of you can still be standing.
 
@@ -147,7 +153,7 @@ You have a receipt on somebody when they owe you one and you both know it. It is
 |---|---|
 | They broke something that they had promised you | Yes. A slip, with both halves of the deal on it |
 | You saw their case, and it was packed | Yes |
-| Rev gave you the ticket stubs, and the tin was short | Yes. They don't know who has it |
+| They tried to leave you or named your empty case | Yes |
 | They hurt you on purpose (section 14) | No |
 | You took their picture **[4]** | Yes |
 
@@ -216,7 +222,7 @@ Each morning there is a 20% chance, for each other person, that you notice one t
 
 ## 11. What you came for
 
-You are dealt two and keep one. So does everybody else, and each person's stays the same all season. The ones with a name are dealt a name.
+You are dealt two and keep one. So does everybody else, and each person's stays the same all season. The ones with a name are dealt a name. No more than two of the six opponents share a reason.
 
 | | If you go | If you stay |
 |---|---|---|
@@ -224,10 +230,10 @@ You are dealt two and keep one. So does everybody else, and each person's stays 
 | **The Outlaw** | You have won two matches that you were booked to lose | The same |
 | **The Receipt** (a name) | **They** are the one that you leave behind | They lose Loser Leaves Town, or they were found guilty and you voted for it **[4, 5]** |
 | **The Kingmaker** (a name) | They are the champion, and you didn't leave them behind | They are the champion at the end |
-| **The Shepherd** (a name) | You have given them $50, they are paid up, and you didn't leave them behind | The same, and they are still here |
-| **The Last Run** | You have had one great match, from show 4 on: you both gave them something big, you both came down safely, and it ended the way it was booked | The same |
+| **The Shepherd** (a name) | You have given them $145, they are paid up, and you didn't leave them behind | The same, and they are still here |
+| **The Last Run** | You have had one great match, from show 3 on: you both gave them something big, you both came down safely, and it ended the way it was booked | The same |
 | **The Draw** | Nobody is more over than you, and you are at 5 or more | The same |
-| **The Company Man** | **He can't.** He never packs | The company is alive, you have 6 Office or more, and you never took from the tin |
+| **The Company Man** | **He can't.** He never packs | The company is alive, you have 5 Office or more, and you never took from the tin |
 
 Nobody ever knows which of you the Company Man is, or if there is one.
 
@@ -235,17 +241,17 @@ Nobody ever knows which of you the Company Man is, or if there is one.
 
 ## 12. What you owe
 
-At the start you choose one of six **burdens**: family, sick parents, the ex, pills, drink, in love with the business. It decides who you owe, who is on the phone, and how it is told. The money is the same for everybody.
+At the start you choose one of six **burdens**: family, sick parents, the ex, pills, drink, in love with the business. El Presidente can only draw family, the ex or love of the business. It decides who you owe, who is on the phone, and how it is told. The money is the same for everybody.
 
 **$60 after show 3, $90 after show 6, $120 after show 9.** It is taken after the envelopes. Somebody stands there while you count it.
 
-**The envelope** is $10, and $5 for each point of Over. If the night lost money, it is half. On Christmas Day it is double.
+**The envelope** is $13, and $5 for each point of Over. If the night lost money, it is half. On Christmas Day it is double.
 
 **If you can't pay,** you owe it all the next time, and $20 more, and you choose how:
 
 | | |
 |---|---|
-| **Take it from the tin** | Only if you have the tin tonight. Rev's stubs still go to somebody |
+| **Take it from the tin** | Only with the tin, up to one $20 dip per person per night |
 | **Ask somebody** | One other person can pay it. They are asked, and they know. You owe them whatever they want, once |
 | **Take what is coming** | The hammer. Both boxes come off your knee. Tomorrow, everybody can see that you are limping. They can't see why |
 
@@ -313,6 +319,8 @@ Booked to lose: *stay down,* or *get up.* Booked to win: *cover them light,* or 
 
 ### The finish
 
+Show the move and cover before counting. A kick-out ends that count. Only a second move and reversed cover can win it for the wrestler who got up. Use the six sequences in file 11. The programme and the names of moves change no odds.
+
 | | They stay down | They get up |
 |---|---|---|
 | **Covered light** | As booked. $10. The winner goes up 1 Over | **Robbed.** $20. The loser goes up 1, the winner goes down 1. Everybody knows |
@@ -328,7 +336,7 @@ Booked to lose: *stay down,* or *get up.* Booked to win: *cover them light,* or 
 
 **The belt is on the line at shows 2, 4, 6, 8 and 10.** The champion against whoever is most over of the others who are wrestling. At show 2, nobody has it yet, so it is the two who are most over. The champion never has the shirt on those nights.
 
-**The shirt.** Whoever has worn it least. Count each match straight, or bend it to one of the two. Bent to the one booked to win: getting up doesn't work. Bent to the other: getting up works, even if they are held. Everybody sees it. $10 less, nobody goes up, and you lose 1 Word.
+**The shirt.** Whoever has worn it least. Count each match straight, or bend it to one of the two. Bent to the one booked to win: getting up doesn't work. Bent to the other: getting up works, even if they are held. An honest referee gets one count wrong on one night in six. Either way it costs $10 and nobody goes up. A promise to count straight stays uncertain.
 
 ## 15. Court [step 4]
 
@@ -346,20 +354,20 @@ It sits in the night after shows 5 and 8, wherever there is a boiler. Rev is the
 
 | | Town | Hall | What is special | Arrives in step |
 |---|---|---|---|---|
-| 1. Mon 10 Dec | St Orrin | $95 | One thing at a time (section 18) | 1 |
-| 2. Wed 12 | The Lakes | $100 | **The belt** goes up. The cupboard opens. You can pack from tonight | 1 (the cupboard, 2) |
-| 3. Thu 13 | Port Calder | $105 | **First payment. The phone is answered from tonight** | 1 |
-| 4. Sat 15 | Halloway | $110 | **The belt.** The cage and the collar | 1 (the cage and collar, 2) |
-| 5. Sun 16 | Dry Fork | $115 | No ring, in a barn: falls count anywhere. Court | 1 as an ordinary show, then 2 and 4 |
-| 6. Tue 18 | Port Calder | $120 | **The belt. Second payment.** The verdict | 1 (the verdict, 4) |
-| 7. Fri 21 | St Orrin | $125 | The union. Tag night | 1 as an ordinary show, then 5 |
-| 8. Sun 23 | The Lakes | $135 | **The belt.** Court | 1 (the court, 4) |
-| 9. Tue 25 | Port Calder | $195 | **Christmas Day.** $60 more in the house, double envelopes. **Last payment.** The last night that he answers the phone. Two names | 1 (going home and the names, 5) |
-| 10. Mon 31 | St Orrin | $145 | **New Year's Night. The belt.** Loser Leaves Town | 1 (Loser Leaves Town, 5) |
+| 1. Mon 10 Dec | St Orrin | $75 | One thing at a time (section 18) | 1 |
+| 2. Wed 12 | The Lakes | $80 | **The belt** goes up. The cupboard opens. You can pack from tonight | 1 (the cupboard, 2) |
+| 3. Thu 13 | Port Calder | $85 | **First payment. The phone is answered from tonight** | 1 |
+| 4. Sat 15 | Halloway | $90 | **The belt.** The cage and the collar | 1 (the cage and collar, 2) |
+| 5. Sun 16 | Dry Fork | $95 | No ring, in a barn: falls count anywhere. Court | 1 as an ordinary show, then 2 and 4 |
+| 6. Tue 18 | Port Calder | $100 | **The belt. Second payment.** The verdict | 1 (the verdict, 4) |
+| 7. Fri 21 | St Orrin | $105 | The union. Tag night | 1 as an ordinary show, then 5 |
+| 8. Sun 23 | The Lakes | $115 | **The belt.** Court | 1 (the court, 4) |
+| 9. Tue 25 | Port Calder | $175 | **Christmas Day.** $60 more in the house, double envelopes. **Last payment.** The last night that he answers the phone. Two names | 1 (going home and the names, 5) |
+| 10. Mon 31 | St Orrin | $125 | **New Year's Night. The belt.** Loser Leaves Town | 1 (Loser Leaves Town, 5) |
 
-**The tin** starts with $40. After each show: add $5 for each point of Over that the four wrestlers have, add what the matches brought, take away the price of the hall. Show the bar moving. **Never show the sum.**
+**The tin** starts with $100. After each show: add $5 for each point of Over that the four wrestlers have, add what the matches brought, take away the price of the hall. Show the bar moving. **Never show the sum.**
 
-**Whoever has the tin** can count it right, or put $20 or $40 in their pocket. In the morning, Rev gives the stubs to one other seat, picked by lot. That is a receipt, and whoever took it isn't told who has it.
+**Whoever has the tin** can pocket $20. An honest count is $20 short one time in six. What went wrong names everybody nearby, including the passenger. Ask and tell who did it, even nobody, and give a source. Only the last page reveals intent. A packed-case receipt can buy immediate unpacking in front of the holder.
 
 ## 17. The rest of it
 
@@ -434,7 +442,7 @@ These are ways to spend a receipt (section 8). One of the two in the main match 
 
 ### The union [5]
 
-Show 7. Everybody signs or doesn't, sealed with the card. **Five of six, and the tin is locked** until after show 8: nobody can take from it, and it is worth nothing to the National. If it fails, everybody who signed loses tonight's envelope.
+Show 7. Everybody signs or doesn't, sealed with the card. **Six of seven, and the tin is locked** until after show 8: nobody can take from it, and it is worth nothing to the National. If it fails, everybody who signed loses tonight's envelope.
 
 ### Christmas [5]
 
@@ -448,7 +456,7 @@ Nobody is booked. They each seal *me* or *them*. One of each, and it is settled.
 
 ### The second season [5]
 
-The five remember. Whoever you left behind starts by trusting you less, and has something to say about it. A page called **The Road** keeps your seasons: how each one ended, the most that you ever drove off with, and everybody that you have left at Fallow Cross.
+The six remember. Whoever you left behind starts by trusting you less, and has something to say about it. A page called **The Road** keeps your seasons: how each one ended, the most that you ever drove off with, and everybody that you have left at Fallow Cross.
 
 ## 18. A day
 

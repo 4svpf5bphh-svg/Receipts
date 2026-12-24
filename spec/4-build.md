@@ -40,7 +40,7 @@ Each step is a whole game, from the first night to the last page.
 | **2, seventh round. The man from the office** | `15-the-office.md`: what the owner's season showed, then the list, the slate, the hat, good and bad guys. That is the end of the row below | When somebody drove off, did you think "I should have seen that"? |
 | **3, eighth round. The six, better** | `16-the-six-talk.md`: overhearing them, not speaking, passing messages, stories in the car, letters. That is step 3 below | Who did you leave, or who left you, and did you feel bad? |
 | **2. The money and the ring** | The cupboard, moves, the cage, the collar, falls count anywhere, colour, pills, the slate, a push and being buried, the hat, good and bad | What did you buy so that somebody would trust you? |
-| **3. The five, better** | Nothing new. More for them to say, more that they do to each other, and whatever step 1 and 2 showed was thin | Who did you leave, and did you feel bad? |
+| **3. The six, better** | Nothing new. More for them to say, more that they do to each other, and whatever step 1 and 2 showed was thin | Who did you leave, and did you feel bad? |
 | **4. The knives and the road** | Court, the office, Doreen, the microphone, the camera, night troubles, ribs, the road stories, home, a night out | What will you tell your mates about? |
 | **5. The season** | The union, tag night, Christmas, the names, Loser Leaves Town, the mask, burden endings, the second season | Did you start a third season? |
 | **6. Friends** | Not now. People in the seats, and a server | |
@@ -48,6 +48,8 @@ Each step is a whole game, from the first night to the last page.
 **Step 1 has to be the whole journey.** Don't build three nights of it. What it is testing is what happens to somebody over a week of being trusted.
 
 **Words for step 1:** about 12,000. Use what is in `old-words/` where it fits (see `6-words.md`). Most lines are under 25 words. If you are writing paragraphs, stop.
+
+For this round also check the four jobs in pairs, the bank, shared call, office, trust and independent seat knowledge. Check seven distinct jobs, the solo driver, the speech, burdens, portraits and six-seat save recovery. Use the balance targets in files 8 to 10 and report misses.
 
 ## 4. Tests that have to pass, in every step
 
@@ -59,7 +61,7 @@ Run with `npm test`. Keep it under a minute.
 2. **The secrets.** Change something that a seat couldn't know, and its page doesn't change. Cover, by name: whose case is packed, what somebody came for, who wrote which name, who took from the tin, Office, cash, who could have rung.
 3. **A liberty is an accident.** Play the same big one twice, once as each. The page of every seat except the one who did it must be identical, and so must every word and every beat that the victim sees.
 4. **Held down.** The page of the winner is the same whether the loser had tried to get up or not. So are all the things that can be noticed.
-5. **The phone.** One ring ends the season. Two rings, from the same car or from different ones, catch everybody who rang, and the season goes on. The tin and the keys always have a passenger, if there is anybody to put in. Nobody rings before show 3, after show 9, with less than $300, or with a case that was packed tonight.
+5. **The phone.** One ring ends the season. Two rings, from the same car or from different ones, catch everybody who rang, and the season goes on. The tin and the keys always have a passenger, if there is anybody to put in. Nobody rings before show 3, after show 9, below tonight’s asking price ($400 on nights 3 and 4 and $300 from night 5), or with a case that was packed tonight.
 6. **Every "not tonight" is on the last page,** with the night, who it was, and who was in the car.
 7. **A lie on the last page was really said,** in those words, by that person, on that day.
 8. **Nothing gets stuck.** 2,000 seasons where the player presses anything that they are allowed to press, and every one reaches the last page.
@@ -82,7 +84,7 @@ Run with `npm test`. Keep it under a minute.
 | At least one lie that mattered, told to the player | 75% of seasons |
 | Misses at least one payment | 20% to 35%, from step 2 |
 
-If a number is outside, change the tables in this order: what the five want (`itch`), what the National asks for, what the hall costs, what you owe. **Don't change a rule to make a number fit.** Put the final table in the pull request, including what didn't pass.
+If a number is outside, change the tables in this order: what the six want (`itch`), what the National asks for, what the hall costs, what you owe. **Don't change a rule to make a number fit.** Put the final table in the pull request, including what didn't pass.
 
 The simulation doesn't manage the second half of *reading people*, so expect to work on it. The likeliest cure is to let what you know about somebody change what they do: call out a packed case, talk somebody out of it, get a name written down.
 

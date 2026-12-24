@@ -44,9 +44,9 @@ So the player has somebody to watch from the first night, while the quiet ones g
 
 | Itch | Keeps their word | Gets up | Holds on | Looks after you | Looks in cases | Grudge | Takes from the tin | Tells you his plan | Quiet | Greed |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 0.6 | 0.7 | 0.75 | 0.2 | 0.8 | 0.15 | 0.2 | 0.2 | 0.6 | 0 | 0.1 |
+| 0.54 | 0.7 | 0.75 | 0.2 | 0.8 | 0.15 | 0.2 | 0.2 | 0.6 | 0 | 0.1 |
 
-One new number, `early: 0.8`, is added to his chance of packing on nights 2 and 3. It is 0 for everybody else. The Company Man still never packs, whoever has it.
+One new number, `early: 0.2`, is added to his chance of packing on nights 2 and 3. It is 0 for everybody else. The Company Man still never packs, whoever has it.
 
 | | How he lies | What makes him go |
 |---|---|---|
@@ -176,7 +176,7 @@ The same prototype as in `8-more-ways.md`, with seven seats. 300 seasons for the
 | | Has to be |
 |---|---|
 | Of the seasons where somebody goes, he is the one | 10% to 25% |
-| He has packed by the end of night 3, unless he is the Company Man | At least 70% |
+| He has packed by the end of night 3, unless he is the Company Man | 70% to 85% |
 | Any one of the six is the one who goes | Never more than 30% |
 
 **New tests**

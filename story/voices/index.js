@@ -3,4 +3,5 @@ import silk from './silk.js';
 import colt from './colt.js';
 import birdie from './birdie.js';
 import ox from './ox.js';
-export const VOICE = { vic, silk, colt, birdie, ox };
+import presidente from './presidente.js';
+export const VOICE = { presidente, vic, silk, colt, birdie, ox };

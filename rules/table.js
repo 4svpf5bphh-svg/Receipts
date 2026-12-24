@@ -1,45 +1,152 @@
-// Every price, bonus and limit in the game. Change a number here and nowhere else.
+export const SEATS = ['you', 'vic', 'silk', 'colt', 'birdie', 'ox', 'presidente'];
+export const PARTS = ['neck', 'back', 'shoulder', 'hands', 'knee'];
+export const AIMS = ['climber', 'outlaw', 'receipt', 'kingmaker', 'shepherd', 'lastrun', 'draw', 'company'];
+export const NAMED = ['receipt', 'kingmaker', 'shepherd'];
+export const BURDENS = ['family', 'parents', 'ex', 'pills', 'drink', 'business'];
+export const SHOWS = [
+  null,
+  { date: 10, town: 'orrin', hall: 75 },
+  { date: 12, town: 'lakes', hall: 80 },
+  { date: 13, town: 'calder', hall: 85 },
+  { date: 15, town: 'halloway', hall: 90 },
+  { date: 16, town: 'fork', hall: 95 },
+  { date: 18, town: 'calder', hall: 100 },
+  { date: 21, town: 'orrin', hall: 105 },
+  { date: 23, town: 'lakes', hall: 115 },
+  { date: 25, town: 'calder', hall: 175 },
+  { date: 31, town: 'orrin', hall: 125 }
+];
+export const GOODS = {
+  boots: { price: 25, uses: 4, public: true },
+  tape: { price: 40, public: true },
+  robe: { price: 30, public: true },
+  razor: { price: 5, uses: 2 },
+  padlock: { price: 15, public: true },
+  case: { price: 20, anonymous: true },
+  camera: { price: 35, anonymous: true }
+};
+export const TAPES = ['slow', 'fast', 'nasty'];
+export const LESSONS = { top: 50, lift: 30 };
 export const T = {
-  start: { cash: 30, over: 3, box: 2 },
-  overMax: 10,
-  crowd: 10,                                        // people through the door for each point of over
-
-  // Money
-  envelope: 15, perOver: 5,
-  bed: 20, half: 10,
-  tin: [0, 20, 40],                                 // what can be taken. A ticket is a dollar
-  owe: 60,                                          // due after the last of the three shows
-  now: [5, 10, 20], after: [10, 20],                // sums that can go into a deal
-
-  // What a match brings
-  give: { safe: 0, fall: 10, colour: 20 },
-  care: 10, potato: 10, backAtYou: 10,
-  finish: 10, robbed: 30, bent: -10,
-  word: 10,                                         // both kept their word, and the crowd can tell. The loser goes up one as well
-  fall: 2,                                          // how far you drop when you covered them light and they got up
-
-  // What a seat can do in a day
-  visits: 2,                                        // people who can come to one seat in one day
+  social: { from: 2, caught: 0.25, misheard: -0.3, rowAt: -2, rowNights: 2, rowLimit: 2, rowSeats: 3, peace: -1,
+    thanks: 0.4, compare: 0.5, silence: 3, stories: 3, giftRide: 1, storyGood: 0.2 },
+  keepsakes: { vic: 'gloves', silk: 'postcard', colt: 'keyring', birdie: 'buckle', ox: 'coat', presidente: 'medal' },
+  roadReplies: {
+    vic: ['left', 'right', 'left'],
+    silk: ['left', 'right', 'left'],
+    colt: ['left', 'right', 'right'],
+    birdie: ['right', 'left', 'right'],
+    ox: ['left', 'right', 'left'],
+    presidente: ['left', 'right', 'right']
+  },
+  specials: ['cage', 'collar'],
+  specialFrom: 4,
+  specialGate: 30,
+  barn: 5,
+  barnAgree: 20,
+  barnWin: 2,
+  collarHurt: 2,
+  colour: 20,
+  shop: [2, 4, 6, 7],
+  shelf: 4,
   bag: 3,
-
-  // The cupboard
-  goods: {
-    boots: { price: 25, uses: 4 },
-    tape: { price: 40, over: 1 },
-    razor: { price: 5, uses: 3 }
+  tapes: 3,
+  lessons: [3, 5, 7],
+  alley: 10,
+  lastTreatment: 2,
+  top: 25,
+  lift: 20,
+  topOver: 2,
+  topCare: 2,
+  emptyDoubt: 0.5,
+  list: [3, 6],
+  bookings: 2,
+  influence: 2,
+  slate: { advance: 20, limit: 60, payment: 10, through: 7, due: 9, ask: 0.5, check: 0.22 },
+  hat: { gap: 30, amounts: [0, 5, 10] },
+  badOver: 2,
+  court: [5, 8],
+  summons: 2,
+  hands: 3,
+  sentenceChoices: 3,
+  fine: 5,
+  sentences: ['bags', 'announce', 'robe', 'sweep', 'bath'],
+  start: { cash: 30, over: 3, word: 3, office: 3, box: 2, tin: 100 },
+  max: 10,
+  first: 1,
+  cars: 2,
+  phone: 3,
+  lastCall: 9,
+  last: SHOWS.length - 1,
+  titles: [2, 4, 6, 8, 10],
+  note: 62,
+  ask: (day) => (day < 5 ? 400 : 300),
+  aimLimit: 2,
+  keys: 100,
+  belt: 200,
+  truck: 100,
+  gate: 5,
+  small: 5,
+  big: 15,
+  wrong: 1 / 6,
+  shoulder: 0.5,
+  finish: 10,
+  robbed: 20,
+  bonus: 10,
+  title: 15,
+  bent: 10,
+  robbedWord: 2,
+  robbedOffice: 2,
+  losses: 2,
+  pinned: 2,
+  christmas: 9,
+  crowd: 60,
+  double: 2,
+  pay: 15,
+  payOver: 5,
+  petrol: 10,
+  halve: 0.5,
+  due: { 3: 60, 6: 90, 9: 120 },
+  late: 20,
+  take: [0, 20],
+  delay: 20,
+  penalty: 2,
+  clue: 0.27,
+  bed: 20,
+  half: 10,
+  mend: 2,
+  now: [5, 10, 20],
+  after: [10, 20],
+  visits: 2,
+  terms: 2,
+  counters: 2,
+  choices: 2,
+  bouts: 2,
+  wrestlers: 4,
+  pair: 2,
+  radix: 36,
+  fund: 145,
+  draw: 5,
+  drawAhead: 1,
+  great: 3,
+  outlaw: 2,
+  loyal: 6,
+  notice: 0.2,
+  sore: 0.4,
+  short: 0.65,
+  aim: 0.8,
+  trust: {
+    limit: 3,
+    kept: 0.4,
+    big: 0.5,
+    small: 0.2,
+    robbed: -0.7,
+    betrayed: -1.6,
+    hurt: -1.5,
+    wrong: -0.7,
+    dropped: -1.1,
+    exposed: -3.5,
+    alley: -0.4,
+    shared: 0.3
   }
 };
-
-export const PARTS = ['neck', 'shoulder', 'back', 'hands', 'knee'];
-export const SEATS = ['you', 'vic', 'silk', 'colt', 'birdie', 'ox'];
-
-// The nut is the people needed through the door. A tour of three shows is won by keeping two towns.
-export const SHOWS = [
-  { id: 'orrin', date: 10, nut: 190 },
-  { id: 'lakes', date: 12, nut: 190 },
-  { id: 'calder', date: 13, nut: 200 }
-];
-export const KEEP = 2;
-
-export const AIMS = ['outlaw', 'lastrun', 'draw', 'receipt', 'shepherd'];
-export const NAMED = ['receipt', 'shepherd'];       // these two need somebody's name written down

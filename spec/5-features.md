@@ -8,14 +8,15 @@ Everything that has been asked for, designed or built since the first version, a
 |---|---|---|
 | The Cylon | Everybody's own choice, on any night. Nobody is dealt it | 1 |
 | Leaving a mate 200 miles from home | The garage | 1 |
-| Not knowing when to ring | $300, a passenger, a packed case, one call each, and somebody else who might | 1 |
+| Not knowing when to ring | $400 on nights 3 and 4 and $300 from night 5, a passenger, a packed case, one call each, and somebody else who might | 1 |
 | Your neck in their hands (*The Shoot*) | The match | 1 |
 | Promises that nobody can enforce (*The Handshake*) | Deals, and who you ride with | 1 |
 | The morning paper, and leaks (*The Dirt Sheet*) | The Courier, and Doreen | 1, 4 |
 | "It should be unclear if somebody hurt you on purpose" | A big one goes wrong one time in six, and looks the same | 1 |
 | Receipts | One object, and seven ways to spend it | 1, 4 |
 | The nut, the tin and the count | One tin that grows all season, and a mark that the bank wants. It is what keeps the company alive, and what somebody drives off with | 1 |
-| Taking from the tin, the stubs | The same | 1 |
+| Taking from the tin | $20 at the count or on the road. Track trouble and blame | 1 |
+| Protecting the company | Bank, office, sitting and taking the long way. File 8 | 1 |
 | Burdens | Who you owe, and who is on the phone | 1, 4, 5 |
 | Two agendas, keep one | "What you came for". Each can be got by going, and seven of the eight decide *when* you go | 1 |
 | A frightening debt with ways out | Three payments and the hammer | 1 |
@@ -30,7 +31,7 @@ Everything that has been asked for, designed or built since the first version, a
 | Stat blocks and points | Six numbers, and three ways to be trusted | 1 |
 | The ending reveals every lie | The last page, and now everybody who nearly went | 1 |
 | Sealed matches, planned before | The card | 1 |
-| Vic, Silk, Colt, Birdie and Ox, and NPCs that people replace later | The same six seats | 1 |
+| Vic, Silk, Colt, Birdie, Ox and El Presidente, and NPCs that people replace later | The seven seats | 1 |
 | The shop, boots, songs, a robe | The cupboard | 2 |
 | Risky moves | Learned from Rev and Dutch. A third answer to "your neck" | 2 |
 | Cage, dog collar, falls count anywhere, colour | Part of a deal | 2 |
@@ -49,7 +50,7 @@ Everything that has been asked for, designed or built since the first version, a
 | Christmas | The fullest tin, and the last night that he answers | 5 |
 | Tag | Show 7 | 5 |
 | "Say the name", and Loser Leaves Town | Every night, for the tin. Then once, for New Year's Night | 1, 5 |
-| Carrying on into another season | The five remember | 5 |
+| Carrying on into another season | The six remember | 5 |
 
 **The wrestling words:** over, work, shoot, receipt, bump card, colour, liberty, hurt ("potato"), heat, push, bury, job, mark, draw, rib and Dusty finish can all be used by the people. Never make the player need one to understand a button.
 

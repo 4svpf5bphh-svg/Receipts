@@ -1,27 +1,76 @@
-// Things that you can see for yourself. The narrator never lies, and never explains.
-import { WHO, fill } from './people.js';
+import { N, aimName } from './start.js';
 
-const AIM = {
-  outlaw: ['{X} has been scratching a line on the inside of {his} locker for every match that {he} was told to lose. There is no more room on the door.', '{X} looks at who is printed to win, and then for a long time at the drawing pin.', '{X} is practising getting up. {He} lies down on the bench, counts to two, and goes. {He} has done it nine times.'],
-  lastrun: ['{X} has ironed {his} ring gear. Nobody irons it. {He} is folding it as if it were going away.', '{X} has asked Dutch to take a photograph tonight. "Just in case it is a good one," {he} said.', '{X} is sitting in the front row, an hour before the doors, looking at the ring. {He} has brought a flask.'],
-  draw: ['{X} has moved {his} own name up the poster, with a pencil.', '{X} is in the doorway, listening to how loudly they clap for other people.', '{X} is outside in the cold, asking the queue who they have come to see.'],
-  receipt: ['When {P} came in, {X} got up and stood somewhere else.', '{X} knows what day it was in October. {He} told Dutch, without being asked, and {he} was looking at {P}.', '{X} asked Dutch how loud it usually is for {P}. {He} did not like the answer.'],
-  shepherd: ['{X} has put half of {his} sandwich in {P}\'s bag, and gone away before anybody could thank {him}.', '{X} is carrying {P}\'s case. {He} has told {P} that it was in the way.', '{X} has told three different people to go easy on {P} tonight. {He} asked them not to mention it.']
+// Only the observation and earlier observations on this page can select a line.
+const signs = {
+  neck: [
+    'turns round from the waist.',
+    'puts a towel round the collar before the coat goes on.',
+    'turns a chair round to look at you.',
+    'holds the paper level with the eyes to read it.',
+    'asks the boy to tell whoever is standing behind to come round the front.',
+    'brings the mirror down off the wall to shave the back of the neck.'
+  ],
+  back: [
+    'ties a boot with one foot on the bench.',
+    'sleeps with a board under the mattress.',
+    'gets out of the chair in three goes.',
+    'sits with a folded programme tucked behind the belt.',
+    'leaves a coin lying on the floor. It fell out of the pocket a minute ago.',
+    'uses both hands on the washbasin to straighten up.'
+  ],
+  shoulder: [
+    'puts a coat on with one arm.',
+    'keeps an elbow against the ribs to do the top button.',
+    'changes arms halfway through combing the hair.',
+    'asks the boy to take a coat off the high peg.',
+    'lets the door swing to. The hand only gets halfway up.',
+    'has to get the bad arm into the sleeve first.'
+  ],
+  hands: [
+    'asks the boy to open the lemonade.',
+    'turns the tap with a towel wound round it.',
+    'puts the key in the lock and turns it with both palms.',
+    'holds the cup underneath where it is warm.',
+    'has a glove on indoors. The fingers are sticking straight out.',
+    'has cut the end off the toothpaste tube to get at it with a spoon.'
+  ],
+  knee: [
+    'comes down the stairs sideways.',
+    'has one leg stuck straight out under the bench.',
+    'goes up the steps one foot at a time.',
+    'chooses a seat at the end of the row and puts a leg in the aisle.',
+    'sits on the high stool to save bending the knee.',
+    'gets up with one hand on the table and the other on a kneecap.'
+  ],
+  short: [
+    'counts the same notes twice.',
+    'has been to the phone three times. Each walk back takes longer.',
+    'puts a note back and asks how much the other one costs.',
+    'sits on the floor looking through the lining of a coat.',
+    'asks when the envelopes come round. The first bell is still two hours off.',
+    'takes the change back out of the little dish by the till.'
+  ],
+  packed: [
+    'has brought the good shoes in from the car.',
+    'has both catches done up on the case. A clean cuff sticks out.',
+    'keeps a toothbrush in a coat pocket. The straps are buckled tight on the case.',
+    'has a shirt folded into the case with the cardboard still inside the collar.',
+    'has put the good jacket away. There is a clean rectangle on the bench.',
+    'has the little luggage label tied on. The case stands upright by the leg of the bench.'
+  ],
+  aim: [
+    'has a slip of paper.',
+    'has left a corner of the letter showing.',
+    'has the envelope upside down. You can read it from here.',
+    'drops the slip. You hand it back.',
+    'has left a note on the bench.',
+    'holds the slip up to the window. The writing comes through.'
+  ]
 };
-const SORE = {
-  neck: ['{X} turns {his} whole body round to look at you.', '{X} is drinking {his} tea through a straw, so as not to tip {his} head back.', 'Somebody shouts for {X} from behind. {He} answers without looking round, and shuts {his} eyes.'],
-  shoulder: ['{X} is doing {his} coat up with one hand.', '{X} asks Dutch to get {his} bag down from the rack. It is not a high rack.', '{X} waves at somebody, and gets as far as {his} chin.'],
-  back: ['{X} gets {his} boots off by standing on the backs of them.', '{X} has dropped a dollar. {He} looks at it for some time, and leaves it there.', '{X} is lying on the floor of the corridor with {his} feet on a chair. {He} says that {he} likes it there.'],
-  hands: ['{X} gives {his} jar to Dutch to open.', '{X} is eating soup with the spoon in {his} fist, like a baby.', '{X} signs a boy\'s programme. It takes a while, and the boy asks {him} what it says.'],
-  knee: ['{X} comes down the stairs one at a time, and holds on to the wall.', '{X} sits on the end of the row, with one leg out in the aisle. Everybody has to step over it.', '{X} has got a bag of frozen peas down one leg of {his} trousers.']
-};
-
-/* three nights and three ways to say it, so nobody does the same thing twice */
-const nth = (list, s) => list[(Object.keys(WHO).indexOf(s.who) + s.day) % list.length];
-
-/* the engine says what there is to see, and this says how it looks */
-export function sight(s) {
-  const t = s.k === 'aim' ? nth(AIM[s.aim], s) : nth(SORE[s.part], s);
-  return fill(t.replace(/(.)\{P\}'s/g, s.pick === 'you' ? '$1your' : '$1{P}\'s'), { X: s.who, P: s.pick });
+const kind = (e) => e.part || (e.packed ? 'packed' : e.short ? 'short' : 'aim');
+export function sight(e, log = []) {
+  const k = kind(e),
+    lines = signs[k];
+  const prior = log.filter((x) => x.k === 'sight' && x.day < e.day && kind(x) === k).length;
+  return N(e.who) + ' ' + lines[prior % lines.length] + (e.aim ? ' ' + aimName(e) + '.' : '');
 }
-export { WHO };

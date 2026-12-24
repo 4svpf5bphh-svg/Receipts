@@ -1,30 +1,203 @@
-// The night: money that you promised, where you sleep, and what is in somebody else's case.
-import { draw, btn, ln, place, ps, face, mem, small } from './ui.js';
-import { WHO } from '../story/people.js';
-import { oneLine, standingDeal } from '../story/remember.js';
+import { draw, place, btn, face } from './ui.js';
+import { back, crew, portrait, row, pages } from './steps.js';
+import { N } from '../story/start.js';
+import { open } from '../rules/receipts.js';
+import { others, seatOf } from '../rules/state.js';
 import { T } from '../rules/table.js';
+import { slip } from './notes.js';
+import { effect } from '../story/notes.js';
+import { WHO } from '../story/people.js';
 
-const N = id => WHO[id].n;
-export async function owed({ page: pg, q }, answer) {
-  await place('count'); const X = WHO[q.to];
-  draw(face(q.to, `<h2>${N(q.to)} is waiting</h2><p>${X.he === 'she' ? 'She' : 'He'} doesn't say what for. You said that you would give ${X.him} $${q.n} after the show. You have $${pg.me.cash}.</p>`) + mem(standingDeal(pg, q.to))
-    + `<div class="as">${ln('yes', `Give ${X.him} the $${q.n}`, q.can ? '' : 'You haven\'t got it', '', !q.can)}${ln('no', `Don't`, `${X.he === 'she' ? 'She' : 'He'} will have a receipt on you`)}</div>`, { yes: () => answer(true), no: () => answer(false) });
+// The draft stays here until the last applicable answer.
+export function night({ pg, q, go }) {
+  const p = pg.me,
+    mate = pg.tonight.cars.you,
+    receipts = open(pg, 'you');
+  const a = { bed: null, look: false, pack: !!p.packed, vote: null, office: null, pin: null };
+  const steps = ['bed', 'look', 'pack', 'vote', 'nominate', 'extras'];
+  function show(step) {
+    const extras = q.office || receipts.length;
+    const order = steps.filter((k) => ({ nominate: !!q.court, look: a.bed === 'half', pack: q.pack, extras })[k] ?? true);
+    const i = order.indexOf(step);
+    const next = () =>
+      step === 'bed'
+        ? show(a.bed === 'half' ? 'look' : q.pack ? 'pack' : 'vote')
+        : i + 1 === order.length
+          ? go(a)
+          : show(order[i + 1]);
+    const pick = (k) => (v) => {
+      a[k] = ['pack', 'look'].includes(k) ? v === 'true' : v;
+      if (k === 'bed' && v !== 'half') a.look = false;
+      next();
+    };
+    const panel = (title, h, acts, prev = i > 0 ? order[i - 1] : null, label = 'Back') =>
+      draw((prev ? back(label) : '') + '<h2>' + title + '</h2>' + h, { back: () => show(prev), ...acts }, 'steps');
+    place(step === 'bed' ? 'motel' : step === 'name' ? 'phone' : 'room');
+    if (step === 'bed')
+      return panel(
+        'Where will you sleep?',
+        '<p>You have $' +
+          p.cash +
+          '.</p>' +
+          Object.entries(q.prices)
+            .map(([k, n]) =>
+              row(
+                'bed',
+                k === 'half' ? 'Share with ' + N(mate) : k === 'bed' ? 'A room on your own' : 'In the car',
+                k === 'half'
+                  ? 'If they won’t, you get the car'
+                  : k === 'bed'
+                    ? 'Mends you. Nobody sees your case.'
+                    : 'Mends nothing',
+                n ? '$' + n : 'Free',
+                k,
+                a.bed === k
+              )
+            )
+            .join(''),
+        { bed: pick('bed') }
+      );
+    if (step === 'look')
+      return panel(
+        'When ' + N(mate) + ' is asleep',
+        row('look', 'Look in ' + WHO[mate].his + ' case', 'They’ll see it’s been moved', '›', true, a.look) +
+          row('look', 'Leave it alone', '', '›', false, !a.look),
+        { look: pick('look') }
+      );
+    if (step === 'pack')
+      return panel(
+        'Your case',
+        '<p>Pack the night before you go. Anybody who looks inside will know.</p>' +
+          row('pack', p.packed ? 'Unpack' : 'Leave it unpacked', '', '›', false, !a.pack) +
+          row('pack', p.packed ? 'Keep it packed' : 'Pack it', 'Ready to go from tomorrow', '›', true, a.pack),
+        { pack: pick('pack') }
+      );
+    if (step === 'vote') {
+      const excluded = others('you')
+        .filter((x) => !q.names.includes(x))
+        .map(
+          (x) =>
+            N(x) +
+            (seatOf(pg, x).caught
+              ? ' was caught'
+              : x === pg.tonight.tin
+                ? ' has it tonight'
+                : x === pg.belt && T.titles.includes(pg.day + 1)
+                  ? ' defends the belt'
+                  : ' is out')
+        );
+      return panel(
+        'Who gets the tin tomorrow?',
+        '<p>Most votes win. ' +
+          excluded.join('. ') +
+          (excluded.length ? '.' : '') +
+          '</p>' +
+          crew(q.names, (x) => portrait(x, 'vote', seatOf(pg, x).word + ' Word', a.vote === x)) +
+          (!q.names.length ? btn('pass', 'Nobody eligible') : ''),
+        { vote: pick('vote'), pass: next }
+      );
+    }
+    if (step === 'nominate') {
+      place('court');
+      return panel(
+        'Who is leaving us?',
+        '<p>One name each, folded. Two names bring a charge tomorrow.</p>' +
+          crew(others('you'), (x) => portrait(x, 'nominate', '', a.nominate === x)) +
+          row('pass', 'I don’t know'),
+        {
+          nominate: pick('nominate'),
+          pass: () => {
+            a.nominate = null;
+            next();
+          }
+        }
+      );
+    }
+    const office = q.office && !a.office,
+      note = receipts.length && a.pin === null;
+    const done = () => show('extras');
+    if (step === 'extras')
+      return panel(
+        'Anything else?',
+        (a.office ? '<p>Office · ' + N(a.office) + '</p>' : '') +
+          (a.pin !== null ? '<p>Note · ' + N(receipts[a.pin].on) + '</p>' : '') +
+          btn('seal', 'Lights out') +
+          (office ? row('office', 'Ring the office', '', 'One call') : '') +
+          (note ? row('note', 'Write a note', '', 'Receipt') : ''),
+        {
+          seal: () => {
+            delete a.target;
+            go(a);
+          },
+          office: () => show('office'),
+          note: () => show('note')
+        }
+      );
+    if (step === 'office')
+      return panel(
+        'Whose case is packed?',
+        '<p>The office will open it tonight.</p>' + crew(others('you'), (x) => portrait(x, 'person', '', x === a.target)),
+        {
+          person: (x) => {
+            a.target = x;
+            show('name');
+          }
+        },
+        'extras'
+      );
+    if (step === 'name')
+      return panel(
+        'Name ' + N(a.target) + ' to the office?',
+        face(a.target, '<p>If packed, they’re caught. You gain 1 Word and 1 Office.</p>') +
+          '<p>Wrong? You lose ' +
+          T.penalty +
+          ' Word. They get a receipt on you.</p>' +
+          btn('use', 'Use my one call', '', 'red'),
+        {
+          use: () => {
+            a.office = a.target;
+            delete a.target;
+            done();
+          }
+        },
+        'office',
+        'Put the phone down'
+      );
+    const preview = (i) => {
+      const r = receipts[i];
+      draw(
+        back('Keep it in your pocket') +
+          slip(r, 0, true) +
+          '<p>Everybody will read it. ' +
+          effect(r) +
+          ' Receipt spent.</p>' +
+          btn('pin', 'Pin it up'),
+        {
+          back: () => show(receipts.length > 1 ? 'note' : 'extras'),
+          pin: () => {
+            a.pin = i;
+            done();
+          }
+        },
+        'steps'
+      );
+    };
+    if (receipts.length === 1) return preview(0);
+    pages(
+      back() + '<h2>Which receipt?</h2>',
+      receipts.map((_, i) => i),
+      (i) =>
+        row(
+          'pick',
+          N(receipts[i].on),
+          { case: 'Packed', word: 'Broken promise', hurt: 'Hurt', attempt: 'Tried to leave', named: 'False report', caseClaim: 'What they said about the case', photo: 'The picture', robe: 'Ruined the robe' }[
+            receipts[i].why
+          ],
+          '›',
+          i
+        ),
+      { pick: (i) => preview(+i), back: () => show('extras') }
+    );
+  }
+  show('bed');
 }
-export async function night({ page: pg }, answer) {
-  await place('motel'); const b = Object.values(pg.me.body), low = b.filter(x => x === 0).length, one = b.filter(x => x === 1).length, cash = pg.me.cash;
-  const state = low ? `${low === 1 ? 'A part of you has' : `${['', '', 'Two', 'Three', 'Four', 'Five'][low]} parts of you have`} nothing left in ${low === 1 ? 'it' : 'them'}.` : one ? `${one === 1 ? 'One part of you is' : `${['', '', 'Two', 'Three', 'Four', 'Five'][one]} parts of you are`} down to the last box.` : 'You feel all right. It won\'t last.';
-  const mates = back => draw(`<h2>Who with?</h2><p>It is $${T.half} each. If you are asleep first, they could look in your case. So could you.</p><div class="as">${pg.seats.filter(s => s.id !== 'you').map(s => `<button class="ln p" data-a="x" data-v="${s.id}">${small(s.id)}<b>${N(s.id)}</b><span>${oneLine(pg, s.id) || 'You don\'t know anything about them yet'}</span></button>`).join('')}${ln('back', 'Something else')}</div>`,
-    { back, x: w => draw(`<h2>And if ${N(w)} says no?</h2><div class="as">${ln('bed', `Pay for a room, $${T.bed}`, '', '', cash < T.bed)}${ln('car', 'Sleep in the car')}</div>`, { bed: () => answer({ place: 'half', with: w, or: 'bed' }), car: () => answer({ place: 'half', with: w, or: 'car' }) }) });
-  const main = () => draw(`<h2>Where do you sleep?</h2><p>${state} You have <b>$${cash}</b>, and you owe $${T.owe} on Thursday night.</p><div class="as">${ln('bed', `The motel, $${T.bed}`, 'The two worst parts of you get a box back. A cut heals', '', cash < T.bed)}${ln('half', `Half a room, $${T.half}`, 'The same, but you have to ask somebody, and they have to say yes', '', cash < T.half)}${ln('car', 'The car', 'Nothing. It gives you nothing, and it costs you nothing')}</div>`,
-    { bed: () => answer({ place: 'bed' }), car: () => answer({ place: 'car' }), half: () => mates(main) });
-  main();
-}
-export async function room({ page: pg, q }, answer) {
-  await place('motel');
-  draw(face(q.from, `<h2>${N(q.from)} wants to split a room</h2>${ps([`It is $${T.half} each. The two worst parts of you get a box back. You have $${pg.me.cash}.`])}`) + mem([oneLine(pg, q.from)].filter(Boolean)) + `<div class="as">${ln('yes', '"All right."', 'Either of you could look in the other one\'s case')}${ln('no', '"Not tonight."')}</div>`, { yes: () => answer(true), no: () => answer(false) });
-}
-export async function inCase({ q }, answer) {
-  await place('room'); const X = WHO[q.of];
-  draw(`<h2>${N(q.of)}'s case</h2>${ps([`${N(q.of)} is in the bath, and is singing something. The case is on the other bed. It isn't locked. It isn't even shut.`])}<div class="as">${ln('yes', 'Look inside', `You would find out what ${X.he} came for. ${X.he === 'she' ? 'She' : 'He'} would know that something had been moved`)}${ln('no', 'Leave it alone')}</div>`, { yes: () => answer(true), no: () => answer(false) });
-}
-export { btn };

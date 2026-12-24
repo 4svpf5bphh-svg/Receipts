@@ -1,57 +1,148 @@
-// One match. Two sealed cards and the referee's go in, and what happened comes out.
 import { T } from './table.js';
-import { seatOf, tick, lift, note, owes, secret } from './state.js';
+import { seatOf, throwFor, tick, change, trust, note, secret, matchOf } from './state.js';
+import { incident } from './incidents.js';
+import { open, owes } from './receipts.js';
+import { barn, collar, colour, colourResult } from './specials.js';
+import { use } from './cupboard.js';
+import { verdict, ringTerms, sides, settle } from './deals.js';
 
-/* A card: { give: 'safe'|'fall'|'colour', treat: 'care'|'sandbag'|'potato', back: true|false, finish: 'stay'|'up' or 'light'|'hold' } */
-export function fixCard(p, card, printed) {
-  const c = { give: 'safe', treat: 'care', back: false, finish: printed === 'w' ? 'light' : 'stay', ...card };
-  if (c.give === 'colour' && !p.bag.razor) c.give = 'safe';
-  if (c.treat === 'care' && p.body.shoulder <= 0) c.treat = 'sandbag';
-  if (c.finish === 'up' && p.body.knee <= 0) c.finish = 'stay';
-  if (c.finish === 'hold' && p.body.hands <= 0) c.finish = 'light';
-  return c;
+export function options(pg) {
+  const p = pg.me,
+    t = pg.tonight;
+  const extra = p.bag.camera ? { camera: [null, ...pg.seats.filter((x) => x.id !== p.id).map((x) => x.id)] } : {};
+  const duties = t.tin === p.id ? { take: T.take } : {};
+  if (t.ref === p.id)
+    for (const m of t.matches) if (m.kind !== 'cage') duties[m.w] = [null, m.w, m.l];
+  const m = matchOf(t, p.id);
+  if (!m) return { ...duties, ...extra };
+  const finish = m.kind === 'barn' ? ['self', 'other'] : m.w === p.id
+    ? (p.body.hands ? ['light', 'hold'] : ['light']) : p.body.knee ? ['stay', 'up'] : ['stay'];
+  const fall = m.kind === 'collar' ? { treat: ['pull', 'hurt'] } : {
+    neck: p.body.back ? ['small', 'big', ...p.learned] : ['small'],
+    treat: ['care', 'liberty', 'hurt']
+  };
+  return { ...duties, ...fall, finish, ...(p.bag.razor && p.body.neck ? { colour: [false, true] } : {}), ...extra };
 }
-
-export function fight(S, m, cards, lean) {
-  const w = seatOf(S, m.w), l = seatOf(S, m.l), card = { [w.id]: fixCard(w, cards[w.id], 'w'), [l.id]: fixCard(l, cards[l.id], 'l') };
-  let pts = 0, down = null; const hurt = (p, part) => { if (tick(p, part)) down ??= p; };
-  const squared = [];
+function catchFall(S, p, q, move, treat, r) {
+  const big = move !== 'small';
+  const learned = ['top', 'lift'].includes(move);
+  const risk = !q.body.shoulder ? T.shoulder : big ? T.wrong : 0;
+  if (learned) tick(S, q, 'shoulder');
+  if (treat === 'care' && throwFor(S, 'catch|' + p.id) >= risk) {
+    if (big) {
+      if (!learned) tick(S, q, 'shoulder');
+      change(S, p, 'over', move === 'top' ? T.topOver : 1, move);
+      if (move === 'lift') change(S, q, 'over', 1, 'lift');
+    }
+    trust(p, q.id, big ? T.trust.big : T.trust.small);
+    r.points += learned ? T[move] : big ? T.big : T.small;
+    return big ? 'big' : 'small';
+  }
+  incident(S, 'drop', [q.id], treat === 'care' ? null : q.id, { victim: p.id });
+  tick(S, p, 'neck');
+  const boots = use(p, 'boots');
+  if (big && boots) (r.boots ??= []).push(p.id);
+  if (move === 'top') p.out = S.day + 1;
+  if (move === 'lift') tick(S, q, 'back');
+  if (big && !boots) tick(S, p, 'back');
+  if (treat === 'hurt') {
+    const receipt = open(S, q.id, p.id)[0];
+    if (receipt) receipt.open = false;
+    else owes(S, p.id, q.id, 'hurt');
+    trust(p, q.id, T.trust.hurt);
+    return big ? 'bigHurt' : 'hurt';
+  }
+  change(S, q, 'over', 1, 'danger');
+  trust(p, q.id, big ? T.trust.wrong : T.trust.dropped);
+  return big ? 'wrong' : 'dropped';
+}
+export function fight(S, m, cards, lean = null, protectedByOffice = false) {
+  const w = seatOf(S, m.w),
+    l = seatOf(S, m.l);
+  if (m.kind === 'cage') lean = null;
+  const hold = cards[w.id].finish === 'hold',
+    up = cards[l.id].finish === 'up';
+  const robbed = up && (lean ? lean === l.id : !hold);
+  const win = robbed ? l : w,
+    lose = robbed ? w : l;
+  const r = { ...m, win: win.id, lean, hold, robbed, necks: {}, points: m.title ? T.title : 0 };
+  colour(S, r, w, l, cards);
+  const deal = S.deals.find((d) => !d.row && d.day === S.day && [d.a, d.b].includes(w.id) && [d.a, d.b].includes(l.id));
   for (const [p, q] of [[w, l], [l, w]]) {
-    const mine = card[p.id], his = card[q.id];
-    if (mine.give === 'fall') { if (p.bag.boots) { p.bag.boots--; if (!p.bag.boots) delete p.bag.boots; } else hurt(p, 'back'); }
-    if (mine.give === 'colour') { if (!--p.bag.razor) delete p.bag.razor; p.cut = true; hurt(p, 'neck'); }
-    if (his.treat !== 'sandbag') pts += T.give[mine.give];                     // dead weight makes whatever you gave look like nothing
-    if (mine.treat === 'care') { pts += T.care; tick(p, 'shoulder'); }
-    if (mine.treat === 'potato') {
-      pts += T.potato; hurt(q, 'neck');
-      const old = S.receipts.find(r => r.by === p.id && r.on === q.id && r.open);
-      if (old) { old.open = false; squared.push(p.id); }                       // that was for last time
-      else if (his.back || his.treat === 'potato') { pts += his.treat === 'potato' ? 0 : T.backAtYou; if (his.treat !== 'potato') hurt(p, 'neck'); squared.push(q.id); }
-      else owes(S, q.id, p.id, { k: 'potato' });
+    if (m.kind === 'collar') {
+      collar(S, p, q, cards[q.id].treat);
+      r.necks[p.id] = 'collar';
+    } else {
+      if (m.kind === 'cage') tick(S, p, 'knee');
+      r.necks[p.id] = catchFall(S, p, q, cards[p.id].neck || 'small', cards[q.id].treat, r);
     }
   }
-  const up = card[l.id].finish === 'up', hold = card[w.id].finish === 'hold';
-  let win = w, robbed = false, half = false;
-  if (down) {
-    const p = down, q = p === w ? l : w;
-    if (card[q.id].treat !== 'care') { win = q; half = true; }
-  } else {
-    if (up) tick(l, 'knee');
-    if (hold) { tick(w, 'hands'); tick(l, 'neck'); }
-    if (up && (lean === l.id || !hold && lean !== w.id)) { win = l; robbed = true; }
-    if (lean) pts += T.bent;
-    if (robbed) pts += T.robbed; else if (!lean && !hold) pts += T.finish;
+  if (T.specials.includes(m.kind)) r.points += T.specialGate;
+  const learned = [w, l].filter((p) => ['top', 'lift'].includes(cards[p.id].neck));
+  if (learned.length && m.kind !== 'collar') r.moves = Object.fromEntries(learned.map((p) => [p.id, cards[p.id].neck]));
+  if (m.kind === 'barn') {
+    r.lean = null;
+    barn(S, r, w, l, cards, lean);
+  } else ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice });
+  colourResult(S, r, w, l);
+  for (const d of S.deals)
+    if (!d.row && d.day === S.day)
+      for (const [a, b, terms] of sides(d)) {
+        for (const k of terms) {
+          if (!ringTerms.includes(k) || ![m.w, m.l].includes(['bend', 'straight'].includes(k) ? b : a)) continue;
+          const fate = m.kind === 'collar' || ((m.kind === 'cage' || (m.kind === 'barn' && !r.fight)) && ['straight', 'bend'].includes(k))
+            ? 'lapsed' : k === 'name' ? (cards[a]?.finish === 'other' ? 'kept' : 'broken') : verdict(k, r, b);
+          settle(S, d, a, b, k, fate);
+          if (k === 'care' && ['dropped', 'hurt'].includes(r.necks[b])) change(S, seatOf(S, a), 'word', -1, 'dropped');
+        }
+      }
+  if (
+    deal &&
+    (m.kind !== 'barn' || r.win && !r.fight) &&
+    !r.robbed &&
+    !r.hold &&
+    !r.lean &&
+    Object.values(r.necks).every((x) => ['small', 'big'].includes(x)) &&
+    sides(deal).every(([a, , terms]) => terms.some((k) => ringTerms.includes(k)) && terms.every((k) => deal.fate[a + k] === 'kept'))
+  ) {
+    r.bonus = true;
+    r.points += T.bonus;
+    for (const [p, q] of [[w, l], [l, w]]) {
+      change(S, p, 'word', 1, 'deal');
+      trust(p, q.id, T.trust.kept);
+    }
   }
-  if (half) pts = Math.floor(pts / 20) * 10;
-  const lose = win === w ? l : w;
-  if (robbed) { l.robs++; lift(l, 1); lift(w, -T.fall); }
-  else if (!lean && !hold && !half) lift(win, 1);
-  if (hold && win === w && !down) lift(l, -1);
-  win.lost = 0; if (++lose.lost >= 2) { lose.lost = 0; lift(lose, -1); }
-  if (card[w.id].give !== 'safe' && card[l.id].give !== 'safe' && card[w.id].treat === 'care' && card[l.id].treat === 'care' && !hold && !lean && !down) w.great = l.great = true;
-  const r = { w: w.id, l: l.id, win: win.id, robbed, hold: hold && !down, up, lean, down: down?.id || null, half, pts, card, squared };
-  note(S, 'all', 'match', { w: r.w, l: r.l, win: r.win, robbed, hold: r.hold, lean, down: r.down, half, pts, gives: { [w.id]: card[w.id].give, [l.id]: card[l.id].give }, great: !!(w.great && l.great && card[w.id].give !== 'safe' && card[l.id].give !== 'safe' && !hold && !lean && !down && card[w.id].treat === 'care' && card[l.id].treat === 'care') });
-  note(S, [w.id, l.id], 'ring', { w: r.w, l: r.l, treat: { [w.id]: card[w.id].treat, [l.id]: card[l.id].treat }, squared, up: null });
-  secret(S, 'finish', { w: r.w, l: r.l, up, hold: r.hold });
+  note(S, 'all', 'match', r);
+  secret(S, 'cards', { w: m.w, l: m.l, up, hold, necks: r.necks, first: cards[m.w], second: cards[m.l] });
   return r;
+}
+
+function ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice }) {
+  if (hold) {
+    tick(S, w, 'hands');
+    l.held = true;
+  }
+  if (lean === w.id) l.held = true;
+  if (up) tick(S, l, 'knee');
+  if (robbed) {
+    l.robs++;
+    if (!protectedByOffice) change(S, l, 'office', -T.robbedOffice, 'robbed');
+    if (w.alignment !== 'good') change(S, w, 'over', -1, 'robbed');
+    if (deal) change(S, l, 'word', -T.robbedWord, 'robbed');
+    trust(w, l.id, deal ? T.trust.betrayed : T.trust.robbed);
+  } else change(S, l, 'office', 1, 'booked');
+  r.points += robbed ? T.robbed : hold ? 0 : T.finish;
+  if (lean) {
+    r.points -= T.bent;
+  }
+  if (robbed && win.alignment === 'bad') change(S, win, 'over', T.badOver, 'robbed');
+  else if (!lean && !hold) change(S, win, 'over', 1, 'win');
+  win.lost = 0;
+  if (++lose.lost >= T.losses) {
+    if (!robbed || lose.alignment !== 'good') change(S, lose, 'over', -1, 'twice');
+    lose.lost = 0;
+  }
+  if (m.title) S.belt = win.id;
+  if (S.day >= T.great && !robbed && Object.values(r.necks).every((x) => x === 'big')) w.great = l.great = true;
+
 }

@@ -1,67 +1,106 @@
-// Deals: one line from each side. Some of it happens at once, and the rest is only somebody's word.
 import { T } from './table.js';
-import { note, owes, seatOf, matchOf, foeOf, secret, lift } from './state.js';
+import { note, seatOf, matchOf, foeOf } from './state.js';
+import { change } from './state.js';
+import { open, owes } from './receipts.js';
+import { ride, stranded } from './cars.js';
+import { apart } from './rows.js';
+import { eligible } from './jobs.js';
 
-/* Every line that a could put in front of b tonight. Lines that tonight rules out are never offered */
+export const ringTerms = ['stay', 'light', 'care', 'bend', 'straight', 'name'];
+export const cashOf = (k) => Number(k.replace(/\D/g, '')) || 0;
 export function lines(pg, a, b) {
-  const t = pg.tonight, out = [], cash = a === pg.me.id ? pg.me.cash : Infinity, m = matchOf(t, a);
-  if (foeOf(t, a) === b) { out.push({ k: m.l === a ? 'stay' : 'light' }, { k: 'care' }); }
-  if (t.ref === a && matchOf(t, b)) out.push({ k: 'bend' }, { k: 'straight' });
-  for (const n of T.now) if (cash >= n) out.push({ k: 'now', n });
-  for (const n of T.after) out.push({ k: 'after', n });
-  out.push({ k: 'favour' });
-  if (pg.favours.some(f => f.by === b && f.to === a && f.open)) out.push({ k: 'callin' });
-  if (pg.receipts.some(r => r.by === a && r.on === b && r.open)) out.push({ k: 'tear' });
-  return out;
+  if (apart(pg, a, b)) return [];
+  const t = pg.tonight,
+    out = [],
+    p = pg.me?.id === a ? pg.me : !pg.me ? seatOf(pg, a) : null;
+  if (foeOf(t, a) === b) {
+    const m = matchOf(t, a);
+    out.push(m.kind === 'barn' ? 'name' : m.l === a ? 'stay' : 'light', 'care');
+    if (pg.day >= T.specialFrom && m.kind !== 'barn')
+      out.push(...T.specials.filter((k) => !(k === 'collar' && m.title) && !pg.nights.some((n) => n.matches.some((x) => x.kind === k))));
+  }
+  if (t.ref === a && matchOf(t, b)?.kind !== 'cage' && matchOf(t, b)) out.push('bend', 'straight');
+  if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b, pg)) out.push('ride');
+  if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
+  if (T.list.includes(pg.day) && (!p || p.office > 0)) out.push('putInWord');
+  if (t.trial && t.trial !== a) out.push('open', 'shut');
+  if (t.trial !== a && open(pg, b, a).some((r) => r.why === 'case')) out.push('unpack');
+  if (open(pg, a, b).length) out.push('tear', 'quiet');
+  if (pg.favours.some((f) => f.by === b && f.to === a && f.open)) out.push('callin');
+  for (const n of T.now) if (!p || p.cash >= n) out.push('now' + n);
+  return out.concat(
+    T.after.map((n) => 'after' + n),
+    'favour'
+  );
 }
-export const same = (x, y) => x.k === y.k && x.n === y.n;
-export const isWord = term => ['stay', 'light', 'care', 'bend', 'straight', 'after', 'favour'].includes(term.k);
-/* a deal has to have something in it that is about tonight, or about money */
-export const sane = (give, want) => give.k !== want.k && !(['now', 'after'].includes(give.k) && ['now', 'after', 'favour'].includes(want.k)) && !(['now', 'after'].includes(want.k) && ['favour', 'callin'].includes(give.k)) && !(give.k === 'favour' && want.k === 'callin') && !['callin'].includes(want.k);
-export const dealt = (S, a, b) => S.deals.some(d => d.day === S.day && (d.a === a && d.b === b || d.a === b && d.b === a));
-
+export const sides = (d) => [
+  [d.a, d.b, d.give],
+  [d.b, d.a, d.want]
+];
+export function promises(pg, id) {
+  return pg.deals
+    .filter((d) => !d.row && d.day === pg.day)
+    .flatMap((d) =>
+      sides(d)
+        .filter(([a]) => a === id)
+        .flatMap(([, to, terms]) => terms.map((k) => ({ k, to })))
+    );
+}
+export function valid(pg, a, b, give, want) {
+  if ((!give.length && !want.length) || give.some((k) => k !== 'care' && !T.specials.includes(k) && want.includes(k))) return false;
+  const specials = give.concat(want).filter((k) => T.specials.includes(k));
+  if (specials.length && (specials.length !== T.pair || specials[0] !== specials[1] || !give.includes(specials[0]) || !want.includes(specials[0])))
+    return false;
+  return sides({ a, b, give, want }).every(([x, y, terms]) => {
+    const options = lines(pg, x, y);
+    const kinds = terms.map((k) =>
+      k.replace(/\d/g, '').replace('bend', 'straight').replace('quiet', 'tear').replace('open', 'shut')
+    );
+    return terms.length <= T.terms && new Set(kinds).size === terms.length && terms.every((k) => options.includes(k));
+  });
+}
+export function transfer(S, a, b, n) {
+  const p = seatOf(S, a);
+  change(S, p, 'cash', -n, 'gave');
+  change(S, seatOf(S, b), 'cash', n, 'given');
+  if (p.pick === b) p.gave += n;
+}
 export function shake(S, a, b, give, want) {
-  const d = { i: S.deals.length, day: S.day, at: S.log.length, a, b, give, want, fate: {} };
-  for (const [x, y, term] of [[a, b, give], [b, a, want]]) {
-    const p = seatOf(S, x), q = seatOf(S, y);
-    if (term.k === 'now') { p.cash -= term.n; q.cash += term.n; }
-    if (term.k === 'favour') S.favours.push({ by: x, to: y, day: S.day, open: true });
-    if (term.k === 'callin') S.favours.find(f => f.by === y && f.to === x && f.open).open = false;
-    if (term.k === 'tear') S.receipts.find(r => r.by === x && r.on === y && r.open).open = false;
-  }
-  S.deals.push(d); note(S, [a, b], 'deal', { deal: d.i, a, b, give, want }); return d;
-}
-/* the two sides of a deal, as { from, to, term } */
-export const sides = d => [{ from: d.a, to: d.b, term: d.give }, { from: d.b, to: d.a, term: d.want }];
-export const wordsOf = (deals, day, from) => deals.filter(d => d.day === day).flatMap(d => sides(d).map(s => ({ ...s, deal: d }))).filter(s => s.from === from && isWord(s.term));
-
-/* After the show, every promise about the night is settled. R is the result of each match, by seat */
-export function settle(S, results) {
-  for (const d of S.deals) {
-    if (d.day !== S.day) continue;
-    for (const s of sides(d)) {
-      if (!['stay', 'light', 'care', 'bend', 'straight'].includes(s.term.k)) continue;
-      const inRing = ['bend', 'straight'].includes(s.term.k) ? s.to : s.from, r = results.find(x => x.w === inRing || x.l === inRing), fate = verdict(s, r);
-      d.fate[s.from] = fate.shown; if (fate.true !== fate.shown) secret(S, 'word', { from: s.from, to: s.to, term: s.term, kept: fate.true === 'kept' });
-      note(S, [s.from, s.to], 'word', { from: s.from, to: s.to, term: s.term, fate: fate.shown, deal: d.i });
-      if (fate.shown === 'broken') owes(S, s.to, s.from, { k: 'word', term: s.term });
+  if (!valid(S, a, b, give, want)) return false;
+  const d = { day: S.day, a, b, give, want, fate: {} };
+  // Agreeing to tear up the very proof that buys unpacking spends it just once.
+  const tears = new Map(sides(d).map(([x, y]) => [x, open(S, x, y)[0]]));
+  const cases = new Map(sides(d).map(([x, y]) => [x, open(S, y, x).find((r) => r.why === 'case')]));
+  for (const [x, y, terms] of sides(d))
+    for (const k of terms) {
+      if (k === 'unpack') {
+        cases.get(x).open = false;
+        seatOf(S, x).packed = 0;
+        seatOf(S, y).cases[x] = false;
+        note(S, [x, y], 'case', { who: x, packed: false, unpacked: true });
+      }
+      if (k === 'ride') ride(S, x, y);
+      if (k.startsWith('now')) transfer(S, x, y, cashOf(k));
+      if (k === 'tear') tears.get(x).open = false;
+      if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open).open = false;
+      if (k === 'favour') S.favours.push({ by: x, to: y, open: true });
+      d.fate[x + k] =
+        ringTerms.includes(k) || T.specials.includes(k) || k.startsWith('after') || ['quiet', 'vote', 'open', 'shut', 'putInWord'].includes(k) ? 'pending' : 'kept';
     }
-  }
+  S.deals.push(d);
+  note(S, [a, b], 'deal', { a, b, give, want });
+  return true;
 }
-/* When two people shook hands on it and both of them did what they said, everybody in the hall can tell */
-export function together(S, results) {
-  for (const r of results) {
-    const d = S.deals.find(d => d.day === S.day && [d.a, d.b].includes(r.w) && [d.a, d.b].includes(r.l)); if (!d || r.robbed || r.hold || r.lean || r.down) continue;
-    const said = sides(d).filter(s => ['stay', 'light', 'care'].includes(s.term.k)); if (!said.length || said.some(s => d.fate[s.from] !== 'kept')) continue;
-    r.pts += T.word; r.true = true; lift(seatOf(S, r.l), 1); note(S, 'all', 'true', { w: r.w, l: r.l });
-  }
+export function settle(S, d, from, to, term, fate) {
+  d.fate[from + term] = fate;
+  note(S, [from, to], 'word', { from, to, term, fate });
+  if (fate === 'broken') owes(S, to, from, 'word', true, { a: d.a, b: d.b, give: d.give, want: d.want, term, day: d.day });
 }
-function verdict({ from, to, term }, r) {
-  const yes = b => { const f = b ? 'kept' : 'broken'; return { shown: f, true: f }; };
-  if (term.k === 'care') return yes(r.card[from].treat === 'care');
-  if (term.k === 'bend') return yes(r.lean === to);
-  if (term.k === 'straight') return yes(!r.lean);
-  if (r.down) return { shown: 'void', true: 'void' };
-  if (term.k === 'light') return yes(!r.hold);
-  return r.hold ? { shown: 'unknown', true: r.up ? 'broken' : 'kept' } : yes(!r.up);   // held down, so nobody will ever know
+export function verdict(k, r, to) {
+  const yes = (b) => (b ? 'kept' : 'broken');
+  if (k === 'care') return r.necks[to] === 'wrong' ? 'unknown' : yes(['small', 'big'].includes(r.necks[to]));
+  if (k === 'light') return yes(!r.hold);
+  if (k === 'stay') return (r.hold && !r.robbed) || r.lean === r.w ? 'unknown' : yes(!r.robbed);
+  if (k === 'straight' && r.lean) return 'unknown';
+  return yes(k === 'bend' ? r.lean === to : !r.lean);
 }

@@ -1,41 +1,93 @@
-// The count, the tin, the envelopes, and the cupboard.
-import { T, SHOWS } from './table.js';
-import { seatOf, note, owes, throwFor, lift, secret } from './state.js';
-import { pick } from './dice.js';
+import { SHOWS, T } from './table.js';
+import { ask, change, seatOf, others, secret, throwFor, note } from './state.js';
+import { incident, cover } from './incidents.js';
+import { envelopeLoan, repay } from './office.js';
+import { transfer, cashOf, sides, settle } from './deals.js';
 
-export function buy(S, id, item) {
-  const p = seatOf(S, id), g = T.goods[item];
-  if (!g || S.day < 1 || p.cash < g.price || p.bag[item] || item === 'tape' && p.tape || Object.keys(p.bag).length >= T.bag) return false;
-  p.cash -= g.price;
-  if (item === 'tape') { p.tape = true; lift(p, g.over); note(S, 'all', 'tape', { who: id }); } else p.bag[item] = g.uses;
-  note(S, [id], 'bought', { item }); return true;
-}
-
-export function count(S, results, took) {
-  const t = S.tonight, crowd = results.reduce((n, r) => n + r.came, 0) * T.crowd, pts = results.reduce((n, r) => n + r.pts, 0);
-  const tin = seatOf(S, t.tin); tin.cash += took;
-  const house = crowd + pts - took, ok = house >= t.nut;
-  S.nights.push({ town: t.town, house, nut: t.nut, ok });
-  note(S, 'all', 'count', { town: t.town, house, nut: t.nut, ok, tin: t.tin });
-  for (const p of S.seats) { const pay = Math.round((T.envelope + T.perOver * p.over) / (ok ? 1 : 2)); p.cash += pay; note(S, [p.id], 'pay', { pay, ok }); }
-  if (took) {
-    secret(S, 'took', { who: t.tin, n: took, lost: !ok && house + took >= t.nut });
-    // in the morning Rev hands the stubs to one other seat, and that seat knows
-    const q = pick(S.seats.filter(p => p.id !== t.tin), throwFor(S, 'stubs')); S.stubs = { to: q.id, on: t.tin, n: took };
+export function shortage(S, who) {
+  const n = T.take[1],
+    t = S.tonight;
+  if (who && S.tin < n) return;
+  if (who) {
+    const p = seatOf(S, who);
+    p.skim += n;
+    change(S, p, 'cash', n, 'tin');
+    secret(S, 'took', { who, n });
   }
-  return ok;
+  S.tin -= n;
+  incident(S, 'tin', [t.tin, t.cars[t.tin]], who, { n });
+  cover(S);
 }
-/* Rev is up before everybody else. Said in the morning, or on the last night before anybody goes home */
-export function stubs(S) {
-  if (!S.stubs) return; const { to, on, n } = S.stubs; S.stubs = null;
-  note(S, [to], 'stubs', { who: on, n }); owes(S, to, on, { k: 'tin', n }, false);
-}
-
-/* What everybody owes, taken after the last show */
-export function owing(S) {
+export function count(S, results, over, take) {
+  const t = S.tonight,
+    before = S.tin + S.bank,
+    christmas = S.day === T.christmas;
+  S.tin += T.gate * over + results.reduce((v, r) => v + r.points, 0) + (christmas ? T.crowd : 0) - SHOWS[S.day].hall;
+  take = take && S.tin >= T.take[1];
+  if (t.tin && (take || throwFor(S, 'miscount') < T.wrong)) shortage(S, take ? t.tin : null);
+  cover(S);
+  const loss = S.tin + S.bank < before;
   for (const p of S.seats) {
-    p.paid = p.cash >= T.owe; if (p.paid) p.cash -= T.owe; else { p.short = T.owe - p.cash; p.body.knee = 0; }
-    note(S, [p.id], 'owing', { paid: p.paid, short: p.short || 0 });
+    const pay = Math.round((T.pay + T.payOver * p.over) * (loss ? T.halve : 1) * (christmas ? T.double : 1));
+    change(S, p, 'cash', pay, 'pay');
+    envelopeLoan(S, p);
+    if (p.id === t.keys) change(S, p, 'cash', T.petrol, 'keys');
+  }
+  S.nights.push({ ...t, belt: S.belt, before, total: S.tin, bank: S.bank, results });
+}
+export function* payUp(S) {
+  for (const d of S.deals)
+    if (!d.row && d.day === S.day)
+      for (const [a, b, terms] of sides(d))
+        for (const k of terms) {
+          if (!k.startsWith('after')) continue;
+          const n = cashOf(k),
+            can = seatOf(S, a).cash >= n;
+          const paid = yield ask(S, a, 'owed', { to: b, n, can });
+          if (can && paid) transfer(S, a, b, n);
+          settle(S, d, a, b, k, paid && can ? 'kept' : 'broken');
+        }
+  const due = T.due[S.day];
+  for (const p of S.seats) {
+    if (due) {
+      const slate = S.day === T.slate.due ? p.slate : 0;
+      change(S, p, 'arrears', due + slate, 'due');
+      repay(S, p, slate, 'slateDue');
+    }
+    else if (!p.arrears || p.cash < p.arrears) continue;
+    const n = p.arrears;
+    let paid = p.cash >= n;
+    if (!paid) {
+      p.late = true;
+      const short = n - p.cash,
+        tin =
+          p.id === S.tonight.tin &&
+          S.tin >= T.take[1] &&
+          short <= T.take[1] &&
+          !S.secret.some((x) => x.day === S.day && x.k === 'took' && x.who === p.id);
+      const how = yield ask(S, p.id, 'debt', { short, tin });
+      if (how === 'tin' && tin) {
+        shortage(S, p.id);
+        paid = true;
+      } else if (others(p.id).includes(how)) {
+        const can = seatOf(S, how).cash >= short;
+        const help = yield ask(S, how, 'help', { who: p.id, n: short, can });
+        if (help && can) {
+          transfer(S, how, p.id, short);
+          S.favours.push({ by: p.id, to: how, open: true });
+          paid = true;
+        }
+      }
+    }
+    if (paid) {
+      change(S, p, 'cash', -n, 'paid');
+      change(S, p, 'arrears', -n, 'paid');
+    } else {
+      change(S, p, 'arrears', T.late, 'late');
+      p.body.knee = 0;
+      p.limp = S.day + 1;
+      note(S, [p.id], 'hammer', { n: p.arrears });
+    }
+    note(S, [p.id], 'payment', { n, paid });
   }
 }
-export const lastNight = S => S.day === SHOWS.length - 1;
