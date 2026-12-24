@@ -4,6 +4,7 @@ import { N, date, aimName } from './start.js';
 import { hear, beds, cold } from './ordinary.js';
 import { verb } from './said.js';
 import { obj } from './plain.js';
+import { barFact, heft, nightsOut, ribVictim } from './life.js';
 import { T } from '../rules/table.js';
 const shared = [
   'Two beds. One electric blanket. The cord reaches neither of them.',
@@ -68,16 +69,21 @@ export function morningNotes(pg) {
   for (const e of yesterday) {
     if (e.unpacked) continue;
     if (e.k === 'slept') {
-      const list = e.bed === 'half' ? shared : e.bed === 'bed' ? beds : cold;
+      const list = { half: shared, bed: beds, out: nightsOut }[e.bed] || cold;
       const index = pg.log.filter((x) => x.k === 'slept' && x.bed === e.bed).length - 1;
       const detail = list[index % list.length];
-      if (e.mate && !pg.log.some((x) => x.k === 'slept' && x.mate === e.mate && x.day < e.day)) rows.push(hear[e.mate]);
+      const rib = yesterday.find((x) => x.k === 'trouble' && x.job === 'rib' && x.victim === 'you');
+      if (rib) rows.push(ribVictim[rib.kind]);
+      else if (e.mate && !pg.log.some((x) => x.k === 'slept' && x.mate === e.mate && x.day < e.day)) rows.push(hear[e.mate]);
       else rows.push(detail);
     }
-    if (e.k === 'case')
+    if (e.k === 'heft' && e.how === 'bar') rows.push(heft(e));
+    if (e.k === 'bar' && e.by === 'you') rows.push('You told ' + obj(e.to) + ' why you came.');
+    if (e.k === 'case' && !e.boot)
       rows.push(N(e.who) + ' had ' + (e.packed ? 'packed' : 'left the case open') + '.' + (e.aim ? ' The envelope said “' + aimName(e) + '”.' : ''));
     if (e.k === 'gift' && e.who === 'you') rows.push(gave[e.item].replace('{X}', N(e.by)));
     if (e.k === 'moved') rows.push('Your case has been moved.');
   }
+  if (pg.me.changes.some((e) => e.day === pg.day - 1 && e.why === 'bar' && e.k === 'over')) rows.push('You turned a man’s neck until it stopped. “There’s another inch,” you told him.');
   return rows;
 }

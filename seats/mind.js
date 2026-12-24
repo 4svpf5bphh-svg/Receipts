@@ -86,9 +86,11 @@ export function bedtime(q, t, read) {
     : target && die('office') < t.honest * W.name * (witnessed(pg, target.id) ? 1 : suspicion(pg, target.id) >= W.danger ? W.cargo : 0)
       ? target.id
       : null;
+  const out = 'out' in q.prices && hurts(p) < W.hurtBed && spare >= q.prices.out && die('out') < (p.packed ? W.out * W.outPacked : W.out);
+  const letter = pg.log.some((e) => e.k === 'letter' && e.who === p.id && e.day === pg.day);
   return {
     office: q.office && (!p.packed || die('reluctant') < W.reluctant) ? office : null,
-    bed: officeLook ? 'half' : want ? bed : 'car',
+    bed: officeLook ? 'half' : want ? bed : out ? 'out' : 'car',
     look: officeLook || die('look') < t.nosy,
     pack:
       !!q.pack &&
@@ -96,7 +98,8 @@ export function bedtime(q, t, read) {
         die('pack') <
           (pg.day <= T.phone ? t.early : 0) +
             t.itch * (W.itchPack + (haul(pg, p.id).cargo.length ? W.cargo : 0)) +
-            (p.arrears ? W.behind : 0)),
+            (p.arrears ? W.behind : 0) +
+            (letter ? W.letter * t.honest : 0)),
     pin: pin < 0 ? null : pin,
     vote: chooseVote(pg, q.names, terms, die('keep') < t.honest, read) ?? false
   };

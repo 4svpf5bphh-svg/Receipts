@@ -44,7 +44,7 @@ On shows three and six you can spend 1 Office to recommend a push or a burial. T
 
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-8`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C8. or R8. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-9`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C9. or R9. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 

@@ -68,6 +68,10 @@ export function newTour(seed, setup = {}) {
       office: T.start.office,
       lost: 0,
       dull: 0,
+      scenes: [],
+      roads: [],
+      dared: false,
+      outside: 0,
       shirts: 0,
       booked: null,
       booking: null,
@@ -128,7 +132,7 @@ export function page(S, id) {
     luck: hash(S.seed + '|' + S.day + '|' + id + '|luck').toString(T.radix),
     me: {
       ...p, booking: p.booking && { ...p.booking }, caughtFor: p.caughtFor.slice(), body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases },
-      bag: { ...p.bag }, keepsakes: { ...p.keepsakes }, learned: p.learned.slice(), treatment: { ...p.treatment }, changes: p.changes.slice()
+      scenes: p.scenes.slice(), roads: p.roads.slice(), bag: { ...p.bag }, keepsakes: { ...p.keepsakes }, learned: p.learned.slice(), treatment: { ...p.treatment }, changes: p.changes.slice()
     },
     seats: S.seats.map(({ id, over, word, caught, limp, out, alignment }) => ({
       id,

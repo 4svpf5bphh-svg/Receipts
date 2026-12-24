@@ -23,12 +23,13 @@ export const moveName = (pg, id, move) => {
   const p = printed(pg, id);
   return id === 'presidente' ? p.fin : /top-rope/i.test(p.detail) ? p.fin : p.big.find((x) => x.startsWith('top-rope')) || 'Off the top';
 };
-const jobNames = { tin: 'with the tin', shirt: 'with the shirt', truck: 'with the keys', ring: 'by the ring', drop: 'at the catch' };
+const jobNames = { tin: 'with the tin', shirt: 'with the shirt', truck: 'with the keys', road: 'in the car', ring: 'by the ring', drop: 'at the catch' };
 export function pictureText(e) {
   return Object.hasOwn(e, 'key') ? 'The picture shows ' + N(e.who) + ' ' + ({
     tin: 'taking the money.',
     shirt: 'bending the count.',
     truck: 'taking the long road.',
+    road: 'sending the company the bill.',
     drop: 'letting the fall go wrong.'
   }[e.job]) : 'It’s ' + N(e.who) + ', ' + jobNames[e.job] + '.';
 }

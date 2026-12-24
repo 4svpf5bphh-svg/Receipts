@@ -25,7 +25,7 @@ export function say(pg, t, k, who, to, key) {
   }
   if (who !== id) {
     const heard = pg.log.findLast((e) => report(e, id) && e.c.k === k && e.c.who === who);
-    const saw = pg.log.findLast((e) => ['case', 'sight'].includes(e.k) && e.who === who);
+    const saw = pg.log.findLast((e) => ['case', 'sight', 'bar'].includes(e.k) && e.who === who);
     if (k !== 'case' && !lie && heard) return { ...heard.c, src: reportSource(heard) };
     if (k === 'case') {
       const known = witnessed(pg, who);

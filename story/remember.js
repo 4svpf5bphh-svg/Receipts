@@ -1,6 +1,7 @@
 import { N, date, aimName } from './start.js';
 import { quote, handshake, outcome } from './said.js';
 import { sight } from './notice.js';
+import { heft, barFact } from './life.js';
 export const dayName = date;
 export function standingDeal(pg, who) {
   const d = pg.deals.find((d) => d.day === pg.day && [d.a, d.b].includes(who));
@@ -23,6 +24,9 @@ export function remember(pg, who) {
     if (e.unpacked && e.who === who) add(1, N(who) + ' unpacked in front of you.');
     if (!e.unpacked && e.k === 'case' && e.who === who)
       add(2, N(who) + (e.packed ? ' packed.' : ' left the case open.') + ' The envelope said “' + aimName(e) + '”.');
+    if (e.k === 'heft' && e.who === who) add(1, heft(e));
+    if (e.k === 'bar' && e.who === who && e.to === 'you') add(1, barFact(e));
+    if (e.k === 'roadChoice' && e.who === who) add(3, N(who) + (e.self ? ' paid for the trouble on the road.' : ' let the company pay for the trouble on the road.'));
     if (e.k === 'moved' && e.by === who) add(2, 'Your case moved. You shared with ' + N(who) + '.');
     if (e.k === 'sight' && e.who === who) add(e.day === pg.day ? -1 : 3, sight(e, pg.log));
     if (e.k === 'match' && e.necks.you && e.necks[who]) {

@@ -75,7 +75,7 @@ export async function missedPayment(browser, url, inspect, dir, viewport) {
       await tap('back');
       await tap('hammer');
       hammer = true;
-    } else if (hammer && s.screen === 'envelope') {
+    } else if (hammer && s.text.startsWith('Your envelope')) {
       assert.match(s.text, /knee/);
       collected = true;
       break;
@@ -90,7 +90,7 @@ export async function missedPayment(browser, url, inspect, dir, viewport) {
     else if (s.screen === 'officeRequest') await tap('no');
     else if (s.screen === 'booking') await tap('next');
     else if (s.screen === 'approach') await tap(s.buttons.find((b) => ['wake', 'room', 'close'].includes(b.a)).a);
-    else await p.locator('#pane button:not([data-a=back])').first().tap();
+    else await p.locator('#pane button:not([data-a=back]):not([disabled])').first().tap();
   }
   assert.ok(paid && hammer && collected);
   assert.deepEqual(errors, []);

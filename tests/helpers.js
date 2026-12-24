@@ -85,6 +85,20 @@ export function anything(seed) {
           vote: any(q.names, 'name') || null,
           pin: any([null, ...open(pg, id).keys()], 'pin')
         };
+      case 'mic':
+        return any([{ kind: 'sell' }, ...others(id).map((who) => ({ kind: 'over', who })), ...q.targets.map((who) => ({ kind: 'shoot', who }))], 'mic');
+      case 'rib':
+        return any([null, ...others(id).map((who) => ({ who }))], 'rib');
+      case 'boot':
+        return any(['mine', 'theirs'], 'boot');
+      case 'trouble':
+        return { self: coin('self') };
+      case 'fire':
+        return { bring: coin('bring') };
+      case 'scene':
+        return { reply: any(T.life.scene[q.key].does.map((_, i) => i), 'reply') };
+      case 'bar':
+        return { show: coin('show') };
       case 'route':
       case 'dip':
         return coin(q.ask);

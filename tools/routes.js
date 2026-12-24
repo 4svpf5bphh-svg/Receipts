@@ -30,7 +30,12 @@ export function routes() {
             alignment: 'good',
             road: story != null && !('reply' in game.q) ? { reply: 'left' } : null,
             ring: ring && game.q.can,
-            debt: 'hammer'
+            debt: 'hammer',
+            mic: { kind: 'sell' },
+            trouble: 'chose' in game.q ? null : { self: false },
+            boot: game.q.opened ? null : 'mine',
+            fire: game.q.left ? null : { bring: true },
+            scene: 'reply' in game.q ? null : { reply: 0 }
           }[ask] ?? null
         );
       }

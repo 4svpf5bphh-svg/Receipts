@@ -2,7 +2,7 @@
 
 This page is for whoever picks the game up next, a person or an AI that has seen none of the conversation. It is updated with every push. If it disagrees with an older file, this page wins.
 
-**Last updated:** 24 December 2026, after stage 1.
+**Last updated:** 24 December 2026, after stage 2.
 
 ## What this is
 
@@ -33,17 +33,17 @@ There is nothing to install and nothing to build. Node 22 or later.
 
 - The whole season of ten shows: matches, deals and lies, cars, the phone, court, the cupboard, the man from the office, the six talking among themselves, keepsakes and letters.
 - **Stage 1 (`spec/17-stages.md`, section 1):** four ways for a season to end, three things ticked off on the last page, past seasons kept on the phone, "Go again" asks first, the office's list says what it is for, babyface and heel, fans are worth something, new things in the cupboard, buying for somebody else, and people you have seen packing are marked.
+- **Stage 2, life on the road (section 2):** the microphone, trouble on the road that costs you or the company, ribs, the police, the fire bell, ten scenes at the motel, and nights out.
 
 ## Half done
 
-- `pictures`, `cigars` and `coins` in the cupboard have simple drawings (`art/items/*.svg`). The owner paints the real ones. When a `.jpg` arrives, take its name out of `DRAWN` in `screens/ui.js`.
+- Nothing. These would help when the owner has painted them: a torch at a car window (`screens/life.js`, `boot`), a microphone (`mic`), a motel corridor (`scene`), a broken-down car (`trouble`) and a letter with a round crest (`screens/night.js`).
 
 ## Next
 
-1. **Stage 2, life on the road** (`spec/17-stages.md`, section 2).
-2. **Stage 3, the full season** (section 3).
-3. **Waiting for the owner:** whether hard choices on the road (lose this or that) go in as trouble that the two people in the car have to deal with. Don't build those until they have answered.
-4. Later: the wrestlers' union, and friends in the seats.
+1. **Stage 3, the full season** (`spec/17-stages.md`, section 3).
+2. **Waiting for the owner:** a scene on a Boxing Day coach, about a guest of the office who won't leave a woman alone while she works. Leave it out until they have decided.
+3. Later: the wrestlers' union, and friends in the seats.
 
 ## Rules to keep
 

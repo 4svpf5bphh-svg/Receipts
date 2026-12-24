@@ -13,11 +13,14 @@ import { calls } from './phone.js';
 import { night } from './night.js';
 import { cupboard, photos, finishTreatment } from './cupboard.js';
 import { bookSpecial } from './specials.js';
+import { roadTrouble } from './trouble.js';
+import { microphone, ribs, settleRib, letterOut, roadblock, alarm, scenes, bar } from './life.js';
 import { officeMorning, requests, settleUps, recommendations, pickBookings, askForLoan, collectHat, crowd } from './office.js';
 import { ending } from './endings.js';
 
 export function* tour(S) {
   for (; S.day <= T.last; S.day++) {
+    letterOut(S);
     officeMorning(S);
     morning(S);
     startRows(S);
@@ -53,6 +56,7 @@ export function* tour(S) {
     for (const id of SEATS) yield ask(S, id, 'show');
     yield* verdict(S, votes);
     if (S.tin >= 0) yield* payUp(S);
+    if (S.tin >= 0) yield* microphone(S);
     S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin, bank: S.bank };
     for (const id of SEATS) yield ask(S, id, 'envelope');
     if (S.tin < 0) {
@@ -78,12 +82,19 @@ export function* tour(S) {
     }
     if (S.day >= T.cars) {
       for (const id of SEATS) yield* roadTrip(S, id);
+      yield* roadTrouble(S);
+      yield* roadblock(S);
       if (!S.tonight.late) yield* calls(S);
       for (const id of SEATS) yield ask(S, id, 'outside');
       if (S.end) break;
     }
     yield* smallCourt(S);
+    yield* scenes(S);
+    yield* ribs(S);
+    yield* alarm(S);
     yield* night(S);
+    settleRib(S);
+    yield* bar(S);
   }
   return ending(S);
 }

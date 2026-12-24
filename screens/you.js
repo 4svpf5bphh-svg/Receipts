@@ -47,7 +47,15 @@ const reason = {
   bent: 'Bent count',
   caught: 'Caught',
   wall: 'On the wall',
-  dropped: 'Dropped them'
+  dropped: 'Dropped them',
+  mic: 'The microphone',
+  shoot: 'Said into a microphone',
+  promo: 'Talked up',
+  rib: 'A rib',
+  motel: 'On the radio',
+  bar: 'Showed a man',
+  out: 'A night out',
+  road: 'Trouble on the road'
 };
 const effect = ['Next time out', 'Nothing big', 'Half go wrong', 'No holding', 'Stay down'];
 export function account(ctx, close) {

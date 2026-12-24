@@ -4,6 +4,7 @@ import { N } from '../story/start.js';
 import { open } from '../rules/receipts.js';
 import { others, seatOf } from '../rules/state.js';
 import { T } from '../rules/table.js';
+import { nationalLetter } from '../story/life.js';
 import { slip } from './notes.js';
 import { effect } from '../story/notes.js';
 import { WHO } from '../story/people.js';
@@ -14,14 +15,15 @@ export function night({ pg, q, go }) {
     mate = pg.tonight.cars.you,
     receipts = open(pg, 'you');
   const a = { bed: null, look: false, pack: !!p.packed, vote: null, office: null, pin: null };
-  const steps = ['bed', 'look', 'pack', 'vote', 'nominate', 'extras'];
+  const letter = pg.log.some((e) => e.k === 'letter' && e.day === pg.day);
+  const steps = ['bed', 'look', 'letter', 'pack', 'vote', 'nominate', 'extras'];
   function show(step) {
     const extras = q.office || receipts.length;
-    const order = steps.filter((k) => ({ nominate: !!q.court, look: a.bed === 'half', pack: q.pack, extras })[k] ?? true);
+    const order = steps.filter((k) => ({ nominate: !!q.court, look: a.bed === 'half', letter, pack: q.pack, extras })[k] ?? true);
     const i = order.indexOf(step);
     const next = () =>
       step === 'bed'
-        ? show(a.bed === 'half' ? 'look' : q.pack ? 'pack' : 'vote')
+        ? show(a.bed === 'half' ? 'look' : letter ? 'letter' : q.pack ? 'pack' : 'vote')
         : i + 1 === order.length
           ? go(a)
           : show(order[i + 1]);
@@ -43,12 +45,13 @@ export function night({ pg, q, go }) {
             .map(([k, n]) =>
               row(
                 'bed',
-                k === 'half' ? 'Share with ' + N(mate) : k === 'bed' ? 'A room on your own' : 'In the car',
-                k === 'half'
-                  ? 'If they won’t, you get the car'
-                  : k === 'bed'
-                    ? 'Mends you. Nobody sees your case.'
-                    : 'Mends nothing',
+                { half: 'Share with ' + N(mate), bed: 'A room on your own', out: 'Go out', car: 'In the car' }[k],
+                {
+                  half: 'If they won’t, you get the car',
+                  bed: 'Mends you. Nobody sees your case.',
+                  out: 'Mends nothing. You’ll hear why somebody came' + (mate ? '. Your case stays with ' + N(mate) : ''),
+                  car: 'Mends nothing'
+                }[k],
                 n ? '$' + n : 'Free',
                 k,
                 a.bed === k
@@ -64,6 +67,8 @@ export function night({ pg, q, go }) {
           row('look', 'Leave it alone', '', '›', false, !a.look),
         { look: pick('look') }
       );
+    if (step === 'letter')
+      return panel('A letter', '<p class="say">' + nationalLetter + '</p>' + btn('keep', 'Put it in your pocket'), { keep: next });
     if (step === 'pack')
       return panel(
         'Your case',

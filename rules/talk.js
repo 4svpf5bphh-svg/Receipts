@@ -45,7 +45,7 @@ export function claim(S, by, to, c, relay) {
             ({ see, event: e }) =>
               (see === 'all' || see.includes(by)) &&
               e.who === p.id &&
-              ['sight', 'case', 'inspection'].includes(e.k) &&
+              ['sight', 'heft', 'bar', 'case', 'inspection'].includes(e.k) &&
               (c.k === 'aim' ? e.aim : c.k === 'case' && e.packed != null)
           );
   const source = relay ? sameClaim(relay.c, c) :

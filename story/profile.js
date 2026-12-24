@@ -9,6 +9,7 @@ import { obj } from './plain.js';
 import { result } from './match.js';
 import { proof } from './morning.js';
 import { sight } from './notice.js';
+import { heft, barFact } from './life.js';
 import { problem } from './trouble.js';
 
 function check(pg, { c, day, by }) {
@@ -19,7 +20,7 @@ function check(pg, { c, day, by }) {
     (e) =>
       e.who === c.who &&
       ((c.k === 'aim' && e.aim) ||
-        (c.k === 'case' && e.day === day && ['case', 'sight'].includes(e.k) && e.packed != null && !e.unpacked))
+        (c.k === 'case' && e.day === day && ['case', 'sight', 'heft'].includes(e.k) && e.packed != null && !e.unpacked))
   );
   if (seen) {
     const right = c.k === 'case' ? seen.packed === c.v : seen.aim === c.v && (seen.pick ?? null) === (c.pick ?? null);
@@ -116,13 +117,19 @@ export function profile(pg, id) {
       ...(!mine
         ? {
             'What you saw': pg.log
-              .filter((e) => e.who === id && ['case', 'sight', 'inspection'].includes(e.k))
+              .filter((e) => e.who === id && ['case', 'sight', 'inspection', 'heft', 'letterOut', 'bar'].includes(e.k) && e.by !== 'you')
               .map(
                 (e) =>
                   date(e.day) +
                   ' · ' +
                   (e.k === 'sight'
                     ? sight(e, pg.log)
+                    : e.k === 'heft'
+                    ? heft(e)
+                    : e.k === 'bar'
+                    ? barFact(e)
+                    : e.k === 'letterOut'
+                    ? 'Got the letter from the National. ' + (e.packed ? 'Packed.' : 'Didn’t pack.')
                     : e.unpacked
                       ? 'Unpacked in front of you.'
                       : (e.k === 'inspection' ? 'The office checked.' : 'You looked.') +
@@ -143,8 +150,9 @@ export function profile(pg, id) {
               (['small', 'big'].includes(r.necks.you) ? ' You landed safely.' : ' You got hurt.')
           )
       ],
-      'Trusted with': [...jobs, ...pg.log.filter((e) => e.k === 'trouble' && e.near.includes(id)).map(problem)],
+      'Trusted with': [...jobs, ...pg.log.filter((e) => e.k === 'trouble' && e.job !== 'rib' && e.near.includes(id)).map(problem)],
       Riding: rides.reverse(),
+      ...(!mine ? { 'On the road': pg.log.filter((e) => e.who === id && e.k === 'roadChoice').map((e) => date(e.day) + ' · ' + (e.self ? 'Paid for the trouble. The company didn’t.' : 'Let the company pay.')) } : {}),
       'Between you': [
         ...pg.receipts
           .filter((r) => relevant(r.by, r.on))

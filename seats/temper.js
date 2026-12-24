@@ -32,6 +32,19 @@ export const SPEND = {
   presidente: { pictures: 1.2, cigars: 0.35, coins: 0.5, boots: 0.3, tape: 1, robe: 1.2, razor: 0.15, padlock: 0.5, case: 0.55, camera: 0.35, learn: 0.5 }
 };
 export const W = {
+  pays: 0.65,
+  mean: 0.3,
+  shoot: 1.1,
+  putOver: 0.3,
+  rib: 0.35,
+  ribGrudge: 0.6,
+  carryPacked: 0.3,
+  carryOpen: 0.8,
+  leftCase: 0.12,
+  believed: 0.5,
+  letter: 0.6,
+  out: 0.16,
+  outPacked: 0.2,
   rowRelay: 0.72,
   smallRelay: 0.13,
   preferredRunner: 0.4,

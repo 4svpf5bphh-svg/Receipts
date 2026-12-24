@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 export async function branches(p, inspect, photo, act) {
-  const saved = () => p.evaluate(() => localStorage.getItem('receipts-call-8'));
+  const saved = () => p.evaluate(() => localStorage.getItem('receipts-call-9'));
   const before = await saved();
   const read = async () => {
     const s = await p.evaluate(inspect);
@@ -55,4 +55,12 @@ export async function goAgain(p, photo) {
   await p.locator('[data-a=past]').tap();
   await photo('past');
   await p.locator('[data-a=close]').tap();
+}
+export async function swapNotes(p) {
+  const top = await p.locator('.note').first().innerText();
+  const second = p.locator('[data-a=swap]').first();
+  await second.tap();
+  assert.equal(await second.innerText(), top);
+  await second.tap();
+  assert.equal(await p.locator('.note').first().innerText(), top);
 }

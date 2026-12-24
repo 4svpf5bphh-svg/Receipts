@@ -17,6 +17,7 @@ import { dip, route } from './jobs.js';
 import { road } from './road.js';
 import { phone, outside } from './phone.js';
 import { end } from './end.js';
+import { mic, trouble, boot, rib, fire, scene, bar } from './life.js';
 import { lookOf } from '../story/looks.js';
 import { SEATS, T } from '../rules/table.js';
 
@@ -43,6 +44,7 @@ const screens = {
   road,
   ring: phone,
   outside,
+  mic, trouble, boot, rib, fire, scene, bar,
   end
 };
 let game;

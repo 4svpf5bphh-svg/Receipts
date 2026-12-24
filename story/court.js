@@ -59,6 +59,7 @@ export function witness(e, who = e.who) {
     catch: cap(they) + (y ? ' dropped me.' : ' looked after me.'),
     tin: 'Money went missing. ' + cap(they) + ' rode with the tin.',
     shirt: 'Bad count. ' + cap(they) + ' had the shirt.',
+    road: 'A bill for the company. ' + cap(they) + ' was in the car.',
     truck: 'Truck late. ' + cap(they) + ' had the keys.',
     drop: 'A bad landing. ' + cap(they) + ' had the catch.'
   };

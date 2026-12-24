@@ -83,7 +83,7 @@ export function aimWords(aim, pick, to, by) {
     shepherd: 'give ' + who + ' $' + T.fund + (pick === to ? ' and see you paid up' : ' and see them paid up'),
     company: 'keep the company alive and earn the office’s trust',
     lastrun: 'have one last great match',
-    outlaw: 'steal two wins',
+    outlaw: 'steal ' + ['no', 'one', 'two', 'three', 'four'][T.outlaw] + ' wins',
     draw: 'be one of the two biggest names on the poster',
     climber: 'take the belt'
   }[aim];

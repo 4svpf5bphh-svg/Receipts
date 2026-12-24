@@ -12,7 +12,7 @@ export function rooms(S, p) {
   if (p.carNight === S.day) return { car: 0 };
   const mate = S.tonight.cars[p.id],
     free = [p.id, mate].includes(S.tonight.tin);
-  const prices = { car: 0, bed: free ? 0 : T.bed };
+  const prices = { car: 0, bed: free ? 0 : T.bed, ...(S.day >= T.cars ? { out: T.life.out } : {}) };
   if (mate && !apart(S, p.id, mate)) prices.half = free ? 0 : T.half;
   return Object.fromEntries(Object.entries(prices).filter(([, n]) => n <= p.cash));
 }
@@ -37,10 +37,12 @@ export function* night(S) {
       a = plans[id],
       prices = rooms(S, p);
     const shared = a.bed === 'half' && mate && plans[mate].bed === 'half' && 'half' in prices;
-    const bed = shared ? 'half' : a.bed === 'bed' && 'bed' in prices ? 'bed' : 'car';
+    const bed = shared ? 'half' : ['bed', 'out'].includes(a.bed) && a.bed in prices ? a.bed : 'car';
+    if (bed === 'out') p.outside = S.day;
     note(S, [id], 'slept', { bed, mate: shared ? mate : null });
-    if (bed !== 'car') {
-      change(S, p, 'cash', -prices[bed], 'bed');
+    if (bed !== 'car') change(S, p, 'cash', -prices[bed], bed);
+    const woken = S.tonight.rib?.kind === 'call' && S.tonight.rib.victim === id;
+    if (['bed', 'half'].includes(bed) && !woken) {
       for (const k of PARTS.slice()
         .sort((a, b) => p.body[a] - p.body[b])
         .slice(0, T.mend))

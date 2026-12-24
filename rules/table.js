@@ -111,6 +111,41 @@ export const T = {
   pay: 10,
   payOver: 5,
   photo: 2,
+  life: {
+    micFrom: 2, sell: 15, promo: 1,
+    ribs: [3, 5, 7], kinds: ['call', 'nails', 'letter'], ribPay: 10, ribTrust: 0.3,
+    openNights: [4, 6, 8], open: ['police', 'fire', 'scene'], scenes: [2, 9],
+    offered: 0.3, eyes: 2, out: 10,
+    scene: {
+      door: { cast: ['ox', 'silk'], does: [{ trust: { silk: 0.6, ox: -0.6 } }, { trust: { silk: 0.6, ox: 0.6 }, body: 'shoulder' }, { trust: { silk: -0.3, ox: -0.3 } }] },
+      goose: { cast: ['colt', 'birdie'], does: [{ trust: { colt: 0.6, birdie: -0.3 } }, { trust: { colt: -0.6, birdie: 0.6 } }] },
+      ice: { cast: ['birdie', 'ox'], does: [{ trust: { birdie: 0.6, ox: 0.3 } }, { trust: { birdie: -0.3, ox: 0.3 } }] },
+      radio: { cast: ['presidente'], does: [{ trust: { presidente: 0.6 } }, { trust: { presidente: -0.6 }, over: 1 }] },
+      husband: { cast: ['vic'], does: [{ trust: { vic: 0.6 } }, { trust: { vic: -0.6 } }] },
+      snow: { cast: ['colt', 'silk'], does: [{ trust: { colt: 0.6, silk: -0.3 } }, { trust: { colt: -0.6, silk: 0.6 } }] },
+      wash: { cast: ['presidente', 'vic'], does: [{ trust: { presidente: 0.6 } }, { trust: { presidente: -0.6, vic: 0.6 } }] },
+      towel: { cast: ['silk'], does: [{ trust: { silk: 0.6 } }, { trust: { silk: -0.6 } }] },
+      cards: { cast: ['birdie', 'colt'], does: [{ trust: { birdie: 0.6, colt: -0.3 } }, { trust: { birdie: -0.6, colt: 0.6 } }] },
+      bed: { cast: ['ox', 'vic'], does: [{ trust: { ox: 0.6, vic: -0.3 } }, { trust: { ox: -0.3, vic: 0.6 } }] }
+    }
+  },
+  road: {
+    chance: 0.45, bill: 20,
+    kinds: {
+      tyre: { own: { body: 'back' } },
+      deer: { own: { cash: 20 } },
+      radio: { own: { cash: 15 } },
+      toll: { own: { cash: 15 } },
+      ditch: { own: { body: 'knee' } },
+      window: { own: { body: 'hands' } },
+      heater: { own: { cash: 20 } },
+      fans: { own: { over: 1 } },
+      bridge: { own: { body: 'back' }, truck: true },
+      chain: { own: { body: 'hands' }, truck: true },
+      petrol: { own: { cash: 20 }, truck: true },
+      sheep: { own: { over: 1 }, truck: true }
+    }
+  },
   quiet: 2,
   fell: 2,
   gift: 0.6,

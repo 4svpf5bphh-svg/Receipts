@@ -1,4 +1,5 @@
-import { esc, place, draw, btn, small, snd, $, held } from './ui.js';
+import { promoOf, promoLines, promoEffect } from '../story/promos.js';
+import { face, esc, place, draw, btn, small, snd, $, held } from './ui.js';
 import { beats } from '../story/match.js';
 import { bar } from './room.js';
 import { N, burdens, dueLine } from '../story/start.js';
@@ -19,7 +20,7 @@ export function show({ pg, v, go, view }) {
     return draw(
       '<h2>The house</h2>' +
         bar(n.total + n.bank, pg.day, n.before) +
-        btn('next', 'Open the envelope') +
+        btn('next', 'Go on') +
         slips.map((e) => '<p>' + outcome(e.from, e.to, e.term, e.fate) + '</p>').join('') +
         [...new Set(slips.filter((e) => e.from === 'you' && ['kept', 'broken'].includes(e.fate)).map((e) => e.to))]
           .map(
@@ -49,7 +50,15 @@ export function show({ pg, v, go, view }) {
     setTimeout(reveal, 1000);
   } else reveal();
 }
+function heard({ pg, view }, e) {
+  place('arena');
+  const lines = '<p class="say">' + promoLines(e).join(' ') + '</p>';
+  draw((e.by === 'you' ? lines : face(e.by, lines)) + '<p>' + promoEffect(e) + '</p>' + btn('on', 'Open the envelope'),
+    { on: () => view({ heard: true }) }, 'steps');
+}
 export function money({ pg, q, v, view, go }) {
+  const promo = q.ask === 'envelope' && !v.heard && promoOf(pg);
+  if (promo) return heard({ pg, view }, promo);
   const p = pg.me,
     yes = (label, can) => (can ? btn('yes', label) : '');
   place('office');

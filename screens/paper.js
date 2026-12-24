@@ -7,6 +7,7 @@ import { price } from '../story/plain.js';
 import { morningNotes } from '../story/morning.js';
 import { towns } from '../story/ordinary.js';
 import { notices, pinned } from './notes.js';
+import { ribHead } from '../story/life.js';
 import { back } from './steps.js';
 import { result } from '../story/match.js';
 
@@ -24,6 +25,8 @@ function headline(pg) {
   const title = n.results.find((r) => r.title);
   if (caught) return N(caught.who || caught.rang[0]) + ' caught by the office';
   if (hurt) return N(hurt.victim) + (hurt.victim === 'you' ? ' were' : ' was') + ' hurt in ' + town(pg.day - 1);
+  const rib = pg.log.find((e) => e.k === 'trouble' && e.job === 'rib' && e.day === (e.kind === 'letter' ? pg.day : pg.day - 1));
+  if (rib) return ribHead(rib);
   if (title) return N(title.win) + (title.win === 'you' ? ' take' : ' takes') + ' the belt';
   if (n.late) return 'Truck late again. No stop for coffee.';
   return n.results.length ? result(pg, n.results[0]) : 'No matches last night';
@@ -53,10 +56,10 @@ export function paper({ pg, go, v, view }) {
   if (v.board) return notices(pg, lesson, true);
   if (!v.paper) {
     const bed = pg.log.findLast((e) => e.k === 'slept');
-    place(bed?.bed === 'car' ? 'carnight' : 'room');
+    place({ car: 'carnight', out: 'town' }[bed?.bed] || 'room');
     return draw(
-      (pg.log.some((e) => e.day === d - 1 && e.k === 'case' && e.packed) ? item('packed', 'big') : '') + '<h2>' +
-        (bed?.mate ? 'You shared with ' + N(bed.mate) : bed?.bed === 'bed' ? 'A room of your own' : 'You slept in the car') +
+      (pg.log.some((e) => e.day === d - 1 && e.k === 'case' && !e.boot && e.packed) ? item('packed', 'big') : '') + '<h2>' +
+        (bed?.mate ? 'You shared with ' + N(bed.mate) : ({ bed: 'A room of your own', out: 'You went out' }[bed?.bed] || 'You slept in the car')) +
         '</h2>' +
         morningNotes(pg)
           .map((x) => '<p class="say">' + esc(x) + '</p>')

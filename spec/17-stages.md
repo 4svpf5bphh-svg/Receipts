@@ -35,15 +35,33 @@ A big one goes wrong 22% of the time with a promise to look after you and 56% wi
 
 ## 2. Life on the road
 
-**The microphone.** From show 2, one of the two in the main match gets it. Sell the show, put somebody over, or say what you know about somebody.
+Built on 24 December 2026. The rules are in `rules/life.js` and `rules/trouble.js`, and the numbers are `T.life` and `T.road`.
 
-**Ribs.** Small, and they cost the other person something. One letter from the National in each season is a forgery.
+**The microphone.** From show 2, one of the two in the main match gets it. Sell some tickets ($15 for the tin), talk somebody up (they go up 1 Over and remember it), or use up a receipt and say what somebody did (they lose 2 Word and 1 Over, and you go up 1). What was said is read out before the envelopes.
 
-**A night out.** $10. It mends nothing. Whoever else is out likes you more and says one true thing. While you're out, whoever you travel with can look in your case.
+**Trouble on the road.** The owner chose this on 24 December, over one big crisis for everybody. Something goes wrong in about four cars in ten. One of the two decides who pays: themselves (a box, $15 to $20, or 1 Over) or the company ($20 from the tin, or the truck is late and nobody can stop). Everybody hears that the company paid, and who was in the car. Only the passenger knows which of the two decided, and that somebody paid for it themselves.
 
-**Stories in the car and at the motel.** The owner's own, turned into fiction.
+**One thing a night, after the cars.**
 
-**Trouble that costs one thing or another** waits for the owner. Tested: it gives no clearly better answer, and the one in the passenger seat sees what you chose to lose.
+| Nights | |
+|---|---|
+| 3, 5, 7 | **A rib.** Dutch wants a name, and won't say what for. A wake-up call at four (mends nothing), boots nailed to the floor (1 Over), or a letter from the National that he drew himself. Whoever's name he uses pays $10, and two people are caught laughing: the one who said it, and one who may not have. The letter arrives that night. Next morning everybody hears that it was a rib, and if the one who got it had packed |
+| 4, 6, 8, in an order that changes | **The police.** Each of the two in a car says whose case to open. **The fire bell.** Carry your case down, and two people notice how heavy it is, or leave it, and everybody sees. **A scene at the motel** |
+| 2, 9 | **A scene at the motel.** Ten of them, the owner's stories turned into fiction. What you do pleases one person and not another |
+
+**A night out.** $10 instead of a bed. It mends nothing. Whoever else is out tells you, truthfully, why they came, and you tell them. If nobody is, Lorraine tells you about somebody. Your case stays in the car with whoever you travel with, and they find out if it's packed. Once a season a man says that it's all fake.
+
+**What was measured** (1,000 seasons each):
+
+| | Major | Victory |
+|---|---|---|
+| Careful, and reads people right | 25.9% | 27.9% |
+| Careful, and can't read anybody | 22.8% | 23.5% |
+| Careful, and reads people wrong | 17.1% | 29.9% |
+| Like a computer wrestler | 17.3% | 33.9% |
+| Never rings | 18.3% | 30.7% |
+
+Somebody drives away in 29% to 41% of seasons.
 
 ## 3. The full season
 

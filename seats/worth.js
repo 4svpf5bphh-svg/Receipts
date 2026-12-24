@@ -7,7 +7,7 @@ import { hash } from '../rules/dice.js';
 export const roll = (pg, key) => hash(pg.luck + '|' + key);
 export function witnessed(pg, id) {
   return (
-    pg.log.findLast((e) => e.who === id && ['sight', 'case', 'inspection'].includes(e.k) && e.packed != null)?.packed ??
+    pg.log.findLast((e) => e.who === id && (['sight', 'heft', 'case', 'inspection'].includes(e.k) || (e.k === 'letterOut' && !e.packed)) && e.packed != null)?.packed ??
     pg.me.cases[id]
   );
 }
@@ -23,7 +23,9 @@ export function rumour(pg, id) {
 export function suspicion(pg, id) {
   let risk = 0;
   for (const e of pg.log) {
-    if (e.k === 'trouble' && e.near.includes(id)) risk += W.danger / e.near.length;
+    if (e.k === 'fire' && e.left.includes(id)) risk += W.leftCase;
+    if (e.k === 'letterOut' && e.who === id && e.packed) risk += W.believed;
+    if (e.k === 'trouble' && e.job !== 'rib' && e.near.includes(id)) risk += W.danger / e.near.length;
     if (report(e, pg.me.id) && e.c.k === 'blame' && e.c.v === id)
       risk += W.danger * Math.max(0, 1 + pg.me.trust[e.by]);
   }

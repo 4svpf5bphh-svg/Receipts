@@ -55,7 +55,7 @@ export function nominate(s, plans) {
 export function deflections(pg, id) {
   const points = [];
   for (const e of pg.log)
-    if (e.k === 'trouble')
+    if (e.k === 'trouble' && e.job !== 'rib')
       for (const who of e.near)
         if (who !== id && !points.some((x) => x.who === who && x.when === e.day)) points.unshift({ who, when: e.day });
   return points;
@@ -65,12 +65,12 @@ export function evidence(pg, id) {
   const facts = [];
   for (const e of pg.log) {
     if (e.k === 'case' && e.who === id) facts.push({ kind: 'case', against: e.packed, when: e.day });
-    if (e.k === 'sight' && e.who === id) facts.push({ kind: 'sight', against: !!e.packed, when: e.day });
+    if (['sight', 'heft'].includes(e.k) && e.who === id) facts.push({ kind: 'sight', against: !!e.packed, when: e.day });
     if (e.k === 'claim' && e.to === pg.me.id && e.c.k === 'case' && e.c.who === id)
       facts.push({ kind: 'heard', against: !!e.c.v, source: e.by, when: e.day });
     if (e.k === 'word' && e.from === id && ['broken', 'kept'].includes(e.fate))
       facts.push({ kind: 'promise', against: e.fate === 'broken', when: e.day });
-    if (e.k === 'trouble' && e.near.includes(id)) facts.push({ kind: e.job, against: true, when: e.day });
+    if (e.k === 'trouble' && e.job !== 'rib' && e.near.includes(id)) facts.push({ kind: e.job, against: true, when: e.day });
     if (e.k === 'match' && e.kind !== 'collar' && e.necks[id] && e.necks[pg.me.id])
       facts.push({ kind: 'catch', against: !['small', 'big'].includes(e.necks[pg.me.id]), when: e.day });
   }

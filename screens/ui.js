@@ -33,7 +33,8 @@ const pane = $('#pane'),
     boiler: 'boiler',
     collector: 'collector',
     beltUp: 'belt-up',
-    board: 'board'
+    board: 'board',
+    fire: 'firealarm'
   };
 const SOUND = {
   cupboard: 'locker',
@@ -59,7 +60,8 @@ const SOUND = {
   boiler: 'locker',
   collector: 'locker',
   beltUp: 'ring',
-  board: 'locker'
+  board: 'locker',
+  fire: 'motel'
 };
 const PEOPLE = Object.keys(WHO).filter((k) => WHO[k].full && k !== 'you'),
   ITEMS = ['receipt', 'refshirt', 'tin-open', 'bumpcard'];
@@ -114,14 +116,12 @@ export const ps = (l) =>
 export function face(id, h, big = '', action) {
   const tag = action ? 'button' : 'div';
   const attrs = action ? 'data-a="' + action + '"' : 'role="img"';
-  const label = (WHO[id]?.full || (id === 'rev' ? 'Rev' : 'The man from the office')) + (action ? ' · View programme' : '');
+  const label = (WHO[id]?.full || ({ rev: 'Rev', dutch: 'Dutch' }[id] || 'The man from the office')) + (action ? ' · View programme' : '');
   const src = id + (looks[id] ? '-' + looks[id] : '');
   return `<div class="who"><${tag} ${attrs} class="face ${big}" aria-label="${label}">
     <i style="background-image:url(art/faces/${src}.jpg)"></i></${tag}><div>${h}</div></div>`;
 }
-// Drawn here until their paintings come.
-const DRAWN = ['pictures', 'cigars', 'coins'];
-export const item = (k, c = '') => `<i class="item ${c}" style="background-image:url(art/items/${k}.${DRAWN.includes(k) ? 'svg' : 'jpg'})"></i>`;
+export const item = (k, c = '') => `<i class="item ${c}" style="background-image:url(art/items/${k}.jpg)"></i>`;
 export const cargoIcon = (k) => item(k === 'tin' ? 'tin-open' : k, 'cargo-icon');
 /* a heading with a thing beside it */
 export const held = (k, h) => `<div class="who"><div>${h}</div>${item(k, 'big')}</div>`;

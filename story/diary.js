@@ -2,10 +2,14 @@ import { N } from './start.js';
 import { WHO } from './people.js';
 import { names, obj } from './plain.js';
 import { record } from './record.js';
+import { ribTruth, troubles } from './life.js';
+import { promoNote } from './promos.js';
 
 const was = (id) => (id === 'you' ? ' were' : ' was');
 function incident(e, culprit, events) {
   const [a, b] = e.near;
+  if (e.job === 'rib') return ribTruth(e, culprit);
+  if (e.job === 'road') return N(culprit) + ' let the company pay for ' + troubles[e.kind].noun + '.';
   if (culprit) {
     const who = N(culprit);
     const purpose = culprit === 'you' ? '.' : ', on purpose.';
@@ -77,10 +81,12 @@ export function diary({ day, log, data, winner, trail, reports, promises, social
     )
   );
   for (const e of events.filter((e) => e.k === 'trouble')) {
-    add(incident(e, data.find((x) => x.k === 'cause' && x.key === e.key)?.culprit, events));
+    const choice = e.road && data.find((x) => x.k === 'road' && !x.self && troubles[x.kind] && !troubles[x.kind].noun);
+    add(choice ? N(choice.who) + ' kept everybody waiting. The truck was late.' : incident(e, data.find((x) => x.k === 'cause' && x.key === e.key)?.culprit, events));
     const blame = log.find((x) => x.k === 'claim' && x.c.k === 'blame' && x.c.key === e.key);
     if (blame) add(N(blame.by) + ' blamed ' + (blame.c.v === 'nobody' ? 'nobody' : obj(blame.c.v)) + '.');
   }
+  for (const x of data.filter((x) => x.k === 'road' && x.self)) add(N(x.who) + ' saw to the ' + (troubles[x.kind].noun ? 'car.' : 'truck.'));
   for (const e of events.filter((e) => e.k === 'match' && e.win))
     add(N(e.win) + (e.robbed ? ' stole the win from ' : ' pinned ') + obj(e.win === e.w ? e.l : e.w) + '.');
   for (const line of reports) add(line);
@@ -96,6 +102,7 @@ export function diary({ day, log, data, winner, trail, reports, promises, social
     if (e.k === 'gone') add(N(e.id) + ' left ' + obj(e.mate) + ' behind.');
     if (e.k === 'inspection') add(N(e.by) + ' named ' + obj(e.who) + (e.packed ? '. Packed.' : '. Empty.'));
   }
+  for (const e of events.filter((e) => e.k === 'promo')) add(promoNote(e));
   for (const q of actions.filter((q) => ['ring', 'owed', 'debt', 'help', 'route', 'dip'].includes(q.ask))) add(record([q]));
   return rows;
 }

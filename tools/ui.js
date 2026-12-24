@@ -3,7 +3,7 @@ import { preview } from './preview.js';
 import { silk } from './silk.js';
 import { inspect } from './inspect.js';
 import { slips } from './slips.js';
-import { branches, goAgain } from './branches.js';
+import { branches, goAgain, swapNotes } from './branches.js';
 let viewport;
 import { readProgramme } from './programme.js';
 // Start tools/serve.js first. Playwright is a test runner supplied by the host.
@@ -19,6 +19,8 @@ if (dir) mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
 });
+// What gets tapped between the shows. routes.js gives the same answers.
+const between = { mic: ['sell'], trouble: ['on', 'all'], boot: ['on', 'say'], rib: ['pass'], fire: ['on', 'bring'], scene: ['on', 'reply'], bar: ['on', 'show'] };
 const saved = new Set(),
   errors = [],
   visited = new Set();
@@ -170,9 +172,12 @@ async function run([goal, { seed, ring, day }]) {
       i = find('pass');
     } else if (s === 'purchase' || s === 'picture') {
       i = find('next');
+    } else if (between[s]) {
+      await photo(s + (has('on') ? '-after' : ''));
+      i = find(between[s].find(has));
     } else if (s === 'night') {
       if (has('nominate')) await photo('court-name');
-      const act = ['bed', 'look', 'pack', 'vote', 'pass', 'seal'].find(has);
+      const act = ['bed', 'look', 'keep', 'pack', 'vote', 'pass', 'seal'].find(has);
       if (
         goal === 'quiet' &&
         ((act === 'bed' && !viewed && text.includes('Share')) || (act === 'seal' && has('office') && !checkedCar))
@@ -226,12 +231,7 @@ async function run([goal, { seed, ring, day }]) {
     } else if (s === 'approach') {
       if (has('swap') && bs.filter((x) => x.a === 'swap').length === 2) {
         await photo('pins');
-        const top = await p.locator('.note').first().innerText();
-        const second = p.locator('[data-a=swap]').first();
-        await second.tap();
-        assert.equal(await second.innerText(), top);
-        await second.tap();
-        assert.equal(await p.locator('.note').first().innerText(), top);
+        await swapNotes(p);
       }
       await photo(has('wake') ? 'wake' : has('room') ? 'paper' : 'wall');
       i = find(has('wake') ? 'wake' : has('room') ? 'room' : 'close');
@@ -241,7 +241,7 @@ async function run([goal, { seed, ring, day }]) {
       if (!has('back')) {
         await photo('last');
         const savedDay = await p.evaluate(
-          () => JSON.parse(localStorage.getItem('receipts-call-8')).answers.filter((x) => x[0] === 'card').length
+          () => JSON.parse(localStorage.getItem('receipts-call-9')).answers.filter((x) => x[0] === 'card').length
         );
         assert.equal(savedDay, day);
       }

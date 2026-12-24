@@ -1,4 +1,5 @@
 import { roomAnswer, socialTalk } from './social.js';
+import { lifeAnswer } from './life.js';
 import { officeAnswer, shouldBorrow } from './office.js';
 import { writeName, testify, vote } from './court.js';
 import { T, LESSONS } from '../rules/table.js';
@@ -76,6 +77,14 @@ export function answer(q, t = TEMPER[q.seat]) {
       return q.court ? { ...bedtime(q, t), nominate: writeName(pg) } : bedtime(q, t);
     case 'road':
       return q.story == null || 'reply' in q ? null : { reply: roll(pg, 'roadReply') < t.honest ? 'left' : 'right' };
+    case 'mic':
+    case 'trouble':
+    case 'rib':
+    case 'boot':
+    case 'fire':
+    case 'scene':
+    case 'bar':
+      return lifeAnswer(q, t);
     case 'ring':
       return call(q, t);
     default:

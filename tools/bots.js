@@ -1,5 +1,6 @@
 import { TEMPER } from '../seats/temper.js';
 import { writeName } from '../seats/court.js';
+import { lifeAnswer } from '../seats/life.js';
 import { answer } from '../seats/npc.js';
 import { bedtime } from '../seats/mind.js';
 import { roll, score, witnessed, rumour, chooseVote } from '../seats/worth.js';
@@ -54,12 +55,12 @@ export function player(kind, packed, checks) {
         ) &&
         !(p.packed && haul(pg, 'you').value >= T.ask(pg.day, p.over))
       );
-    if (q.ask === 'dip') return false;
+    if (['mic', 'trouble', 'rib', 'boot', 'fire', 'scene', 'bar'].includes(q.ask)) return lifeAnswer(q, t);
     if (q.ask === 'road' && q.story != null && !('reply' in q)) return { reply: roll(pg, 'readStory') < 0.5 ? 'left' : 'right' };
-    if (q.ask === 'approach') return { wait: true };
+    if (['dip', 'approach'].includes(q.ask)) return q.ask === 'approach' && { wait: true };
     const help = p.aim === 'shepherd' && p.gave < T.fund && p.cash >= T.now.at(-1);
-    const rides = {};
-    const ride = (x) => (rides[x] ??= evaluate(x));
+    const rides = {},
+      ride = (x) => (rides[x] ??= evaluate(x));
     function evaluate(x) {
       if (pg.day < T.cars || b.cars[x] || b.cars.you) return -Infinity;
       let v = score(pg, x) + roll(pg, 'car|' + x);
@@ -280,9 +281,8 @@ export function socialPlayer(kind, base) {
   const relay = kind === 'social: carry' || kind === 'social: change';
   return (q) => {
     if (q.ask === 'boiler') return 'listen';
-    if (q.ask === 'room' && q.boiler && listen) return { boiler: true };
+    if (q.ask === 'room' && ((q.boiler && listen) || (relay && q.carryTo))) return q.boiler && listen ? { boiler: true } : { to: q.carryTo };
     if (q.ask === 'relayResponse') return { ack: true };
-    if (relay && q.ask === 'room' && q.carryTo) return { to: q.carryTo };
     if (relay && q.ask === 'talk' && q.delivery) {
       const c = q.delivery.c;
       const changed = c.k === 'blame' ? { ...c, v: c.v === 'nobody' ? c.who : 'nobody' } :

@@ -63,7 +63,7 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
     case 'night':
       return (
         [
-          a.bed === 'half' ? 'Asked to share' : a.bed === 'bed' ? 'Room alone' : 'Car',
+          a.bed === 'half' ? 'Asked to share' : ({ bed: 'Room alone', out: 'Went out' }[a.bed] || 'Car'),
           a.pack ? 'case packed' : 'case open',
           a.vote ? 'named ' + N(a.vote) : 'left the name to Word'
         ].join(', ') + '.'

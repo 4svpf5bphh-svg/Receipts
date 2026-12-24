@@ -108,7 +108,8 @@ export function* photos(S, cards) {
   for (const p of S.seats) {
     const who = cards[p.id]?.camera;
     if (!who || !use(p, 'camera')) continue;
-    const cause = S.secret.find((e) => e.day === S.day && e.k === 'cause' && e.culprit === who);
+    const cause = S.secret.find((e) => e.day === S.day && e.k === 'cause' && e.culprit === who &&
+      S.log.some(({ event: x }) => x.k === 'trouble' && x.key === e.key && x.job !== 'rib'));
     const problem = cause && S.log.find(({ event: e }) => e.k === 'trouble' && e.key === cause.key).event;
     const job = problem?.job || (S.tonight.tin === who ? 'tin' : S.tonight.ref === who ? 'shirt' : S.tonight.keys === who ? 'truck' : 'ring');
     const picture = { who, job, ...(problem ? { key: cause.key } : {}) };
