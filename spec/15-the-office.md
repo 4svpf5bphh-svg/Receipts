@@ -128,7 +128,7 @@ On the first night, after the envelope: *Are you a good guy or a bad guy?* One q
 - By the same rules as everybody. They put in a word for somebody they like, or against somebody that they have a receipt on. A Kingmaker always does. Silk borrows. Ox never does. Colt puts $10 in the hat, and tells people.
 - **Nothing here may give away who has packed.** Somebody who borrows, puts nothing in the hat, or gives him a name has packed no more than 15 points more often than somebody who hasn't. A frightened person and a leaver should look alike.
 - No ordinary day has more taps than now. The list, the hat and the slate each add one or two, only on their own days, and never two of them on one day with the cupboard as well. If they would meet, the cupboard goes first and the hat waits.
-- The office is `places/office.jpg`, and he is `faces/office.jpg`. The hat has no picture. Use the words. Don't make any.
+- The office is `places/office.jpg`, and he is `faces/office.jpg`. The owner may make a picture of the hat. If `art/items/hat.jpg` is there, use it. If it isn't, use the words. Don't make any.
 - Save key `receipts-call-6`, and codes `C6.` and `R6.`
 
 ## 12. The tests and the targets
