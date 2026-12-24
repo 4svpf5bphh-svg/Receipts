@@ -20,11 +20,12 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 11. `spec/11-ring-and-profiles.md`: the count, real wrestling moves, and a page for everybody. **Done, and reviewed**
 12. `spec/12-one-thing-at-a-time.md`, with `spec/mock/round-4.html`: one decision on each screen, and a notice board. **Done, and reviewed**
 13. `spec/13-court.md`: wrestlers' court. **Done, and reviewed**
-14. `spec/14-money-and-ring.md`, with `spec/mock/round-6.html`: the cupboard, things to learn, kinds of match, colour. **This is the round to do now**
+14. `spec/14-money-and-ring.md`, with `spec/mock/round-6.html`: the cupboard, things to learn, kinds of match, colour. **Done, and reviewed**
+15. `spec/15-the-office.md`, with `spec/mock/round-7.html`: fair warning, and the man from the office. **This is the round to do now**
 
-Where files 8 to 14 differ from files 1 to 5, they win, and the later one wins over the earlier. When file 14 is in, update pull request 3, and stop.
+Where files 8 to 15 differ from files 1 to 5, they win, and the later one wins over the earlier. When file 15 is in, update pull request 3, and stop.
 
-File 14 is most of step 2 of `spec/4-build.md`. Its section 8 says what isn't in it. Don't build that, or step 3, until the owner has played this round.
+File 15 finishes step 2 of `spec/4-build.md`. Don't start step 3 until the owner has played this round.
 
 ## Never
 
