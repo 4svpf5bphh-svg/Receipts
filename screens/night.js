@@ -3,6 +3,7 @@ import { back, crew, portrait, row, pages } from './steps.js';
 import { N } from '../story/start.js';
 import { open } from '../rules/receipts.js';
 import { others, seatOf } from '../rules/state.js';
+import { rested } from '../rules/jobs.js';
 import { T } from '../rules/table.js';
 import { nationalLetter } from '../story/life.js';
 import { slip } from './notes.js';
@@ -16,10 +17,10 @@ export function night({ pg, q, go }) {
     receipts = open(pg, 'you');
   const a = { bed: null, look: false, pack: !!p.packed, vote: null, office: null, pin: null };
   const letter = pg.log.some((e) => e.k === 'letter' && e.day === pg.day);
-  const steps = ['bed', 'look', 'letter', 'pack', 'vote', 'nominate', 'extras'];
+  const steps = ['bed', 'look', 'letter', 'pack', 'vote', 'extras'];
   function show(step) {
     const extras = q.office || receipts.length;
-    const order = steps.filter((k) => ({ nominate: !!q.court, look: a.bed === 'half', letter, pack: q.pack, extras })[k] ?? true);
+    const order = steps.filter((k) => ({ look: a.bed === 'half', letter, pack: q.pack, extras })[k] ?? true);
     const i = order.indexOf(step);
     const next = () =>
       step === 'bed'
@@ -89,7 +90,8 @@ export function night({ pg, q, go }) {
                 ? ' has it tonight'
                 : x === pg.belt && T.titles.includes(pg.day + 1)
                   ? ' defends the belt'
-                  : pg.pair?.includes(x) ? ' is in Loser Leaves Town' : ' is out')
+                  : pg.pair?.includes(x) ? ' is in Loser Leaves Town'
+                    : rested(pg.nights, x) && !seatOf(pg, x).missing ? ' is due a match' : ' is out')
         );
       return panel(
         'Who gets the tin tomorrow?',
@@ -100,22 +102,6 @@ export function night({ pg, q, go }) {
           crew(q.names, (x) => portrait(x, 'vote', seatOf(pg, x).word + ' Word', a.vote === x)) +
           (!q.names.length ? btn('pass', 'Nobody eligible') : ''),
         { vote: pick('vote'), pass: next }
-      );
-    }
-    if (step === 'nominate') {
-      place('court');
-      return panel(
-        'Who is leaving us?',
-        '<p>One name each, folded. Two names bring a charge tomorrow.</p>' +
-          crew(others('you'), (x) => portrait(x, 'nominate', '', a.nominate === x)) +
-          row('pass', 'I don’t know'),
-        {
-          nominate: pick('nominate'),
-          pass: () => {
-            a.nominate = null;
-            next();
-          }
-        }
       );
     }
     const office = q.office && !a.office,

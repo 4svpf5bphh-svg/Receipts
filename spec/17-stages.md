@@ -83,3 +83,14 @@ Built. The numbers are in `rules/table.js` (`tag`, `hotTag`, `christmas`, `home`
 | Plays like one of the six | 17.4% | 29.9% |
 
 Somebody goes home in about one season in five. The six don't ask once they have packed, so somebody who has gone home is probably staying, and it is fair to work that out. They only keep a promise to write somebody else's name when they already owe more than they have. The others take the money and write their own.
+
+### After the owner's fifth season
+
+They had the Last Run and never wrestled after show 2, because the tin and the keys kept coming to them in turn. In 240 whole seasons (1,680 seats) before the fix, 18 had no match from show 3 on, and 85 had one. Now everybody gets at least two, and nearly everybody three or more. A job goes to somebody who wrestled at the last show. If fewer than three could be voted for, somebody who has missed one show can be too. Nobody can be given a job if they have missed two.
+
+| Player, 1,000 seasons | Major victory | Victory |
+|---|---|---|
+| Reads people right | 27.6% | 30.1% |
+| Can't read anybody | 26.1% | 26.5% |
+| Reads people wrong | 18.3% | 26.0% |
+| Plays like one of the six | 20.8% | 33.8% |

@@ -75,7 +75,9 @@ export function answer(q, t = TEMPER[q.seat]) {
       );
     }
     case 'night':
-      return q.court ? { ...bedtime(q, t), nominate: writeName(pg) } : bedtime(q, t);
+      return bedtime(q, t);
+    case 'accuse':
+      return { who: writeName(pg) };
     case 'road':
       return q.story == null || 'reply' in q ? null : { reply: roll(pg, 'roadReply') < t.honest ? 'left' : 'right' };
     case 'home':

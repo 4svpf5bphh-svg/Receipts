@@ -64,8 +64,11 @@ export function relayPrompt(ctx, offer) {
 
 export function relayResponse({ q, go }) {
   place('arena');
-  draw(face(q.from, '<p class="say">' + fill(relayWords[q.from]?.[0] || '“Would you pass a word to {X}?”', { X: q.to }) + '</p>') +
-    row('yes', 'I’ll look for them') + row('no', 'Not now'),
+  const x = N(q.to);
+  draw(face(q.from, '<h2>' + N(q.from) + ' wants you to tell ' + x + ' something</h2>') +
+    '<p class="say">' + fill(relayWords[q.from]?.[0] || '“Would you pass a word to {X}?”', { X: q.to }) + '</p>' +
+    '<div class="message"><p>The message</p><p class="say">“' + fact(q.c, q.from, q.to) + '”</p></div>' +
+    row('yes', 'Take it to ' + x, 'Pick ' + x + ' in the room. You can change it, or keep it') + row('no', 'Not now'),
     { yes: () => go({ ack: true }), no: () => go(null) }, 'steps');
 }
 

@@ -21,9 +21,9 @@ function trial(names = ['vic', 'vic']) {
   const s = newTour(42);
   s.day = 5;
   morning(s);
-  const plans = {};
-  for (const [i, id] of ['you', 'ox', 'birdie', 'colt'].entries()) plans[id] = { nominate: names[i] };
-  nominate(s, plans);
+  s.slips = {};
+  for (const [i, id] of ['you', 'ox', 'birdie', 'colt'].entries()) s.slips[id] = names[i];
+  nominate(s);
   s.day++;
   morning(s);
   return s;
@@ -41,7 +41,8 @@ test('no trial without two slips, after a getaway or if caught overnight', () =>
   s.day--;
   seatOf(s, 'ox').word = 0;
   s.secret = [];
-  nominate(s, { you: { nominate: 'vic' }, birdie: { nominate: 'vic' }, silk: { nominate: 'ox' }, presidente: { nominate: 'ox' } });
+  s.slips = { you: 'vic', birdie: 'vic', silk: 'ox', presidente: 'ox' };
+  nominate(s);
   s.day++;
   run(hear(s));
   assert.equal(s.tonight.trial, 'ox');

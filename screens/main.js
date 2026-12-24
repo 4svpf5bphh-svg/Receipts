@@ -1,6 +1,6 @@
 import { officeList, booking, slate, officeRequest, hat, alignment, turn } from './office.js';
 import { cupboard, purchase, mattress, alley, picture } from './cupboard.js';
-import { court } from './court.js';
+import { accuse, court } from './court.js';
 import { results } from '../story/levels.js';
 import { Game, load, keep } from '../solo/game.js';
 import { seenPacking } from '../story/warning.js';
@@ -26,6 +26,7 @@ const screens = {
   ...Object.fromEntries(
     ['silly', 'plea', 'folded', 'defend', 'testify', 'bench', 'hearing', 'sentence', 'hands'].map((k) => [k, court])
   ),
+  accuse,
   approach: paper,
   cupboard, purchase, mattress, alley, picture,
   officeList, booking, slate, officeRequest, hat, alignment, turn,

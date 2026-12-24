@@ -77,7 +77,6 @@ export function anything(seed) {
         return q.can && coin('pay');
       case 'night':
         return {
-          nominate: q.court ? any([...others(id), null], 'nominate') : null,
           office: q.office ? any([null, ...others(id)], 'office') : null,
           bed: any(Object.keys(q.prices), 'bed'),
           pack: q.pack && coin('pack'),
@@ -85,6 +84,8 @@ export function anything(seed) {
           vote: any(q.names, 'name') || null,
           pin: any([null, ...open(pg, id).keys()], 'pin')
         };
+      case 'accuse':
+        return { who: any([...q.names, null], 'accuse') };
       case 'home':
         return 'due' in q && coin('home');
       case 'names':

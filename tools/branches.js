@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 export async function branches(p, inspect, photo, act) {
-  const saved = () => p.evaluate(() => localStorage.getItem('receipts-call-10'));
+  const saved = () => p.evaluate(() => localStorage.getItem('receipts-call-11'));
   const before = await saved();
   const read = async () => {
     const s = await p.evaluate(inspect);

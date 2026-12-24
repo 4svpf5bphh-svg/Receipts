@@ -184,13 +184,13 @@ export function player(kind, packed, checks) {
       if (b.ref === 'you') for (const m of b.matches) if ([m.w, m.l].includes(p.pick)) a[m.w] = p.pick;
       return a;
     }
+    if (q.ask === 'accuse') return { who: p.aim === 'receipt' && !pg.seats.find((x) => x.id === p.pick)?.caught ? p.pick : writeName(pg) };
     if (q.ask === 'night') {
       const a = bedtime(p.aim === 'kingmaker' ? { ...q, names: q.names.filter((x) => x !== p.pick) } : q, t, read);
       if (p.aim === 'kingmaker' && T.titles.includes(pg.day + 1)) {
         const rivals = pg.seats.filter((x) => q.names.includes(x.id) && x.id !== p.pick);
         a.vote = rivals.sort((x, y) => y.over - x.over)[0]?.id || a.vote;
       }
-      if (q.court) a.nominate = p.aim === 'receipt' && !pg.seats.find((x) => x.id === p.pick)?.caught ? p.pick : writeName(pg);
       a.pack = q.pack && !never && pg.day >= Math.max(T.cars, start - 2);
       a.office =
         careful && q.office && (!p.packed || pg.day >= 6 || p.aim === 'company')

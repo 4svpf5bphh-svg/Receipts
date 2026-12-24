@@ -36,13 +36,17 @@ export function* smallCourt(s) {
   }
   note(s, 'all', 'fine', { who: item.who, guilty: plea === true });
   for (const id of SEATS) if (id !== item.who) yield ask(s, id, 'silly');
+  // The other thing. Everybody writes a name while they are still in the room.
+  s.slips = {};
+  for (const id of here(s)) s.slips[id] = (yield ask(s, id, 'accuse', { names: others(id) }))?.who;
 }
-export function nominate(s, plans) {
+export function nominate(s) {
   if (!T.court.includes(s.day)) return;
   const names = {},
     tally = {};
   for (const id of SEATS) {
-    const name = plans[id]?.nominate;
+    // Nobody can be tried on a night when they are at home.
+    const name = s.home?.includes(s.slips?.[id]) ? null : s.slips?.[id];
     names[id] = others(id).includes(name) ? name : null;
     if (names[id]) tally[name] = (tally[name] || 0) + 1;
   }

@@ -2,7 +2,7 @@
 
 This page is for whoever picks the game up next, a person or an AI that has seen none of the conversation. It is updated with every push. If it disagrees with an older file, this page wins.
 
-**Last updated:** 24 December 2026, after stage 3. All three stages are built.
+**Last updated:** 24 December 2026, after the owner's fifth season. All three stages are built, and the faults they found are fixed.
 
 ## What this is
 
@@ -38,13 +38,15 @@ There is nothing to install and nothing to build. Node 22 or later.
 
 How the second season works in the code: `carry(S)` in `rules/season.js` takes what is left at the end, `newTour(seed, { carry })` starts from it, and it is kept in the save's `setup`, so that a replay code still works. Words about snow and Christmas are swapped on their way to the page by `inSeason` (`story/calendar.js`), from the list in `story/spring.js`. If you change a December line that is on that list, change it there as well. A test will tell you.
 
+- **Fixes after the fifth season:** a job (tin, keys or shirt) goes to somebody who wrestled at the last show, so nobody is kept out of the ring for long (`rested` and `eligible` in `rules/jobs.js`). Four who can stand up always make two matches. The names for court are written straight after the fine (`accuse`), and no longer at bedtime. A message that you are asked to carry is shown. Labels hang off the bottom or the top of a picture, and never cover a face. Saves and codes are now version 11.
+
 ## Half done
 
 - Nothing. These would help when the owner has painted them: a torch at a car window (`screens/life.js`, `boot`), a microphone (`mic`), a motel corridor (`scene`), a broken-down car (`trouble`), a letter with a round crest (`screens/night.js`), two people reaching for a tag, a front room at Christmas (`screens/season.js`), and the town in the spring. Until then those screens use the nearest picture that there is.
 
 ## Next
 
-1. **What the owner says** after playing stages 1 to 3. They haven't said anything about them yet. The rules in section 3 were chosen by the builder.
+1. **An idea being tested on paper only, and not to be built until the owner decides:** a secret loyalty card for everybody in place of the big aims, a call from the National halfway through that can turn somebody, and a judge who changes each time instead of Rev. If they want it, Rev and Dutch also need introducing properly to a new player.
 2. **Waiting for the owner:** a scene on a Boxing Day coach, about a guest of the office who won't leave a woman alone while she works. Leave it out until they have decided.
 3. Later: the wrestlers' union, and friends in the seats.
 

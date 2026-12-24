@@ -48,7 +48,7 @@ Show 7 is tag night: your partner reaches for you, and you can take the tag or l
 
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-10`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C10. or R10. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-11`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C11. or R11. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 

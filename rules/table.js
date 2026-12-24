@@ -178,6 +178,7 @@ export const T = {
   bouts: 2,
   wrestlers: 4,
   pair: 2,
+  ballot: 3,
   radix: 36,
   fund: 145,
   draw: 5,

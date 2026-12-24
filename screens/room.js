@@ -8,7 +8,7 @@ import { notices, pinned } from './notes.js';
 import { matchOf } from '../rules/state.js';
 import { carrying } from '../story/warning.js';
 import { problem } from '../story/trouble.js';
-import { draw, btn, small, place, cargoIcon } from './ui.js';
+import { draw, btn, small, place } from './ui.js';
 import { SEATS, T } from '../rules/table.js';
 import { seatOf } from '../rules/state.js';
 import { haul } from '../rules/cars.js';
@@ -23,6 +23,7 @@ import { lines } from '../rules/deals.js';
 import { lookOf } from '../story/looks.js';
 import { atBench } from '../story/bench.js';
 import { rideLine } from '../story/road.js';
+import { WHO } from '../story/people.js';
 
 export function bar(total, d, from = total, bank) {
   const mark = T.note * d,
@@ -90,7 +91,7 @@ export function room(ctx) {
   const tags = (x) =>
     Object.entries({ Tin: t.tin, Keys: t.keys, Belt: pg.belt, Shirt: t.ref })
       .filter(([, id]) => id === x)
-      .map(([k]) => k === 'Shirt' ? k : cargoIcon(k.toLowerCase()) + ' ' + k)
+      .map(([k]) => k)
       .join(' · ');
   const close = () => room({ ...ctx, v: { seen: true } });
   const card = () => {
@@ -205,9 +206,10 @@ export function room(ctx) {
       (100 * T.note * d) / max +
       '%, calc(100% - 3px))"></u></i></button>' +
       crew(SEATS.slice(1), (x) => {
+        const message = q.carryTo === x;
         const wants = q.available.includes(x) && q.visitors.some((y) => y.from === x);
         const row = rowMate(pg, x);
-        const label = pg.tonight.home.includes(x) ? 'at home' : row ? apart(pg, 'you', x) ? 'won’t speak to you' : 'not speaking to ' + N(row.a === x ? row.b : row.a) : !q.available.includes(x)
+        const label = message ? 'message for ' + WHO[x].him : pg.tonight.home.includes(x) ? 'at home' : row ? apart(pg, 'you', x) ? 'won’t speak to you' : 'not speaking to ' + N(row.a === x ? row.b : row.a) : !q.available.includes(x)
           ? 'visited'
           : wants
             ? 'wants a word'
@@ -222,7 +224,7 @@ export function room(ctx) {
           false,
           tags(x),
           small(x).replace(x + '.jpg', x + (lookOf(pg, x) ? '-' + lookOf(pg, x) : '') + '.jpg'),
-          wants
+          wants || message
         );
       }) +
       '<div class="nav"><button data-a="cars">The cars<small>' +

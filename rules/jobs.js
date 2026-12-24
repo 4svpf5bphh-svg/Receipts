@@ -1,10 +1,15 @@
 import { T } from './table.js';
 import { here, sealed, seatOf, shuffle } from './state.js';
-export const eligible = (pg, id) =>
-  pg.seats
+// How many shows it is since somebody wrestled. A job goes to somebody who wrestled at the last show.
+// If there are too few like that, it can go to somebody who missed one. Nobody is kept out of the ring for three.
+export const rested = (nights, id) => {
+  const last = nights.findLastIndex((n) => n.results.some((r) => [r.w, r.l].includes(id)));
+  return nights.length - 1 - last;
+};
+export function eligible(pg, id) {
+  const free = pg.seats
     .filter(
       (p) =>
-        p.id !== id &&
         !p.caught &&
         p.id !== pg.tonight?.tin &&
         !p.missing &&
@@ -13,6 +18,9 @@ export const eligible = (pg, id) =>
         !(T.titles.includes(pg.day + 1) && p.id === pg.belt)
     )
     .map((p) => p.id);
+  const turn = (n) => free.filter((x) => rested(pg.nights, x) <= n);
+  return (turn(0).length >= T.ballot ? turn(0) : turn(1)).filter((x) => x !== id);
+}
 const lot = (S, ids, label) => shuffle(ids, S.seed + '|' + S.day + '|' + label);
 export function elect(S, votes) {
   const tally = {};
@@ -22,34 +30,36 @@ export function elect(S, votes) {
 }
 export function morning(S) {
   const first = S.day === T.first,
+    rest = (id) => rested(S.nights, id),
     title = T.titles.includes(S.day),
     previous = S.tonight?.keys;
   // Nothing keeps those two out of the ring on the last night, and they can't have a job as well.
   const named = (S.day === T.last && S.pair) || [];
   const kind = S.day === T.barn ? 'barn' : S.day === T.tag ? 'tag' : null;
   const active = here(S).filter((x) => seatOf(S, x).out !== S.day && !named.includes(x));
+  const spare = active.filter((x) => rest(x) < T.pair);
   const tin = first
     ? lot(
         S,
         active.filter((x) => !['you', 'vic'].includes(x)),
         'hat'
       )[0]
-    : active.includes(S.nextTin) && !seatOf(S, S.nextTin).caught && S.nextTin !== S.tonight?.tin && !(title && S.nextTin === S.belt)
+    : spare.includes(S.nextTin) && !seatOf(S, S.nextTin).caught && S.nextTin !== S.tonight?.tin && !(title && S.nextTin === S.belt)
       ? S.nextTin
       : lot(
           S,
-          active.filter((id) => !seatOf(S, id).caught && S.tonight?.tin !== id && !(title && S.belt === id)),
+          spare.filter((id) => !seatOf(S, id).caught && S.tonight?.tin !== id && !(title && S.belt === id)),
           'reserve'
-        )[0] || null;
+        ).sort((a, b) => rest(a) - rest(b))[0] || null;
   const keys =
     lot(
       S,
-      active.filter(
+      spare.filter(
         (x) =>
           x !== tin && x !== previous && !seatOf(S, x).caught && !(title && x === S.belt) && !(first && ['you', 'vic'].includes(x))
       ),
       'keys'
-    ).sort((a, b) => seatOf(S, b).office - seatOf(S, a).office)[0] || null;
+    ).sort((a, b) => rest(a) - rest(b) || seatOf(S, b).office - seatOf(S, a).office)[0] || null;
   const pool = [
     ...named,
     ...lot(
@@ -60,10 +70,10 @@ export function morning(S) {
   ];
   const shirt = pool
     .filter((x) => !named.includes(x) && !(title && x === S.belt) && !(first && ['you', 'vic'].includes(x)))
-    .sort((a, b) => seatOf(S, a).shirts - seatOf(S, b).shirts);
+    .sort((a, b) => rest(a) - rest(b) || seatOf(S, a).shirts - seatOf(S, b).shirts);
   let ref = pool.length > T.wrestlers ? shirt[0] : null;
   const ring = pool.filter((x) => x !== ref);
-  if (kind && ring.length < T.wrestlers) {
+  if (ring.length < T.wrestlers) {
     ring.push(...[keys, tin].filter(Boolean).slice(0, T.wrestlers - ring.length));
     ref = [tin, keys].find((id) => id && !ring.includes(id)) || null;
   }
@@ -76,9 +86,9 @@ export function morning(S) {
   const clashes = (a, b) => desired(a) && desired(a) === desired(b);
   while (ring.length >= T.pair && matches.length < T.bouts) {
     if (clashes(ring[0], ring[1])) {
-      const i = ring.findIndex((id) => !clashes(ring[0], id));
-      if (i < 0) break;
-      [ring[1], ring[i]] = [ring[i], ring[1]];
+      // Two pushes and nobody else to put them in with. One of them has to lose.
+      const i = ring.findIndex((id, n) => n && !clashes(ring[0], id));
+      if (i > 0) [ring[1], ring[i]] = [ring[i], ring[1]];
     }
     const [w, l] = lot(S, ring.splice(0, T.pair), 'book|' + matches.length).sort((a, b) => {
       const x = seatOf(S, a),

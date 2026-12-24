@@ -28,7 +28,6 @@ export function* night(S) {
     plans[p.id] =
       (yield ask(S, p.id, 'night', {
         prices,
-        court: T.court.includes(S.day),
         office: !p.called && S.day >= T.cars && S.day <= T.lastCall,
         pack: S.tonight.trial !== p.id && S.day >= T.cars && p.aim !== 'company' && !p.caught,
         names: eligible(S, p.id)
@@ -109,8 +108,6 @@ export function* night(S) {
   }
   secret(S, 'cases', { packed: Object.fromEntries(S.seats.map((p) => [p.id, p.packed])) });
   secret(S, 'votes', { votes });
-  // Nobody can be tried on a night when they are at home.
-  if (S.home) for (const a of Object.values(plans)) if (S.home.includes(a.nominate)) a.nominate = null;
-  nominate(S, plans);
+  nominate(S);
   elect(S, votes);
 }

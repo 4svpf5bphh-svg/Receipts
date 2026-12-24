@@ -119,7 +119,7 @@ function* visit(S, a, b, opening, resume, tell) {
     } else if (move.tell) claim(S, a, b, move.tell);
     else if (move.pass) {
       if (!sendRelay(S, a, b, move.pass.to, move.pass.c)) return;
-      const reply = yield ask(S, b, 'relayResponse', { from: a, to: move.pass.to });
+      const reply = yield ask(S, b, 'relayResponse', { from: a, to: move.pass.to, c: move.pass.c });
       if (reply?.ack) note(S, [a], 'relayReply', { runner: b, to: move.pass.to });
     } else if (move.askRelay && unanswered) {
       unanswered.asked = true;

@@ -16,9 +16,10 @@ export function courtPlayer(kind, base) {
       );
     }
     if (q.ask === 'card' && q.jury && kind === kinds[2] && q.page.tonight.trial === framed) a.jury = true;
-    if (q.ask === 'night' && q.court && kind === kinds[2]) {
+    if (q.ask === 'accuse' && kind === kinds[2]) {
       const options = q.page.seats.filter((p) => p.id !== 'you' && !p.caught && !witnessed(q.page, p.id) && !rumour(q.page, p.id));
-      framed = a.nominate = options.sort((x, y) => y.over - x.over)[0]?.id;
+      framed = options.sort((x, y) => y.over - x.over)[0]?.id;
+      return { who: framed };
     }
     if (q.ask === 'card' && q.jury && kind === kinds[1]) a.jury = roll(q.page, 'random hand') < T.halve;
     return a;

@@ -116,7 +116,7 @@ export async function missedPayment(browser, url, inspect, dir, viewport) {
     await wall.waitForSelector('#pane button');
     const state = await wall.evaluate(inspect);
     assert.deepEqual(state.problems, []);
-    if (state.text.includes('The notice board')) break;
+    if (await wall.locator('#pane.cork').count()) break;
     const act = state.buttons.find((b) => ['bed', 'vote', 'seal', 'wake', 'room'].includes(b.a)) || state.buttons[0];
     await wall
       .locator('#pane [data-a=' + act.a + ']')

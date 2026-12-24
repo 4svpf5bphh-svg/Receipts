@@ -22,7 +22,7 @@ export async function silk(browser, url, viewport, inspect, dir) {
   for (let i = 0; i < 95; i++) {
     const { screen, text, buttons } = await read();
     const has = (a) => buttons.some((b) => b.a === a);
-    if (text.includes('The notice board') && text.includes('Silk')) {
+    if (buttons.some((b) => b.a === 'swap') && text.includes('Silk')) {
       console.log(text);
       await photo('silk-note');
       assert.match(text, /You hurt me on purpose/);

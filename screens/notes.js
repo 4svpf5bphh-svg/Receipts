@@ -32,13 +32,11 @@ export function notices(pg, close, fresh = false) {
     const current = notes[0];
     const isNew = fresh && current?.day === pg.day - 1;
     draw(
-      '<div class="head">The notice board <span>' +
-        (start + 3 < all.length ? '<button data-a="older">Older notes ›</button>' : all.length + ' pinned') +
-        '</span></div>' +
-        '<div class="pins">' +
+      '<div class="pins">' +
         (notes.map((r, i) => slip(r, i)).join('') || '<p>No notes yet.</p>') +
         '</div>' +
         (isNew ? '<p>' + effect(current) + '</p>' : '') +
+        (start + 3 < all.length ? '<button class="link" data-a="older">Older notes ›</button>' : '') +
         (start ? back('Newer notes', 'newer') : btn('close', fresh ? 'Go in' : 'Back to the room')),
       {
         close,

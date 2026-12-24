@@ -68,7 +68,7 @@ try {
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('response', (r) => { if (r.status() >= 400) errors.push(r.url()); });
       await page.addInitScript((save) => {
-        if (!localStorage.getItem('receipts-call-10')) localStorage.setItem('receipts-call-10', JSON.stringify(save));
+        if (!localStorage.getItem('receipts-call-11')) localStorage.setItem('receipts-call-11', JSON.stringify(save));
       }, saves.get(name));
       await page.goto(url);
       const pane = page.locator('#pane');
@@ -89,9 +89,9 @@ try {
       }
       const expected = { cupboard: 'pass', tape: 'buy', purchase: 'next', sold: 'next', barn: 'other',
         colour: 'yes', camera: 'photo', mattress: 'pass', alley: 'pass', top: 'pick', offer: 'pick' };
-      const before = await page.evaluate(() => localStorage.getItem('receipts-call-10'));
+      const before = await page.evaluate(() => localStorage.getItem('receipts-call-11'));
       await pane.locator('button[data-a=' + expected[name] + ']').first().tap();
-      await page.waitForFunction((s) => localStorage.getItem('receipts-call-10') !== s, before);
+      await page.waitForFunction((s) => localStorage.getItem('receipts-call-11') !== s, before);
       await page.reload();
       await pane.locator('button').first().waitFor();
       assert.deepEqual(errors, []);

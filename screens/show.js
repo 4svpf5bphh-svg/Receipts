@@ -112,7 +112,7 @@ export function money({ pg, q, v, view, go }) {
   const full = T.pay + T.payOver * over;
   const repayment = pg.log.find((e) => e.day === pg.day && e.k === 'slatePay');
   draw(
-    `<div class="paper"><h3>Your envelope · $${pay.n}</h3><p>$${T.pay} for turning up, and $${T.payOver} for each point of Over${pay.n < full * 0.75 ? '. Half pay tonight' : pay.n > full * 1.5 ? '. Double at ' + holidayName() : ''}</p>${pictures ? '<p>Pictures signed · $' + pictures.n + '</p>' : ''}${receipt ? '<p>' + burdens[p.burden][1] + (receipt.paid ? ' · $' + receipt.n + ' paid' : ' · $' + p.arrears + ' next time') + '</p>' : ''}
+    `<div class="paper"><h3>Your envelope · $${pay.n}</h3><p>$${T.pay} for turning up, and $${T.payOver} for each Over${pay.n < full * 0.75 ? '. Half pay tonight' : pay.n > full * 1.5 ? '. Double at ' + holidayName() : ''}</p>${pictures ? '<p>Pictures signed · $' + pictures.n + '</p>' : ''}${receipt ? '<p>' + burdens[p.burden][1] + (receipt.paid ? ' · $' + receipt.n + ' paid' : ' · $' + p.arrears + ' next time') + '</p>' : ''}
     ${repayment ? '<p>Off the slate · $' + repayment.n + '</p>' : ''}<p>In your pocket · $${p.cash}</p></div>${receipt ? '<p class="say">' + (receipt.paid ? dueLine(pg.day, p.burden) : 'He shuts the door. Two knocks. Your knee won’t bend.') + '</p>' : ''}
     ${btn('next', pg.tin < 0 ? 'Close the doors' : 'Collect your things')}`,
     { next: () => go(null) },

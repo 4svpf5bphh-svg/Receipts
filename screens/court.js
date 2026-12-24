@@ -1,5 +1,5 @@
 import { draw, btn, face, place, ps, item } from './ui.js';
-import { row, pages, back } from './steps.js';
+import { row, pages, back, crew, portrait } from './steps.js';
 import { N, date } from '../story/start.js';
 import { obj } from '../story/plain.js';
 import { T } from '../rules/table.js';
@@ -40,6 +40,17 @@ export function hearing(pg, close, again = false) {
       'steps hearing'
     );
   open();
+}
+// One name each, while the towel is still on.
+export function accuse({ q, go }) {
+  place('court');
+  draw(
+    '<h2>Who is leaving us?</h2><p>That’s the other thing. Write one name, and fold it. Two the same, and they’re in court tomorrow.</p>' +
+      crew(q.names, (x) => portrait(x, 'who')) +
+      row('pass', 'I don’t know'),
+    { who: (who) => go({ who }), pass: () => go(null) },
+    'steps'
+  );
 }
 export function court({ q, pg, go, v, view }) {
   place('court');
