@@ -19,7 +19,7 @@ Three commits, and every test has to pass before the next is started: **A,** sma
 2. **`town.jpg`** is behind the Courier in the morning, in place of `motel`.
 3. *From The big city* has a capital in the middle. *From the big city.*
 4. **Targets from file 15 that were missed are accepted.** The hat goes round in 14% of seasons, and that is fine. Somebody who plays towards the Outlaw, The Last Run or The Draw wins about half the time, and that is fine too: several people can win. The ceiling for those is 55% from now on. Don't tune them.
-5. **New pictures from the owner.** More may arrive. Each one replaces what is on that screen now.
+5. **New pictures from the owner.** Each one replaces what is on that screen now.
 
 | | Where |
 |---|---|
@@ -31,6 +31,10 @@ Three commits, and every test has to pass before the next is started: **A,** sma
 | `items/hat.jpg` | The hat going round, and Rev's count in the morning |
 | `items/packed.jpg` | A case that has been opened in front of you, and was packed. **Never a hint, a claim, a sign or a picture on somebody's page** |
 | `items/keys.jpg`, `items/belt.jpg` | The truck keys and the belt, wherever the tin already has a picture, and beside them in what is in the car |
+| `places/boiler.jpg` | The two of them by the boiler, listening and walking in. Court keeps its own picture |
+| `places/collector.jpg` | You can't pay, and he is at the door: asking for help, the hammer, and what he does after it. Never for a payment that you have made |
+| `places/belt-up.jpg` | **You** win the belt, once the count has finished, and never before it. Not for one of the six, because the hands are nobody's in particular. The arms run down behind the first lines, so check that they can be read |
+| `items/gloves.jpg`, `postcard`, `keyring`, `buckle`, `coat`, `medal` | What they leave with you: section 6, on the page about you, and when somebody goes. The buckle looks like the belt when it is small, so its name is always beside it |
 
 ---
 
@@ -170,4 +174,4 @@ Save key `receipts-call-7`, and codes `C7.` and `R7.`
 
 Update pull request 3, and stop. The owner will be asked: **who did you leave, or who left you, and did you feel bad?**
 
-**Pictures.** The owner may make a boiler room, and the six things from section 6. If `art/places/boiler.jpg` or `art/items/gloves|postcard|keyring|buckle|coat|medal.jpg` are there, use them. If not, use `cupboard` for the boiler, and words for the rest. Don't make any.
+**Pictures.** Everything that this round needs is in `art/`. Don't make any.
