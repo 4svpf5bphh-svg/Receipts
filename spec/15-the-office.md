@@ -51,6 +51,17 @@ Change the words with them, everywhere that a reason is explained. For The Kingm
 - On *Who wins?* and *Will you use the razor?* the small words are on the right, and about 11 pixels high. Put them under the name, as on the cupboard. **Nothing on any screen under 14 pixels.**
 - Both lessons on the mattress show the blank bump card. Leave the picture out, and use the room for the words.
 
+## 6. The locker room
+
+The owner, about the pages for the other wrestlers: *"too hidden away, I have to go to 'You' and then 'Who's Who', instead maybe we have a 'locker room' button somewhere?"*
+
+- **A fourth button on the main screen: *Locker room*,** between *The board* and *You*. Four in one row, with one or two short words under each: *Seat empty. No notes. Who's who. $106.* The main screen still fits at 390 × 664, and nothing on it gets smaller than 14 pixels. Take *Who's who* off the page about you.
+- **It opens on the six faces,** each with their Over and their Word. One tap on a face opens their page. *Your page* is there too, under them.
+- **Their page has what you want first:** the finisher, Over, Word, good guy or bad guy, and what they are wearing or carrying that everybody can see. Then who they are, in two lines. Then *What you know*, as it is now. It is only ever what you are allowed to know.
+- *Next* goes to the next person, so you can look through all six without going back.
+- **From a talk as well.** Tapping the face of whoever you are talking to opens their page already, but nothing says so. Put a small *›* by their name. *Back* has to go back to the talk with everything that you had picked still picked.
+- Looking at anybody costs nothing, and nobody knows that you looked.
+
 **Two targets from file 14 are changed, not missed:** lying all the way has to be at least 2 points worse than waiting, and the alley at least 1 point worse than never. Both are met. Leave them alone.
 
 ---
@@ -59,7 +70,7 @@ Change the words with them, everywhere that a reason is explained. For The Kingm
 
 He has been a tie-break and a hat. In this round he starts to want things. He isn't a villain. He writes everything down, he is polite, and he is frightened of the bank.
 
-## 6. A push, and being buried
+## 7. A push, and being buried
 
 **After shows 3 and 6,** he picks somebody to push and somebody to bury.
 
@@ -73,7 +84,7 @@ He has been a tie-break and a hat. In this round he starts to want things. He is
 - So *I'll put in a word for you* is a promise that can be sold, and broken. *Did you bury me?* is a thing to ask, and to lie about. Who gave which name is on the last page.
 - This is how a Kingmaker makes a king. It is also how you ruin somebody without touching them.
 
-## 7. The slate
+## 8. The slate
 
 On the cupboard screen, when you can't afford something, or the day before a payment that you can't make: *Ask him to lend you it.* $20 at a time, up to $60. He takes $10 out of every envelope until it is paid. Nothing is lent after show 7, and whatever is left is added to the last payment.
 
@@ -81,18 +92,23 @@ On the cupboard screen, when you can't afford something, or the day before a pay
 
 | He asks | If you do it |
 |---|---|
-| *Stay down tonight. As a favour to me* | You lose a match that you were booked to win |
+| *Colt's booked to beat you tonight. I'd like you to get up. He can't know that I asked* | You try to steal a match that you are booked to lose. See below |
 | *What did {X} tell you?* | He hears it, true or not. If it was about a case, he may look in it |
 | *Have a look in {X}'s case for me* | You look tonight, if you share a room. They know that it has been moved |
 
 - Do it, and $10 comes off the slate. Say no, and you lose 2 Office, and he doesn't mention it again.
+- **Why he asks you to get up.** He books every match, so he never needs anybody to lose one. What he can't do is go back on a finish that he has promised somebody to their face. So he only ever asks this of the person who is booked to *lose*, and he wants it to look like your idea.
+  - He never asks it in the barn, where nobody is booked, or in the collar.
+  - You answer him in the morning, and you still choose on the card. If you said yes and then stayed down, that is saying no: 2 Office. If you got up, $10 comes off, **even if you were held down and it didn't work.** That only shows on your own page. The person who held you must see exactly what they see now.
+  - It is a stolen win in every other way: they are robbed, everybody sees it, and if you had promised to stay down, you broke it, and they have a receipt on you. **The one difference is that you don't lose the 2 Office.** For the Outlaw it counts as one of the two.
+  - *The office told me to* is a new thing that you can say afterwards. It can be true, and it can be a lie, and he will say that he has no idea what you mean. The last page knows.
 - **Nobody knows who is on the slate.** Somebody can tell you, and it can be a lie. The six can borrow, and be asked, by the same rules.
 
-## 8. The hat
+## 9. The hat
 
 If the company is behind the mark by $30 or less after a show, counting what is banked, the hat goes round. *Nothing, $5* or *$10,* sealed. In the morning, Rev says only what was in it. *Seven of you, and eleven dollars. I counted it twice.* If it gets the company over the mark, everybody who put something in goes up 1 Office. Who put in nothing is on the last page.
 
-## 9. Good guys and bad guys
+## 10. Good guys and bad guys
 
 On the first night, after the envelope: *Are you a good guy or a bad guy?* One question, and two answers. Everybody knows everybody's, and it is on their page.
 
@@ -107,7 +123,7 @@ On the first night, after the envelope: *Are you a good guy or a bad guy?* One q
 
 ---
 
-## 10. The six, the screens and the words
+## 11. The six, the screens and the words
 
 - By the same rules as everybody. They put in a word for somebody they like, or against somebody that they have a receipt on. A Kingmaker always does. Silk borrows. Ox never does. Colt puts $10 in the hat, and tells people.
 - **Nothing here may give away who has packed.** Somebody who borrows, puts nothing in the hat, or gives him a name has packed no more than 15 points more often than somebody who hasn't. A frightened person and a leaver should look alike.
@@ -115,9 +131,9 @@ On the first night, after the envelope: *Are you a good guy or a bad guy?* One q
 - The office is `places/office.jpg`, and he is `faces/office.jpg`. The hat has no picture. Use the words. Don't make any.
 - Save key `receipts-call-6`, and codes `C6.` and `R6.`
 
-## 11. The tests and the targets
+## 12. The tests and the targets
 
-The swap, the secrets and the save tests cover who gave which name, who is on the slate, what he asked, and what each of them put in the hat. Also: a push is booked to win the next two and no more; nobody is asked for a favour that they can't do; the slate can't make a debt that never ends; *What gave them away* is only ever something that somebody really saw.
+The swap, the secrets and the save tests cover who gave which name, who is on the slate, what he asked, and what each of them put in the hat. Also: a push is booked to win the next two and no more; nobody is asked for a favour that they can't do, and nobody who is booked to win is ever asked to do anything about a match; the page of whoever was robbed, or held on, is the same whether the office asked for it or not; the slate can't make a debt that never ends; *What gave them away* is only ever something that somebody really saw.
 
 | 4,000 seasons of each kind of player | Has to be |
 |---|---|
