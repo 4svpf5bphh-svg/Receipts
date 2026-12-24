@@ -1,0 +1,191 @@
+diff --git a/screens/end.js b/screens/end.js
+index 51e4ec3..c74fc79 100644
+--- a/screens/end.js
++++ b/screens/end.js
+@@ -10,7 +10,7 @@ export function end({ g, v, view, again }) {
+   const sent = letter(S);
+   if (sent && !v.letterRead) {
+     place('board');
+-    return draw('<div class="head">A letter for ' + N(sent.to) + '</div>' +
++    return draw('<div class="head">A letter for ' + (sent.to === 'you' ? 'you' : N(sent.to)) + '</div>' +
+       '<article class="departure-letter" style="--hand:hand-' + sent.hand + '"><p>' +
+       esc(sent.prose) + '</p><p>' + esc(sent.signed) + '</p></article>' + btn('next', 'How it ended'),
+       { next: () => view({ letterRead: true }) }, 'cork letter');
+diff --git a/screens/social.js b/screens/social.js
+index 80d7963..8d84644 100644
+--- a/screens/social.js
++++ b/screens/social.js
+@@ -1,6 +1,7 @@
+ import { say } from './claim.js';
+ import { back, crew, portrait, row } from './steps.js';
+-import { btn, draw, face, place } from './ui.js';
++import { btn, draw, face, place, small } from './ui.js';
++import { T } from '../rules/table.js';
+ import { caughtWords, relayWords, rowWords, stairsWords } from '../story/talk-words.js';
+ import { fill } from '../story/people.js';
+ import { N } from '../story/start.js';
+@@ -19,18 +20,19 @@ export function boilerResult(ctx, leave) {
+   const lineFrom = caught && caughtWords[caught.a];
+   place('boiler');
+   draw(
+-    '<h2>By the boiler</h2><p class="say">' +
+-    (heard ? line(heard) : reply ? quote(reply) : 'They stop talking.') + '</p>' +
+-    btn('leave', 'Back to the room') +
+-    (lineFrom ? '<p class="say">' + lineFrom + '</p>' : ''),
++    (heard ? face(heard.by || heard.a, '<p class="say">' + line(heard) + '</p>') + '<p>It was said. That doesn’t make it true.</p>' :
++      walk ? face(walk.by, '<p class="say">' + (reply ? quote(reply) : 'They stop talking.') + '</p>') : '<p class="say">They stop talking.</p>') +
++    (lineFrom ? '<p class="say">' + lineFrom + '</p>' : '') +
++    btn('leave', 'Back to the room'),
+     { leave }, 'steps'
+   );
+ }
+ 
+ export function boiler({ q, go }) {
+   place('boiler');
+-  draw('<h2>By the boiler</h2><p>' + N(q.a) + ' and ' + N(q.b) + '</p>' +
+-    row('listen', 'Listen') + row('walk', 'Walk in') + row('leave', 'Leave them to it'),
++  draw('<div class="pair">' + small(q.a) + small(q.b) + '</div><h2>' + N(q.a) + ' and ' + N(q.b) + ' are by the boiler</h2>' +
++    row('listen', 'Listen', 'You hear what was really said. 1 time in ' + 1 / T.social.caught + ', they catch you') +
++    row('walk', 'Walk in', 'They stop, and one of them tells you what it was about') + row('leave', 'Leave them to it'),
+     { listen: () => go('listen'), walk: () => go('walk'), leave: () => go(null) }, 'steps');
+ }
+ 
+diff --git a/screens/steps.css b/screens/steps.css
+index 9f7196f..148884b 100644
+--- a/screens/steps.css
++++ b/screens/steps.css
+@@ -147,3 +147,13 @@ body[data-place="mirror"] #pane,body[data-place="beltUp"] #pane{background:linea
+ .departure-letter{position:relative;align-self:center;margin:0 12px;padding:28px 22px;background:#f0e0bb;color:#21150e;box-shadow:0 8px 16px #0d0908ba;transform:rotate(-1.5deg);font:27px/1.25 var(--hand)}
+ .departure-letter::before{content:'';position:absolute;left:50%;top:4px;width:12px;height:12px;border-radius:50%;background:#9b281f;box-shadow:2px 2px 4px #423511}
+ .departure-letter p+p{margin-top:12px}
++#pane.room .room-extras{flex-wrap:wrap;gap:4px 8px}
++#pane.room .room-extras p{flex:1 0 100%;text-align:center}
++#pane .pair{display:flex;gap:12px}
++#pane .pair .mug{width:84px;height:88px}
++.things{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
++.things p{margin:0}
++@media(max-height:700px){
++  #pane.room:has(.room-extras) .crew .mug{width:70px;height:70px}
++}
++#pane.room .room-extras p{order:-1}
+diff --git a/screens/you.js b/screens/you.js
+index 5592634..29590b6 100644
+--- a/screens/you.js
++++ b/screens/you.js
+@@ -1,5 +1,6 @@
+ import { read, back, row } from './steps.js';
+-import { draw, btn } from './ui.js';
++import { draw, btn, item } from './ui.js';
++import { keepsakeNames } from '../story/keepsakes.js';
+ import { T, PARTS } from '../rules/table.js';
+ import { balance, hurts } from '../rules/state.js';
+ import { N, date, aimName, target, progress } from '../story/start.js';
+@@ -73,6 +74,7 @@ export function account(ctx, close) {
+   const you = () => {
+     const stats = { over: p.over, word: p.word, office: p.office, body: hurts(p) };
+     const receipts = pg.receipts.filter((r) => r.by === 'you' && r.open);
++    const gifts = Object.entries(p.keepsakes);
+     draw(
+       back('Room', 'close') +
+         '<h2>' +
+@@ -99,7 +101,12 @@ export function account(ctx, close) {
+         '</p>' +
+         '<div class="account"><button data-a="receipts">' +
+         receipts.length +
+-        ' receipts</button><button data-a="help">How it works</button><button data-a="restart">Start a new season</button></div>',
++        ' receipts</button><button data-a="help">How it works</button><button data-a="restart">Start a new season</button></div>' +
++        (gifts.length
++          ? '<div class="things">' +
++            gifts.map(([from, gift]) => '<p class="keepsake">' + item(gift) + '<span>' + N(from) + '’s ' + keepsakeNames[gift].toLowerCase() + '</span></p>').join('') +
++            '</div>'
++          : ''),
+       {
+         close,
+         stat: details,
+diff --git a/story/diary.js b/story/diary.js
+index 30e0717..532e45b 100644
+--- a/story/diary.js
++++ b/story/diary.js
+@@ -82,7 +82,7 @@ export function diary({ day, log, data, winner, trail, reports, promises, social
+     if (blame) add(N(blame.by) + ' blamed ' + (blame.c.v === 'nobody' ? 'nobody' : obj(blame.c.v)) + '.');
+   }
+   for (const e of events.filter((e) => e.k === 'match' && e.win))
+-    add(N(e.win) + (e.robbed ? ' stole the win from ' : ' pinned ') + obj(e.robbed ? e.w : e.l) + '.');
++    add(N(e.win) + (e.robbed ? ' stole the win from ' : ' pinned ') + obj(e.win === e.w ? e.l : e.w) + '.');
+   for (const line of reports) add(line);
+   for (const line of promises) add(line);
+   const packed = Object.entries(data.find((e) => e.k === 'cases')?.packed || {})
+diff --git a/story/lastpage.js b/story/lastpage.js
+index 22d47cf..98aa47f 100644
+--- a/story/lastpage.js
++++ b/story/lastpage.js
+@@ -222,7 +222,7 @@ export function summary(S, trail) {
+       return [date(e.day) + ' · ' + N(e.who) + ' had a second case. ' +
+         (e.place === 'room' ? 'The roommate' : 'The ' + e.place) + ' opened it. The real case was ' + (e.actual ? 'packed.' : 'empty.')];
+     if (e.k === 'barn')
+-      return [date(e.day) + ' · ' + Object.entries(e.names).map(([who, choice]) => N(who) + ' wrote ' + obj(choice)).join('. ') + '.'];
++      return [date(e.day) + ' · ' + Object.entries(e.names).map(([who, choice]) => N(who) + ' wrote ' + (who === choice ? WHO[who].his + ' own name' : obj(choice))).join('. ') + '.'];
+     if (e.k === 'picture') return [date(e.day) + ' · ' + N(e.by) + ' took a picture. ' + pictureText(e)];
+     return [];
+   });
+diff --git a/story/office.js b/story/office.js
+index f31e8b3..6771db8 100644
+--- a/story/office.js
++++ b/story/office.js
+@@ -10,8 +10,8 @@ export function officeRecord(events) {
+     if (e.k === 'loan') text = N(e.who) + ' borrowed $' + e.n + ' on the slate.';
+     if (e.k === 'officeRequest') {
+       const { who, kind, claim } = e.request;
+-      const request = { up: 'get up against ' + obj(who), tell: 'repeat what ' + N(who) + ' said',
+-        look: 'look in ' + N(who) + '’s case' }[kind];
++      const request = { up: 'get up against ' + obj(who), tell: 'repeat what ' + obj(who) + ' said',
++        look: 'look in ' + (who === 'you' ? 'your' : N(who) + '’s') + ' case' }[kind];
+       text = 'He asked ' + obj(e.who) + ' to ' + request + '. ' + (e.yes ? N(e.who) + ' agreed.' : N(e.who) + ' said no.');
+       if (claim && e.yes) text += ' ' + saidOnly(claim);
+     }
+diff --git a/story/said.js b/story/said.js
+index 2d022fd..746258b 100644
+--- a/story/said.js
++++ b/story/said.js
+@@ -135,6 +135,12 @@ export const saidOnly = (e) => {
+ function line(e, to) {
+   const { by, c } = e;
+   const src = c.src === 'overheard' ? 'I heard them say it' : c.src === 'saw' ? 'I saw it' : WHO[c.src] ? (c.src === to ? 'You' : N(c.src)) + ' told me' : '';
++  if (c.k === 'trust' && WHO[c.src]) {
++    // Somebody else's trust, passed on. It must never read as the runner's own.
++    const yours = c.src === to || c.src === 'you';
++    const whom = c.src === 'you' ? obj(c.who) : c.who === to ? 'you' : c.who === by ? 'me' : obj(c.who);
++    return '“' + (yours ? 'You said you ' : N(c.src) + ' says ' + WHO[c.src].he + ' ') + (c.v ? (yours ? 'trust ' : 'trusts ') : 'wouldn’t trust ') + whom + '.”';
++  }
+   if (c.k === 'blame') return '“' + fact(c, by, to) + ' ' + (src || 'I just think so') + '.”';
+   if (by !== 'you' && by !== c.who && c.who !== 'you' && c.who !== to && (!c.pick || ![by, to].includes(c.pick))) {
+     const voice = VOICE[by],
+diff --git a/story/start.js b/story/start.js
+index 57def04..9a2ceee 100644
+--- a/story/start.js
++++ b/story/start.js
+@@ -98,7 +98,7 @@ export function progress(pg) {
+     kingmaker: wonBelt(pg, p.pick) ? x + ' won the belt. Don’t leave them behind.' : x + ' needs the belt.',
+     shepherd: p.gave < T.fund ? 'Give ' + x + ' $' + (T.fund - p.gave) + ' more.' : 'Keep ' + x + ' paid up.',
+     lastrun: p.great ? 'You had that match.' : 'Both big, both safe, as booked from night ' + T.great + '.',
+-    draw: topBilling(pg, p) ? ready : 'Reach ' + T.draw + ' Over and get into the top two.',
+-    company: p.skim ? 'You dipped into the tin.' : p.office < T.loyal ? 'Reach ' + T.loyal + ' Office. Stay.' : ready
++    draw: topBilling(pg, p) ? ready : 'You have ' + p.over + ' so far.',
++    company: p.skim ? 'You dipped into the tin.' : p.office < T.loyal ? 'You have ' + p.office + ' so far.' : ready
+   }[p.aim];
+ }
+diff --git a/tests/social.test.js b/tests/social.test.js
+index 025b46b..a618134 100644
+--- a/tests/social.test.js
++++ b/tests/social.test.js
+@@ -179,3 +179,10 @@ test('a promise heard through a door can be attributed without printing a receip
+   assert.ok(S.secret.some((e) => e.k === 'listen' && e.said.k === 'deal'));
+   assert.equal(S.receipts.length, 0);
+ });
++test('a message about trust is told as the sender’s, and never as the runner’s', async () => {
++  const { quote } = await import('../story/said.js');
++  const e = (by, to, src, who, v) => quote({ by, to, c: { k: 'trust', who, v, src } });
++  assert.equal(e('ox', 'you', 'vic', 'you', true), '“Vic says he trusts you.”');
++  assert.equal(e('ox', 'you', 'birdie', 'you', false), '“Birdie says she wouldn’t trust you.”');
++  assert.equal(e('silk', 'ox', 'you', 'ox', true), '“You said you trust Ox.”');
++});

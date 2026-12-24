@@ -22,11 +22,11 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 13. `spec/13-court.md`: wrestlers' court. **Done, and reviewed**
 14. `spec/14-money-and-ring.md`, with `spec/mock/round-6.html`: the cupboard, things to learn, kinds of match, colour. **Done, and reviewed**
 15. `spec/15-the-office.md`, with `spec/mock/round-7.html`: fair warning, and the man from the office. **Done, and reviewed**
-16. `spec/16-the-six-talk.md`, with `spec/16-words.md` and `spec/mock/round-8.html`: what the six say, and what they do to each other. **This is the round to do now**
+16. `spec/16-the-six-talk.md`, with `spec/16-words.md` and `spec/mock/round-8.html`: what the six say, and what they do to each other. **Done, and reviewed**
 
-Where files 8 to 16 differ from files 1 to 5, they win, and the later one wins over the earlier. When file 16 is in, update pull request 3, and stop.
+Where files 8 to 16 differ from files 1 to 5, they win, and the later one wins over the earlier. There is no round to do now. The next one, file 17, is step 4 of `spec/4-build.md`. It gets written once the owner has played file 16. Don't start it before then.
 
-File 16 is step 3 of `spec/4-build.md`. Don't start step 4 until the owner has played this round.
+**Before the next round:** the code is on branch `codex/step-1` (pull request 3), not on this one. Run `git apply spec/fixes-16.patch` on it first. It holds the small faults the review of file 16 found, and the version that the owner plays already has them. It fits commit `74b94da`.
 
 ## Never
 
