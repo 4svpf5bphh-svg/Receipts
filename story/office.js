@@ -2,6 +2,7 @@ import { N, date } from './start.js';
 import { obj } from './plain.js';
 import { saidOnly } from './said.js';
 
+export const sideName = { good: 'babyface', bad: 'heel' };
 export function officeRecord(events) {
   const lines = events.flatMap((e) => {
     let text;
@@ -17,7 +18,7 @@ export function officeRecord(events) {
     }
     if (e.k === 'hat') text = '$' + e.total + ' in the hat. ' +
       Object.entries(e.gifts).map(([id, n]) => N(id) + ' put in ' + (n ? '$' + n : 'nothing')).join('. ') + '.';
-    if (e.k === 'turn') text = N(e.who) + ' turned ' + e.alignment + '.';
+    if (e.k === 'turn') text = N(e.who) + ' turned ' + sideName[e.alignment] + '.';
     return text ? [date(e.day) + ' · ' + text] : [];
   });
   return lines.length ? [{ title: 'The man from the office', lines }] : [];

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newTour, page, seatOf, note } from '../rules/state.js';
-import { SEATS, AIMS, NAMED } from '../rules/table.js';
+import { SEATS, AIMS, NAMED, T } from '../rules/table.js';
 import { fight } from '../rules/match.js';
 import { phone } from '../rules/phone.js';
 import { TEMPER } from '../seats/temper.js';
@@ -12,6 +12,7 @@ import { askAbout, quote, fact } from '../story/said.js';
 import { N } from '../story/start.js';
 import { Game, newSave } from '../solo/game.js';
 import { anything } from './helpers.js';
+import { ending as score } from '../rules/endings.js';
 import { ending, summary, reveal } from '../story/lastpage.js';
 
 function show(w, up, hold, lean) {
@@ -111,15 +112,18 @@ test('programme sees only the player page, separates unknowns and leaves saves u
   const pg = page(g.S, 'you');
   assert.match(profile(pg, 'vic').sections['Their word to you'][0], /1 of 1 settled promise. Nobody knows about 1/);
 });
-test('the National cuts the asking price on night five', () => {
+test('the National cuts the asking price on night five, and for a bigger name', () => {
   const s = newTour(5, { you: { aim: 'climber' } });
   s.tonight = { tin: 'you', cars: { you: 'vic' } };
   s.seats[0].packed = 2;
   for (const day of [3, 4, 5, 9])
-    for (const tin of [299, 300, 399, 400]) {
-      Object.assign(s, { day, tin });
-      assert.equal(phone(s, s.seats[0]).can, tin >= (day < 5 ? 400 : 300));
-    }
+    for (const over of [0, 3, 10])
+      for (const short of [0, 1]) {
+        s.seats[0].over = over;
+        const wants = T.wants[day < 5 ? 0 : 1] - T.star * over;
+        Object.assign(s, { day, tin: wants - short });
+        assert.equal(phone(s, s.seats[0]).can, !short);
+      }
 });
 test('nightly record fits including the heading and the ending names the haul', () => {
   for (let i = 1; i <= 30; i++) {
@@ -135,6 +139,7 @@ test('nightly record fits including the heading and the ending names the haul', 
   const s = newTour(1);
   Object.assign(s, { gone: 'you', left: 'birdie', cargo: [{ k: 'tin', value: 135 }, { k: 'belt' }], end: 'gone' });
   s.nights.push({ belt: 'you' });
+  score(s);
   s.deals.push({ a: 'you', b: 'birdie', give: ['after20'], want: [], fate: { youafter20: 'kept' } });
   assert.match(ending(s), /\$135 from the tin and the belt/);
   assert.doesNotMatch(ending(s), /including \$0/);

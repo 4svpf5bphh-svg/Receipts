@@ -13,10 +13,10 @@ import { role } from '../story/plain.js';
 import { board } from './room.js';
 
 const hints = {
-  small: 'One easy fall',
-  big: 'More money. Risk your neck and back.',
-  top: 'If the fall goes wrong, you miss the next show.',
-  lift: 'If the fall goes wrong, both backs take it.',
+  small: 'Safe, and nobody will remember it.',
+  big: 'Up 1 Over. Dropped, down 2 and hurt.',
+  top: 'Up 2 Over. Dropped, down 2 and out a show.',
+  lift: 'Up 1 Over each. Dropped, you’re both hurt.',
   care: 'A big catch costs a shoulder box.',
   liberty: 'Drop them. Look dangerous.',
   hurt: 'They’ll know you meant it.',
@@ -26,6 +26,12 @@ const hints = {
   hold: 'Spend a hand box',
   light: 'Give them a chance'
 };
+// What is known about the hands you are about to land in, and about the crowd.
+function safety(pg, foe) {
+  const mine = pg.deals.filter((d) => !d.row && d.day === pg.day && [d.a, d.b].includes(foe) && (d.a === foe ? d.give : d.want).includes('care'));
+  return (mine.length ? N(foe) + ' promised to look after you.' : 'Nobody has promised to catch you.') +
+    (pg.me.dull === T.quiet - 1 ? ' Play it safe again and you go down 1 Over.' : '');
+}
 export function card({ pg, q, v, view, go }) {
   place('arena');
   const t = pg.tonight,
@@ -101,16 +107,18 @@ export function card({ pg, q, v, view, go }) {
         ? '<h2>You drive tonight</h2><p>Choose your route after the show. You get $10 for petrol and 1 Office if the truck’s on time.</p>'
         : board(t);
   else if (key === 'treat' && bout?.kind === 'collar') h = '<h2>Their neck</h2><p>The chain is between you and ' + N(foe) + '.</p>';
-  else if (key === 'neck') h = face(foe, '<h2>What will you let ' + N(foe) + ' do to you?</h2>');
+  else if (key === 'neck') h = face(foe, '<h2>What will you let ' + N(foe) + ' do to you?</h2><p>' + safety(pg, foe) + '</p>');
   else if (key === 'treat') h = held('bumpcard', '<h2>Their neck</h2><p>' + N(foe) + ' comes down in your hands.</p>');
   else if (key === 'finish') h = face(foe, '<h2>The finish</h2><p>Booked to ' + (list[0] === 'stay' ? 'lose' : 'win') + '.</p>');
   else if (match) h = held('refshirt', '<h2>The count</h2><p>' +
     (match.kind === 'barn' ? N(match.w) + ' and ' + N(match.l) + ' each write a name.' : N(match.w) + ' to beat ' + N(match.l)) + '</p>');
   else if (t.ref === 'you' && !keys.length) h = '<h2>Outside the cage</h2><p>The shirt stays outside.</p>';
   else h = held('tin-open', '<h2>' + title + '</h2><p>A wrong count can leave the tin $20 short.</p>');
+  const first = step === 0 && (notice || (thanked && 'He thanks you and writes it down.'));
+  const above = first || (key === 'neck' && !v.board ? '' : referee(t));
   draw(
     `<div class="head"><button data-a="back">${step ? '‹ Back' : '‹ Board'}</button> Your card · ${pg.day}</div>
-    <p>${step === 0 && notice ? notice : step === 0 && thanked ? 'He thanks you and writes it down.' : referee(t)}</p>${v.board ? board(t) : h}
+    ${above ? '<p>' + above + '</p>' : ''}${v.board ? board(t) : h}
     ${
       v.board
         ? btn('back', 'My card')

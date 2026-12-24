@@ -107,9 +107,9 @@
 .rows p span{text-align:right}
 [data-screen=room] .fixture .rows span{color:var(--lamp)}
 
-.shelf{display:grid;gap:8px}
-.shelf button{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;background:#0d0a08e8;border:1px solid #efe4c859;padding:6px 12px 6px 6px;min-height:64px;text-align:left;font:25px/1 var(--g)}
-.shelf .item{width:56px;height:49px;background-size:contain}
+.shelf{display:grid;gap:6px}
+.shelf button{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;background:#0d0a08e8;border:1px solid #efe4c859;padding:2px 12px 2px 6px;min-height:52px;text-align:left;font:25px/1 var(--g)}
+.shelf .item{width:56px;height:46px;background-size:contain}
 .shelf small{display:block;font:14px/1.2 "Libre Franklin",sans-serif;color:var(--dim);margin-top:3px}
 .shelf u{text-decoration:none;color:var(--lamp)}
 .shelf button:disabled{opacity:.75}
@@ -123,7 +123,8 @@
   #pane.room:has(.room-extras button) .nav button{min-height:52px;padding-block:4px}
   #pane.room:has(.room-extras button) .match{padding-block:5px}
 }
-#pane .opt.costed span{grid-column:1;grid-row:2;max-width:none}
+#pane .opt.costed span{grid-column:1;grid-row:2;max-width:none;font:14px/1.25 "Libre Franklin",sans-serif}
+.opt.costed button{padding-block:7px}
 .opt.costed i{grid-column:2;grid-row:1/3;font-style:normal;color:var(--lamp)}
 
 #pane.room .nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
@@ -157,3 +158,16 @@ body[data-place="mirror"] #pane,body[data-place="beltUp"] #pane{background:linea
   #pane.room:has(.room-extras) .crew .mug{width:70px;height:70px}
 }
 #pane.room .room-extras p{order:-1}
+.ticks{display:grid;gap:8px}
+.ticks p{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start}
+.ticks b{font:27px/1 var(--g);color:var(--lamp)}
+.ticks .no b{color:#d2503f}
+.ticks strong{display:block;font:400 22px/1.05 var(--g);color:var(--bone)}
+.ticks span{font-size:15px;line-height:1.25;color:var(--dim)}
+#pane h2.level{font-size:46px;color:var(--lamp)}
+#pane .season p{font-size:15px}
+.shelf u{text-align:right}
+.shelf em{display:block;font:600 14px/1.2 "Libre Franklin",sans-serif;color:var(--lamp)}
+.mug .seen,.crew .mug .seen{position:absolute;right:0;top:0;padding:2px 4px;background:#9c2f1f;color:var(--bone);margin:0;font:600 14px/1 "Libre Franklin",sans-serif;font-style:normal}
+.mug{position:relative}
+#pane.room .room-extras .warn{color:var(--lamp)}

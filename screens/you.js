@@ -10,7 +10,7 @@ const info = {
   tin: 'The boys write one name tonight. Most votes win. Two free beds.',
   keys: 'Highest Office gets the keys and petrol money. The truck is worth $' + T.keys + '.',
   belt: 'Win the title match. The belt travels with you. It’s worth $' + T.belt + '.',
-  over: 'The crowd. Brings money through the door and into your envelope.',
+  over: 'The crowd. Each point is $' + T.payOver + ' in every envelope and $' + T.star + ' off what the National wants from you.',
   word: 'What they believe about you. Break a deal in public and they’ll remember.',
   office: 'Lose as booked and the office takes note. Steal a win and it costs you.',
   cash: 'Yours to keep, spend or give away. Only you know how much.',
@@ -33,6 +33,10 @@ const reason = {
   booked: 'As booked',
   deal: 'Kept a deal',
   danger: 'A drop',
+  fell: 'You were dropped',
+  quiet: 'Two safe matches',
+  cigars: 'Cigars',
+  pictures: 'Pictures',
   big: 'Big landing',
   win: 'Win',
   twice: 'Two losses',
@@ -83,7 +87,7 @@ export function account(ctx, close) {
         target(p) +
         ' ' +
         progress(pg) +
-        '</p><div class="stat">' +
+        '</p><p>Do that, owe nobody and finish on your feet, and it’s a major victory.</p><div class="stat">' +
         Object.entries(stats)
           .map(
             ([k, n]) => '<button data-a="stat" data-v="' + k + '"><b>' + n + '</b>' + (k === 'body' ? 'Hurts' : N(k)) + '</button>'

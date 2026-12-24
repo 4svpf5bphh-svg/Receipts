@@ -14,8 +14,8 @@ import { obj, names } from './plain.js';
 import { changedWords, heardWarning } from './social.js';
 import { diary } from './diary.js';
 
-import { bank, alive, champion, why } from './goals.js';
-export { results } from './goals.js';
+import { bank, champion, why, results, ticks } from './goals.js';
+export { results, ticks };
 
 const packed = (S, id) => S.secret.find((x) => x.k === 'cases' && x.packed[id]);
 const missed = (S) => S.secret.filter((x) => x.k === 'phone' && !x.yes);
@@ -29,13 +29,6 @@ export function ending(S) {
       : departures(S).length
         ? 'Ten shows, and nobody got away.'
         : 'Ten shows, and nobody rang the National.';
-  const p = S.seats[0];
-  const result =
-    p.aim === 'company'
-      ? 'You came to keep the company alive, and ' + (alive(S) ? 'you did.' : 'it folded.')
-      : p.end === 'win'
-        ? 'You got what you came for.'
-        : 'You didn’t get what you came for.';
   return (
     start +
     ' ' +
@@ -45,9 +38,7 @@ export function ending(S) {
     ', and the bank wanted $' +
     bank(S) +
     '. ' +
-    champion(S) +
-    ' ' +
-    result
+    champion(S)
   );
 }
 function hidden(S, p) {
@@ -68,7 +59,7 @@ function closeCalls(S) {
     for (const [a, b] of Object.entries(n.cars)) {
       if (a > b) continue;
       const value = haul({ tonight: n, tin: n.total, belt: n.belt }, a).value;
-      if (value < T.ask(day)) continue;
+      if (value < Math.min(...[a, b].map((id) => T.ask(day, (n.over || {})[id] ?? 0)))) continue;
       const packed = S.secret.find((e) => e.k === 'cases' && e.day === day - 1)?.packed;
       const calls = S.secret.filter((e) => e.day === day && e.k === 'phone' && [a, b].includes(e.who));
       const action = calls
@@ -227,7 +218,6 @@ export function summary(S, trail) {
     return [];
   });
   return [
-    { title: 'Why it ended this way', lines: why(S, S.seats[0]) },
     { title: 'How close it came', lines: closeCalls(S) },
     ...(S.gone && S.gone !== 'you' ? [{ title: 'What gave them away', lines: warning(S, S.secret, heardWarning(S.secret, S.gone, (e) => truthOf(S, e).true)) }] : []),
     ...(key.length ? [{ title: 'What mattered', lines: key }] : []),
@@ -268,7 +258,9 @@ export function asText(S, name, trail, code) {
   const sent = letter(S);
   return [
     'RECEIPTS',
+    results[S.seats[0].marks.level],
     ...(sent ? ['', 'A letter for ' + N(sent.to), sent.prose, sent.signed, ''] : []),
+    ...why(S, S.seats[0]),
     ending(S),
     ...summary(S, trail).flatMap((x) => ['', x.title, ...x.lines]),
     '',

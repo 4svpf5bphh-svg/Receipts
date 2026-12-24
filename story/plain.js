@@ -1,6 +1,7 @@
 import { N } from './start.js';
 import { foeOf } from '../rules/state.js';
 import { T } from '../rules/table.js';
+import { levels, results } from './levels.js';
 export const obj = (x) => (x === 'you' ? 'you' : N(x));
 export const names = (xs) =>
   new Intl.ListFormat('en-GB').format(
@@ -39,16 +40,18 @@ export function fixture(t, m, second = false) {
   );
 }
 export const price =
-  'The National wants $' +
-  T.ask(T.phone) +
-  ' on nights 3 and 4, then $' +
-  T.ask(T.lastCall) +
-  '. He doesn’t believe the company is finished yet.';
+  'The National wants $' + T.wants[0] + ' on nights 3 and 4, then $' + T.wants[1] + '. Take off $' + T.star +
+  ' for each point of Over. He’d rather have a name.';
 export const lesson =
   'One call. The National, the bank or the office. ' +
   price +
   ' Pack the night before. Ring first with enough aboard and the job is yours. You take the car and leave your passenger at the garage. Or stay and win on New Year’s Night.';
 export const help = {
+  Winning: Object.entries(levels).map(([k, text]) => results[k] + '. ' + text).join(' '),
+  Over: 'How much the crowd wants to see you. Each point is $' + T.payOver + ' in every envelope and $' + T.star +
+    ' off what the National wants. The biggest names get the title matches, and pictures sell by it.',
+  'Big or small': 'Something big is up 1 Over if they catch you, and down ' + T.fell + ' if they drop you. Get them to promise to look after you first. Play it safe ' +
+    'two matches running and you go down 1.',
   'The call': price + ' Ring with a passenger on nights 3 to 9. If two ring, both are caught.',
   'The bank': 'Spend your call to bank the tin at the garage. The money counts towards the mark and covers losses.',
   'Court': 'Fold a name on nights five and eight. Two slips bring a charge. Three hands open a case after the show. Each raised hand gains 1 Word for a packed case, or loses 1 for an empty one.',
@@ -80,16 +83,21 @@ export function carStory(pg, x, y, value) {
         : pg.me.caught
           ? ' You were caught.'
           : '');
-  const enough = value >= T.ask(pg.day),
+  const over = (id) => pg.seats.find((p) => p.id === id).over;
+  const wants = Object.fromEntries([x, y].filter(Boolean).map((id) => [id, T.ask(pg.day, over(id))]));
+  const able = Object.keys(wants).filter((id) => value >= wants[id]);
+  const enough = able.length > 0,
     open = pg.day >= T.phone && pg.day <= T.lastCall;
   const line = !y
     ? 'Nobody can go alone.'
     : !open
       ? 'The phone only works on nights 3 to 9.'
       : !enough
-        ? 'The National wants $' + T.ask(pg.day) + ', so nobody can go in it tonight.'
+        ? 'The National wants $' + Math.min(...Object.values(wants)) + ', so nobody can go in it tonight.'
         : mine
-          ? 'That’s enough. Whoever rings first leaves the other at the garage.'
-          : 'That’s enough. If either packed earlier and can still ring, they could leave the other at the garage.';
-  return lead + (enough && open ? 'The National wants $' + T.ask(pg.day) + '. ' : '') + line + (mine ? ' ' + packed : '');
+          ? able.length > 1
+            ? 'That’s enough for either of you. Whoever rings leaves the other at the garage.'
+            : 'That’s enough for ' + obj(able[0]) + ', and not for ' + obj(able[0] === 'you' ? mate : 'you') + '.'
+          : 'That’s enough for ' + new Intl.ListFormat('en-GB').format(able.map(obj)) + ', with a packed case and a call left.';
+  return lead + line + (mine ? ' ' + packed : '');
 }

@@ -46,7 +46,7 @@ export function snapshots() {
 export async function hearings(browser, url, viewport, inspect, dir, saves) {
   for (const [ask, save] of Object.entries(saves)) {
     const p = await browser.newPage({ viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
-    await p.addInitScript((s) => localStorage.setItem('receipts-call-7', JSON.stringify(s)), save);
+    await p.addInitScript((s) => localStorage.setItem('receipts-call-8', JSON.stringify(s)), save);
     await p.goto(url);
     const check = async (key) => {
       await p.waitForSelector('#pane button');

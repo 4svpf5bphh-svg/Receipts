@@ -6,6 +6,7 @@ import { account } from './you.js';
 import { read, portrait, crew, back, row } from './steps.js';
 import { notices, pinned } from './notes.js';
 import { matchOf } from '../rules/state.js';
+import { carrying } from '../story/warning.js';
 import { problem } from '../story/trouble.js';
 import { draw, btn, small, place, cargoIcon } from './ui.js';
 import { SEATS, T } from '../rules/table.js';
@@ -124,7 +125,7 @@ export function room(ctx) {
         '</span></p><p>Wanted tonight<span>$' +
         T.note * d +
         '</span></p><p>National<span>' +
-        (d < T.phone || d > T.lastCall ? 'Closed' : '$' + T.ask(d)) +
+        (d < T.phone || d > T.lastCall ? 'Closed' : '$' + T.ask(d, p.over) + ' from you') +
         '</span></p></div>' +
         row('trouble', 'What went wrong (' + trouble.length + ')'),
       { close, trouble: () => read('What went wrong', trouble, card) },
@@ -230,6 +231,7 @@ export function room(ctx) {
       '</small></button></div>' +
       '<div class="room-extras">' +
       (q.boiler ? '<button data-a="boiler">' + N(q.boiler.a) + ' and ' + N(q.boiler.b) + ' are by the boiler ›</button>' : '') +
+      (carrying(pg) ? '<p class="warn">' + carrying(pg) + '</p>' : '') +
       (socialNotice(pg, true) ? '<p>' + socialNotice(pg, true) + '</p>' : '') +
       (lessons(pg).length && !q.tried?.includes('mattress') ? '<button data-a="mattress">Rev has put a mattress down ›</button>' : '') +
       (alley(pg).length && !q.tried?.includes('alley') ? '<button data-a="alley">There’s a man in the alley ›</button>' : '') +

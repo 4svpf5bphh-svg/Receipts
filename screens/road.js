@@ -9,7 +9,7 @@ import { keepsakeNames } from '../story/keepsakes.js';
 export function road({ q, pg, go, v, view }) {
   const mate = pg.tonight.cars.you,
     { value, cargo } = haul(pg, 'you');
-  const hot = !pg.tonight.late && value >= T.ask(pg.day) && mate && pg.day >= T.phone;
+  const hot = !pg.tonight.late && value >= T.ask(pg.day, pg.me.over) && mate && pg.day >= T.phone;
   place('drive');
   const story = mate && carWords[mate]?.[q.story];
   if (story && !('reply' in q))
@@ -31,7 +31,7 @@ export function road({ q, pg, go, v, view }) {
     `<div class="head">The road to ${town(pg.day + 1)}</div><div class="space"></div>
     ${mate ? face(mate, line) : line}
     <button class="check load" data-a="load" aria-expanded="${!!v.details}">${cargo.map((x) => `<p><b>$${x.value}</b><span>${cargoIcon(x.k)} The ${x.k}</span><span>${N(x.owner)}</span></p>`).join('')}
-    <p><b>$${value}</b>In car · Need $${T.ask(pg.day)}<span>${hot ? 'Enough' : mate ? '' : 'Alone'}</span></p></button>
+    <p><b>$${value}</b>In car · You need $${T.ask(pg.day, pg.me.over)}<span>${hot ? 'Enough' : mate ? '' : 'Alone'}</span></p></button>
     ${btn('stop', hot || (!pg.tonight.late && pg.day >= T.phone && pg.tonight.tin === 'you' && !pg.me.called) ? 'Stop at the garage' : 'Drive on')}
     ${(hot || pg.tonight.late) && !v.details ? '<p>' + detail + '</p>' : ''}`,
     { load: () => view({ ...v, details: !v.details }), stop: () => go(null) },

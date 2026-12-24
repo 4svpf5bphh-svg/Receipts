@@ -1,25 +1,24 @@
 import { T } from '../rules/table.js';
-import { N, date, town } from '../story/start.js';
+import { N } from '../story/start.js';
 import { quote } from '../story/said.js';
+import { sideName } from '../story/office.js';
 import { draw, face, btn, esc, place, held } from './ui.js';
 import { back, crew, portrait, row } from './steps.js';
 
 const office = (text) => face('office', '<p class="say">' + esc(text) + '</p>');
 export function officeList({ pg, q, v, view, go }) {
   place('office');
-  if (q.names.includes(v.who)) {
+  const kinds = { push: ['Push somebody', 'Up 1 Over. Booked to win their next two.'], bury: ['Bury somebody', 'Down 1 Over. Booked to lose their next two.'] };
+  if (!kinds[v.kind])
     return draw(
-      back('List') + face(v.who, '<h2>What will you say about ' + N(v.who) + '?</h2>') +
-        '<p>It costs 1 Office. He keeps your name to himself.</p><div class="options">' +
-        row('push', 'Push them', 'Up 1 Over. Booked to win their next two.') +
-        row('bury', 'Bury them', 'Down 1 Over. Booked to lose their next two.') + '</div>',
-      { back: () => view({}), push: () => go({ who: v.who, kind: 'push' }), bury: () => go({ who: v.who, kind: 'bury' }) }, 'steps');
-  }
-  draw('<div class="head">' + date(pg.day) + '<span>' + town(pg.day) + '</span></div>' +
-    '<h2>He’s making a list</h2><p>Whose name will you give him?</p>' +
-    crew(q.names, (id) => portrait(id, 'name', pg.seats.find((p) => p.id === id).over + ' Over')) +
-    '<button class="link" data-a="pass">Say nothing</button>',
-  { name: (who) => view({ who }), pass: () => go(null) }, 'steps');
+      office('“I’m doing the bookings,” says the man from the office. “One name goes up and one goes down. Who would you say?”') +
+        '<p>A word with him costs 1 Office. You have ' + pg.me.office + '. He won’t say it was you.</p><div class="options">' +
+        Object.entries(kinds).map(([k, [title, hint]]) => row('kind', title, hint, '›', k)).join('') + '</div>' +
+        '<button class="link" data-a="pass">Say nothing</button>',
+      { kind: (kind) => view({ kind }), pass: () => go(null) }, 'steps');
+  draw(back() + '<h2>' + (v.kind === 'push' ? 'Who should he push?' : 'Who should he bury?') + '</h2><p>' + kinds[v.kind][1] + '</p>' +
+    crew(q.names, (id) => portrait(id, 'name', pg.seats.find((p) => p.id === id).over + ' Over')),
+  { back: () => view({}), name: (who) => go({ who, kind: v.kind }) }, 'steps');
 }
 
 export function booking({ q, v, go, view }) {
@@ -68,16 +67,16 @@ export function hat({ q, go }) {
 export function alignment({ go }) {
   place('ring');
   draw('<h2>What will the crowd call you?</h2><div class="options">' +
-    row('good', 'A good guy', 'The crowd is on your side when you’re robbed.') +
-    row('bad', 'A bad guy', 'Up 2 Over when you steal a win.') + '</div>',
+    row('good', 'A babyface', 'They cheer. Being robbed doesn’t cost you Over.') +
+    row('bad', 'A heel', 'They boo. Up 2 Over when you steal a win.') + '</div>',
   { good: () => go('good'), bad: () => go('bad') }, 'steps');
 }
 
 export function turn({ q, pg, go }) {
   place('ring');
   draw('<div class="head">You stole that one from ' + N(q.foe) + '</div><h2>They’re throwing cups</h2>' +
-    '<p>You’re a ' + pg.me.alignment + ' guy. You can turn once.</p><div class="options">' +
-    row('sorry', 'Say sorry to them', pg.me.alignment === 'bad' ? 'A good guy from tomorrow. Up 1 Over.' : 'Stay a good guy.') +
-    row('enjoy', 'Enjoy it', pg.me.alignment === 'good' ? 'A bad guy from tomorrow. Up 1 Over.' : 'Stay a bad guy.') + '</div>',
+    '<p>You’re a ' + sideName[pg.me.alignment] + '. You can turn once in a season.</p><div class="options">' +
+    row('sorry', 'Say sorry to them', pg.me.alignment === 'bad' ? 'Turn babyface tomorrow. Up 1 Over.' : 'Stay a babyface.') +
+    row('enjoy', 'Enjoy it', pg.me.alignment === 'good' ? 'Turn heel tomorrow. Up 1 Over.' : 'Stay a heel.') + '</div>',
   { sorry: () => go('sorry'), enjoy: () => go('enjoy') }, 'steps');
 }

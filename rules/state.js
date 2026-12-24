@@ -67,6 +67,7 @@ export function newTour(seed, setup = {}) {
       word: T.start.word,
       office: T.start.office,
       lost: 0,
+      dull: 0,
       shirts: 0,
       booked: null,
       booking: null,

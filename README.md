@@ -1,6 +1,6 @@
 # Receipts
 
-December 1984. Seven wrestlers, ten shows and one job at the National. You have until Christmas to pay $270. To leave, you need a passenger, a case packed on an earlier night and company property worth $400 on nights 3 and 4 and $300 from night 5. Your passenger can make the same call.
+December 1984. Seven wrestlers, ten shows and one job at the National. You have until Christmas to pay $270. To leave, you need a passenger, a case packed on an earlier night and enough company property in the car. The National wants $450 on nights 3 and 4 and $350 from night 5, less $10 for each point of Over you have. Your passenger can make the same call.
 
 ## Play The Call
 
@@ -14,7 +14,17 @@ Open [localhost:8000](http://localhost:8000) in a browser. If that port is busy,
 
 Pick who you owe and keep one of the two envelopes. Choose your finisher. The ring name, hometown and move name are optional. Open **You** and **Who’s who** or tap a portrait during a conversation to check the programme without spending a visit. Tap Vic on the first evening. Tap a slot to change the deal or ask him a question. Tap your match or the money bar to see the card. Your last pick submits it. Check **The cars** for rides and **The board** for signed notes. At bedtime you can go back through your choices until the last answer. Closing the game mid-draft returns you to the first bedtime question.
 
-Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls to the National catch everybody who rang it. Spend your one call at the bank to protect the tin or ring the office at night to have a case opened. Sitting with the car once or taking the long way in the truck can stop a departure without spending a call. Use **What went wrong** to compare who was nearby. To win, get what you came for and cover your debts. If you stay, the company must also survive.
+Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls to the National catch everybody who rang it. Spend your one call at the bank to protect the tin or ring the office at night to have a case opened. Sitting with the car once or taking the long way in the truck can stop a departure without spending a call. Use **What went wrong** to compare who was nearby.
+
+## How a season ends
+
+There are three things to do: owe nobody, finish on your feet, and get what you came for. All three is a major victory. The first two are a victory. Only what you came for is a minor victory. Anything else is a defeat. If you stay, finishing on your feet means that nobody left you behind and that the company reached what the bank wanted.
+
+The last page ticks off all three. Finished seasons are kept on the phone under **Past seasons**, with the best that you've done with each reason.
+
+## Fans
+
+Each point of Over is $5 in every envelope and $10 off what the National wants from you. Something big is up 1 Over if they catch you and down 2 if they drop you. Two safe matches running cost 1.
 
 ## Wrestlers’ court
 
@@ -26,7 +36,7 @@ The ending reveals the names and the contents of cases that stayed shut. Where a
 
 ## The cupboard and the ring
 
-The cupboard opens after shows 2, 4, 6 and 7. After the envelopes, seal one bid or keep your cash for the next payment. Your programme records what you wear and what you’ve learned. Your own page also has your bag. On training mornings, look for Rev’s mattress in the room. You can ask your opponent to put a cage or a dog collar on the poster from show 4. At Dry Fork, each wrestler writes a name for the finish in the barn.
+The cupboard opens after shows 2, 4, 6 and 7. The razor and pictures to sign are always there, with four other things. A robe, a tape, boots, pictures or a padlock can be bought for somebody else. After the envelopes, seal one bid or keep your cash for the next payment. Your programme records what you wear and what you’ve learned. Your own page also has your bag. On training mornings, look for Rev’s mattress in the room. You can ask your opponent to put a cage or a dog collar on the poster from show 4. At Dry Fork, each wrestler writes a name for the finish in the barn.
 
 ## The man from the office
 
@@ -34,7 +44,7 @@ On shows three and six you can spend 1 Office to recommend a push or a burial. T
 
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-6`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C6. or R6. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-8`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C8. or R8. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 
@@ -42,7 +52,7 @@ The browser saves locally at each choice under `receipts-call-6`. Reopen the sam
 node tools/replay.js CODE
 ```
 
-The code contains the seed, setup and answers. It keeps the chosen move and omits custom programme text. **Go again** starts another season. For a repeatable opening, use a fresh browser profile with a seed such as `/?season=1`.
+The code contains the seed, setup and answers. It keeps the chosen move and omits custom programme text. **Go again** asks first, then starts another season. For a repeatable opening, use a fresh browser profile with a seed such as `/?season=1`.
 
 ## Checks
 
@@ -57,4 +67,4 @@ The code contains the seed, setup and answers. It keeps the chosen move and omit
 
 ## Source
 
-The design and build order live in [spec](spec/4-build.md). This build covers steps 1 and 2. `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other six answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.
+The design and build order live in [spec](spec/4-build.md). `rules/tour.js` asks one seat at a time. Each seat sees its own page. `seats/` supplies the other six answers, `solo/` handles saves, `story/` supplies the words and `screens/` handles the phone. The tuning tables are `rules/table.js` and `seats/temper.js`. The three typefaces retain their licences in `screens/fonts/`.

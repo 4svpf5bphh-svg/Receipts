@@ -5,6 +5,7 @@ import { N, burdens, dueLine } from '../story/start.js';
 import { VOICE } from '../story/voices/index.js';
 import { referee, role } from '../story/plain.js';
 import { outcome } from '../story/said.js';
+import { T } from '../rules/table.js';
 import { others } from '../rules/state.js';
 
 export function show({ pg, v, go, view }) {
@@ -95,9 +96,12 @@ export function money({ pg, q, v, view, go }) {
   const pay = p.changes.find((e) => e.day === pg.day && e.why === 'pay');
   const receipt = pg.log.find((e) => e.day === pg.day && e.k === 'payment');
   if (receipt && !receipt.paid) place('collector');
+  const pictures = p.changes.find((e) => e.day === pg.day && e.why === 'pictures');
+  const over = pg.seats.find((x) => x.id === 'you').over;
+  const full = T.pay + T.payOver * over;
   const repayment = pg.log.find((e) => e.day === pg.day && e.k === 'slatePay');
   draw(
-    `<div class="paper"><h3>Your envelope · $${pay.n}</h3>${receipt ? '<p>' + burdens[p.burden][1] + (receipt.paid ? ' · $' + receipt.n + ' paid' : ' · $' + p.arrears + ' next time') + '</p>' : ''}
+    `<div class="paper"><h3>Your envelope · $${pay.n}</h3><p>$${T.pay} for turning up, and $${T.payOver} for each point of Over${pay.n < full * 0.75 ? '. Half pay tonight' : pay.n > full * 1.5 ? '. Double at Christmas' : ''}</p>${pictures ? '<p>Pictures signed · $' + pictures.n + '</p>' : ''}${receipt ? '<p>' + burdens[p.burden][1] + (receipt.paid ? ' · $' + receipt.n + ' paid' : ' · $' + p.arrears + ' next time') + '</p>' : ''}
     ${repayment ? '<p>Off the slate · $' + repayment.n + '</p>' : ''}<p>In your pocket · $${p.cash}</p></div>${receipt ? '<p class="say">' + (receipt.paid ? dueLine(pg.day, p.burden) : 'He shuts the door. Two knocks. Your knee won’t bend.') + '</p>' : ''}
     ${btn('next', pg.tin < 0 ? 'Close the doors' : 'Collect your things')}`,
     { next: () => go(null) },

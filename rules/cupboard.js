@@ -1,14 +1,15 @@
 import { GOODS, T, TAPES, SEATS, PARTS, LESSONS } from './table.js';
 import { ask, change, note, secret, seatOf, shuffle, trust } from './state.js';
 import { borrowable, lend } from './office.js';
+import { apart } from './rows.js';
 import { exposeCase, owes } from './receipts.js';
 
 const lot = (S, xs, label) => shuffle(xs, S.seed + '|' + S.day + '|' + label);
 export function* cupboard(S) {
   if (!T.shop.includes(S.day)) return;
   const tapeCount = S.log.filter(({ event: e }) => e.k === 'gear' && e.item === 'tape').length;
-  const stock = Object.keys(GOODS).filter((k) => k !== 'razor' && (k !== 'tape' || tapeCount < T.tapes));
-  const shelf = [...lot(S, stock, 'shelf').slice(0, T.shelf - 1), 'razor'];
+  const stock = Object.keys(GOODS).filter((k) => !T.always.includes(k) && (k !== 'tape' || tapeCount < T.tapes));
+  const shelf = [...lot(S, stock, 'shelf').slice(0, T.shelf), ...T.always];
   const requests = new Map();
   for (const p of S.seats) {
     const state = () => {
@@ -25,7 +26,9 @@ export function* cupboard(S) {
       a = yield ask(S, p.id, 'cupboard', stock);
     }
     const { blocked } = stock;
-    if (!shelf.includes(a?.item) || blocked[a.item] || (a.item === 'tape' && !TAPES.includes(a.tape))) continue;
+    const forThem = giftable(S, p.id, a?.to, a?.item) && blocked[a.item] !== 'cash';
+    if (a?.to && !forThem) continue;
+    if (!shelf.includes(a?.item) || (blocked[a.item] && !forThem) || (a.item === 'tape' && !TAPES.includes(a.tape))) continue;
     requests.set(p.id, a);
     secret(S, 'wanted', { who: p.id, item: a.item });
   }
@@ -34,23 +37,52 @@ export function* cupboard(S) {
     const g = GOODS[item];
     const bidders = lot(S, SEATS.filter((id) => requests.get(id)?.item === item), 'shelf|' + item)
       .sort((a, b) => seatOf(S, b).office - seatOf(S, a).office);
-    const winners = item === 'razor' ? bidders : bidders.slice(0, 1);
+    const winners = T.always.includes(item) ? bidders : bidders.slice(0, 1);
     for (const id of winners) {
       const p = seatOf(S, id);
-      const tape = requests.get(id).tape;
-      p.bag[item] = item === 'tape' ? tape : g.uses || 1;
+      const { tape, to: receiver } = requests.get(id);
+      if (receiver && !giftable(S, id, receiver, item)) continue;
+      const to = receiver ? seatOf(S, receiver) : p;
       change(S, p, 'cash', -g.price, item);
-      if (['tape', 'robe'].includes(item)) change(S, p, 'over', 1, item);
-      if (g.public) note(S, 'all', 'gear', { who: id, item, ...(item === 'tape' ? { tape } : {}) });
+      if (item === 'cigars') change(S, p, 'office', T.giftOffice, item);
+      else to.bag[item] = item === 'tape' ? tape : g.uses || 1;
+      if (['tape', 'robe'].includes(item)) change(S, to, 'over', 1, item);
+      if (to !== p) {
+        if (p.pick === to.id) p.gave += g.price;
+        trust(to, id, T.gift);
+        note(S, [id, to.id], 'gift', { by: id, who: to.id, item });
+        secret(S, 'gift', { by: id, who: to.id, item });
+      }
+      if (g.public) note(S, 'all', 'gear', { who: to.id, item, ...(item === 'tape' ? { tape } : {}) });
       if (g.anonymous) note(S, 'all', 'shelfGone', { item });
       secret(S, 'purchase', { who: id, item, ...(item === 'tape' ? { tape } : {}) });
       bought.add(id);
     }
   }
   for (const [id, a] of requests)
-    yield ask(S, id, 'purchase', { item: a.item, bought: bought.has(id) });
+    yield ask(S, id, 'purchase', { item: a.item, bought: bought.has(id), ...(a.to ? { to: a.to } : {}) });
 }
 
+// Nobody buys for themselves this way, for somebody who won't speak to them, or for somebody with no room for it.
+export const giftable = (S, id, to, item) => {
+  if (!to || to === id || !T.gifts.includes(item) || apart(S, id, to)) return false;
+  const bag = S.seats.find((x) => x.id === to)?.bag;
+  return !!bag && !bag[item] && Object.keys(bag).length < T.bag;
+};
+// What each reason for coming can use from the shelf.
+export function helps(p, item) {
+  const wants = {
+    climber: ['robe', 'tape'],
+    draw: ['robe', 'tape'],
+    kingmaker: ['robe', 'tape'],
+    shepherd: T.gifts,
+    outlaw: p.robs < T.outlaw ? ['coins'] : [],
+    company: p.office < T.loyal ? ['cigars'] : [],
+    receipt: ['camera'],
+    lastrun: p.great ? [] : ['boots']
+  };
+  return wants[p.aim].includes(item);
+}
 export function use(p, item) {
   if (!p.bag[item]) return false;
   if (p.bag[item] > 1) p.bag[item]--;

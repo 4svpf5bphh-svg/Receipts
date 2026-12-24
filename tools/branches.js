@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 export async function branches(p, inspect, photo, act) {
-  const saved = () => p.evaluate(() => localStorage.getItem('receipts-call-7'));
+  const saved = () => p.evaluate(() => localStorage.getItem('receipts-call-8'));
   const before = await saved();
   const read = async () => {
     const s = await p.evaluate(inspect);
@@ -46,4 +46,13 @@ export async function branches(p, inspect, photo, act) {
     assert.equal(await tap('back'), root);
   }
   assert.equal(await saved(), before);
+}
+// Go again asks first, and the season that has just ended is on the first page.
+export async function goAgain(p, photo) {
+  await p.locator('[data-a=leave]').tap();
+  await photo('leave');
+  await p.locator('[data-a=again]').tap();
+  await p.locator('[data-a=past]').tap();
+  await photo('past');
+  await p.locator('[data-a=close]').tap();
 }

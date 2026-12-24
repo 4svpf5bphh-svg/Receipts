@@ -21,7 +21,7 @@ function ready() {
   S.tonight = { keys: 'you', tin: 'ox', cars: {}, matches: [] };
   ride(S, 'you', 'vic');
   ride(S, 'ox', 'colt');
-  for (const p of S.seats) p.packed = 2;
+  for (const p of S.seats) Object.assign(p, { packed: 2, over: 5 });
   return S;
 }
 function resolve(g, answer) {
@@ -36,8 +36,8 @@ test('phone · one call takes the car, the passenger loses, the company replaces
   assert.equal(S.value, 300);
   assert.equal(S.tin, 200);
   assert.equal(S.end, 'gone');
-  assert.equal(S.seats[0].end, 'win');
-  assert.equal(seatOf(S, 'vic').end, 'left');
+  assert.equal(S.seats[0].marks.level, 'major');
+  assert.equal(seatOf(S, 'vic').marks.up, false);
 });
 for (const other of ['vic', 'ox'])
   test('engaged · same or different cars · ' + other, () => {

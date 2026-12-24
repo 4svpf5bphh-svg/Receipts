@@ -10,19 +10,21 @@ export function phone(S, p) {
     { value, cargo } = haul(S, p.id);
   const checks = {
     open: !S.tonight.late && S.day >= T.phone && S.day <= T.lastCall,
-    enough: value >= T.ask(S.day),
+    enough: value >= T.ask(S.day, p.over),
     passenger: !!mate,
     packed: !!p.packed && p.packed < S.day,
     call: !p.called && !p.caught
   };
+  const other = mate && seatOf(S, mate);
+  const rich = !!mate && value >= Math.min(T.ask(S.day, p.over), T.ask(S.day, other.over));
   return {
     mate,
     value,
     cargo,
     checks,
-    hot: checks.open && checks.enough && !!mate,
+    hot: checks.open && rich,
     bank: checks.open && p.id === S.tonight.tin && !p.called,
-    sit: checks.open && checks.enough && !!mate && !p.sat,
+    sit: checks.open && rich && !p.sat,
     can: p.aim !== 'company' && Object.values(checks).every(Boolean),
     clear: p.cash + value >= balance(p, S.day),
     good: aimed(S, p, mate, true)

@@ -158,7 +158,7 @@ export function profile(pg, id) {
         ...pg.log.filter((e) => e.who === id && ['gear', 'gearLost', 'learned'].includes(e.k))
         .map((e) => e.k === 'learned' ? moveName(pg, id, e.move) + ' · ' + date(e.day) : worn(e))],
       ...(mine ? { 'Your bag': Object.entries(me.bag).map(([k, n]) =>
-        goods[k][0] + (k === 'tape' ? ' · ' + tapeNames[n] : ['boots', 'razor'].includes(k) ? ' · ' + n + ' left' : '')) } : {}),
+        goods[k][0] + (k === 'tape' ? ' · ' + tapeNames[n] : ['boots', 'razor', 'pictures'].includes(k) ? ' · ' + n + ' left' : '')) } : {}),
       'Off the card': privateNotes
     }
   };

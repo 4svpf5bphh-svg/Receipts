@@ -1,3 +1,5 @@
+import { cap } from '../story/people.js';
+import { sideName } from '../story/office.js';
 import { SEATS } from '../rules/table.js';
 import { profile } from '../story/profile.js';
 import { lockerWords } from '../story/talk-words.js';
@@ -42,7 +44,7 @@ export function programme(pg, close, id, fromTalk = false) {
   });
   const jobs = Object.entries({ 'Has the tin': pg.tonight.tin, 'Has the shirt': pg.tonight.ref,
     'Has the keys': pg.tonight.keys, 'Holds the belt': pg.belt }).filter(([, x]) => x === id).map(([k]) => k + '.');
-  const stats = [[who.over, 'Over'], [who.word, 'Word'], ...(who.alignment ? [[who.alignment === 'good' ? 'Good guy' : 'Bad guy', 'to the crowd']] : [])];
+  const stats = [[who.over, 'Over'], [who.word, 'Word'], ...(who.alignment ? [[cap(sideName[who.alignment]), 'to the crowd']] : [])];
   draw(
     back(fromTalk ? 'Talk' : 'Locker room', 'close') +
       (id === 'you' ? '<h2>' + esc(p.name) + '</h2><p>' + esc(p.fin) + '</p>' :

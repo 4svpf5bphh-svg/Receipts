@@ -24,7 +24,7 @@ test('2,000 seasons of legal button choices finish, with sealed cards, real quot
     assert.ok(S.day <= T.last && S.end);
     if (S.day === T.last) full++;
     for (const p of S.seats) {
-      assert.ok(p.end && p.cash >= 0 && p.over >= 0 && p.over <= T.max && p.word >= 0 && p.word <= T.max);
+      assert.ok(p.marks.level && p.cash >= 0 && p.over >= 0 && p.over <= T.max && p.word >= 0 && p.word <= T.max);
       for (const n of Object.values(p.body)) assert.ok(n >= 0 && n <= T.start.box);
       if (p.aim === 'company') assert.equal(p.packed, 0);
     }

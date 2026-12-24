@@ -36,8 +36,8 @@ export function strategy(kind, packed, changes) {
         !!s.slow &&
         pg.day >= 3 &&
         pg.day <= 9 &&
-        !(p.packed && haul(pg, 'you').value >= T.ask(pg.day)) &&
-        Object.entries(t.cars).some(([x, y]) => x !== 'you' && y !== 'you' && haul(pg, x).value >= T.ask(pg.day))
+        !(p.packed && haul(pg, 'you').value >= T.ask(pg.day, p.over)) &&
+        Object.entries(t.cars).some(([x, y]) => x !== 'you' && y !== 'you' && haul(pg, x).value >= T.ask(pg.day, p.over))
       );
     if (q.ask === 'ring') {
       if (s.go && base(q)) return true;

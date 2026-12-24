@@ -1,3 +1,4 @@
+import { sideName } from '../story/office.js';
 import { sentence } from '../story/court.js';
 import { esc, draw, btn, place, item } from './ui.js';
 import { T } from '../rules/table.js';
@@ -14,7 +15,7 @@ function headline(pg) {
   const served = pg.log.find((e) => e.k === 'served' && e.day === pg.day);
   if (served) return sentence(served);
   const news = pg.log.find((e) => e.k === 'turn' && e.day === pg.day);
-  if (news) return N(news.who) + (news.who === 'you' ? ' turn ' : ' turns ') + news.alignment;
+  if (news) return N(news.who) + (news.who === 'you' ? ' turn ' : ' turns ') + sideName[news.alignment];
   const n = pg.nights.at(-1);
   const caught = events.find((e) => e.k === 'engaged' || (e.k === 'inspection' && e.packed));
   const hurt = events.find(

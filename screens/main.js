@@ -1,9 +1,10 @@
 import { officeList, booking, slate, officeRequest, hat, alignment, turn } from './office.js';
 import { cupboard, purchase, mattress, alley, picture } from './cupboard.js';
 import { court } from './court.js';
-import { results } from '../story/goals.js';
+import { results } from '../story/levels.js';
 import { Game, load, keep } from '../solo/game.js';
-import { $, always, snd, warm, setLooks } from './ui.js';
+import { seenPacking } from '../story/warning.js';
+import { $, always, snd, warm, setLooks, setPacking } from './ui.js';
 import { start } from './start.js';
 import { boiler, relayResponse } from './social.js';
 import { room } from './room.js';
@@ -63,7 +64,7 @@ function begin(save) {
   render();
 }
 function again() {
-  const last = game.S.end ? results[game.S.seats[0].end] : game.page.me.print?.last;
+  const last = game.S.end ? results[game.S.seats[0].marks.level] : game.page.me.print?.last;
   game = null;
   start(begin, null, last);
 }
@@ -86,6 +87,7 @@ function render() {
   if (ask === 'approach' && pg.day === T.first) return go({ wait: true });
   document.body.dataset.screen = ask;
   $('#top').hidden = ask === 'outside';
+  setPacking(SEATS.slice(1).filter((x) => seenPacking(pg, x)));
   setLooks(Object.fromEntries(SEATS.slice(1).map((x) => [x, lookOf(pg, x)])));
   screens[ask]({ g, pg, q: g.q, v, go, view, again });
 }

@@ -13,7 +13,7 @@ export function tally(kind, n) {
   const office = process.env.RECEIPTS_ROUND === 'office';
   const social = process.env.RECEIPTS_ROUND === 'social';
   const measureInfluence = !office && !social && process.env.RECEIPTS_ROUND !== 'money';
-  const counts = { win: 0, away: 0, standing: 0, left: 0, lost: 0, gone: 0, engaged: 0, late: 0, lie: 0 };
+  const counts = { major: 0, victory: 0, minor: 0, defeat: 0, left: 0, gone: 0, engaged: 0, late: 0, lie: 0 };
   const aims = Object.fromEntries(AIMS.map((k) => [k, [0, 0]]));
   let days = 0;
   const sample = [],
@@ -93,10 +93,11 @@ export function tally(kind, n) {
         extra.innocent += !causes.some((x) => x.day <= 6 && x.culprit === top);
       }
     }
-    counts[me.end]++;
+    counts[me.marks.level]++;
+    counts.left += S.left === 'you';
     days += S.day;
     aims[aim][0]++;
-    aims[aim][1] += me.end === 'win';
+    aims[aim][1] += me.marks.level === 'major';
     counts.gone += !!S.gone;
     counts.late += me.late;
     counts.engaged += S.log.some((e) => e.event.k === 'engaged');

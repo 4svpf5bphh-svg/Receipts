@@ -20,16 +20,20 @@ export function aimed(S, p, left = null, going = false) {
     case 'draw':
       return topBilling(S, p);
     case 'company':
-      return !going && p.office >= T.loyal && !p.skim;
+      return !going && p.office >= T.loyal && !p.skim && alive(S);
   }
 }
+export const alive = (S) => S.tin + S.bank >= T.note * S.day;
+export const LEVELS = ['defeat', 'minor', 'victory', 'major'];
+// Three things to do. Owe nobody, finish on your feet, and get what you came for.
+export function marks(S, p) {
+  const went = S.gone === p.id;
+  const paid = went ? S.clear : !p.arrears && !p.slate;
+  const up = went || (S.left !== p.id && alive(S));
+  const aim = !!(went ? S.good : aimed(S, p, S.left));
+  return { paid, up, aim, level: paid && up ? (aim ? 'major' : 'victory') : aim ? 'minor' : 'defeat' };
+}
 export function ending(S) {
-  const alive = S.tin + S.bank >= T.note * S.day;
-  for (const p of S.seats) {
-    if (S.gone === p.id) p.end = S.clear ? (S.good ? 'win' : 'away') : 'lost';
-    else if (S.left === p.id) p.end = 'left';
-    else if (p.arrears || p.slate || (!alive && !(p.aim === 'receipt' && aimed(S, p)))) p.end = 'lost';
-    else p.end = aimed(S, p, S.left) ? 'win' : 'standing';
-  }
+  for (const p of S.seats) p.marks = marks(S, p);
   return S;
 }

@@ -1,12 +1,18 @@
-import { face, place, btn, draw, ps, esc, $ } from './ui.js';
-import { summary, results, ending, reveal, asText } from '../story/lastpage.js';
+import { face, place, btn, draw, ps, esc } from './ui.js';
+import { summary, results, ticks, ending, reveal, asText } from '../story/lastpage.js';
 import { date, town, N } from '../story/start.js';
 import { letter } from '../story/keepsakes.js';
 import { toCode } from '../solo/game.js';
+import { addSeason } from '../solo/past.js';
+import { copyText } from './past.js';
 
 export function end({ g, v, view, again }) {
   const S = g.S,
     p = S.seats[0];
+  const text = async () => asText(S, 'You', g.trail, await toCode(g.save));
+  // Kept as soon as it is over, so that nothing on this page can lose it.
+  g.kept ??= text().then((words) =>
+    addSeason({ seed: g.save.seed, aim: p.aim, level: p.marks.level, line: date(S.day) + ', ' + town(S.day), text: words }));
   const sent = letter(S);
   if (sent && !v.letterRead) {
     place('board');
@@ -30,28 +36,18 @@ export function end({ g, v, view, again }) {
   const i = v.i ?? -1,
     s = sections[i],
     next = sections[i + 1];
-  const copy = async () => {
-    const text = asText(S, 'You', g.trail, await toCode(g.save));
-    try {
-      await navigator.clipboard.writeText(text);
-      $('[data-a=copy]').textContent = 'Copied';
-    } catch {
-      draw('<textarea readonly aria-label="Your season">' + esc(text) + '</textarea>' + btn('back', 'Back'), {
-        back: () => view(v)
-      });
-      $('textarea').select();
-    }
-  };
+  const leave = () =>
+    draw(
+      '<h2>Start a new season?</h2><p>This one is kept under Past seasons, on the first page.</p>' +
+        btn('back', 'Stay on this page') + btn('again', 'Start a new season'),
+      { back: () => view(v), again: () => g.kept.then(again) },
+      'steps'
+    );
+  const tick = (x) =>
+    '<p class="' + (x.yes ? 'yes' : 'no') + '"><b>' + (x.yes ? '✓' : '✗') + '</b><span><strong>' + x.title + '</strong>' + x.text + '</span></p>';
   const front =
-    '<p class="lab">' +
-    date(S.day) +
-    ' · ' +
-    town(S.day) +
-    '</p><h2>' +
-    results[p.end] +
-    '</h2><p class="say">' +
-    ending(S) +
-    '</p>';
+    '<p class="lab">' + date(S.day) + ' · ' + town(S.day) + '</p><h2 class="level">' + results[p.marks.level] + '</h2>' +
+    '<div class="ticks">' + ticks(S, p).map(tick).join('') + '</div><p>' + ending(S) + '</p>';
   const body = s
     ? '<button class="link" data-a="back">‹ Previous</button>' +
       (s.id ? face(s.id, '<h2>' + s.title + '</h2>') : '<h2>' + s.title + '</h2>') +
@@ -68,8 +64,8 @@ export function end({ g, v, view, again }) {
     body +
       (next && i !== firstNight ? btn('next', i + 1 === firstNight ? 'Every night, one by one' : next.title) : '') +
       (i < firstNight || !next ? '<button class="link" data-a="copy">Copy the season</button>' : '') +
-      (i + 1 === firstNight || !next ? btn('again', 'Go again') : ''),
-    { copy, again, night: (x) => view({ ...v, i: Number(x) }), next: () => view({ ...v, i: i + 1 }), back: () => view({ ...v, i: i - 1 }) },
+      (i + 1 === firstNight || !next ? btn('leave', 'Go again') : ''),
+    { copy: () => text().then((words) => copyText(words, () => view(v))), leave, night: (x) => view({ ...v, i: Number(x) }), next: () => view({ ...v, i: i + 1 }), back: () => view({ ...v, i: i - 1 }) },
     i === firstNight ? 'scroll' : 'low'
   );
 }

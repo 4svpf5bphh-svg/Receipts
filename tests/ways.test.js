@@ -81,7 +81,7 @@ test('bank covers losses, counts towards survival and blocks a passenger without
   run(night(s), () => ({ office: 'vic' }));
   assert.ok(!s.log.some((x) => x.event.by === 'you' && x.event.k === 'inspection'));
   ending(s);
-  assert.notEqual(s.seats[0].end, 'lost');
+  assert.ok(s.seats[0].marks.up);
 });
 test('sitting works only once and a false alarm costs a bed', () => {
   for (const tries of [true, false]) {

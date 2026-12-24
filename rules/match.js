@@ -43,6 +43,7 @@ function catchFall(S, p, q, move, treat, r) {
   const boots = use(p, 'boots');
   if (big && boots) (r.boots ??= []).push(p.id);
   if (move === 'top') p.out = S.day + 1;
+  if (big) change(S, p, 'over', -T.fell, 'fell');
   if (move === 'lift') tick(S, q, 'back');
   if (big && !boots) tick(S, p, 'back');
   if (treat === 'hurt') {
@@ -60,8 +61,9 @@ export function fight(S, m, cards, lean = null, protectedByOffice = false) {
   const w = seatOf(S, m.w),
     l = seatOf(S, m.l);
   if (m.kind === 'cage') lean = null;
-  const hold = cards[w.id].finish === 'hold',
-    up = cards[l.id].finish === 'up';
+  const up = cards[l.id].finish === 'up';
+  const coins = up && cards[w.id].finish === 'hold' && !lean && use(l, 'coins');
+  const hold = cards[w.id].finish === 'hold' && !coins;
   const robbed = up && (lean ? lean === l.id : !hold);
   const win = robbed ? l : w,
     lose = robbed ? w : l;
@@ -85,6 +87,13 @@ export function fight(S, m, cards, lean = null, protectedByOffice = false) {
     barn(S, r, w, l, cards, lean);
   } else ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice });
   colourResult(S, r, w, l);
+  for (const p of [w, l]) {
+    const safe = !m.kind && ['small', 'dropped', 'hurt'].includes(r.necks[p.id]) && !r.colour?.includes(p.id);
+    p.dull = safe ? p.dull + 1 : 0;
+    if (p.dull < T.quiet) continue;
+    change(S, p, 'over', -1, 'quiet');
+    p.dull = 0;
+  }
   for (const d of S.deals)
     if (!d.row && d.day === S.day)
       for (const [a, b, terms] of sides(d)) {
@@ -113,7 +122,7 @@ export function fight(S, m, cards, lean = null, protectedByOffice = false) {
     }
   }
   note(S, 'all', 'match', r);
-  secret(S, 'cards', { w: m.w, l: m.l, up, hold, necks: r.necks, first: cards[m.w], second: cards[m.l] });
+  secret(S, 'cards', { w: m.w, l: m.l, up, hold, ...(coins ? { coins } : {}), necks: r.necks, first: cards[m.w], second: cards[m.l] });
   return r;
 }
 

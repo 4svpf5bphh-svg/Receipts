@@ -1,6 +1,9 @@
 import { pages, row, back } from './steps.js';
 import { finishers } from '../story/programme.js';
 import { draw, place, btn, $ } from './ui.js';
+import { results, levels } from '../story/levels.js';
+import { past } from '../solo/past.js';
+import { pastSeasons } from './past.js';
 import { newSave } from '../solo/game.js';
 import { choices } from '../rules/state.js';
 import { T, BURDENS } from '../rules/table.js';
@@ -16,10 +19,11 @@ export function start(begin, message, last) {
   pages(
     `<div><p class="lab">Ten shows in December 1984</p><h1>Receipts</h1>${message ? `<p>${message}</p>` : ''}</div>
     <div class="foot"><h3>Who’s waiting for the money?</h3>
-    <p>$${Object.values(T.due).reduce((a, b) => a + b)} by Christmas. Seven wrestlers. One job at the National.</p></div>`,
+    ${past().seasons.length ? '<button class="link" data-a="past">Past seasons ›</button>' : ''}<p>$${Object.values(T.due).reduce((a, b) => a + b)} by Christmas. Seven wrestlers. One job at the National.</p></div>`,
     BURDENS,
     (k) => row('burden', burdens[k][0], burdens[k][1], '›', k),
     {
+      past: () => pastSeasons(() => start(begin, message, last)),
       burden: (k) => {
         save.setup.burden = k;
         envelopes(save, begin);
@@ -37,7 +41,7 @@ function envelopes(save, begin) {
     back() +
       `<p class="say">${burdens[save.setup.burden][2]}</p><h2>Keep one.</h2>
     <div class="two letters">${two.map((p, i) => btn('pick', aimName(p), (p.aim === 'company' ? 'You stay. Use the bank or the office to stop a getaway. ' : p.aim === 'receipt' ? 'You have to go. ' : 'You can go or stay. ') + target(p), '', i)).join('')}</div>
-    <p>Pay what you owe. Get what you came for.</p>`,
+    <p>${['major', 'victory', 'minor'].map((k) => '<b>' + results[k] + '.</b> ' + levels[k]).join('<br>')}</p>`,
     {
       back: () => start(begin, null, save.setup.print.last),
       pick: (i) => {

@@ -3,7 +3,7 @@ import { preview } from './preview.js';
 import { silk } from './silk.js';
 import { inspect } from './inspect.js';
 import { slips } from './slips.js';
-import { branches } from './branches.js';
+import { branches, goAgain } from './branches.js';
 let viewport;
 import { readProgramme } from './programme.js';
 // Start tools/serve.js first. Playwright is a test runner supplied by the host.
@@ -241,23 +241,22 @@ async function run([goal, { seed, ring, day }]) {
       if (!has('back')) {
         await photo('last');
         const savedDay = await p.evaluate(
-          () => JSON.parse(localStorage.getItem('receipts-call-7')).answers.filter((x) => x[0] === 'card').length
+          () => JSON.parse(localStorage.getItem('receipts-call-8')).answers.filter((x) => x[0] === 'card').length
         );
         assert.equal(savedDay, day);
       }
-      if (text.includes('Why it ended this way') && has('back')) await photo('why');
-      if (text.includes('How close it came') && has('back') && !text.includes('Why it ended') && goal === 'quiet')
+      if (text.includes('How close it came') && has('back') && goal === 'quiet')
         await photo('close');
       if (goal === 'quiet' && has('back')) {
         const title = await p.locator('#pane h2').first().innerText();
         if (['Vic', 'Ox', 'Colt', 'Birdie', 'Silk', 'El Presidente', 'What mattered'].includes(title))
           await photo(title.toLowerCase().replace('what ', '').replace('el ', ''));
       }
-      if (has('again') && !text.includes('Every night, one by one')) await photo('detail');
-      if (has('again') && !has('next')) {
+      if (has('leave') && !text.includes('Every night, one by one')) await photo('detail');
+      if (has('leave') && !has('next')) {
         assert.ok(result, goal + ' was not seen');
         console.log(goal, 'through night', day, 'in', count, 'taps');
-        await p.locator('[data-a=again]').tap();
+        await goAgain(p, photo);
         await p.waitForSelector('[data-a=burden]');
         await p.close();
         return;

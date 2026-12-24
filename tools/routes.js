@@ -11,7 +11,10 @@ export function routes() {
       let offered = false,
         met = false;
       while (game.q) {
-        const { ask, allowed, offer, pack, page } = game.q;
+        const { ask, allowed, offer, pack, page, names, story } = game.q;
+        // The same vote as the touch test: whoever has the most Word, first on the list.
+        const word = (id) => page.seats.find((p) => p.id === id).word;
+        const vote = ask === 'night' && names?.reduce((best, id) => (word(id) > word(best) ? id : best));
         const card = allowed && Object.fromEntries(Object.entries(allowed).map(([k, x]) => [k, k === 'neck' ? x.at(-1) : k === 'finish' && x.includes('other') ? 'other' : x[0]]));
         if (ask === 'ring' && game.q.can) offered = true;
         const to = ask === 'room' && !met ? 'vic' : null;
@@ -22,7 +25,10 @@ export function routes() {
             room: to ? { to } : null,
             talk: offer ? { yes: true } : null,
             card,
-            night: { bed: 'car', pack: !!pack },
+            night: { bed: 'car', pack: !!pack, vote },
+            help: !!game.q.can,
+            alignment: 'good',
+            road: story != null && !('reply' in game.q) ? { reply: 'left' } : null,
             ring: ring && game.q.can,
             debt: 'hammer'
           }[ask] ?? null

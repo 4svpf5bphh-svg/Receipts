@@ -63,13 +63,13 @@ export function answer(q, t = TEMPER[q.seat]) {
       return roll(pg, 'dip') < t.skim * W.road + (p.arrears ? W.arrears : 0);
     case 'route': {
       const rival = pg.seats.some(
-        (x) => pg.tonight.cars[x.id] && pg.tonight.cars[x.id] !== p.id && x.id !== p.id && haul(pg, x.id).value >= T.ask(pg.day)
+        (x) => pg.tonight.cars[x.id] && pg.tonight.cars[x.id] !== p.id && x.id !== p.id && haul(pg, x.id).value >= T.ask(pg.day, x.over)
       );
       return (
         rival &&
         pg.day >= T.phone &&
         roll(pg, 'route') <
-          (p.packed ? (haul(pg, p.id).value < T.ask(pg.day) ? t.itch * W.stall : 0) : p.aim === 'company' ? W.loyalDelay : W.delay)
+          (p.packed ? (haul(pg, p.id).value < T.ask(pg.day, p.over) ? t.itch * W.stall : 0) : p.aim === 'company' ? W.loyalDelay : W.delay)
       );
     }
     case 'night':

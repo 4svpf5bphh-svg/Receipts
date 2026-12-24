@@ -1,20 +1,15 @@
-import { wonBelt } from '../rules/endings.js';
+import { wonBelt, alive } from '../rules/endings.js';
 import { T } from '../rules/table.js';
 import { seatOf } from '../rules/state.js';
 import { N, burdens } from './start.js';
 import { WHO } from './people.js';
 import { obj, names } from './plain.js';
+import { results } from './levels.js';
 
-export const results = {
-  win: 'You got what you came for',
-  away: 'You got away',
-  standing: 'Still standing',
-  lost: 'Went under',
-  left: 'Left behind'
-};
+export { results };
 const was = (id) => (id === 'you' ? 'were' : 'was');
 export const bank = (S) => T.note * S.day;
-export const alive = (S) => S.tin + S.bank >= bank(S);
+export { alive };
 export const champion = (S) =>
   S.belt
     ? N(S.belt) + ' finished as champion.'
@@ -39,7 +34,7 @@ function goal(S, p) {
           ? 'The belt was aboard.'
           : 'The belt stayed behind.'
         : champion(S) + (S.day < T.last ? ' The season ended early.' : '')),
-    outlaw: `needed to steal two wins against the booking. ${n} stole ${p.robs}.`,
+    outlaw: `needed to steal ${T.outlaw} wins against the booking. ${n} stole ${p.robs}.`,
     receipt:
       `had to leave ${x} or get them caught and stay. ` +
       (went ? N(S.left) + ' ' + was(S.left) + ' left behind.' : p.caughtFor.includes(p.pick) ? n + ' helped catch ' + x + '.' : 'Neither happened.'),
@@ -66,27 +61,50 @@ function goal(S, p) {
   };
   return n + ' ' + reason[p.aim];
 }
-export function why(S, p) {
-  const n = N(p.id),
-    went = S.gone === p.id,
-    debt = went ? S.clear : !p.arrears;
-  const money = debt
-    ? p.id === 'you'
-      ? 'You paid up.'
-      : ''
-    : n + ' still owed ' + burdens[p.burden][1].toLowerCase() + ' $' + (p.arrears + p.slate) + '.';
-  const condition = went
-    ? 'The car and cash had to cover everything through Christmas.'
-    : S.left === p.id
-      ? 'Being left behind ruled out a win.'
-      : alive(S)
-        ? p.id === 'you'
-          ? 'The company survived.'
-          : ''
-        : p.id === 'you'
-          ? 'The company missed the bank’s mark.'
-          : '';
-  const verdict =
-    p.id === 'you' ? results[p.end] + '.' : n + (p.end === 'win' ? ' got what ' : ' didn’t get what ') + WHO[p.id].he + ' came for.';
-  return [goal(S, p), (money + ' ' + condition).trim(), verdict].filter(Boolean);
+const owed = (p) => '$' + (p.arrears + p.slate);
+// The three things to do, and what became of each. The words are only ever about what happened.
+export function ticks(S, p) {
+  const m = p.marks,
+    you = p.id === 'you',
+    n = N(p.id),
+    went = S.gone === p.id;
+  const creditor = burdens[p.burden][1].toLowerCase();
+  return [
+    {
+      yes: m.paid,
+      title: 'Owe nobody',
+      text: went
+        ? m.paid
+          ? 'The car covered everything ' + obj(p.id) + ' still owed.'
+          : 'The car didn’t cover everything ' + obj(p.id) + ' still owed.'
+        : m.paid
+          ? n + ' paid ' + creditor + (S.day < T.last && S.gone ? ' everything that was due so far.' : '.')
+          : n + ' still ' + (you ? 'owe' : 'owes') + ' ' + owed(p) + '.'
+    },
+    {
+      yes: m.up,
+      title: 'Finish on your feet',
+      text: went
+        ? n + ' drove away.'
+        : S.left === p.id
+          ? n + ' ' + was(p.id) + ' left at the garage.'
+          : alive(S)
+            ? 'The company is still alive.'
+            : S.tin < 0
+              ? 'The company went under.'
+              : 'The company is $' + (bank(S) - S.tin - S.bank) + ' short of what the bank wanted. It goes under.'
+    },
+    { yes: m.aim, title: 'Get what you came for', text: goal(S, p) }
+  ];
 }
+export const verdict = (p) =>
+  N(p.id) +
+  (p.marks.aim ? ' got what ' : ' didn’t get what ') +
+  WHO[p.id].he +
+  ' came for' +
+  (p.marks.aim === (p.marks.paid && p.marks.up) ? ' and ' : ', but ') +
+  (p.marks.paid && p.marks.up ? 'got out.' : 'didn’t get out.') +
+  ' ' +
+  results[p.marks.level] +
+  '.';
+export const why = (S, p) => [...ticks(S, p).map((x) => x.text), verdict(p)];

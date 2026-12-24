@@ -74,11 +74,12 @@ export const aimNames = {
   company: 'The Company Man'
 };
 export const aimName = (p) => aimNames[p.aim] + (p.pick ? ' (' + N(p.pick) + ')' : '');
+const count = ['no', 'one', 'two', 'three', 'four'];
 export function target(p) {
   const x = N(p.pick);
   return {
     climber: 'Leave with the belt in the car or hold it at midnight on the last night.',
-    outlaw: 'Win two matches you were booked to lose.',
+    outlaw: 'Win ' + count[T.outlaw] + ' matches you were booked to lose.',
     receipt: 'Drive off and leave ' + x + ' at the garage, or get them caught. Pay what you owe.',
     kingmaker: 'Get ' + x + ' the belt. Once is enough. Don’t leave them behind.',
     shepherd: 'Give ' + x + ' $' + T.fund + '. Keep them paid up and don’t leave them behind.',
@@ -93,7 +94,7 @@ export function progress(pg) {
     ready = 'Keep it that way.';
   return {
     climber: pg.belt === 'you' ? 'Keep the belt or go with it.' : 'Win it or ride with the champion.',
-    outlaw: p.robs >= T.outlaw ? 'Two stolen wins.' : T.outlaw - p.robs + ' more to steal.',
+    outlaw: p.robs >= T.outlaw ? 'You have your ' + count[T.outlaw] + ' stolen wins.' : T.outlaw - p.robs + ' more to steal.',
     receipt: p.caughtFor.includes(p.pick) ? 'You got ' + x + ' caught. Stay and pay up.' : pg.tonight.cars.you === p.pick ? 'Leave ' + x + ' at the garage.' : 'Get ' + x + ' into your car.',
     kingmaker: wonBelt(pg, p.pick) ? x + ' won the belt. Don’t leave them behind.' : x + ' needs the belt.',
     shepherd: p.gave < T.fund ? 'Give ' + x + ' $' + (T.fund - p.gave) + ' more.' : 'Keep ' + x + ' paid up.',

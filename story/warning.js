@@ -1,6 +1,18 @@
 import { N, date } from './start.js';
+import { T } from '../rules/table.js';
 import { WHO } from './people.js';
 
+const evidence = (id) => (e) => e.who === id && e.packed != null && ['sight', 'case', 'inspection', 'hands'].includes(e.k);
+// The last thing that you saw for yourself. What somebody told you doesn't count.
+export const seenPacking = (pg, id) => !pg.seats.find((p) => p.id === id).caught && !!pg.log.findLast(evidence(id))?.packed;
+// On the main screen, when somebody you have seen packing is carrying something tonight.
+export function carrying(pg) {
+  const { tin, keys } = pg.tonight;
+  if (pg.day < T.phone || pg.day > T.lastCall) return '';
+  const load = { [tin]: 'the tin', [keys]: 'the keys', ...(pg.belt ? { [pg.belt]: 'the belt' } : {}) };
+  const id = Object.keys(load).find((x) => x !== 'you' && pg.seats.some((p) => p.id === x) && seenPacking(pg, x));
+  return id ? N(id) + ' has ' + load[id] + ' tonight, and you’ve seen ' + WHO[id].him + ' packing.' : '';
+}
 export function warning(S, testimony = [], heard = []) {
   if (!S.gone || S.gone === 'you') return [];
   const id = S.gone;

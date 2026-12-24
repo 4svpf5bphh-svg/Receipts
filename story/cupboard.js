@@ -1,15 +1,22 @@
 import { N, date } from './start.js';
+import { T, GOODS } from '../rules/table.js';
 import { printed } from './programme.js';
 
 export const goods = {
   boots: ['Boots', 'Four drops won’t hurt your back. Everybody sees the boots.'],
-  tape: ['An entrance tape', 'Up 1 Over. Everybody hears it on your way in.'],
+  tape: ['An entrance tape', 'Up 1 Over, for good. Everybody hears it on the way in.'],
   robe: ['A robe', 'Up 1 Over until somebody bleeds on it.'],
+  pictures: ['Pictures to sign', 'Four shows of signed photographs.'],
+  cigars: ['A box of cigars', 'For the man from the office. Up 1 Office. He never says thank you in front of anybody.'],
+  coins: ['A roll of coins', 'It goes in your fist. The next time you get up and they try to hold you down, you get up anyway. Works once.'],
   razor: ['A razor and tape', 'Two chances to bring more money into the house.'],
   padlock: ['A padlock', 'Keeps a roommate out. The office and the court can cut it off.'],
   case: ['A second case', 'Whoever opens yours gets this one. A clean shirt is all they’ll find. Works once.'],
   camera: ['A camera', 'One picture. If they do something on purpose, you’ll have proof.']
 };
+export const picturesWorth = (over) =>
+  'Your face, forty times. You sell $' + T.photo + ' a night for each point of Over, for four shows. At ' + over +
+  ' Over, that is $' + T.photo * over * GOODS.pictures.uses + ' for the box.';
 export const tapeNames = { slow: 'Slow', fast: 'Fast', nasty: 'Nasty' };
 export const moveName = (pg, id, move) => {
   if (move === 'lift') return 'The big lift';

@@ -39,7 +39,7 @@ export function phone({ q, pg, go }) {
         : !c.passenger
           ? 'No passenger'
           : !c.enough
-            ? 'You need $' + T.ask(pg.day)
+            ? 'You need $' + T.ask(pg.day, p.over)
             : !c.packed
               ? 'Pack the night before'
               : 'Leave ' + m + ' behind';
@@ -79,7 +79,7 @@ export function phone({ q, pg, go }) {
     draw(
       back('Put it down') +
         '<h2>Ring the National?</h2><div class="check">' +
-        check(c.enough, 'Need $' + T.ask(pg.day), '$' + q.value) +
+        check(c.enough, 'Need $' + T.ask(pg.day, p.over), '$' + q.value) +
         check(c.packed, 'Packed', date(p.packed)) +
         check(q.clear, 'Pays what you owe', '$' + balance(p, pg.day)) +
         check(q.good, 'Your aim', aimName(p)) +
@@ -168,7 +168,7 @@ export async function outside({ pg, go, g, v, view }) {
   } else if (gone) {
     await place('locker');
     done('In the morning, one peg is bare. Nobody has sat down.', 'morning', 'Read the paper');
-  } else if (!pg.tonight.late && mate && pg.day >= T.phone && haul(pg, 'you').value >= T.ask(pg.day)) {
+  } else if (!pg.tonight.late && mate && pg.day >= T.phone && haul(pg, 'you').value >= T.ask(pg.day, pg.me.over)) {
     await place('carnight');
     done(coffees(pg.day), 'quiet');
   } else go(null);

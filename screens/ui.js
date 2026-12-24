@@ -70,6 +70,11 @@ let shown = null,
 export const setLooks = (l) => {
   looks = l;
 };
+/* the people you have seen packing. The case is on their face wherever they turn up */
+let packing = [];
+export const setPacking = (ids) => {
+  packing = ids;
+};
 const src = (k) => `art/places/${PLACE[k]}.jpg`,
   ready = {};
 const fetchPic = (k) =>
@@ -114,12 +119,14 @@ export function face(id, h, big = '', action) {
   return `<div class="who"><${tag} ${attrs} class="face ${big}" aria-label="${label}">
     <i style="background-image:url(art/faces/${src}.jpg)"></i></${tag}><div>${h}</div></div>`;
 }
-export const item = (k, c = '') => `<i class="item ${c}" style="background-image:url(art/items/${k}.jpg)"></i>`;
+// Drawn here until their paintings come.
+const DRAWN = ['pictures', 'cigars', 'coins'];
+export const item = (k, c = '') => `<i class="item ${c}" style="background-image:url(art/items/${k}.${DRAWN.includes(k) ? 'svg' : 'jpg'})"></i>`;
 export const cargoIcon = (k) => item(k === 'tin' ? 'tin-open' : k, 'cargo-icon');
 /* a heading with a thing beside it */
 export const held = (k, h) => `<div class="who"><div>${h}</div>${item(k, 'big')}</div>`;
 export const small = (id) =>
-  id === 'you' ? '<i class="mug me">YOU</i>' : `<i class="mug" style="background-image:url(art/faces/${id}.jpg)"></i>`;
+  id === 'you' ? '<i class="mug me">YOU</i>' : `<i class="mug" style="background-image:url(art/faces/${id}.jpg)">${packing.includes(id) ? '<span class="seen">Packing</span>' : ''}</i>`;
 export const btn = (a, t, sub = '', c = '', v = '') =>
   `<button class="tk ${c}" data-a="${a}" data-v="${esc(v)}">${t}${sub ? `<small>${sub}</small>` : ''}</button>`;
 export const ln = (a, t, sub = '', v = '', off = false) =>

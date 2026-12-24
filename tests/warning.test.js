@@ -25,7 +25,7 @@ test('Kingmaker keeps credit after a title loss, Draw allows one seat ahead, Rec
   assert.deepEqual(seatOf(s, 'silk').caughtFor, []);
   s.tin = 0;
   ending(s);
-  assert.equal(you.end, 'win');
+  assert.equal(you.marks.level, 'minor');
 });
 
 test('what gave a getaway away uses actual observations and never counts a rumour', () => {

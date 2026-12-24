@@ -32,7 +32,7 @@ function fork(seed, aim, day, action) {
       }
     }
   );
-  return { options, win: Number(S.seats[0].end === 'win') };
+  return { options, win: Number(S.seats[0].marks.level === 'major') };
 }
 const n = Number(process.argv[2]) || 200;
 for (const [index, aim] of AIMS.entries()) {

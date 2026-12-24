@@ -13,6 +13,13 @@ const shared = [
   'Both of you wake up when the phone rings. It’s in the next room.',
   'In the morning there are four boots under the chair, in order of size.'
 ];
+const gave = {
+  robe: '{X} has left a robe on your peg.',
+  tape: '{X} has bought you a tape, and played it to everybody.',
+  boots: 'New boots. {X} guessed the size.',
+  pictures: '{X} has bought you pictures to sign.',
+  padlock: '{X} has bought you a padlock. Very kind.'
+};
 export function proof(r) {
   const x = N(r.on),
     y = obj(r.by),
@@ -69,6 +76,7 @@ export function morningNotes(pg) {
     }
     if (e.k === 'case')
       rows.push(N(e.who) + ' had ' + (e.packed ? 'packed' : 'left the case open') + '.' + (e.aim ? ' The envelope said “' + aimName(e) + '”.' : ''));
+    if (e.k === 'gift' && e.who === 'you') rows.push(gave[e.item].replace('{X}', N(e.by)));
     if (e.k === 'moved') rows.push('Your case has been moved.');
   }
   return rows;

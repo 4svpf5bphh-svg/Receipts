@@ -11,7 +11,8 @@ const root = fileURLToPath(new URL('..', import.meta.url)),
     '.css': 'text/css',
     '.webp': 'image/webp',
     '.mp4': 'video/mp4',
-    '.jpg': 'image/jpeg'
+    '.jpg': 'image/jpeg',
+    '.svg': 'image/svg+xml'
   };
 createServer(async (q, r) => {
   const path = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');

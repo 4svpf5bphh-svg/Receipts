@@ -49,10 +49,10 @@ export function score(pg, id) {
   const free = [p.id, id].includes(pg.tonight.tin);
   let n = W.base + W.friendly * p.trust[id] + (free ? W.free + W.hurt * hurts(p) : W.ride);
   if (pg.day >= T.phone) {
-    if (haul(pg, p.id, id).value >= T.ask(pg.day)) n += W.richTrust * p.trust[id] - W.wary - W.risk * danger(pg, id);
+    if (haul(pg, p.id, id).value >= T.ask(pg.day, other.over)) n += W.richTrust * p.trust[id] - W.wary - W.risk * danger(pg, id);
     else if (haul(pg, id, null).cargo.length) n += W.reputation * other.word - W.risk * danger(pg, id);
     if (p.packed) {
-      n += W.discount * Math.min(1, haul(pg, p.id, id).value / T.ask(pg.day));
+      n += W.discount * Math.min(1, haul(pg, p.id, id).value / T.ask(pg.day, p.over));
       if (p.aim === 'receipt' && p.pick === id) n += W.target;
     }
   }
