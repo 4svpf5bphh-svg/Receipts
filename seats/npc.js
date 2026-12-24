@@ -1,5 +1,6 @@
 import { roomAnswer, socialTalk } from './social.js';
 import { lifeAnswer } from './life.js';
+import { seasonAnswer } from './season.js';
 import { officeAnswer, shouldBorrow } from './office.js';
 import { writeName, testify, vote } from './court.js';
 import { T, LESSONS } from '../rules/table.js';
@@ -57,7 +58,7 @@ export function answer(q, t = TEMPER[q.seat]) {
     case 'owed':
       return q.can && roll(pg, 'pay|' + q.to) < t.honest;
     case 'debt':
-      return q.tin ? 'tin' : others(p.id).sort((a, b) => p.trust[b] - p.trust[a])[0];
+      return q.tin ? 'tin' : others(p.id).filter((x) => !pg.tonight.home.includes(x)).sort((a, b) => p.trust[b] - p.trust[a])[0];
     case 'help':
       return q.can && (p.pick === q.who || p.trust[q.who] > 0);
     case 'dip':
@@ -77,6 +78,9 @@ export function answer(q, t = TEMPER[q.seat]) {
       return q.court ? { ...bedtime(q, t), nominate: writeName(pg) } : bedtime(q, t);
     case 'road':
       return q.story == null || 'reply' in q ? null : { reply: roll(pg, 'roadReply') < t.honest ? 'left' : 'right' };
+    case 'home':
+    case 'names':
+      return seasonAnswer(q);
     case 'mic':
     case 'trouble':
     case 'rib':

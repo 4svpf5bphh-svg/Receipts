@@ -1,5 +1,7 @@
 import { N } from './start.js';
-import { foeOf } from '../rules/state.js';
+import { foeOf, partnerOf } from '../rules/state.js';
+import { tagCard } from './season.js';
+import { lastNight } from './calendar.js';
 import { T } from '../rules/table.js';
 import { levels, results } from './levels.js';
 export const obj = (x) => (x === 'you' ? 'you' : N(x));
@@ -16,6 +18,7 @@ export const role = (t, x) => {
   if (x === t.keys) return 'drives the truck';
   if (x === t.tin) return 'has the tin';
   if (foe === 'you') return 'your match';
+  if (partnerOf(t, 'you') === x) return 'your partner';
   return foe ? 'wrestles ' + N(foe) : 'off tonight';
 };
 export function referee(t) {
@@ -28,6 +31,8 @@ export function referee(t) {
 export function fixture(t, m, second = false) {
   const mine = [m.w, m.l].includes('you');
   if (m.kind === 'barn') return N(m.w) + ' faces ' + N(m.l) + ' in the barn. Nobody is booked.';
+  if (m.kind === 'loser') return 'Loser Leaves Town. ' + N(m.w) + ' and ' + obj(m.l) + ' each write a name.' + (m.title ? ' The belt’s in it as well.' : '');
+  if (m.kind === 'tag') return second ? 'In the same match, ' + N(m.w) + (m.w === 'you' ? ' have ' : ' has ') + obj(m.l) + '.' : 'Tag match. ' + tagCard(t) + '. ' + referee(t);
   if (m.kind === 'cage') return 'The cage. ' + N(m.w) + ' is booked to beat ' + N(m.l) + '. The shirt stays outside.';
   if (m.kind === 'collar') return 'The dog collar. ' + N(m.w) + ' is booked to beat ' + N(m.l) + '.';
   return (
@@ -50,6 +55,9 @@ export const help = {
   Winning: Object.entries(levels).map(([k, text]) => results[k] + '. ' + text).join(' '),
   Over: 'How much the crowd wants to see you. Each point is $' + T.payOver + ' in every envelope and $' + T.star +
     ' off what the National wants. The biggest names get the title matches, and pictures sell by it.',
+  'Tag night': 'On night ' + T.tag + ' you have a partner. When they reach for you, take the tag. Let them reach, and they’re dropped twice, and you go up ' + T.hotTag + ' Over. A hand can also slip.',
+  'Loser Leaves Town': 'After show ' + (T.last - 1) + ' everybody writes a name. The two with the most meet on the last night. Whoever loses can’t win the season. If neither will lose, whoever has more boxes left does the winning.',
+  'The holiday': 'On night ' + T.christmas + ' two of you can stay at home. It mends ' + T.home.mend + ' boxes, and costs you the biggest envelope of the season.',
   'Big or small': 'Something big is up 1 Over if they catch you, and down ' + T.fell + ' if they drop you. Get them to promise to look after you first. Play it safe ' +
     'two matches running and you go down 1.',
   'The call': price + ' Ring with a passenger on nights 3 to 9. If two ring, both are caught.',

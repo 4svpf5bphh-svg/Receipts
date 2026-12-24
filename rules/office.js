@@ -1,5 +1,5 @@
 import { SEATS, T } from './table.js';
-import { ask, change, matchOf, note, others, seatOf, secret, shuffle, throwFor } from './state.js';
+import { ask, change, here, isHome, matchOf, note, others, sealed, seatOf, secret, shuffle, throwFor } from './state.js';
 import { settle, sides } from './deals.js';
 import { caseContents } from './cupboard.js';
 import { catchOut } from './receipts.js';
@@ -91,12 +91,12 @@ export function envelopeLoan(S, p) {
 export function* requests(S) {
   const pending = {};
   for (const p of S.seats) {
-    if (!p.slate || throwFor(S, 'office-request|' + p.id) >= T.slate.ask) continue;
+    if (!p.slate || isHome(S, p.id) || throwFor(S, 'office-request|' + p.id) >= T.slate.ask) continue;
     const m = matchOf(S.tonight, p.id);
     const mate = S.tonight.cars[p.id];
     const claim = S.log.findLast(({ event: e }) => e.k === 'claim' && e.to === p.id)?.event;
     const options = [];
-    if (m?.l === p.id && !['barn', 'collar'].includes(m.kind) && p.body.knee) options.push({ kind: 'up', who: m.w });
+    if (m?.l === p.id && !sealed(m) && m.kind !== 'collar' && p.body.knee) options.push({ kind: 'up', who: m.w });
     if (claim) options.push({ kind: 'tell', who: claim.by, claim });
     const passenger = seatOf(S, mate);
     if (passenger && !passenger.bag.padlock && p.carNight !== S.day && passenger.carNight !== S.day &&
@@ -153,7 +153,7 @@ export function* collectHat(S) {
   S.hatWaiting = false;
   if (gap <= 0 || (!waiting && gap > T.hat.gap)) return;
   const gifts = {};
-  for (const p of S.seats) {
+  for (const p of here(S).map((id) => seatOf(S, id))) {
     const amounts = T.hat.amounts.filter((n) => n <= p.cash);
     const amount = amounts.length > 1 ? yield ask(S, p.id, 'hat', { gap, amounts }) : 0;
     gifts[p.id] = amounts.includes(amount) ? amount : 0;

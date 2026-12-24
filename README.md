@@ -42,9 +42,13 @@ The cupboard opens after shows 2, 4, 6 and 7. The razor and pictures to sign are
 
 On shows three and six you can spend 1 Office to recommend a push or a burial. The slate lends $20 at a time when you’re short, with $10 coming out of each envelope. You can choose what the crowd calls you after the first envelope, then turn once after stealing a win. When the company is close to the bank’s mark, you may be asked to put money in the hat.
 
+## The nights that come once
+
+Show 7 is tag night: your partner reaches for you, and you can take the tag or let them reach. After show 8 you can ask to go home for show 9. After show 9 everybody writes a name, and the two with the most are in Loser Leaves Town on the last night. When a winter season is over, “Carry on in the spring” starts a second one with the same people, the same grudges and up to $150 of what you owe.
+
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-9`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C9. or R9. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-10`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C10. or R10. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 

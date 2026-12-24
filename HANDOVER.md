@@ -2,11 +2,11 @@
 
 This page is for whoever picks the game up next, a person or an AI that has seen none of the conversation. It is updated with every push. If it disagrees with an older file, this page wins.
 
-**Last updated:** 24 December 2026, after stage 2.
+**Last updated:** 24 December 2026, after stage 3. All three stages are built.
 
 ## What this is
 
-A solo betrayal game about seven wrestlers on the road in December 1984, played on a phone. You are one of them and the computer plays the other six. Each of you has one job at the National that you can ring for, once, on a night when your car holds enough of the company's property. Whoever rings leaves their passenger behind. Everything else in the game is there to make you wonder who is about to ring.
+A solo betrayal game about seven wrestlers on the road in December 1984 (and then the spring of 1985), played on a phone. You are one of them and the computer plays the other six. Each of you has one job at the National that you can ring for, once, on a night when your car holds enough of the company's property. Whoever rings leaves their passenger behind. Everything else in the game is there to make you wonder who is about to ring.
 
 The owner plays each version on an iPhone and says what they think. Then the next stage is built.
 
@@ -34,14 +34,17 @@ There is nothing to install and nothing to build. Node 22 or later.
 - The whole season of ten shows: matches, deals and lies, cars, the phone, court, the cupboard, the man from the office, the six talking among themselves, keepsakes and letters.
 - **Stage 1 (`spec/17-stages.md`, section 1):** four ways for a season to end, three things ticked off on the last page, past seasons kept on the phone, "Go again" asks first, the office's list says what it is for, babyface and heel, fans are worth something, new things in the cupboard, buying for somebody else, and people you have seen packing are marked.
 - **Stage 2, life on the road (section 2):** the microphone, trouble on the road that costs you or the company, ribs, the police, the fire bell, ten scenes at the motel, and nights out.
+- **Stage 3, the full season (section 3):** tag night, going home for Christmas, Loser Leaves Town, an ending for each of the six reasons, and a second season that carries on from the first.
+
+How the second season works in the code: `carry(S)` in `rules/season.js` takes what is left at the end, `newTour(seed, { carry })` starts from it, and it is kept in the save's `setup`, so that a replay code still works. Words about snow and Christmas are swapped on their way to the page by `inSeason` (`story/calendar.js`), from the list in `story/spring.js`. If you change a December line that is on that list, change it there as well. A test will tell you.
 
 ## Half done
 
-- Nothing. These would help when the owner has painted them: a torch at a car window (`screens/life.js`, `boot`), a microphone (`mic`), a motel corridor (`scene`), a broken-down car (`trouble`) and a letter with a round crest (`screens/night.js`).
+- Nothing. These would help when the owner has painted them: a torch at a car window (`screens/life.js`, `boot`), a microphone (`mic`), a motel corridor (`scene`), a broken-down car (`trouble`), a letter with a round crest (`screens/night.js`), two people reaching for a tag, a front room at Christmas (`screens/season.js`), and the town in the spring. Until then those screens use the nearest picture that there is.
 
 ## Next
 
-1. **Stage 3, the full season** (`spec/17-stages.md`, section 3).
+1. **What the owner says** after playing stages 1 to 3. They haven't said anything about them yet. The rules in section 3 were chosen by the builder.
 2. **Waiting for the owner:** a scene on a Boxing Day coach, about a guest of the office who won't leave a woman alone while she works. Leave it out until they have decided.
 3. Later: the wrestlers' union, and friends in the seats.
 

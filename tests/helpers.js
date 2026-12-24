@@ -85,6 +85,10 @@ export function anything(seed) {
           vote: any(q.names, 'name') || null,
           pin: any([null, ...open(pg, id).keys()], 'pin')
         };
+      case 'home':
+        return 'due' in q && coin('home');
+      case 'names':
+        return q.names ? { who: any(q.names, 'names') } : null;
       case 'mic':
         return any([{ kind: 'sell' }, ...others(id).map((who) => ({ kind: 'over', who })), ...q.targets.map((who) => ({ kind: 'shoot', who }))], 'mic');
       case 'rib':

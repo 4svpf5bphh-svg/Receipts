@@ -13,6 +13,8 @@ import { outcome, saidOnly, fact, plans, verb } from './said.js';
 import { obj, names } from './plain.js';
 import { changedWords, heardWarning } from './social.js';
 import { diary } from './diary.js';
+import { closing, waiting } from './burdens.js';
+import { inSeason, seasonName } from './calendar.js';
 
 import { bank, champion, why, results, ticks } from './goals.js';
 export { results, ticks };
@@ -214,16 +216,19 @@ export function summary(S, trail) {
         (e.place === 'room' ? 'The roommate' : 'The ' + e.place) + ' opened it. The real case was ' + (e.actual ? 'packed.' : 'empty.')];
     if (e.k === 'barn')
       return [date(e.day) + ' · ' + Object.entries(e.names).map(([who, choice]) => N(who) + ' wrote ' + (who === choice ? WHO[who].his + ' own name' : obj(choice))).join('. ') + '.'];
+    if (e.k === 'names')
+      return [date(e.day) + ' · ' + Object.entries(e.names).map(([who, name]) => N(who) + ' wrote ' + obj(name)).join('. ') + '.'];
     if (e.k === 'picture') return [date(e.day) + ' · ' + N(e.by) + ' took a picture. ' + pictureText(e)];
     return [];
   });
   return [
+    { title: waiting[S.seats[0].burden], lines: [closing(S)] },
     { title: 'How close it came', lines: closeCalls(S) },
     ...(S.gone && S.gone !== 'you' ? [{ title: 'What gave them away', lines: warning(S, S.secret, heardWarning(S.secret, S.gone, (e) => truthOf(S, e).true)) }] : []),
     ...(key.length ? [{ title: 'What mattered', lines: key }] : []),
     ...records(S.secret),
     ...officeRecord(S.secret),
-    ...(cupboard.length ? [{ title: 'The cupboard and the barn', lines: cupboard }] : []),
+    ...(cupboard.length ? [{ title: 'Bought, and written down', lines: cupboard }] : []),
     ...S.seats.slice(1).map((p) => ({ title: N(p.id), id: p.id, lines: [...why(S, p), hidden(S, p)] }))
   ];
 }
@@ -242,6 +247,8 @@ function promises(S,d,data) {
           f = (
             k === 'straight'
               ? !data.find((x) => x.k === 'shirt')?.card?.[m.w]
+              : k === 'tag'
+                ? card.tag === 'take'
               : k === 'stay'
                 ? card.finish === 'stay'
                 : card.treat === 'care'
@@ -256,8 +263,8 @@ function promises(S,d,data) {
 }
 export function asText(S, name, trail, code) {
   const sent = letter(S);
-  return [
-    'RECEIPTS',
+  return inSeason([
+    'RECEIPTS · ' + seasonName(),
     results[S.seats[0].marks.level],
     ...(sent ? ['', 'A letter for ' + N(sent.to), sent.prose, sent.signed, ''] : []),
     ...why(S, S.seats[0]),
@@ -268,7 +275,7 @@ export function asText(S, name, trail, code) {
     ...S.nights.flatMap((_, i) => ['', date(i + 1) + ' · ' + town(i + 1), ...reveal(S,i+1,trail)]),
     code
   ]
-    .join('\n')
+    .join('\n'))
     .replace(/"([^"\n]*)"/g, '“$1”')
     .replace(/(\w)'(\w)/g, '$1’$2');
 }

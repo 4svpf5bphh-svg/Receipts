@@ -1,6 +1,6 @@
 // What happens between the shows: the microphone, ribs, the road, the motel and the bar.
 import { T, SEATS } from './table.js';
-import { ask, change, note, others, seatOf, secret, shuffle, throwFor, tick, trust } from './state.js';
+import { ask, change, here, note, others, seatOf, secret, shuffle, throwFor, tick, trust } from './state.js';
 import { pick } from './dice.js';
 import { incident } from './incidents.js';
 import { caseContents } from './cupboard.js';
@@ -130,9 +130,9 @@ export function* alarm(S) {
 // Something at the motel that is none of your business.
 export function* scenes(S) {
   if (planFor(S) !== 'scene') return;
-  for (const id of SEATS) {
+  for (const id of here(S)) {
     const p = seatOf(S, id);
-    const free = Object.keys(L.scene).filter((k) => !p.scenes.includes(k) && !L.scene[k].cast.includes(id));
+    const free = Object.keys(L.scene).filter((k) => !(S.spring && L.scene[k].winter) && !p.scenes.includes(k) && !L.scene[k].cast.includes(id));
     const key = lot(S, free, 'scene|' + id + '|' + S.day)[0];
     if (!key) continue;
     p.scenes.push(key);

@@ -15,6 +15,7 @@ import { haul } from '../rules/cars.js';
 import { N, town } from '../story/start.js';
 import { VOICE } from '../story/voices/index.js';
 import { role, fixture } from '../story/plain.js';
+import { tagLine } from '../story/season.js';
 import { speeches } from '../story/ordinary.js';
 import { handshake } from '../story/said.js';
 import { programme } from './profile.js';
@@ -106,7 +107,7 @@ export function room(ctx) {
             (b) =>
               '<div>' +
               (b.title ? '★ ' : '') +
-              (b.kind === 'barn' ? N(b.w) + ' v ' + N(b.l) + ' in the barn' :
+              (b.kind === 'loser' ? N(b.w) + ' or ' + (b.l === 'you' ? 'you' : N(b.l)) + ' leaves town' : b.kind === 'barn' ? N(b.w) + ' v ' + N(b.l) + ' in the barn' :
               N(b.w) +
               ' to beat ' +
               (b.l === 'you' ? 'you' : N(b.l))) +
@@ -168,6 +169,10 @@ export function room(ctx) {
       ' in court. Three votes open ' +
       (t.trial === 'you' ? 'your' : 'the') +
       ' case.'
+    : m?.kind === 'tag'
+      ? tagLine(t) + '.'
+    : m?.kind === 'loser'
+      ? 'You or ' + N(m.w === 'you' ? m.l : m.w) + '. One of you leaves town tonight.'
     : m?.kind === 'barn'
       ? 'You face ' + N(m.w === 'you' ? m.l : m.w) + ' in the barn.'
     : m
@@ -202,7 +207,7 @@ export function room(ctx) {
       crew(SEATS.slice(1), (x) => {
         const wants = q.available.includes(x) && q.visitors.some((y) => y.from === x);
         const row = rowMate(pg, x);
-        const label = row ? apart(pg, 'you', x) ? 'won’t speak to you' : 'not speaking to ' + N(row.a === x ? row.b : row.a) : !q.available.includes(x)
+        const label = pg.tonight.home.includes(x) ? 'at home' : row ? apart(pg, 'you', x) ? 'won’t speak to you' : 'not speaking to ' + N(row.a === x ? row.b : row.a) : !q.available.includes(x)
           ? 'visited'
           : wants
             ? 'wants a word'

@@ -28,7 +28,7 @@ export function greeting(S, who, from) {
 
 export function carStoryIndex(pg, id, mate) {
   if (!mate || !T.keepsakes[mate]) return null;
-  const n = pg.nights.slice(0, -1).filter((night) => night.cars[id] === mate).length;
+  const n = (pg.before?.rides[id][mate] || 0) + pg.nights.slice(0, -1).filter((night) => night.cars[id] === mate).length;
   return n < T.social.stories ? n : null;
 }
 export function* roadTrip(S, id) {

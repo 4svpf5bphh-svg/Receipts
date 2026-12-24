@@ -1,5 +1,5 @@
 import { T } from './table.js';
-import { ask, note, secret, throwFor, change, seatOf } from './state.js';
+import { ask, note, sealed, secret, throwFor, change, seatOf } from './state.js';
 import { pick } from './dice.js';
 import { shortage } from './house.js';
 
@@ -17,7 +17,7 @@ export function incident(S, job, near, culprit, details = {}) {
 export function officiate(S, card = {}, cards = {}) {
   const { ref } = S.tonight;
   const matches = S.tonight.matches.filter((m) =>
-    m.kind !== 'cage' && (m.kind !== 'barn' || (cards[m.w]?.finish === 'self' && cards[m.l]?.finish === 'self')));
+    m.kind !== 'cage' && (!sealed(m) || (cards[m.w]?.finish === 'self' && cards[m.l]?.finish === 'self')));
   const out = Object.fromEntries(matches.map((m) => [m.w, card[m.w]]));
   if (!ref) return out;
   if (!Object.values(card).some(Boolean) && matches.length && throwFor(S, 'shirt') < T.wrong) {

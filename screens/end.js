@@ -4,6 +4,9 @@ import { date, town, N } from '../story/start.js';
 import { letter } from '../story/keepsakes.js';
 import { toCode } from '../solo/game.js';
 import { addSeason } from '../solo/past.js';
+import { carry } from '../rules/season.js';
+import { rooms } from '../story/burdens.js';
+import { isSpring } from '../story/calendar.js';
 import { copyText } from './past.js';
 
 export function end({ g, v, view, again }) {
@@ -21,7 +24,7 @@ export function end({ g, v, view, again }) {
       esc(sent.prose) + '</p><p>' + esc(sent.signed) + '</p></article>' + btn('next', 'How it ended'),
       { next: () => view({ letterRead: true }) }, 'cork letter');
   }
-  place(S.gone === 'you' ? 'office' : S.left === 'you' ? 'garage' : S.gone ? 'locker' : 'ring');
+  place(v.i === 0 ? rooms[p.burden] : S.gone === 'you' ? 'office' : S.left === 'you' ? 'garage' : S.gone ? 'locker' : 'ring');
   const sections = summary(S, g.trail).flatMap((s) => {
       const chunks = [[]];
       for (const line of s.lines) {
@@ -38,9 +41,10 @@ export function end({ g, v, view, again }) {
     next = sections[i + 1];
   const leave = () =>
     draw(
-      '<h2>Start a new season?</h2><p>This one is kept under Past seasons, on the first page.</p>' +
-        btn('back', 'Stay on this page') + btn('again', 'Start a new season'),
-      { back: () => view(v), again: () => g.kept.then(again) },
+      '<h2>Go again?</h2><p>This season is kept under Past seasons, on the first page.</p>' +
+        (isSpring() ? '' : btn('spring', 'Carry on in the spring', 'They remember what you did. Your debt comes too')) +
+        btn('again', 'Start a new season', 'Everybody forgets', isSpring() ? '' : 'alt') + '<button class="link" data-a="back">Stay on this page</button>',
+      { back: () => view(v), again: () => g.kept.then(() => again()), spring: () => g.kept.then(() => again(carry(S))) },
       'steps'
     );
   const tick = (x) =>

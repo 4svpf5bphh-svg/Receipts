@@ -1,6 +1,6 @@
 // Something goes wrong on the road. One of the two in the car decides who pays: themselves, or everybody.
 import { T, SEATS } from './table.js';
-import { ask, change, note, seatOf, secret, shuffle, throwFor, tick, trust } from './state.js';
+import { ask, change, here, note, seatOf, secret, shuffle, throwFor, tick, trust } from './state.js';
 import { cover, incident } from './incidents.js';
 import { planFor } from './life.js';
 
@@ -9,7 +9,7 @@ export const canPay = (p, own) => (own.cash ? p.cash >= own.cash : own.over ? p.
 export function* roadTrouble(S) {
   const t = S.tonight;
   if (planFor(S) === 'police' || t.late) return;
-  for (const id of SEATS) {
+  for (const id of here(S)) {
     const mate = t.cars[id] || null;
     if (mate && SEATS.indexOf(mate) < SEATS.indexOf(id)) continue;
     const label = 'road|' + id;

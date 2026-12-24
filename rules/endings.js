@@ -10,7 +10,7 @@ export function aimed(S, p, left = null, going = false) {
     case 'outlaw':
       return p.robs >= T.outlaw;
     case 'receipt':
-      return going ? left === p.pick : p.caughtFor?.includes(p.pick);
+      return going ? left === p.pick : p.caughtFor?.includes(p.pick) || S.loser === p.pick;
     case 'kingmaker':
       return wonBelt(S, p.pick) && left !== p.pick;
     case 'shepherd':
@@ -29,7 +29,7 @@ export const LEVELS = ['defeat', 'minor', 'victory', 'major'];
 export function marks(S, p) {
   const went = S.gone === p.id;
   const paid = went ? S.clear : !p.arrears && !p.slate;
-  const up = went || (S.left !== p.id && alive(S));
+  const up = went || (S.left !== p.id && S.loser !== p.id && alive(S));
   const aim = !!(went ? S.good : aimed(S, p, S.left));
   return { paid, up, aim, level: paid && up ? (aim ? 'major' : 'victory') : aim ? 'minor' : 'defeat' };
 }

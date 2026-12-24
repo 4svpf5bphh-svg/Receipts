@@ -2,6 +2,7 @@ import { N } from './start.js';
 import { WHO } from './people.js';
 import { names, obj } from './plain.js';
 import { record } from './record.js';
+import { missed } from './season.js';
 import { ribTruth, troubles } from './life.js';
 import { promoNote } from './promos.js';
 
@@ -9,6 +10,7 @@ const was = (id) => (id === 'you' ? ' were' : ' was');
 function incident(e, culprit, events) {
   const [a, b] = e.near;
   if (e.job === 'rib') return ribTruth(e, culprit);
+  if (e.job === 'tag') return culprit ? N(culprit) + ' saw ' + (e.victim === 'you' ? 'your' : N(e.victim) + '’s') + ' hand, and let ' + WHO[e.victim].him + ' reach.' : missed(e) + ' An accident.';
   if (e.job === 'road') return N(culprit) + ' let the company pay for ' + troubles[e.kind].noun + '.';
   if (culprit) {
     const who = N(culprit);
@@ -96,6 +98,7 @@ export function diary({ day, log, data, winner, trail, reports, promises, social
     .map(([x]) => x);
   if (packed.length) add(names(packed) + ' packed.');
   for (const e of events) {
+    if (e.k === 'home' && e.home.length) add(names(e.home) + (e.home.length > 1 || e.home.includes('you') ? ' were' : ' was') + ' let off to go home.');
     if (e.k === 'engaged') add(names(e.rang) + ' rang together and got caught.');
     if (e.k === 'bank') add(N(e.who) + ' banked $' + e.n + '.');
     if (e.k === 'blocked') add(N(e.mate) + ' stopped ' + obj(e.id) + ' from ringing.');

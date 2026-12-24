@@ -65,8 +65,21 @@ Somebody drives away in 29% to 41% of seasons.
 
 ## 3. The full season
 
-- **Tag night**, show 7. Your partner reaches for you. Take the tag, or let them reach.
-- **Christmas.** Work, or go home. At most two can go.
-- **New Year's Night.** Loser Leaves Town. After show 9 everybody writes a name.
-- **An ending for each of the six burdens,** for each way that the season can end for you.
-- **The second season,** in the spring of 1985. Whoever you left remembers. What you owe comes with you.
+Built. The numbers are in `rules/table.js` (`tag`, `hotTag`, `christmas`, `home`, `carry`).
+
+- **Tag night, show 7.** Both matches are tag matches. The two who are booked to win are partners, and so are the two who are booked to lose. Your partner reaches for you. Take the tag, or let them reach. If you let them reach, they are dropped twice (a neck box and a back box) and you go up 2 Over. A good hand slips one time in six, and it looks exactly the same. "Take the tag" can be a term in a deal. If fewer than four can wrestle, it is an ordinary night.
+- **The holiday, show 9.** Asked at the end of show 8. Work it for a double envelope, or go home for four boxes. At home you have no envelope, no car and no part in court, and the money is still due. At most two can go. If more ask, the office lets the ones it likes go.
+- **Loser Leaves Town, show 10.** After show 9 everybody writes one name. The two with the most are in it (a tie goes to the one with the least Over). They can't have the tin, the keys or the shirt that night. Each writes who stays. If they agree, it is settled. If both write their own name, it is a real fight, and more boxes wins unless the shirt leans. If both write the other, it is a coin. Whoever loses can't have "Finish on your feet". Whoever came for that person has their Receipt.
+- **Thirty endings** (`story/burdens.js`): six reasons to need the money, and five ways that the season can go for you (paid and stayed, drove off, couldn't pay, left at the garage, lost your town). It is the first page after the result.
+- **The spring of 1985.** "Carry on in the spring" is on the last page of a winter season. What carries over: your reason, half of the trust and the grudges, up to $150 of debt, half of the way back to 3 Over, learned moves, keepsakes and the belt. Whoever was left at the garage starts with a receipt, and below nothing in trust. Everybody gets a new aim, a new body, and one new call. It has its own dates, towns, phone calls and words, and ends on Easter Monday. A replay code holds what was carried over.
+
+### Measured, 1,000 seasons of each
+
+| Player | Major victory | Victory |
+|---|---|---|
+| Reads people right | 25.8% | 27.4% |
+| Can't read anybody | 22.1% | 20.7% |
+| Reads people wrong | 17.1% | 24.8% |
+| Plays like one of the six | 17.4% | 29.9% |
+
+Somebody goes home in about one season in five. The six don't ask once they have packed, so somebody who has gone home is probably staying, and it is fair to work that out. They only keep a promise to write somebody else's name when they already owe more than they have. The others take the money and write their own.

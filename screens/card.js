@@ -3,9 +3,11 @@ import { T } from '../rules/table.js';
 import { hand } from './court.js';
 import { read, crew, portrait } from './steps.js';
 import { draw, btn, face, held, place, esc } from './ui.js';
-import { foeOf, matchOf } from '../rules/state.js';
+import { foeOf, matchOf, partnerOf } from '../rules/state.js';
 import { handshake } from '../story/said.js';
 import { referee } from '../story/plain.js';
+import { boxes } from '../story/season.js';
+import { lastNight } from '../story/calendar.js';
 import { N } from '../story/start.js';
 import { promise, action } from '../story/said.js';
 import { moveName } from '../story/cupboard.js';
@@ -79,6 +81,20 @@ export function card({ pg, q, v, view, go }) {
       '<button data-a="other">' + N(foe) + '<span>If you agree, there’s $20 more in the house.</span></button></div>',
     { back: () => view({ picks, step: step - 1 }), self: () => advance(key, 'self'), other: () => advance(key, 'other') });
   }
+  if (key === 'finish' && bout?.kind === 'loser' && !v.board)
+    return draw('<div class="head"><button data-a="back">‹ Back</button> ' + lastNight() + '</div>' +
+      face(foe, '<h2>Who stays?</h2><p>You each write a name. You have ' + boxes(pg.me.body) + ' boxes left.</p>') +
+      '<div class="opt underneath"><button data-a="self">Me<span>If you both say that, it’s a real fight. More boxes wins.</span></button>' +
+      '<button data-a="other">' + N(foe) + '<span>You leave town. If you both say that, it’s a coin.</span></button></div>',
+    { back: () => view({ picks, step: step - 1 }), self: () => advance(key, 'self'), other: () => advance(key, 'other') });
+  if (key === 'tag' && !v.board) {
+    const mate = partnerOf(t, 'you');
+    return draw('<div class="head"><button data-a="back">‹ Back</button> Your card</div>' +
+      face(mate, '<h2>' + N(mate) + ' reaches for you</h2><p>They’re hurt, and they need you to come in.</p>') +
+      '<div class="opt underneath"><button data-a="take">Take the tag<span>A hand can still slip.</span></button>' +
+      '<button data-a="let">Let them reach<span>They’re dropped twice. You go up ' + T.hotTag + ' Over. It’ll look like a slip.</span></button></div>',
+    { back: () => view({ picks, step: step - 1 }), take: () => advance(key, 'take'), let: () => advance(key, 'let') });
+  }
   const pledged = pg.deals
     .filter((d) => d.day === pg.day)
     .map(handshake)
@@ -91,6 +107,7 @@ export function card({ pg, q, v, view, go }) {
           ? 'Pocket $' + x
           : 'Count it right'
         : k === 'neck' ? ({ small: 'Something small', big: 'Something big' }[x] || esc(moveName(pg, 'you', x)))
+        : k === 'tag' ? { take: 'Take the tag', let: 'Let them reach' }[x]
         : t.ref === 'you'
           ? x
             ? 'For ' + N(x)
@@ -111,7 +128,7 @@ export function card({ pg, q, v, view, go }) {
   else if (key === 'treat') h = held('bumpcard', '<h2>Their neck</h2><p>' + N(foe) + ' comes down in your hands.</p>');
   else if (key === 'finish') h = face(foe, '<h2>The finish</h2><p>Booked to ' + (list[0] === 'stay' ? 'lose' : 'win') + '.</p>');
   else if (match) h = held('refshirt', '<h2>The count</h2><p>' +
-    (match.kind === 'barn' ? N(match.w) + ' and ' + N(match.l) + ' each write a name.' : N(match.w) + ' to beat ' + N(match.l)) + '</p>');
+    (['barn', 'loser'].includes(match.kind) ? N(match.w) + ' and ' + N(match.l) + ' each write a name.' : N(match.w) + ' to beat ' + N(match.l)) + '</p>');
   else if (t.ref === 'you' && !keys.length) h = '<h2>Outside the cage</h2><p>The shirt stays outside.</p>';
   else h = held('tin-open', '<h2>' + title + '</h2><p>A wrong count can leave the tin $20 short.</p>');
   const first = step === 0 && (notice || (thanked && 'He thanks you and writes it down.'));

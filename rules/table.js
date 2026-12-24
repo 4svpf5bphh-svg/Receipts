@@ -16,6 +16,8 @@ export const SHOWS = [
   { date: 25, town: 'calder', hall: 175 },
   { date: 31, town: 'orrin', hall: 125 }
 ];
+// The spring season has the same ten halls. Each number is a day of March 1985, so 38 is Easter Sunday, the 7th of April.
+export const SPRING = [null, 18, 20, 21, 23, 24, 26, 29, 31, 38, 39];
 export const GOODS = {
   boots: { price: 25, uses: 4, public: true },
   tape: { price: 40, public: true },
@@ -43,11 +45,14 @@ export const T = {
     presidente: ['left', 'right', 'right']
   },
   specials: ['cage', 'collar'],
+  sealed: ['barn', 'loser'],
   specialFrom: 4,
   specialGate: 30,
   barn: 5,
   barnAgree: 20,
   barnWin: 2,
+  tag: 7,
+  hotTag: 2,
   collarHurt: 2,
   colour: 20,
   shop: [2, 4, 6, 7],
@@ -75,6 +80,7 @@ export const T = {
   sentenceChoices: 3,
   fine: 5,
   sentences: ['bags', 'announce', 'robe', 'sweep', 'bath'],
+  carry: { trust: 0.5, left: -1, debt: 150, least: 2, most: 6 },
   start: { cash: 30, over: 3, word: 3, office: 3, box: 2, tin: 100 },
   max: 10,
   first: 1,
@@ -108,6 +114,7 @@ export const T = {
   christmas: 9,
   crowd: 60,
   double: 2,
+  home: { most: 2, mend: 4 },
   pay: 10,
   payOver: 5,
   photo: 2,
@@ -119,10 +126,10 @@ export const T = {
     scene: {
       door: { cast: ['ox', 'silk'], does: [{ trust: { silk: 0.6, ox: -0.6 } }, { trust: { silk: 0.6, ox: 0.6 }, body: 'shoulder' }, { trust: { silk: -0.3, ox: -0.3 } }] },
       goose: { cast: ['colt', 'birdie'], does: [{ trust: { colt: 0.6, birdie: -0.3 } }, { trust: { colt: -0.6, birdie: 0.6 } }] },
-      ice: { cast: ['birdie', 'ox'], does: [{ trust: { birdie: 0.6, ox: 0.3 } }, { trust: { birdie: -0.3, ox: 0.3 } }] },
+      ice: { winter: true, cast: ['birdie', 'ox'], does: [{ trust: { birdie: 0.6, ox: 0.3 } }, { trust: { birdie: -0.3, ox: 0.3 } }] },
       radio: { cast: ['presidente'], does: [{ trust: { presidente: 0.6 } }, { trust: { presidente: -0.6 }, over: 1 }] },
       husband: { cast: ['vic'], does: [{ trust: { vic: 0.6 } }, { trust: { vic: -0.6 } }] },
-      snow: { cast: ['colt', 'silk'], does: [{ trust: { colt: 0.6, silk: -0.3 } }, { trust: { colt: -0.6, silk: 0.6 } }] },
+      snow: { winter: true, cast: ['colt', 'silk'], does: [{ trust: { colt: 0.6, silk: -0.3 } }, { trust: { colt: -0.6, silk: 0.6 } }] },
       wash: { cast: ['presidente', 'vic'], does: [{ trust: { presidente: 0.6 } }, { trust: { presidente: -0.6, vic: 0.6 } }] },
       towel: { cast: ['silk'], does: [{ trust: { silk: 0.6 } }, { trust: { silk: -0.6 } }] },
       cards: { cast: ['birdie', 'colt'], does: [{ trust: { birdie: 0.6, colt: -0.3 } }, { trust: { birdie: -0.6, colt: 0.6 } }] },

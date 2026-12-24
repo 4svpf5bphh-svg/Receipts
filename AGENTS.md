@@ -24,7 +24,7 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 15. `spec/15-the-office.md`, with `spec/mock/round-7.html`: fair warning, and the man from the office. **Done, and reviewed**
 16. `spec/16-the-six-talk.md`, with `spec/16-words.md` and `spec/mock/round-8.html`: what the six say, and what they do to each other. **Done, and reviewed**
 
-17. `spec/17-stages.md`: what a season is worth, life on the road, and the full season. **Being built now, in three stages**
+17. `spec/17-stages.md`: what a season is worth, life on the road, and the full season. **Done, in three stages**
 
 Where files 8 to 17 differ from files 1 to 5, they win, and the later one wins over the earlier.
 

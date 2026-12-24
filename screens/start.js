@@ -8,8 +8,19 @@ import { newSave } from '../solo/game.js';
 import { choices } from '../rules/state.js';
 import { T, BURDENS } from '../rules/table.js';
 import { aimName, burdens, target } from '../story/start.js';
+import { setSpring } from '../story/calendar.js';
+import { springBurdens } from '../story/spring.js';
 
+// The season that follows on. The same person is waiting for the money, and everybody remembers.
+export function spring(begin, { print, ...carry }, last) {
+  setSpring(true);
+  $('#top').hidden = false;
+  const save = newSave(String(crypto.getRandomValues(new Uint32Array(1))[0]), 'You');
+  save.setup = { burden: carry.burden.you, print: { ...print, last }, carry };
+  envelopes(save, begin);
+}
 export function start(begin, message, last) {
+  setSpring(false);
   $('#top').hidden = false;
   document.body.dataset.screen = 'start';
   place('arena');
@@ -38,15 +49,16 @@ function envelopes(save, begin) {
   place('locker');
   const two = choices(save.seed, 'you');
   draw(
-    back() +
-      `<p class="say">${burdens[save.setup.burden][2]}</p><h2>Keep one.</h2>
+    (save.setup.carry ? '<p class="lab">Spring 1985</p>' : back()) +
+      `<p class="say">${save.setup.carry ? springBurdens[save.setup.burden][0] : burdens[save.setup.burden][2]}</p><h2>Keep one.</h2>
     <div class="two letters">${two.map((p, i) => btn('pick', aimName(p), (p.aim === 'company' ? 'You stay. Use the bank or the office to stop a getaway. ' : p.aim === 'receipt' ? 'You have to go. ' : 'You can go or stay. ') + target(p), '', i)).join('')}</div>
     <p>${['major', 'victory', 'minor'].map((k) => '<b>' + results[k] + '.</b> ' + levels[k]).join('<br>')}</p>`,
     {
       back: () => start(begin, null, save.setup.print.last),
       pick: (i) => {
         Object.assign(save.setup, two[i]);
-        register(save, begin);
+        if (save.setup.carry) begin(save);
+        else register(save, begin);
       }
     }
   );

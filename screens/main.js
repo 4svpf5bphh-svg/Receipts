@@ -5,7 +5,7 @@ import { results } from '../story/levels.js';
 import { Game, load, keep } from '../solo/game.js';
 import { seenPacking } from '../story/warning.js';
 import { $, always, snd, warm, setLooks, setPacking } from './ui.js';
-import { start } from './start.js';
+import { start, spring } from './start.js';
 import { boiler, relayResponse } from './social.js';
 import { room } from './room.js';
 import { paper } from './paper.js';
@@ -18,6 +18,7 @@ import { road } from './road.js';
 import { phone, outside } from './phone.js';
 import { end } from './end.js';
 import { mic, trouble, boot, rib, fire, scene, bar } from './life.js';
+import { home, names, before } from './season.js';
 import { lookOf } from '../story/looks.js';
 import { SEATS, T } from '../rules/table.js';
 
@@ -44,6 +45,7 @@ const screens = {
   road,
   ring: phone,
   outside,
+  home, names, before,
   mic, trouble, boot, rib, fire, scene, bar,
   end
 };
@@ -65,10 +67,11 @@ function begin(save) {
   keep(save);
   render();
 }
-function again() {
+function again(carry) {
   const last = game.S.end ? results[game.S.seats[0].marks.level] : game.page.me.print?.last;
   game = null;
-  start(begin, null, last);
+  if (carry) spring(begin, carry, last);
+  else start(begin, null, last);
 }
 function render() {
   const g = game,

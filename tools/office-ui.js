@@ -37,7 +37,7 @@ try {
       p.on('pageerror', (e) => errors.push(e.message));
       p.on('response', (r) => { if (r.status() >= 400) errors.push(r.url()); });
       await p.addInitScript((save) => {
-        if (!localStorage.getItem('receipts-call-9')) localStorage.setItem('receipts-call-9', JSON.stringify(save));
+        if (!localStorage.getItem('receipts-call-10')) localStorage.setItem('receipts-call-10', JSON.stringify(save));
       }, fixtures[name]);
       await p.goto(url);
       const pane = p.locator('#pane');

@@ -2,7 +2,7 @@ import { apart } from './rows.js';
 import { compareNotes } from './social.js';
 import { nominate } from './court.js';
 import { T, PARTS } from './table.js';
-import { ask, note, secret, change, seatOf, trust } from './state.js';
+import { ask, isHome, note, secret, change, seatOf, trust } from './state.js';
 import { owes, pin, open, catchOut } from './receipts.js';
 import { settleLook } from './office.js';
 import { caseContents } from './cupboard.js';
@@ -20,6 +20,10 @@ export function* night(S) {
   const plans = {},
     votes = {};
   for (const p of S.seats) {
+    if (isHome(S, p.id)) {
+      plans[p.id] = {};
+      continue;
+    }
     const prices = rooms(S, p);
     plans[p.id] =
       (yield ask(S, p.id, 'night', {
@@ -32,6 +36,10 @@ export function* night(S) {
   }
   // The case on the bed is the one they arrived with. New packing is private.
   for (const p of S.seats) {
+    if (isHome(S, p.id)) {
+      note(S, [p.id], 'slept', { bed: 'home', mate: null });
+      continue;
+    }
     const id = p.id,
       mate = S.tonight.cars[id],
       a = plans[id],
@@ -97,10 +105,12 @@ export function* night(S) {
     const ids = eligible(S, p.id),
       name = plans[p.id].vote;
     votes[p.id] =
-      name === false ? null : ids.includes(name) ? name : ids.sort((a, b) => seatOf(S, b).word - seatOf(S, a).word)[0] || null;
+      name === false || isHome(S, p.id) ? null : ids.includes(name) ? name : ids.sort((a, b) => seatOf(S, b).word - seatOf(S, a).word)[0] || null;
   }
   secret(S, 'cases', { packed: Object.fromEntries(S.seats.map((p) => [p.id, p.packed])) });
   secret(S, 'votes', { votes });
+  // Nobody can be tried on a night when they are at home.
+  if (S.home) for (const a of Object.values(plans)) if (S.home.includes(a.nominate)) a.nominate = null;
   nominate(S, plans);
   elect(S, votes);
 }

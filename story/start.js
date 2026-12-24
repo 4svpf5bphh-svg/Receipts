@@ -1,17 +1,12 @@
 import { wonBelt, topBilling } from '../rules/endings.js';
 import { T, SHOWS } from '../rules/table.js';
 import { WHO, cap } from './people.js';
+import { date, isSpring } from './calendar.js';
+import { springBurdens } from './spring.js';
+export { date };
 export const N = (id) => (id ? cap(WHO[id]?.n || id) : 'Nobody');
 const towns = { orrin: 'St Orrin', lakes: 'The Lakes', calder: 'Port Calder', halloway: 'Halloway', fork: 'Dry Fork' };
 export const town = (d) => towns[SHOWS[d].town];
-export const date = (d) =>
-  new Date(Date.UTC(1984, 11, SHOWS[d].date)).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC'
-  });
-
 export const burdens = {
   family: [
     'Family',
@@ -62,7 +57,10 @@ export const burdens = {
     'The man from the school has two lists. You are on both.'
   ]
 };
-export const dueLine = (day, key) => burdens[key][Object.keys(T.due).indexOf(String(day)) + 3] || 'He has come back for the rest.';
+export const dueLine = (day, key) => {
+  const i = Object.keys(T.due).indexOf(String(day)) + 1;
+  return (i && (isSpring() ? springBurdens[key][i] : burdens[key][i + T.pair])) || 'He has come back for the rest.';
+};
 export const aimNames = {
   climber: 'The Belt',
   outlaw: 'The Outlaw',
@@ -80,7 +78,7 @@ export function target(p) {
   return {
     climber: 'Leave with the belt in the car or hold it at midnight on the last night.',
     outlaw: 'Win ' + count[T.outlaw] + ' matches you were booked to lose.',
-    receipt: 'Drive off and leave ' + x + ' at the garage, or get them caught. Pay what you owe.',
+    receipt: 'Drive off and leave ' + x + ' at the garage, get them caught, or see them lose Loser Leaves Town.',
     kingmaker: 'Get ' + x + ' the belt. Once is enough. Don’t leave them behind.',
     shepherd: 'Give ' + x + ' $' + T.fund + '. Keep them paid up and don’t leave them behind.',
     lastrun: 'From show ' + T.great + ', both go big. Both land safely. Finish as booked.',

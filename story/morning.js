@@ -5,6 +5,7 @@ import { hear, beds, cold } from './ordinary.js';
 import { verb } from './said.js';
 import { obj } from './plain.js';
 import { barFact, heft, nightsOut, ribVictim } from './life.js';
+import { nameTonight } from './season.js';
 import { T } from '../rules/table.js';
 const shared = [
   'Two beds. One electric blanket. The cord reaches neither of them.',
@@ -26,13 +27,14 @@ export function proof(r) {
     y = obj(r.by),
     k = r.proof?.term;
   if (r.why === 'robe') return x + ' ruined ' + (r.by === 'you' ? 'your' : N(r.by) + '’s') + ' robe.';
+  if (r.why === 'left') return x + ' left ' + y + ' at Fallow Cross in December.';
   if (r.why === 'photo') return pictureText(r.proof);
   if (r.why === 'case') return x + ' packed a case.';
   if (r.why === 'attempt') return x + ' tried to leave ' + y + ' at the garage.';
   if (r.why === 'named') return x + ' named ' + y + ' to the office. The case was empty.';
   if (r.why === 'hurt') return x + ' hurt ' + y + ' on purpose.';
   if (r.why === 'caseClaim') return x + ' said something different about ' + N(r.proof.who) + '’s case.';
-  const act = k === 'putInWord' ? 'didn’t' : k === 'name' ? 'wrote another name' : ['open', 'shut'].includes(k)
+  const act = k === 'putInWord' ? 'didn’t' : k === 'name' ? 'wrote another name' : k === 'tag' ? 'let them reach' : ['open', 'shut'].includes(k)
     ? 'voted the other way'
     : k === 'care'
       ? 'failed to protect ' + y
@@ -68,13 +70,13 @@ export function morningNotes(pg) {
     rows = [];
   for (const e of yesterday) {
     if (e.unpacked) continue;
-    if (e.k === 'slept') {
+    if (e.k === 'slept' && e.bed !== 'home') {
       const list = { half: shared, bed: beds, out: nightsOut }[e.bed] || cold;
       const index = pg.log.filter((x) => x.k === 'slept' && x.bed === e.bed).length - 1;
       const detail = list[index % list.length];
       const rib = yesterday.find((x) => x.k === 'trouble' && x.job === 'rib' && x.victim === 'you');
       if (rib) rows.push(ribVictim[rib.kind]);
-      else if (e.mate && !pg.log.some((x) => x.k === 'slept' && x.mate === e.mate && x.day < e.day)) rows.push(hear[e.mate]);
+      else if (e.mate && !pg.met?.includes(e.mate) && !pg.log.some((x) => x.k === 'slept' && x.mate === e.mate && x.day < e.day)) rows.push(hear[e.mate]);
       else rows.push(detail);
     }
     if (e.k === 'heft' && e.how === 'bar') rows.push(heft(e));
@@ -85,5 +87,6 @@ export function morningNotes(pg) {
     if (e.k === 'moved') rows.push('Your case has been moved.');
   }
   if (pg.me.changes.some((e) => e.day === pg.day - 1 && e.why === 'bar' && e.k === 'over')) rows.push('You turned a man’s neck until it stopped. “There’s another inch,” you told him.');
+  if (pg.day === T.last - 1) rows.push(nameTonight);
   return rows;
 }

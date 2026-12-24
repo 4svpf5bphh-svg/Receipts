@@ -1,11 +1,12 @@
 import { report, reportSource } from '../rules/social.js';
 import { apart } from '../rules/rows.js';
 import { T, AIMS, NAMED } from '../rules/table.js';
-import { others, foeOf, matchOf, later } from '../rules/state.js';
+import { others, foeOf, matchOf, later, sealed } from '../rules/state.js';
 import { lines, cashOf, valid } from '../rules/deals.js';
 import { pick, hash } from '../rules/dice.js';
 import { W } from './temper.js';
 import { roll, score, rumour, witnessed, wearing } from './worth.js';
+import { hopeless } from './season.js';
 import { card } from './mind.js';
 
 export function say(pg, t, k, who, to, key) {
@@ -70,7 +71,7 @@ export function say(pg, t, k, who, to, key) {
   if (k === 'plan') {
     const action = card(pg, t),
       m = matchOf(pg.tonight, id);
-    const expected = m?.kind === 'barn' ? 'other' : m ? (m.w === id ? 'light' : 'stay') : pg.tonight.ref === id ? 'straight' : 'count';
+    const expected = sealed(m) ? 'other' : m ? (m.w === id ? 'light' : 'stay') : pg.tonight.ref === id ? 'straight' : 'count';
     const officiating = pg.tonight.ref === id;
     const job = officiating
       ? (pg.tonight.matches.some((match) => action[match.w]) ? 'bend' : 'straight')
@@ -83,7 +84,7 @@ export function approach(pg, t) {
   const p = pg.me,
     id = p.id,
     foe = foeOf(pg.tonight, id),
-    candidates = others(id).filter((x) => !apart(pg, id, x));
+    candidates = others(id).filter((x) => !apart(pg, id, x) && !pg.tonight.home.includes(x));
   const rides = {};
   if (pg.day >= T.cars) for (const x of candidates) rides[x] = score(pg, x) - W.threshold;
   const gift =
@@ -104,7 +105,11 @@ export function approach(pg, t) {
       return { to, offer: { give: [special], want: [special] }, rides };
     want.push('care');
     give.push('care');
-    if (!gift) {
+    if (matchOf(pg.tonight, id).kind === 'loser') {
+      // Money for your name on his slip. It's the last chance to spend it.
+      const price = T.now.filter((n) => p.cash - p.arrears >= n).at(-1);
+      if (price) return { to, offer: { give: ['now' + price], want: ['name'] }, rides };
+    } else if (!gift) {
       want.push(lines(pg, id, to)[0]);
       give.push(lines(pg, to, id)[0]);
     }
@@ -142,7 +147,8 @@ export function respond(q, t) {
   }
   const car = ride ? score(pg, q.to) : 0;
   if (ride && car <= W.threshold) return { no: 'trust', rumour: rumour(pg, q.to)?.by };
-  const trust = p.trust[q.to];
+  const trust = p.trust[q.to],
+    last = matchOf(pg.tonight, p.id)?.kind === 'loser';
   const value = (k, getting) => {
     const n = cashOf(k);
     if (n) return (n / W.money) * (getting && k.startsWith('after') ? Math.max(0, W.discount + trust * W.favour) : 1);
@@ -155,6 +161,7 @@ export function respond(q, t) {
     if (k === 'quiet' || k === 'tear') return W.pressure;
     if (k === 'unpack') return p.packed && !getting ? W.pressure : 1;
     if (['vote', 'open', 'shut'].includes(k)) return getting ? Math.max(0, W.discount + trust * W.favour) : W.discount;
+    if (k === 'name' && !getting && last) return hopeless(p) ? 1 : roll(pg, 'bluff') < t.honest ? T.max : W.pressure;
     if (k === 'stay' && p.aim === 'outlaw' && !getting) return W.pressure;
     return 1;
   };

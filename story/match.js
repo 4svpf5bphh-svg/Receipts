@@ -1,6 +1,7 @@
 import { moveName, tapeNames } from './cupboard.js';
 import { printed } from './programme.js';
 import { names, obj } from './plain.js';
+import { loserResult, loserStart, missed, misses, tagBeats } from './season.js';
 import { N } from './start.js';
 
 const opening = [
@@ -64,6 +65,7 @@ function fin(pg, id) {
   return move.fin.replace(/^The /, 'the ');
 }
 export function result(pg, r) {
+  if (r.kind === 'loser') return 'Loser Leaves Town. ' + loserResult(r);
   if (r.kind === 'barn') {
     if (!r.win) return 'Forty minutes in the barn. Nobody wins.';
     return N(r.win) + (r.win === 'you' ? ' win' : ' wins') +
@@ -111,7 +113,8 @@ export function beats(pg) {
     const x = w === 'you' ? l : w;
     const history = pg.nights.slice(0, -1).flatMap((n) => n.results);
     const tape = pg.log.findLast((e) => e.k === 'gear' && e.item === 'tape' && [w, l].includes(e.who));
-    const start = bout.kind === 'barn' ? 'The tractor takes up one corner. The dog goes to sleep.'
+    const start = bout.kind === 'loser' ? loserStart
+      : bout.kind === 'barn' ? 'The tractor takes up one corner. The dog goes to sleep.'
       : bout.kind === 'collar' ? 'The chain lies between you. The bell goes.'
       : bout.kind === 'cage' ? 'The door shuts. The shirt stays outside.'
       : tape ? tapeNames[tape.tape] + ' music over the loudspeaker. ' + N(tape.who) + ' comes through the curtain.'
@@ -123,7 +126,11 @@ export function beats(pg) {
       { text: fall(pg, history, x, 'you', necks.you, bout.moves?.you, bout.boots?.includes('you')) },
       { text: fall(pg, history, 'you', x, necks[x], bout.moves?.[x], bout.boots?.includes(x)) }
     );
-    if (bout.kind === 'barn') {
+    if (bout.kind === 'loser') {
+      list.push({ text: bout.coin ? 'Neither of you will win it. The man from the office climbs in with a coin.' : bout.fight ? 'Nobody’s staying down. It stops looking like a match. The hall goes quiet.' : 'You both know how it goes. You take your time over it.' });
+      if (!bout.coin) for (const n of ['One.', 'Two.']) count(n);
+      list.push({ text: loserResult(bout) + (bout.title ? ' The belt too.' : ''), count: !bout.coin, delay: true });
+    } else if (bout.kind === 'barn') {
       list.push({ text: bout.fight ? 'Both come up swinging beside the hay bales.' : 'The hay bales move. The dog stays where it is.' });
       if (win) {
         count('One. Straw sticks to the hand.', false, { barn: true });
@@ -131,6 +138,7 @@ export function beats(pg) {
         count('Three. ' + result(pg, bout), true, { barn: true });
       } else list.push({ text: result(pg, bout) });
     } else {
+      for (const text of tagBeats(pg, n)) list.push({ text });
       list.push(cover(pg, w, l, hold));
       const fast = lean === w,
         restart = lean === l;
@@ -164,7 +172,8 @@ export function beats(pg) {
   for (const r of n.results)
     if (r !== bout) {
       const hurt = Object.keys(r.necks).filter((id) => !['small', 'big'].includes(r.necks[id]));
-      list.push({ kind: r.kind, text: N(r.w) + ' v ' + N(r.l), second: result(pg, r) + (hurt.length ? ' ' + names(hurt) + ' got hurt.' : '') });
+      list.push({ kind: r.kind, text: N(r.w) + ' v ' + N(r.l), second: result(pg, r) + (hurt.length ? ' ' + names(hurt) + ' got hurt.' : '') +
+        (r.kind === 'tag' ? misses(pg).filter((e) => [r.w, r.l].includes(e.near[0]) && e.victim !== 'you').map((e) => ' ' + missed(e)).join('') : '') });
     }
   return list;
 }

@@ -1,5 +1,5 @@
 import { T } from './table.js';
-import { note, seatOf, matchOf, foeOf } from './state.js';
+import { note, sealed, seatOf, matchOf, foeOf, partnerOf } from './state.js';
 import { change } from './state.js';
 import { open, owes } from './receipts.js';
 import { ride, stranded } from './cars.js';
@@ -15,10 +15,11 @@ export function lines(pg, a, b) {
     p = pg.me?.id === a ? pg.me : !pg.me ? seatOf(pg, a) : null;
   if (foeOf(t, a) === b) {
     const m = matchOf(t, a);
-    out.push(m.kind === 'barn' ? 'name' : m.l === a ? 'stay' : 'light', 'care');
-    if (pg.day >= T.specialFrom && m.kind !== 'barn')
+    out.push(sealed(m) ? 'name' : m.l === a ? 'stay' : 'light', 'care');
+    if (pg.day >= T.specialFrom && !T.sealed.concat('tag').includes(m.kind))
       out.push(...T.specials.filter((k) => !(k === 'collar' && m.title) && !pg.nights.some((n) => n.matches.some((x) => x.kind === k))));
   }
+  if (partnerOf(t, a) === b) out.push('tag');
   if (t.ref === a && matchOf(t, b)?.kind !== 'cage' && matchOf(t, b)) out.push('bend', 'straight');
   if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b, pg)) out.push('ride');
   if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');

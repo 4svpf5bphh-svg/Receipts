@@ -11,7 +11,7 @@ export function writeName(pg) {
     suspicion(pg, id) -
     W.riskCourt * p.trust[id];
   const options = pg.seats
-    .filter((x) => x.id !== p.id && !x.caught)
+    .filter((x) => x.id !== p.id && !x.caught && !pg.home.includes(x.id))
     .map(({ id }) => ({ id, score: (frame ? -1 : 1) * risk(id) + roll(pg, 'jury|' + id) * W.noiseCourt }));
   return options.sort((a, b) => b.score - a.score)[0]?.id || null;
 }

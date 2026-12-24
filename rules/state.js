@@ -8,6 +8,15 @@ export const foeOf = (t, id) => {
   const m = matchOf(t, id);
   return m && (m.w === id ? m.l : m.w);
 };
+export const sealed = (m) => T.sealed.includes(m?.kind);
+// On tag night the two who are booked to win are partners, and so are the two who are booked to lose.
+export const partnerOf = (t, id) => {
+  const m = matchOf(t, id),
+    other = m?.kind === 'tag' && t.matches.find((x) => x !== m);
+  return other ? (m.w === id ? other.w : other.l) : null;
+};
+export const isHome = (S, id) => !!S.home?.includes(id) && S.day === T.christmas;
+export const here = (S) => SEATS.filter((id) => !isHome(S, id));
 export const hurts = (p) => PARTS.reduce((n, k) => n + T.start.box - p.body[k], 0);
 export const later = (day) =>
   Object.entries(T.due)
@@ -102,6 +111,7 @@ export function newTour(seed, setup = {}) {
       changes: []
     });
   }
+  S.carry = setup.carry || null;
   return S;
 }
 // Public events have no global serial numbers. Even gaps in them would reveal private events.
@@ -148,6 +158,9 @@ export function page(S, id) {
     bank: S.bank,
     belt: S.belt,
     tonight: t && { ...t, cars: { ...t.cars } },
+    met: Object.keys(S.before?.rides[id] || {}),
+    home: S.home || [],
+    pair: S.pair || null,
     nights: S.nights.slice(),
     log: visible(S.log, id),
     rows: S.rows.slice(),
@@ -187,7 +200,7 @@ export function look(S) {
   for (const p of S.seats)
     for (const q of S.seats) {
       const label = 'look|' + p.id + '|' + q.id;
-      if (p === q) continue;
+      if (p === q || isHome(S, p.id) || isHome(S, q.id)) continue;
       const sign = q.packed && !q.caught && throwFor(S, label + '|case') < T.clue;
       if (!sign && throwFor(S, label) >= T.notice) continue;
       const h = throwFor(S, label + '|kind'),

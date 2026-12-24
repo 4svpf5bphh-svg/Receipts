@@ -2,6 +2,7 @@
 import { stopFilm } from './film.js';
 import * as snd from './sound.js';
 import { WHO } from '../story/people.js';
+import { inSeason, isSpring } from '../story/calendar.js';
 export const $ = (q) => document.querySelector(q);
 const pane = $('#pane'),
   PLACE = {
@@ -34,7 +35,8 @@ const pane = $('#pane'),
     collector: 'collector',
     beltUp: 'belt-up',
     board: 'board',
-    fire: 'firealarm'
+    fire: 'firealarm',
+    ward: 'hospital'
   };
 const SOUND = {
   cupboard: 'locker',
@@ -61,7 +63,8 @@ const SOUND = {
   collector: 'locker',
   beltUp: 'ring',
   board: 'locker',
-  fire: 'motel'
+  fire: 'motel',
+  ward: 'motel'
 };
 const PEOPLE = Object.keys(WHO).filter((k) => WHO[k].full && k !== 'you'),
   ITEMS = ['receipt', 'refshirt', 'tin-open', 'bumpcard'];
@@ -92,6 +95,8 @@ export const warm = async () => {
   for (const f of ITEMS) new Image().src = `art/items/${f}.jpg`;
 };
 export async function place(k) {
+  // The town is under snow in its picture. In the spring it rains instead.
+  if (k === 'town' && isSpring()) k = 'motel';
   if (requested !== k) stopFilm();
   requested = k;
   document.body.dataset.place = k;
@@ -137,7 +142,7 @@ export const mem = (l) => (l.length ? `<div class="rem"><b>You remember...</b>${
 let acts = {},
   busy = false;
 function contents(html) {
-  pane.innerHTML = html;
+  pane.innerHTML = inSeason(html);
   const nodes = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
   while (nodes.nextNode())
     nodes.currentNode.data = nodes.currentNode.data.replace(/"([^"]*)"/g, '“$1”').replace(/(\w)'(\w)/g, '$1’$2');

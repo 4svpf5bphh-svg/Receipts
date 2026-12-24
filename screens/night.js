@@ -89,7 +89,7 @@ export function night({ pg, q, go }) {
                 ? ' has it tonight'
                 : x === pg.belt && T.titles.includes(pg.day + 1)
                   ? ' defends the belt'
-                  : ' is out')
+                  : pg.pair?.includes(x) ? ' is in Loser Leaves Town' : ' is out')
         );
       return panel(
         'Who gets the tin tomorrow?',
@@ -195,7 +195,7 @@ export function night({ pg, q, go }) {
         row(
           'pick',
           N(receipts[i].on),
-          { case: 'Packed', word: 'Broken promise', hurt: 'Hurt', attempt: 'Tried to leave', named: 'False report', caseClaim: 'What they said about the case', photo: 'The picture', robe: 'Ruined the robe' }[
+          { case: 'Packed', word: 'Broken promise', hurt: 'Hurt', attempt: 'Tried to leave', named: 'False report', caseClaim: 'What they said about the case', photo: 'The picture', left: 'Left me at the garage', robe: 'Ruined the robe' }[
             receipts[i].why
           ],
           '›',

@@ -19,7 +19,7 @@ export function route({ pg, go }) {
     .filter(([a, b]) => a < b)
     .map(([a, b]) => '<p class="got">' + small(a) + small(b) + names([a, b]) + ' carry $' + haul(pg, a).value + '.</p>');
   draw(
-    '<h2>You have the keys</h2><p>A late truck skips the garage. Snow can do it too.</p>' +
+    '<h2>You have the keys</h2><p>A late truck skips the garage. The weather can do it too.</p>' +
       cars.join('') +
       btn('short', 'Go straight there', 'On time earns 1 Office') +
       btn('long', 'Take the long way', 'Company loses $20'),

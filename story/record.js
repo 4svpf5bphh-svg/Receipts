@@ -28,7 +28,7 @@ function line({ ask, a, page: pg, to, offer, who, short }) {
     case 'card': {
       const foe = foeOf(pg.tonight, 'you');
       const m = matchOf(pg.tonight, 'you');
-      if (m?.kind === 'barn') return 'In the barn you wrote ' + (a.finish === 'self' ? 'your name' : N(foe)) + '.';
+      if (['barn', 'loser'].includes(m?.kind)) return (m.kind === 'barn' ? 'In the barn' : 'On the last night') + ' you wrote ' + (a.finish === 'self' ? 'your name' : N(foe)) + '.';
       if (m?.kind === 'collar') return 'In the collar with ' + N(foe) + ', you chose to ' + (a.treat === 'hurt' ? 'hurt them.' : 'pull.');
       if (foe)
         return (

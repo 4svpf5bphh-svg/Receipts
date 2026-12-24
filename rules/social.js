@@ -1,6 +1,6 @@
 import { T, SEATS } from './table.js';
 import { pick } from './dice.js';
-import { note, seatOf, secret, throwFor, trust } from './state.js';
+import { here, note, seatOf, secret, throwFor, trust } from './state.js';
 import { apart, makePeace, pairKey } from './rows.js';
 
 const sameFields = (a, b, keys) => keys.every((k) => (a[k] ?? null) === (b[k] ?? null));
@@ -47,7 +47,7 @@ export function overhear(S, id, { a, b, said }) {
 
 export const relayOut = (S, id) => S.relays.some((m) => m.day === S.day && m.from === id);
 export const relayIn = (S, id) => S.relays.some((m) => m.day === S.day && m.to === id);
-export const relayTargets = (S, from, runner) => SEATS.filter((id) => ![from, runner].includes(id) && !relayIn(S, id) && !apart(S, runner, id));
+export const relayTargets = (S, from, runner) => here(S).filter((id) => ![from, runner].includes(id) && !relayIn(S, id) && !apart(S, runner, id));
 export const pendingRelay = (S, runner, to) => S.relays.find((m) =>
   m.day === S.day && !m.state && m.runner === runner && (!to || m.to === to));
 

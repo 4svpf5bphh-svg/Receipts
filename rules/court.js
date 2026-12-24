@@ -1,10 +1,10 @@
 import { SEATS, T } from './table.js';
-import { ask, page, change, others, seatOf, note, secret, shuffle, trust } from './state.js';
+import { ask, here, isHome, page, change, others, seatOf, note, secret, shuffle, trust } from './state.js';
 import { open, catchOut } from './receipts.js';
 import { caseContents } from './cupboard.js';
 import { settle, sides } from './deals.js';
 
-const order = (s, tag) => shuffle(SEATS, s.seed + '|' + s.day + '|' + tag);
+const order = (s, tag) => shuffle(here(s), s.seed + '|' + s.day + '|' + tag);
 const past = (s, k) => s.log.map((x) => x.event).filter((e) => e.k === k);
 export function* smallCourt(s) {
   if (!T.court.includes(s.day)) return;
@@ -82,7 +82,7 @@ export function* hear(s) {
   const { who, count } = folded;
   if (!who || seatOf(s, who).caught) {
     note(s, 'all', 'folded', { who });
-    for (const id of SEATS) yield ask(s, id, 'folded');
+    for (const id of here(s)) yield ask(s, id, 'folded');
     return;
   }
   s.tonight.trial = who;
@@ -108,7 +108,7 @@ export function* hear(s) {
       break;
     }
   }
-  for (const id of SEATS) {
+  for (const id of here(s)) {
     const receipts = open(s, id, who);
     if (!receipts.length) continue;
     const i = yield ask(s, id, 'bench', { receipts: receipts.map((r) => ({ ...r })) });
@@ -117,7 +117,7 @@ export function* hear(s) {
     r.open = false;
     note(s, 'all', 'bench', { by: id, on: who, why: r.why, proof: r.proof, earned: r.day });
   }
-  for (const id of SEATS) yield ask(s, id, 'hearing');
+  for (const id of here(s)) yield ask(s, id, 'hearing');
 }
 export function* verdict(s, votes) {
   const who = s.tonight.trial;
@@ -144,7 +144,7 @@ export function* verdict(s, votes) {
     for (const x of hands) change(s, seatOf(s, x), 'word', -1, 'court');
   }
   delete s.tonight.trial;
-  for (const id of SEATS) yield ask(s, id, 'hands');
+  for (const id of here(s)) yield ask(s, id, 'hands');
   const speaker = past(s, 'witness').find((e) => e.day === s.day && e.against)?.by;
   if (opened && !packed && speaker) {
     const choices = shuffle(T.sentences, s.seed + '|sentence|' + s.day).slice(0, T.sentenceChoices);
@@ -154,5 +154,5 @@ export function* verdict(s, votes) {
 }
 export function serve(s) {
   const sentence = past(s, 'sentence').find((e) => e.day === s.day - 1);
-  if (sentence) note(s, 'all', 'served', { who: sentence.who, task: sentence.task });
+  if (sentence && !isHome(s, sentence.who)) note(s, 'all', 'served', { who: sentence.who, task: sentence.task });
 }

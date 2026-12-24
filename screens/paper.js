@@ -6,6 +6,8 @@ import { date, town, N } from '../story/start.js';
 import { price } from '../story/plain.js';
 import { morningNotes } from '../story/morning.js';
 import { towns } from '../story/ordinary.js';
+import { when } from '../story/calendar.js';
+import { springTowns } from '../story/spring.js';
 import { notices, pinned } from './notes.js';
 import { ribHead } from '../story/life.js';
 import { back } from './steps.js';
@@ -56,16 +58,21 @@ export function paper({ pg, go, v, view }) {
   if (v.board) return notices(pg, lesson, true);
   if (!v.paper) {
     const bed = pg.log.findLast((e) => e.k === 'slept');
-    place({ car: 'carnight', out: 'town' }[bed?.bed] || 'room');
+    // A long night is read in two goes.
+    const notes = [[]];
+    for (const x of morningNotes(pg)) {
+      if (notes.at(-1).length && notes.at(-1).concat(x).join(' ').length > 170) notes.push([]);
+      notes.at(-1).push(x);
+    }
+    const more = (v.note || 0) < notes.length - 1;
+    place({ car: 'carnight', out: 'town', home: 'car' }[bed?.bed] || 'room');
     return draw(
       (pg.log.some((e) => e.day === d - 1 && e.k === 'case' && !e.boot && e.packed) ? item('packed', 'big') : '') + '<h2>' +
-        (bed?.mate ? 'You shared with ' + N(bed.mate) : ({ bed: 'A room of your own', out: 'You went out' }[bed?.bed] || 'You slept in the car')) +
+        (bed?.mate ? 'You shared with ' + N(bed.mate) : ({ bed: 'A room of your own', out: 'You went out', home: 'You drove back overnight' }[bed?.bed] || 'You slept in the car')) +
         '</h2>' +
-        morningNotes(pg)
-          .map((x) => '<p class="say">' + esc(x) + '</p>')
-          .join('') +
-        btn('wake', 'Get up'),
-      { wake: () => view({ paper: true }) }
+        notes[v.note || 0].map((x) => '<p class="say">' + esc(x) + '</p>').join('') +
+        btn('wake', more ? 'Go on' : 'Get up'),
+      { wake: () => view(more ? { note: (v.note || 0) + 1 } : { paper: true }) }
     );
   }
   place('town');
@@ -82,7 +89,7 @@ export function paper({ pg, go, v, view }) {
       '</span></div><h3>' +
       esc(headline(pg)) +
       '</h3><p>' +
-      towns[d - 1] +
+      when(towns, springTowns)[d - 1] +
       '</p>' + news + '</div>' +
       btn('room', board ? 'Read the board' : d === T.cars ? 'What’s the call?' : 'Go in'),
     { room: board ? () => view({ board: true }) : lesson },

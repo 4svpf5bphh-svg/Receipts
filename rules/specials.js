@@ -1,5 +1,5 @@
 import { T, PARTS } from './table.js';
-import { change, tick, note, secret, seatOf, shuffle, throwFor } from './state.js';
+import { change, tick, note, sealed, secret, seatOf, shuffle, throwFor } from './state.js';
 import { open, owes } from './receipts.js';
 import { use } from './cupboard.js';
 import { settle, sides } from './deals.js';
@@ -41,7 +41,7 @@ export function collar(S, p, q, answer) {
 export function barn(S, r, w, l, cards, lean) {
   const a = cards[w.id].finish === 'other' ? l.id : w.id;
   const b = cards[l.id].finish === 'other' ? w.id : l.id;
-  secret(S, 'barn', { names: { [w.id]: a, [l.id]: b } });
+  secret(S, 'barn', { kind: r.kind, names: { [w.id]: a, [l.id]: b } });
   if (a === b) {
     r.win = a;
     r.points += T.barnAgree + T.finish;
@@ -64,7 +64,13 @@ export function barn(S, r, w, l, cards, lean) {
       tick(S, p, 'knee');
       change(S, p, 'over', p.id === r.win ? T.barnWin : -1, 'barn');
     }
+  } else if (r.kind === 'loser') {
+    r.win = shuffle([w.id, l.id], S.seed + '|coin')[0];
+    r.coin = true;
   } else r.win = null;
+  if (r.kind !== 'loser') return;
+  S.loser = r.win === w.id ? l.id : w.id;
+  if (r.title) S.belt = r.win;
 }
 
 export function colour(S, r, w, l, cards) {
@@ -81,7 +87,7 @@ export function colour(S, r, w, l, cards) {
 export function colourResult(S, r, w, l) {
   if (!r.colour) return;
   for (const p of [w, l]) {
-    const held = r.kind !== 'barn' && p.id === r.l && (r.hold || r.lean === r.w);
+    const held = !sealed(r) && p.id === r.l && (r.hold || r.lean === r.w);
     if (r.colour.includes(p.id) && !held) change(S, p, 'over', 1, 'colour');
     const other = r.colour.find((id) => id !== p.id);
     if (!use(p, 'robe')) continue;

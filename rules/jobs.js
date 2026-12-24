@@ -1,5 +1,5 @@
-import { T, SEATS } from './table.js';
-import { seatOf, shuffle } from './state.js';
+import { T } from './table.js';
+import { here, sealed, seatOf, shuffle } from './state.js';
 export const eligible = (pg, id) =>
   pg.seats
     .filter(
@@ -8,6 +8,7 @@ export const eligible = (pg, id) =>
         !p.caught &&
         p.id !== pg.tonight?.tin &&
         !p.missing &&
+        !pg.pair?.includes(p.id) &&
         p.out !== pg.day + 1 &&
         !(T.titles.includes(pg.day + 1) && p.id === pg.belt)
     )
@@ -23,7 +24,10 @@ export function morning(S) {
   const first = S.day === T.first,
     title = T.titles.includes(S.day),
     previous = S.tonight?.keys;
-  const active = SEATS.filter((x) => seatOf(S, x).out !== S.day);
+  // Nothing keeps those two out of the ring on the last night, and they can't have a job as well.
+  const named = (S.day === T.last && S.pair) || [];
+  const kind = S.day === T.barn ? 'barn' : S.day === T.tag ? 'tag' : null;
+  const active = here(S).filter((x) => seatOf(S, x).out !== S.day && !named.includes(x));
   const tin = first
     ? lot(
         S,
@@ -46,25 +50,29 @@ export function morning(S) {
       ),
       'keys'
     ).sort((a, b) => seatOf(S, b).office - seatOf(S, a).office)[0] || null;
-  const pool = lot(
-    S,
-    active.filter((x) => x !== tin && x !== keys),
-    'card'
-  );
+  const pool = [
+    ...named,
+    ...lot(
+      S,
+      active.filter((x) => x !== tin && x !== keys),
+      'card'
+    )
+  ];
   const shirt = pool
-    .filter((x) => !(title && x === S.belt) && !(first && ['you', 'vic'].includes(x)))
+    .filter((x) => !named.includes(x) && !(title && x === S.belt) && !(first && ['you', 'vic'].includes(x)))
     .sort((a, b) => seatOf(S, a).shirts - seatOf(S, b).shirts);
   let ref = pool.length > T.wrestlers ? shirt[0] : null;
   const ring = pool.filter((x) => x !== ref);
-  if (S.day === T.barn && ring.length < T.wrestlers) {
+  if (kind && ring.length < T.wrestlers) {
     ring.push(...[keys, tin].filter(Boolean).slice(0, T.wrestlers - ring.length));
     ref = [tin, keys].find((id) => id && !ring.includes(id)) || null;
   }
   if (ref) seatOf(S, ref).shirts++;
   if (first) ring.sort((a, b) => Number(['you', 'vic'].includes(b)) - Number(['you', 'vic'].includes(a)));
-  if (title) ring.sort((a, b) => Number(b === S.belt) - Number(a === S.belt) || seatOf(S, b).over - seatOf(S, a).over);
+  if (title) ring.sort((a, b) => Number(named.includes(b)) - Number(named.includes(a)) || Number(b === S.belt) - Number(a === S.belt) || seatOf(S, b).over - seatOf(S, a).over);
   const matches = [];
-  const desired = (id) => S.day !== T.barn ? seatOf(S, id).booking?.kind : null;
+  const isTitle = (w, l) => title && matches.length === Number(!!named.length && !named.includes(S.belt)) && (!S.belt || [w, l].includes(S.belt));
+  const desired = (id) => S.day !== T.barn && !named.includes(id) ? seatOf(S, id).booking?.kind : null;
   const clashes = (a, b) => desired(a) && desired(a) === desired(b);
   while (ring.length >= T.pair && matches.length < T.bouts) {
     if (clashes(ring[0], ring[1])) {
@@ -78,13 +86,16 @@ export function morning(S) {
       const rank = (id) => desired(id) === 'push' ? 1 : desired(id) === 'bury' ? -1 : 0;
       return rank(b) - rank(a) || Number(y.booked === 'lose') - Number(x.booked === 'lose') || y.over - x.over;
     });
-    matches.push({ w, l, ...(S.day === T.barn ? { kind: 'barn' } : {}), title: title && !matches.length && (!S.belt || [w, l].includes(S.belt)) });
+    const m = { w, l, ...(named.includes(w) ? { kind: 'loser' } : kind ? { kind } : {}), title: isTitle(w, l) };
+    matches.push(m);
     for (const id of [w, l]) {
       const p = seatOf(S, id);
       if (desired(id) && !--p.booking.left) p.booking = null;
     }
-    seatOf(S, w).booked = S.day === T.barn ? null : 'win';
-    seatOf(S, l).booked = S.day === T.barn ? null : 'lose';
+    seatOf(S, w).booked = sealed(m) ? null : 'win';
+    seatOf(S, l).booked = sealed(m) ? null : 'lose';
   }
-  S.tonight = { tin, keys, ref, matches, cars: {}, speech: first ? lot(S, [0, 1, T.pair], 'speech')[0] : null };
+  // It takes four to make a tag match. With fewer it is an ordinary night.
+  if (S.day === T.tag && matches.length < T.bouts) for (const m of matches) delete m.kind;
+  S.tonight = { tin, keys, ref, matches, cars: {}, home: S.day === T.christmas ? S.home || [] : [], speech: first ? lot(S, [0, 1, T.pair], 'speech')[0] : null };
 }

@@ -34,6 +34,7 @@ export function routes() {
             mic: { kind: 'sell' },
             trouble: 'chose' in game.q ? null : { self: false },
             boot: game.q.opened ? null : 'mine',
+            names: names ? { who: 'vic' } : null,
             fire: game.q.left ? null : { bring: true },
             scene: 'reply' in game.q ? null : { reply: 0 }
           }[ask] ?? null

@@ -1,6 +1,6 @@
 import { hear } from './court.js';
 import { T, SEATS } from './table.js';
-import { ask, note, others, seatOf, secret, shuffle } from './state.js';
+import { ask, here, note, others, seatOf, secret, shuffle } from './state.js';
 import { shake, valid } from './deals.js';
 import { morningChoice } from './cupboard.js';
 import { ride } from './cars.js';
@@ -147,20 +147,21 @@ function* visit(S, a, b, opening, resume, tell) {
 }
 export function* talking(S) {
   S.talkStart = S.log.length;
+  const everyone = here(S);
   const plans = {},
     pending = {},
     met = {},
     later = [];
-  const order = shuffle(SEATS, S.seed + '|' + S.day + '|visits');
-  for (const id of SEATS) {
+  const order = shuffle(everyone, S.seed + '|' + S.day + '|visits');
+  for (const id of everyone) {
     plans[id] = (yield ask(S, id, 'approach')) || {};
     pending[id] = [];
     met[id] = [];
   }
-  for (const id of SEATS) if (plans[id].morning) yield* morningChoice(S, id, plans[id].morning);
+  for (const id of everyone) if (plans[id].morning) yield* morningChoice(S, id, plans[id].morning);
   yield* hear(S);
   startRows(S);
-  const free = (a, b) => others(a).includes(b) && !met[a].includes(b) && !apart(S, a, b);
+  const free = (a, b) => everyone.includes(b) && a !== b && !met[a].includes(b) && !apart(S, a, b);
   const paused = {}, boilerUsed = new Set();
   function* meet(a, b, offer, tell) {
     const key = a + '|' + b;
@@ -177,7 +178,7 @@ export function* talking(S) {
   }
   // Invitations are made before any car moves. A visitor waits for the other seat to open the door.
   if (S.day === T.first) order.sort((a, b) => Number(b === 'vic') - Number(a === 'vic'));
-  const waiting = SEATS.some((x) => plans[x].wait);
+  const waiting = everyone.some((x) => plans[x].wait);
   const occupied = () => Object.keys(S.tonight.cars).length > 0;
   for (const a of order) {
     const { to: b, offer, tell } = plans[a];
@@ -191,7 +192,7 @@ export function* talking(S) {
   }
   const pairs = [];
   for (const a of order)
-    for (const b of others(a))
+    for (const b of everyone)
       if (a < b && free(a, b)) {
         const score = Math.min(plans[a].rides?.[b], plans[b].rides?.[a]);
         if (!plans[a].wait && !plans[b].wait && score > 0) pairs.push({ a, b, score });
@@ -201,9 +202,9 @@ export function* talking(S) {
     if (!(waiting && occupied()) && ride(S, a, b)) {
       met[a].push(b);
       met[b].push(a);
-      if (SEATS.some((x) => plans[x].wait)) break;
+      if (everyone.some((x) => plans[x].wait)) break;
     }
-  for (const id of SEATS) {
+  for (const id of everyone) {
     const tried = new Set();
     const boiler = listening(S, id);
     for (;;) {
@@ -241,7 +242,7 @@ export function* talking(S) {
       yield* meet(id, choice.to, offer && valid(S, choice.to, id, offer.want, offer.give) ? offer : null, incoming && plans[choice.to].tell);
     }
   }
-  for (const id of SEATS) {
+  for (const id of everyone) {
     const m = pendingRelay(S, id);
     if (!m || apart(S, id, m.to)) continue;
     const choice = yield ask(S, id, 'room', { available: [m.to], visitors: [], carryTo: m.to, tried: ['mattress', 'alley'] });
@@ -256,7 +257,7 @@ export function* talking(S) {
       yield* meet(b, a, offer, tell);
     }
   for (const { a, b } of pairs) if (free(a, b)) ride(S, a, b);
-  for (const id of SEATS) {
+  for (const id of everyone) {
     const boiler = listening(S, id);
     if (!plans[id].wait && boiler && !boilerUsed.has(id) &&
         (yield ask(S, id, 'listenAfter', { a: boiler.a, b: boiler.b }))) overhear(S, id, boiler);

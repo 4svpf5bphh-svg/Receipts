@@ -3,6 +3,7 @@ import { later, hurts, matchOf, foeOf } from '../rules/state.js';
 import { promises } from '../rules/deals.js';
 import { haul } from '../rules/cars.js';
 import { W, TEMPER } from './temper.js';
+import { lastName, tagHand } from './season.js';
 import { roll, chooseVote, witnessed, suspicion, wearing } from './worth.js';
 
 export function card(pg, t) {
@@ -58,7 +59,9 @@ export function card(pg, t) {
     ...(p.bag.razor && p.body.neck ? { colour } : {}),
     neck: learned || (big ? 'big' : 'small'),
     treat: m.kind === 'collar' ? (receipt || hurt ? 'hurt' : 'pull') : hurt ? 'hurt' : care ? 'care' : 'liberty',
-    finish: m.kind === 'barn' ? (promised('name') || die('barn') >= W.barnSelf ? 'other' : 'self')
+    ...(m.kind === 'tag' ? { tag: tagHand(pg, t, keeps) } : {}),
+    finish: m.kind === 'loser' ? lastName(pg, keeps)
+      : m.kind === 'barn' ? (promised('name') || die('barn') >= W.barnSelf ? 'other' : 'self')
       : win ? (hold ? 'hold' : 'light') : up ? 'up' : 'stay'
   };
 }

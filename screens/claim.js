@@ -125,7 +125,7 @@ export function say(ctx, to, v, send) {
       );
     if (c.k === 'plan') {
       const m = matchOf(t, c.who);
-      const xs = m?.kind === 'barn' ? ['self', 'other'] : m
+      const xs = ['barn', 'loser'].includes(m?.kind) ? ['self', 'other'] : m
         ? m.w === c.who
           ? ['light', 'hold']
           : ['stay', 'up']

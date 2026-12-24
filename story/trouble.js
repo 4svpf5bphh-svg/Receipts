@@ -1,10 +1,12 @@
 import { WHO } from './people.js';
 import { N, date } from './start.js';
 import { obj, names } from './plain.js';
+import { missed } from './season.js';
 import { ribText, troubles } from './life.js';
 export function problem(e) {
   const [a, b] = e.near;
   if (e.job === 'rib') return date(e.day) + '. ' + ribText(e);
+  if (e.job === 'tag') return date(e.day) + '. ' + missed(e);
   if (e.job === 'road')
     return date(e.day) + '. The company paid $' + e.n + ' for ' + troubles[e.kind].noun + '. ' + names(e.near) + (b || a === 'you' ? ' were' : ' was') + ' in the car.';
   return (

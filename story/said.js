@@ -11,6 +11,7 @@ export const terms = {
   cage: 'Make it a cage',
   collar: 'Make it a dog collar',
   name: 'Write your name',
+  tag: 'Take the tag',
   open: 'Vote to open the case',
   shut: 'Vote to leave it shut',
   unpack: 'Unpack the case now',

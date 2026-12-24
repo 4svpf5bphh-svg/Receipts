@@ -5,15 +5,17 @@ import { newTour, page } from '../rules/state.js';
 import { tour } from '../rules/tour.js';
 import { reviewWords } from './social-review.js';
 import { answer as npc } from '../seats/npc.js';
+import { setSpring } from '../story/calendar.js';
 
-const KEY = 'receipts-call-9';
+const KEY = 'receipts-call-10';
 export const newCompany = 'That season is from an older game. Start a new season.';
 
 export const load = () => {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s?.v === 9) return s;
+    if (s?.v === 10) return s;
     return s ||
+      localStorage.getItem('receipts-call-9') ||
       localStorage.getItem('receipts-call-8') ||
       localStorage.getItem('receipts-call-7') ||
       localStorage.getItem('receipts-call-6') ||
@@ -35,12 +37,13 @@ export const keep = (s) => {
     /* a private window. The game still works, and is forgotten */
   }
 };
-export const newSave = (seed, name) => ({ v: 9, seed, name, setup: {}, answers: [] });
+export const newSave = (seed, name) => ({ v: 10, seed, name, setup: {}, answers: [] });
 
 export class Game {
   constructor(save) {
     this.save = save;
-    this.S = newTour(save.seed, { you: { name: save.name, ...save.setup } });
+    setSpring(save.setup.carry);
+    this.S = newTour(save.seed, { carry: save.setup.carry, you: { name: save.name, ...save.setup } });
     this.run = tour(this.S);
     this.seen = 0;
     this.q = null;
@@ -109,14 +112,14 @@ export async function toCode({ seed, setup, answers }) {
   if (setup.print) setup = { ...setup, print: { move: setup.print.move } };
   const u = new TextEncoder().encode(JSON.stringify([seed, setup, answers]));
   try {
-    return 'C9.' + b64(await through(u, new CompressionStream('deflate-raw')));
+    return 'C10.' + b64(await through(u, new CompressionStream('deflate-raw')));
   } catch {
-    return 'R9.' + b64(u);
+    return 'R10.' + b64(u);
   } // an old phone can't squash it
 }
 export async function fromCode(code) {
-  if (!/^[CR]9\./.test(code.trim())) throw new Error(newCompany);
-  const u = un64(code.trim().slice(3)),
+  if (!/^[CR]10\./.test(code.trim())) throw new Error(newCompany);
+  const u = un64(code.trim().slice(4)),
     [seed, setup, answers] = JSON.parse(
       new TextDecoder().decode(code.trim().startsWith('C') ? await through(u, new DecompressionStream('deflate-raw')) : u)
     );

@@ -156,7 +156,7 @@ test('a saved conversation can be reopened at the boiler and at the recipient’
     const key = delivery ? 'delivery' : ask === 'boiler' ? 'boiler' : null;
     if (key && !seen.has(key)) {
       const code = await toCode(g.save);
-      assert.match(code, /^[CR]9\./);
+      assert.match(code, /^[CR]10\./);
       const copy = new Game(await fromCode(code));
       assert.deepEqual(copy.q, g.q);
       const action = decide(g.q);

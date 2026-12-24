@@ -1,5 +1,5 @@
 import { SHOWS, T } from './table.js';
-import { ask, change, seatOf, others, secret, throwFor, note } from './state.js';
+import { ask, change, isHome, seatOf, others, secret, throwFor, note } from './state.js';
 import { incident, cover } from './incidents.js';
 import { envelopeLoan, repay } from './office.js';
 import { use } from './cupboard.js';
@@ -29,6 +29,7 @@ export function count(S, results, over, take) {
   cover(S);
   const loss = S.tin + S.bank < before;
   for (const p of S.seats) {
+    if (isHome(S, p.id)) continue;
     const pay = Math.round((T.pay + T.payOver * p.over) * (loss ? T.halve : 1) * (christmas ? T.double : 1));
     change(S, p, 'cash', pay, 'pay');
     if (p.bag.pictures && p.out !== S.day) {
@@ -63,6 +64,7 @@ export function* payUp(S) {
     const n = p.arrears;
     let paid = p.cash >= n;
     if (!paid) {
+      const away = isHome(S, p.id);
       p.late = true;
       const short = n - p.cash,
         tin =
@@ -70,11 +72,11 @@ export function* payUp(S) {
           S.tin >= T.take[1] &&
           short <= T.take[1] &&
           !S.secret.some((x) => x.day === S.day && x.k === 'took' && x.who === p.id);
-      const how = yield ask(S, p.id, 'debt', { short, tin });
+      const how = away ? null : yield ask(S, p.id, 'debt', { short, tin });
       if (how === 'tin' && tin) {
         shortage(S, p.id);
         paid = true;
-      } else if (others(p.id).includes(how)) {
+      } else if (others(p.id).includes(how) && !isHome(S, how)) {
         const can = seatOf(S, how).cash >= short;
         const help = yield ask(S, how, 'help', { who: p.id, n: short, can });
         if (help && can) {
@@ -89,9 +91,12 @@ export function* payUp(S) {
       change(S, p, 'arrears', -n, 'paid');
     } else {
       change(S, p, 'arrears', T.late, 'late');
-      p.body.knee = 0;
-      p.limp = S.day + 1;
-      note(S, [p.id], 'hammer', { n: p.arrears });
+      // He doesn't go to the house. He rings it.
+      if (!isHome(S, p.id)) {
+        p.body.knee = 0;
+        p.limp = S.day + 1;
+        note(S, [p.id], 'hammer', { n: p.arrears });
+      }
     }
     note(S, [p.id], 'payment', { n, paid });
   }

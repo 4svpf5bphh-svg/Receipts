@@ -2,6 +2,7 @@ import { wonBelt, alive } from '../rules/endings.js';
 import { T } from '../rules/table.js';
 import { seatOf } from '../rules/state.js';
 import { N, burdens } from './start.js';
+import { lastNight } from './calendar.js';
 import { WHO } from './people.js';
 import { obj, names } from './plain.js';
 import { results } from './levels.js';
@@ -28,7 +29,7 @@ function goal(S, p) {
   const leader = names(S.seats.filter((q) => q.over === best).map((q) => q.id));
   const reason = {
     climber:
-      'wanted to finish as champion on New Year’s Night or take the belt in the car. ' +
+      'wanted to finish as champion on ' + lastNight() + ' or take the belt in the car. ' +
       (went
         ? S.cargo.some((c) => c.k === 'belt')
           ? 'The belt was aboard.'
@@ -36,8 +37,8 @@ function goal(S, p) {
         : champion(S) + (S.day < T.last ? ' The season ended early.' : '')),
     outlaw: `needed to steal ${T.outlaw} wins against the booking. ${n} stole ${p.robs}.`,
     receipt:
-      `had to leave ${x} or get them caught and stay. ` +
-      (went ? N(S.left) + ' ' + was(S.left) + ' left behind.' : p.caughtFor.includes(p.pick) ? n + ' helped catch ' + x + '.' : 'Neither happened.'),
+      `had to leave ${x}, get them caught, or see them leave town. ` +
+      (went ? N(S.left) + ' ' + was(S.left) + ' left behind.' : p.caughtFor.includes(p.pick) ? n + ' helped catch ' + x + '.' : S.loser === p.pick ? N(p.pick) + ' lost Loser Leaves Town.' : 'None of it happened.'),
     kingmaker:
       `needed ${x} to win the belt once and avoid being left behind. ` +
       N(p.pick) +
@@ -88,6 +89,8 @@ export function ticks(S, p) {
         ? n + ' drove away.'
         : S.left === p.id
           ? n + ' ' + was(p.id) + ' left at the garage.'
+          : S.loser === p.id
+          ? n + ' lost Loser Leaves Town.'
           : alive(S)
             ? 'The company is still alive.'
             : S.tin < 0
