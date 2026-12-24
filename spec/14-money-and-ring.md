@@ -147,7 +147,8 @@ These stay in step 2, and they are the round after. **Don't build any of them no
 - What you owe, and when, is on the shelf. Nothing on it is greyed out without saying why.
 - Your bag is on your own page. It isn't a new button in the room.
 - **An ordinary day has no more taps than it has now.** A day with the cupboard has up to three more. A screen is only shown to somebody who has something to decide on it.
-- `art/items/` has the boots, the razor and the three tapes. **The owner is making the robe, the padlock, the second case and the camera.** The names will be `robe.jpg`, `padlock.jpg`, `case.jpg` and `camera.jpg`. Until they are there, use the empty box in the drawing. Don't make any.
+- `art/items/` has a picture for everything in the cupboard. The owner made them: `boots.jpg`, `razor.jpg`, `tape-slow.jpg`, `tape-fast.jpg`, `tape-nasty.jpg`, `robe.jpg`, `padlock.jpg`, `case.jpg` and `camera.jpg`. Don't make any.
+- **The cork board is here too,** in `art/places/corkboard.jpg`. Use it in place of the drawn cork in `screens/steps.css`: `#pane.cork{background:url(../art/places/corkboard.jpg) top/100% 100% no-repeat}`. It has been tried at 390 × 664 and 420 × 790 with one note and with three, and it needs nothing else.
 - **On the last page:** what everybody bought, who had the second case and when it worked, what was in the picture, and what each pair wrote in the barn.
 
 ## 11. The tests and the targets
