@@ -118,6 +118,7 @@ test('three hands catch a packed defendant and honour a promise to open', () => 
   assert.equal(p.word, 0);
   assert.equal(p.caught, true);
   assert.equal(seatOf(s, 'silk').word, T.start.word + 1);
+  assert.ok(seatOf(s, 'silk').caughtFor.includes('vic'));
   assert.equal(s.deals[0].fate.oxopen, 'kept');
 });
 test('answers and portraits do not depend on the case, votes can depend on a defence', () => {

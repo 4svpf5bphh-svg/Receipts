@@ -1,3 +1,4 @@
+import { wonBelt } from '../rules/endings.js';
 import { T } from '../rules/table.js';
 import { seatOf } from '../rules/state.js';
 import { N, burdens } from './start.js';
@@ -28,7 +29,6 @@ function goal(S, p) {
     friend = seatOf(S, p.pick),
     went = S.gone === id;
   const best = Math.max(...S.seats.map((q) => q.over));
-  const belt = went ? S.nights.at(-1).belt : S.belt;
   const leader = names(S.seats.filter((q) => q.over === best).map((q) => q.id));
   const reason = {
     climber:
@@ -40,12 +40,12 @@ function goal(S, p) {
         : champion(S) + (S.day < T.last ? ' The season ended early.' : '')),
     outlaw: `needed to steal two wins against the booking. ${n} stole ${p.robs}.`,
     receipt:
-      `had to drive away and leave ${x} at the garage. ` +
-      (went ? N(S.left) + ' ' + was(S.left) + ' left behind.' : n + ' never got away.'),
+      `had to leave ${x} or get them caught and stay. ` +
+      (went ? N(S.left) + ' ' + was(S.left) + ' left behind.' : p.caughtFor.includes(p.pick) ? n + ' helped catch ' + x + '.' : 'Neither happened.'),
     kingmaker:
-      `needed ${x} to hold the belt without being left behind. ` +
+      `needed ${x} to win the belt once and avoid being left behind. ` +
       N(p.pick) +
-      (belt === p.pick ? ' held it.' : ' didn’t hold it.') +
+      (wonBelt(S, p.pick) ? ' won it.' : ' never won it.') +
       (S.left === p.pick ? ' ' + N(p.pick) + ' ' + was(p.pick) + ' left behind.' : ''),
     shepherd:
       `wanted to see ${x} paid up and give ${x} $${T.fund}. ${n} gave ` +
@@ -57,7 +57,7 @@ function goal(S, p) {
     lastrun:
       `needed a match from night ${T.great} on with two big, safe falls and the booked finish. ` +
       (p.great ? n + ' got that match.' : 'It never came.'),
-    draw: `wanted top billing with at least ${T.draw} Over. ${n} finished at ${p.over}. ${leader} led with ${best}.`,
+    draw: `wanted one of the top two spots with at least ${T.draw} Over. ${n} finished at ${p.over}. ${leader} led with ${best}.`,
     company:
       `came to keep the company alive, stay and reach ${T.loyal} Office without taking a penny. ` +
       `${n} reached ${p.office} Office and ` +

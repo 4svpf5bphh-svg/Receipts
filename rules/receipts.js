@@ -19,8 +19,12 @@ export function exposeCase(S, who, packed, viewers) {
     }
   }
 }
-export function catchOut(S, id) {
+export function catchOut(S, id, actors = []) {
   const p = seatOf(S, id);
+  if (!p.caught) for (const by of actors) {
+    seatOf(S, by).caughtFor.push(id);
+    note(S, [by], 'caughtFor', { who: id });
+  }
   p.caught = true;
   change(S, p, 'word', -p.word, 'caught');
 }
@@ -31,7 +35,7 @@ export function pin(S, id, index) {
   r.open = false;
   note(S, 'all', 'wall', { by: id, on: r.on, why: r.why, proof: r.proof, earned: r.day });
   change(S, seatOf(S, r.on), 'word', -T.pinned, 'wall');
-  if (r.why === 'case') catchOut(S, r.on);
+  if (r.why === 'case') catchOut(S, r.on, [id]);
   for (const d of S.deals)
     if (d.fate[id + 'quiet'] === 'pending' && [d.a, d.b].includes(r.on)) {
       d.fate[id + 'quiet'] = 'broken';

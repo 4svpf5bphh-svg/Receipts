@@ -75,7 +75,7 @@ input:focus{outline:0;border-color:var(--lamp)}input::placeholder{color:#efe4c88
 .pick{display:grid;gap:7px}.pick>p{font:400 22px/1.05 var(--g)}
 .opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:7px}
 .opt button{border:1px solid #efe4c859;padding:9px 10px;min-height:52px;font-weight:600;line-height:1.25;font-size:15.5px}
-.opt button span{display:block;font-weight:400;font-size:13px;color:var(--dim);margin-top:2px;line-height:1.3}
+.opt button span{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:2px;line-height:1.3}
 .opt button[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}.opt button[aria-pressed=true] span{color:#5c4d36}
 .opt button:disabled{opacity:.4}
 
@@ -123,7 +123,7 @@ button:active{filter:brightness(1.25)}
 .lab{font:21px/1.1 var(--g);color:var(--lamp)}
 .say{font:21px/1.3 var(--n);text-wrap:pretty}
 .slot{border:1px solid #efe4c855;padding:8px;display:grid;grid-template-rows:auto 1fr 1fr;gap:6px}
-.slot p{font-size:13px;color:var(--dim)}
+.slot p{font-size:14px;color:var(--dim)}
 .chip{font-size:15px;line-height:1.2;font-weight:600;color:var(--ink);background:var(--bone);padding:7px}
 .chip.add{font-weight:400;background:none;border:1px dashed #efe4c866;color:var(--dim)}
 #pane.room,#pane.road{max-height:100dvh;height:100dvh;padding-top:0;grid-auto-rows:max-content;background:linear-gradient(#0706059e,#07060590 22%,#070605e8 56%,#070605)}
@@ -131,13 +131,13 @@ button:active{filter:brightness(1.25)}
 #pane.room .head,#pane.road .head{padding-right:66px;height:44px}
 .tin>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font:22px/1 var(--g)}
 .tin strong{font:40px/.96 var(--g);color:var(--lamp)}
-.tin p{font-size:13px;color:#ddcfaf}
+.tin p{font-size:14px;color:#ddcfaf}
 .meter{height:11px;border:1px solid #efe4c866;background:#070605a0;position:relative;margin:7px 0 9px}
 .meter i{display:block;height:100%;background:var(--lamp);animation:fill 1.1s}
 @keyframes fill{from{width:var(--from)}}
 .meter u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--bone)}
 .three,.cars{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.three button,.car,.crew button,.stats button{font-size:12.5px;color:#cbbda0;line-height:1.18}
+.three button,.car,.crew button,.stats button{font-size:14px;color:#cbbda0;line-height:1.18}
 .three button,.car{background:#0d0a08d9;border:1px solid #efe4c840;padding:7px}
 .three button{display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:7px}
 .three .mug,.cars .mug{width:34px;height:39px;border-width:2px;grid-row:span 2;color:var(--bone)}
@@ -185,14 +185,14 @@ button:active{filter:brightness(1.25)}
 .opt button,.crew button,.got,.head{overflow-wrap:anywhere}
 .crew button{min-width:0}
 .three,.cars{grid-template-columns:repeat(3,minmax(0,1fr))}
-.three button{min-width:0;padding:5px;column-gap:4px;font-size:12.5px}
+.three button{min-width:0;padding:5px;column-gap:4px;font-size:14px}
 .three button .mug{width:30px}
 .three button{grid-template-columns:30px minmax(0,1fr);overflow-wrap:anywhere}
 .garage .tk{min-width:0;overflow-wrap:anywhere}
 .crew button span{display:block}
 .room [data-v=trouble]{font:18px var(--g);color:var(--bone)}
 .room [data-v=trouble] span{display:block;font:15px var(--n)}
-.crew button span{font-size:12.5px}
+.crew button span{font-size:14px}
 #pane .paper{color:var(--ink)}
 
 [data-screen=register] input{display:block;width:100%;padding:10px;background:var(--bone);color:var(--ink);font:18px var(--n)}

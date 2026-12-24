@@ -136,7 +136,7 @@ export function* verdict(s, votes) {
           if (['open', 'shut'].includes(k)) settle(s, d, a, b, k, hands.includes(a) === (k === 'open') ? 'kept' : 'broken');
   for (const id of hands) trust(p, id, T.trust.wrong);
   if (opened && packed) {
-    catchOut(s, who);
+    catchOut(s, who, hands);
     for (const id of hands) change(s, seatOf(s, id), 'word', 1, 'court');
   }
   if (opened && !packed) {

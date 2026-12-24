@@ -48,9 +48,9 @@ export function mattress({ pg, q, go }) {
     top: ['Off the top', 'With Rev. If you fall wrong, you miss the next show.'],
     lift: ['The big lift', 'With Dutch. If it goes wrong, both backs take it.']
   };
-  draw('<h2>Rev has put a mattress down</h2><div class="shelf lessons">' +
-    q.choices.map((k) => tile('learn', 'bumpcard', details[k][0],
-      pg.me.cash < LESSONS[k] ? 'You’re short' : details[k][1], LESSONS[k], k, pg.me.cash < LESSONS[k])).join('') +
+  draw('<h2>Rev has put a mattress down</h2><div class="options">' +
+    q.choices.map((k) => row('learn', details[k][0],
+      pg.me.cash < LESSONS[k] ? 'You’re short' : details[k][1], '$' + LESSONS[k], k, false, pg.me.cash < LESSONS[k])).join('') +
     '</div><button class="link" data-a="pass">Leave it</button>',
   { learn: go, pass: () => go(null) });
 }

@@ -75,7 +75,7 @@ export function* night(S) {
     const packed = caseContents(S, target, 'office', []);
     note(S, 'all', 'inspection', { by: p.id, who: id, packed });
     if (packed) {
-      catchOut(S, id);
+      catchOut(S, id, [p.id]);
       change(S, p, 'word', 1, 'office');
       change(S, p, 'office', 1, 'office');
     } else {

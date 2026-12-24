@@ -174,7 +174,7 @@ export function question(ctx) {
       btn('talk', 'Tell them') +
       btn('leave', 'Say nothing'),
     {
-      profile: () => programme(ctx.pg, () => question(ctx), q.from),
+      profile: () => programme(ctx.pg, () => question(ctx), q.from, true),
       talk: () => ctx.view({ claim: { k: q.k, who: q.who } }),
       leave: () => go(null)
     }
@@ -261,7 +261,7 @@ export function talk(ctx) {
   draw(
     '<div class="head"><button data-a="leave">‹ Room</button>' +
       N(to) +
-      ' · ' +
+      ' › · ' +
       p.over +
       ' Over · ' +
       p.word +
@@ -274,7 +274,7 @@ export function talk(ctx) {
       row('ask', 'Ask ' + him + ' something') +
       row('tell', 'Tell ' + him + ' something'),
     {
-      profile: () => programme(pg, () => talk(ctx), to),
+      profile: () => programme(pg, () => talk(ctx), to, true),
       memory: () => read('You remember', memory, () => talk(ctx), 2),
       leave: () => go({ pause: true, draft: offer }),
       hear: () => special ? view({ special: 'incoming' }) : view({ offer: q.offer, deal: true }),

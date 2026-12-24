@@ -215,15 +215,13 @@ export function room(ctx) {
         );
       }) +
       '<div class="nav"><button data-a="cars">The cars<small>' +
-      (d < T.cars ? 'From tomorrow' : mate ? 'With ' + N(mate) : 'Your seat is empty') +
+      (d < T.cars ? 'Tomorrow' : mate ? N(mate) : 'Seat empty') +
       '</small></button><button data-a="board">The board<small>' +
       (notes.length || 'No') +
       ' note' +
       (notes.length === 1 ? '' : 's') +
-      '</small></button><button data-a="you">You<small>$' +
+      '</small></button><button data-a="lockers">Locker room<small>Who’s who</small></button><button data-a="you">You<small>$' +
       p.cash +
-      ' · ' +
-      (tags('you') || 'Your scores') +
       '</small></button></div>' +
       '<div class="room-extras">' +
       (lessons(pg).length && !q.tried?.includes('mattress') ? '<button data-a="mattress">Rev has put a mattress down ›</button>' : '') +
@@ -237,6 +235,7 @@ export function room(ctx) {
       meet,
       card,
       cars,
+      lockers: () => programme(pg, close),
       board: () => notices(pg, close),
       you
     },

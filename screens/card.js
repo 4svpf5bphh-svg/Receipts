@@ -59,7 +59,7 @@ export function card({ pg, q, v, view, go }) {
     place('ring');
     return draw('<div class="head"><button data-a="back">‹ Back</button> Your card</div>' +
       '<h2>Will you use the razor?</h2><p>$20 in the house. Up 1 Over if you’re not held down. A neck box and any robes are gone.</p>' +
-      '<div class="opt"><button data-a="no">Not tonight</button><button data-a="yes">Use it<span>' +
+      '<div class="opt underneath"><button data-a="no">Not tonight</button><button data-a="yes">Use it<span>' +
       (pg.me.bag.razor === 1 ? 'Last one' : 'One left after this') + '</span></button></div>',
     { back: () => view({ picks, step: step - 1 }), no: () => advance(key, false), yes: () => advance(key, true) });
   }
@@ -67,7 +67,7 @@ export function card({ pg, q, v, view, go }) {
     place('barn');
     return draw('<div class="head"><button data-a="back">‹ Back</button> Dry Fork</div>' +
       '<h2>Who wins?</h2><p>There’s no ring. You and ' + N(foe) + ' each write a name.</p>' +
-      '<div class="opt"><button data-a="self">Me<span>Both your own names means a real fight.</span></button>' +
+      '<div class="opt underneath"><button data-a="self">Me<span>Both your own names means a real fight.</span></button>' +
       '<button data-a="other">' + N(foe) + '<span>If you agree, there’s $20 more in the house.</span></button></div>',
     { back: () => view({ picks, step: step - 1 }), self: () => advance(key, 'self'), other: () => advance(key, 'other') });
   }

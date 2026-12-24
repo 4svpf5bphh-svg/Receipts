@@ -137,7 +137,7 @@ test('a two-term handshake is immediate, affordable and binding on both passenge
 });
 
 import { claim, truthOf } from '../rules/talk.js';
-import { quote, plans } from '../story/said.js';
+import { quote, plans, saidOnly } from '../story/said.js';
 import { remember } from '../story/remember.js';
 import { reveal } from '../story/lastpage.js';
 import { SEATS } from '../rules/table.js';
@@ -155,7 +155,7 @@ test('every face uses the same line when a claim is true or false, then remember
       S.day++;
       assert.ok(remember(page(S, 'you'), id).some((x) => x.includes(line)));
       assert.equal(
-        reveal(S, 5).some((x) => x.includes(line)),
+        reveal(S, 5).some((x) => x.includes(saidOnly(e.said))),
         !packed
       );
       return line;

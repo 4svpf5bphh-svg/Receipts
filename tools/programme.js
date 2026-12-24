@@ -29,7 +29,8 @@ export async function readProgramme(p, inspect, photo, text, room) {
     }
     await tap('help');
     await tap('close');
-    await tap('programme');
+    await tap('close');
+    await tap('lockers');
     await photo('roster');
     for (const id of ['silk', 'colt', 'birdie', 'ox', 'presidente', 'you']) {
       assert.match(await tap('profile', id), /What you know/);
@@ -42,7 +43,7 @@ export async function readProgramme(p, inspect, photo, text, room) {
   const words = await tap('section', 'Their word to you');
   assert.match(words, room ? /Kept 2 of 2 settled promises/ : /No promises yet/);
   if (room) await photo('promises');
-  for (let i = 0; i < (room ? 5 : 3); i++) await tap('close');
+  for (let i = 0; i < (room ? 4 : 3); i++) await tap('close');
   assert.equal(await save(), before);
   assert.equal(await p.innerText('#pane'), text);
 }

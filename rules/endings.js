@@ -1,6 +1,8 @@
 import { T } from './table.js';
 import { seatOf } from './state.js';
 import { haul } from './cars.js';
+export const wonBelt = (S, id) => S.belt === id || S.nights.some((n) => n.results?.some((r) => r.title && r.win === id));
+export const topBilling = (S, p) => p.over >= T.draw && S.seats.filter((q) => q.over > p.over).length <= T.drawAhead;
 export function aimed(S, p, left = null, going = false) {
   switch (p.aim) {
     case 'climber':
@@ -8,15 +10,15 @@ export function aimed(S, p, left = null, going = false) {
     case 'outlaw':
       return p.robs >= T.outlaw;
     case 'receipt':
-      return going && left === p.pick;
+      return going ? left === p.pick : p.caughtFor?.includes(p.pick);
     case 'kingmaker':
-      return S.belt === p.pick && left !== p.pick;
+      return wonBelt(S, p.pick) && left !== p.pick;
     case 'shepherd':
       return p.gave >= T.fund && !seatOf(S, p.pick).arrears && left !== p.pick && S.gone !== p.pick;
     case 'lastrun':
       return p.great;
     case 'draw':
-      return p.over >= T.draw && S.seats.every((q) => q.over <= p.over);
+      return topBilling(S, p);
     case 'company':
       return !going && p.office >= T.loyal && !p.skim;
   }
@@ -26,7 +28,7 @@ export function ending(S) {
   for (const p of S.seats) {
     if (S.gone === p.id) p.end = S.clear ? (S.good ? 'win' : 'away') : 'lost';
     else if (S.left === p.id) p.end = 'left';
-    else if (!alive || p.arrears) p.end = 'lost';
+    else if (p.arrears || (!alive && !(p.aim === 'receipt' && aimed(S, p)))) p.end = 'lost';
     else p.end = aimed(S, p, S.left) ? 'win' : 'standing';
   }
   return S;

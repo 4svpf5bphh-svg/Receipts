@@ -4,9 +4,21 @@ import { names, obj } from './plain.js';
 import { record } from './record.js';
 
 const was = (id) => (id === 'you' ? ' were' : ' was');
-function incident(e, culprit) {
+function incident(e, culprit, events) {
   const [a, b] = e.near;
-  const cause = culprit ? 'It was ' + obj(culprit) + '.' : 'An accident.';
+  if (culprit) {
+    const who = N(culprit);
+    const purpose = culprit === 'you' ? '.' : ', on purpose.';
+    if (e.job === 'tin') return who + ' took $' + e.n + ' from the tin' + purpose;
+    if (e.job === 'truck') return who + ' took the long road' + purpose + ' The truck was late.';
+    if (e.job === 'shirt') {
+      const match = events.find((r) => r.k === 'match' && r.lean === e.forWhom);
+      return who + ' bent the count for ' + obj(e.forWhom) + purpose +
+        (match?.win === e.forWhom ? ' ' + (e.forWhom === 'you' ? 'You' : WHO[e.forWhom].he.replace(/^./, (x) => x.toUpperCase())) + ' won.' : '');
+    }
+    return who + ' dropped ' + obj(e.victim) + purpose;
+  }
+  const cause = 'An accident.';
   if (e.job === 'tin')
     return N(a) + ' had the tin' + (b ? ' and ' + obj(b) + ' rode along' : '') + '. $' + e.n + ' went. ' + cause;
   if (e.job === 'truck') return N(a) + ' drove the late truck. ' + cause;
@@ -64,11 +76,11 @@ export function diary({ day, log, data, winner, trail, reports, promises }) {
     )
   );
   for (const e of events.filter((e) => e.k === 'trouble')) {
-    add(incident(e, data.find((x) => x.k === 'cause' && x.key === e.key)?.culprit));
+    add(incident(e, data.find((x) => x.k === 'cause' && x.key === e.key)?.culprit, events));
     const blame = log.find((x) => x.k === 'claim' && x.c.k === 'blame' && x.c.key === e.key);
     if (blame) add(N(blame.by) + ' blamed ' + (blame.c.v === 'nobody' ? 'nobody' : obj(blame.c.v)) + '.');
   }
-  for (const e of events.filter((e) => e.k === 'match'))
+  for (const e of events.filter((e) => e.k === 'match' && e.win))
     add(N(e.win) + (e.robbed ? ' stole the win from ' : ' pinned ') + obj(e.robbed ? e.w : e.l) + '.');
   for (const line of reports) add(line);
   for (const line of promises) add(line);

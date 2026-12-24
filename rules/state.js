@@ -71,6 +71,7 @@ export function newTour(seed, setup = {}) {
       held: false,
       packed: 0,
       caught: false,
+      caughtFor: [],
       called: false,
       sat: false,
       robs: 0,
@@ -117,7 +118,7 @@ export function page(S, id) {
     day: S.day,
     luck: hash(S.seed + '|' + S.day + '|' + id + '|luck').toString(T.radix),
     me: {
-      ...p, body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases },
+      ...p, caughtFor: p.caughtFor.slice(), body: { ...p.body }, trust: { ...p.trust }, cases: { ...p.cases },
       bag: { ...p.bag }, learned: p.learned.slice(), treatment: { ...p.treatment }, changes: p.changes.slice()
     },
     seats: S.seats.map(({ id, over, word, caught, limp, out }) => ({

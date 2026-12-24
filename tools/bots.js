@@ -2,7 +2,7 @@ import { TEMPER } from '../seats/temper.js';
 import { writeName } from '../seats/court.js';
 import { answer } from '../seats/npc.js';
 import { bedtime } from '../seats/mind.js';
-import { roll, score } from '../seats/worth.js';
+import { roll, score, witnessed, rumour } from '../seats/worth.js';
 import { T } from '../rules/table.js';
 import { foeOf } from '../rules/state.js';
 import { eligible } from '../rules/jobs.js';
@@ -174,6 +174,8 @@ export function player(kind, packed, checks) {
       if (q.offer?.give.concat(q.offer.want).includes('ride') && (ride(to) <= 0 || (careful && read(to) > 0.5)))
         return { no: 'trust' };
     }
+    if (q.ask === 'card' && q.jury && p.aim === 'receipt' && b.trial === p.pick)
+      return { ...answer(q, t), jury: witnessed(pg, p.pick) !== false };
     if (q.ask === 'card' && p.aim === 'kingmaker') {
       const a = answer(q, t);
       if (foe === p.pick) {
@@ -189,12 +191,20 @@ export function player(kind, packed, checks) {
         const rivals = pg.seats.filter((x) => q.names.includes(x.id) && x.id !== p.pick);
         a.vote = rivals.sort((x, y) => y.over - x.over)[0]?.id || a.vote;
       }
-      if (q.court) a.nominate = writeName(pg);
+      if (q.court) a.nominate = p.aim === 'receipt' && !pg.seats.find((x) => x.id === p.pick)?.caught ? p.pick : writeName(pg);
       a.pack = q.pack && !never && pg.day >= Math.max(T.cars, start - 2);
       a.office =
         careful && q.office && (!p.packed || pg.day >= 6 || p.aim === 'company')
           ? pg.seats.filter((x) => x.id !== 'you' && !x.caught && read(x.id) > 0.5).sort((x, y) => y.word - x.word)[0]?.id
           : null;
+      if (p.aim === 'receipt') {
+        if (a.pin == null) {
+          const index = pg.receipts.filter((r) => r.by === p.id && r.open).findIndex((r) => r.on === p.pick && r.why === 'case');
+          if (index >= 0) a.pin = index;
+        }
+        if (q.office && !pg.seats.find((x) => x.id === p.pick)?.caught && witnessed(pg, p.pick)) a.office = p.pick;
+        if (rumour(pg, p.pick) && q.prices.half === 0) { a.look = true; a.bed = 'half'; }
+      }
       if (careful && a.bed === 'half') a.look = true;
       return a;
     }

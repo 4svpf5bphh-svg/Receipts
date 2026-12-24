@@ -1,3 +1,4 @@
+import { wonBelt, topBilling } from '../rules/endings.js';
 import { T, SHOWS } from '../rules/table.js';
 import { WHO, cap } from './people.js';
 export const N = (id) => (id ? cap(WHO[id]?.n || id) : 'Nobody');
@@ -78,11 +79,11 @@ export function target(p) {
   return {
     climber: 'Leave with the belt in the car or hold it at midnight on the last night.',
     outlaw: 'Win two matches you were booked to lose.',
-    receipt: 'Drive off and leave ' + x + ' at the garage. Staying won’t do it.',
-    kingmaker: 'Make ' + x + ' champion. Don’t leave them at the garage.',
+    receipt: 'Drive off and leave ' + x + ' at the garage, or get them caught. Pay what you owe.',
+    kingmaker: 'Get ' + x + ' the belt. Once is enough. Don’t leave them behind.',
     shepherd: 'Give ' + x + ' $' + T.fund + '. Keep them paid up and don’t leave them behind.',
     lastrun: 'From show ' + T.great + ', both go big. Both land safely. Finish as booked.',
-    draw: 'Reach ' + T.draw + ' Over. Nobody can be higher.',
+    draw: 'Reach ' + T.draw + ' Over. At most one person can be higher.',
     company: 'Reach ' + T.loyal + ' Office. Leave the tin alone. You never pack.'
   }[p.aim];
 }
@@ -93,11 +94,11 @@ export function progress(pg) {
   return {
     climber: pg.belt === 'you' ? 'Keep the belt or go with it.' : 'Win it or ride with the champion.',
     outlaw: p.robs >= T.outlaw ? 'Two stolen wins.' : T.outlaw - p.robs + ' more to steal.',
-    receipt: pg.tonight.cars.you === p.pick ? 'Leave ' + x + ' at the garage.' : 'Get ' + x + ' into your car.',
-    kingmaker: pg.belt === p.pick ? 'Keep ' + x + ' on top.' : x + ' needs the belt.',
+    receipt: p.caughtFor.includes(p.pick) ? 'You got ' + x + ' caught. Stay and pay up.' : pg.tonight.cars.you === p.pick ? 'Leave ' + x + ' at the garage.' : 'Get ' + x + ' into your car.',
+    kingmaker: wonBelt(pg, p.pick) ? x + ' won the belt. Don’t leave them behind.' : x + ' needs the belt.',
     shepherd: p.gave < T.fund ? 'Give ' + x + ' $' + (T.fund - p.gave) + ' more.' : 'Keep ' + x + ' paid up.',
     lastrun: p.great ? 'You had that match.' : 'Both big, both safe, as booked from night ' + T.great + '.',
-    draw: p.over >= T.draw && pg.seats.every((q) => q.over <= p.over) ? ready : 'Lead the crowd with ' + T.draw + ' Over or more.',
+    draw: topBilling(pg, p) ? ready : 'Reach ' + T.draw + ' Over and get into the top two.',
     company: p.skim ? 'You dipped into the tin.' : p.office < T.loyal ? 'Reach ' + T.loyal + ' Office. Stay.' : ready
   }[p.aim];
 }

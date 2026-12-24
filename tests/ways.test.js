@@ -154,6 +154,6 @@ test('a false accusation hurts the innocent player, but only the ending settles 
   claim(s, 'silk', 'ox', { k: 'blame', who: 'you', key: 0, v: 'you', src: 'saw' });
   assert.ok(danger(page(s, 'ox'), 'you') > before);
   assert.equal(danger(page(s, 'colt'), 'you'), before);
-  assert.match(reveal(s, 5).join(' '), /It was Vic. Silk blamed you/);
+  assert.match(reveal(s, 5).join(' '), /Vic took .* on purpose. Silk blamed you/);
   assert.match(reveal(s, 6).join(' '), /source didn’t check out/);
 });

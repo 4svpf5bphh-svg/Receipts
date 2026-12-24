@@ -6,7 +6,7 @@ import { T, AIMS } from '../rules/table.js';
 import { beats } from '../story/match.js';
 import { nearly, lies } from '../story/lastpage.js';
 import { truthOf } from '../rules/talk.js';
-import { quote } from '../story/said.js';
+import { saidOnly } from '../story/said.js';
 import { lookOf } from '../story/looks.js';
 import { anything } from './helpers.js';
 
@@ -44,7 +44,7 @@ test('2,000 seasons of legal button choices finish, with sealed cards, real quot
       if (i < 100 && e.k === 'said' && !truthOf(S, e).true) {
         lied++;
         assert.ok(S.log.some((x) => x.event === e.said && x.event.by === e.said.by && x.event.day === e.day));
-        assert.ok(lies(S, e.day).some((x) => x.includes(quote(e.said))));
+        assert.ok(lies(S, e.day).some((x) => x.includes(saidOnly(e.said))));
         const pg = page(S, e.said.to);
         assert.ok(pg.log.some((x) => x === e.said));
         assert.equal(lookOf(pg, e.said.by), lookOf({ ...pg, log: pg.log.filter((x) => x.k !== 'claim') }, e.said.by));

@@ -1,3 +1,4 @@
+import { warning } from './warning.js';
 import { goods, pictureText } from './cupboard.js';
 import {records} from './court.js';
 import { truthOf } from '../rules/talk.js';
@@ -6,7 +7,7 @@ import { T } from '../rules/table.js';
 import { haul } from '../rules/cars.js';
 import { N, date, town } from './start.js';
 import { WHO } from './people.js';
-import { outcome, quote, fact, plans, verb } from './said.js';
+import { outcome, saidOnly, fact, plans, verb } from './said.js';
 import { obj, names } from './plain.js';
 import { diary } from './diary.js';
 
@@ -119,7 +120,7 @@ function report(S, x, short = false) {
     ' told ' +
     obj(e.to) +
     (e.c.k !== 'blame' && [e.by,e.to].includes(e.c.who) ? ' ' : ' about ' + subject + '. ') +
-    quote(e) +
+    saidOnly(e) +
     ' ' +
     (t.changed
       ? N(e.by) + ' changed plans after a handshake. '
@@ -204,8 +205,6 @@ function moments(S, trail) {
   if (closest) rows.push(near(closest));
   const stolen = S.log.map(x => x.event).find(e => e.k === 'match' && e.robbed && e.necks.you);
   if (stolen && rows.length < 2) rows.push(date(stolen.day) + '. ' + N(stolen.win) + ' stole the finish from ' + obj(stolen.w) + '.');
-  const kept = S.log.map(x => x.event).find(e => e.k === 'word' && e.to === 'you' && e.fate === 'kept');
-  if (kept && rows.length < 2) rows.push(date(kept.day) + '. ' + N(kept.from) + ' kept the promise to ' + verb(kept.term, 'you') + '.');
   if (rows.length < 2) {
     const banked = S.log.map(x => x.event).find(e => e.k === 'bank' && e.n > 0);
     if (banked) rows.push(date(banked.day) + '. ' + N(banked.who) + ' put $' + banked.n + ' beyond the National’s reach.');
@@ -227,6 +226,7 @@ export function summary(S, trail) {
   return [
     { title: 'Why it ended this way', lines: why(S, S.seats[0]) },
     { title: 'How close it came', lines: closeCalls(S) },
+    ...(S.gone && S.gone !== 'you' ? [{ title: 'What gave them away', lines: warning(S) }] : []),
     ...(key.length ? [{ title: 'What mattered', lines: key }] : []),
     ...records(S.secret),
     ...(cupboard.length ? [{ title: 'The cupboard and the barn', lines: cupboard }] : []),
@@ -236,7 +236,6 @@ export function summary(S, trail) {
 function promises(S,d,data) {
   const votes = data.find(x => x.k === 'votes')?.votes;
   const rows = [];
-  let kept = false;
   for (const deal of S.deals.filter((x) => x.day === d)) {
     for (const [a, b, terms] of sides(deal))
       for (const k of terms) {
@@ -256,11 +255,9 @@ function promises(S,d,data) {
             ? 'kept'
             : 'broken';
         }
-        if (f === 'kept') kept = true;
-        else rows.push(outcome(a, b, k, f));
+        if (f === 'broken') rows.push(outcome(a, b, k, f));
       }
   }
-  if (kept) rows.push(rows.length ? 'Other promises were kept.' : 'Promises were kept.');
   return rows;
 }
 export function asText(S, name, trail, code) {

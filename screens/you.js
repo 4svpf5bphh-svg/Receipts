@@ -5,7 +5,6 @@ import { balance, hurts } from '../rules/state.js';
 import { N, date, aimName, target, progress } from '../story/start.js';
 import { help } from '../story/plain.js';
 import { proof } from '../story/morning.js';
-import { programme } from './profile.js';
 const info = {
   tin: 'The boys write one name tonight. Most votes win. Two free beds.',
   keys: 'Highest Office gets the keys and petrol money. The truck is worth $' + T.keys + '.',
@@ -94,11 +93,10 @@ export function account(ctx, close) {
         '</p>' +
         '<div class="account"><button data-a="receipts">' +
         receipts.length +
-        ' receipts</button><button data-a="programme">Who’s who ›</button><button data-a="help">How it works</button><button data-a="restart">Start a new season</button></div>',
+        ' receipts</button><button data-a="help">How it works</button><button data-a="restart">Start a new season</button></div>',
       {
         close,
         stat: details,
-        programme: () => programme(pg, you),
         receipts: () => read('In your pocket', receipts.map(proof), you),
         help: () =>
           draw(

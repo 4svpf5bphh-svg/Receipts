@@ -76,13 +76,13 @@ export const plans = {
 export function aimWords(aim, pick, to, by) {
   const who = pick ? (pick === to ? 'you' : pick === by ? 'me' : obj(pick)) : 'somebody';
   return {
-    receipt: 'leave ' + who + ' behind',
-    kingmaker: 'make ' + who + ' champion',
+    receipt: 'leave ' + who + ' behind or get them caught',
+    kingmaker: 'get ' + who + ' the belt once',
     shepherd: 'give ' + who + ' $' + T.fund + (pick === to ? ' and see you paid up' : ' and see them paid up'),
     company: 'keep the company alive and earn the office’s trust',
     lastrun: 'have one last great match',
     outlaw: 'steal two wins',
-    draw: 'be the biggest name on the poster',
+    draw: 'be one of the two biggest names on the poster',
     climber: 'take the belt'
   }[aim];
 }
@@ -118,6 +118,11 @@ export const quote = (e, to = e.to) =>
   line(e, to)
     .replace(/"([^"]*)"/g, '“$1”')
     .replace(/(\w)'(\w)/g, '$1’$2');
+export const saidOnly = (e) => {
+  const text = quote(e);
+  const speech = [...text.matchAll(/“([^”]+)”/g)].map((m) => m[1]);
+  return speech.length ? '“' + speech.join(' ') + '”' : '“' + fact(e.c, e.by, e.to) + '”';
+};
 function line(e, to) {
   const { by, c } = e;
   const src = c.src === 'saw' ? 'I saw it' : WHO[c.src] ? (c.src === to ? 'You' : N(c.src)) + ' told me' : '';
