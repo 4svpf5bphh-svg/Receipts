@@ -18,12 +18,13 @@ A betrayal game about wrestlers on the road in December 1984. Solo for now, on a
 9. `spec/9-el-presidente.md`: a seventh wrestler. **Done, and reviewed**
 10. `spec/10-third-round.md`: faults, the balance and the last page. **Done, and reviewed**
 11. `spec/11-ring-and-profiles.md`: the count, real wrestling moves, and a page for everybody. **Done, and reviewed**
-12. `spec/12-one-thing-at-a-time.md`, with `spec/mock/round-4.html`: one decision on each screen, and a notice board. **This is the round to do now**
-13. `spec/13-court.md`: wrestlers' court. **In the same round, after 12 is finished and its tests pass**
+12. `spec/12-one-thing-at-a-time.md`, with `spec/mock/round-4.html`: one decision on each screen, and a notice board. **Done, and reviewed**
+13. `spec/13-court.md`: wrestlers' court. **Done, and reviewed**
+14. `spec/14-money-and-ring.md`, with `spec/mock/round-6.html`: the cupboard, things to learn, kinds of match, colour. **This is the round to do now**
 
-Where files 8 to 13 differ from files 1 to 5, they win, and the later one wins over the earlier. When both are in, update pull request 3, and stop.
+Where files 8 to 14 differ from files 1 to 5, they win, and the later one wins over the earlier. When file 14 is in, update pull request 3, and stop.
 
-Don't start step 2 of `spec/4-build.md` until the owner has played this round.
+File 14 is most of step 2 of `spec/4-build.md`. Its section 8 says what isn't in it. Don't build that, or step 3, until the owner has played this round.
 
 ## Never
 
