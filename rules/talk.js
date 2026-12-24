@@ -1,3 +1,4 @@
+import { hear } from './court.js';
 import { T, SEATS } from './table.js';
 import { ask, note, others, seatOf, secret, shuffle } from './state.js';
 import { shake, valid } from './deals.js';
@@ -9,7 +10,9 @@ export function claim(S, by, to, c) {
   if (c.k === 'blame' && !problem) return;
   const p = seatOf(S, c.who);
   // Repetitions in this conversation are public to both parties. Keep the count with the original claim.
-  const prior = S.log.filter(({ event: e }) => e.k === 'claim' && e.by === by && e.to === to && e.c.k === c.k && e.c.v === c.v).length;
+  const prior = S.log.filter(
+    ({ event: e }) => e.k === 'claim' && e.by === by && e.to === to && e.c.k === c.k && e.c.v === c.v
+  ).length;
   const said = note(S, [by, to], 'claim', { by, to, c, prior });
   let actual;
   if (problem) actual = { v: S.secret.find((x) => x.k === 'cause' && x.key === c.key).culprit || 'nobody' };
@@ -56,7 +59,15 @@ export function truthOf(S, x) {
     const ref = S.secret.find((e) => e.day === day && e.k === 'shirt' && e.who === c.who);
     const took = S.secret.some((e) => e.day === day && e.k === 'took' && e.who === c.who);
     fact = {
-      v: bout ? (bout.w === c.who ? bout.first : bout.second).finish : ref ? (ref.bent ? 'bend' : 'straight') : took ? 'take' : 'count'
+      v: bout
+        ? (bout.w === c.who ? bout.first : bout.second).finish
+        : ref
+          ? ref.bent
+            ? 'bend'
+            : 'straight'
+          : took
+            ? 'take'
+            : 'count'
     };
   }
   if (source && c.k === 'plan' && c.who === x.said.by && c.v !== fact.v) {
@@ -113,6 +124,7 @@ export function* talking(S) {
     pending[id] = [];
     met[id] = [];
   }
+  yield* hear(S);
   const free = (a, b) => others(a).includes(b) && !met[a].includes(b);
   const paused = {};
   function* meet(a, b, offer) {

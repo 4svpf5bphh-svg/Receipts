@@ -32,10 +32,10 @@ test('notes are only about the evidence, including private cases and delayed pay
       }
     }
 });
-test('the earlier replay decodes to the same questions and outcomes', async () => {
+test('pre-court replays require the older rules', async () => {
   const setup = { aim: 'climber', burden: 'family' };
   const g = new Game({ ...newSave('9', 'Replay'), setup });
   while (g.q) g.answer(g.q.ask === 'approach' ? { wait: true } : null);
   const code = 'R2.' + Buffer.from(JSON.stringify([g.save.seed, setup, g.save.answers])).toString('base64url');
-  assert.deepEqual(new Game(await fromCode(code)).S, g.S);
+  await assert.rejects(fromCode(code), /older game/);
 });

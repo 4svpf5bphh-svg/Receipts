@@ -23,6 +23,18 @@ export const TEMPER = {
   ox: profile(0.4, 0.95, 0.08, 0.3, 0.85, 0.08, 1, 0.05, 1, 0.65, 0.25)
 };
 export const W = {
+  sayOpen: 0.34,
+  sayPoint: 0.67,
+  frameCourt: 0.95,
+  reportCourt: 0.4,
+  noiseCourt: 1.1,
+  chanceCourt: 0.375,
+  factCourt: 0.39,
+  proofCourt: 0.65,
+  leanCourt: 0.18,
+  pointCourt: 0.23,
+  riskCourt: 0.19,
+  doubtCourt: 0.08,
   itchPack: 0.2,
   cargo: 0.5,
   road: 0.6,

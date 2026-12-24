@@ -1,3 +1,4 @@
+import { hearings, snapshots } from './hearings.js';
 import { preview } from './preview.js';
 import { silk } from './silk.js';
 import { inspect } from './inspect.js';
@@ -23,7 +24,8 @@ const saved = new Set(),
   visited = new Set();
 let steps = 0,
   max = 0;
-const cases = routes();
+const cases = routes(),
+  saves = snapshots();
 assert.equal(Object.keys(cases).length, 4);
 console.log(cases);
 
@@ -73,8 +75,8 @@ async function run([goal, { seed, ring, day }]) {
     if (process.env.TRACE) console.log(goal, count, s, text.replaceAll('\n', ' '));
     visited.add(s);
     steps++;
-    if (s !== 'end' && s !== 'lesson') max = Math.max(words, max);
-    if (words > (s === 'lesson' ? 80 : s === 'end' ? 90 : 40)) problems.push(words + ' words');
+    if (s !== 'end' && s !== 'lesson' && s !== 'hearing') max = Math.max(words, max);
+    if (words > (s === 'lesson' ? 80 : s === 'end' ? 90 : s === 'hearing' ? 60 : 40)) problems.push(words + ' words');
     if (/undefined|NaN|\{|\[object|null/.test(text)) problems.push('unfilled text');
     if (problems.length) console.error('problem', s, problems, text.slice(0, 70));
     if (problems.length) errors.push([goal, s, problems, text.slice(0, 100)]);
@@ -82,12 +84,20 @@ async function run([goal, { seed, ring, day }]) {
     const find = (a, v) => bs.findIndex((b) => b.a === a && (v === undefined || b.v === v));
     async function photo(k) {
       if (!dir || saved.has(k)) return;
-      if (goal !== 'quiet' && !['gone', 'bank', 'engaged', 'left', 'national', 'numbers', 'garage'].includes(k)) return;
+      if (
+        goal !== 'quiet' &&
+        !k.startsWith('court') &&
+        k !== 'pins' &&
+        k !== 'route' &&
+        !['gone', 'bank', 'engaged', 'left', 'national', 'numbers', 'garage'].includes(k)
+      )
+        return;
       saved.add(k);
       await p.waitForTimeout(200);
       await p.screenshot({ path: dir + '/' + k + '.jpg', quality: 92 });
     }
     let i = 0;
+
     if (['start', 'aim', 'register', 'route', 'dip'].includes(s)) await photo(has('finish') ? 'moves' : s);
     if (['aim', 'start', 'register'].includes(s)) i = bs.findIndex((x) => ['pick', 'finish', 'burden', 'moves'].includes(x.a));
     else if (s === 'lesson') {
@@ -95,6 +105,7 @@ async function run([goal, { seed, ring, day }]) {
       i = find(has('need') ? 'need' : 'room');
     } else if (s === 'room') {
       if (has('ring')) {
+        if (text.includes('in court.')) await photo('court-room');
         if (!met) {
           await photo('first');
           i = find('meet', 'vic');
@@ -131,6 +142,12 @@ async function run([goal, { seed, ring, day }]) {
         await photo('ask');
         i = find('pick');
       }
+    } else if (['silly', 'plea', 'folded', 'defend', 'testify', 'bench', 'hearing', 'sentence', 'hands'].includes(s)) {
+      await photo('court-' + (s === 'hands' && text.includes(' of 4') ? 'item-' + text.match(/(\d) of 4/)[1] : s));
+      i = bs.findIndex((b) => ['next', 'deny', 'silent', 'pass', 'task'].includes(b.a));
+    } else if (s === 'card' && has('shut')) {
+      await photo('court-vote');
+      i = find('shut');
     } else if (s === 'card') {
       if (text.includes('Your neck')) await photo('card');
       if (text.includes('Their neck') && !reloaded && goal === 'quiet') {
@@ -141,6 +158,7 @@ async function run([goal, { seed, ring, day }]) {
       }
       i = has('seal') ? find('seal') : text.includes('Your neck') ? bs.findLastIndex((x) => x.a === 'pick') : find('pick');
     } else if (s === 'night') {
+      if (has('nominate')) await photo('court-name');
       const act = ['bed', 'look', 'pack', 'vote', 'pass', 'seal'].find(has);
       if (
         goal === 'quiet' &&
@@ -164,6 +182,13 @@ async function run([goal, { seed, ring, day }]) {
               )
             : find(act);
     } else if (s === 'road' && has('stop')) {
+      if (goal === 'quiet' && !saved.has('road-info') && dir) {
+        await p.locator('[data-a=load]').tap();
+        const info = await p.evaluate(inspect);
+        assert.deepEqual(info.problems, []);
+        await photo('road-info');
+        await p.locator('[data-a=load]').tap();
+      }
       if (text.includes('Enough')) await photo('car');
       i = find('stop');
     } else if (s === 'ring') {
@@ -184,14 +209,24 @@ async function run([goal, { seed, ring, day }]) {
         await photo(goal);
       }
     } else if (s === 'approach') {
+      if (has('swap') && bs.filter((x) => x.a === 'swap').length === 2) {
+        await photo('pins');
+        const top = await p.locator('.note').first().innerText();
+        const second = p.locator('[data-a=swap]').first();
+        await second.tap();
+        assert.equal(await second.innerText(), top);
+        await second.tap();
+        assert.equal(await p.locator('.note').first().innerText(), top);
+      }
       await photo(has('wake') ? 'wake' : has('room') ? 'paper' : 'wall');
       i = find(has('wake') ? 'wake' : has('room') ? 'room' : 'close');
     } else if (s === 'debt') i = find('hammer');
     else if (s === 'end') {
+      if (text.startsWith('‹ Previous\nCourt')) await photo('court-end');
       if (!has('back')) {
         await photo('last');
         const savedDay = await p.evaluate(
-          () => JSON.parse(localStorage.getItem('receipts-call-3')).answers.filter((x) => x[0] === 'card').length
+          () => JSON.parse(localStorage.getItem('receipts-call-4')).answers.filter((x) => x[0] === 'card').length
         );
         assert.equal(savedDay, day);
       }
@@ -241,6 +276,7 @@ try {
     await silk(browser, url, viewport, inspect, dir);
     await Promise.all(Object.entries(cases).map(run));
     await missedPayment(browser, url, inspect, dir, viewport);
+    await hearings(browser, url, viewport, inspect, dir, saves);
   }
   console.log(steps, 'checks. Maximum before first button', max, 'words.', [...visited]);
   assert.deepEqual(errors.slice(0, 10), []);

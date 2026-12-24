@@ -12,6 +12,15 @@ export function anything(seed) {
     const any = (xs, label) => pick(xs, hash([seed, pg.day, id, q.ask, q.to, q.rounds, label].join('|')));
     const coin = (label) => any([false, true], label);
     switch (q.ask) {
+      case 'plea':
+        return coin('plea');
+      case 'defend':
+        return any(['open', 'silent', { point: 0 }], 'defend');
+      case 'bench':
+      case 'testify':
+        return coin('give') ? 0 : null;
+      case 'sentence':
+        return any(q.choices, 'sentence');
       case 'approach':
         return { wait: true };
       case 'room': {
@@ -39,6 +48,8 @@ export function anything(seed) {
         return { offer: { give, want } };
       }
       case 'card':
+        if (q.jury)
+          return { ...Object.fromEntries(Object.entries(q.allowed).map(([k, xs]) => [k, any(xs, k)])), jury: coin('jury') };
         return Object.fromEntries(Object.entries(q.allowed).map(([k, xs]) => [k, any(xs, k)]));
       case 'debt':
         return any([...others(id), 'hammer', ...(q.tin ? ['tin'] : [])], 'help');
@@ -47,6 +58,7 @@ export function anything(seed) {
         return q.can && coin('pay');
       case 'night':
         return {
+          nominate: q.court ? any([...others(id), null], 'nominate') : null,
           office: q.office ? any([null, ...others(id)], 'office') : null,
           bed: any(Object.keys(q.prices), 'bed'),
           pack: q.pack && coin('pack'),

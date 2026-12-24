@@ -56,6 +56,8 @@ const voices = {
   ]
 };
 const broken = {
+  open: ['vote to open it', 'didn’t'],
+  shut: ['vote to leave it shut', 'didn’t'],
   care: ['look after me', 'dropped me'],
   stay: ['stay down', 'got up'],
   light: ['cover me light', 'held me down'],

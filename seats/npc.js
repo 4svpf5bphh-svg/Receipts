@@ -1,3 +1,4 @@
+import { writeName, testify, vote } from './court.js';
 import { T } from '../rules/table.js';
 import { haul } from '../rules/cars.js';
 import { TEMPER, W } from './temper.js';
@@ -15,8 +16,20 @@ export function answer(q, t = TEMPER[q.seat]) {
       return respond(q, t);
     case 'question':
       return say(pg, t, q.k, q.who, q.from, q.key);
+    case 'plea':
+      return true;
+    case 'defend': {
+      const r = roll(pg, 'defend');
+      return r < W.sayOpen ? 'open' : r < W.sayPoint && q.points.length ? { point: 0 } : 'silent';
+    }
+    case 'testify':
+      return testify(q, t);
+    case 'bench':
+      return roll(pg, 'bench') < t.honest ? 0 : null;
+    case 'sentence':
+      return q.choices[0];
     case 'card':
-      return card(pg, t);
+      return q.jury ? { ...card(pg, t), jury: vote(pg, t) } : card(pg, t);
     case 'owed':
       return q.can && roll(pg, 'pay|' + q.to) < t.honest;
     case 'debt':
@@ -37,7 +50,7 @@ export function answer(q, t = TEMPER[q.seat]) {
       );
     }
     case 'night':
-      return bedtime(q, t);
+      return q.court ? { ...bedtime(q, t), nominate: writeName(pg) } : bedtime(q, t);
     case 'ring':
       return call(q, t);
     default:

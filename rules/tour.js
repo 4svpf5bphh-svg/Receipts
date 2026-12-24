@@ -1,3 +1,4 @@
+import { smallCourt, verdict, serve } from './court.js';
 import { T, SEATS } from './table.js';
 import { ask, seatOf, look, secret } from './state.js';
 import { morning } from './jobs.js';
@@ -13,16 +14,22 @@ import { ending } from './endings.js';
 export function* tour(S) {
   for (; S.day <= T.last; S.day++) {
     morning(S);
+    serve(S);
     look(S);
     yield* talking(S);
     bell(S);
     const t = S.tonight,
-      cards = {};
+      cards = {},
+      votes = {};
     for (const id of SEATS) {
       const q = ask(S, id, 'card'),
         allowed = options(q.page);
-      const answer = (yield { ...q, allowed }) || {};
-      cards[id] = Object.fromEntries(Object.entries(allowed).map(([k, list]) => [k, list.includes(answer[k]) ? answer[k] : list[0]]));
+      const jury = !!t.trial && t.trial !== id;
+      const answer = (yield { ...q, allowed, jury }) || {};
+      if (jury) votes[id] = answer.jury === true;
+      cards[id] = Object.fromEntries(
+        Object.entries(allowed).map(([k, list]) => [k, list.includes(answer[k]) ? answer[k] : list[0]])
+      );
     }
     const over = t.matches.reduce((n, m) => n + seatOf(S, m.w).over + seatOf(S, m.l).over, 0);
     const leans = officiate(S, cards[t.ref]);
@@ -30,6 +37,7 @@ export function* tour(S) {
     secret(S, 'shirt', { who: t.ref, bent: Object.values(cards[t.ref] || {}).some(Boolean), card: cards[t.ref] });
     count(S, results, over, cards[t.tin]?.take);
     for (const id of SEATS) yield ask(S, id, 'show');
+    yield* verdict(S, votes);
     if (S.tin >= 0) yield* payUp(S);
     S.nights[S.nights.length - 1] = { ...S.nights.at(-1), total: S.tin, bank: S.bank };
     for (const id of SEATS) yield ask(S, id, 'envelope');
@@ -53,6 +61,7 @@ export function* tour(S) {
       for (const id of SEATS) yield ask(S, id, 'outside');
       if (S.end) break;
     }
+    yield* smallCourt(S);
     yield* night(S);
   }
   return ending(S);

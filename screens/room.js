@@ -1,3 +1,4 @@
+import { hearing } from './court.js';
 import { account } from './you.js';
 import { read, portrait, crew, back, row } from './steps.js';
 import { notices, pinned } from './notes.js';
@@ -155,15 +156,20 @@ export function room(ctx) {
   const total = pg.tin + pg.bank,
     diff = total - T.note * d,
     max = Math.max(T.note * T.last, total);
-  const match = m
-    ? (m.w === 'you' ? 'You beat ' + N(m.l) : 'You lose to ' + N(m.w)) + '. ' + N(t.ref || 'rev') + ' counts.'
-    : 'You ' +
-      role(t, 'you')
-        .replace(/^drives/, 'drive')
-        .replace(/^has/, 'have')
-        .replace(/^counts/, 'count')
-        .replace(/^off/, 'are off') +
-      '.';
+  const match = t.trial
+    ? (t.trial === 'you' ? 'You are' : N(t.trial) + ' is') +
+      ' in court. Three votes open ' +
+      (t.trial === 'you' ? 'your' : 'the') +
+      ' case.'
+    : m
+      ? (m.w === 'you' ? 'You beat ' + N(m.l) : 'You lose to ' + N(m.w)) + '. ' + N(t.ref || 'rev') + ' counts.'
+      : 'You ' +
+        role(t, 'you')
+          .replace(/^drives/, 'drive')
+          .replace(/^has/, 'have')
+          .replace(/^counts/, 'count')
+          .replace(/^off/, 'are off') +
+        '.';
   draw(
     '<div class="head">Night ' +
       d +
@@ -171,7 +177,7 @@ export function room(ctx) {
       T.last +
       '<span>' +
       town(d) +
-      '</span></div><button class="match" data-a="card">' +
+      '</span></div><button class="match" data-a="charge">' +
       match +
       ' ›</button>' +
       '<button class="money" data-a="card"><span>Company money, $' +
@@ -216,7 +222,15 @@ export function room(ctx) {
       (tags('you') || 'Your scores') +
       '</small></button></div>' +
       btn('ring', 'Go to the ring'),
-    { ring: () => go(null), meet, card, cars, board: () => notices(pg, close), you },
+    {
+      charge: () => (t.trial ? hearing(pg, close, true) : card()),
+      ring: () => go(null),
+      meet,
+      card,
+      cars,
+      board: () => notices(pg, close),
+      you
+    },
     'room'
   );
 }

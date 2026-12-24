@@ -140,6 +140,7 @@ export function change(S, p, k, n, why) {
   if (before !== p[k]) p.changes.push({ day: S.day, k, why, n: p[k] - before });
   if (k === 'word' && before !== p[k]) {
     const reason = {
+      court: 'Wrestlers’ court',
       bank: 'Banked the tin',
       caught: 'Caught',
       wall: 'On the wall',

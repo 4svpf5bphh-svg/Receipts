@@ -17,6 +17,12 @@ export const SHOWS = [
   { date: 31, town: 'orrin', hall: 125 }
 ];
 export const T = {
+  court: [5, 8],
+  summons: 2,
+  hands: 3,
+  sentenceChoices: 3,
+  fine: 5,
+  sentences: ['bags', 'announce', 'robe', 'sweep', 'bath'],
   start: { cash: 30, over: 3, word: 3, office: 3, box: 2, tin: 100 },
   max: 10,
   first: 1,

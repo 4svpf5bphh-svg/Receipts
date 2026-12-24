@@ -1,4 +1,5 @@
 import { TEMPER } from '../seats/temper.js';
+import { writeName } from '../seats/court.js';
 import { answer } from '../seats/npc.js';
 import { bedtime } from '../seats/mind.js';
 import { roll, score } from '../seats/worth.js';
@@ -51,7 +52,9 @@ export function player(kind, packed, checks) {
       return (
         careful &&
         pg.day >= 3 &&
-        Object.entries(b.cars).some(([x, y]) => x !== 'you' && y !== 'you' && read(x) > 0.5 && haul(pg, x).value >= T.ask(pg.day)) &&
+        Object.entries(b.cars).some(
+          ([x, y]) => x !== 'you' && y !== 'you' && read(x) > 0.5 && haul(pg, x).value >= T.ask(pg.day)
+        ) &&
         !(p.packed && haul(pg, 'you').value >= T.ask(pg.day))
       );
     if (q.ask === 'dip') return false;
@@ -186,6 +189,7 @@ export function player(kind, packed, checks) {
         const rivals = pg.seats.filter((x) => q.names.includes(x.id) && x.id !== p.pick);
         a.vote = rivals.sort((x, y) => y.over - x.over)[0]?.id || a.vote;
       }
+      if (q.court) a.nominate = writeName(pg);
       a.pack = q.pack && !never && pg.day >= Math.max(T.cars, start - 2);
       a.office =
         careful && q.office && (!p.packed || pg.day >= 6 || p.aim === 'company')
@@ -209,7 +213,7 @@ export function player(kind, packed, checks) {
   }
   return (q) => {
     const a = decide(q);
-    if (checks && ['night', 'room', 'card'].includes(q.ask)) {
+    if (checks && !q.comparison && ['night', 'room', 'card'].includes(q.ask)) {
       for (const e of q.page.log)
         if (e.k === 'claim' && e.to === 'you' && e.day === q.page.day) {
           const alt = decide({ ...q, page: { ...q.page, log: q.page.log.filter((x) => x !== e) } });

@@ -7,6 +7,8 @@ import { N } from './start.js';
 import { cashOf } from '../rules/deals.js';
 
 export const terms = {
+  open: 'Vote to open the case',
+  shut: 'Vote to leave it shut',
   unpack: 'Unpack the case now',
   stay: 'Stay down',
   light: 'Cover light',

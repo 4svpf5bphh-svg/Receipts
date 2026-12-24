@@ -14,10 +14,10 @@ export function night({ pg, q, go }) {
     mate = pg.tonight.cars.you,
     receipts = open(pg, 'you');
   const a = { bed: null, look: false, pack: !!p.packed, vote: null, office: null, pin: null };
-  const steps = ['bed', 'look', 'pack', 'vote', 'extras'];
+  const steps = ['bed', 'look', 'pack', 'vote', 'nominate', 'extras'];
   function show(step) {
     const extras = q.office || receipts.length;
-    const order = steps.filter((k) => ({ look: a.bed === 'half', pack: q.pack, extras })[k] ?? true);
+    const order = steps.filter((k) => ({ nominate: !!q.court, look: a.bed === 'half', pack: q.pack, extras })[k] ?? true);
     const i = order.indexOf(step);
     const next = () =>
       step === 'bed'
@@ -95,6 +95,22 @@ export function night({ pg, q, go }) {
           crew(q.names, (x) => portrait(x, 'vote', seatOf(pg, x).word + ' Word', a.vote === x)) +
           (!q.names.length ? btn('pass', 'Nobody eligible') : ''),
         { vote: pick('vote'), pass: next }
+      );
+    }
+    if (step === 'nominate') {
+      place('court');
+      return panel(
+        'Who is leaving us?',
+        '<p>One name each, folded. Two names bring a charge tomorrow.</p>' +
+          crew(others('you'), (x) => portrait(x, 'nominate', '', a.nominate === x)) +
+          row('pass', 'I don’t know'),
+        {
+          nominate: pick('nominate'),
+          pass: () => {
+            a.nominate = null;
+            next();
+          }
+        }
       );
     }
     const office = q.office && !a.office,

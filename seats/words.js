@@ -119,7 +119,7 @@ export function respond(q, t) {
     if (k === 'callin') return W.pressure;
     if (k === 'quiet' || k === 'tear') return W.pressure;
     if (k === 'unpack') return p.packed && !getting ? W.pressure : 1;
-    if (k === 'vote') return getting ? Math.max(0, W.discount + trust * W.favour) : W.discount;
+    if (['vote', 'open', 'shut'].includes(k)) return getting ? Math.max(0, W.discount + trust * W.favour) : W.discount;
     if (k === 'stay' && p.aim === 'outlaw' && !getting) return W.pressure;
     return 1;
   };

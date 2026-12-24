@@ -16,9 +16,17 @@ Pick who you owe and keep one of the two envelopes. Choose your finisher. The ri
 
 Cars and packing arrive after the first show. Agree a ride before the bell. On nights three to nine, one call takes everything in the car. Two calls to the National catch everybody who rang it. Spend your one call at the bank to protect the tin or ring the office at night to have a case opened. Sitting with the car once or taking the long way in the truck can stop a departure without spending a call. Use **What went wrong** to compare who was nearby. To win, get what you came for and cover your debts. If you stay, the company must also survive.
 
+## Wrestlers’ court
+
+After shows five and eight Rev hears a minor charge. Both pleas cost $5. Pleading guilty adds 1 Word. Write a name after voting for the tin, or pass. Two nominations can bring somebody to court the next morning. Ties go to the lowest Word. If the office caught that wrestler overnight, the trial is off.
+
+Tap the court line in the room to review the defence and testimony. A receipt on the bench is spent without costing anyone Word. You can bargain for votes before the show. Everyone except the accused votes with their match card. The hands become public afterwards. Three open the case. A packed case costs all Word and the chance to leave. If it’s empty, the accused gains 1 Word and everybody with a hand up loses 1. The accused can sentence the witness who spoke against them.
+
+The ending reveals the names and the contents of cases that stayed shut. Where a false statement changed a computer juror’s hand, the report compares that decision with the same juror voting without that statement.
+
 ## Save and replay
 
-The browser saves locally at each choice under `receipts-call-3`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C3. or R3. Private browsing may discard the save.
+The browser saves locally at each choice under `receipts-call-4`. Reopen the same address to resume. An older save restarts with a notice. Replay codes start with C4. or R4. Private browsing may discard the save.
 
 **Copy the season** on the last page includes a code on the last line. Replay that line using the same version of the game.
 

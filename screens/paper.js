@@ -1,3 +1,4 @@
+import { sentence } from '../story/court.js';
 import { esc, draw, btn, place } from './ui.js';
 import { T } from '../rules/table.js';
 import { date, town, N } from '../story/start.js';
@@ -10,6 +11,8 @@ import { result } from '../story/match.js';
 
 function headline(pg) {
   const events = pg.log.filter((e) => e.day === pg.day - 1);
+  const served = pg.log.find((e) => e.k === 'served' && e.day === pg.day);
+  if (served) return sentence(served);
   const n = pg.nights.at(-1);
   const caught = events.find((e) => e.k === 'engaged' || (e.k === 'inspection' && e.packed));
   const hurt = events.find(

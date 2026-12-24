@@ -1,3 +1,4 @@
+import { court } from './court.js';
 import { results } from '../story/goals.js';
 import { Game, load, keep } from '../solo/game.js';
 import { $, always, snd, warm, setLooks } from './ui.js';
@@ -16,6 +17,9 @@ import { lookOf } from '../story/looks.js';
 import { SEATS, T } from '../rules/table.js';
 
 const screens = {
+  ...Object.fromEntries(
+    ['silly', 'plea', 'folded', 'defend', 'testify', 'bench', 'hearing', 'sentence', 'hands'].map((k) => [k, court])
+  ),
   approach: paper,
   room,
   talk,

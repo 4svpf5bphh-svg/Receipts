@@ -1,3 +1,4 @@
+import { hand } from './court.js';
 import { read } from './steps.js';
 import { draw, btn, face, held, place } from './ui.js';
 import { foeOf } from '../rules/state.js';
@@ -25,6 +26,8 @@ export function card({ pg, q, v, view, go }) {
     keys = Object.keys(q.allowed),
     picks = v.picks || {},
     step = v.step || 0;
+  if (q.jury && step === keys.length)
+    return hand(pg, (jury) => go({ ...picks, jury }), step ? () => view({ picks, step: step - 1 }) : null);
   const key = keys[step],
     list = q.allowed[key],
     match = t.matches.find((m) => m.w === key);
@@ -81,7 +84,7 @@ export function card({ pg, q, v, view, go }) {
       back: () => view(v.board ? { ...v, board: false } : step ? { picks, step: step - 1 } : { ...v, board: true }),
       pick: (i) => {
         const answers = { ...picks, [key]: list[i] };
-        return step + 1 === keys.length ? go(answers) : view({ step: step + 1, picks: answers });
+        return !q.jury && step + 1 === keys.length ? go(answers) : view({ step: step + 1, picks: answers });
       },
       seal: () => go(picks)
     }

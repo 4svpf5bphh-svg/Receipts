@@ -10,7 +10,7 @@ export async function slips(browser, url, viewport, dir) {
       for (const on of SEATS) {
         for (const why of ['case', 'hurt', 'attempt', 'named', 'word']) {
           for (const term of why === 'word'
-            ? ['after20', 'after10', 'care', 'light', 'stay', 'quiet', 'bend', 'straight']
+            ? ['open', 'shut', 'after20', 'after10', 'care', 'light', 'stay', 'quiet', 'bend', 'straight']
             : [null]) {
             all.push({ by, on, why, day: 2, proof: { term, day: 2 } });
           }

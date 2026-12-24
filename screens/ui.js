@@ -4,6 +4,7 @@ import { WHO } from '../story/people.js';
 export const $ = (q) => document.querySelector(q);
 const pane = $('#pane'),
   PLACE = {
+    court: 'court',
     drive: 'drive',
     arena: 'curtain',
     locker: 'locker',
@@ -20,6 +21,7 @@ const pane = $('#pane'),
     board: 'board'
   };
 const SOUND = {
+  court: 'locker',
   drive: 'car',
   carnight: 'car',
   room: 'motel',
@@ -76,7 +78,7 @@ export const ps = (l) =>
 export function face(id, h, big = '', action) {
   const tag = action ? 'button' : 'div';
   const attrs = action ? 'data-a="' + action + '"' : 'role="img"';
-  const label = (WHO[id]?.full || 'The man from the office') + (action ? ' · View programme' : '');
+  const label = (WHO[id]?.full || (id === 'rev' ? 'Rev' : 'The man from the office')) + (action ? ' · View programme' : '');
   const src = id + (looks[id] ? '-' + looks[id] : '');
   return `<div class="who"><${tag} ${attrs} class="face ${big}" aria-label="${label}">
     <i style="background-image:url(art/faces/${src}.jpg)"></i></${tag}><div>${h}</div></div>`;

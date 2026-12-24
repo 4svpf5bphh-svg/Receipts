@@ -48,6 +48,8 @@ export const lesson =
 export const help = {
   'The call': price + ' Ring with a passenger on nights 3 to 9. If two ring, both are caught.',
   'The bank': 'Spend your call to bank the tin at the garage. The money counts towards the mark and covers losses.',
+  'Court': 'Fold a name on nights five and eight. Two slips bring a charge. Three hands open a case after the show. An empty case costs each raised hand 1 Word.',
+  'The bench': 'Spend a receipt to show it in court. It costs nobody Word. Pin it at night instead to cost them Word.',
   'The office': 'From night two, spend your call to have a case opened after packing. An empty case costs you two Word.',
   'The car': 'Sit with the car once to stop a passenger leaving. Guess wrong and lose two Word and your bed.',
   Packing: 'Pack before the night you ring. Someone sharing your room can look inside.',

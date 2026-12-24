@@ -1,3 +1,4 @@
+import {records} from './court.js';
 import { truthOf } from '../rules/talk.js';
 import { sides } from '../rules/deals.js';
 import { T } from '../rules/table.js';
@@ -216,6 +217,7 @@ export function summary(S, trail) {
     { title: 'Why it ended this way', lines: why(S, S.seats[0]) },
     { title: 'How close it came', lines: closeCalls(S) },
     ...(key.length ? [{ title: 'What mattered', lines: key }] : []),
+    ...records(S.secret),
     ...S.seats.slice(1).map((p) => ({ title: N(p.id), id: p.id, lines: [...why(S, p), hidden(S, p)] }))
   ];
 }

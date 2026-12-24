@@ -20,8 +20,9 @@ export function proof(r) {
   if (r.why === 'attempt') return x + ' tried to leave ' + y + ' at the garage.';
   if (r.why === 'named') return x + ' named ' + y + ' to the office. The case was empty.';
   if (r.why === 'hurt') return x + ' hurt ' + y + ' on purpose.';
-  const act =
-    k === 'care'
+  const act = ['open', 'shut'].includes(k)
+    ? 'voted the other way'
+    : k === 'care'
       ? 'failed to protect ' + y
       : k === 'stay'
         ? 'got up'

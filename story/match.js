@@ -143,13 +143,14 @@ export function beats(pg) {
     }
   return list;
 }
+export const sandwich = 'a toasted sandwich';
 const notices = [
   'Room 6 against Room 7, in the matter of a wall.',
   'The boys against the city over eleven car radios.',
   'The night porter against persons unknown over a mirror.',
   'The motel against a person unknown over eleven fish.',
   'The Anchor against everybody over a bill.',
-  'The motel against the night porter over a toasted sandwich.',
+  'The motel against the night porter over ' + sandwich + '.',
   'Colt against himself over a name.',
   'The motel against a guest over the snoring.',
   'The boys against a motor car that does not exist.'

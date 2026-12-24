@@ -15,7 +15,8 @@ export function lines(pg, a, b) {
   if (t.ref === a && matchOf(t, b)) out.push('bend', 'straight');
   if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b)) out.push('ride');
   if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
-  if (open(pg, b, a).some((r) => r.why === 'case')) out.push('unpack');
+  if (t.trial && t.trial !== a) out.push('open', 'shut');
+  if (t.trial !== a && open(pg, b, a).some((r) => r.why === 'case')) out.push('unpack');
   if (open(pg, a, b).length) out.push('tear', 'quiet');
   if (pg.favours.some((f) => f.by === b && f.to === a && f.open)) out.push('callin');
   for (const n of T.now) if (!p || p.cash >= n) out.push('now' + n);
@@ -41,7 +42,9 @@ export function valid(pg, a, b, give, want) {
   if ((!give.length && !want.length) || give.some((k) => k !== 'care' && want.includes(k))) return false;
   return sides({ a, b, give, want }).every(([x, y, terms]) => {
     const options = lines(pg, x, y);
-    const kinds = terms.map((k) => k.replace(/\d/g, '').replace('bend', 'straight').replace('quiet', 'tear'));
+    const kinds = terms.map((k) =>
+      k.replace(/\d/g, '').replace('bend', 'straight').replace('quiet', 'tear').replace('open', 'shut')
+    );
     return terms.length <= T.terms && new Set(kinds).size === terms.length && terms.every((k) => options.includes(k));
   });
 }
@@ -70,7 +73,8 @@ export function shake(S, a, b, give, want) {
       if (k === 'tear') tears.get(x).open = false;
       if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open).open = false;
       if (k === 'favour') S.favours.push({ by: x, to: y, open: true });
-      d.fate[x + k] = ringTerms.includes(k) || k.startsWith('after') || ['quiet', 'vote'].includes(k) ? 'pending' : 'kept';
+      d.fate[x + k] =
+        ringTerms.includes(k) || k.startsWith('after') || ['quiet', 'vote', 'open', 'shut'].includes(k) ? 'pending' : 'kept';
     }
   S.deals.push(d);
   note(S, [a, b], 'deal', { a, b, give, want });

@@ -1,3 +1,4 @@
+import { nominate } from './court.js';
 import { T, PARTS } from './table.js';
 import { ask, note, secret, change, seatOf, trust } from './state.js';
 import { owes, pin, open, catchOut } from './receipts.js';
@@ -19,8 +20,9 @@ export function* night(S) {
     plans[p.id] =
       (yield ask(S, p.id, 'night', {
         prices,
+        court: T.court.includes(S.day),
         office: !p.called && S.day >= T.cars && S.day <= T.lastCall,
-        pack: S.day >= T.cars && p.aim !== 'company' && !p.caught,
+        pack: S.tonight.trial !== p.id && S.day >= T.cars && p.aim !== 'company' && !p.caught,
         names: eligible(S, p.id)
       })) || {};
   }
@@ -56,7 +58,8 @@ export function* night(S) {
   }
   for (const p of S.seats) {
     const a = plans[p.id];
-    if (p.aim !== 'company' && !p.caught && S.day >= T.cars && a.pack != null) p.packed = a.pack ? p.packed || S.day : 0;
+    if (p.id !== S.tonight.trial && p.aim !== 'company' && !p.caught && S.day >= T.cars && a.pack != null)
+      p.packed = a.pack ? p.packed || S.day : 0;
     if (a.pin != null && open(S, p.id)[a.pin]?.day <= S.day) pin(S, p.id, a.pin);
   }
   // Everyone packs before any office inspection. All requests use the same night's cases.
@@ -84,5 +87,6 @@ export function* night(S) {
   }
   secret(S, 'cases', { packed: Object.fromEntries(S.seats.map((p) => [p.id, p.packed])) });
   secret(S, 'votes', { votes });
+  nominate(S, plans);
   elect(S, votes);
 }
