@@ -34,6 +34,8 @@ Each step is a whole game, from the first night to the last page.
 | **1. The call** | Everything in the rules that isn't marked with a later step: ten shows, the tin, the keys, the belt, cars, the match, deals and lies, receipts (the ring, the wall, a deal), the packed case, the phone, payments and the hammer, beds, all eight reasons for coming, the paper, the last page, going again | **When did you decide to ring? And did you press Go again?** |
 | **1, second round. More ways to play** | `8-more-ways.md`: honest jobs that go wrong, one call with three numbers, sitting with the car. And `9-el-presidente.md`: a seventh wrestler | Who did you blame, and were you right? |
 | **1, third round. The ring and the people** | `10-third-round.md` and `11-ring-and-profiles.md`: the count, wrestling moves, profiles, waiting longer to go | Who did you look up, and did it help? |
+| **1, fourth round. One thing at a time** | `12-one-thing-at-a-time.md`: one decision on each screen, a short paper, a notice board with handwritten notes | Did you ever wonder what you were being asked? |
+| **1, fifth round. Court** | `13-court.md`: the owner asked for it to come next, ahead of step 2. It is no longer in step 4 | Who did you put in court, and were you right? |
 | **2. The money and the ring** | The cupboard, moves, the cage, the collar, falls count anywhere, colour, pills, the slate, a push and being buried, the hat, good and bad | What did you buy so that somebody would trust you? |
 | **3. The six, better** | Nothing new. More for them to say, more that they do to each other, and whatever step 1 and 2 showed was thin | Who did you leave, and did you feel bad? |
 | **4. The knives and the road** | Court, the office, Doreen, the microphone, the camera, night troubles, ribs, the road stories, home, a night out | What will you tell your mates about? |
@@ -73,7 +75,7 @@ Run with `npm test`. Keep it under a minute.
 | Waiting for what you came for | Wins 22% to 35% |
 | Ringing at the first chance | Wins at least 5 points less often than waiting |
 | Never ringing | Wins 10% to 20% |
-| Lying to everybody all the way | Wins at least 4 points less often than waiting, from step 4. In step 1 there is no court, so report it, and don't chase it |
+| Lying to everybody all the way | Wins at least 4 points less often than waiting, once court is in (fifth round). Until then, report it, and don't chase it |
 | **Reading people** | A careful player who is right about whose case is packed is left behind half as often as one who is wrong, **and wins at least 5 points more often** |
 | Any one of the eight reasons | Wins at least 8% for a player who is trying to get it. (In step 1 the Receipt can only be won by going, so report it, and don't chase it) |
 | At least one lie that mattered, told to the player | 75% of seasons |
