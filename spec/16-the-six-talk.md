@@ -19,7 +19,18 @@ Three commits, and every test has to pass before the next is started: **A,** sma
 2. **`town.jpg`** is behind the Courier in the morning, in place of `motel`.
 3. *From The big city* has a capital in the middle. *From the big city.*
 4. **Targets from file 15 that were missed are accepted.** The hat goes round in 14% of seasons, and that is fine. Somebody who plays towards the Outlaw, The Last Run or The Draw wins about half the time, and that is fine too: several people can win. The ceiling for those is 55% from now on. Don't tune them.
-5. If `art/items/hat.jpg` has arrived, use it.
+5. **New pictures from the owner.** More may arrive. Each one replaces what is on that screen now.
+
+| | Where |
+|---|---|
+| `places/mirror.jpg` | You have left somebody, and are looking back. In place of `carnight`. The snowy road is pale, so check that the words over it can be read |
+| `places/mattress.jpg` | *Rev has put a mattress down* |
+| `places/alley.jpg` | The man in the alley |
+| `places/cage.jpg`, `places/collar.jpg` | The offer of that kind of match, once it has been picked or offered, and the match itself. While you are choosing between them, `curtain` stays |
+| `places/votes.jpg` | Three hands go up. **Only once court has voted, and the case is being opened.** Never while anybody is voting, and never when it stays shut |
+| `items/hat.jpg` | The hat going round, and Rev's count in the morning |
+| `items/packed.jpg` | A case that has been opened in front of you, and was packed. **Never a hint, a claim, a sign or a picture on somebody's page** |
+| `items/keys.jpg`, `items/belt.jpg` | The truck keys and the belt, wherever the tin already has a picture, and beside them in what is in the car |
 
 ---
 
