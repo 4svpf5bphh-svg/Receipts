@@ -98,7 +98,7 @@ export function progress(pg) {
     kingmaker: wonBelt(pg, p.pick) ? x + ' won the belt. Don’t leave them behind.' : x + ' needs the belt.',
     shepherd: p.gave < T.fund ? 'Give ' + x + ' $' + (T.fund - p.gave) + ' more.' : 'Keep ' + x + ' paid up.',
     lastrun: p.great ? 'You had that match.' : 'Both big, both safe, as booked from night ' + T.great + '.',
-    draw: topBilling(pg, p) ? ready : 'Reach ' + T.draw + ' Over and get into the top two.',
-    company: p.skim ? 'You dipped into the tin.' : p.office < T.loyal ? 'Reach ' + T.loyal + ' Office. Stay.' : ready
+    draw: topBilling(pg, p) ? ready : 'You have ' + p.over + ' so far.',
+    company: p.skim ? 'You dipped into the tin.' : p.office < T.loyal ? 'You have ' + p.office + ' so far.' : ready
   }[p.aim];
 }

@@ -10,7 +10,7 @@ export function end({ g, v, view, again }) {
   const sent = letter(S);
   if (sent && !v.letterRead) {
     place('board');
-    return draw('<div class="head">A letter for ' + N(sent.to) + '</div>' +
+    return draw('<div class="head">A letter for ' + (sent.to === 'you' ? 'you' : N(sent.to)) + '</div>' +
       '<article class="departure-letter" style="--hand:hand-' + sent.hand + '"><p>' +
       esc(sent.prose) + '</p><p>' + esc(sent.signed) + '</p></article>' + btn('next', 'How it ended'),
       { next: () => view({ letterRead: true }) }, 'cork letter');

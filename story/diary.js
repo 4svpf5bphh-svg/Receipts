@@ -82,7 +82,7 @@ export function diary({ day, log, data, winner, trail, reports, promises, social
     if (blame) add(N(blame.by) + ' blamed ' + (blame.c.v === 'nobody' ? 'nobody' : obj(blame.c.v)) + '.');
   }
   for (const e of events.filter((e) => e.k === 'match' && e.win))
-    add(N(e.win) + (e.robbed ? ' stole the win from ' : ' pinned ') + obj(e.robbed ? e.w : e.l) + '.');
+    add(N(e.win) + (e.robbed ? ' stole the win from ' : ' pinned ') + obj(e.win === e.w ? e.l : e.w) + '.');
   for (const line of reports) add(line);
   for (const line of promises) add(line);
   const packed = Object.entries(data.find((e) => e.k === 'cases')?.packed || {})

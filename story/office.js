@@ -10,8 +10,8 @@ export function officeRecord(events) {
     if (e.k === 'loan') text = N(e.who) + ' borrowed $' + e.n + ' on the slate.';
     if (e.k === 'officeRequest') {
       const { who, kind, claim } = e.request;
-      const request = { up: 'get up against ' + obj(who), tell: 'repeat what ' + N(who) + ' said',
-        look: 'look in ' + N(who) + '’s case' }[kind];
+      const request = { up: 'get up against ' + obj(who), tell: 'repeat what ' + obj(who) + ' said',
+        look: 'look in ' + (who === 'you' ? 'your' : N(who) + '’s') + ' case' }[kind];
       text = 'He asked ' + obj(e.who) + ' to ' + request + '. ' + (e.yes ? N(e.who) + ' agreed.' : N(e.who) + ' said no.');
       if (claim && e.yes) text += ' ' + saidOnly(claim);
     }

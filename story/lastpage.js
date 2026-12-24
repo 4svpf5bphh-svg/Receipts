@@ -222,7 +222,7 @@ export function summary(S, trail) {
       return [date(e.day) + ' · ' + N(e.who) + ' had a second case. ' +
         (e.place === 'room' ? 'The roommate' : 'The ' + e.place) + ' opened it. The real case was ' + (e.actual ? 'packed.' : 'empty.')];
     if (e.k === 'barn')
-      return [date(e.day) + ' · ' + Object.entries(e.names).map(([who, choice]) => N(who) + ' wrote ' + obj(choice)).join('. ') + '.'];
+      return [date(e.day) + ' · ' + Object.entries(e.names).map(([who, choice]) => N(who) + ' wrote ' + (who === choice ? WHO[who].his + ' own name' : obj(choice))).join('. ') + '.'];
     if (e.k === 'picture') return [date(e.day) + ' · ' + N(e.by) + ' took a picture. ' + pictureText(e)];
     return [];
   });

@@ -1,6 +1,7 @@
 import { say } from './claim.js';
 import { back, crew, portrait, row } from './steps.js';
-import { btn, draw, face, place } from './ui.js';
+import { btn, draw, face, place, small } from './ui.js';
+import { T } from '../rules/table.js';
 import { caughtWords, relayWords, rowWords, stairsWords } from '../story/talk-words.js';
 import { fill } from '../story/people.js';
 import { N } from '../story/start.js';
@@ -19,18 +20,19 @@ export function boilerResult(ctx, leave) {
   const lineFrom = caught && caughtWords[caught.a];
   place('boiler');
   draw(
-    '<h2>By the boiler</h2><p class="say">' +
-    (heard ? line(heard) : reply ? quote(reply) : 'They stop talking.') + '</p>' +
-    btn('leave', 'Back to the room') +
-    (lineFrom ? '<p class="say">' + lineFrom + '</p>' : ''),
+    (heard ? face(heard.by || heard.a, '<p class="say">' + line(heard) + '</p>') + '<p>It was said. That doesn’t make it true.</p>' :
+      walk ? face(walk.by, '<p class="say">' + (reply ? quote(reply) : 'They stop talking.') + '</p>') : '<p class="say">They stop talking.</p>') +
+    (lineFrom ? '<p class="say">' + lineFrom + '</p>' : '') +
+    btn('leave', 'Back to the room'),
     { leave }, 'steps'
   );
 }
 
 export function boiler({ q, go }) {
   place('boiler');
-  draw('<h2>By the boiler</h2><p>' + N(q.a) + ' and ' + N(q.b) + '</p>' +
-    row('listen', 'Listen') + row('walk', 'Walk in') + row('leave', 'Leave them to it'),
+  draw('<div class="pair">' + small(q.a) + small(q.b) + '</div><h2>' + N(q.a) + ' and ' + N(q.b) + ' are by the boiler</h2>' +
+    row('listen', 'Listen', 'You hear what was really said. 1 time in ' + 1 / T.social.caught + ', they catch you') +
+    row('walk', 'Walk in', 'They stop, and one of them tells you what it was about') + row('leave', 'Leave them to it'),
     { listen: () => go('listen'), walk: () => go('walk'), leave: () => go(null) }, 'steps');
 }
 

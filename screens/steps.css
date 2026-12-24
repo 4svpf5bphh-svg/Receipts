@@ -147,3 +147,13 @@ body[data-place="mirror"] #pane,body[data-place="beltUp"] #pane{background:linea
 .departure-letter{position:relative;align-self:center;margin:0 12px;padding:28px 22px;background:#f0e0bb;color:#21150e;box-shadow:0 8px 16px #0d0908ba;transform:rotate(-1.5deg);font:27px/1.25 var(--hand)}
 .departure-letter::before{content:'';position:absolute;left:50%;top:4px;width:12px;height:12px;border-radius:50%;background:#9b281f;box-shadow:2px 2px 4px #423511}
 .departure-letter p+p{margin-top:12px}
+#pane.room .room-extras{flex-wrap:wrap;gap:4px 8px}
+#pane.room .room-extras p{flex:1 0 100%;text-align:center}
+#pane .pair{display:flex;gap:12px}
+#pane .pair .mug{width:84px;height:88px}
+.things{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.things p{margin:0}
+@media(max-height:700px){
+  #pane.room:has(.room-extras) .crew .mug{width:70px;height:70px}
+}
+#pane.room .room-extras p{order:-1}

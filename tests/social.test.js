@@ -179,3 +179,10 @@ test('a promise heard through a door can be attributed without printing a receip
   assert.ok(S.secret.some((e) => e.k === 'listen' && e.said.k === 'deal'));
   assert.equal(S.receipts.length, 0);
 });
+test('a message about trust is told as the sender’s, and never as the runner’s', async () => {
+  const { quote } = await import('../story/said.js');
+  const e = (by, to, src, who, v) => quote({ by, to, c: { k: 'trust', who, v, src } });
+  assert.equal(e('ox', 'you', 'vic', 'you', true), '“Vic says he trusts you.”');
+  assert.equal(e('ox', 'you', 'birdie', 'you', false), '“Birdie says she wouldn’t trust you.”');
+  assert.equal(e('silk', 'ox', 'you', 'ox', true), '“You said you trust Ox.”');
+});

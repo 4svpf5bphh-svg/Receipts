@@ -135,6 +135,12 @@ export const saidOnly = (e) => {
 function line(e, to) {
   const { by, c } = e;
   const src = c.src === 'overheard' ? 'I heard them say it' : c.src === 'saw' ? 'I saw it' : WHO[c.src] ? (c.src === to ? 'You' : N(c.src)) + ' told me' : '';
+  if (c.k === 'trust' && WHO[c.src]) {
+    // Somebody else's trust, passed on. It must never read as the runner's own.
+    const yours = c.src === to || c.src === 'you';
+    const whom = c.src === 'you' ? obj(c.who) : c.who === to ? 'you' : c.who === by ? 'me' : obj(c.who);
+    return '“' + (yours ? 'You said you ' : N(c.src) + ' says ' + WHO[c.src].he + ' ') + (c.v ? (yours ? 'trust ' : 'trusts ') : 'wouldn’t trust ') + whom + '.”';
+  }
   if (c.k === 'blame') return '“' + fact(c, by, to) + ' ' + (src || 'I just think so') + '.”';
   if (by !== 'you' && by !== c.who && c.who !== 'you' && c.who !== to && (!c.pick || ![by, to].includes(c.pick))) {
     const voice = VOICE[by],

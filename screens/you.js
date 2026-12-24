@@ -1,5 +1,6 @@
 import { read, back, row } from './steps.js';
-import { draw, btn } from './ui.js';
+import { draw, btn, item } from './ui.js';
+import { keepsakeNames } from '../story/keepsakes.js';
 import { T, PARTS } from '../rules/table.js';
 import { balance, hurts } from '../rules/state.js';
 import { N, date, aimName, target, progress } from '../story/start.js';
@@ -73,6 +74,7 @@ export function account(ctx, close) {
   const you = () => {
     const stats = { over: p.over, word: p.word, office: p.office, body: hurts(p) };
     const receipts = pg.receipts.filter((r) => r.by === 'you' && r.open);
+    const gifts = Object.entries(p.keepsakes);
     draw(
       back('Room', 'close') +
         '<h2>' +
@@ -99,7 +101,12 @@ export function account(ctx, close) {
         '</p>' +
         '<div class="account"><button data-a="receipts">' +
         receipts.length +
-        ' receipts</button><button data-a="help">How it works</button><button data-a="restart">Start a new season</button></div>',
+        ' receipts</button><button data-a="help">How it works</button><button data-a="restart">Start a new season</button></div>' +
+        (gifts.length
+          ? '<div class="things">' +
+            gifts.map(([from, gift]) => '<p class="keepsake">' + item(gift) + '<span>' + N(from) + '’s ' + keepsakeNames[gift].toLowerCase() + '</span></p>').join('') +
+            '</div>'
+          : ''),
       {
         close,
         stat: details,
