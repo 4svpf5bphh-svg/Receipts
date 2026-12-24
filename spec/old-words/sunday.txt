@@ -1,0 +1,126 @@
+// Receipts, the season: Sunday 16 December. Each scene looks at the story so far and gives back a person, a problem and two or three answers.
+import { keep, has, lines, lied, learns, settle, warm } from './engine.js';
+import { bad, knock, pay, crowd, bed } from './body.js';
+import { marked } from './week1.js';
+import { act, rem, val } from './view.js';
+export { act, rem, val };
+import { BURDENS } from './burdens.js';
+import { DREAD } from './dread.js';
+
+/* Colt had the keys either way. Either you lent them to him, or you said no and he took them off the hook */
+export const lent = S => S.f.keys !== 'took';
+/* once Colt has driven Vic, he does not owe you anything */
+export const SQUARE = 'you told Colt that he owed you. "Anything," he said. Then he drove Vic to the hospital for you, and said that you were square.';
+const kickOdds = S => .25 + (S.f.rode === 'colt' ? .15 : 0) + (['hit', 'prisoner'].includes(S.f.pulled) ? .1 : 0) - (S.f.vicWarm ? .1 : 0);
+
+export const SUNDAY = {
+  motel(S) {
+    keep(S, 'dash', 'they told you that the truck was found with a sandwich on the dashboard.'); settle(S, 'keys'); settle(S, 'spell');
+    const car = S.slept.at(-1)?.place === 'car', yours = lent(S) ? 'You had lent the keys to Colt' : 'Colt had asked you for the keys, and then you had seen the empty hook';
+    const to = 'carpark', place = 'motel';
+    return { place, h: 'The truck',
+      p: ['They have found the truck. It was in a lay-by, unlocked, with four flat tyres, and a sandwich on the dashboard. The ring was still in the back of it. It had been twelve miles from Dry Fork the whole time.', DREAD[S.b].motel, `There is a knock${car ? ' on your car window' : ''}. It is the man from the office. ${car ? 'He has got snow on his hat' : 'He keeps his hat on indoors'}. "The truck keys live on your hook," he says. "Who had them?"`],
+      rem: rem(S, 'boots', 'spell'),
+      a: [
+        { t: '"Colt did."', s: 'He is twenty-three. They will put him on a bus', go: S => { S.f.named = 'colt'; keep(S, 'named', 'you told the office that Colt had the keys.'); return { to, p: [lent(S) ? '"Ransom," he says, and writes it down. "And how did he get them?" You say that he asked.' : '"Ransom," he says, and writes it down. "Did you see him take them?" You say that he asked, and you said no, and then the hook was empty. That was Friday. "Today is Sunday," he says.', 'He writes that down as well. You had not noticed that it was a separate thing until you saw it on the paper.'] }; } },
+        { t: '"Ask Silk."', s: S.f.lent ? 'He has owed you $30 since Wednesday' : 'He is always near things that go missing', go: S => { S.f.named = 'silk'; keep(S, 'named', 'you told the office to ask Silk.'); lied(S, 'the office', 'Ask Silk.', yours + ', and you did not mention it.'); return { to, p: ['"Which one is Silk?" he says. You say that he is the one with the hair. "Ah," he says. "Him."', 'He underlines it. He seems pleased. You get the feeling that he had already written it down once this week.'] }; } },
+        { t: '"Nobody did."', s: 'Now it is your lie as well', go: S => { S.f.named = 'nobody'; keep(S, 'named', 'you told the office that nobody had the keys.'); lied(S, 'the office', 'Nobody did.', yours + '.'); return { to, p: ['He writes it down, and says it as he writes it. "No. Body." He looks at you for slightly longer than the word needs.'] }; } }
+      ] };
+  },
+
+  carpark(S) {
+    S.mem.boots.text = S.mem.boots.text.replace(' Nobody else knows.', '');
+    const coltWhy = { nobody: 'You have just lied for him. You would like to know what for', colt: 'He does not know what you have just said about him', silk: 'You would like to know what you have just walked into' }[S.f.named];
+    return { place: 'motel', who: 'colt', h: 'The car park',
+      p: ['Colt is standing by your car with his bag on his shoulder, like somebody hoping to be picked.', 'Across the car park, Vic has his engine running. You are wrestling Vic tonight, and he has left his passenger door open.'],
+      a: [
+        { t: 'Ride with Vic', s: S.f.pulled ? 'The policeman lives in Halloway. Colt will have to ask somebody else' : 'You could settle tonight on the way. Colt will have to ask somebody else', to: 'ridevic', go: S => { S.f.rode = 'vic'; keep(S, 'seat', 'Vic drove you to Halloway, and would not take petrol money.'); keep(S, 'coltSilk', 'Colt got a lift with Silk. You saw them pull out together.'); } },
+        { t: 'Ride with Colt', s: coltWhy, to: 'ridecolt', go: S => { S.f.rode = 'colt'; keep(S, 'seat', 'Vic kept a seat for you. You got into a different car.'); } }
+      ] };
+  },
+
+  ridevic(S) {
+    return { place: 'car', who: 'marlowe', h: 'The road to Halloway',
+      p: ['Vic drives with both hands on the wheel, like a man taking his test. He still wears his wedding ring. There has been nobody at the other end of it since the summer.', '"They have sent me the new deal," he says, somewhere after the bridge. "It is shorter than the last one. It has a bigger font."', 'In the mirror, Silk\'s car is two behind you, with Colt in it. Colt is doing all the talking.'],
+      a: [
+        { t: '"What happens to you at New Year?"', s: 'Nobody has asked him that', go: S => { S.f.vicWarm = 1; keep(S, 'deal', 'Vic told you that his deal runs out at New Year. "A champion who keeps losing signs for less," he said.', { who: 'marlowe' }); return { to: 'locker', p: ['He thinks about it for a mile. "A champion who keeps losing signs for less," he says. "So I suppose that it depends on people like you."', 'Then he seems to hear how that sounded. "Tonight is fine," he says. "You asked. Nobody asks."'] }; } },
+        { t: lent(S) ? '"I lent Colt the truck keys."' : '"Colt took the truck keys off my hook."', s: 'Then two of you know', go: S => { S.f.vicKeys = 1; keep(S, 'toldKeys', lent(S) ? 'you told Vic that you lent Colt the keys.' : 'you told Vic that Colt had taken the keys off your hook.', { who: 'marlowe' }); return { to: 'locker', p: ['Vic does not take his eyes off the road. "What did he say that they were for?" "His boots," you say.', '"He has got one pair of boots," says Vic. "They are on his feet. I would tell somebody about that, if I were you. I would do it before somebody else does."'] }; } }
+      ] };
+  },
+
+  ridecolt(S) {
+    keep(S, 'cigs', 'Colt told you that it was Silk who wanted the keys. "He said that he had left his cigarettes in there." Nobody else has heard that.', { who: 'colt' });
+    return { place: 'car', who: 'colt', h: 'The road to Halloway',
+      p: ['Colt says nothing until the bridge. "It was Silk who wanted them," he says. "The keys. He said that he had left his cigarettes in there. He said not to make a thing of it."'],
+      rem: rem(S, 'boots'), p2: ['"What have you said to the office?" says Colt.'],
+      a: [
+        { t: 'Turn the radio up', s: 'He will know that you know', to: 'ridecolt2', go: S => { S.f.radio = 1; } },
+        { t: '"You told me that it was your boots."', to: 'ridecolt2', go: S => { keep(S, 'admit', 'Colt said that he had lied about the boots. "I didn\'t want you to think that I just do what Silk says."', { who: 'colt' }); } }
+      ] };
+  },
+
+  ridecolt2(S) {
+    const n = S.f.named, yes = n === 'colt';
+    return { place: 'car', who: 'colt', h: 'The road to Halloway',
+      p: S.f.radio ? ['It is a song about a horse. It has eleven verses. In the eighth one, Colt reaches over and turns it down himself.', '"There weren\'t any boots," he says, to the glove box. "Did you tell them that it was me?"'] : ['Colt looks at his boots. You both do. They are on his feet. They were on his feet on Friday.', '"I didn\'t want you to think that I just do what Silk says," he says. It is exactly the kind of stupid thing that is true.', '"Did you tell them that it was me?"'],
+      a: [
+        n === 'silk' ? { t: '"I told them to ask Silk."', s: 'Which is what you did', go: S => { S.f.coltTold = 'silk'; keep(S, 'coltTold', 'you told Colt that you had given the office Silk\'s name.', { who: 'colt' }); return { to: 'locker', p: ['Colt goes the colour of the road. "He will think that it was me," he says. "He will think that I told you."', 'You point out that he did tell you. He thinks about that until Halloway.'] }; } }
+          : { t: '"I haven\'t decided yet."', s: yes ? 'You decided at about nine o\'clock' : '', go: S => { S.f.coltTold = 'wait'; if (yes) lied(S, 'Colt', 'I haven\'t decided yet.', 'You had already given the office his name.'); keep(S, 'coltTold', 'you told Colt that you had not decided what to tell the office.', { who: 'colt' }); return { to: 'locker', p: ['He nods, a lot. He offers you a mint. A bit later on, he offers you the packet.'] }; } },
+        { t: '"Yes. I told them."', s: yes ? 'You did' : 'You didn\'t. See what he does', go: S => { S.f.coltTold = 'yes'; if (!yes) lied(S, 'Colt', 'Yes, I told them that it was you.', n === 'silk' ? 'You had told them to ask Silk.' : 'You had told them that nobody had the keys.'); keep(S, 'coltTold', 'you told Colt that you had given the office his name.', { who: 'colt' }); return { to: 'locker', p: ['He does not shout. You had got ready for shouting. "Right," says Colt. "That\'s fair. I did have them."', 'He looks out of the window at a field, as though he is trying to remember it. "Do you know what time the buses go?" he says.'] }; } },
+        { t: '"I said that nobody had them. You owe me."', s: yes ? 'You said that it was him' : n === 'silk' ? 'It is nearly true' : '', go: S => { S.f.coltTold = 'owes'; if (n !== 'nobody') lied(S, 'Colt', 'I said that nobody had them.', yes ? 'You had given the office his name.' : 'You had told them to ask Silk.'); keep(S, 'owes', 'you told Colt that he owed you. "Anything," he said. "Honestly. Anything."', { who: 'colt' }); return { to: 'locker', p: ['He breathes out for about a mile. "Anything," he says. "Honestly. Anything."', 'You have heard men say that in this business. They usually mean twenty dollars.'] }; } }
+      ] };
+  },
+
+  locker(S) {
+    return { place: 'locker', who: 'marlowe', h: 'The locker room, Halloway',
+      p: ['The office says that you win tonight. Vic says so too, without looking up. "You\'re going over. I\'ll stay down. You have my word." He has been lacing the same boot since you came in.'],
+      rem: [...rem(S, 'kept', 'pulled'), ...(has(S, 'deal') ? rem(S, 'deal') : ['His deal with the office runs out at New Year. A champion who keeps losing signs for less.'])], q: 'He is the champion, and he is telling you that he will lie down. Do you believe him?',
+      a: [
+        { t: 'Take his word', to: 'knee', go: S => { S.f.vic = 'word'; keep(S, 'vicDid', 'you took Vic at his word.', { who: 'marlowe' }); } },
+        { t: 'Ask for his wedding ring', s: 'In your boot, until it is over. He will do it. He will never forget that you asked', to: 'knee', go: S => { S.f.vic = 'ring'; keep(S, 'vicDid', 'you made Vic hand over his wedding ring before you would believe him.', { who: 'marlowe' }); } },
+        { t: 'Shake on it, and hold him down anyway', s: bad(S, 'hands') ? 'Your hands are bad. He could get out' : 'If he means it, he will feel it', to: 'knee', go: S => { S.f.vic = 'hold'; keep(S, 'vicDid', 'you shook Vic\'s hand, and then you held him down.', { who: 'marlowe' }); } }
+      ] };
+  },
+
+  knee(S) {
+    return { place: 'locker', who: 'marlowe', h: 'And if it goes?',
+      p: [S.f.vic === 'ring' ? 'It takes him a while to get it off. He puts it in your hand without a word, and there is a white line where it was. It is still warm.' : 'He shakes your hand. He has a good handshake. He practised it once, in a mirror. He told you so.', 'His left knee is strapped. It was not strapped on Monday. He sees you see it.'],
+      a: [
+        { t: 'Carry on', s: 'People have paid', to: 'vicmatch', go: S => { S.f.knee = 'carry'; } },
+        { t: 'Go after it', s: bad(S, 'knee') ? 'Your own knee is bad. You can\'t chase anybody' : 'He is the champion, and he is on one leg', c: 'ox', off: bad(S, 'knee'), to: 'vicmatch', go: S => { S.f.knee = 'go'; } },
+        { t: 'Slow down, and hide it for him', s: 'A worse match, and only Vic will know why', to: 'vicmatch', go: S => { S.f.knee = 'hide'; } }
+      ] };
+  },
+
+  vicmatch(S) {
+    const want = S.f.vic !== 'ring' && S.roll.vic < kickOdds(S), kicked = want && (S.f.vic === 'word' || (S.f.vic === 'hold' && bad(S, 'hands'))); knock(S, 'm5'); crowd(S, S.f.knee === 'hide' ? -3 : 5); const sore = marked(S); S.f.vicWanted = want; S.f.won = !kicked;
+    const ninth = { hide: ['The knee goes in the ninth minute. You feel it before he does. So you put a headlock on him and keep it on, for what feels like most of December.', 'Somebody in the second row shouts that he paid four dollars for this. Vic has his face in your ribs. "Thank you," he says, into them.'],
+      carry: ['The knee goes in the ninth minute. He makes a small noise that is not part of the match. You carry on, because that is what you said you would do.', 'He gets up every time. Each time, it takes a bit longer. The crowd thinks that he is acting. They think that he is marvellous.'],
+      go: ['The knee goes in the ninth minute. You kick it. It is the loudest noise of the night, and it is all for you.', 'Vic holds on to the rope and looks at you. He does not look angry. He looks like a man who has found the right answer to something, and wishes that he had not.'] }[S.f.knee];
+    const pin = kicked ? [['One', S.f.vic === 'hold' ? 'One. He does not move. You have got hold of his leg, and you can feel your fingers coming undone.' : 'One. He does not move. You are hardly touching him, because he gave you his word.'], ['Two', 'Two. You feel him breathe in.'], ['No', 'He kicks out so hard that you end up on your feet. The place goes mad. Before you can turn round, he has rolled you up in a ball, and you can see your own boots.'], ['Three', 'Vic does not look at you when they lift his arm. "They made me an offer at six o\'clock," he says, to the canvas. "I am sorry. I am. It was a proper offer."']]
+      : S.f.vic === 'hold' ? [['One', 'You hook both of his legs, and take a fistful of his trunks, and lie on him like a wardrobe. One. He does not move.'], ['Two', want ? 'Two. He goes. All of him, at once, like somebody waking up late. He gets about an inch. There is nowhere to go. There is only you.' : 'Two. He was never going to move. His shoulders are flat. He is just lying there, keeping his word, with your whole weight on his bad knee.'], ['Three', want ? 'He stops. You are nose to nose. "Worth a try," says Vic, quite pleasantly. You both know, now. Nobody else in the building does.' : 'Vic looks up at you. It is the look of a man who has had his bag searched. "Good match," he says.']]
+      : [['One', S.f.vic === 'ring' ? 'You cover him. You can feel the ring against your ankle. One.' : 'You cover him with one arm. It would not hold down a tablecloth. One.'], ['Two', S.f.vic === 'ring' ? 'Two. He stares at the lights. You have never seen anybody lie so still.' : 'Two. You find that you are holding your breath. He could go. You both know that he could.'], ['Three', S.f.vic === 'ring' ? 'He holds out his hand for the ring before he gets up. He puts it on while he is still lying down. "Good match," he says.' : 'He is still there. "Good match," says Vic. He means it. He pats you on the back, twice, where people can see.']];
+    if (kicked) { S.f.vicBroke = 1; keep(S, 'vicRes', 'Vic gave you his word that he would stay down. He kicked out at two.', { who: 'marlowe' }); }
+    else if (want) keep(S, 'vicRes', 'Vic gave you his word, and then tried to kick out. "Worth a try," he said.', { who: 'marlowe' });
+    else keep(S, 'vicRes', 'Vic gave you his word that he would stay down, and he kept it.', { who: 'marlowe' });
+    return { place: 'ring', beats: [...(S.f.pulled === 'friend' ? [{ call: 'Four minutes', t: ['Somebody in the third row shouts, "Which one of you is driving tonight?" It gets a laugh. It is not the laugh that you want.'] }] : []), { call: 'Nine minutes', t: ninth }, ...pin.map(([call, t], i) => ({ call, t: i === pin.length - 1 ? [t, ...sore] : [t], hit: 1 }))], a: [{ t: 'Get out of the ring', to: 'corridor' }] };
+  },
+
+  corridor(S) {
+    const N = BURDENS[S.b].night(S), owes = S.f.coltTold === 'owes' && !N.other, vicSame = !!N.other, wage = pay(S, 'm5');
+    const drive = { t: N.vicT || 'Drive him to the hospital', go: S => { S.f.drove = 1; keep(S, 'vicNight', 'you drove Vic to the hospital.', { who: 'marlowe' }); if (['family', 'parents', 'ex'].includes(S.b)) S.slip++; return { to: 'last', place: 'hospital', p: N.vic }; } };
+    const self = { t: N.self.t, go: S => { const p = N.self.go(S); S.f.step = 1; keep(S, 'vicNight', 'you left Vic on the step with his bad leg.', { who: 'marlowe' }); return { to: 'last', place: { family: 'phonebox', parents: 'hospital', drink: 'bar', pills: 'motelroom' }[S.b] || 'locker', p }; } };
+    const colt = { t: 'Tell Colt to drive him', s: 'He did say anything', go: S => { const p = N.self.go(S); S.f.coltDrove = 1; S.mem.owes.text = SQUARE; S.mem.self.text = S.mem.self.text.replace('left Vic on the step', 'sent Colt to drive Vic'); keep(S, 'vicNight', 'you sent Colt to drive Vic to the hospital. Colt said that you were square.', { who: 'marlowe' }); return { to: 'last', place: 'motel', p: ['Colt looks at Vic, and then at you. "Is that it?" he says. "Is that the anything?" He is very relieved. "We\'re square, then." He and Vic will have an hour to talk.', ...(S.b === 'business' ? p.slice(0, 1).concat('Then you are in an empty car park, with one arm that will not go above your head.') : p.slice(0, 2))] }; } };
+    return { place: 'locker', who: 'marlowe', h: 'The corridor, twenty to nine',
+      p: [`Birdie counts the tin. It is $12 over the nut. Dutch claps. You are paid $${wage}.`, 'Vic is on the bottom step with his leg out in front of him. He looks at his car, and then at the leg. Everybody else has found something to do. He has not asked.', ...N.p],
+      a: vicSame ? [self, drive, { t: N.other.t, go: S => ({ to: 'last', place: 'motel', p: (S.f.vicNear = 1, keep(S, 'vicNight', 'you did not leave Vic by himself.', { who: 'marlowe' }), N.other.go(S)) }) }] : [self, ...(owes ? [colt] : []), drive] };
+  },
+
+  last(S) {
+    const n = S.f.named, since = S.f.coltDrove ? 'He got back from the hospital at half past ten, and he went straight in, says the night porter' : 'He has been in there since ten, says the night porter';
+    const p = n === 'silk' ? ['The office light is on. You can see Silk through the glass, with his feet up on somebody else\'s desk. He is telling a story. The man from the office is laughing. You did not know that he could.', 'Silk sees you go past. He lifts one hand, and waves, with just the fingers.']
+      : n === 'colt' ? [`The office light is on. You can see the top of Colt's head through the glass. ${since}, who is never wrong. His bag is next to his chair.`, 'He is talking, and the man in the hat is writing it down. You see Colt point at the wall. There is nothing on the wall but the hook.']
+      : [`The office light is on. You can see the top of Colt's head through the glass. ${since}, who is never wrong.`, 'Nobody sent for him. The night porter mentions that as well.'];
+    return { place: 'motel', h: 'Last thing', p: [...p, DREAD[S.b].last], a: [{ t: 'Go to bed', s: 'The office is paying, because of the truck. Monday is a day off, so that is two nights in a bed', go: S => { bed(S); bed(S); S.beds = 0; } }] };
+  }
+};

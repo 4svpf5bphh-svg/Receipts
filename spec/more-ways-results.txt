@@ -1,0 +1,60 @@
+Made with the rough prototype in more-ways.patch, on top of commit 02091ba. Made-up players, not people.
+
+PLAYERS, 1,500 seasons each. How the season ended, in per cent. Then wins for each reason for coming, in this order:
+climber outlaw receipt kingmaker shepherd lastrun draw company
+stay: trusts everybody                      win 17.0  away 0.0  standing 22.7  left 10.5  lost 49.7 |   7  15   0   9  30  32   5  39
+stay: always sits with the car              win 18.8  away 0.0  standing 23.4  left 2.6  lost 55.2 |   7  16   0   7  36  37   8  40
+stay: sits when there is a sign             win 18.1  away 0.0  standing 23.6  left 5.0  lost 53.3 |   8  15   0   8  35  34   6  39
+stay: sits on a sign, names what they see   win 17.8  away 0.0  standing 24.4  left 5.1  lost 52.7 |   5  16   0   7  35  32   7  39
+stay: names on a hunch                      win 19.6  away 0.0  standing 24.7  left 8.3  lost 47.3 |   7  15   0   7  42  33   6  47
+stay: banks the tin                         win 18.4  away 0.0  standing 26.9  left 7.3  lost 47.4 |   6  15   0   8  40  37   5  35
+stay: banks, sits on a sign                 win 19.3  away 0.0  standing 28.0  left 2.9  lost 49.8 |   7  16   0   8  43  38   6  37
+stay: banks early                           win 18.4  away 0.0  standing 27.1  left 7.3  lost 47.1 |   6  15   0   8  40  38   5  35
+stay: does all of it                        win 19.9  away 0.0  standing 30.3  left 2.0  lost 47.8 |   5  19   0   9  47  33   8  40
+go: leaves them                             win 29.1  away 0.0  standing 18.3  left 4.2  lost 48.3 |  45  28  14  10  57  36  13  30
+go: leaves them, sits when not ready        win 29.3  away 0.0  standing 18.9  left 1.3  lost 50.5 |  45  28  14  10  57  37  13  30
+stay: long way when others could go         win 18.3  away 0.0  standing 23.7  left 9.8  lost 48.2 |   7  16   0   8  37  33   6  40
+stay: long way, banks, sits, names          win 20.8  away 0.0  standing 28.5  left 2.8  lost 47.9 |   6  18   0   7  49  39   8  40
+go: quiet, slows rivals and dips            win 28.5  away 0.0  standing 19.3  left 4.3  lost 47.9 |  43  28  14  11  56  37  13  27
+go: quiet, then names somebody near         win 28.8  away 0.0  standing 18.8  left 4.3  lost 48.1 |  43  28  14  11  56  37  13  29
+either: takes what the night offers         win 30.7  away 0.0  standing 22.0  left 1.7  lost 45.7 |  45  30  12  10  58  36  20  34
+
+THE SAME GARAGE. The season is played to a garage where the car could go, on show 4, 6 or 8, and then once for each answer.
+Per cent of seasons won, and in brackets, how many garages. early = shows 4 and 6. in = get the coffees, watch = sit with the car, name = ring the office, alone = ring the National, bank = ring the bank.
+(both = go with a partner. It isn't in the plan. It could be used too rarely.)
+all                             1813 in 25(1813)  watch 28(1813)  name 23(1813)  alone 37(1461)  both 29(327)  bank 28(703)
+climber early                    219 in 21(219)  watch 26(219)  name 12(219)  alone 62(213)  both 24(34)  bank 13(63)
+climber late                      71 in 20(71)  watch 23(71)  name 14(71)  alone 46(63)  both 23(31)  bank 4(26)
+outlaw early                     105 in 27(105)  watch 25(105)  name 22(105)  alone 23(101)  both 36(25)  bank 14(21)
+outlaw late                       44 in 32(44)  watch 32(44)  name 30(44)  alone 29(34)  both   -  bank   -
+receipt early                    147 in 5(147)  watch 3(147)  name 0(147)  alone 28(138)  both   -  bank 0(56)
+receipt late                      45 in 2(45)  watch 2(45)  name 0(45)  alone 28(40)  both   -  bank 0(20)
+kingmaker early                  154 in 8(154)  watch 12(154)  name 7(154)  alone 4(141)  both 9(32)  bank 14(59)
+kingmaker late                    70 in 11(70)  watch 11(70)  name 13(70)  alone 6(62)  both 12(25)  bank 14(28)
+shepherd early                   171 in 46(171)  watch 59(171)  name 46(171)  alone 74(165)  both 67(24)  bank 59(68)
+shepherd late                     76 in 59(76)  watch 61(76)  name 59(76)  alone 77(65)  both 74(27)  bank 72(29)
+lastrun early                    143 in 36(143)  watch 40(143)  name 39(143)  alone 32(139)  both 39(38)  bank 47(55)
+lastrun late                      58 in 31(58)  watch 43(58)  name 31(58)  alone 42(50)  both 30(20)  bank 36(22)
+draw early                       191 in 12(191)  watch 14(191)  name 9(191)  alone 18(185)  both 6(36)  bank 7(73)
+draw late                         74 in 11(74)  watch 11(74)  name 11(74)  alone 14(65)  both 14(21)  bank 9(33)
+company early                    165 in 42(165)  watch 39(165)  name 45(165)  alone   -  both   -  bank 46(84)
+company late                      80 in 41(80)  watch 53(80)  name 48(80)  alone   -  both   -  bank 56(55)
+all options open, bank           703 in 24(703)  watch 27(703)  name 24(703)  alone 30(564)  both 22(144)  bank 28(703)
+two open                         327 in 27(327)  watch 31(327)  name 27(327)  alone 34(327)  both 29(327)  bank 26(144)
+value<350                       1108 in 24(1108)  watch 26(1108)  name 20(1108)  alone 36(919)  both 25(162)  bank 22(172)
+value>450                        325 in 27(325)  watch 34(325)  name 29(325)  alone 42(250)  both 36(87)  bank 34(248)
+
+WHAT GOES WRONG, 1,200 seasons. topInnocent = after show 6, the person who has been near the most did none of it on purpose.
+{
+  seasons: 1200,
+  odd: '8.88',
+  meant: '3.21',
+  topInnocent: '41%',
+  topIsWorst: '63%',
+  you: 0
+} {
+  fall: '4.17 a season, 40% meant',
+  tin: '1.88 a season, 44% meant',
+  truck: '1.04 a season, 14% meant',
+  count: '1.79 a season, 32% meant'
+}
