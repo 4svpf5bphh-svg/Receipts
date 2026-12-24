@@ -1,6 +1,6 @@
 # 12. The fourth round: one decision at a time
 
-**Do this after files 10 and 11 are in and the owner has played them, and not before.** Where it differs from files 1 to 11, it wins.
+**Files 10 and 11 are built and reviewed, and they are good. This is the round to do now,** and then `13-court.md`. The owner has tapped through the drawings, and likes them. Where it differs from files 1 to 11, it wins.
 
 The owner, with five screenshots of round two: *"We're trying to fit too much into 1 screen. We should separate decisions out into screens within reason so they aren't cramped so much. Also with the court notice, they can be removed (I want wrestlers court back though!) and the receipts on the wall, I think should be a handwritten message stuck to a notice board or something."*
 
@@ -131,7 +131,15 @@ Any other promise in the game that can be broken needs a row. When a note is abo
 
 Go through every screen with section 1. These don't pass now: the board, *You give* and *You get*, the page about a car, the road when its details are open, the route, and "Why it ended this way". The match itself already asks one thing at a time.
 
-## 9. The checks
+## 9. Left over from the third round
+
+1. **A saved season changes when the rules do.** The third round kept the key `receipts-call-2`, so a season from the round before was played again under the new rules. In a check of 40 seasons stopped on night 5, 24 came back with different results, or with nights missing, and nothing said so. **Whenever a round changes a rule or a number, change the key, and offer a new season.** The copy that the owner plays already uses `receipts-call-3`, so keep that for this file, and use `receipts-call-4` for court. A replay code needs the same: an old one should say that it is from an older game.
+2. **The count of three shows the table where the money is counted.** `count.jpg` is for the tin. Stay on `ring.jpg` for the referee's count.
+3. **How it lands has to fit the move.** *Vic's headlock. Both feet down quietly* is a landing, and nobody has left the ground. Give holds and strikes their own lines, apart from throws and dives. The rule stays: a liberty and an accident have the same line.
+4. **Put back the look, after a kick-out,** when they had promised to stay down: *Vic looks at the shirt. He looks at you. This wasn't what you said.*
+5. **The page about the call** is one paragraph of 80 words. Say it in two short screens: what the job is, and what you need for it.
+
+## 10. The checks
 
 Add these to `tools/ui.js`, at 390 × 664 and 420 × 790:
 
@@ -145,4 +153,4 @@ Add these to `tools/ui.js`, at 390 × 664 and 420 × 790:
 
 Then play one night, and answer from the screen alone: who has the tin, who is free to ride with you, what does Silk say you did, and what will the call to the office cost if you are wrong?
 
-Put pictures of each new screen in the pull request, update pull request 3, and stop.
+Put pictures of each new screen in the pull request. Then go on to `13-court.md`.

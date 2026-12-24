@@ -1,6 +1,6 @@
 # 13. The fifth round: wrestlers' court
 
-**Do this after file 12 is in and the owner has played it.** The owner asked for it to come back, so it comes ahead of the cupboard and the money. It doesn't need anything from step 2. This page replaces section 15 of `1-rules.md`.
+**Do this straight after file 12, in the same round, in commits of its own.** Every test for file 12 has to pass before this is started. The owner asked for it to come back, so it comes ahead of the cupboard and the money. It doesn't need anything from step 2. This page replaces section 15 of `1-rules.md`.
 
 There are five drawings of it at the end of `mock/round-4.html`. The picture is `art/places/court.jpg`, and the judge is `art/faces/rev.jpg`.
 
@@ -89,6 +89,7 @@ The swap, the secrets and the save tests cover all of it: names, votes, a case t
 | The case is opened | 45% to 70% |
 | Somebody gets away in the season | Still 50% to 75% |
 | Votes the way the evidence points, against votes at random | Wins at least 3 points more often |
+| A lie changed what somebody did, for the player who waits | 45% or more. It is 36.5% now |
 | Accuses somebody who hasn't packed, to be rid of them | It has to work sometimes, and cost something most times |
 
 In the first simulation of the whole game, with six seats, court took getaways from 66% to 62% of seasons. If it takes off more than that now, use four votes in place of three before changing anything else.
