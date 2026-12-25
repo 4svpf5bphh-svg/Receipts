@@ -1,0 +1,12 @@
+{
+  "name": "receipts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "play": "node tools/play.js",
+    "test": "node --test tests/*.test.js",
+    "seasons": "node tools/seasons.js",
+    "right": "node tools/right.js"
+  }
+}
