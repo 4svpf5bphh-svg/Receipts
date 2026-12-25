@@ -66,11 +66,12 @@ export const T = {
   miscall: 0.08, // a count that was wrong and wasn't meant to be
   miscount: 0.2,
   miscounts: [5, 10],
-  bolts: 0.1, // trouble with the truck that nobody meant
+  bolts: 0.07, // trouble with the truck that nobody meant
   truckFrom: 4, // before that it's always all right
   banking: 60, // nobody says it for less than this
   ring: 60, // what it costs to put a ring up when there is
-  breakdown: 0.03, // a car that nobody touched
+  breakdown: 0.02, // a car that nobody touched
+  push: 0.08, // the same, when there's nobody else there to push it
   seize: 0.025, // for each sore place, that it goes for good while they're lacing their boots
   madeIt: 0.4, // somebody who was left behind gets there in time after all
   forgot: 0.05, // you waited in the car, and then you thought that he was in the back
@@ -106,7 +107,7 @@ export const T = {
   go: 6, // the first night that somebody can drive off
   packed: 2, // nights
   lastGo: 9,
-  ask: { base: 230, star: 10 },
+  ask: { base: 290, star: 10, fell: 40 }, // what he wants for the job: less for every point of Over, and for every big night that has gone wrong
   keys: 100,
   belt: 140,
 
@@ -118,7 +119,8 @@ export const T = {
   alley: 10,
   after2: 2, // shows you miss when it wears off
 
-  court: { from: 4, gap: 2, fine: 20 },
+  court: { from: 4, gap: 2, fine: 20, alone: 3 }, // alone: nights that nobody will get into a car with them
+  reward: 50, // from the owner, if you rang her and the case was packed
   home: { most: 2 }, // for Christmas
 
   outlaw: 2,
@@ -149,4 +151,4 @@ export const T = {
     voted: 0.3
   }
 };
-export const price = (over) => T.ask.base - T.ask.star * over;
+export const price = (over, fallen) => T.ask.base - T.ask.star * over - T.ask.fell * fallen;

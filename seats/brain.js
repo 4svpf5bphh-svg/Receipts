@@ -10,7 +10,6 @@ import { count, date, motel, names, own } from './night.js';
 import { cars, garage } from './road.js';
 import { valid } from '../rules/deals.js';
 import { luck, temper } from './read.js';
-
 import { T } from '../rules/table.js';
 
 function offer(pg, mind, w, q) {
@@ -47,8 +46,8 @@ const asks = {
   date, own, names, count, cars, garage, motel, jury, witness, sentence,
   plead
 };
-export function brain(pg, q) {
-  const mind = read(pg);
+// mind is who they think has signed. The tools can give them a different one, to see what being right is worth.
+export function brain(pg, q, mind = read(pg)) {
   return asks[q.ask](pg, mind, want(pg, mind), q);
 }
 

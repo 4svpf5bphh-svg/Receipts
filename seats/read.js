@@ -20,6 +20,16 @@ function kindOf(pg, e, fallen) {
   if (e.job === 'tag') return 'tag';
   return null;
 }
+// What somebody says about somebody else. Whoever is thinking about it decides later on what that person's word is worth.
+function hearsay(out, pg, { by, c }) {
+  if (by === c.who || by === pg.id || !out[by]) return;
+  const say = (who, k, n) => out[who] && who !== by && ((out[who].word_of ||= {})[by + '|' + k] = n);
+  if (c.k === 'signed') say(c.who, 'signed', c.v ? 1 : -0.6);
+  if (c.k === 'case') say(c.who, 'case', c.v ? 1.2 : -0.3);
+  if (c.k === 'blame' && c.v !== 'nobody') say(c.v, 'blame', 0.5);
+  if (c.k === 'trust') say(c.who, 'trust', c.v ? -0.4 : 0.4);
+  if (c.k === 'means') say(c.who, 'means', 0.4);
+}
 // Everything about each of the others that might mean something, and how many times. What it's worth is in temper.js.
 export function clues(pg) {
   const out = {},
@@ -74,7 +84,7 @@ export function clues(pg) {
       case 'claim':
         if (e.c.k === 'locks' && e.c.v && e.by === e.c.who) locks[e.by] = true;
         if (e.c.k === 'signed' && e.c.v && e.by === e.c.who) out[e.by] && (out[e.by].boast = 1);
-        if (e.c.k === 'signed' && e.c.v && e.by !== e.c.who && e.by !== pg.id) add(e.c.who, 'told');
+        hearsay(out, pg, e);
         break;
       case 'return':
         if (e.state === 'broken') add(e.b, 'broke');
@@ -113,9 +123,17 @@ export function read(pg) {
     for (const k in c) if (k in SIGNS) x += SIGNS[k] * Math.min(3, c[k]);
     // How somebody feels about somebody gets into it as well, and some people see the worst in everybody.
     x += (0.55 - t.belief) * 0.6 - 0.15 * (pg.me.trust[id] || 0) + (always(pg, 'hunch|' + id) - 0.5) * 0.7;
-    c.x = Math.max(-W.limit, Math.min(W.limit, x));
-    c.signed = pg.gone === id ? 1 : prob(c.x);
+    c.x = x;
     c.friend = pg.me.trust[id] || 0;
+  }
+  // What people have said about other people. It's worth as much as whoever said it.
+  for (const id in mind) {
+    let x = mind[id].x;
+    for (const [key, n] of Object.entries(mind[id].word_of || {})) {
+      const by = mind[key.split('|')[0]];
+      x += n * W.told * (0.4 + t.belief) * (1 - 2 * prob(by.x)) * Math.max(0.2, 1 + 0.3 * by.friend);
+    }
+    mind[id].signed = pg.gone === id ? 1 : prob(Math.max(-W.limit, Math.min(W.limit, x)));
   }
   return mind;
 }

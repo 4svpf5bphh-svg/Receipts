@@ -82,7 +82,7 @@ export function newSeason(seed, setup = {}) {
       mood: moods.pop(), // how restless they are this season. Only the computers use it
       night: nights[people.indexOf(id)], // the night he will ask them about. Nobody sees this until he does
       asked: 0, signed: 0, first: null, owned: false,
-      packed: 0, known: false, locks: false, called: false, barred: false, sued: false,
+      packed: 0, known: false, locks: false, called: false, barred: false, sued: false, alone: 0,
       out: 0, late: 0, patched: 0, held: false,
       arrears: 0, slate: 0, tinDebt: 0, gave: 0, lost: 0, robs: 0, great: false, clean: 0, dipped: 0,
       trust: Object.fromEntries(cast.filter((x) => x !== id).map((x) => [x, 0])),
@@ -124,8 +124,8 @@ export function page(S, id) {
     luck: hash(S.seed + '|' + S.day + '|' + id + '|luck').toString(T.radix),
     seedLuck: hash(S.seed + '|' + id + '|always').toString(T.radix),
     me: { ...structuredClone(p), night: p.asked ? p.night : 0 },
-    seats: S.seats.map(({ id, over, word, known, barred, owned }) => ({
-      id, over, word, known, barred, owned, missing: missing(S, id), next: S.day < T.last ? missing(S, id, S.day + 1) : null
+    seats: S.seats.map(({ id, over, word, known, barred, owned, alone }) => ({
+      id, over, word, known, barred, owned, alone, missing: missing(S, id), next: S.day < T.last ? missing(S, id, S.day + 1) : null
     })),
     lid: S.lid, bank: S.bank, banking: S.banking, held: S.held.slice(), has: { ...S.has },
     ...(S.has.tin === id ? { tin: S.tin } : {}),

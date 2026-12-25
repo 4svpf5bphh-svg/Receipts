@@ -44,7 +44,14 @@ export function jury(pg, mind, w, q) {
 }
 export function sentence(pg, mind, w, q) {
   const m = mind[q.who],
-    keen = m.signed > 0.45 || (pg.me.signed && !pg.me.owned);
+    crook = pg.me.signed && !pg.me.owned,
+    keen = m.signed > 0.45 || crook;
+  // Taking somebody off a poster is worth it if you think that they're going to spoil it. Somebody crooked leaves them where they are.
+  if (q.bill && q.choices.includes('poster')) {
+    const V = w.V[q.bill.night] || 0,
+      worse = (mind[q.bill.now]?.signed ?? (crook ? 1 : 0)) - m.signed;
+    if (q.bill.now === pg.id ? V < 0 || !crook : worse * V < -0.25) return { what: 'poster' };
+  }
   if (q.choices.includes('strip') && (keen || luck(pg, 'strip') < 0.4)) return { what: 'strip' };
   if (q.choices.includes('bar') && m.signed > 0.5) return { what: 'bar' };
   if (m.friend > 0.8 || luck(pg, 'silly') < 0.4) return { what: q.choices.at(-1) };

@@ -31,8 +31,10 @@ export function cars(pg, mind, w, q) {
   for (const id of q.free) {
     const m = mind[id];
     let n = 0.35 * m.friend + luck(pg, 'car|' + id) + (pledged(pg, pg.id, id, 'ride') ? 2.5 * t.honest : 0);
-    if (w.phase === 'stay' || w.phase === 'stuck') n -= 4 * fear(pg, mind, id);
+    if (w.phase === 'stay' || w.phase === 'stuck') n -= (q.first.includes(pg.id) ? 9 : 4) * fear(pg, mind, id);
     if (target.includes(id) && !target.includes(pg.id)) n += 3;
+    // The best place for somebody you don't trust is next to you, as long as you're not on tomorrow and there's nothing in the boot.
+    if (w.phase === 'stay' && BIG.includes(next) && !topMen(pg, next).includes(pg.id) && boot(pg, pg.id, id) < 60) n += W.mind * m.signed * Math.max(0, w.V[next] || 0);
     if (readyNow(pg, w)) {
       n += boot(pg, pg.id, id) >= fare(pg) ? 4 : 0;
       if (me.aim === 'receipt' && me.pick === id) n += 2;
@@ -42,8 +44,10 @@ export function cars(pg, mind, w, q) {
     score[id] = n;
   }
   const want = q.free.slice().sort((a, b) => score[b] - score[a]).slice(0, 3);
-  const worst = Math.max(...q.free.map((id) => fear(pg, mind, id)));
-  return { want, alone: !target.length && !readyNow(pg, w) && fear(pg, mind, want[0]) > 0.2 && worst > 0.25 };
+  // Nobody to push, against somebody who might not want to.
+  const on = q.first.includes(pg.id),
+    risk = fear(pg, mind, want[0]);
+  return { want, alone: !target.length && !readyNow(pg, w) && (on ? risk > 0.16 : risk > 0.2 && Math.max(...q.free.map((id) => fear(pg, mind, id))) > 0.25) };
 }
 export function garage(pg, mind, w, q) {
   const t = temper(pg),

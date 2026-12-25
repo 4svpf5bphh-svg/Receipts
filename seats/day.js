@@ -144,6 +144,11 @@ function gossip(pg, mind, w, add, near) {
       add((0.2 + 0.5 * t.nosy + 0.5 * mind[about].signed) * W.tell - 0.3 * t.quiet, { to: id, tell: { k: 'night', who: about, v: s.v, from: pg.id } });
     }
     const bad = suspect(pg, mind, [id]);
+    // Tomorrow they choose who drives them, and tonight they choose who has the shirt.
+    if (bad && BIG.includes(next) && topMen(pg, next).includes(id) && !told(pg, id, 'signed', bad)) {
+      if (w.phase === 'stay' && mind[bad].signed > 0.42) add(0.8 + mind[bad].signed - 0.4 * t.quiet, { to: id, tell: { k: 'signed', who: bad, v: true } });
+      if ((w.V[next] || 0) < 0 && luck(pg, 'steer|' + id) < t.nerve) add(1, { to: id, tell: { k: 'signed', who: bad, v: true } });
+    }
     if (bad && (mind[bad].signed > 0.6 || (w.phase !== 'stay' && mind[bad].signed > 0.35 && pg.fell.length)) && !told(pg, id, 'signed', bad)) add(0.55 + 0.35 * t.nosy - 0.3 * t.quiet, { to: id, tell: { k: 'signed', who: bad, v: true } });
   }
   if (me.locks && pg.day >= 3) for (const id of near) if (!pg.log.some((e) => e.k === 'claim' && e.by === pg.id && e.to === id && e.c.k === 'locks')) add(0.25 + 0.1 * mind[id].friend, { to: id, tell: { k: 'locks', who: pg.id, v: true } });

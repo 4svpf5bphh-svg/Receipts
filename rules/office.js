@@ -147,6 +147,10 @@ export function inspections(S) {
       const q = seatOf(S, id);
       if (packed) q.caughtFor.push(who);
       change(S, q, 'word', packed ? T.word.right : T.word.cleared, packed ? 'right' : 'wrong');
+      if (packed) {
+        change(S, q, 'cash', T.reward, 'reward');
+        note(S, [id], 'reward', { n: T.reward });
+      }
       trust(p, id, T.trust.accused);
     }
   }

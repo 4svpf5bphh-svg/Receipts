@@ -6,9 +6,10 @@ import { lot } from '../rules/state.js';
 const ACTS = 14; // the most times that a computer can do something in a day before it has to get changed
 export class Table {
   // people: seats with somebody in them. brain and standin: (page, question) => answer.
-  constructor({ seed, setup = {}, people = [], brain, standin }) {
+  constructor({ seed, setup = {}, people = [], brain, standin, watch }) {
     Object.assign(this, { seed, setup, brain, standin, people: people.slice(), away: new Set(), moves: [], owed: 0 });
     this.S = newSeason(seed, setup);
+    watch?.(this.S); // for the tools, which are allowed to know everything
     this.game = season(this.S);
     this.step(this.game.next());
     this.run();

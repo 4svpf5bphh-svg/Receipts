@@ -41,6 +41,7 @@ export const W = {
   wreck: -4.4,
   hurry: -1.4,
   spare: 0.7,
+  cheaper: -2.3, // wanting another one to go, to get the price down
   sink: -2.6,
   blame: 1.55, // for each notch of suspicion
   calm: 0.5, // how much of that nerve takes away
@@ -90,6 +91,7 @@ export const W = {
   sure: 0.72,
   packEarly: 0.12,
   wait: 2.4, // how much it matters that they might not be there when you come back
+  mind: 1.6, // sitting next to somebody so that nobody else has to
   drain: 0.45,
   prize: 1.6,
 
@@ -104,6 +106,7 @@ export const W = {
   approach: 0.9,
   tell: 0.8,
   poison: 1.2,
+  told: 0.9, // what somebody you trust says about somebody else
   fib: 0.2,
   stick: 0.85
 };

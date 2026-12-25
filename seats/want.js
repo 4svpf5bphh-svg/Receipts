@@ -33,12 +33,19 @@ export function want(pg, mind) {
   const phase = !signed ? 'stay' : !open ? 'stuck' : fell.has(me.night) ? 'go' : left.includes(me.night) ? 'wreck' : 'stuck';
   for (const d of left) {
     const mine = topMen(pg, d).includes(pg.id) ? W.mine : 0;
-    if (phase === 'stay' || phase === 'go') V[d] = W.save[n] * (phase === 'go' ? W.spare : 1) + mine;
+    if (phase === 'stay') V[d] = W.save[n] + mine;
+    // Once theirs has gone, every other one that goes makes the job cheaper. One too many, and there's nowhere to go from.
+    if (phase === 'go') V[d] = n < 2 && cheaper(pg) ? W.cheaper : W.save[n] * W.spare + mine;
     if (phase === 'wreck') V[d] = d === me.night ? (n === 2 ? W.sink : W.wreck + (d >= 8 ? W.hurry : 0)) : W.save[n] * W.spare + mine;
     if (phase === 'stuck') V[d] = sinks(pg) ? W.sink : W.save[n];
   }
   return { phase, V, left, short: short(pg), leave: phase === 'go' || phase === 'wreck' ? leaveDay(pg, phase) : null };
 }
+// Could they go with what there is about now? They count on getting two of the three things that he wants.
+const cheaper = (pg) => {
+  const best = [pg.lid * 0.8, T.keys, pg.belt ? T.belt : 0].sort((a, b) => b - a);
+  return fare(pg) > best[0] + best[1] * 0.35;
+};
 // Somebody who has signed, and isn't going anywhere now. Finish the company, or own up?
 export const sinks = (pg) => pg.fell.length === 2 || (pg.fell.length === 1 && pg.day <= 7 && always(pg, 'sink') < 0.55);
 // The first night that they could be away, with a case packed for long enough.
@@ -59,6 +66,6 @@ export function boot(pg, a, b) {
   return n;
 }
 // What they still need, once they've turned out their own pockets.
-export const fare = (pg) => price(pg.me.over) - pg.me.cash;
+export const fare = (pg) => price(pg.me.over, pg.fell.length) - pg.me.cash;
 // What having been told on is worth avoiding. It costs more if you're hoping that somebody will get into a car with you.
 export const blame = (pg, notches) => notches * W.blame * (1 - W.calm * temper(pg).nerve);

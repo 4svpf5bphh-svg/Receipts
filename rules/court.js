@@ -1,7 +1,8 @@
 // Anybody can call court, once. Whoever had the shirt tonight is the judge. It doesn't have to be right.
-import { T } from './table.js';
-import { change, here, lot, note, page, sealed, seatOf, secret, transfer, trust } from './state.js';
+import { BIG, T } from './table.js';
+import { change, fell, here, lot, note, page, sealed, seatOf, secret, staying, topOf, transfer, trust } from './state.js';
 import { put } from './tin.js';
+import { recast, shut } from './week.js';
 
 const silly = ['bags', 'announce', 'robe', 'sweep', 'bath'];
 // Only what's on the back of a poster is proof. Nobody can prove what was said by the boiler.
@@ -91,11 +92,15 @@ export function* court(S, calls) {
   change(S, q, 'word', T.word.right, 'right');
   q.caughtFor.push(who);
   if (plea === 'own' && charge === 'signed') ownUp(S, who);
+  // Six people have just said that somebody has signed. Nobody gives them a job after that, and nobody gets into a car with them.
+  if (charge === 'signed') p.alone = S.day + T.court.alone;
   const holds = [S.belt === who && 'belt', S.has.tin === who && 'tin', S.has.keys === who && 'keys'].filter(Boolean);
-  const choices = ['fine', ...(holds.length ? ['strip'] : []), ...(charge !== 'word' || holds.length === 0 ? ['bar'] : []), ...lot(S, silly, 'silly').slice(0, 2)];
-  const got = yield* sealed(S, 'sentence', { [judge]: { ask: 'sentence', by, who, charge, choices, holds } });
+  const bill = billed(S, who, by, judge);
+  const choices = ['fine', ...(holds.length ? ['strip'] : []), ...(bill ? ['poster'] : []), ...(charge !== 'word' || holds.length === 0 ? ['bar'] : []), ...lot(S, silly, 'silly').slice(0, 2)];
+  const got = yield* sealed(S, 'sentence', { [judge]: { ask: 'sentence', by, who, charge, choices, holds, bill } });
   const what = choices.includes(got[judge]?.what) ? got[judge].what : choices[0];
-  note(S, 'all', 'sentence', { judge, who, by, what, holds: what === 'strip' ? holds : [] });
+  note(S, 'all', 'sentence', { judge, who, by, what, holds: what === 'strip' ? holds : [], ...(p.alone >= S.day ? { alone: p.alone } : {}) });
+  if (what === 'poster') paste(S, who, bill);
   if (what === 'fine') {
     const n = Math.min(T.court.fine, p.cash);
     if (charge === 'word') transfer(S, who, by, n, 'fine');
@@ -105,17 +110,35 @@ export function* court(S, calls) {
     }
   }
   if (what === 'strip') for (const k of holds) take(S, k, who, by);
-  if (what === 'bar') {
-    p.barred = true;
+  if (what === 'bar') p.barred = true;
+  if (what === 'bar' || charge === 'signed') {
     for (const k of ['tin', 'keys']) if (S.has[k] === who) take(S, k, who, by);
     if (S.next?.ref === who) S.next.ref = replacement(S, who);
   }
   const f = S.favours.find((x) => x.by === who && x.to === by && x.open && x.why === 'promise');
   if (f) f.open = false;
 }
+// The next poster that they're on top of, and who would go on it instead. Whoever brought it up is first in the queue.
+export function billed(S, who, by, judge) {
+  const night = BIG.find((d) => d > S.day && !fell(S, d) && [topOf(S, d)?.a, topOf(S, d)?.b].includes(who));
+  if (!night) return null;
+  const busy = S.board.filter((r) => r.day === night).flatMap((r) => [r.a, r.b]);
+  const fans = staying(S).sort((a, b) => seatOf(S, b).over - seatOf(S, a).over || a.localeCompare(b));
+  const now = [by, judge, ...fans].find((id) => id !== who && !busy.includes(id)) || null;
+  return now && { night, now };
+}
+// A strip of paper with another name on it, over the top of theirs. Whatever was owed on that poster isn't owed any more.
+function paste(S, who, { night, now }) {
+  const x = topOf(S, night);
+  x[x.a === who ? 'a' : 'b'] = now;
+  x.from = null;
+  x.was = who;
+  if (S.next?.day === night) recast(S);
+  note(S, 'all', 'pasted', { night, was: who, now });
+}
 const replacement = (S, who) => {
   const n = S.next,
-    free = n.free.filter((x) => x !== who && !seatOf(S, x).barred);
+    free = n.free.filter((x) => x !== who && !shut(seatOf(S, x), n.day));
   return free.find((x) => ![n.tin, n.keys, n.ref].includes(x)) || free[0] || n.free.find((x) => x !== who) || null;
 };
 export function take(S, k, who, by) {

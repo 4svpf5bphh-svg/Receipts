@@ -78,9 +78,10 @@ export function nextCard(S, day = S.day + 1) {
 }
 // Everybody who isn't wrestling can be given a job, unless court has said that nobody is to give them one.
 export const canHold = (S, n = S.next) => {
-  const ok = n.free.filter((id) => !S.seats.find((p) => p.id === id).barred);
+  const ok = n.free.filter((id) => !shut(S.seats.find((p) => p.id === id), n.day));
   return ok.length ? ok : n.free;
 };
+export const shut = (p, day) => p.barred || p.alone >= day;
 export function count(S, names, label) {
   const tally = {};
   for (const id of Object.values(names)) if (id) tally[id] = (tally[id] || 0) + 1;
