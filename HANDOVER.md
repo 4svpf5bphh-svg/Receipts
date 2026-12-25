@@ -31,4 +31,4 @@ Two rules. Nothing plays until the page has been touched, which is why the title
 ## Next
 1. It’s been played once by a person, who would have carried on, and found the matches repetitive. They’ve been changed since, and want playing again.
 2. The spring tour. `SHOWS` in `rules/table.js` is where it starts, and `bills()` in `flow.js` ends the game at a show marked `big`. The saved year carries on.
-3. Friends: the rules never ask who's a person, and the same acts on the same number always give the same tour. There's a test for that.
+3. Friends. The same acts on the same number always give the same tour, and there’s a test for that, so a friend’s phone could check it. But the rules are written around one player called `you`. Several people in one game means taking that out of `rules/`, and two people in a match both have to seal their choices beforehand. That’s the biggest job left. New rules should take a seat’s name, and not assume `you`.
