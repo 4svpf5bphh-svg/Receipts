@@ -49,7 +49,8 @@ function land(S, p, q, how, r) {
     trust(q, p.id, how === 'big' ? T.trust.big : T.trust.safe);
     return;
   }
-  let part = meant ? how : pick(PARTS, throwFor(S, 'part|' + p.id));
+  // When something goes, it's usually the thing that was going anyway.
+  let part = meant ? how : pick([...PARTS, ...sores(q)], throwFor(S, 'part|' + p.id));
   // Somebody who's looking after you keeps off the place that you showed them, even when it goes wrong.
   if (!meant && q.body[part] && shown(S, q.id, p.id)) part = lot(S, PARTS.filter((k) => !q.body[k]), 'off|' + p.id)[0] || part;
   const boots = use(q, 'boots'),

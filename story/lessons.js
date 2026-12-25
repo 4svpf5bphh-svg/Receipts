@@ -37,8 +37,10 @@ export const help = () => [
   ['What’s in the car', 'The tin, $' + T.keys + ' for the truck, $' + T.belt + ' for the belt, and your own money. The National wants less if people come to see you, and less for every night that has fallen through.'],
   ['Over and Word', 'Over is how much people want to see you. It’s worth $' + T.payOver + ' a show for each point. Word is how much your promise is worth. It settles who gets the tin when it’s close.'],
   ['The tin, the truck and the shirt', 'Whoever isn’t wrestling has one. You vote on the tin. The two on top choose the referee. The booker gives the keys to whoever’s left.'],
+  ['The booker', 'He decides who wrestles whom, who wins and who drives the truck. He’s kind to people who do as they’re told. If somebody has signed, he might put them in with whoever’s on top tomorrow.'],
   ['Sore places', 'A bad landing on somewhere that’s already sore, and you miss the next show. It only mends if you’ve got a bed to yourself on a night when you haven’t wrestled.'],
   ['The owner', 'One call each, from show ' + T.garage + '. She’ll have one case opened in front of everybody in the morning. If you’ve used it on her, you can’t ring the National.'],
+  ['Being found out', 'If court says that you signed, or your case is opened and it’s packed, everybody knows. After that, it’s no help to you if the company goes under.'],
   ['Owning up', 'If you’ve signed, you can say so before the last night. You give the money back, and you’re in Loser Leaves Town. Win it, and she tears your name off the letter.'],
   ['Money', 'Someone wants paying before shows 4, 6 and 9. You can borrow from the tin if whoever has it says yes, or from the booker, who’ll want a favour.']
 ];

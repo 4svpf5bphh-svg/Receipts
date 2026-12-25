@@ -1,6 +1,6 @@
 // Who meets whom, who owes whom, and what goes on the posters.
 import { BIG, SHOWS, T } from './table.js';
-import { change, hash, here, lot, missing, note, sealed, seatOf, secret, shuffle, staying, topOf } from './state.js';
+import { change, fell, found, hash, here, lot, missing, note, sealed, seatOf, secret, shuffle, sores, staying, topOf } from './state.js';
 
 // The first week goes round in a ring. Everybody beats the next one along, so they all win once, lose once and have one job.
 export function ring(S) {
@@ -22,8 +22,19 @@ const rested = (S, id) => {
 // The booker likes people who lose when they're told to, and people who have signed. He never says so.
 export const liked = (S, id) => seatOf(S, id).office + (seatOf(S, id).signed ? 1 : 0);
 function bookPair(S, free, day) {
+  const wanted = setUp(S, free, Math.floor(day));
+  if (wanted) return bookWin(S, wanted, day);
   const pool = shuffle(free, S.seed + '|' + day + '|under').sort((a, b) => 2 * rested(S, b) - liked(S, b) / 2 - 2 * rested(S, a) + liked(S, a) / 2);
   return bookWin(S, pool.slice(0, 2), day);
+}
+// The night before a big one, he likes to put whoever signed for it in the ring with somebody who's on top of it.
+function setUp(S, free, day) {
+  const top = BIG.includes(day + 1) && !fell(S, day + 1) && topOf(S, day + 1);
+  if (!top || hash(S.seed + '|' + day + '|setup') >= T.setUp) return null;
+  const both = [top.a, top.b],
+    by = free.find((id) => ((p) => p.signed && !p.owned && !found(p) && p.night === day + 1 && !both.includes(id))(seatOf(S, id))),
+    at = both.filter((id) => free.includes(id)).sort((a, b) => sores(seatOf(S, b)).length - sores(seatOf(S, a)).length)[0];
+  return by && at ? [by, at] : null;
 }
 function bookWin(S, pair, day) {
   const luck = (id) => liked(S, id) + 4 * hash(S.seed + '|' + day + '|book|' + id);

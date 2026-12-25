@@ -79,6 +79,7 @@ export const T = {
   forgot: 0.05, // you waited in the car, and then you thought that he was in the back
 
   board: { most: 2 }, // returns on one night
+  setUp: 0.75, // how often the booker puts somebody who has signed in with somebody who's on top tomorrow
   win: 1, // Over
   crowd: 1, // Over, for something big that lands
   flop: 1, // Over, for something big that doesn't

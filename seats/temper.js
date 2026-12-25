@@ -54,13 +54,13 @@ export const W = {
   truck: 0.55,
   truckPaid: 0.3,
   tag: 0.15,
-  landed: 0.5,
+  landed: 0.2,
   landedSoft: 0.12,
 
   // The ring.
   over: 0.28, // for each show that's left
   hurtFriend: 0.8,
-  foul: 1,
+  foul: 0.4,
   revenge: 1.5,
   word: 0.75,
   promise: 1.75,
