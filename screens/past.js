@@ -11,7 +11,7 @@ export async function copy(text, close) {
     const b = $('[data-a=copy]');
     if (b) b.textContent = 'Copied';
   } catch {
-    draw('<textarea readonly aria-label="Your season">' + esc(text) + '</textarea>' + btn('back', 'Back'), { back: close });
+    draw('<h2>Your season</h2><p class="say">Your phone won’t let the game copy it. Hold your finger on the words, select all, and copy.</p><textarea readonly aria-label="Your season">' + esc(text) + '</textarea>' + btn('back', 'Back'), { back: close });
     $('textarea').select();
   }
 }

@@ -31,11 +31,11 @@ function last(S, again) {
   call('');
   draw(
     '<h2 class="level ' + v.level + '">' + v.title + '</h2><p class="say">' + v.line + '</p><div class="check">' + v.ticks.map(([yes, t, d]) => '<p class="' + (yes ? 'yes' : 'no') + '"><b>' + (yes ? '✓' : '✗') + '</b><span>' + t + '<small>' + d + '</small></span></p>').join('') + '</div>' +
-      btn('signed', 'Who had signed', who.length ? num(who.length) + ' of you' : 'Nobody') + btn('nights', 'What really happened', 'The big nights') + btn('people', 'Everybody, one at a time', 'What they came for, and every lie that they told you') + btn('again', 'Go again', '', 'alt'),
+      btn('signed', 'Who had signed', who.length ? num(who.length) + ' of you' : 'Nobody') + btn('nights', 'What really happened', 'The big nights') + btn('people', 'Everybody, one at a time', 'What they wanted, and every lie they told you') + btn('copy', 'Copy the season') + btn('again', 'Go again', '', 'alt'),
     {
       signed: () => (place('office'), read({ h: 'Who had signed', back: here, lines: who.length ? who.map((x) => [x.h, x.lines.join(' ')]) : ['Nobody. Everything that went wrong was somebody’s own idea, or it was the weather.'] })),
       nights: () => (place('count'), read({ h: 'What really happened', back: here, lines: nights(S).map((x) => [x.h, x.lines.join(' ')]) })),
-      people: () => everybody(S, here), again: () => more(S, here, again)
+      people: () => everybody(S, here), copy: () => copy(asText(S), here), again: () => more(S, here, again)
     },
     'steps'
   );
@@ -49,7 +49,7 @@ function everybody(S, back) {
 function more(S, back, again) {
   ask({
     place: 'arena', h: 'Go again?', back, lines: ['This one’s kept under Past seasons, on the first page.'],
-    options: [!isSpring() && { v: 'spring', t: 'Carry on in the spring', hint: 'They remember what you did, and so does whoever you owe' }, { v: 'new', t: 'Start a new season', hint: 'Everybody forgets' }, { v: 'copy', t: 'Copy the season', hint: 'To send to somebody' }].filter(Boolean),
-    done: (k) => (k === 'copy' ? copy(asText(S), () => more(S, back, again)) : again(k === 'spring' ? carry(S) : null))
+    options: [!isSpring() && { v: 'spring', t: 'Carry on in the spring', hint: 'They remember what you did, and so does whoever you owe' }, { v: 'new', t: 'Start a new season', hint: 'Everybody forgets' }].filter(Boolean),
+    done: (k) => again(k === 'spring' ? carry(S) : null)
   });
 }
