@@ -46,6 +46,7 @@ export const T = {
   start: { cash: 30, over: 3, word: 5, office: 3, tin: 60 },
   due: { 4: 50, 6: 60, 9: 90 }, // before the show
   late: 10, // more, if you can't pay
+  spring: 60, // the most that you can still owe from one season to the next
 
   pay: 12, // everybody who does a job or a match
   payOver: 3, // for each point of Over

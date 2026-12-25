@@ -64,7 +64,8 @@ export function newSeason(seed, setup = {}) {
   const nights = [...shuffle(BIG, seed + '|nights'), ...shuffle(BIG, seed + '|again')].slice(0, cast.length);
   // Everybody has somebody waiting for the money, and it's a different somebody.
   const moods = shuffle(cast.map((_, i) => (i + hash(seed + '|mood' + i)) / cast.length), seed + '|moods');
-  const homes = shuffle(BURDENS.filter((b) => !cast.some((id) => setup[id]?.burden === b)), seed + '|homes');
+  const owes = (id) => setup[id]?.burden || setup.carry?.burden[id];
+  const homes = shuffle(BURDENS.filter((b) => !cast.some((id) => owes(id) === b)), seed + '|homes');
   for (const id of cast) {
     const roll = (label) => hash(seed + '|start|' + id + '|' + label);
     let mine = setup[id]?.aim ? setup[id] : pick(choices(seed, id, cast), roll('keep'));
@@ -77,7 +78,7 @@ export function newSeason(seed, setup = {}) {
       print: setup[id]?.print,
       aim: mine.aim,
       pick: NAMED.includes(mine.aim) ? mine.pick || pick(cast.filter((x) => x !== id), roll('pick')) : null,
-      burden: setup[id]?.burden || homes.splice(Math.max(0, homes.findIndex((b) => id !== 'presidente' || !['pills', 'drink'].includes(b))), 1)[0] || 'family',
+      burden: owes(id) || homes.splice(Math.max(0, homes.findIndex((b) => id !== 'presidente' || !['pills', 'drink'].includes(b))), 1)[0] || 'family',
       cash: T.start.cash, over: T.start.over, word: T.start.word, office: T.start.office,
       mood: moods.pop(), // how restless they are this season. Only the computers use it
       night: nights[people.indexOf(id)], // the night he will ask them about. Nobody sees this until he does
@@ -129,6 +130,7 @@ export function page(S, id) {
     })),
     lid: S.lid, bank: S.bank, banking: S.banking, held: S.held.slice(), has: { ...S.has },
     ...(S.has.tin === id ? { tin: S.tin } : {}),
+    shelf: S.shelf || [], before: S.carry && { gone: S.carry.gone, left: S.carry.left, loser: S.carry.loser },
     belt: S.belt, gone: S.gone, left: S.left, home: S.home, pair: S.pair, loser: S.loser, end: S.end,
     board: S.board.map((r) => ({ ...r })), fell: S.fell.map((f) => ({ ...f })),
     tonight: t && { ...t, cars: { ...t.cars }, matches: t.matches.map((m) => ({ ...m })) },

@@ -1,13 +1,12 @@
 // When it's all over, and nobody has any secrets left. This is the only place that's allowed to know them.
-import { BIG, SHOWS, T } from '../rules/table.js';
+import { BIG, T } from '../rules/table.js';
 import { alive } from '../rules/endings.js';
 import { closing } from './burdens.js';
-import { date, lastNight, the, when } from './calendar.js';
+import { date, lastNight, seasonName, the } from './calendar.js';
 import { fact, parts } from './claims.js';
 import { aimName, levels, owedTo, results, target } from './goals.js';
 import * as office from './office.js';
-import * as road from './road.js';
-import { N, Poss, and, cap, he, him, his, names, num, obj, poss, v } from './people.js';
+import { N, Poss, cap, he, him, his, names, num, obj, poss, v } from './people.js';
 
 const seat = (S, id) => S.seats.find((p) => p.id === id);
 const events = (S, k) => S.log.map((x) => x.event).filter((e) => e.k === k);
@@ -148,4 +147,15 @@ export function headline(S) {
   if (!alive(S)) return 'Wrestling company folds on ' + the(S.day);
   return 'Ten shows, and nobody got away';
 }
-export { Poss, SHOWS, and, road, when };
+// The whole thing in words, for keeping, or for sending to somebody who was there.
+export function asText(S) {
+  const v = verdict(S);
+  const block = (h, lines) => h + '\n' + lines.join('\n');
+  return [
+    'Receipts. ' + seasonName() + '. ' + headline(S) + '.',
+    block(v.title + '. ' + v.line, v.ticks.map(([yes, t, d]) => (yes ? 'Yes. ' : 'No. ') + t + '. ' + d)),
+    block('Who had signed', signings(S).map((x) => x.h + '. ' + x.lines.join(' ')).concat(S.seats.some((p) => p.signed) ? [] : ['Nobody.'])),
+    block('The big nights', nights(S).map((x) => x.h + '. ' + x.lines.join(' '))),
+    ...S.seats.map((p) => block(N(p.id), person(S, p.id).map(([a, b]) => a + ': ' + [b].flat().join(' '))))
+  ].join('\n\n');
+}

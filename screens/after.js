@@ -1,0 +1,106 @@
+// When everybody has been paid. Which night, whose hand goes up, who has what tomorrow, and who owes whom.
+import { SHOWS, T } from '../rules/table.js';
+import { charges } from '../rules/court.js';
+import { topOf } from '../rules/state.js';
+import { reasons as past } from '../rules/record.js';
+import { WHY } from '../rules/after.js';
+import { date, lastNight, the, town } from '../story/calendar.js';
+import { charges as named, punish } from '../story/court.js';
+import { vow } from '../story/deals.js';
+import { tag } from '../story/hub.js';
+import { reasons } from '../story/tin.js';
+import { N, cap, he, him, names, obj } from '../story/people.js';
+import { done, page } from './app.js';
+import { faces } from './day.js';
+import { ask, crew, people, row } from './steps.js';
+import { btn, call, draw, face, link, mem, place, ps } from './ui.js';
+
+// Whoever beat you owes you one. Which night do you want it on?
+export function when(q) {
+  const pg = page();
+  ask({
+    place: 'board', h: 'Which night do you want it?', lines: [N(q.by) + ' beat you, so ' + he(q.by) + ' owes you one. Pick a big night, and ' + he(q.by) + '’s booked to lose to you on it.'],
+    options: q.nights.map((d) => {
+      const on = pg.board.filter((r) => r.day === d);
+      return { v: d, t: cap(the(d)), hint: town(d) + '. ' + (on.length ? names([on[0].a, on[0].b]).replace(' and ', ' v ') + ' is on it. Whoever has more fans goes on top' : 'Nobody’s on it yet') };
+    }),
+    done: (d) => done(0, { day: d })
+  });
+}
+const promised = (pg, terms) => pg.deals.filter((d) => d.day === pg.day).flatMap((d) => [[d.a, d.b, d.give], [d.b, d.a, d.want]].flatMap(([a, b, list]) => (a === 'you' ? list.filter((k) => terms.includes(k)).map((k) => vow(a, b, k)) : [])));
+export function count(q) {
+  const pg = page(),
+    a = { bank: false, why: null, tin: null, shirt: null, pay: [], sue: null };
+  faces(pg);
+  const list = [q.bank && bank, tin, q.shirt?.length && shirt, ...q.owes.map((x, i) => () => pay(x, i)), last].filter(Boolean);
+  let i = 0;
+  const next = () => list[i++]?.() ?? null;
+  const back = () => {
+    i = Math.max(0, i - 2);
+    next();
+  };
+  const back_ = () => (i > 1 ? back : null);
+  function bank() {
+    const before = pg.cast.filter((id) => id !== 'you').flatMap((id) => past(pg, id).slice(-1).filter((r) => r.so === false).map(() => N(id) + ' said that there’d be trouble on the road, last time. There wasn’t.'));
+    ask({
+      place: 'votes', sub: '$' + pg.lid + ' in the tin', h: '“Let’s bank it”', back: back_(), more: mem([...promised(pg, ['bank', 'keep']), ...before].slice(0, 3)),
+      lines: ['It goes in tomorrow morning, if ' + (pg.has.tin === 'you' ? 'you still have it' : N(pg.has.tin) + ' still has it') + '. Then it’s safe until ' + lastNight() + ', and nobody can borrow it.'],
+      options: [{ v: true, t: 'Put your hand up', hint: 'Bank it' }, { v: false, t: 'Keep your hand down', hint: 'Leave it in the tin' }],
+      done(up) {
+        a.bank = up;
+        ask({ place: 'votes', h: 'Somebody asks you why', back: bank, options: WHY[up ? 'yes' : 'no'].map((k) => ({ v: k, t: reasons[k][0], hint: reasons[k][1] })), done: (k) => ((a.why = k), next()) });
+      }
+    });
+  }
+  function tin() {
+    const day = pg.day + 1;
+    people({
+      place: 'tin', sub: 'For ' + the(day), h: 'Who has the tin next?', lines: ['You each say a name. It’s somebody who isn’t wrestling, and you can’t say yourself.'], back: back_(), more: mem(promised(pg, ['tin'])),
+      ids: q.able.filter((x) => x !== 'you'), line: (id) => (pg.has.tin === id ? 'has got it now' : pg.belt === id ? 'has got the belt' : ''), done: (id) => ((a.tin = id), next())
+    });
+    if (!q.able.some((x) => x !== 'you')) next();
+  }
+  function shirt() {
+    people({ place: 'locker', sub: 'For ' + the(pg.day + 1), h: 'Who’s your referee?', lines: ['You’re on top, so you choose. So does ' + obj(foe(pg)) + '. If you don’t agree, the booker picks.'], back: back_(), more: mem(promised(pg, ['shirt'])), ids: q.shirt, done: (id) => ((a.shirt = id), next()) });
+  }
+  function pay(x, n) {
+    place('locker');
+    const can = pg.me.cash >= x.n;
+    draw((back_() ? link('back', '‹ Back') : '') + face(x.to, '<p class="sub">You said after the show</p>' + ps(['You owe ' + obj(x.to) + ' $' + x.n + '. ' + cap(he(x.to)) + '’s waiting. You’ve got $' + pg.me.cash + '.'], 'say')) + '<div class="list">' + row('yes', 'Pay ' + him(x.to), can ? '' : 'You haven’t got it', '$' + x.n, '', { off: !can }) + row('no', 'Walk past ' + him(x.to), 'You gave your word') + '</div>', { back, yes: () => ((a.pay[n] = true), next()), no: () => ((a.pay[n] = false), next()) }, 'steps');
+  }
+  function last() {
+    const send = () => done(0, a);
+    if (!q.sue) return send();
+    place('court');
+    call('');
+    draw(link('back', '‹ Back') + '<h2>Does anybody want a word?</h2><p class="say">Once a season, you can take somebody to wrestlers’ court. The referee’s the judge, and everybody votes.</p>' + btn('on', 'Not tonight') + btn('sue', 'Stand up', 'You can only do it once', 'alt'), { back, on: send, sue: () => sue(pg, last, (x) => ((a.sue = x), send())) }, 'steps');
+  }
+  next();
+}
+const foe = (pg) => {
+  const m = pg.next.matches.find((x) => x.top);
+  return m.w === 'you' ? m.l : m.w;
+};
+function sue(pg, back, then) {
+  const again = () => sue(pg, back, then);
+  people({
+    place: 'court', h: 'Who is it?', back, ids: pg.here.filter((x) => x !== 'you'),
+    done: (who) => ask({ place: 'court', h: 'What did ' + he(who) + ' do?', back: again, options: charges({ ...pg, id: 'you' }, who).map((k) => ({ v: k, t: named[k], hint: { word: 'You’ve got the poster, so it’s as good as proved', signed: 'Guilty, and nobody gives ' + him(who) + ' a job or a seat for ' + ['', 'one night', 'two nights', 'three nights'][T.court.alone] }[k] || '' })), done: (charge) => then({ who, charge }) })
+  });
+}
+// The night before the last show. You can say that you signed, or you can hope.
+export const own = () =>
+  ask({
+    place: 'votes', h: 'You signed', lines: ['There’s one more show. At midnight on ' + lastNight() + ' the owner reads out everybody who signed, and they’re finished.', 'You can own up now, give the $' + T.sign + ' back, and fight for your place in Loser Leaves Town.'],
+    options: [{ v: true, t: 'Own up', hint: 'You’re in Loser Leaves Town. Win it, and you stay' }, { v: false, t: 'Say nothing' }], done: (v) => done(0, { own: v })
+  });
+export function pair(q) {
+  const pg = page(),
+    level = q.pairs.map((p, i) => ({ v: i, t: names(p).replace(' and ', ' v '), hint: 'They’ve beaten each other once each' }));
+  const one = (back) =>
+    people({ place: 'votes', h: 'Loser Leaves Town', lines: [q.sure.length ? names(q.sure) + ' owned up, so ' + (q.sure[0] === 'you' ? 'you’re' : he(q.sure[0]) + '’s') + ' in it. Who goes in with ' + him(q.sure[0]) + '?' : 'Whoever loses goes home, and doesn’t come back. Who do you want in it?'], back, ids: pg.here.filter((x) => x !== 'you' && !q.sure.includes(x)), tag: (id) => tag({ ...pg, tonight: null }, id), done: (who) => done(0, { who }) });
+  if (q.sure.length || !level.length) return one();
+  const list = () => ask({ place: 'votes', h: 'Loser Leaves Town', lines: ['Two of you wrestle on ' + lastNight() + '. Whoever loses goes home, and doesn’t come back. Everybody writes a name on a bit of paper.'], options: [...level, { v: 'who', t: 'Somebody else', hint: 'Pick one person' }], done: (v) => (v === 'who' ? one(list) : done(0, { pair: v })) });
+  list();
+}
+export { SHOWS, crew, date, punish, topOf };

@@ -9,9 +9,10 @@ import { day, drive } from './day.js';
 import { after } from './after.js';
 import { cars, garage } from './road.js';
 import { morning, motel } from './motel.js';
-import { newYear } from './endings.js';
+import { carried, newYear } from './endings.js';
 
 export function* season(S) {
+  carried(S, S.carry);
   nextCard(S, 1);
   giveJobs(S, {}, {});
   for (; ; S.day++) {

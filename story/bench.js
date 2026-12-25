@@ -75,6 +75,18 @@ export const bench = {
     kept: ['“Well, I’ll be,” says Dutch. He looks behind you for the joke.', 'Dutch shakes your hand. There’s a biscuit in it.']
   }
 };
+// What they do when you've told them something. It's the same if they believe you and if they don't.
+const nods = {
+  presidente: ['“The office thanks you for your call.”', 'El Presidente writes it down. He asks how you spell it. It’s your name.', '“That will be in my speech,” says El Presidente. “Not your part.”', 'He nods, slowly, for longer than it needed.'],
+  vic: ['“Thank you for telling me,” says Vic. He means it, whatever it is.', 'Vic nods. He goes on nodding while he looks for his glasses.', '“Well,” says Vic. “Well, well.” He folds the cape again.', '“You didn’t have to tell me that,” says Vic.'],
+  silk: ['“How delicious,” says Silk. He doesn’t look up from the mirror.', '“And you’re telling me,” says Silk. “I’m touched.”', 'Silk raises one eyebrow. He has practised it.', '“I’ll forget where I heard it,” says Silk.'],
+  colt: ['“Right,” says Colt. “Right. Can I tell people?”', 'Colt says it back to himself, under his breath.', '“Thanks for telling me,” says Colt. He looks as if you’ve given him something heavy.', '“Honestly?” says Colt.'],
+  birdie: ['Birdie writes it down, and the date.', '“Noted,” says Birdie.', 'Birdie turns back a few pages, and reads something, and turns forward again.', '“Say it again,” says Birdie. You do. She checks it against the first one.'],
+  ox: ['Ox thinks about it. You can hear him doing it.', '“Oh,” says Ox.', 'Ox nods. He gives you half of his orange.', '“All right,” says Ox. He looks at his boots, and then at yours.'],
+  rev: ['“You did right to tell me,” says Rev. He says that to everybody.', 'Rev closes his eyes. You think that he’s praying. He’s asleep.', '“I’ll carry that for you,” says Rev.'],
+  dutch: ['Dutch waits to see if there’s any more. “Is that it?”', '“You’ve got a good face for that,” says Dutch.', 'Dutch stops smiling, to see what it feels like.']
+};
+export const ack = (pg, id) => turn(nods[id], pg.log.filter((e) => e.k === 'claim' && e.by === 'you' && e.to === id).length - 1);
 const mine = (e, id) => [e.a, e.b, e.by, e.to, e.from].includes(id) && [e.a, e.b, e.by, e.to, e.from].includes('you');
 const kinds = { hello: ['met'], yes: ['deal', 'tinLoan'], no: ['refused', 'noLoan'], quiet: ['silent', 'unanswered'], lead: ['claim'], broke: ['word', 'return'], kept: ['word', 'return'] };
 // Whichever they said longest ago. It goes by how often it has come up, so it survives a reload.

@@ -118,6 +118,7 @@ function alley(S, p) {
   if (p.out < S.day || p.patched || p.cash < T.alley) return;
   change(S, p, 'cash', -T.alley, 'alley');
   p.patched = S.day;
+  p.out = Math.max(p.out, S.day + T.after2);
   note(S, [p.id], 'alley', { who: p.id });
   secret(S, 'alley', { who: p.id });
 }

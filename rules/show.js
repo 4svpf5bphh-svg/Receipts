@@ -5,9 +5,11 @@ import { fight, tags, topMatch } from './match.js';
 import { owe } from './week.js';
 import { counted, door, put, spend } from './tin.js';
 import { use } from './cupboard.js';
+import { shelf } from './shop.js';
 
 export function morningCard(S) {
   S.tonight = { ...S.next, cars: {}, ...(S.astray ? { stolen: true } : {}) };
+  S.shelf = shelf(S);
 }
 // Trouble with the ring costs money out of the tin. If it isn't there, there's no ring for the main event.
 export function theRing(S) {

@@ -1,5 +1,5 @@
 // Midnight on New Year's Eve. The owner, a letter, and what everybody got.
-import { NAMED, T } from './table.js';
+import { NAMED, SPARE, T } from './table.js';
 import { note, owing, seatOf, secret, staying } from './state.js';
 import { shareOut } from './tin.js';
 
@@ -61,4 +61,27 @@ function saved(S, p) {
   const r = S.nights.at(-1).results.find((x) => x.kind === 'loser');
   if (!r) return false;
   return r.off ? !r.who.includes(p.id) : r.win === p.id;
+}
+
+// What goes with them into the spring. Whoever has gone is replaced by somebody who has been waiting for years.
+export function carry(S) {
+  const of = (f) => Object.fromEntries(S.seats.map((p) => [p.id, f(p)])),
+    lost = [S.gone, S.loser, ...S.seats.filter((p) => p.out_).map((p) => p.id)].filter((id, i, all) => id && id !== 'you' && all.indexOf(id) === i);
+  const spare = SPARE.filter((id) => !S.cast.includes(id)),
+    swap = Object.fromEntries(lost.slice(0, spare.length).map((id, i) => [id, spare[i]]));
+  return {
+    cast: S.cast.map((id) => swap[id] || id), gone: S.gone, left: S.left, loser: S.loser, belt: swap[S.belt] ? null : S.belt, print: seatOf(S, 'you').print,
+    burden: of((p) => p.burden), over: of((p) => Math.round((p.over + T.start.over) / 2)),
+    debt: of((p) => Math.min(T.spring, S.gone === p.id && S.clear ? 0 : owing(p))), trust: of((p) => Object.fromEntries(Object.entries(p.trust).map(([k, n]) => [k, n / 2])))
+  };
+}
+// The same people, eleven weeks later.
+export function carried(S, c) {
+  if (!c) return;
+  S.belt = S.cast.includes(c.belt) ? c.belt : null;
+  for (const p of S.seats) {
+    if (!(p.id in c.over)) continue;
+    Object.assign(p, { over: c.over[p.id], arrears: c.debt[p.id] });
+    for (const id in p.trust) if (c.trust[p.id][id] != null) p.trust[id] = c.trust[p.id][id];
+  }
 }

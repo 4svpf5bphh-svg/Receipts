@@ -106,7 +106,7 @@ function money(pg, mind, w, add, deal, near) {
   }
   const useful = { boots: sores(me).length ? 0.6 : 0.35, tape: 0.55, robe: 0.45, pictures: pg.day < 7 ? 0.6 : 0, razor: 0.05, padlock: me.packed && !me.locks ? 0.8 : 0.05, case: me.packed && !me.locks ? 0.7 : 0, camera: 0.3, coins: me.aim === 'outlaw' ? 0.5 : 0.1, cigars: 0.05 };
   const rich = me.cash - (T.due[due] || 0) - me.arrears + (due - pg.day) * 14;
-  if (T.shop.days.includes(pg.day)) for (const item of Object.keys(GOODS)) if (rich >= GOODS[item].price + 12 && !me.bag[item]) add(useful[item] + 0.1, { buy: item });
+  for (const item of pg.shelf) if (rich >= GOODS[item].price + 12 && !me.bag[item]) add(useful[item] + 0.1, { buy: item });
 }
 const offeredTo = (pg, to) => offered(pg, to);
 // Getting somebody else to do it. It's safer, until they tell somebody who asked them.

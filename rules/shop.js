@@ -17,6 +17,7 @@ export function buy(S, id, item, { tape, to } = {}) {
   if (to && !T.shop.gifts.includes(item)) return false;
   change(S, p, 'cash', -g.price, item);
   if (!T.shop.always.includes(item)) S.sold[S.day + item] = true;
+  S.shelf = shelf(S);
   if (item === 'cigars') change(S, p, 'office', 1, item);
   else q.bag[item] = item === 'tape' ? tape || T.shop.tapes[0] : g.uses || 1;
   if (['tape', 'robe'].includes(item)) change(S, q, 'over', 1, item);
