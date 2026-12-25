@@ -35,12 +35,13 @@ export function jury(pg, mind, w, q) {
     today = pg.log.filter((e) => e.day === pg.day && e.k === 'witness' && e.who === q.who);
   // What somebody says in front of everybody counts for as much as whoever says it.
   const said = Math.max(-0.25, Math.min(0.3, today.reduce((n, e) => n + (e.against ? 1 : -1) * strong[e.kind] * (e.by === pg.id ? 0 : 0.2) * (1.15 - (mind[e.by]?.signed ?? 0.3)), 0)));
+  // Whose idea it was counts as well. People believe whoever has always been straight with them.
   let p = q.charge === 'word' ? 0.95 : 0.05 + 0.9 * m.signed;
   if (q.charge === 'hurt') p += troubles(pg).filter((e) => e.near.includes(q.who) && pg.day - e.day < 3).length * 0.14;
   if (q.charge === 'tin') p += 0.12;
   if (today.some((e) => e.kind === 'picture')) p += 0.5;
   if (q.point && q.point !== pg.id) p -= 0.25 * ((mind[q.point]?.signed ?? 0.3) - 0.2);
-  p += said - W.friend * m.friend * 0.45 + (q.point === pg.id ? 0.3 : 0) + (q.by === pg.id ? 0.4 : 0) + (pg.me.signed && !pg.me.owned ? W.jury : 0) + (luck(pg, 'jury') - 0.5) * 0.3;
+  p += said - W.friend * m.friend * 0.45 + (q.point === pg.id ? 0.3 : 0) + (q.by === pg.id ? 0.4 : W.stood * (0.6 * (mind[q.by]?.friend || 0) + 0.2 * (pg.seats.find((x) => x.id === q.by).word - 5))) + (pg.me.signed && !pg.me.owned ? W.jury : 0) + (luck(pg, 'jury') - 0.5) * 0.3;
   return { guilty: p > W.beyond };
 }
 export function sentence(pg, mind, w, q) {

@@ -71,5 +71,5 @@ export function vow(from, to, k, f) {
   return N(from) + ' said ' + x + '’d ' + d + '.';
 }
 export const fates = { kept: 'Kept it.', broken: 'Didn’t.', unknown: 'Nobody can say if it was kept.', lapsed: 'It never came to it.', pending: '' };
-export const kept = (e) => vow(e.from, e.to, e.term, e.foe) + ' ' + (e.fate === 'kept' ? cap(he(e.from)) + ' did.' : e.fate === 'broken' ? cap(he(e.from)) + ' didn’t.' : fates[e.fate]);
+export const kept = (e) => vow(e.from, e.to, e.term, e.foe) + ' ' + (e.fate === 'kept' ? cap(he(e.from)) + ' did.' : e.fate === 'broken' ? cap(he(e.from)) + (e.term === 'care' ? ' went big on ' + him(e.to) + '.' : ' didn’t.') : fates[e.fate]);
 export const label = (k) => short[k] || short[base(k)] || '$' + cashOf(k) + (k.startsWith('after') ? ' after the show' : k.startsWith('loan') ? ' out of the tin' : ' now');

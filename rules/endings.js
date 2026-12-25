@@ -1,6 +1,6 @@
 // Midnight on New Year's Eve. The owner, a letter, and what everybody got.
 import { NAMED, SPARE, T } from './table.js';
-import { note, owing, seatOf, secret, staying } from './state.js';
+import { found, note, owing, seatOf, secret, staying } from './state.js';
 import { shareOut } from './tin.js';
 
 export const alive = (S) => S.end !== 'folded';
@@ -38,8 +38,8 @@ export function marks(S, p) {
   const paid = went ? !!S.clear : !owing(p);
   const up = went || (alive(S) && S.loser !== p.id && !out);
   const aim = !!aimed(S, p);
-  // If the company goes under, no letter comes. Nobody ever knows who signed.
-  const sank = !alive(S) && !!p.signed && !p.owned && !went;
+  // If the company goes under, no letter comes, and nobody ever knows who signed. That's no help to somebody who's been found out.
+  const sank = !alive(S) && !!p.signed && !p.owned && !went && !found(p);
   return { paid, up, aim, sank, level: paid && up ? (aim ? 'major' : 'victory') : aim || sank ? 'minor' : 'defeat' };
 }
 // Dear Madam. The following no longer belong to you.

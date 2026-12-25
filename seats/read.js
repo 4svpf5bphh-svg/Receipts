@@ -118,6 +118,9 @@ export function clues(pg) {
   }
   return out;
 }
+// How it would look to a room that has only seen what everybody has seen, once you've stood up and told them the rest.
+const seenByAll = ['stop', 'stopHurt', 'landed', 'car', 'carSoft', 'drove', 'droveSoft', 'truck', 'truckPaid', 'tag', 'off', 'home', 'broke', 'kept', 'guilty', 'cleared', 'buried', 'twice', 'packed', 'picture'];
+export const room = (m) => prob(seenByAll.reduce((x, k) => x + (m[k] ? SIGNS[k] * Math.min(3, m[k]) : 0), SIGNS.prior));
 export function read(pg) {
   const t = temper(pg),
     mind = clues(pg),

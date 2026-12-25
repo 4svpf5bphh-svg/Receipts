@@ -4,7 +4,7 @@ import { sores } from '../rules/state.js';
 import { grievance } from '../rules/court.js';
 import { packedSeen, topMen, troubles } from '../rules/record.js';
 import { W } from './temper.js';
-import { always, luck, temper } from './read.js';
+import { always, luck, room, temper } from './read.js';
 import { best, jitter, pledged } from './card.js';
 import { boot, dueDay, fare, short } from './want.js';
 
@@ -61,7 +61,8 @@ function complaint(pg, mind) {
     if (grievance(pg, id, pg.id)) score[id + '|word'] = 0.45 + 0.8 * t.grudge + cool;
     const hurt = troubles(pg).filter((e) => e.near.includes(id) && e.victim === pg.id && pg.day - e.day < 3 && e.out);
     if (hurt.length) score[id + '|hurt'] = 0.35 + t.grudge * 0.8 + m.signed + cool;
-    score[id + '|signed'] = m.signed * 2.2 - 0.35 + cool * 0.5;
+    // You only get one. It's no good being sure, if nobody else is.
+    score[id + '|signed'] = m.signed * 2.2 - 0.35 + cool * 0.5 + W.room * (room(m) - 0.4) * (pg.day > 7 ? 0.5 : 1);
     const lost = pg.log.findLast((e) => e.k === 'counted' && e.short && pg.day - e.day < 2);
     if (lost && lost.held.length < 3 && lost.held.some((h) => h.id === id)) score[id + '|tin'] = 0.5 + m.signed + 0.3 * t.grudge + cool;
     if (pg.me.aim === 'receipt' && pg.me.pick === id) for (const k in score) if (k.startsWith(id + '|')) score[k] += 0.55;

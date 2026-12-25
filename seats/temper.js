@@ -100,13 +100,15 @@ export const W = {
   call: 0.74,
   jury: 0.1,
   beyond: 0.52, // how sure is sure enough
+  room: 1.5, // whether anybody else is going to believe it
+  stood: 0.15, // who's asking them to
   friend: 0.22,
 
   // Talking.
   approach: 0.9,
   tell: 0.8,
   poison: 1.2,
-  told: 0.9, // what somebody you trust says about somebody else
+  told: 1.4, // what somebody you trust says about somebody else
   fib: 0.2,
   stick: 0.85
 };

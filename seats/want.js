@@ -1,6 +1,7 @@
 // What one of them is after: which big nights they want to come off, which one they don't, and when they mean to go.
 import { BIG, SHOWS, T, price } from '../rules/table.js';
 import { topMen } from '../rules/record.js';
+import { found } from '../rules/state.js';
 import { W } from './temper.js';
 import { always, temper } from './read.js';
 
@@ -28,7 +29,9 @@ export function want(pg) {
     left = BIG.filter((d) => (d > pg.day || (d === pg.day && pg.nights.at(-1)?.day !== d)) && !fell.has(d)),
     n = Math.min(2, pg.fell.length),
     V = {};
-  const signed = me.signed && !me.owned;
+  const signed = me.signed && !me.owned,
+    // Once everybody knows, it's no good to them if the company goes under. They need one to come back to.
+    sink = found(me) ? W.save[n] : W.sink;
   const open = !pg.gone && !me.known && !me.called;
   const phase = !signed ? 'stay' : !open ? 'stuck' : fell.has(me.night) ? 'go' : left.includes(me.night) ? 'wreck' : 'stuck';
   for (const d of left) {
@@ -36,8 +39,8 @@ export function want(pg) {
     if (phase === 'stay') V[d] = W.save[n] + mine;
     // Once theirs has gone, every other one that goes makes the job cheaper. One too many, and there's nowhere to go from.
     if (phase === 'go') V[d] = n < 2 && cheaper(pg) ? W.cheaper : W.save[n] * W.spare + mine;
-    if (phase === 'wreck') V[d] = d === me.night ? (n === 2 ? W.sink : W.wreck + (d >= 8 ? W.hurry : 0)) : W.save[n] * W.spare + mine;
-    if (phase === 'stuck') V[d] = sinks(pg) ? W.sink : W.save[n];
+    if (phase === 'wreck') V[d] = d === me.night ? (n === 2 ? sink : W.wreck + (d >= 8 ? W.hurry : 0)) : W.save[n] * W.spare + mine;
+    if (phase === 'stuck') V[d] = sinks(pg) ? sink : W.save[n];
   }
   return { phase, V, left, short: short(pg), leave: phase === 'go' || phase === 'wreck' ? leaveDay(pg, phase) : null };
 }

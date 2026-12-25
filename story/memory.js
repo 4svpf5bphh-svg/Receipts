@@ -4,7 +4,7 @@ import { reasons, soreAt, stories } from '../rules/record.js';
 import { date, weekday } from './calendar.js';
 import { parts, told } from './claims.js';
 import { forWhat } from './court.js';
-import { vow } from './deals.js';
+import { kept } from './deals.js';
 import { missed } from './match.js';
 import { N, Poss, and, cap, he, him, his, names, obj, poss, v } from './people.js';
 
@@ -64,7 +64,7 @@ export function dossier(pg, id) {
     if (['claim', 'heard'].includes(e.k) && e.by === id) add(quote(e));
     else if (e.k === 'claim' && e.c.who === id && e.by !== 'you') add(quote(e));
     if (e.k === 'trouble' && e.near.includes(id)) add(trouble(e));
-    if (e.k === 'word' && [e.from, e.to].includes(id) && ['kept', 'broken'].includes(e.fate)) add(vow(e.from, e.to, e.term, e.foe) + (e.fate === 'kept' ? ' ' + cap(e.from === 'you' ? 'you' : he(e.from)) + ' did.' : ' ' + cap(e.from === 'you' ? 'you' : he(e.from)) + ' didn’t.'));
+    if (e.k === 'word' && [e.from, e.to].includes(id) && ['kept', 'broken'].includes(e.fate)) add(kept(e));
     if (e.k === 'return' && e.b === id && ['kept', 'broken'].includes(e.state)) add(cap(he(id)) + (e.state === 'kept' ? ' kept' : ' broke') + ' ' + his(id) + ' promise to ' + obj(e.a) + '.');
     if (e.k === 'light' && e.by === id) add(cap(he(id)) + ' said that the tin was light by $' + e.n + '.');
     if (e.k === 'counted' && e.short && e.held.some((h) => h.id === id)) add('The tin was $' + e.short + ' short, and ' + he(id) + '’d had it.');

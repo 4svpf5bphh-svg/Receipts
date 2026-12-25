@@ -116,6 +116,8 @@ function visible(log, id) {
   return entry.events.slice();
 }
 // One seat's page. Nothing on it is anything that somebody sitting there couldn't know.
+// Somebody that everybody thinks has signed: their case was opened and it was packed, or court said so.
+export const found = (p) => !!p.known || p.alone > 0;
 export function page(S, id) {
   const p = seatOf(S, id),
     t = S.tonight,

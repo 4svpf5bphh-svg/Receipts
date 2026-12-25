@@ -94,7 +94,7 @@ export function settleRing(S) {
     if (!r || r.off || r.stopped) return 'lapsed';
     if (k === 'hurt') return r.falls[r.w === a ? r.l : r.w].how === 'wrong';
     if (k === 'up') return r.robbed || r.tried ? true : false;
-    if (k === 'care') return r.falls[b].how === 'wrong' ? null : true;
+    if (k === 'care') return { safe: true, big: false }[r.falls[b].how] ?? null; // when it went wrong, nobody can say
     if (k === 'light') return !r.hold;
     if (k === 'stay') return r.hold ? null : !r.robbed;
     return r.names?.[a] === b;
