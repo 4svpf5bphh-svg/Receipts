@@ -72,6 +72,15 @@ export const bench = {
     broke: ['“That’s a good one,” says Dutch. It’s the first time that you’ve seen him not laugh.', 'Dutch has put your chair back in the cupboard.'],
     kept: ['“Well, I’ll be,” says Dutch. He looks behind you for the joke.', 'Dutch shakes your hand. There’s a biscuit in it.']
   },
+  matron: {
+    hello: ['The Matron looks at your fingernails before she looks at you.', '“Sit,” says the Matron. The chair’s already behind you.', 'The Matron is making the bench up, with corners.', 'The Matron has opened a window. Nobody else has dared to shut it.', '“You’re late,” says the Matron. You hadn’t arranged anything.', 'The Matron’s writing on a chart. It has your name at the top. She turns it over.', 'The Matron is ironing her cap. It’s the only thing in the building without a crease in it.'],
+    yes: ['“Very well,” says the Matron. She looks at her watch, and writes the time down.', '“I’ll do it properly, or I won’t do it.” She means that she’ll do it.', '“Yes. Now stand up straight.”', 'The Matron nods. You find that you’ve said thank you.'],
+    no: ['“No. And you knew that before you came in.”', '“Out of the question,” says the Matron. She opens the door for you.', '“Not on my ward.”', '“Ask me when you’ve washed your hands.” You’ve washed your hands.', 'The Matron looks at you until you’ve taken it back.'],
+    quiet: ['“I don’t discuss other people’s business,” says the Matron. “And I won’t discuss yours.”', 'The Matron puts one finger to her lips. It’s how you find out that you were talking.', '“If you need to know, you’ll be told.”', 'She straightens your collar. That’s the end of the conversation.', '“You’re not sleeping,” says the Matron. That wasn’t what you asked.'],
+    lead: ['I shall say this once', 'You didn’t get this from me', 'Somebody ought to tell you', 'Pay attention', 'I notice things', 'Since you’ve asked properly'],
+    broke: ['“I see,” says the Matron. She takes the chair away.', 'The Matron draws a line on the chart. It goes down.'],
+    kept: ['“Good,” says the Matron. She has a drawer with boiled sweets in it. You’re allowed one.', '“You did as you said,” says the Matron. “Most don’t.”']
+  },
   chip: {
     hello: ['Chip is flexing at the mirror. The mirror isn’t enjoying it.', '“Great to see you, champ,” says Chip. He calls everybody champ, except the champion.', 'Chip is having his photograph taken. There’s no camera. He’s practising.', '“My uncle says I’ve got it,” says Chip. He doesn’t say what.', 'Chip has brought his own towel. It has his name on it. So has the bench.', 'Chip crushes your hand and watches your face while he does it.'],
     yes: ['“Done deal, champ.” Chip points at you with both hands.', '“Easy,” says Chip. He hasn’t asked what you meant.', '“Love it,” says Chip. “Love it. What is it?”'],

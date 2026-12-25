@@ -22,7 +22,7 @@ for (const seed of seeds.split(',').map(Number)) {
   await page.click('[data-a=in]');
   await page.waitForSelector('[data-a=new]');
   let last = '';
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 2400; i++) {
     const at = await page.evaluate(() => {
       const pane = document.querySelector('#pane'), S = JSON.parse(localStorage.getItem('receipts-belt-1') || 'null'), out = [];
       const over = document.documentElement.scrollWidth > innerWidth || pane.scrollWidth > pane.clientWidth;
@@ -39,8 +39,12 @@ for (const seed of seeds.split(',').map(Number)) {
       shots.set(at.kind, at.long);
       if (dir) await page.screenshot({ path: `${dir}/${String(shots.size).padStart(2, '0')}-${at.kind.replace(/\W+/g, '_')}.png` });
     }
-    if (at.stage === 'end' && at.kind.startsWith('end')) { last = 'end'; break; }
-    const skip = ['home', 'back', 'person', 'leave', 'sound', 'how', 'shut', 'on', 'copy'];
+    // On to the next tour, if there is one.
+    if (at.stage === 'end' && at.kind.startsWith('end')) {
+      if (!at.buttons.some(([a]) => a === 'on')) { last = 'end'; break; }
+      at.buttons = [['on', '']];
+    }
+    const skip = ['home', 'back', 'person', 'leave', 'sound', 'how', 'shut', 'copy', ...(at.stage === 'end' ? [] : ['on'])];
     let list = at.buttons.filter(([a]) => !skip.includes(a));
     if (list.length > 1 && list.some(([a]) => a === 'bell')) list = list.filter(([a]) => (a === 'bell') === (!at.time || !rnd(9)));
     if (!list.length) list = at.buttons;

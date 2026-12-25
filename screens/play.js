@@ -1,6 +1,8 @@
 // What's on the screen at the moment. Each stage of the night has one function, and go() calls it.
 import { G, play } from '../solo/game.js';
 import { STATS } from '../story/start.js';
+import { tourOf } from '../rules/table.js';
+import { season } from './art.js';
 import { $, snd } from './ui.js';
 
 export const stages = {};
@@ -19,6 +21,7 @@ export function top(S) {
 export function go() {
   const S = G.S;
   snd.tune('road');
+  season(tourOf(S.show));
   top(S);
   return S.said ? stages.said(S) : stages[S.stage](S);
 }

@@ -56,6 +56,8 @@ export function news(S) {
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
   if (S.feud === null && S.log.some((e) => e.k === 'callout' && e.show === last && S.card.bouts.some((b) => [b.a, b.b].includes('you') && [b.a, b.b].includes(e.who)))) out.push('The booker has given you the match that you asked for.');
+  const t = at('turn').filter((e) => e.who !== 'you').at(-1);
+  if (t) out.push(`${N(t.who)} turned on ${obj(t.on)}, and ${WHO[t.who].he}’s a ${t.to === 'heel' ? 'heel' : 'babyface'} now.`);
   const cell = at('cell').at(-1);
   if (cell && S.stage === 'missed') out.push('You’re in a cell. They’ve taken your laces.');
   const h = at('hurt').filter((e) => e.who !== 'you').at(-1);
@@ -65,6 +67,11 @@ export function news(S) {
   if (b) out.push(`Somebody’s been talking to the booker about ${obj(b.who)}.`);
   return out.slice(0, 2);
 }
+export const turned = (e) => {
+  const x = obj(e.on), mine = e.who === 'you', W = N(e.who);
+  return e.to === 'heel' ? `${W} turned on ${x} after the bell. A boy in row two took ${mine ? 'your' : WHO[e.who].his} badge off. ${mine ? 'You’re' : W + '’s'} a heel now.`
+    : `${W} stopped ${x} from hurting a young lad after the bell. It took the crowd a moment to work out that they were cheering. ${mine ? 'You’re' : W + '’s'} a babyface now.`;
+};
 export const REASON = { called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
 // How you look in the motel mirror.
 export const shape = (n) => (n >= 75 ? 'Your body’s in good shape.' : n >= 55 ? 'You’re sore, but you’ll do.' : n >= 38 ? 'You’re in a bad way.' : 'You can hardly get your coat on.');

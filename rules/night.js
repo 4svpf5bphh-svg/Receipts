@@ -1,6 +1,6 @@
 // After the bell: getting paid, the people you owe, where you sleep, who you ride with, and what happens on the way.
 import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
-import { NPCS, SHOWS, T } from './table.js';
+import { firstOf, npcs, SHOWS, T, tourOf } from './table.js';
 import {
   accuse, both, change, grudge, injure, log, me, oweFavour, receipt
 } from './state.js';
@@ -23,9 +23,10 @@ export function wages(S) {
 }
 // The first bill's small, and the second isn't. Who's asking depends on why you do this for a living.
 const DUE = { family: [40, 70], parents: [35, 75], ex: [50, 60], pills: [45, 65], drink: [40, 65], business: [30, 80] };
+const LATER = { family: [55, 80], parents: [50, 85], ex: [60, 75], pills: [60, 75], drink: [55, 75], business: [45, 95] };
 export function firstBills(S) {
-  const [a, b] = DUE[S.burden];
-  S.bills.push({ who: 'burden', n: a, due: 2, i: 0 }, { who: 'burden', n: b, due: 5, i: 1 });
+  const from = firstOf(S.show), [a, b] = (from === 1 ? DUE : LATER)[S.burden];
+  S.bills.push({ who: 'burden', n: a, due: from + 1, i: 0 }, { who: 'burden', n: b, due: from + 4, i: 1 });
 }
 export const dueNow = (S) => S.bills.find((b) => b.due <= S.show);
 export function billOffers(S, b) {
@@ -33,7 +34,7 @@ export function billOffers(S, b) {
   if (p.cash >= b.n) return list;
   if (p.cash >= 10) list.push({ k: 'part', n: p.cash });
   if (b.who !== 'booker' && !S.bills.some((x) => x.who === 'booker')) list.push({ k: 'booker', n: T.owed });
-  const mate = NPCS.filter((x) => S.like[x].you >= 2 && S.people[x].cash >= b.n - p.cash).sort((x, y) => S.like[y].you - S.like[x].you)[0];
+  const mate = npcs(S).filter((x) => S.like[x].you >= 2 && S.people[x].cash >= b.n - p.cash).sort((x, y) => S.like[y].you - S.like[x].you)[0];
   if (mate) list.push({ k: 'mate', who: mate, n: b.n - p.cash });
   list.push({ k: 'cannot' });
   return list;
@@ -100,7 +101,7 @@ export function sleep(S, k) {
     for (const x of n.with) both(S, 'you', x, 1);
   }
   // Three of them have room. Somebody from the bar offers first.
-  const pool = shuffle(S, NPCS.filter((x) => !S.people[x].out && !(receipt(S, x, 'you') && S.like[x].you < -1)));
+  const pool = shuffle(S, npcs(S).filter((x) => !S.people[x].out && !(receipt(S, x, 'you') && S.like[x].you < -1)));
   const first = pool.filter((x) => n.with?.includes(x) || S.like[x].you >= 2);
   n.rides = [...new Set([...first, ...pool])].slice(0, 3);
   n.step = 'ride';
@@ -125,6 +126,7 @@ function choose(S) {
   const risky = (m && crossed(S, m)) || (n.where === 'bar' && n.with.some((x) => crossed(S, x)));
   const fits = (k) => {
     const s = SCENES[k];
+    if (s.tour && s.tour !== tourOf(S.show)) return false;
     if (S.seen.includes(k) || (s.when && !s.when(S, n))) return false;
     if (s.where && !s.where.includes(n.where)) return false;
     if (s.mate && m !== s.mate) return false;
@@ -156,6 +158,7 @@ export function apply(S, fx, mate, n = {}) {
   if (fx.owed && cast(fx.owed)) oweFavour(S, cast(fx.owed), 'you', 'road');
   if (fx.owe && cast(fx.owe)) oweFavour(S, 'you', cast(fx.owe), 'road');
   if (fx.receipt && cast(fx.receipt)) grudge(S, cast(fx.receipt), 'you', 'road');
+  if (fx.pills) me(S).pills += fx.pills;
   if (fx.hurt) injure(S, 'you', fx.hurt, 2);
   if (fx.charge) accuse(S, 'you', fx.charge, mate === 'dutch' ? 'birdie' : 'dutch', 2);
   if (fx.bill) S.bills.push({ who: fx.bill, n: between(S, 22, 34), due: S.show + 2, i: 0 });

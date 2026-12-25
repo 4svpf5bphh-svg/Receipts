@@ -2,13 +2,14 @@
 import { chance, clamp, pick, roll, weighted } from './dice.js';
 import { BASICS, MOVES, SLOTS } from './moves.js';
 import { MOMENTS } from './moments.js';
-import { SHOWS, T } from './table.js';
+import { SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
   accuse, both, change, even, grudge, injure, isHurt, log, me, odds, oweFavour, power, promised, receipt, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
 import { settleBout } from './result.js';
+import { memory } from './tours.js';
 import { keeps } from '../seats/mind.js';
 
 const work = (id) => TEMPER[id].work;
@@ -18,6 +19,7 @@ export function startMatch(S) {
   const p = me(S);
   const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === 'you' ? 'win' : 'lose', title: !!b.title, pos: b.pos });
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
+  m.meter += memory(S, 'you')?.n || 0;
   m.clean = !!promised(S, x, 'you', 'clean') || !!promised(S, 'you', x, 'clean');
   // Somebody with a receipt on you will use it, unless they gave their word.
   const angry = receipt(S, x, 'you') || S.like[x].you <= -3;
@@ -34,6 +36,8 @@ function danger(S, mv) {
   const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
   return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + 0.12) : risk, less: hurt && !p.pilled ? 0.7 : 1 };
 }
+// The better a crowd knows you, the more it takes to get them on their feet.
+const known = (S) => T.loud * (1 - Math.max(0, me(S).over - 45) / T.known);
 const dirt = (S, pop, liked) => pop * (me(S).side === 'heel' ? 1.3 : liked ? 0.8 : 0.4);
 // What a move would do for you tonight, before you choose it. The screen shows all of this.
 export function preview(S, id) {
@@ -61,7 +65,7 @@ function moment(S) {
   const m = S.match, seen = (S.moments ??= []), show = SHOWS[S.show - 1];
   const fits = (k) => {
     const w = MOMENTS[k];
-    return (!w.who || w.who === m.x) && (!w.town || w.town === show.town) && (!w.ref || w.ref === S.card.ref) && (!w.cage || (S.card.cage && m.title)) && (!w.title || m.title);
+    return (!w.who || w.who === m.x) && (!w.town || w.town === show.town) && (!w.ref || w.ref === S.card.ref) && (!w.cage || (S.card.cage && !S.card.collar && m.title)) && (!w.collar || (S.card.collar && m.title)) && (!w.tour || w.tour <= tourOf(S.show)) && (!w.title || m.title);
   };
   const list = Object.keys(MOMENTS).filter(fits), fresh = list.filter((k) => !seen.includes(k));
   m.moment = weighted(S, (fresh.length ? fresh : list).map((k) => [k, MOMENTS[k].often || 1]));
@@ -90,10 +94,10 @@ function answer(S, k) {
   const good = !o.p || chance(S, o.p);
   if (chance(S, o.risk)) {
     add(S, 'wrong', { id: m.moment });
-    m.meter += o.pop * T.loud * 0.3;
+    m.meter += o.pop * known(S) * 0.3;
     hurtMe(S, o.part);
   } else {
-    m.meter += o.pop * T.loud * (good ? 1 : 0.35);
+    m.meter += o.pop * known(S) * (good ? 1 : 0.35);
     add(S, 'answer', { id: m.moment, i: +k, good });
     if (!good) change(S, 'you', 'body', -4);
     else {
@@ -153,10 +157,10 @@ export function round(S, k) {
     m.used.push(id);
     if (chance(S, v.risk)) {
       add(S, 'wrong', { id });
-      m.meter += v.pop * T.loud * 0.3;
+      m.meter += v.pop * known(S) * 0.3;
       hurtMe(S, mv.part);
     } else {
-      m.meter += v.pop * T.loud;
+      m.meter += v.pop * known(S);
       add(S, 'move', { id, v: v.liked ? 'liked' : v.seen ? 'seen' : 'ok' });
       if (mv.rest) change(S, 'you', 'body', mv.rest);
       if (mv.office) change(S, 'you', 'office', mv.office);
@@ -187,7 +191,7 @@ function finish(S) {
     const id = me(S).slots.fin, v = preview(S, id);
     m.fin = v.pop;
     m.used.push(id);
-    m.meter += v.pop * T.loud;
+    m.meter += v.pop * known(S);
     add(S, 'myfin', { id });
   } else if (promised(S, m.x, 'you', 'lie') && keeps(S, m.x)) {
     m.phase = 'gift';
@@ -205,7 +209,7 @@ function finish(S) {
 const edge = (S) => SLOTS.reduce((t, k) => t + Math.max(...(k === 'fin' ? [me(S).slots.fin] : [...me(S).moves, ...BASICS].filter((id) => MOVES[id].slot === k)).map((id) => MOVES[id].edge)), 0) * 0.55;
 export function fightOdds(S, extra = 0) {
   const x = S.match.x;
-  return odds(power(S, 'you') + edge(S) + extra + (S.bribe === 'you' ? 10 : 0), power(S, x) + work(x) * 0.5 + (S.bribe === x ? 10 : 0));
+  return odds(power(S, 'you') + edge(S) + extra - (me(S).marks.times || 0) * T.ready + (S.bribe === 'you' ? 10 : 0), power(S, x) + work(x) * 0.5 + T.hungry[tourOf(S.show) - 1] * 0.75 + (S.bribe === x ? 10 : 0));
 }
 // What you can do at the end. Each one says what it would mean, and the odds if it turns into a fight.
 export function endings(S) {

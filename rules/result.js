@@ -5,6 +5,7 @@ import { TEMPER } from '../seats/temper.js';
 import { accuse, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
 import { rival } from './booker.js';
 import { keeps } from '../seats/mind.js';
+import { memory } from './tours.js';
 
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
@@ -13,7 +14,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
   const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout };
   for (const id of [b.a, b.b]) {
     const mine = id === 'you', p = S.people[id];
-    let over = ((stars - 2.4) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
+    let over = ((stars - 2.4 - (mine ? Math.max(0, p.over - 45) / T.expect : 0)) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
     if (!mine) over = over * 0.5 + (TEMPER[id].over - p.over) * 0.08;
     change(S, id, 'over', over);
     change(S, id, 'body', -T.wear[b.pos] * (TEMPER[id]?.wears || 1) - (b.title && S.champ === id ? 4 : 0));
@@ -30,6 +31,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
       change(S, shooter, 'office', how === 'dq' ? -7 : -11);
       change(S, shooter, 'word', how === 'dq' ? -3 : -6);
       S.people[shooter].marks.refused = S.show;
+      S.people[shooter].marks.times = (S.people[shooter].marks.times || 0) + 1;
       if (how !== 'dq') accuse(S, shooter, 'shoot', other, 3);
       grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
       if (promised(S, shooter, other, 'stay')) {
@@ -75,7 +77,7 @@ export function simulate(S, b) {
     const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, p) ? L : W, how: 'shoot', shooter: L };
   } else if (b.title && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
-  const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
+  const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);
     if (TEMPER[id].reckless && chance(S, TEMPER[id].reckless)) {

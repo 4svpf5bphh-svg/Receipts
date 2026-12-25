@@ -1,6 +1,6 @@
 // Everything about you: what the scores mean, what you know, who you owe, and what you came for.
 import { BASICS, MOVES, SLOTS } from '../rules/moves.js';
-import { SHOWS } from '../rules/table.js';
+import { firstOf, TOUR } from '../rules/table.js';
 import { G, play } from '../solo/game.js';
 import { MOVE, PART, SLOT } from '../story/moves.js';
 import { aim, STATS, STYLE } from '../story/start.js';
@@ -14,7 +14,7 @@ import { title } from './start.js';
 const risk = (m) => (m.risk ? `${m.risk > 0.1 ? 'Hard' : 'Fairly hard'} on your ${PART[m.part]}` : 'Safe');
 function owed(S) {
   const l = [];
-  for (const b of S.bills) l.push(`$${b.n} to ${billWho(S, b).replace(/^The/, 'the')}, ${b.due <= S.show ? 'after tonight' : b.due > SHOWS.length ? 'after the tour' : `after show ${b.due}`}`);
+  for (const b of S.bills) l.push(`$${b.n} to ${billWho(S, b).replace(/^The/, 'the')}, ${b.due <= S.show ? 'after tonight' : b.due >= firstOf(S.show) + TOUR ? 'next tour' : `after show ${b.due - firstOf(S.show) + 1}`}`);
   for (const m of S.money) if (m.from === 'you') l.push(`$${m.n} to ${obj(m.to)}`);
   for (const m of S.money) if (m.to === 'you') l.push(`${N(m.from)} owes you $${m.n}`);
   for (const f of S.favours) if (f.from === 'you') l.push(`You owe ${obj(f.to)} a favour`);

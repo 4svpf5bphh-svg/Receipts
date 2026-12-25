@@ -1,5 +1,7 @@
 // The middle of a match: what they do, the three things you could do about it, and how each one comes out.
 // t is what happens. Each answer is what the button says, how it goes, and, if it might not work, how it goes when it doesn't.
+import { MOMENT_SPRING } from './spring-ring.js';
+
 export const MOMENT = {
   vicArm: { t: 'Vic has your arm, and he’s in no hurry. He’ll stay there until spring if you let him.', a: [
     ['Howl', 'You howl. Row two starts to wince. Vic gives your wrist a small, grateful squeeze.'],
@@ -152,5 +154,6 @@ export const MOMENT = {
   dot: { t: 'Dot holds up two fingers, and wants you to tell her how many there are.', a: [
     ['“Two”', '“Two,” you say. She looks a bit disappointed, and lets you get on with it.'],
     ['“Tuesday”', '“Tuesday,” you say. It gets a laugh. She’s written it down.'],
-    ['Hold up two of your own', 'You hold up two of your own, the other way round. The old men in row two are delighted.']] }
+    ['Hold up two of your own', 'You hold up two of your own, the other way round. The old men in row two are delighted.']] },
+  ...MOMENT_SPRING
 };

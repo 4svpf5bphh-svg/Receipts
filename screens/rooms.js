@@ -1,5 +1,5 @@
 // The booker's office, the microphone, the referee, the cupboard, and the board on the wall.
-import { SEATS, SHOWS } from '../rules/table.js';
+import { firstOf, seats, SHOWS, TOUR } from '../rules/table.js';
 import { reason } from '../rules/booker.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
 import { GOODS } from '../rules/shop.js';
@@ -38,7 +38,7 @@ export function cupboard(S) {
     }).join('')}</div>`, { home, buy: (k) => { snd.signal('coin'); return did({ do: 'buy', item: k }); } }, 'full');
 }
 export function race(S) {
-  const list = SEATS.filter((x) => S.people[x].nights || x === 'you' || x === S.champ).sort((a, b) => S.people[b].nights - S.people[a].nights || (a === 'you' ? -1 : 0));
+  const list = seats(S).filter((x) => S.people[x].nights || x === 'you' || x === S.champ).sort((a, b) => S.people[b].nights - S.people[a].nights || (a === 'you' ? -1 : 0));
   return `<div class="table">${list.map((x) => `<p class="${x === 'you' ? 'me' : ''}"><b>${S.people[x].nights}</b><span>${cap(N(x))}${x === S.champ ? ', champion now' : ''}</span><em></em></p>`).join('')}</div>`;
 }
 export function board(S) {
@@ -49,8 +49,8 @@ export function board(S) {
   const five = line.slice(0, 5);
   if (mine && !five.includes(mine)) five.push(mine);
   draw(back('Everybody', 'home') + '<h2>On the board</h2>' +
-    `<div><p class="lab">Tonight</p><div class="table">${bouts.map((b) => `<p class="${[b.a, b.b].includes('you') ? 'me' : ''}"><b>${b.title ? '★' : b.pos + 1}</b><span>${N(b.a)} against ${obj(b.b)}<br><span class="dim">${N(b.win)} ${b.win === 'you' ? 'are' : 'is'} booked to win</span></span><em></em></p>`).join('')}</div></div>` +
+    `<div><p class="lab">Tonight</p><div class="table">${bouts.map((b) => `<p class="${[b.a, b.b].includes('you') ? 'me' : ''}"><b>${b.title ? '★' : b.pos + 1}</b><span>${N(b.a)} against ${obj(b.b)}<br><span class="dim">${N(b.win)} ${b.win === 'you' ? 'are' : 'is'} booked to win</span></span><em></em></p>`).join('')}${S.off && S.off !== 'you' ? `<p><b></b><span class="dim">${N(S.off)} isn’t on tonight</span><em></em></p>` : ''}</div></div>` +
     `<div><p class="lab">Next for the belt</p><div class="table">${five.map((l) => `<p class="${l.id === 'you' ? 'me' : ''}"><b>${l.i}</b><span>${N(l.id)}<br><span class="dim">${REASON[reason(S, l.id)]}</span></span><em></em></p>`).join('')}</div></div>` +
     `<div><p class="lab">Nights as champion this year</p>${race(S)}</div>` +
-    `<div><p class="lab">The tour</p><div class="table">${SHOWS.map((s, i) => `<p class="${i + 1 === S.show ? 'me' : ''}"><b>${i + 1}</b><span>${TOWNS[s.town].n}${s.big ? ', the last night. The cage' : s.scout ? '. There’s a scout in' : ''}</span><em></em></p>`).join('')}</div></div>`, { home }, 'full');
+    `<div><p class="lab">The tour</p><div class="table">${SHOWS.slice(firstOf(S.show) - 1, firstOf(S.show) - 1 + TOUR).map((s, i) => `<p class="${s === SHOWS[S.show - 1] ? 'me' : ''}"><b>${i + 1}</b><span>${TOWNS[s.town].n}${s.big ? `, the last night. ${s.collar ? 'Dog collars' : 'The cage'}` : s.scout ? '. There’s a scout in' : ''}</span><em></em></p>`).join('')}</div></div>`, { home }, 'full');
 }

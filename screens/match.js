@@ -2,7 +2,7 @@
 import { MOVES, SLOTS } from '../rules/moves.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
 import { receipt } from '../rules/state.js';
-import { beat, ending, entrance, inTen, SLOTTED } from '../story/match.js';
+import { beat, ending, entrance, inTen, ready, SLOTTED } from '../story/match.js';
 import { MOMENT } from '../story/moments.js';
 import { MOVE, PART } from '../story/moves.js';
 import { fill, N, WHO } from '../story/people.js';
@@ -21,7 +21,7 @@ function bars(S) {
 <div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>`;
 }
 const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop / 7))));
-const seeing = (S) => (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage ? 'Nobody’s thrown out of a cage' : S.card.ref === 'teddy' ? 'Teddy won’t notice' : `If ${WHO[S.card.ref].n} sees, you’re out`);
+const seeing = (S) => (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage ? (S.card.collar ? 'Nobody’s thrown out tonight' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy won’t notice' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
 function answer(S) {
@@ -53,12 +53,12 @@ const ask = {
 function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
-  return `<div class="later"><h3>${f(ask[S.match.phase])}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(ending[o.k][0]), f(ending[o.k][1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  return `<div class="later"><h3>${f(ask[S.match.phase])}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(ending[o.k][0]), o.k === 'kick' && S.people.you.marks.times ? ready : f(ending[o.k][1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {
   place('curtain').then(() => film('curtain-opening'));
-  warm(['ring', 'cage']);
+  warm(['ring', S.card.collar ? 'collar' : 'cage']);
   draw(head(SLOTTED[S.match.pos], S.match.title ? 'For the belt' : '') + `<h2>You against ${WHO[S.match.x].n}</h2><p class="say">${entrance(S)}</p>` + btn('ring', 'Walk out'), {
     ring: () => { view.out = S.show; return stages.match(S); }
   });
@@ -66,7 +66,7 @@ function walkOut(S) {
 stages.match = (S) => {
   const m = S.match, over = m.phase === 'over';
   if (m.log.length === 1 && view.out !== S.show) return walkOut(S);
-  place(S.card.cage && m.title ? 'cage' : 'ring');
+  place(S.card.cage && m.title ? (S.card.collar ? 'collar' : 'cage') : 'ring');
   if (view.seen > m.log.length) view.seen = 0;
   const from = view.seen === m.log.length ? view.from || 0 : view.seen;
   const fresh = m.log.slice(from), again = view.seen === m.log.length;

@@ -1,39 +1,41 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
-import { SHOWS, T } from '../rules/table.js';
+import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { memory, onTour } from '../rules/tours.js';
 import { boutOf, rival } from '../rules/booker.js';
 import { REPLIES } from '../rules/approach.js';
 import { news } from '../story/after.js';
 import { approachText } from '../story/office.js';
 import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { SLOTTED } from '../story/match.js';
-import { STYLE, TOWNS } from '../story/start.js';
+import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
 import { ready } from './film.js';
 import { did, home, stages, view } from './play.js';
 
-export const showHead = (S) => head(`Show ${S.show} of ${SHOWS.length}`, SHOWS[S.show - 1].date);
+export const showHead = (S) => head(`${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}`, SHOWS[S.show - 1].date);
 export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you <= -1 ? 'guarded' : '');
 
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p><div class="bout">${mug('you', '', '')}<div><b>${esc(S.name === 'You' ? 'You' : S.name)}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div><p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${belt || cap(turn(TOWNS[SHOWS[S.show - 1].town].line, S.rng >>> 3))}</p></div>`;
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p><div class="bout">${mug('you', '', '')}<div><b>${esc(S.name === 'You' ? 'You' : S.name)}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div><p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3))}</p></div>`;
 }
 stages.town = (S) => {
   home();
   view.seen = 0;
   view.out = 0;
   ready('curtain-opening');
-  const show = SHOWS[S.show - 1], t = TOWNS[show.town], p = S.people.you;
+  const show = SHOWS[S.show - 1], t = TOWNS[show.town], p = S.people.you, past = memory(S, 'you');
   place(t.art);
   warm(['locker', 'ring']);
   const due = S.bills.find((b) => b.due === S.show), top = S.card.bouts.at(-1);
   const tags = [
     [STYLE[show.style].likes + '.'],
     [REFS[S.card.ref].line],
+    past?.n && [remembers(past)],
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
-    S.card.cage && ['The main event’s in the cage. Nobody can get thrown out of a cage.'],
+    S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets thrown out.' : 'The main event’s in the cage. Nobody can get thrown out of a cage.'],
     ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
     due && [`$${due.n} is due after tonight’s show.`, 1],
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],

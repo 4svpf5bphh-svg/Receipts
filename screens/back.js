@@ -1,5 +1,5 @@
-// Backstage. Nine faces, five places to go, and three things that you've time for.
-import { NPCS, SHOWS, T } from '../rules/table.js';
+// Backstage. Everybody’s face, five places to go, and three things that you've time for.
+import { npcs, SHOWS, T } from '../rules/table.js';
 import { boutOf, place as inLine } from '../rules/booker.js';
 import { flag, offers } from '../rules/talk.js';
 import { hurting } from '../rules/backstage.js';
@@ -19,17 +19,17 @@ stages.back = (S) => (pages[view.page] || room)(S);
 function room(S) {
   place('locker');
   const p = S.people.you, b = boutOf(S, 'you');
-  const faces = NPCS.map((x) => {
+  const faces = npcs(S).map((x) => {
     const out = S.people[x].out > 0, f = !out && flag(S, x);
     return `<button data-a="who" data-v="${x}" class="${out ? 'out' : f ? 'hot' : ''}"${out ? ' disabled' : ''}>${mug(x)}<b>${N(x)}</b><span>${out ? 'Not here' : f ? fill(FLAGS[f], { X: x }) : ''}</span></button>`;
   }).join('');
   const spots = [['booker', 'Booker'], ['mic', 'Micro&shy;phone'], ['ref', 'Referee'], ['cupboard', 'Cupboard'], ['board', 'Board']];
   const pill = !p.pilled && (hurting(p) || S.burden === 'pills');
   const n = inLine(S, 'you');
-  const line = S.champ === 'you' ? 'You’re the champion' : n === 1 ? 'You’re next in line for the belt' : `You’re ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n]} in line for the belt`;
+  const line = S.champ === 'you' ? 'You’re the champion' : n === 1 ? 'You’re next in line for the belt' : `You’re ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'last'][n]} in line for the belt`;
   draw(head(SHOWS[S.show - 1].big ? 'The last night' : 'Backstage', line) +
     `<div class="head"><span>${S.time ? `${cap(num(S.time))} thing${S.time > 1 ? 's' : ''} before the bell` : 'No time left'}</span>${pips(S)}</div>` +
-    `<div class="crew">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}">${t}</button>`).join('')}</div>` +
+    `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}">${t}</button>`).join('')}</div>` +
     (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
     btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` : '', S.time ? 'alt' : ''), {
     who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })

@@ -14,15 +14,17 @@ import { SCENES } from '../rules/scenes.js';
 import { MOVES } from '../rules/moves.js';
 import { MOMENTS } from '../rules/moments.js';
 import { MOMENT } from '../story/moments.js';
-import { NPCS, SHOWS } from '../rules/table.js';
+import { npcs, NPCS, SHOWS, tourOf } from '../rules/table.js';
+import { memory, REST } from '../rules/tours.js';
 import { between, FLAGS, hello, label, outcome, regard } from '../story/talk.js';
 import { approachText, bookerLabel, bookerSays, micLabel, micSays, pillSays, refSays } from '../story/office.js';
-import { billLabel, billSaid, billText, billWho, news, REASON, result, review, verdict } from '../story/after.js';
+import { billLabel, billSaid, billText, billWho, news, REASON, result, review, turned, verdict } from '../story/after.js';
 import { charge, PLEA, ruling } from '../story/court.js';
 import { beat, ending, entrance } from '../story/match.js';
 import { MOVE } from '../story/moves.js';
 import { fill } from '../story/people.js';
-import { aim, aimSeen, TOWNS } from '../story/start.js';
+import { HOME, HOME2, LEVELS, OFF, ON } from '../story/end.js';
+import { aim, aimSeen, lines, remembers, TOWNS } from '../story/start.js';
 import { DRIVE, WORDS } from '../story/scenes.js';
 import { flag } from '../rules/talk.js';
 import { copyText } from '../story/copy.js';
@@ -40,13 +42,19 @@ function read(S) {
     assert.ok(lines.length, 'nothing said for ' + s.kind + '.' + s.k);
     return all(lines, s.kind + '.' + s.k);
   }
-  if (S.stage === 'town') news(S).forEach((t) => ok(t, 'news'));
+  if (S.stage === 'town') {
+    news(S).forEach((t) => ok(t, 'news'));
+    const m = memory(S, 'you');
+    if (m) ok(remembers(m), 'memory', 130);
+  }
+  if (S.stage === 'aim') S.aims.forEach((a) => aim(a).forEach((t) => ok(t, 'aim')));
+  if (S.stage === 'end') ok(copyText(S), 'copy', 1500);
   if (S.stage === 'approach') {
     ok(approachText(S, S.asks, 't'), S.asks.k);
     for (const k of REPLIES[S.asks.k]) all(approachText(S, S.asks, 'a', k), S.asks.k + '.' + k);
   }
   if (S.stage === 'back') {
-    for (const x of NPCS) {
+    for (const x of npcs(S)) {
       const groups = offers(S, x);
       for (const l of Object.values(groups)) {
         assert.ok(l.length > 0 && l.length <= 3);
@@ -68,6 +76,7 @@ function read(S) {
     if (['cover', 'under', 'gift'].includes(S.match.phase)) for (const e of endings(S)) ending[e.k].forEach((t) => ok(fill(t, { X: S.match.x }), 'ending'));
     if (S.match.res) ok(verdict(S.match.res), 'verdict');
   }
+  if (S.stage === 'after') for (const e of S.log.filter((q) => q.k === 'turn')) ok(turned(e), 'turned');
   if (S.stage === 'after') for (const r of S.results) all([result(S, r), review(r.stars)], 'result');
   if (S.stage === 'court') {
     const c = charge(S, S.court);
@@ -82,10 +91,10 @@ function read(S) {
   }
 }
 for (const kind of Object.keys(KINDS)) {
-  test(`${kind}: everything that turns up in thirty tours can be read out`, () => {
+  test(`${kind}: everything that turns up in thirty years can be read out`, () => {
     for (let seed = 101; seed <= 130; seed++) {
-      const S = play(seed, kind, { each: read });
-      for (const x of NPCS) ok(aimSeen(x, S.people[x].agenda), 'aim');
+      const S = play(seed, kind, { each: read, shows: SHOWS.length });
+      for (const x of npcs(S)) ok(aimSeen(x, S.people[x].agenda), 'aim');
       aim(S.people.you.agenda).forEach((t) => ok(t, 'aim'));
       ok(copyText(S), 'copy', 1500);
     }
@@ -100,11 +109,15 @@ test('every road story has its answers, and every answer has what comes of it', 
     s.choices.forEach((c, i) => assert.equal(Array.isArray(w.o[i]), c.odds !== undefined, `${k} answer ${i}`));
     ok(w.t.replace(/\{\w+\}/g, 'Colt'), k, 330);
   }
-  for (const x of NPCS) assert.ok(DRIVE[x].length >= 3);
+  for (const x of [...NPCS, 'matron']) assert.ok(DRIVE[x].length >= 3);
 });
 test('every move and town has a name', () => {
   for (const m in MOVES) assert.ok(MOVE[m].n && MOVE[m].hit.length);
-  for (const s of SHOWS) assert.ok(TOWNS[s.town].n);
+  SHOWS.forEach((s, i) => { assert.ok(TOWNS[s.town].n); lines(s.town, tourOf(i + 1)).forEach((t) => ok(t, s.town)); });
+  for (const k of Object.keys(REST)) OFF[k].forEach((t) => ok(t, k));
+  for (let t = 1; t < SHOWS.length / 6; t++) assert.ok(ON[t] && OFF.t[t + 1]);
+  assert.deepEqual(Object.keys(HOME), Object.keys(HOME2));
+  assert.ok(LEVELS.none);
 });
 test('the companies are only named in one file, and no file is too long', () => {
   for (const dir of ['rules', 'seats', 'story', 'screens', 'solo', 'tools', 'tests']) {

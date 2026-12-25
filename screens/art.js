@@ -1,12 +1,17 @@
 // Which pictures there are. When a new place is painted, put it in art/places and add its name here. Faces and items go by their file names.
-const LOOKS = ['vic', 'silk', 'colt', 'birdie', 'ox', 'presidente', 'rev', 'dutch', 'chip'];
+const LOOKS = ['vic', 'silk', 'colt', 'birdie', 'ox', 'presidente', 'rev', 'dutch', 'chip', 'matron'];
 const PLACES = ['alley', 'balcony', 'bar', 'barn', 'belt-up', 'board', 'breakdown', 'cage', 'carnight', 'collar', 'collector', 'corridor', 'count', 'court', 'cupboard', 'curtain', 'diner', 'drive', 'driveday', 'firealarm', 'hall-armoury', 'hall-ballroom', 'hall-barn', 'hall-big', 'hall-gym', 'hall-harbour', 'hospital', 'locker', 'microphone', 'mirror', 'motel', 'motelroom', 'office', 'phonebox', 'police', 'ring', 'roadblock', 'stagedoor', 'town', 'truck'];
+// The ones that have been painted again without the snow, as <name>-spring.jpg. Until one has, spring makes do with the winter one.
+const SPRING = [];
+let tour = 1;
+export const season = (n) => { tour = n; };
 export const faceArt = (id, look) => {
   if (id === 'pills') return 'art/stand-ins/shadow.svg';
   return `art/faces/${id}${look && LOOKS.includes(id) ? '-' + look : ''}.jpg`;
 };
 export const placeArt = (k) => {
   const base = PLACES.includes(k) ? k : 'locker';
-  return { base, src: `art/places/${base}.jpg` };
+  const again = tour === 2 && SPRING.includes(base);
+  return { base, again, src: `art/places/${base}${again ? '-spring' : ''}.jpg` };
 };
 export const itemArt = (k) => `art/items/${k}.jpg`;

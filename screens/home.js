@@ -1,0 +1,31 @@
+// Between tours: seven weeks, one thing to do with them, and a new reason to come back.
+import { REST, restOff, restPreview } from '../rules/tours.js';
+import { tourOf } from '../rules/table.js';
+import { OFF } from '../story/end.js';
+import { obj } from '../story/people.js';
+import { aim, STATS } from '../story/start.js';
+import { draw, head, place, ps, row } from './ui.js';
+import { did, home, stages } from './play.js';
+
+// What it would do to you, before you choose it.
+function changes(S, k) {
+  const was = S.people.you, now = restPreview(S, 'you', k);
+  return ['over', 'word', 'body', 'burn', 'cash'].filter((s) => now[s] !== was[s]).map((s) => (s === 'cash' ? `$${was.cash} to $${now.cash}` : `${STATS[s][0]} ${was[s]} to ${now[s]}`)).join('. ');
+}
+stages.home = (S) => {
+  home();
+  place('town');
+  const [t, d] = OFF.t[tourOf(S.show)];
+  const belt = S.champ === 'you' ? 'The belt’s in your kitchen. You’re the champion until somebody beats you.' : S.champ ? `The belt’s gone home with ${obj(S.champ)}.` : '';
+  const list = Object.keys(REST).map((k) => {
+    const off = restOff(S, 'you', k);
+    const cost = off && REST[k].cash < 0 ? `It’s $${-REST[k].cash}, and you haven’t got it` : changes(S, k);
+    return row('k', OFF[k][0], `${OFF[k][1]}<strong>${cost}</strong>`, k, { off });
+  });
+  draw(head('Between tours', `You’ve got $${S.people.you.cash}`) + `<h2>${t}</h2>` + ps([d, belt], 'say') + `<div class="list">${list.join('')}</div>`, { k: (k) => did({ do: 'rest', k }) }, 'full');
+};
+stages.aim = (S) => {
+  place('locker');
+  const list = S.aims.map((a, i) => row('i', ...aim(a), i));
+  draw(`<p class="say">${OFF[S.people.you.rested][2]}</p><h2>What have you come back for?</h2><p class="dim">Keep one, for this tour. Nobody else knows. They’ve all got new ones as well.</p><div class="list">${list.join('')}</div>`, { i: (i) => did({ do: 'keep', i: +i }) }, 'full');
+};

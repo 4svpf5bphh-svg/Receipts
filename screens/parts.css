@@ -38,6 +38,7 @@
 .crew .mug{width:58px;height:66px}.crew b{font:20px/1 var(--g);font-weight:400;color:var(--bone)}
 .crew .hot .mug{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}.crew .hot span{color:var(--lamp)}
 .crew .out{opacity:.45}
+.crew.more{grid-template-columns:repeat(4,minmax(0,1fr))}.crew.more b{font-size:18px}
 .spots{display:grid;grid-template-columns:repeat(5,1fr);border-block:1px solid var(--line)}
 .spots button{text-align:center;font:18px/1.05 var(--g);min-height:48px;color:var(--bone);padding:4px 2px}.spots button+button{border-left:1px solid var(--line)}
 .spots .hot{color:var(--lamp)}

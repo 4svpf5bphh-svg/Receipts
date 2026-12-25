@@ -6,6 +6,7 @@ import './match.js';
 import './after.js';
 import './night.js';
 import './end.js';
+import './home.js';
 import './you.js';
 import { title } from './start.js';
 

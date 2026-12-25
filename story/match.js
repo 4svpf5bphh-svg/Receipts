@@ -13,12 +13,13 @@ const theirs = {
   presidente: ['El Presidente waves to all four sides. Then he dives through the ropes.', 'El Presidente chops you once. It’s followed by an announcement.', 'El Presidente drops an elbow on you. He dedicates it to somebody first.'],
   rev: ['Rev puts you down very gently. You find that you can’t get up.', 'Rev has your arm. He seems to be praying for it.', 'Rev drops a knee on you, and winks. Nobody’s ever seen him wink.'],
   dutch: ['Dutch gives you a bear hug. He smells of soup.', 'Dutch runs at you, laughing. It’s like being hit by a party.', 'Dutch sits on you, and waves to somebody that he knows.'],
+  matron: ['The Matron folds you up like a clean sheet, and puts you to one side.', 'The Matron has you by the ear. The front row sits up straight.', 'The Matron drops you, and stands there until you lie properly.'],
   chip: ['Chip goes for a dropkick. It gets there in the end.', 'Chip forgets what’s next. You whisper it. He says “What?”', 'Chip hits you with a forearm, and looks round to see if his uncle saw.']
 };
 const fins = {
-  vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business'
+  vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business', matron: 'Lights Out'
 };
-export const finOf = (S, id) => (id === 'you' ? S.fin || MOVE[S.people.you.slots.fin].the.replace(/^[A-ZÉ]\S+( Presidente)?’s /, 'the ') : fins[id]);
+export const finOf = (S, id) => (id === 'you' ? S.fin || MOVE[S.people.you.slots.fin].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : fins[id]);
 export function beat(S, e) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const T = {
@@ -51,6 +52,7 @@ export function beat(S, e) {
   if (e.k === 'move') return f(turn(MOVE[e.id].hit, nth)) + (e.v === 'liked' ? ' It’s just what this town likes.' : e.v === 'seen' ? ' They’ve seen it before.' : '');
   return f(turn(T, nth));
 }
+export const ready = 'It’s a real fight, and they’ve all heard what you’re like. It’s harder than last time';
 export const ending = {
   cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],
   give: ['Pull {him} on top', 'Let {him} win. The booker won’t like it'], take: ['Cover {him}', 'You win one that you were booked to lose'],

@@ -1,10 +1,10 @@
 // Wrestlers' court. Whoever has the most Word sits in judgement, and one night that can be you.
 import { chance, clamp, pick, roll } from './dice.js';
-import { NPCS, SEATS, T } from './table.js';
+import { npcs, seats, T } from './table.js';
 import { change, favour, grudge, log, me, spend, warm } from './state.js';
 import { vote } from '../seats/mind.js';
 
-export const judgeOf = (S, who) => SEATS.filter((x) => x !== who).sort((a, b) => S.people[b].word - S.people[a].word)[0];
+export const judgeOf = (S, who, not) => seats(S).filter((x) => x !== who && x !== not).sort((a, b) => S.people[b].word - S.people[a].word)[0];
 export function session(S) {
   const list = S.charges.filter((c) => c.show >= S.show - 1);
   const c = list.sort((a, b) => b.weight - a.weight || (b.who === 'you') - (a.who === 'you'))[0];
@@ -12,13 +12,13 @@ export function session(S) {
   if (c && c.weight >= 2 && (S.show - last > 1 || c.who === 'you')) {
     S.charges = [];
     S.lastCourt = S.show;
-    const judge = judgeOf(S, c.who);
-    return { ...c, judge: judge === c.by ? judgeOf({ people: Object.fromEntries(SEATS.map((x) => [x, x === c.by ? { word: -1 } : S.people[x]])) }, c.who) : judge, step: 'charge' };
+    // Whoever's complaining can't be the judge.
+    return { ...c, judge: judgeOf(S, c.who, c.by), step: 'charge' };
   }
   // On a quiet night they try somebody for something else.
   if (S.show - last > 2 && chance(S, 0.6)) {
     S.lastCourt = S.show;
-    return { silly: 1, who: pick(S, NPCS), judge: judgeOf(S, null), step: 'charge', n: Math.floor(roll(S) * 1000) };
+    return { silly: 1, who: pick(S, npcs(S)), judge: judgeOf(S, null), step: 'charge', n: Math.floor(roll(S) * 1000) };
   }
   return null;
 }
@@ -53,8 +53,8 @@ export function plead(S, a) {
   }
   log(S, { k: 'court', who, by, what: c.k });
   const poll = (push) => {
-    const yes = NPCS.filter((x) => x !== c.judge && vote(S, x, who, by, push));
-    const all = NPCS.filter((x) => x !== c.judge && x !== who).length;
+    const yes = npcs(S).filter((x) => x !== c.judge && vote(S, x, who, by, push));
+    const all = npcs(S).filter((x) => x !== c.judge && x !== who).length;
     c.yes = yes;
     c.guilty = yes.length > all / 2;
   };
@@ -68,7 +68,7 @@ export function plead(S, a) {
       change(S, 'you', 'cash', -T.drinks);
       change(S, 'you', 'word', 3);
       change(S, 'you', 'burn', -8);
-      for (const x of NPCS) if (chance(S, 0.4)) warm(S, x, 'you', 1);
+      for (const x of npcs(S)) if (chance(S, 0.4)) warm(S, x, 'you', 1);
     } else if (a === 'favour') {
       spend(S, c.judge, 'you');
       c.guilty = false;

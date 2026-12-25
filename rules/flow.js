@@ -1,5 +1,5 @@
 // One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
-import { SHOWS, T } from './table.js';
+import { seats, SHOWS, T } from './table.js';
 import { change, fit, log, me, newYear } from './state.js';
 import { book, boutOf, makeLine, place, rival } from './booker.js';
 import { plan, politics } from '../seats/mind.js';
@@ -9,6 +9,7 @@ import { offers, talk } from './talk.js';
 import { booker, buy, mic, pill, referee, swap } from './backstage.js';
 import { approach, reply } from './approach.js';
 import { plead, session } from './court.js';
+import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './tours.js';
 import { dueNow, firstBills, morning, openNight, payBill, ride, scene, sleep, wages } from './night.js';
 
 export const newGame = (setup) => {
@@ -32,7 +33,7 @@ function open(S) {
   const p = me(S);
   S.time = Math.max(1, T.things - (p.crew ? T.crew : 0));
   if (boutOf(S, 'you')) {
-    S.asks = approach(S);
+    S.asks = approach(S, 'you');
     S.stage = p.body < T.doctor ? 'doctor' : 'town';
   } else {
     S.asks = null;
@@ -54,6 +55,8 @@ function bell(S) {
 // Everybody else's matches happen while you're getting changed.
 function others(S) {
   for (const b of S.card.bouts) if (b.a !== 'you' && b.b !== 'you') simulate(S, b);
+  somebodyTurns(S);
+  for (const id of seats(S)) if (S.people[id].turning) turnNow(S, id);
   if (S.champ) {
     S.people[S.champ].nights++;
     S.run++;
@@ -116,7 +119,7 @@ export function act(S, a) {
       S.stage = S.asks ? 'approach' : 'back';
       break;
     case 'approach.reply':
-      reply(S, a.v);
+      reply(S, 'you', a.v);
       break;
     case 'back.talk':
       if (S.time < 1) throw new Error('No time left');
@@ -183,6 +186,26 @@ export function act(S, a) {
       break;
     case 'night.ok':
       next(S);
+      break;
+    case 'end.on': {
+      if (!more(S)) throw new Error('That tour isn’t built yet');
+      const was = { ...me(S) };
+      nextTour(S);
+      S.delta = Object.fromEntries(['over', 'office', 'word', 'body', 'burn'].map((k) => [k, me(S)[k] - was[k]]).filter(([, d]) => d));
+      firstBills(S);
+      S.stage = 'home';
+      break;
+    }
+    case 'home.rest':
+      if (restOff(S, 'you', a.k)) throw new Error('Not that one');
+      rest(S, 'you', a.k);
+      S.aims = aims(S, 'you');
+      S.stage = 'aim';
+      break;
+    case 'aim.keep':
+      me(S).agenda = S.aims[a.i];
+      S.aims = null;
+      open(S);
       break;
     default:
       throw new Error('Not now: ' + S.stage + '.' + a.do);

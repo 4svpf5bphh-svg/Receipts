@@ -40,7 +40,7 @@ export const me = (S) => S.people.you;
 export function change(S, id, k, d) {
   const p = S.people[id], was = p[k];
   // The higher the booker already thinks of you, the harder it is to go up. The same goes for the boys.
-  if (d > 0 && ['office', 'word', 'over'].includes(k) && was > 50) d *= 1 - (was - 50) / 70;
+  if (d > 0 && ['office', 'word', 'over'].includes(k) && was > 50) d *= Math.max(0, 1 - (was - 50) / 42);
   d = Math.round(d);
   if (!d) return 0;
   p[k] = k === 'cash' ? Math.max(0, was + d) : clamp(was + d, 0, 100);

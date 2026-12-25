@@ -9,6 +9,7 @@ export const WHO = {
   rev: { n: 'Rev', full: 'Rev', he: 'he', him: 'him', his: 'his' },
   dutch: { n: 'Dutch', full: 'Dutch', he: 'he', him: 'him', his: 'his' },
   chip: { n: 'Chip', full: 'Chip Mercer', he: 'he', him: 'him', his: 'his' },
+  matron: { n: 'the Matron', full: 'The Matron', he: 'she', him: 'her', his: 'her' },
   you: { n: 'you', full: 'You', he: 'you', him: 'you', his: 'your' },
   office: { n: 'the booker', full: 'The booker', he: 'he', him: 'him', his: 'his' },
   norris: { n: 'Norris', full: 'Norris Webb', he: 'he', him: 'him', his: 'his' },
@@ -31,7 +32,7 @@ export const num = (n) => words[n] || String(n);
 export const nth = (n) => ['', '1st', '2nd', '3rd'][n] || n + 'th';
 export function fill(text, { X, T, n } = {}) {
   const x = WHO[X] || {};
-  return text.replace(/\{(\w+)\}/g, (all, k) => ({ n, X: x.n, T: WHO[T]?.n, He: x.he && cap(x.he), His: x.his && cap(x.his) })[k] ?? x[k] ?? all).replace(/(^|[.?!]["”]? )(el |the booker)/g, (_, a, b) => a + cap(b));
+  return text.replace(/\{(\w+)\}/g, (all, k) => ({ n, X: x.n, T: WHO[T]?.n, He: x.he && cap(x.he), His: x.his && cap(x.his) })[k] ?? x[k] ?? all).replace(/(^["“]?|[.?!]["”]? ["“]?)(el |the booker|the Matron)/g, (_, a, b) => a + cap(b));
 }
 export const turn = (lines, n) => lines[((n % lines.length) + lines.length) % lines.length];
 // How they come across, for their page.
@@ -44,6 +45,7 @@ export const ABOUT = {
   presidente: { gimmick: 'El Presidente', line: 'Elected by a landslide. Nobody knows who’s under the mask.', style: 'Everything starts with a wave to the crowd' },
   rev: { gimmick: 'He wears the collar', line: 'Never says which church. Runs wrestlers’ court, because nobody argues with him.', style: 'Gentle, and very hard to move' },
   dutch: { gimmick: 'He laughs all the way to the ring', line: 'Nobody has told him why. If your boots are nailed down, it was him.', style: 'Heavy, cheerful and a second late' },
+  matron: { gimmick: 'She was a ward sister, and still is', line: 'Twenty-two years of nights. She’ll have you in bed by ten, one way or the other.', style: 'Firm, clean, and always just about to hurt' },
   chip: { gimmick: '“The Future” Chip Mercer', line: 'The promoter’s nephew. He’s been wrestling for eleven weeks, and it shows.', style: 'Can’t, and doesn’t know. People get hurt' }
 };
 export const REFS = {

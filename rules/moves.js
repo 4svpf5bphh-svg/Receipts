@@ -3,6 +3,7 @@
 export const MOVES = {
   headlock: { slot: 'work', style: 'ground', pop: 8, risk: 0, edge: 2 },
   grind: { slot: 'work', style: 'ground', pop: 16, risk: 0, edge: 8, rest: 5, from: 'vic' },
+  hook: { slot: 'work', style: 'ground', pop: 14, risk: 0, edge: 16, from: 'school' },
   biceps: { slot: 'work', style: 'none', pop: 3, risk: 0, edge: 0, office: 4, from: 'chip' },
   strength: { slot: 'work', style: 'power', pop: 9, risk: 0, edge: 2, basic: 1 },
   slam: { slot: 'spot', style: 'power', pop: 13, risk: 0.05, part: 'back', edge: 2 },
@@ -16,6 +17,7 @@ export const MOVES = {
   elbow: { slot: 'fin', style: 'power', pop: 12, risk: 0.03, part: 'back', edge: 3 },
   backslide: { slot: 'fin', style: 'ground', pop: 15, risk: 0, edge: 13, from: 'rev' },
   powerslam: { slot: 'fin', style: 'power', pop: 20, risk: 0.06, part: 'back', edge: 6, from: 'ox' },
+  sleeper: { slot: 'fin', style: 'dirty', pop: 18, risk: 0, edge: 14, from: 'matron', trust: 2 },
   splash: { slot: 'fin', style: 'air', pop: 24, risk: 0.08, part: 'knees', bad: 0.12, edge: 4, from: 'dutch' }
 };
 export const SLOTS = ['work', 'spot', 'trick', 'fin'];

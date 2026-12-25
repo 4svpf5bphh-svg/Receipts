@@ -1,6 +1,6 @@
 // How the nine decide. They only go by what somebody in their boots would know.
 import { chance, clamp, pick, roll, weighted } from '../rules/dice.js';
-import { NPCS, SHOWS } from '../rules/table.js';
+import { npcs, SHOWS } from '../rules/table.js';
 import { both, change, grudge, log, odds, power, receipt, warm } from '../rules/state.js';
 import { got } from '../rules/agendas.js';
 import { TEMPER } from './temper.js';
@@ -46,7 +46,7 @@ export function likely(S, x, price) {
 
 // What they get up to while you're looking the other way. One thing each.
 export function politics(S) {
-  for (const x of NPCS) {
+  for (const x of npcs(S)) {
     const p = S.people[x], t = TEMPER[x], a = aim(S, x);
     if (p.out) continue;
     const act = weighted(S, [['lobby', 0.3 + t.scheme * 0.4], ['bury', t.scheme * 0.8], ['mic', 0.25], ['pals', 0.45], ['rest', 0.5], ['ref', t.loyal < 0.75 ? 0.15 : 0]]);
@@ -56,7 +56,7 @@ export function politics(S) {
       S.mic = x;
     }
     if (act === 'pals') {
-      const o = pick(S, NPCS.filter((o) => o !== x && S.like[x][o] >= 0));
+      const o = pick(S, npcs(S).filter((o) => o !== x && S.like[x][o] >= 0));
       if (o) both(S, x, o, 1);
     }
     if (act === 'ref' && SHOWS[S.show - 1].ref === 'teddy' && !S.bribe) S.bribe = x;
@@ -76,7 +76,7 @@ function rivalOf(S, x, a) {
   const line = S.line.map((l) => l.id), mine = line.indexOf(x);
   const list = [S.champ, ...line.slice(0, Math.max(1, mine))].filter((o) => o !== x && S.like[x][o] < 3);
   if (a.who && ['stop', 'receipt'].includes(a.k)) list.push(a.who, a.who);
-  for (const o of ['you', ...NPCS]) if (receipt(S, x, o)) list.push(o, o);
+  for (const o of ['you', ...npcs(S)]) if (receipt(S, x, o)) list.push(o, o);
   return list.length ? pick(S, list) : null;
 }
 export function vote(S, x, who, by, push) {
@@ -87,14 +87,14 @@ export function vote(S, x, who, by, push) {
 }
 export function whereTonight(S) {
   const out = { bar: [], motel: [], car: [] };
-  for (const x of NPCS) {
+  for (const x of npcs(S)) {
     const p = S.people[x];
     out[chance(S, TEMPER[x].bar * (p.body < 40 ? 0.5 : 1)) ? 'bar' : p.cash < 10 && chance(S, 0.7) ? 'car' : 'motel'].push(x);
   }
   return out;
 }
 export function overnight(S) {
-  for (const x of NPCS) {
+  for (const x of npcs(S)) {
     const p = S.people[x], bar = S.night?.bar.includes(x);
     change(S, x, 'body', (bar ? 9 : 14) - (S.champ === x ? 2 : 0));
     change(S, x, 'burn', bar ? -16 : -5);
@@ -102,5 +102,5 @@ export function overnight(S) {
     for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - 1);
     if (p.out) p.out--;
   }
-  for (const a of NPCS) for (const b of NPCS) if (a !== b && receipt(S, a, b) && S.show - receipt(S, a, b).show > 3) warm(S, a, b, 1);
+  for (const a of npcs(S)) for (const b of npcs(S)) if (a !== b && receipt(S, a, b) && S.show - receipt(S, a, b).show > 3) warm(S, a, b, 1);
 }

@@ -1,5 +1,7 @@
 // What happens on the road. The answers are in the same order as in rules/scenes.js. {X} is whoever's in your car.
 // [place, who's in the picture, what happens, [answer, hint], what comes of it (two if it can go either way)]
+import { DRIVE_MATRON, SPRING_WORDS } from './spring.js';
+
 export const WORDS = {
   boy: { place: 'motel', who: 'mate', t: 'You’re sharing a bag of chips with {X} when a boy stops by the car. He’s got both of you on his wall. In his picture, you’re trying to kill each other.',
     a: [['Hit {X}', 'For the boy'], ['“{He}’s my prisoner.”', 'He might believe it'], ['Offer him a chip', 'It breaks the spell']],
@@ -109,9 +111,11 @@ export const WORDS = {
   truck: { place: 'truck', who: 'mate', t: 'When the crowd’s gone, somebody has to put the ring back on the truck. This week, it’s you. {X} has stayed to help. You’ve got one end of a plank each, and you’re both walking backwards.',
     a: [['Go {his} way', ''], ['“My truck. My way.”', 'Somebody has to be in charge'], ['Leave it for the morning', 'The booker will notice']],
     o: ['It’s the wrong way. You go round the truck twice. By the second time, you’re both laughing too much to carry it.', 'It all goes in, and the doors shut. That hasn’t happened before. The driver gets out to look.', 'By the morning, the ring’s under a foot of snow. You find the last corner by standing on it. The booker’s watching, with a hot drink.'] },
-  quiet: { place: 'drive', t: 'Nothing happens. You notice it at about the halfway point, and don’t say anything, in case it stops.', a: [['Go on', '']], o: ['You’re there by one. Somebody has left the light on.'] }
+  quiet: { place: 'drive', t: 'Nothing happens. You notice it at about the halfway point, and don’t say anything, in case it stops.', a: [['Go on', '']], o: ['You’re there by one. Somebody has left the light on.'] },
+  ...SPRING_WORDS
 };
 export const DRIVE = {
+  matron: DRIVE_MATRON,
   presidente: ['El Presidente waves at every car that you pass. Some of them wave back.', 'He makes a short speech to the man at the petrol pump. The man claps. You get the stamps.', 'El Presidente’s naming the towns after himself as you go through them.'],
   vic: ['Vic moves the mirror, so that he can see you when he talks. He talks all the way to the lights.', '“Your hands are blue,” says Vic. He takes his gloves off. “She knitted them. There’s a finger too many on the left.”', 'Vic holds his gloves to the heater. The fingers come up one at a time.'],
   silk: ['Silk turns the mirror round. “I’ve got a very good side. We’ve been showing them the other one.”', '“See that sign?” says Silk. “I opened that place.” He waits. “With a brick.”', '“Turn that up,” says Silk. You do. “Oh dear. I thought it was me.”'],

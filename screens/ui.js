@@ -12,7 +12,7 @@ let shown = null, wanted = null;
 const ready = {};
 const fetchPic = (src) => (ready[src] ??= new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; }));
 export async function place(k) {
-  const { src, base } = placeArt(k);
+  const { src, base, again } = placeArt(k);
   if (wanted !== src) cancelFilm();
   wanted = src;
   document.body.dataset.place = base;
@@ -28,7 +28,8 @@ export async function place(k) {
   $('#back').style.backgroundImage = `url(${src})`;
   document.body.dataset.s = HUM[base] || 'locker';
   snd.amb(HUM[base] || 'locker');
-  if (LOOPS[base]) film(LOOPS[base], true);
+  // The night drive has snow in it, so it only goes over the winter picture.
+  if (LOOPS[base] && !again) film(LOOPS[base], true);
 }
 export const warm = (list) => list.forEach((k) => fetchPic(placeArt(k).src));
 

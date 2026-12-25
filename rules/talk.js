@@ -1,7 +1,7 @@
 // The four buttons. Every one of them says why you'd press it tonight, and the most pressing reason comes first.
 import { chance, pick, roll } from './dice.js';
 import { MOVES, taughtBy } from './moves.js';
-import { NPCS, T } from './table.js';
+import { npcs, T } from './table.js';
 import {
   accuse, both, change, debt, even, favour, grudge, log, me, owe, oweFavour, promise, promised, receipt, settle, spend, warm
 } from './state.js';
@@ -78,7 +78,7 @@ export function rumour(S, x) {
   if (t.lose !== x && t.lose !== 'you') list.push({ k: S.plans[t.lose] === 'shoot' ? 'shoot' : 'straight', who: t.lose, w: S.plans[t.lose] === 'shoot' ? 3 : 1 });
   const digs = S.log.filter((e) => e.k === 'buried' && e.who === 'you' && e.by !== x && e.show >= S.show - 1);
   if (digs.length) list.push({ k: 'buried', who: digs.at(-1).by, w: 4 });
-  for (const o of NPCS) {
+  for (const o of npcs(S)) {
     if (o === x) continue;
     if (S.like[x][o] >= 1 || TEMPER[x].scheme > 0.3) list.push({ k: 'agenda', who: o, w: 0.8 });
     const part = Object.keys(S.people[o].hurt).find((k) => S.people[o].hurt[k]);
@@ -92,7 +92,7 @@ export function rumour(S, x) {
   if (x === 'silk' && chance(S, 0.5)) {
     if (r.k === 'shoot') r.k = 'straight';
     else if (r.k === 'straight') r.k = 'shoot';
-    else if (['buried', 'bent'].includes(r.k)) r.who = pick(S, NPCS.filter((o) => ![x, r.who].includes(o)));
+    else if (['buried', 'bent'].includes(r.k)) r.who = pick(S, npcs(S).filter((o) => ![x, r.who].includes(o)));
     else if (r.k === 'agenda') r.agenda = { k: pick(S, ['draw', 'steal', 'belt'].filter((k) => k !== r.agenda.k)) };
   }
   return r;

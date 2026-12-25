@@ -2,7 +2,7 @@
 import { SHOWS } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/night.js';
-import { billLabel, billText, billWho, result, review, starText } from '../story/after.js';
+import { billLabel, billText, billWho, result, review, starText, turned } from '../story/after.js';
 import { bench, charge, PLEA, ruling } from '../story/court.js';
 import { fill, N } from '../story/people.js';
 import { scout } from '../story/end.js';
@@ -20,6 +20,7 @@ stages.after = (S) => {
   const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['The booker’s kept half back', p.dock]].filter(([, n]) => n);
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +
     (mine ? `<p><b>${result(S, mine)}</b> <span class="stars">${starText(mine.stars)}</span></p><p>${review(mine.stars)}</p>` : `<p>You weren’t on. ${title && !crown ? 'Nobody asked where you were.' : 'The crowd noticed, for a minute or two.'}</p>`) +
+    S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
     others.map((r) => `<p>${result(S, r)} <span class="stars">${starText(r.stars)}</span></p>`).join('') + '</div>' +
     (mine && mine.scout ? `<p class="say">${scout(mine.stars)}</p>` : '') +
     (sum.length ? `<div class="sum">${sum.map(([t, n]) => `<p><span>${t}</span><b>${n < 0 ? '−' : ''}$${Math.abs(n)}</b></p>`).join('')}<p class="tot"><span>In your envelope</span><b>$${p.total}</b></p></div>` : '<p class="dim">There’s no envelope for you tonight.</p>') +

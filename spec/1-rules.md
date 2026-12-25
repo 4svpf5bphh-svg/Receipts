@@ -1,6 +1,6 @@
 # The rules, on one page
 
-The year is four tours of six shows. **Only the first tour is built.** Whoever has been champion for the most nights by New Year wins. It's total nights, not the longest run.
+The year is four tours of six shows. **Winter and spring are built.** Whoever has been champion for the most nights by New Year wins. It's total nights, not the longest run.
 
 ## Getting the belt
 - The booker puts the top of the line in the main event. Your place comes from **Over** (the crowd), **Office** (the booker), calling the champion out, a return match, winning lately, and being new.
@@ -21,7 +21,7 @@ Over, Office and Word get you up the line, on the winning side, and out of troub
 ## Moves
 Four sorts: workhorse, crowd spot, dirty trick, finisher. You start with two of each of the first three, and learn more from the others. In the ring you’re shown whichever ones that town would like best, and not the one you’ve just done. You choose your own finisher. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
 
-In the middle of the match, the other one does something of their own. There are 38: three for each wrestler, one for each town, and some for the referees, the cage and the belt. You never get the same one twice until you’ve had them all.
+In the middle of the match, the other one does something of their own. There are 48: three for each wrestler, one for each town (two from spring), and some for the referees, the cage, the dog collars and the belt. You never get the same one twice until you’ve had them all.
 
 ## Babyfaces and heels
 You choose at the start. Be seen being friendly with the other side, and it costs you with the crowd, and maybe in court. Dirty tricks suit heels.
@@ -32,5 +32,21 @@ Norris is honest and sees most things. Teddy misses nearly everything, and can b
 ## At the end of the tour
 Major victory: the belt and your own secret aim. Victory: the belt. Minor: the aim. Everybody else's aim is shown.
 
+## Between tours
+- Seven weeks off, and one thing to do with them: go home, work on the docks, go back to the ring school, or be in an advert. What each would do to you is on the button.
+- The belt, money, debts, favours, receipts, moves, friendships and nights all carry on. Your body heals. Over, Office and Word go halfway back to the middle, more or less.
+- Everybody gets a new aim. You choose from two, and neither is the one you’ve just had. After the winter, some of them ask for more.
+
+## From spring
+- **The Matron** joins. Eleven wrestlers means that one of the others is off each night.
+- **Towns remember** the last thing that you did there. It makes the start of your match louder or quieter, and the poster page says so. It’s the same for everybody.
+- **Turning.** Once in a tour, from the third show, the booker may ask you to turn on your closest friend from your own side. You change sides after the match: more Over, more Office, and a receipt from your friend. One of the others may turn as well.
+- **A card from the big company**, once in the year, if their scout sees you in a match worth three and a half stars. Keep it, show it to the booker, or give it to Colt.
+- **The last night’s in dog collars.** Like the cage, nobody’s thrown out.
+- **It gets harder.** The booker’s quicker to want a new champion, and the others are hungrier.
+
+## What stops it running away with itself
+These are true all year. The more the crowd loves you, the better the match has to be. Each time that you refuse to lose in a tour, the next real fight’s harder. The booker gets less likely to change a finish for you each time he does it.
+
 ## Not built yet
-Spring, summer and autumn tours; the Matron and Apollo Grant; tag matches; friends.
+Summer and autumn tours; Apollo Grant; tag matches; friends.

@@ -1,13 +1,13 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
-import { SEATS, SHOWS, T } from './table.js';
+import { firstOf, seats, SHOWS, T, tourOf } from './table.js';
 import { fit } from './state.js';
 import { TEMPER } from '../seats/temper.js';
 
-const others = (S) => SEATS.filter((x) => x !== S.champ);
+const others = (S) => seats(S).filter((x) => x !== S.champ);
 export function standing(S, id) {
   const p = S.people[id];
-  let n = p.over * 0.55 + p.office * 0.45 + (id === 'you' ? T.newface : TEMPER[id].push || 0);
+  let n = p.over * 0.55 + p.office * 0.45 + (id === 'you' ? (tourOf(S.show) === 1 ? T.newface : 0) : (TEMPER[id].push || 0) + T.hungry[tourOf(S.show) - 1]);
   const m = p.marks;
   if (S.called?.who === id && S.show - S.called.show <= 1) n += T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
@@ -17,7 +17,7 @@ export function standing(S, id) {
   if (m.stood) n += 10; // the champion asked for them
   // Winning lately counts, however you did it. So does never having had a turn.
   for (const r of S.results.filter((q) => q.a === id || q.b === id).slice(-2)) n += r.winner === id ? T.won : -T.won / 2;
-  if (!m.shot && !S.people[id].nights) n += S.show * T.fresh;
+  if (!m.shot && !S.people[id].nights) n += (S.show - firstOf(S.show) + 1) * T.fresh;
   return n;
 }
 // Why somebody is as high as they are, for the board.
@@ -48,7 +48,7 @@ function winnerOf(S, a, b) {
 export function book(S) {
   const show = SHOWS[S.show - 1];
   S.line = makeLine(S);
-  const free = SEATS.filter((x) => fit(S, x));
+  const free = seats(S).filter((x) => fit(S, x));
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);
   const line = S.line.filter((l) => free.includes(l.id));
@@ -66,7 +66,7 @@ export function book(S) {
   if (vacant) win = winnerOf(S, champ, rival);
   else if (S.show > 1) {
     const gap = standing(S, rival) - (S.people[champ].over * 0.55 + S.people[champ].office * 0.45);
-    const p = 0.24 + gap / 70 + S.run * 0.07 + (S.people[champ].body < 45 ? 0.12 : 0) + (show.big ? 0.12 : 0) + (S.nod === rival ? 0.4 : 0);
+    const p = T.want[tourOf(S.show) - 1] + gap / 70 + S.run * T.bored[tourOf(S.show) - 1] + (S.people[champ].body < 45 ? 0.12 : 0) + (show.big ? 0.12 : 0) + (S.nod === rival ? 0.4 : 0);
     if (chance(S, clamp(p, 0.08, 0.85))) win = rival;
   }
   // You, and then everybody else. Somebody who has called you out gets you.
@@ -105,7 +105,7 @@ export function book(S) {
     b.lose = b.win === b.a ? b.b : b.a;
   });
   S.nod = null;
-  S.card = { bouts, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!show.cage };
+  S.card = { bouts, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!(show.cage || show.collar), collar: !!show.collar };
   S.bribe = null;
   return S.card;
 }

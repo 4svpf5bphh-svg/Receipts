@@ -8,6 +8,7 @@ const CHARGE = {
 const SILLY = [
   ['one toasted sandwich', 'It was {X}’s turn to pay, and {he} ate it in front of the man who’d paid. There are crumbs. The crumbs are here.'], ['the last of the hot water', 'Forty minutes, says the charge. {X} says it was thirty. Somebody has drawn a graph.'],
   ['a song', '{X} sang the same eleven words of it from Port Calder to the coast. There were four of them in the car. Three have come to give evidence.'], ['snoring', 'The motel has sent a letter. Two other motels have signed it.'], ['a borrowed towel', 'It was white when {X} borrowed it. It’s passed round the room. Nobody wants to hold it for long.'],
+  ['the front seat', '{X} said that {he} got carsick, and has had the front seat for eleven shows. A doctor’s letter has been produced. It’s in {X}’s own writing.'], ['an umbrella', 'There was one umbrella between four. {X} is the only one who’s dry.'],
   ['using somebody’s comb', 'It’s laid on the crate, on a handkerchief. {X} asks for it back.']
 ];
 const self = { you: 'yourself' };

@@ -1,4 +1,4 @@
-// Players for testing with. Each one plays a whole tour the way that a certain sort of person would.
+// Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
 import { act, newGame, offers } from '../rules/flow.js';
 import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
 import { REPLIES } from '../rules/approach.js';
@@ -6,17 +6,18 @@ import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/night.js';
 import { SCENES } from '../rules/scenes.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
-import { NPCS, T } from '../rules/table.js';
+import { npcs, T } from '../rules/table.js';
 import { SLOTS } from '../rules/moves.js';
 import { GOODS } from '../rules/shop.js';
 import { twoAgendas, me, promised } from '../rules/state.js';
 import { place } from '../rules/booker.js';
+import { REST, restOff } from '../rules/tours.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
 function acts(S) {
   const list = [], p = me(S);
   if (S.time > 0) {
-    for (const x of NPCS) for (const [g, l] of Object.entries(offers(S, x))) for (const o of l) if (!o.off && o.k !== 'callin') list.push({ do: 'talk', who: x, k: o.k, g, o });
+    for (const x of npcs(S)) for (const [g, l] of Object.entries(offers(S, x))) for (const o of l) if (!o.off && o.k !== 'callin') list.push({ do: 'talk', who: x, k: o.k, g, o });
     for (const o of bookerOffers(S)) list.push({ do: 'booker', k: o.k, o });
     for (const o of micOffers(S)) list.push({ do: 'mic', k: o.k, o });
     if (S.card.ref !== 'teddy' || p.cash >= 15) list.push({ do: 'ref' });
@@ -61,8 +62,8 @@ export function play(seed, kind, more = {}) {
   const burden = ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
   const S = newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
   const trail = [];
-  for (let i = 0; S.stage !== 'end'; i++) {
-    if (i > 400) throw new Error('Stuck at ' + S.stage);
+  for (let i = 0; S.stage !== 'end' || S.show < (more.shows || 6); i++) {
+    if (i > 1700) throw new Error('Stuck at ' + S.stage);
     more.each?.(S);
     const a = answer(S);
     trail.push(a);
@@ -74,6 +75,12 @@ export function play(seed, kind, more = {}) {
   function answer(S) {
     const p = me(S);
     if (S.said) return { do: 'ok' };
+    if (S.stage === 'end') return { do: 'on' };
+    if (S.stage === 'home') {
+      const l = Object.keys(REST).filter((k) => !restOff(S, 'you', k));
+      return { do: 'rest', k: random || kind === 'idle' ? rnd(r, l) : p.cash < 30 ? 'docks' : p.burn > 40 && l.includes('home') ? 'home' : rnd(r, l) };
+    }
+    if (S.stage === 'aim') return { do: 'keep', i: random ? Math.floor(r() * 2) : 0 };
     if (S.stage === 'doctor') return p.cash >= T.pill.cost && r() < 0.5 ? { do: 'pill' } : r() < 0.7 ? { do: 'strap' } : { do: 'out' };
     if (S.stage === 'town') return { do: 'in' };
     if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, REPLIES[S.asks.k]) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : REPLIES[S.asks.k][0] };

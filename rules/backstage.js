@@ -25,7 +25,7 @@ function finishOdds(S, b) {
 }
 function finishChance(S, b) {
   const p = me(S), o = S.people[rival(b, 'you')];
-  return clamp(0.32 + (p.office - 45) / 70 + (p.over - o.over) / 90 - (b.title ? 0.22 : 0), 0.03, 0.85);
+  return clamp(0.32 + (p.office - 45) / 70 + (p.over - o.over) / 90 - (b.title ? 0.22 : 0) - (p.marks.given || 0) * 0.3, 0.03, 0.85);
 }
 export function booker(S, k) {
   const p = me(S), b = boutOf(S, 'you');
@@ -43,6 +43,7 @@ export function booker(S, k) {
     b.asked = 1;
     if (chance(S, finishChance(S, b))) {
       flip(b);
+      p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
       // They had one plan, and now they've got to make another.
       const old = S.plans;
       plan(S);
