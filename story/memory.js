@@ -1,12 +1,12 @@
 // What the game remembers for you. It repeats what was said and what everybody saw, and it never says who was lying.
-import { BIG, SHOWS } from '../rules/table.js';
-import { reasons, soreAt, stories, troubles } from '../rules/record.js';
-import { date, the, weekday } from './calendar.js';
-import { clause, parts, told } from './claims.js';
+import { BIG } from '../rules/table.js';
+import { reasons, soreAt, stories } from '../rules/record.js';
+import { date, weekday } from './calendar.js';
+import { parts, told } from './claims.js';
 import { forWhat } from './court.js';
 import { vow } from './deals.js';
 import { missed } from './match.js';
-import { N, Poss, and, cap, has, he, him, his, names, obj, poss, v } from './people.js';
+import { N, Poss, and, cap, he, him, his, names, obj, poss, v } from './people.js';
 
 const same = (c, k, who) => c?.k === k && c.who === who;
 // Everything that anybody has said to you about one thing, oldest first.
@@ -85,4 +85,3 @@ export function nights(pg) {
     return { day: d, said };
   });
 }
-export { SHOWS, has, troubles, the, clause };

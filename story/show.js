@@ -2,14 +2,14 @@
 import { BIG, SHOWS, T } from '../rules/table.js';
 import { topOf } from '../rules/state.js';
 import { bench, says } from './bench.js';
-import { the, town, when } from './calendar.js';
+import { the, town } from './calendar.js';
 import { kept } from './deals.js';
 import { dueLine, owedTo } from './goals.js';
 import { beats, missed, result } from './match.js';
 import * as office from './office.js';
 import * as tin from './tin.js';
 import { parts } from './claims.js';
-import { N, Poss, and, cap, has, he, him, his, names, num, obj, one, poss, turn, v } from './people.js';
+import { N, Poss, cap, has, he, him, his, names, num, obj, one, poss, turn, v } from './people.js';
 
 const halls = {
   orrin: 'St Orrin. There’s a sign up saying no wrestling on the badminton court. You’re on the badminton court.',
@@ -124,7 +124,6 @@ function money(pg, n, out) {
   const quiet = !pay && pg.staying.includes('you') ? [pg.me.late === pg.day ? 'You weren’t there, so there’s nothing in it for you.' : 'Nothing for you tonight.'] : [];
   out.push({ place: n.results.some((r) => r.title && r.win === 'you') ? 'beltUp' : 'office', h: pay ? 'Your envelope' : 'No envelope', lines: [...counted, ...empties, ...quiet, ...(pay?.poor ? ['It’s half of what it should be.'] : [])], rows });
 }
-const vowText = { kept: 'kept', broken: 'broken', stopped: 'nobody’ll ever know', held: 'nobody’ll ever know' };
 function promises(pg, out) {
   const words = all(pg, 'word', (e) => ['kept', 'broken'].includes(e.fate)),
     back = all(pg, 'return', (e) => [e.a, e.b].includes('you') || e.state === 'broken');
@@ -163,4 +162,3 @@ export function showScenes(pg) {
   }
   return out;
 }
-export { and, vowText, when };

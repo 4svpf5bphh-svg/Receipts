@@ -1,7 +1,7 @@
 // Last thing at night. A bed, a case, and a telephone in the corridor.
-import { SHOWS, T } from '../rules/table.js';
+import { T } from '../rules/table.js';
 import { beds } from '../story/road.js';
-import { holidayName, lastNight } from '../story/calendar.js';
+import { holidayName } from '../story/calendar.js';
 import { ring } from '../story/office.js';
 import { packedSeen } from '../rules/record.js';
 import { parts } from '../story/claims.js';
@@ -40,4 +40,3 @@ export function motel(q) {
   const owner = () => people({ place: 'phone', h: 'Whose case is packed?', lines: ring, back: room, ids: q.call, line: (id) => ((s) => (s ? (s.packed ? 'you’ve seen it packed' : 'you’ve seen it open') : ''))(packedSeen(pg, id)), done: (id) => ((a.call = id), room()) });
   bed();
 }
-export { SHOWS, lastNight };

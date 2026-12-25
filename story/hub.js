@@ -1,12 +1,12 @@
 // What the dressing room looks like today, in as few words as possible.
-import { SHOWS, T } from '../rules/table.js';
+import { SHOWS } from '../rules/table.js';
 import { foeOf, matchOf, partnerOf } from '../rules/state.js';
 import { topMen } from '../rules/record.js';
 import { nextDue, owedTo } from './goals.js';
 import { the } from './calendar.js';
 import { seen as gear } from './shop.js';
 import { light, lidOff, loan, lent } from './tin.js';
-import { N, Poss, cap, he, him, his, names, obj } from './people.js';
+import { N, cap, he, him, his, names, obj } from './people.js';
 
 const jobsOf = (pg, id) => [pg.has.tin === id && 'the tin', pg.tonight.keys === id && 'the truck', pg.tonight.ref === id && 'the shirt'].filter(Boolean);
 const list = new Intl.ListFormat('en-GB');
@@ -73,4 +73,3 @@ export function seen(pg) {
 export const talkers = (pg) => [...new Map(pg.log.filter((e) => e.day === pg.day && e.k === 'met' && ![e.a, e.b].includes('you')).map((e) => [e.a + e.b, [e.a, e.b]])).values()];
 export const visits = (n) => (n ? (n > 1 ? 'You can go and see ' + ['', 'one', 'two', 'three'][n] + ' people' : 'You can go and see one more person') : 'There’s no more time to see anybody');
 export const topTomorrow = (pg) => (SHOWS[pg.day + 1]?.big ? topMen(pg, pg.day + 1) : []);
-export { Poss, T };

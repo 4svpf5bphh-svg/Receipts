@@ -1,9 +1,9 @@
 // Tonight. The man in the door, who isn't here, the matches, and what's left when everybody has been paid.
 import { SHOWS, T } from './table.js';
 import { change, here, missing, note, seatOf, secret, sores, throwFor, topOf, trouble } from './state.js';
-import { fight, tags, topMatch } from './match.js';
+import { fight, tags } from './match.js';
 import { owe } from './week.js';
-import { counted, door, put, spend } from './tin.js';
+import { door, put, spend } from './tin.js';
 import { use } from './cupboard.js';
 import { shelf } from './shop.js';
 
@@ -126,4 +126,3 @@ function settle(S, results, gate, away, fallen) {
   for (const id of Object.keys(pay)) note(S, [id], 'pay', { n: pay[id], poor });
   if (S.fell.length >= T.fold) S.end = 'folded';
 }
-export { counted, topMatch };

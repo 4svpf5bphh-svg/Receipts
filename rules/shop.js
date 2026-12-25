@@ -1,5 +1,5 @@
 // The cupboard. It sells things that you might need, to anybody with the money, and it doesn't ask what for.
-import { GOODS, SEATS, SHOWS, T } from './table.js';
+import { GOODS, T } from './table.js';
 import { change, note, seatOf, secret, shuffle, trust } from './state.js';
 import { use } from './cupboard.js';
 
@@ -39,4 +39,3 @@ export function caseContents(S, p, place) {
   if (decoy) note(S, [p.id], 'decoyUsed', { place });
   return packed;
 }
-export { SEATS, SHOWS };

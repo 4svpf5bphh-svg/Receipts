@@ -50,4 +50,3 @@ export function tell({ place: p, then, go = 'Go on', cls = 'low', ...s }) {
   if (p) place(p);
   draw(head(s) + btn('on', go), { on: then }, cls);
 }
-export { head };

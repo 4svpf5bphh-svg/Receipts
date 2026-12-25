@@ -9,7 +9,7 @@ import { app, save } from './app.js';
 import { play } from './feed.js';
 import { copy } from './past.js';
 import { ask, people, read } from './steps.js';
-import { btn, call, draw, link, place } from './ui.js';
+import { btn, call, draw, place } from './ui.js';
 
 export function end(again) {
   const { S } = app.game,

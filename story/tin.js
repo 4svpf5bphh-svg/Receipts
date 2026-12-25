@@ -1,7 +1,7 @@
 // The tin, what's written on the lid, and why anybody would want it left where it is.
 import { T } from '../rules/table.js';
 import { the } from './calendar.js';
-import { N, Poss, and, cap, has, he, him, his, names, obj, one, poss, v } from './people.js';
+import { N, and, cap, has, he, his, names, obj, one, v } from './people.js';
 
 // What you pick from, when it's your turn to say why.
 export const reasons = {
@@ -49,4 +49,3 @@ export const lent = {
   back: (e) => N(e.who) + ' ' + v(e.who, 'puts', 'put') + ' $' + e.n + ' back in the tin.'
 };
 export const due = (day) => 'You’ll want ' + the(day) + ' paid for.';
-export { him, poss };

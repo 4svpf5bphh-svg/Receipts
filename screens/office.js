@@ -3,7 +3,7 @@ import { T } from '../rules/table.js';
 import * as words from '../story/office.js';
 import { the } from '../story/calendar.js';
 import { poster } from '../story/board.js';
-import { cap, names, num } from '../story/people.js';
+import { names } from '../story/people.js';
 import { answer, app, page, save } from './app.js';
 import { day } from './day.js';
 import { ask, row, tell } from './steps.js';
@@ -67,4 +67,3 @@ export function office(back) {
 }
 // Whichever one he has got a ring round now.
 const night = (pg) => (pg.me.night >= pg.day && !pg.fell.some((f) => f.day === pg.me.night) ? pg.me.night : [4, 5, 6, 8, 9].find((d) => d >= pg.day && !pg.fell.some((f) => f.day === d)) || 0);
-export { cap, num };

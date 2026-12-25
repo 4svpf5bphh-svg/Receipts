@@ -1,7 +1,7 @@
 // Wrestlers' court. Everybody gets to say one thing, and then everybody votes.
 import { charges, fact, forWhat, helps, punish } from '../story/court.js';
 import { the } from '../story/calendar.js';
-import { N, Poss, he, him, his, obj } from '../story/people.js';
+import { N, Poss, he, him, obj } from '../story/people.js';
 import { done, page } from './app.js';
 import { ask, people } from './steps.js';
 import { mem } from './ui.js';
@@ -31,4 +31,3 @@ export const sentence = (q) =>
     options: q.choices.map((k) => ({ v: k, t: punish[k][0], hint: k === 'poster' ? Poss(q.who) + ' name comes off ' + the(q.bill.night) + ', and ' + (q.bill.now === 'you' ? 'yours' : obj(q.bill.now) + '’s') + ' goes on. Nobody owes anybody for that one' : k === 'strip' ? 'Take ' + new Intl.ListFormat('en-GB').format(q.holds.map((x) => ({ belt: 'the belt', tin: 'the tin', keys: 'the truck keys' })[x])) + ' off ' + him(q.who) : punish[k][1] })),
     done: (what) => done(0, { what })
   });
-export { his };

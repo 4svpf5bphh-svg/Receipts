@@ -1,7 +1,7 @@
 // Between the towns. The car, the garage at Fallow Cross, and wherever you sleep.
 import { T } from '../rules/table.js';
 import { parts } from './claims.js';
-import { N, Poss, and, cap, has, he, him, his, names, obj, one, poss, turn, v } from './people.js';
+import { N, and, cap, has, he, him, his, names, obj, one, poss, turn, v } from './people.js';
 
 const drive = {
   presidente: ['El Presidente waves at every car that you pass. Some of them wave back.', 'He makes a short speech to the man at the petrol pump. The man claps. You get the stamps.', 'You ask him who voted for him. “I’d only gone in to use the telephone,” says El Presidente.', 'He sings all the way to the bridge. He knows the first verse of everything.', 'El Presidente is naming the towns after himself as you go through them. He’s running out of ways to say it.', '“Do you know why they cheer?” says El Presidente. “I ask them to. Nobody else had thought of it.”', '“The people have spoken.” The people want you to dip the lights.'],
@@ -30,7 +30,7 @@ export const garageBill = ['The lights are on at Fallow Cross. There’s a garag
 // They went in, and you had the car, the keys and a telephone box. They came out, and you were still there.
 export const cameBack = (id) => N(id) + ' ' + v(id, 'comes', 'come') + ' out with two cups. You’re still there.';
 export const youWent = (id) => 'You come out with two cups. The car’s where you left it. So is ' + obj(id) + '.';
-export const bothSat = (id) => 'Neither of you gets out. You both say that you’re not thirsty. You drive on without the coffee.';
+export const bothSat = () => 'Neither of you gets out. You both say that you’re not thirsty. You drive on without the coffee.';
 export const bothIn = (id) => 'You both go in. ' + N(id) + ' ' + v(id, 'pays', 'pay') + ' for one, and you pay for the other. It’s the wrong way round, and neither of you says so.';
 export const leftYou = {
   presidente: 'The car has gone. There’s a signed photograph on your bag. To my people.',
@@ -91,4 +91,3 @@ export const slept = (bed, day) => one({ bed: nights, half: shared, car: cold }[
 export const stiff = (part) => 'You can’t turn round this morning. It’s your ' + parts[part] + '. It was the car.';
 export const mended = (part) => 'Your ' + parts[part] + (part === 'hands' ? ' have' : ' has') + ' stopped hurting. You keep checking.';
 export const home = (e) => names(e.who) + ' ' + (e.who.length > 1 || e.who[0] === 'you' ? 'have' : 'has') + ' gone home for the day.' + (e.stayed.length ? ' There were only two seats on the bus. ' + names(e.stayed) + ' ' + (e.stayed.length > 1 || e.stayed[0] === 'you' ? 'are' : 'is') + ' still here.' : '');
-export { Poss };

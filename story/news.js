@@ -11,7 +11,7 @@ import * as shop from './shop.js';
 import { homeDay, rooms } from './burdens.js';
 import { showScenes } from './show.js';
 import * as tin from './tin.js';
-import { N, Poss, and, cap, has, he, him, his, names, num, obj, one, poss, v } from './people.js';
+import { N, Poss, cap, has, he, him, his, names, num, obj, one, poss, v } from './people.js';
 
 const face = (id) => (id === 'you' ? null : id);
 export function heardText(e) {
@@ -154,4 +154,3 @@ export function news(pg, events, since = pg.day) {
   if (pg.end == null) dawn(pg.day);
   return out;
 }
-export { Poss, and, him };

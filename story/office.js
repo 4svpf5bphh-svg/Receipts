@@ -1,7 +1,7 @@
 // The booker is “he”, and he’s the crook. The owner is “she”, and nobody sees her until New Year’s Night.
 import { T } from '../rules/table.js';
-import { the, town, lastNight, when } from './calendar.js';
-import { N, Poss, and, cap, has, he, him, his, num, obj, one, poss, v } from './people.js';
+import { the, lastNight, when } from './calendar.js';
+import { N, Poss, and, cap, him, num, obj, poss, v } from './people.js';
 
 const D = (day) => cap(the(day));
 // The only time that he asks. night is the one with a ring round it.
@@ -105,4 +105,3 @@ export const nameRead = {
 };
 export const torn = (id) => 'There’s one more name on it. She tears that bit off, and gives it to ' + obj(id) + '. “You told me yourself,” she says.';
 export const both = and;
-export { has, his, one, town };

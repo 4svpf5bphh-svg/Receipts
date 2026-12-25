@@ -1,7 +1,7 @@
 // Wrestlers’ court. The judge had the referee’s shirt tonight, and he has got a towel on his head.
 import { the, weekday } from './calendar.js';
 import { parts } from './claims.js';
-import { N, Poss, cap, he, him, his, names, obj, one, poss, v } from './people.js';
+import { N, cap, he, him, his, names, obj, one, poss, v } from './people.js';
 
 export const charges = { word: 'Breaking the promise on the poster', hurt: 'Hurting people on purpose', tin: 'Helping themselves to the tin', signed: 'Signing for the National' };
 const against = { word: 'breaking {his} word', hurt: 'hurting people on purpose', tin: 'helping {him}self to the tin', signed: 'signing for the National' };
@@ -94,7 +94,7 @@ export const punish = {
 };
 const does = { bags: 'to carry everybody’s bags', announce: 'to do the ring announcing, in a high voice', robe: 'to wear the robe to breakfast', sweep: 'to sweep the hall, in a towel', bath: 'to sleep in the bath' };
 const things = { belt: 'the belt', tin: 'the tin', keys: 'the truck keys' };
-export function sentence(e, bill) {
+export function sentence(e) {
   const x = N(e.who),
     have = v(e.who, 'has', 'have');
   if (e.what === 'fine') return x + ' ' + have + ' to pay a fine.';
@@ -109,4 +109,3 @@ export const ownedUp = (e) =>
   e.who === 'you'
     ? 'You stand on the bench, and tell them that you signed, and that it was ' + the(e.night) + '. You put the fifty dollars in the tin.'
     : N(e.who) + ' stands on the bench. “I signed,” ' + he(e.who) + ' says. “It was ' + the(e.night) + '.” ' + cap(he(e.who)) + ' puts the fifty dollars in the tin.';
-export { Poss };

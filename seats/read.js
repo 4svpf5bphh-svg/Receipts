@@ -1,6 +1,5 @@
 // Who one of them thinks has signed, from their own page and nothing else.
 import { hash } from '../rules/dice.js';
-import { BIG } from '../rules/table.js';
 import { causeOf, stories, topMen, twoStories } from '../rules/record.js';
 import { SIGNS, TEMPER, W } from './temper.js';
 
@@ -151,4 +150,3 @@ export function keeps(pg, mind, id) {
   const base = (good + 3) / (record.length + 4.2);
   return Math.max(0.05, Math.min(0.97, base + 0.06 * (p.word - 5) + 0.05 * (mind[id]?.friend || 0) - 0.12 * (mind[id]?.signed || 0)));
 }
-export { BIG };

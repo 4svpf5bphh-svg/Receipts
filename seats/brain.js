@@ -48,6 +48,6 @@ const asks = {
 };
 // mind is who they think has signed. The tools can give them a different one, to see what being right is worth.
 export function brain(pg, q, mind = read(pg)) {
-  return asks[q.ask](pg, mind, want(pg, mind), q);
+  return asks[q.ask](pg, mind, want(pg), q);
 }
 

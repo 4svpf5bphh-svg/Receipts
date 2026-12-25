@@ -1,7 +1,7 @@
 // What's written on the notes that people pass each other.
 import { cashOf } from '../rules/deals.js';
 import { foeOf } from '../rules/state.js';
-import { N, he, him, his, obj, v } from './people.js';
+import { N, he, him, obj } from './people.js';
 
 const short = {
   care: 'Look after each other in the ring', stay: 'Stay down tonight', up: 'Get up tonight', light: 'Cover them light', name: 'Write their name', straight: 'Count it straight', ride: 'Share a car tonight',
@@ -73,4 +73,3 @@ export function vow(from, to, k, f) {
 export const fates = { kept: 'Kept it.', broken: 'Didn’t.', unknown: 'Nobody can say if it was kept.', lapsed: 'It never came to it.', pending: '' };
 export const kept = (e) => vow(e.from, e.to, e.term, e.foe) + ' ' + (e.fate === 'kept' ? N(e.from) + ' did.' : e.fate === 'broken' ? N(e.from) + ' didn’t.' : fates[e.fate]);
 export const label = (k) => short[k] || short[base(k)] || '$' + cashOf(k) + (k.startsWith('after') ? ' after the show' : k.startsWith('loan') ? ' out of the tin' : ' now');
-export { his, v };

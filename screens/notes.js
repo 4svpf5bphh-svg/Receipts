@@ -1,13 +1,12 @@
 // You. What you came for, who's waiting for the money, where it hurts, and everything that you've been told.
-import { GOODS, T } from '../rules/table.js';
-import { aimName, burdens, owedTo, progress, target } from '../story/goals.js';
+import { T } from '../rules/table.js';
+import { aimName, owedTo, progress, target } from '../story/goals.js';
 import { lastNight, the } from '../story/calendar.js';
 import { parts } from '../story/claims.js';
-import { goods } from '../story/shop.js';
 import { help } from '../story/lessons.js';
 import { nights, dossier } from '../story/memory.js';
 import { owing } from '../story/hub.js';
-import { N, and, cap, he, num, obj } from '../story/people.js';
+import { N, and, cap, num, obj } from '../story/people.js';
 import { answer, app, page, save } from './app.js';
 import { day } from './day.js';
 import { ask, people, read, tell } from './steps.js';
@@ -58,4 +57,3 @@ function own(back) {
     done: () => (answer(0, { own: true }), save(), day())
   });
 }
-export { GOODS, burdens, goods, he };

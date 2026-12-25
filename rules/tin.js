@@ -1,6 +1,6 @@
 // The tin. What's written on the lid is what ought to be in it. What's really in it is only known to whoever is holding it.
 import { SHOWS, T } from './table.js';
-import { change, note, others, seatOf, secret, throwFor, transfer, trust } from './state.js';
+import { change, note, others, seatOf, secret, throwFor, trust } from './state.js';
 
 export function put(S, n) {
   S.lid += n;
@@ -132,4 +132,3 @@ export function shareOut(S, left) {
   if (total || left.length) note(S, 'all', 'share', { total, each, left });
 }
 export const canBank = (S) => !!SHOWS[S.day].bank && S.lid >= T.banking && !!S.next;
-export { transfer };

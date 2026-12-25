@@ -1,9 +1,8 @@
 // Getting changed. What you'll do tonight, one decision at a time, and then it's sealed.
-import { PARTS, SHOWS, T } from '../rules/table.js';
+import { PARTS, T } from '../rules/table.js';
 import { foeOf, matchOf, partnerOf, sealedName } from '../rules/state.js';
 import { cardFor } from '../rules/day.js';
 import { soreAt } from '../rules/record.js';
-import { the } from '../story/calendar.js';
 import { parts } from '../story/claims.js';
 import { vow } from '../story/deals.js';
 import { printed } from '../story/moves.js';
@@ -13,7 +12,6 @@ import { day } from './day.js';
 import { ask, people } from './steps.js';
 import { btn, call, draw, link, mem, place } from './ui.js';
 
-const ring = ['care', 'stay', 'up', 'light', 'hurt', 'name', 'straight'];
 // Whatever you've promised about tonight, and whatever you've been promised.
 function vows(pg, kinds) {
   const out = [];
@@ -116,4 +114,3 @@ function summary(pg, c, foe) {
   if (c.drive) out.push(c.drive === 'long' ? 'You’ll take the pretty way.' : 'You’ll take the main road.');
   return out;
 }
-export { SHOWS, ring, the };

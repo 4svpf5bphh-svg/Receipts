@@ -1,11 +1,11 @@
 // The dressing room. Everything that you can do before the bell starts from here, and it always comes back here.
-import { SHOWS, T } from '../rules/table.js';
+import { T } from '../rules/table.js';
 import { packedSeen } from '../rules/record.js';
 import { date, town } from '../story/calendar.js';
 import { heading, owing, seen, status, tag, talkers, tonight, visits } from '../story/hub.js';
 import { lookOf } from '../story/looks.js';
 import { heardText } from '../story/news.js';
-import { N, names } from '../story/people.js';
+import { names } from '../story/people.js';
 import { answer, app, page, save } from './app.js';
 import { board } from './board.js';
 import { card } from './card.js';
@@ -15,7 +15,7 @@ import { you } from './notes.js';
 import { cupboard, tin } from './things.js';
 import { ask, crew, read, tell } from './steps.js';
 import { talk, wants } from './talk.js';
-import { btn, call, draw, link, place, setFaces } from './ui.js';
+import { btn, call, draw, place, setFaces } from './ui.js';
 
 // The faces change with what's happened between you, and a case that you've seen packed stays on them.
 export function faces(pg) {
@@ -100,4 +100,3 @@ function boiler(pairs) {
     }
   });
 }
-export { N, SHOWS, link };

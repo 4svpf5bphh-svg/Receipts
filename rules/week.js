@@ -1,6 +1,6 @@
 // Who meets whom, who owes whom, and what goes on the posters.
 import { BIG, SHOWS, T } from './table.js';
-import { change, fell, hash, here, lot, matchOf, missing, note, sealed, seatOf, secret, shuffle, staying, topOf } from './state.js';
+import { change, hash, here, lot, missing, note, sealed, seatOf, secret, shuffle, staying, topOf } from './state.js';
 
 // The first week goes round in a ring. Everybody beats the next one along, so they all win once, lose once and have one job.
 export function ring(S) {
@@ -213,4 +213,3 @@ export function settleReturn(S, r) {
 export const level = (S) =>
   S.board.filter((x) => ['kept', 'held'].includes(x.state) && ![x.a, x.b].includes(S.gone)).map((x) => [x.a, x.b]);
 export const secretBoard = (S) => secret(S, 'board', { board: S.board.map((r) => ({ ...r })) });
-export { fell, matchOf };

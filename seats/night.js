@@ -138,4 +138,3 @@ export function motel(pg, mind, w, q) {
   const home = q.home && (w.V[pg.day + 1] < 0 && xmas ? luck(pg, 'home') < 0.75 : !xmas && (pg.seats.find((p) => p.id === pg.id).next === 'hurt' || (n > 1 && w.phase === 'stay' && luck(pg, 'home') < 0.4) || (me.burden === 'family' && w.phase === 'stay' && luck(pg, 'home') < 0.3)));
   return { bed, pack, call: ring(pg, mind, w, q), home };
 }
-export { top };

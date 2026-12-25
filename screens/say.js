@@ -1,11 +1,11 @@
 // Everything that you could say about something, true or not. The one that's so says that it is.
-import { BIG, PARTS, SHOWS } from '../rules/table.js';
+import { BIG, PARTS } from '../rules/table.js';
 import { packedSeen, stories, troubles } from '../rules/record.js';
 import { the, town } from '../story/calendar.js';
 import { parts } from '../story/claims.js';
 import { aimNames, named } from '../story/goals.js';
 import { mine } from '../story/memory.js';
-import { N, cap, he, him, obj } from '../story/people.js';
+import { N, cap, he, him } from '../story/people.js';
 import { page } from './app.js';
 import { ask, people } from './steps.js';
 import { mem } from './ui.js';
@@ -51,4 +51,3 @@ export function choose(s) {
   const before = ['night', 'signed', 'case', 'took', 'aim'].includes(k) ? mem(mine(pg, k, who), 'You’ve already said…') : '';
   ask({ h, back, label, more: more + before, options: list[k](pg, who, to, key), done: out, foot, acts });
 }
-export { SHOWS, obj };

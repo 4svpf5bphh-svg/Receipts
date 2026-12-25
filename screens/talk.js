@@ -1,12 +1,12 @@
 // Going to see somebody. You can say three things to them, and then they've got things to do.
-import { BIG, SHOWS, T } from '../rules/table.js';
+import { T } from '../rules/table.js';
 import { foeOf, matchOf } from '../rules/state.js';
 import { troubles } from '../rules/record.js';
 import { fact, question } from '../story/claims.js';
 import { ack, says, told } from '../story/bench.js';
 import { status, tag } from '../story/hub.js';
-import { about, asking, dossier, mine, trouble } from '../story/memory.js';
-import { N, cap, he, him, his, num, obj, poss } from '../story/people.js';
+import { about, asking, dossier, trouble } from '../story/memory.js';
+import { N, cap, he, him, his, num, obj } from '../story/people.js';
 import { lent } from '../story/tin.js';
 import { answer, app, page, save } from './app.js';
 import { build, offered } from './deal.js';
@@ -184,4 +184,3 @@ function lend(q) {
     'steps'
   );
 }
-export { BIG, SHOWS, mine, poss };

@@ -3,7 +3,7 @@ import { BIG, SHOWS, T } from '../rules/table.js';
 import { causeOf, topMen } from '../rules/record.js';
 import { date, the, town } from './calendar.js';
 import { nights, trouble } from './memory.js';
-import { N, and, cap, he, his, names, num, obj } from './people.js';
+import { N, and, cap, he, his, names, num, obj, v } from './people.js';
 
 export function poster(pg, day) {
   const x = pg.board.find((r) => r.day === day && r.top) || pg.board.find((r) => r.day === day),

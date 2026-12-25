@@ -22,7 +22,7 @@ export function short(pg, me = pg.me, day = pg.day) {
 export function dueDay(pg) {
   return Object.keys(T.due).map(Number).find((d) => d > pg.day) || 0;
 }
-export function want(pg, mind) {
+export function want(pg) {
   const me = pg.me,
     fell = down(pg),
     left = BIG.filter((d) => (d > pg.day || (d === pg.day && pg.nights.at(-1)?.day !== d)) && !fell.has(d)),

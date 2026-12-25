@@ -1,5 +1,5 @@
 // Whole seasons with nobody in the seats, to see if it's fair and if it's tense. node tools/seasons.js 1000 [seed]
-import { BIG, SEATS, T } from '../rules/table.js';
+import { BIG, SEATS } from '../rules/table.js';
 import { Table } from '../table/table.js';
 import { brain } from '../seats/brain.js';
 import { standin } from '../seats/standin.js';
@@ -18,8 +18,7 @@ const why = {},
   signedN = Array(8).fill(0),
   goneDay = {},
   fellN = [0, 0, 0, 0, 0, 0],
-  reason = { yes: {}, no: {}, crook: [0, 0], honest: [0, 0] },
-  calib = Array.from({ length: 10 }, () => [0, 0]);
+  reason = { yes: {}, no: {}, crook: [0, 0], honest: [0, 0] };
 const t0 = Date.now();
 for (let i = 0; i < N; i++) {
   const t = new Table({ seed: salt + i, brain, standin }),
@@ -113,4 +112,3 @@ console.log('Kept outside by the man in the door: ' + (C.door / N).toFixed(2) + 
 console.log('Court ' + (C.courts / N).toFixed(2) + ', guilty ' + pc(C.convicted || 0, C.courts) + ', of those charged with signing ' + pc(C.rightly || 0, C.signedGuilty) + ' had. Calls to the owner ' + (C.calls / N).toFixed(2) + ', right ' + pc(C.callsRight || 0, C.calls) + '. Left at the garage out of spite ' + (C.left / N).toFixed(2));
 console.log('Banking: passed ' + pc(C.banked || 0, C.votes) + '. Crooks object ' + pc(reason.crook[1], reason.crook[0] + reason.crook[1]) + ', others ' + pc(reason.honest[1], reason.honest[0] + reason.honest[1]) + '. Reasons (others/crooks): ' + JSON.stringify(reason.no) + ' ' + JSON.stringify(reason.yes));
 console.log('Said ' + (C.said / N).toFixed(0) + ' things, ' + pc(C.lies, C.said) + ' lies. About their own night ' + (C.nights / N).toFixed(0) + ', ' + pc(C.nightLies, C.nights) + ' lies. To one seat ' + (C.toYou / N).toFixed(1) + ', ' + pc(C.toYouLies, C.toYou) + ' lies. Came to see it ' + (C.visitsYou / N).toFixed(1) + '. Deals ' + (C.deals / N).toFixed(1));
-export { T, calib };

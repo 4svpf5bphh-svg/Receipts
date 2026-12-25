@@ -2,7 +2,7 @@
 import { SHOWS } from '../rules/table.js';
 import { parts } from './claims.js';
 import { printed } from './moves.js';
-import { N, Poss, he, him, his, num, obj, one, poss, turn, v } from './people.js';
+import { N, Poss, he, him, his, obj, one, poss, turn, v } from './people.js';
 
 const openings = [
   'The bell goes. Somebody shuts the fire door.',
@@ -125,4 +125,3 @@ function paper(pg, r, out, add, mine) {
 export const missed = (e) =>
   (e.victim === 'you' ? 'You reach' : N(e.victim) + ' reaches') + ' for ' + poss(e.near[0]) + ' hand. ' + (e.near[0] === 'you' ? 'You’re' : cap_(he(e.near[0])) + '’s') + ' a second late. ' + Poss(e.victim) + ' ' + parts[e.part] + (e.out ? (e.part === 'hands' ? ' go' : ' goes') : (e.part === 'hands' ? ' take' : ' takes') + ' it') + '.';
 export const bigShow = (day) => !!SHOWS[day].big;
-export { num };

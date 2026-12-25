@@ -1,18 +1,17 @@
 // When everybody has been paid. Which night, whose hand goes up, who has what tomorrow, and who owes whom.
-import { SHOWS, T } from '../rules/table.js';
+import { T } from '../rules/table.js';
 import { charges } from '../rules/court.js';
-import { topOf } from '../rules/state.js';
 import { reasons as past } from '../rules/record.js';
 import { WHY } from '../rules/after.js';
-import { date, lastNight, the, town } from '../story/calendar.js';
-import { charges as named, punish } from '../story/court.js';
+import { lastNight, the, town } from '../story/calendar.js';
+import { charges as named } from '../story/court.js';
 import { vow } from '../story/deals.js';
 import { tag } from '../story/hub.js';
 import { reasons } from '../story/tin.js';
 import { N, cap, he, him, names, obj } from '../story/people.js';
 import { done, page } from './app.js';
 import { faces } from './day.js';
-import { ask, crew, people, row } from './steps.js';
+import { ask, people, row } from './steps.js';
 import { btn, call, draw, face, link, mem, place, ps } from './ui.js';
 
 // Whoever beat you owes you one. Which night do you want it on?
@@ -103,4 +102,3 @@ export function pair(q) {
   const list = () => ask({ place: 'votes', h: 'Loser Leaves Town', lines: ['Two of you wrestle on ' + lastNight() + '. Whoever loses goes home, and doesn’t come back. Everybody writes a name on a bit of paper.'], options: [...level, { v: 'who', t: 'Somebody else', hint: 'Pick one person' }], done: (v) => (v === 'who' ? one(list) : done(0, { pair: v })) });
   list();
 }
-export { SHOWS, crew, date, punish, topOf };

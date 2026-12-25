@@ -4,11 +4,10 @@ import { goods, picturesWorth, tapes } from '../story/shop.js';
 import { reasons } from '../rules/record.js';
 import { date } from '../story/calendar.js';
 import { holds } from '../story/tin.js';
-import { N, has, num, obj } from '../story/people.js';
+import { N, num } from '../story/people.js';
 import { answer, app, page, save } from './app.js';
 import { day } from './day.js';
 import { ask, people, read, tell } from './steps.js';
-import { mem } from './ui.js';
 
 const picture = (k) => (k === 'tape' ? 'tape-slow' : k);
 export function cupboard(back) {
@@ -82,4 +81,3 @@ export function tin(back) {
   });
 }
 const said = { need: '“I might need to borrow from it.”', trouble: '“Something always goes wrong on that road.”', who: '“I don’t like whose bag it’s in.”', quiet: 'No reason given.', safe: '“It can’t drive off if it’s in the bank.”', share: '“The more that goes in, the more we all get.”', light: '“Let’s see it counted.”' };
-export { has, mem, obj };

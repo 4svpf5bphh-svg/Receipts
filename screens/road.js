@@ -1,14 +1,14 @@
 // The cars, the garage at Fallow Cross, and the telephone box outside it.
-import { BIG, T, price } from '../rules/table.js';
-import { garageBill, shotgun, youWent } from '../story/road.js';
+import { T, price } from '../rules/table.js';
+import { garageBill, shotgun } from '../story/road.js';
 import { the } from '../story/calendar.js';
 import { packedSeen } from '../rules/record.js';
 import { tag } from '../story/hub.js';
 import { vow } from '../story/deals.js';
-import { N, Poss, and, cap, he, him, his, num, obj, turn } from '../story/people.js';
+import { N, Poss, and, cap, he, him, num, obj, turn } from '../story/people.js';
 import { done, page } from './app.js';
 import { film } from './film.js';
-import { ask, crew, row } from './steps.js';
+import { ask, crew } from './steps.js';
 import { btn, call, draw, link, mem, place, ps, snd } from './ui.js';
 
 // Tap them in the order that you'd want them.
@@ -89,4 +89,3 @@ function phone(q, back) {
   );
   return price(pg.me.over, fallen);
 }
-export { BIG, Poss, his, row, youWent };

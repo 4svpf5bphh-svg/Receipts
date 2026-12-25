@@ -1,6 +1,6 @@
 // The booker, who travels with them, and the owner, who doesn't. He wants the company gone. She wants it kept.
-import { BIG, SHOWS, T } from './table.js';
-import { ahead, change, fell, foeOf, lot, note, others, pick, seatOf, secret, shuffle, staying, throwFor, topOf, trust } from './state.js';
+import { SHOWS, T } from './table.js';
+import { ahead, change, fell, foeOf, note, seatOf, secret, shuffle, throwFor, topOf, trust } from './state.js';
 import { caseContents } from './shop.js';
 
 const jobGoing = (S) => !S.gone;
@@ -156,4 +156,3 @@ export function inspections(S) {
   }
 }
 export const readyNights = (S, p) => (p.packed ? S.day - p.packed : 0);
-export { BIG, lot, others, pick, staying };
