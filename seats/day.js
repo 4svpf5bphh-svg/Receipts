@@ -81,13 +81,13 @@ function money(pg, mind, w, add, deal, near) {
       const x = d.find((v) => v >= n) || d.at(-1);
       if (x) add(W.dipShort + (now ? 0.8 : 0) - 0.4 * t.honest, { dip: x });
     } else if (near.includes(holder) && !today(pg, (e) => e.k === 'noLoan' && e.to === pg.id) && !pg.today.waiting.some((q) => q.to === holder && q.ask === 'loan')) add(1.1 + (now ? 1 : 0), { to: holder, loan: want });
-    if (me.slate < 60 && !me.favour) add((now ? 1.3 : 0.55) - 0.35 * t.honest, { office: 'borrow' });
+    if (me.slate < 60 && !me.favour && me.lentOn !== pg.day) add((now ? 1.3 : 0.55) - 0.35 * t.honest, { office: 'borrow' });
     if (signs(pg, true)) add(1.5, { office: 'sign', why: signs(pg, true) });
     for (const id of near) if (pg.favours.some((f) => f.by === id && f.to === pg.id && f.open && f.why !== 'promise')) deal(id, ['callin'], ['now20'], 1.2);
   } else {
     if (signs(pg, true) && !me.signed) add(0.9, { office: 'sign', why: signs(pg, true) });
     const spare = me.cash - (T.due[due] || 0) - me.arrears;
-    if (me.slate && me.cash >= me.slate + 25 + (close ? T.due[due] : 0)) add(0.9, { office: 'pay' });
+    if (me.slate && me.lentOn !== pg.day && me.cash >= me.slate + 25 + (close ? T.due[due] : 0)) add(0.9, { office: 'pay' });
     if (me.tinDebt && spare >= 15 && holder) {
       const back = Math.min(me.tinDebt, Math.floor(spare / 10) * 10);
       if (back > 0) holder === pg.id ? add(0.6 * t.honest, { dip: -back }) : add(0.7 * t.honest, { to: holder, back });

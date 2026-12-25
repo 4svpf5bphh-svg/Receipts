@@ -36,10 +36,17 @@ function banks(pg, mind, w) {
   const promise = pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('bank')))
     ? 1 : pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('keep'))) ? -1 : 0;
   const bank = yes - against + promise * W.deal * t.honest * 1.5 + jitter(pg, 'bank', 1.7) > 0;
-  if (bank) return { bank, why: pg.log.some((e) => e.k === 'light' && pg.day - e.day < 3) || (pg.has.tin && pg.has.tin !== pg.id && mind[pg.has.tin].signed > 0.5) ? 'light' : pg.lid > 90 ? 'share' : 'safe' };
+  if (bank) {
+    const odd = pg.log.some((e) => e.k === 'light' && pg.day - e.day < 3) || (pg.has.tin && pg.has.tin !== pg.id && mind[pg.has.tin].signed > 0.5);
+    return { bank, why: best({ light: (odd ? 0.3 : -0.2) + luck(pg, 'light'), share: pg.lid > 90 ? 0.2 + luck(pg, 'share') : 0, safe: 0.2 + luck(pg, 'safe') }) };
+  }
   // Whoever doesn't want to say why says something else. It's usually something that could be so.
-  const so = best(no),
-    shy = so === 'quiet' || no[so] <= 0 || (so === 'who' && t.honest < 0.7);
+  const said = {
+    ...no, need: Math.max(no.need, dueDay(pg) && pg.has.tin !== pg.id ? 0.2 : 0),
+    who: Math.max(no.who, pg.has.tin && pg.has.tin !== pg.id ? 0.5 * (1 - t.honest) + Math.max(0, -0.3 * mind[pg.has.tin].friend) : 0)
+  };
+  const so = best(Object.fromEntries(Object.entries(said).map(([k, n]) => [k, n && n + luck(pg, 'why' + k) * 1.4]))),
+    shy = so === 'quiet' || said[so] <= 0 || (so === 'who' && t.honest < 0.7);
   if (!shy) return { bank, why: so };
   const cover = [risky && 'trouble', dueDay(pg) && 'need', 'who'].filter(Boolean);
   return { bank, why: luck(pg, 'cover') < t.nerve ? cover[Math.floor(luck(pg, 'which') * cover.length)] : 'quiet' };

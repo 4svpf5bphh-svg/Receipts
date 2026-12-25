@@ -70,7 +70,13 @@ export function clues(pg) {
         break;
       case 'opened':
         seen[who] = false;
-        add(who, e.packed ? 'caught' : 'clean');
+        add(who, e.packed ? (locks[who] ? 'caughtLocks' : 'caught') : 'clean');
+        break;
+      case 'picture':
+        if (e.key != null) add(who, 'picture');
+        break;
+      case 'witness':
+        if (e.kind === 'picture' && e.by !== pg.id) add(who === e.by ? e.who : who, 'picture');
         break;
       case 'atPhone':
         add(who, 'phone');

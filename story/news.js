@@ -1,0 +1,157 @@
+// Everything that happens between one decision and the next, in the order that you'd find it out.
+import { SHOWS, T } from '../rules/table.js';
+import { told } from './bench.js';
+import { fact } from './claims.js';
+import { holidayName, longDate, the, town } from './calendar.js';
+import * as court from './court.js';
+import { lessons, townLine } from './lessons.js';
+import * as office from './office.js';
+import * as road from './road.js';
+import * as shop from './shop.js';
+import { homeDay, rooms } from './burdens.js';
+import { showScenes } from './show.js';
+import * as tin from './tin.js';
+import { N, Poss, and, cap, has, he, him, his, names, num, obj, one, poss, v } from './people.js';
+
+const face = (id) => (id === 'you' ? null : id);
+export function heardText(e) {
+  if (e.deal) return N(e.a) + ' and ' + obj(e.b) + ' are shaking hands on something.';
+  return N(e.by) + ' is talking to ' + obj(e.to) + '. “' + fact(e.c, e.by, e.to) + '”';
+}
+// What happens in the morning, before anybody has seen you.
+function morning(pg, events, out) {
+  const stiff = pg.me.changes.find((c) => c.day === pg.day - 1 && c.k === 'body' && c.stiff),
+    better = pg.me.changes.filter((c) => c.day === pg.day - 1 && c.k === 'body' && c.n > 0);
+  const [h, lines] = lessons(pg);
+  out.push({ place: 'car', sub: 'Show ' + pg.day + ' of ' + T.last + ' · ' + longDate(pg.day), h: town(pg.day), lines: [townLine(pg.day), ...(stiff ? [road.stiff(stiff.why)] : []), ...better.map((c) => road.mended(c.why))] });
+  for (const e of events) {
+    if (e.k === 'counted' && e.where === 'bank') out.push({ place: 'tin', h: e.short ? 'It’s $' + e.short + ' short' : 'It’s all there', lines: tin.counted(e).filter(Boolean) });
+    if (e.k === 'banked') Object.assign(out.at(-1), { lines: [...out.at(-1).lines, tin.banked(e)] });
+    if (e.k === 'opened') {
+      out.push({ place: 'locker', item: e.packed ? 'packed' : 'case', h: 'The owner wants a case opened', lines: [office.opened(e)], go: 'Open it' });
+      out.push({ place: 'locker', item: e.packed ? 'packed' : 'case', call: e.packed ? 'It’s packed' : '', h: e.packed ? 'It’s packed' : 'It isn’t packed', lines: [office.contents(e.who, e.packed).join(' '), office.openedEnd(e)] });
+    }
+    if (e.k === 'reward') out.push({ place: 'locker', item: 'receipt', h: 'An envelope', lines: [office.reward(e.n)] });
+    if (e.k === 'sight') out.push({ place: 'car', who: e.who, item: 'packed', h: Poss(e.who) + ' case', lines: [one([N(e.who) + ' needs both hands to get ' + his(e.who) + ' case down the stairs.', 'You move ' + poss(e.who) + ' case to get to yours. It doesn’t want to move.', N(e.who) + ' puts ' + his(e.who) + ' case in the car, and the back of the car goes down.', Poss(e.who) + ' case is by the door already. The straps are done up to the last hole.'], e.who + pg.day), 'It’s packed.'] });
+  }
+  if (events.some((e) => e.k === 'opened' || e.k === 'sight' || e.k === 'counted')) out.push({ place: 'board', new: true, h, lines });
+  else out.push({ place: 'board', new: true, h, lines });
+}
+// Somebody has said something to you, or done something, while you weren't asking.
+const day = {
+  claim: (e, pg) => e.to === 'you' && { place: 'locker', who: e.by, sub: 'Before the bell', h: N(e.by) + ' finds you', lines: [told(pg, e.by, fact(e.c, e.by, 'you'))] },
+  tinLoan: (e) => [e.by, e.to].includes('you') && e.quiet && { place: 'tin', who: face(e.by) || face(e.to), h: '$' + e.n + ' out of the tin', lines: [e.to === 'you' ? tin.lent.yes(e) : tin.loan(e)] },
+  gift: (e) => e.who === 'you' && { place: 'locker', who: e.by, item: e.item === 'tape' ? 'tape-slow' : e.item, h: 'A present', lines: [shop.gift(e)] },
+  ownedUp: (e) => ({ place: 'court', who: face(e.who), call: N(e.who) + ' signed', h: N(e.who) + ' ' + v(e.who, 'owns', 'own') + ' up', lines: [court.ownedUp(e)] }),
+  renamed: (e) => ({ place: 'office', who: 'office', h: e.night ? 'It’s ' + the(e.night) + ' now' : 'Nothing left to ruin', lines: [office.renamed(e.night)] }),
+  signed: () => null
+};
+function posters(pg, e, out) {
+  if (e.owner) return out.push({ place: 'board', h: 'The owner wants something on ' + the(e.night), lines: ['Nobody had picked it. She puts ' + obj(e.a) + ' and ' + obj(e.b) + ' on. Nobody owes anybody for that one.'] });
+  const line = N(e.a) + ' ' + v(e.a, 'picks', 'pick') + ' ' + the(e.night) + '. ' + N(e.b) + ' ' + v(e.b, 'owes', 'owe') + ' ' + him(e.a) + ' one.';
+  const same = out.at(-1);
+  if (same?.k === 'posters') same.lines.push(line);
+  else out.push({ k: 'posters', place: 'board', h: 'On the board', lines: [line] });
+}
+function hands(e, pg, out) {
+  out.push({ place: 'votes', votes: e, h: e.passed ? 'It’s going to the bank' : 'It stays in the tin', sub: '“Let’s bank it.” $' + e.lid, lines: [] });
+}
+function jobs(e, pg, out) {
+  const day = e.for,
+    big = SHOWS[day].big,
+    voted = Object.entries(e.votes || {}).filter(([, x]) => x === e.tin).map(([id]) => id);
+  const lines = [];
+  if (e.tin) lines.push(['tin', N(e.tin) + ' ' + has(e.tin) + ' got the tin', voted.length ? names(voted) + ' voted for ' + him(e.tin) : '']);
+  if (e.keys) lines.push(['keys', N(e.keys) + ' ' + has(e.keys) + ' got the truck', 'The booker’s choice']);
+  if (e.ref) lines.push(['refshirt', N(e.ref) + ' ' + has(e.ref) + ' got the shirt', big ? (e.disagreed ? 'The two on top didn’t agree, so the booker picked' : 'The two on top chose') : 'The booker’s choice']);
+  out.push({ place: 'locker', sub: 'For ' + the(day), h: 'Who’s got what', things: lines, lines: [] });
+}
+const roads = {
+  cars: (e, pg) => {
+    const mate = pg.tonight.cars.you || null;
+    return { place: 'carnight', sub: 'The cars', h: mate ? 'You’re with ' + obj(mate) : pg.here.includes('you') ? 'You’re on your own' : 'The cars', pairs: e, lines: pg.here.includes('you') ? [road.wheel(pg, mate)] : [] };
+  },
+  coffee: (e) => (e.to === 'you' ? { place: 'garageCar', who: e.by, h: 'Two coffees', lines: [road.cameBack(e.by)] } : null),
+  stayed: (e) => ({ place: 'garageCar', who: e.a === 'you' ? e.b : e.a, h: 'Neither of you gets out', lines: [road.bothSat()] }),
+  noJob: (e) => ({ place: 'phone', h: 'No job', call: 'Engaged', lines: [road.noJob(e)] }),
+  atPhone: (e) => ({ place: 'phone', who: e.who, h: N(e.who) + ' was on the phone', lines: [road.atPhone(e.who)] }),
+  rang: (e) => ({ place: 'phone', h: 'You rang the owner', lines: [office.rang(e.who)] }),
+  room: (e) => ({ place: 'room', who: e.who, item: e.packed ? 'packed' : e.packed === null ? 'padlock' : 'case', h: 'Half a room', lines: road.room(e) }),
+  home: (e) => ({ place: 'town', h: 'Two seats on the bus', mugs: e.who, lines: [road.home(e)] })
+};
+function gone(e, pg, out) {
+  const mine = e.id === 'you',
+    me = e.mate === 'you';
+  if (mine) {
+    out.push({ place: 'phone', film: 'phonebox-rain', h: 'You ring the National', lines: road.calling.slice(0, 2), sound: 'ring' });
+    out.push({ place: 'mirror', call: 'You’re gone', h: '“Yes. Come now.”', who: e.mate, lines: [road.mirror[e.mate]], sound: 'leave' });
+  } else if (me) out.push({ place: 'garageCar', film: 'garage-leaving', call: 'Gone', who: e.id, h: N(e.id) + ' has gone', lines: [road.leftYou[e.id], road.goneNews(e).split('. ')[0] + '.'], sound: 'leave' });
+  else out.push({ place: 'garage', call: N(e.id) + ' has gone', who: e.id, h: N(e.id) + ' has gone to the National', lines: [road.goneNews(e)] });
+}
+function stranded(e, pg, out) {
+  const big = SHOWS[pg.day + 1]?.big;
+  if (e.job === 'car') {
+    if (e.near.includes('you')) out.push({ place: 'garage', h: 'You’re not getting there tonight', who: e.near.find((x) => x !== 'you'), lines: [road.brokenYou(e), road.nextShow(big)] });
+    else out.push({ place: 'garage', mugs: e.near, h: names(e.near) + ' won’t be there tomorrow', lines: [road.brokeDown(e)] });
+  } else if (e.victim === 'you') out.push({ place: 'garage', call: 'Left behind', who: e.near[0], h: N(e.near[0]) + ' drove off', lines: [road.leftYou[e.near[0]], road.nextShow(big)] });
+  else if (e.near[0] === 'you') out.push({ place: 'mirror', who: e.victim, h: 'You drove off without ' + obj(e.victim), lines: [road.mirror[e.victim], cap(he(e.victim)) + ' won’t be at tomorrow’s show, unless somebody stops for ' + him(e.victim) + '.'] });
+  else out.push({ place: 'garage', mugs: [e.near[0], e.victim], h: N(e.near[0]) + ' drove off without ' + obj(e.victim), lines: ['“I thought that ' + he(e.victim) + ' was in the back,” says ' + obj(e.near[0]) + '. ' + N(e.victim) + ' has rung the hall from Fallow Cross. ' + cap(he(e.victim)) + ' isn’t laughing.'] });
+}
+function trial(e, pg, out) {
+  if (e.k === 'summons') {
+    const [a, b, c] = court.summons(e);
+    out.push({ place: 'court', who: face(e.judge), sub: 'Wrestlers’ court', h: 'All rise', lines: [a, b] });
+    out.push({ place: 'court', who: face(e.who), sub: 'Wrestlers’ court', h: N(e.by) + ' against ' + obj(e.who), lines: [c] });
+  }
+  if (e.k === 'plea') out.push({ place: 'court', who: face(e.who), h: { own: 'Guilty', deny: 'Not guilty', point: 'It wasn’t me' }[e.plea], lines: [court.pleaded(e)] });
+  if (e.k === 'witness') out.push({ place: 'court', who: face(e.by), sub: N(e.by) + ' ' + v(e.by, 'stands', 'stand') + ' up', h: court.witness(e), lines: [] });
+  if (e.k === 'verdict') out.push({ place: 'court', who: face(e.who), hands: e.hands, call: court.found(e), h: court.found(e), lines: [court.verdict(e), court.after(e)] });
+  if (e.k === 'sentence') out.push({ place: 'court', who: face(e.who), h: court.sentence(e), lines: [] });
+  if (e.k === 'pasted') out.push({ place: 'board', h: 'Somebody else’s name', lines: [court.pasted(e)] });
+  if (e.k === 'taken' && e.what) (out.at(-1).lines ||= []).push(court.handed(e));
+}
+const courtly = ['summons', 'plea', 'witness', 'verdict', 'sentence', 'pasted'];
+const bell = ['madeIt', 'paid', 'door', 'off', 'newShirt', 'match', 'fell', 'pay'];
+// How it looked at the end of one day. You can miss a whole one, if you've gone home.
+const asOf = (pg, day) => (day === pg.day ? pg : { ...pg, day, nights: pg.nights.filter((n) => n.day <= day), fell: pg.fell.filter((f) => f.day <= day), tonight: { ...pg.tonight, cars: pg.nights.find((n) => n.day === day)?.cars || {} } });
+function lines(e, pg, out) {
+  const s = day[e.k]?.(e, pg) || roads[e.k]?.(e, pg);
+  if (s) out.push(s);
+  if (e.k === 'poster') posters(pg, e, out);
+  if (e.k === 'bankVote') hands(e, pg, out);
+  if (e.k === 'jobs' && (e.for > 1 || pg.day > 1)) jobs(e, pg, out);
+  if (e.k === 'gone') gone(e, pg, out);
+  if (e.k === 'trouble' && ['car', 'left'].includes(e.job)) stranded(e, pg, out);
+  if (e.k === 'fell' && e.why === 'gone') out.push({ place: 'board', call: 'It fell through', h: cap(the(e.night)) + ' comes down', lines: [N(e.who[0]) + ' was on the poster for ' + the(e.night) + '. That’s ' + num(e.n) + '.'] });
+  if (courtly.includes(e.k) || (e.k === 'taken' && e.what)) trial(e, pg, out);
+  if (e.k === 'names') loser(e, out);
+}
+function loser(e, out) {
+  const who = e.sure.length > 1 ? 'they’re' : e.sure[0] === 'you' ? 'you’re' : e.sure.length ? he(e.sure[0]) + '’s' : '';
+  out.push({ place: 'votes', mugs: e.pair, call: 'Loser Leaves Town', h: names(e.pair), lines: [e.sure.length ? names(e.sure) + ' owned up, so ' + who + ' in it.' : 'Everybody has written a name on a bit of paper.', 'Whoever loses goes home, and doesn’t come back.'] });
+}
+// events: whatever has been written down since you last looked. since: the last morning that you've been told about.
+export function news(pg, events, since = pg.day) {
+  const out = [];
+  let shown = 0;
+  const dawn = (to) => {
+    for (; since < to; since++) {
+      const view = asOf(pg, since + 1),
+        today = events.filter((e) => e.day === since + 1);
+      if (pg.home?.includes('you') && SHOWS[view.day].christmas) out.push({ place: rooms[pg.me.burden], sub: longDate(view.day), h: holidayName() + ' at home', lines: [homeDay(pg.me.burden)] });
+      else morning(view, today, out);
+    }
+  };
+  for (const e of events) {
+    dawn(e.day);
+    const view = asOf(pg, e.day);
+    if (shown < e.day && bell.includes(e.k) && view.nights.at(-1)?.day === e.day) {
+      shown = e.day;
+      out.push(...showScenes(view));
+    }
+    lines(e, view, out);
+  }
+  if (pg.end == null) dawn(pg.day);
+  return out;
+}
+export { Poss, and, him };

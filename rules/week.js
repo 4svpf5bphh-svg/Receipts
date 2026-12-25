@@ -101,7 +101,7 @@ export function giveJobs(S, tins, shirts) {
   n.keys = left.find((x) => x !== n.ref) || (n.free.length > 1 ? n.ref : n.tin) || null;
   n.disagreed = named.length > 1;
   n.votes = votes;
-  handOver(S);
+  handOver(S, true);
 }
 // Somebody has gone, or they've been left at a garage. Whatever they were down to do, somebody else does it.
 export function recast(S) {
@@ -126,10 +126,11 @@ export function recast(S) {
   n.ref ||= find();
   handOver(S);
 }
-function handOver(S) {
+// It's only given back once a day, however many times the jobs change after that.
+function handOver(S, back = false) {
   const before = S.has,
     n = S.next;
-  for (const k of ['tin', 'keys']) {
+  for (const k of back ? ['tin', 'keys'] : []) {
     const p = before[k] && seatOf(S, before[k]);
     // Nothing missing means that it was no lighter when they gave it back than when they got it.
     if (p && before[k] !== S.gone && !(k === 'tin' ? p.dipped > 0 : p.astray)) p.clean++;

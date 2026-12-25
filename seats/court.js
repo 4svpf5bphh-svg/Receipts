@@ -3,7 +3,7 @@ import { troubles } from '../rules/record.js';
 import { W } from './temper.js';
 import { luck, temper } from './read.js';
 
-const strong = { twice: 0.9, case: 0.75, saw: 0.45, night: 0.45, word: 0.35, lent: 0.3, coffee: 0.15 };
+const strong = { picture: 1.6, twice: 0.9, case: 0.75, saw: 0.45, night: 0.45, word: 0.35, lent: 0.3, coffee: 0.15 };
 export function plead(pg, mind, w, q) {
   const me = pg.me,
     t = temper(pg),
@@ -38,6 +38,7 @@ export function jury(pg, mind, w, q) {
   let p = q.charge === 'word' ? 0.95 : 0.05 + 0.9 * m.signed;
   if (q.charge === 'hurt') p += troubles(pg).filter((e) => e.near.includes(q.who) && pg.day - e.day < 3).length * 0.14;
   if (q.charge === 'tin') p += 0.12;
+  if (today.some((e) => e.kind === 'picture')) p += 0.5;
   if (q.point && q.point !== pg.id) p -= 0.25 * ((mind[q.point]?.signed ?? 0.3) - 0.2);
   p += said - W.friend * m.friend * 0.45 + (q.point === pg.id ? 0.3 : 0) + (q.by === pg.id ? 0.4 : 0) + (pg.me.signed && !pg.me.owned ? W.jury : 0) + (luck(pg, 'jury') - 0.5) * 0.3;
   return { guilty: p > W.beyond };

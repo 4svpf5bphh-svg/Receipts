@@ -71,11 +71,21 @@ export function runShow(S, cards) {
   }
   // Somebody left standing in the ring on their own on tag night has no partner.
   if (show.tag && t.matches.filter((m) => m.kind === 'tag').every((m) => !results.find((r) => r.w === m.w).off)) tags(S, cards);
+  photographs(S, cards, away);
   if (S.day <= T.week) for (const r of results) if (!r.off && r.win) owe(S, r);
   const top = results.find((r) => r.top && show.big);
   const fallen = !!top && (top.off || top.stopped);
   if (top && !fallen) gate += T.bigGate;
   settle(S, results, gate, away, fallen);
+}
+// One picture. It's the only thing in the season that can show that somebody meant it.
+function photographs(S, cards, away) {
+  for (const id of here(S)) {
+    const who = cards[id]?.camera;
+    if (!who || away[id] || !use(seatOf(S, id), 'camera')) continue;
+    const e = S.secret.findLast((x) => x.k === 'cause' && x.day === S.day && x.culprit === who && ['ring', 'tag', 'shirt', 'count'].includes(x.job));
+    note(S, [id], 'picture', { who, ...(e ? { key: e.key, job: e.job } : {}) });
+  }
 }
 function settle(S, results, gate, away, fallen) {
   const t = S.tonight,

@@ -30,11 +30,13 @@ export function evidence(pg, who) {
     if (e.k === 'claim' && e.c.k === 'night' && e.c.who === who && e.c.from) nights.set(e.c.from, e.c.v);
     if (['sight', 'case'].includes(e.k) && e.who === who && e.packed != null) add('case', e.packed, e.day, { v: e.packed });
     if (e.k === 'trouble' && ['ring', 'tag', 'car', 'left', 'shirt', 'truck'].includes(e.job) && e.near.includes(who)) add('saw', true, e.day, { key: e.key, job: e.job, victim: e.victim });
+    if (e.k === 'picture' && e.who === who && e.key != null) add('picture', true, e.day, { key: e.key, job: e.job });
     if (e.k === 'word' && e.from === who && ['kept', 'broken'].includes(e.fate)) add('word', e.fate === 'broken', e.day, { v: e.fate });
     if (e.k === 'return' && e.b === who && e.a === pg.id && ['kept', 'broken'].includes(e.state)) add('word', e.state === 'broken', e.day, { v: e.state });
     if (e.k === 'tinLoan' && e.by === who && e.to === pg.id) add('lent', false, e.day, { n: e.n });
     if (e.k === 'coffee' && e.by === who) add('coffee', false, e.day);
   }
+  out.sort((a, b) => Number(b.kind === 'picture') - Number(a.kind === 'picture'));
   const said = [...new Set(nights.values())].filter((v) => v != null);
   if (said.length > 1) out.unshift({ kind: 'twice', against: true, v: said.slice(0, 2), when: pg.day });
   else if (said.length) add('night', pg.fell.some((f) => f.day === said[0]), pg.day, { v: said[0] });

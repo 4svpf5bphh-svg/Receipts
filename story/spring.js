@@ -53,7 +53,7 @@ export const springBurdens = {
   ],
   drink: [
     'Eleven weeks. You have the date written inside your hat. He still has your signature.',
-    '“You look well,” says the man from the office. He means it. He slides the paper across, and a pen.',
+    '“You look well,” says the man you borrowed from. He means it. He slides the paper across, and a pen.',
     'He has put you in a room at the other end from the bar. He doesn’t mention it. He mentions the money.',
     'He asks you how many weeks it is. You tell him. He writes it down, next to what you owe.'
   ],

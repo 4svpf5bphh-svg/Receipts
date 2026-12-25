@@ -7,7 +7,7 @@ export const waiting = {
   parents: 'Your dad',
   ex: 'The solicitor',
   pills: 'The man in the alley',
-  drink: 'The man from the office',
+  drink: 'The man you borrowed from',
   business: 'The ring school'
 };
 // Which picture goes behind it.
@@ -44,9 +44,9 @@ export const closings = {
     town: 'Nobody needs you to lift your arm tomorrow. You ring the hospital, and ask for the number that you’ve been given twice before. The woman asks how long it’s been. She doesn’t sound surprised. She can see you on Thursday.'
   },
   drink: {
-    home: 'The man from the office gives you your signature back, and you tear it up. There’s a party. Somebody puts a glass down in front of you. You look at it for a while. Then you go out to the phone, and you ring the number.',
+    home: 'The man you borrowed from gives you your signature back, and you tear it up. There’s a party. Somebody puts a glass down in front of you. You look at it for a while. Then you go out to the phone, and you ring the number.',
     gone: 'There’s a cupboard full of bottles in the hotel room, with a key in it. You lock it, and you take the key down to the desk. The man there has been asked before. He puts it in a drawer with some others. You lie on the bed until it’s light.',
-    owing: '“You can work it off,” says the man from the office. He isn’t unkind about it. The bar’s through the next door, and you can hear that it’s open. You stand in the corridor between the two. You’re there for a long time.',
+    owing: '“You can work it off,” says the man you borrowed from. He isn’t unkind about it. The bar’s through the next door, and you can hear that it’s open. You stand in the corridor between the two. You’re there for a long time.',
     left: 'There’s a bar across the road from the garage. You sit on the step where you can see it, and you hold on to the coffee. It goes cold, and you go on holding it. At eleven the light over the door goes off.',
     town: 'You’ve got nowhere to be at half past seven. That was always the hour. You walk to the church hall. There’s a ring of chairs in it. “First time?” says the woman with the urn. “No,” you say. She gives you a cup of tea.'
   },
@@ -58,8 +58,8 @@ export const closings = {
     town: 'They’ve put up a poster for the next show, and you’re not on it. You stand outside the hall and listen. “That’ll be the finish,” you tell the man next to you. It isn’t. You’re out by two minutes. You go home and count it again.'
   }
 };
-export const how = (S, p) =>
-  S.gone === p.id ? 'gone' : S.left === p.id ? 'left' : S.loser === p.id ? 'town' : p.marks.paid ? 'home' : 'owing';
+// left: the last big night went with somebody who drove off, and it was you in the café.
+export const how = (S, p) => (S.gone === p.id ? 'gone' : S.end === 'folded' && S.left === p.id && S.day === S.nights.at(-1).day ? 'left' : !p.marks.paid ? 'owing' : p.marks.up ? 'home' : 'town');
 export const closing = (S) => closings[S.seats[0].burden][how(S, S.seats[0])];
 
 const christmas = {

@@ -77,7 +77,7 @@ export function answer(pg, mind, w, q) {
         const v = myNight(pg, mind, w, q.from);
         return v == null ? {} : say('night', pg.id, v);
       }
-      const heard = stories(pg, q.who).at(-1);
+      const heard = stories(pg, q.who).findLast((x) => x.to !== q.from);
       if (!heard) return {};
       if (crook && luck(pg, 'twist|' + q.who) < 0.22 * (1.4 - t.honest)) {
         const bad = pg.fell.at(-1)?.day || BIG.find((d) => d !== heard.v);

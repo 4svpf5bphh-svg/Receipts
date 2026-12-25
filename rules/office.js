@@ -19,7 +19,7 @@ export function nextNight(S, p) {
   if (p.night >= S.day && !fell(S, p.night)) return p.night;
   return ahead(S, S.day - 1).find((d) => !fell(S, d)) || 0;
 }
-export function sign(S, id) {
+export function sign(S, id, why) {
   const p = seatOf(S, id),
     night = nextNight(S, p);
   if (!p.asked || p.signed || !jobGoing(S) || !night) return false;
@@ -29,7 +29,7 @@ export function sign(S, id) {
   change(S, p, 'cash', T.sign, 'signed');
   change(S, p, 'office', T.office.signed, 'signed');
   note(S, [id], 'signed', { night });
-  secret(S, 'signed', { who: id, night });
+  secret(S, 'signed', { who: id, night, ...(typeof why === 'string' ? { why } : {}) });
   return true;
 }
 export function refuse(S, id) {
@@ -52,7 +52,7 @@ export function rename(S) {
 // Money, and what he wants for it.
 export function borrow(S, id) {
   const p = seatOf(S, id);
-  if (p.slate + T.slate.advance > T.slate.limit || p.favour) return false;
+  if (p.slate + T.slate.advance > T.slate.limit || p.favour || p.lentOn === S.day) return false;
   p.slate += T.slate.advance;
   p.lentOn = S.day;
   change(S, p, 'cash', T.slate.advance, 'slate');
@@ -62,7 +62,7 @@ export function borrow(S, id) {
 }
 export function payBack(S, id) {
   const p = seatOf(S, id);
-  if (!p.slate || p.cash < p.slate) return false;
+  if (!p.slate || p.cash < p.slate || p.lentOn === S.day) return false;
   change(S, p, 'cash', -p.slate, 'slatePaid');
   p.slate = 0;
   p.favour = null;

@@ -17,7 +17,7 @@ const why = {},
   byAim = {},
   signedN = Array(8).fill(0),
   goneDay = {},
-  fellN = [0, 0, 0, 0],
+  fellN = [0, 0, 0, 0, 0, 0],
   reason = { yes: {}, no: {}, crook: [0, 0], honest: [0, 0] },
   calib = Array.from({ length: 10 }, () => [0, 0]);
 const t0 = Date.now();

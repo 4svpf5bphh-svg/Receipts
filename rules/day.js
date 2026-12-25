@@ -89,7 +89,7 @@ function act(S, a, move, send) {
       send(b, { ask: 'loan', from: a, n: move.loan });
     } else if (move.back && S.has.tin === b) repayTin(S, a, move.back);
   } else if (move.office === 'sign') {
-    if (sign(S, a)) seen(S, a);
+    if (sign(S, a, move.why)) seen(S, a);
   } else if (move.office === 'borrow') {
     if (borrow(S, a)) seen(S, a);
   } else if (move.office === 'pay') {
@@ -126,7 +126,7 @@ function reply(S, id, n, a, send) {
     i = D.inbox[id].findIndex((q) => q.id === n);
   if (i < 0) return;
   const [q] = D.inbox[id].splice(i, 1);
-  if (q.ask === 'office') a.sign ? sign(S, id) : refuse(S, id);
+  if (q.ask === 'office') a.sign ? sign(S, id, a.why) : refuse(S, id);
   else if (q.ask === 'favour') answerFavour(S, id, q, a.yes);
   else if (q.ask === 'question') {
     if (a.say && claim(S, id, q.from, a.say)) return;

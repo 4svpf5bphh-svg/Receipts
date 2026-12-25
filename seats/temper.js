@@ -18,8 +18,8 @@ export const TEMPER = {
 export const SIGNS = {
   prior: -1.7, early: -2.6, twice: 1.25, never: 0.4, named: 0.15, missed: -0.4, silent: 0.1,
   stop: 1.35, stopHurt: 1.1, landed: 0.2, landedSoft: 0, car: 1.35, carSoft: 0.1, drove: 1.9, droveSoft: 0.2, truck: 0.9, truckPaid: 0.35, tag: 0.2,
-  off: 1.1, offNamed: 0.8, home: 0.8, packed: 0.8, packedLocks: 0, packedLate: 0.85, open: -0.15, caught: 0.8, clean: 0,
-  phone: 1.8, lid: 0.1, light: -0.1, boast: 0, kept: -0.15, broke: 0.15, word: 0, guilty: 0.5, cleared: -0.2, buried: -0.3, owned: 2.6
+  off: 1.1, offNamed: 0.8, home: 0.8, packed: 0.8, packedLocks: 0, packedLate: 0.85, open: -0.15, caught: 0.8, caughtLocks: 0.35, clean: 0,
+  phone: 1.8, lid: 0.1, light: -0.1, boast: 0, kept: -0.15, broke: 0.15, word: 0, guilty: 0.5, cleared: -0.2, buried: -0.3, owned: 2.6, picture: 1.6
 };
 // What things are worth to them, and how sure things make them. One is about ten dollars, or ten dollars' worth of trouble.
 export const W = {

@@ -1,0 +1,44 @@
+// One new thing on each show, told on the morning that you need it.
+import { BIG, T } from '../rules/table.js';
+import { holidayName, lastNight, the, when } from './calendar.js';
+import { num } from './people.js';
+
+export const lessons = (pg) =>
+  ({
+    1: ['He owes you one', ['Who wins is decided before the bell. In this first week, whoever loses is owed one back, on a big night that they pick. It goes on a poster, with a promise on the back.', 'There are five big nights. If three of them fall through, there’s no company, and everybody in it is finished.']],
+    2: ['The booker wants a word', ['He’ll see each of you alone, today or tomorrow. He says that you’re the only one. You aren’t.', 'If you aren’t in a match, you might have the tin, the truck or the referee’s shirt.']],
+    3: ['Let’s bank it', ['After some shows you can vote to put the tin in the bank. It’s safe there, and nobody can borrow from it.', 'From tonight you stop for coffee on the way. One of you goes in. The other one has got the car.']],
+    4: ['The first big night', ['There are two names on the poster. If either of them isn’t there, or somebody stops it, or there’s no ring, it falls through.', 'There’s a man in the door today. Everybody owes somebody $' + T.due[4] + '. If you can’t pay, you don’t go on.', 'The three of you who aren’t wrestling can ruin it. So can the two who are.']],
+    5: ['Wrestlers’ court', ['Once a season you can take somebody to court. Tonight’s referee is the judge, and everybody votes.', 'It’s a barn tonight. No ring, and the two of you each write down who won.']],
+    6: ['Somebody can go', ['From tonight, somebody who has signed can drive off from the garage, if their night has fallen through and their case has been packed for two nights.', 'They need enough in the car. The tin counts, and the truck, and the belt. So does whoever they’re sitting next to.']],
+    7: ['Tag night', ['It isn’t a big one. You’ve got a partner, and at some point you’ll be reaching for a hand.']],
+    8: ['Home for ' + holidayName(), ['Tonight you can say that you’d like to go home for ' + holidayName() + '. There are two seats on the bus. It mends everything, but you miss the show, and it’s a big one.']],
+    9: [holidayName() + ' Day', ['It’s the last big night. Everybody’s paid double.', 'Afterwards you choose two people for Loser Leaves Town. Anybody who signed can own up first, and fight for their place.']],
+    10: [lastNight(), ['There’s one more show. At midnight the owner reads out a letter from the National, with the name of everybody who signed.', 'Whatever you owe, you need it by then. What’s in the bank is shared out first.']]
+  })[pg.day];
+
+const winter = ['St Orrin has put up the Christmas lights. Half of them say Merry.', 'The Lakes are frozen. Somebody has driven a car on to one of them for a bet.', 'Port Calder, and it’s raining sideways. The whole town smells of fish and rope.', 'Halloway has one street, and it goes round.', 'Dry Fork has one road, one motel and one bar, and the bar’s somebody’s front room.', 'Port Calder smells of fish and rope again. The wind has changed ends.', 'In St Orrin, the other half says Merry as well.', 'The Lakes are still frozen. The car’s still there.', 'Port Calder has put a paper crown on the statue of the harbourmaster.', 'St Orrin is counting down to midnight. The clock over the door has stopped.'];
+const spring = ['St Orrin has taken down the Christmas lights, except for one that nobody can reach. It says M.', 'The lakes have thawed. There’s a man out in a rowing boat, looking over the side for a car.', 'Port Calder, and it’s raining straight down, for a change. The whole town smells of fish and paint.', 'Somebody in Halloway has painted a handle on the door that’s painted on.', 'Dry Fork has a second bar now. It’s the same front room, with a curtain down the middle.', 'Port Calder has painted all its boats blue. There was some left over, and the harbourmaster has got it.', 'There are lambs on the road into St Orrin. They were there first, and they know it.', 'The man in the rowing boat has found the car. He doesn’t know what to do next.', 'Easter Sunday in Port Calder. Somebody has given the harbourmaster ears.', 'Easter Monday in St Orrin. The clock over the door is going again. It’s an hour out.'];
+export const townLine = (day) => when(winter, spring)[day - 1];
+
+// The three things that somebody needs before they start.
+export const premise = () => [
+  ['Seven of you, and one tin', 'Ten shows, up and down the coast in four cars. You all want the company to last until ' + lastNight() + '. At least, that’s what you’ve all said.'],
+  ['Somebody’s selling it', 'The booker wants the company gone, and he’ll ask every one of you to help. Anybody who signs gets $' + T.sign + ', and a reason to want a big night to go wrong.'],
+  ['So watch', 'A bad landing. A flat tyre. A referee who saw something. Any of it could be bad luck. Work out who isn’t unlucky, before it’s your turn to go in for the coffees.']
+];
+// Everything on one page, for whoever wants it. It says what a thing is, and never what to do about it.
+export const help = () => [
+  ['How it ends', 'You want to be here at midnight on ' + lastNight() + ', owing nobody, with whatever you came for. If three big nights fall through, the company’s finished, and so is everybody still in it.'],
+  ['Big nights', num(BIG.length)[0].toUpperCase() + num(BIG.length).slice(1) + ' of them, from ' + the(BIG[0]) + ' to ' + the(BIG.at(-1)) + '. The two names on the poster both have to be there, fit, and allowed to finish. There has to be a ring.'],
+  ['The promise', 'Whoever beat you in the first week owes you one. On the night, you’re booked to win and they’re meant to lie down. Only the two of you know if they mean to.'],
+  ['Signing', 'You get $' + T.sign + ', and a night that he wants ruined. Once it has been, you can ring the National from the garage. They’ve got one job. Anybody else who signed is read out on ' + lastNight() + '.'],
+  ['Driving off', 'From show ' + T.go + '. Your night has fallen through, your case has been packed for ' + num(T.packed) + ' nights, you still have your one call, there’s somebody at the counter getting the coffees, and there’s enough in the car.'],
+  ['What’s in the car', 'The tin, $' + T.keys + ' for the truck, $' + T.belt + ' for the belt, and your own money. The National wants less if people come to see you, and less for every night that has fallen through.'],
+  ['Over and Word', 'Over is how much people want to see you. It’s worth $' + T.payOver + ' a show for each point. Word is how much your promise is worth. It settles who gets the tin when it’s close.'],
+  ['The tin, the truck and the shirt', 'Whoever isn’t wrestling has one. You vote on the tin. The two on top choose the referee. The booker gives the keys to whoever’s left.'],
+  ['Sore places', 'A bad landing on somewhere that’s already sore, and you miss the next show. It only mends if you’ve got a bed to yourself on a night when you haven’t wrestled.'],
+  ['The owner', 'One call each, from show ' + T.garage + '. She’ll have one case opened in front of everybody in the morning. If you’ve used it on her, you can’t ring the National.'],
+  ['Owning up', 'If you’ve signed, you can say so before the last night. You give the money back, and you’re in Loser Leaves Town. Win it, and she tears your name off the letter.'],
+  ['Money', 'Someone wants paying before shows 4, 6 and 9. You can borrow from the tin if whoever has it says yes, or from the booker, who’ll want a favour.']
+];
