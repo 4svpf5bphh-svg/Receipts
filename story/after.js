@@ -66,3 +66,5 @@ export function news(S) {
   return out.slice(0, 2);
 }
 export const REASON = { called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
+// How you look in the motel mirror.
+export const shape = (n) => (n >= 75 ? 'Your body’s in good shape.' : n >= 55 ? 'You’re sore, but you’ll do.' : n >= 38 ? 'You’re in a bad way.' : 'You can hardly get your coat on.');

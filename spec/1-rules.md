@@ -11,15 +11,17 @@ The year is four tours of six shows. **Only the first tour is built.** Whoever h
 ## A show
 1. **The town.** What the crowd likes, who's refereeing, and if you're booked to win.
 2. **Somebody wants a word.** At most one, and it's free.
-3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and swapping moves are free.
-4. **The match.** Two choices of what to show the crowd, then the finish.
+3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free.
+4. **The match.** Show them something. The other one does something, and you’ve three ways to answer it. Show them something else. Then the finish.
 5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.**
 
 ## The scores
 Over, Office and Word get you up the line, on the winning side, and out of trouble. Body under 22 means that the doctor stops you. Burnout over 65 makes you careless. Money pays for boots, beds and debts.
 
 ## Moves
-Four slots: workhorse, crowd spot, dirty trick, finisher. You learn new ones from the others. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
+Four sorts: workhorse, crowd spot, dirty trick, finisher. You start with two of each of the first three, and learn more from the others. In the ring you’re shown whichever ones that town would like best, and not the one you’ve just done. You choose your own finisher. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
+
+In the middle of the match, the other one does something of their own. There are 38: three for each wrestler, one for each town, and some for the referees, the cage and the belt. You never get the same one twice until you’ve had them all.
 
 ## Babyfaces and heels
 You choose at the start. Be seen being friendly with the other side, and it costs you with the crowd, and maybe in court. Dirty tricks suit heels.

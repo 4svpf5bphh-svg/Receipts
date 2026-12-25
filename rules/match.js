@@ -1,12 +1,14 @@
-// A match. Two rounds where you choose what to show them, then the finish, where somebody has to lie down.
-import { chance, clamp, pick, roll } from './dice.js';
-import { MOVES } from './moves.js';
+// A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
+import { chance, clamp, pick, roll, weighted } from './dice.js';
+import { BASICS, MOVES, SLOTS } from './moves.js';
+import { MOMENTS } from './moments.js';
 import { SHOWS, T } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
   accuse, both, change, even, grudge, injure, isHurt, log, me, odds, oweFavour, power, promised, receipt, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
+import { settleBout } from './result.js';
 import { keeps } from '../seats/mind.js';
 
 const work = (id) => TEMPER[id].work;
@@ -15,7 +17,7 @@ export function startMatch(S) {
   const x = rival(b, 'you');
   const p = me(S);
   const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === 'you' ? 'win' : 'lose', title: !!b.title, pos: b.pos });
-  m.meter = 5 + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
+  m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
   m.clean = !!promised(S, x, 'you', 'clean') || !!promised(S, 'you', x, 'clean');
   // Somebody with a receipt on you will use it, unless they gave their word.
   const angry = receipt(S, x, 'you') || S.like[x].you <= -3;
@@ -26,6 +28,13 @@ export function startMatch(S) {
 function add(S, k, more = {}) {
   S.match.log.push({ k, r: Math.floor(roll(S) * 1000), ...more });
 }
+// How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
+function danger(S, mv) {
+  const p = me(S), hurt = !!mv.part && isHurt(S, 'you', mv.part);
+  const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
+  return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + 0.12) : risk, less: hurt && !p.pilled ? 0.7 : 1 };
+}
+const dirt = (S, pop, liked) => pop * (me(S).side === 'heel' ? 1.3 : liked ? 0.8 : 0.4);
 // What a move would do for you tonight, before you choose it. The screen shows all of this.
 export function preview(S, id) {
   const mv = MOVES[id], p = me(S);
@@ -33,13 +42,74 @@ export function preview(S, id) {
   const liked = mv.style === S.card.style;
   const again = S.match?.used.includes(id) ? 0.5 : 1;
   let pop = mv.pop * seen * again * (liked ? T.taste : 1);
-  if (mv.style === 'dirty') pop *= p.side === 'heel' ? 1.3 : liked ? 0.8 : 0.4;
-  let risk = mv.risk * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
-  if (mv.part && isHurt(S, 'you', mv.part)) {
-    risk = Math.min(0.75, risk * 3 + 0.12);
-    pop *= p.pilled ? 1 : 0.7;
+  if (mv.style === 'dirty') pop = dirt(S, pop, liked);
+  const { hurt, risk, less } = danger(S, mv);
+  return { pop: Math.round(pop * less), risk, liked, seen: seen < 1, hurt, part: mv.part };
+}
+// What you've got for tonight: out of everything you know, whatever this crowd would like best. Your finisher's always the one you chose.
+export function kit(S) {
+  const p = me(S), all = [...new Set([...p.moves, ...BASICS])], used = S.match?.used || [];
+  const worth = (id) => preview(S, id).pop * (1 - preview(S, id).risk * 1.8);
+  const best = (slot) => {
+    const own = all.filter((id) => MOVES[id].slot === slot), fresh = own.filter((id) => !used.includes(id));
+    return (fresh.length ? fresh : own).sort((a, b) => worth(b) - worth(a))[0];
+  };
+  return { ...Object.fromEntries(SLOTS.slice(0, 3).map((k) => [k, best(k)])), fin: p.slots.fin };
+}
+// Something that they do, and that you've got to answer. You won't see the same one twice until you've seen them all.
+function moment(S) {
+  const m = S.match, seen = (S.moments ??= []), show = SHOWS[S.show - 1];
+  const fits = (k) => {
+    const w = MOMENTS[k];
+    return (!w.who || w.who === m.x) && (!w.town || w.town === show.town) && (!w.ref || w.ref === S.card.ref) && (!w.cage || (S.card.cage && m.title)) && (!w.title || m.title);
+  };
+  const list = Object.keys(MOMENTS).filter(fits), fresh = list.filter((k) => !seen.includes(k));
+  m.moment = weighted(S, (fresh.length ? fresh : list).map((k) => [k, MOMENTS[k].often || 1]));
+  seen.push(m.moment);
+  m.phase = 'answer';
+  add(S, 'moment', { id: m.moment });
+}
+// The three things you could do about it.
+export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
+  const liked = o.style === S.card.style, { hurt, risk, less } = danger(S, o), p = me(S);
+  const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
+  return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
+});
+// The referee's looking, or he isn't.
+function caught(S, dq) {
+  S.match.dirty = 1;
+  if (me(S).side === 'face') change(S, 'you', 'over', -2);
+  const eye = { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (dq - 0.05);
+  if (S.card.cage || S.bribe === 'you' || !chance(S, eye)) return false;
+  add(S, 'caught');
+  return true;
+}
+function answer(S, k) {
+  const m = S.match, x = m.x, o = answers(S)[k];
+  if (!o) throw new Error('No such answer');
+  const good = !o.p || chance(S, o.p);
+  if (chance(S, o.risk)) {
+    add(S, 'wrong', { id: m.moment });
+    m.meter += o.pop * T.loud * 0.3;
+    hurtMe(S, o.part);
+  } else {
+    m.meter += o.pop * T.loud * (good ? 1 : 0.35);
+    add(S, 'answer', { id: m.moment, i: +k, good });
+    if (!good) change(S, 'you', 'body', -4);
+    else {
+      for (const s of ['body', 'office', 'word']) if (o[s]) change(S, 'you', s, o[s]);
+      if (o.hit) change(S, x, 'body', -o.hit);
+    }
+    if (o.like) warm(S, x, 'you', o.like);
+    if (o.style === 'dirty' && caught(S, 0.08)) return end(S, { winner: x, how: 'dq' });
   }
-  return { pop: Math.round(pop), risk, liked, seen: seen < 1, hurt: !!mv.part && isHurt(S, 'you', mv.part), part: mv.part };
+  if (tooHurt(S)) return end(S, { winner: x, how: 'stop' });
+  m.phase = 'two';
+}
+function tooHurt(S) {
+  if (S.card.ref !== 'dot' || S.card.cage || me(S).body >= 12) return false;
+  add(S, 'stopped');
+  return true;
 }
 function theirTurn(S, n) {
   const m = S.match, x = m.x;
@@ -50,15 +120,18 @@ function theirTurn(S, n) {
     if (chance(S, 0.18)) hurtMe(S, 'neck');
     even(S, x, 'you');
     log(S, { k: 'stiff', by: x, on: 'you' });
+    m.phase = 'two';
     return;
   }
   if (m.reckless && !m.clean && chance(S, m.reckless)) {
     add(S, 'clumsy');
     hurtMe(S, pick(S, ['back', 'neck', 'knees']));
     m.meter -= 3;
+    if (n === 1) m.phase = 'two';
     return;
   }
   m.meter += work(x) * 0.55;
+  if (n === 1) return moment(S);
   add(S, 'theirs', { n });
 }
 function hurtMe(S, part) {
@@ -66,7 +139,8 @@ function hurtMe(S, part) {
   add(S, 'hurt', { part });
 }
 export function round(S, k) {
-  const m = S.match, p = me(S), x = m.x;
+  const m = S.match, x = m.x;
+  if (m.phase === 'answer') return answer(S, k);
   if (k === 'receipt') {
     add(S, 'receipt');
     change(S, x, 'body', -12);
@@ -75,14 +149,14 @@ export function round(S, k) {
     m.meter += 6;
     m.gave = 1;
   } else {
-    const id = p.slots[k], mv = MOVES[id], v = preview(S, id);
+    const id = kit(S)[k], mv = MOVES[id], v = preview(S, id);
     m.used.push(id);
     if (chance(S, v.risk)) {
       add(S, 'wrong', { id });
-      m.meter += v.pop * 0.3;
+      m.meter += v.pop * T.loud * 0.3;
       hurtMe(S, mv.part);
     } else {
-      m.meter += v.pop;
+      m.meter += v.pop * T.loud;
       add(S, 'move', { id, v: v.liked ? 'liked' : v.seen ? 'seen' : 'ok' });
       if (mv.rest) change(S, 'you', 'body', mv.rest);
       if (mv.office) change(S, 'you', 'office', mv.office);
@@ -93,25 +167,12 @@ export function round(S, k) {
         accuse(S, 'you', 'reckless', x, 2);
         add(S, 'theyhurt');
       }
-      if (mv.style === 'dirty') {
-        m.dirty = 1;
-        if (p.side === 'face') change(S, 'you', 'over', -2);
-        // The referee's looking, or he isn't.
-        const eye = { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (mv.dq - 0.05);
-        if (!S.card.cage && S.bribe !== 'you' && chance(S, eye)) {
-          add(S, 'caught');
-          return end(S, { winner: x, how: 'dq' });
-        }
-      }
+      if (mv.style === 'dirty' && caught(S, mv.dq)) return end(S, { winner: x, how: 'dq' });
     }
   }
-  if (S.card.ref === 'dot' && !S.card.cage && p.body < 12) {
-    add(S, 'stopped');
-    return end(S, { winner: x, how: 'stop' });
-  }
+  if (tooHurt(S)) return end(S, { winner: x, how: 'stop' });
   if (m.phase === 'one') {
     theirTurn(S, 1);
-    m.phase = 'two';
   } else {
     theirTurn(S, 2);
     finish(S);
@@ -126,7 +187,7 @@ function finish(S) {
     const id = me(S).slots.fin, v = preview(S, id);
     m.fin = v.pop;
     m.used.push(id);
-    m.meter += v.pop;
+    m.meter += v.pop * T.loud;
     add(S, 'myfin', { id });
   } else if (promised(S, m.x, 'you', 'lie') && keeps(S, m.x)) {
     m.phase = 'gift';
@@ -140,7 +201,8 @@ function finish(S) {
   }
   m.b = b.pos;
 }
-const edge = (S) => ['work', 'spot', 'trick', 'fin'].reduce((t, k) => t + MOVES[me(S).slots[k]].edge, 0) * 0.55;
+// The best that you know of each sort. It all comes back to you when it's real.
+const edge = (S) => SLOTS.reduce((t, k) => t + Math.max(...(k === 'fin' ? [me(S).slots.fin] : [...me(S).moves, ...BASICS].filter((id) => MOVES[id].slot === k)).map((id) => MOVES[id].edge)), 0) * 0.55;
 export function fightOdds(S, extra = 0) {
   const x = S.match.x;
   return odds(power(S, 'you') + edge(S) + extra + (S.bribe === 'you' ? 10 : 0), power(S, x) + work(x) * 0.5 + (S.bribe === x ? 10 : 0));
@@ -238,86 +300,4 @@ function end(S, r) {
   // The crowd remembers what it saw last time.
   for (const k in p.used) if (!m.used.includes(k)) p.used[k] = Math.max(0, p.used[k] - 1);
   for (const k of new Set(m.used)) p.used[k] = (p.used[k] || 0) + 1;
-}
-// What a result does to the two of them. It's the same for you as it is for anybody.
-export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
-  const loser = winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
-  const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout };
-  for (const id of [b.a, b.b]) {
-    const mine = id === 'you', p = S.people[id];
-    let over = ((stars - 2.4) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
-    if (!mine) over = over * 0.5 + (TEMPER[id].over - p.over) * 0.08;
-    change(S, id, 'over', over);
-    change(S, id, 'body', -T.wear[b.pos] * (TEMPER[id]?.wears || 1) - (b.title && S.champ === id ? 4 : 0));
-    change(S, id, 'burn', mine ? T.tired + (S.champ === id ? 4 : 0) : 6);
-    if (how === 'shoot' && !gave && winner === id && shooter === id) change(S, id, 'over', 6);
-    if (id !== shooter) change(S, id, 'office', id === loser && how === 'pin' ? 3 : 2);
-    if (mine && stars >= 3.5) change(S, id, 'office', 2);
-    if (!mine) change(S, id, 'office', (TEMPER[id].office - p.office) * 0.1);
-  }
-  if (shooter) {
-    const other = shooter === b.a ? b.b : b.a;
-    if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
-    else {
-      change(S, shooter, 'office', how === 'dq' ? -7 : -11);
-      change(S, shooter, 'word', how === 'dq' ? -3 : -6);
-      S.people[shooter].marks.refused = S.show;
-      if (how !== 'dq') accuse(S, shooter, 'shoot', other, 3);
-      grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
-      if (promised(S, shooter, other, 'stay')) {
-        res.lied = 1;
-        change(S, shooter, 'word', -6);
-        warm(S, other, shooter, -2);
-      }
-    }
-  } else if (how === 'pin') {
-    change(S, loser, 'word', 1);
-    if (promised(S, loser, winner, 'stay')) {
-      warm(S, winner, loser, 1);
-      oweFavour(S, winner, loser, 'stay');
-      res.kept = 1;
-    }
-  }
-  if (promised(S, b.win, b.lose, 'lie') && winner === b.win) {
-    // Gave their word that they'd lie down, and didn't.
-    grudge(S, b.lose, b.win, 'lie');
-    accuse(S, b.win, 'word', b.lose, 2);
-    log(S, { k: 'lied', by: b.win, to: b.lose });
-  }
-  if (b.title && (how === 'pin' || how === 'shoot') && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
-  S.results.push(res);
-  return res;
-}
-export function crown(S, id, from, how, vacant) {
-  if (!vacant && how === 'pin') S.people[from].marks.rematch = S.show + 3;
-  if (S.champ) delete S.people[S.champ].marks.stood;
-  delete S.people[id].marks.stood;
-  S.champ = id;
-  S.run = 0;
-  S.wonAt = S.show;
-  if (id === 'you') me(S).marks.won = 1;
-  log(S, { k: 'crown', who: id, from: vacant ? null : from, how });
-}
-export function simulate(S, b) {
-  const L = b.lose, W = b.win, pa = S.people[b.a], pb = S.people[b.b];
-  let r = { winner: W, how: 'pin' };
-  const lay = promised(S, W, L, 'lie');
-  if (lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
-  else if (S.plans[L] === 'shoot') {
-    const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
-    r = { winner: chance(S, p) ? L : W, how: 'shoot', shooter: L };
-  } else if (b.title && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
-  const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
-  for (const id of [b.a, b.b]) {
-    const o = rival(b, id);
-    if (TEMPER[id].reckless && chance(S, TEMPER[id].reckless)) {
-      injure(S, o, pick(S, ['back', 'knees', 'neck']));
-      grudge(S, o, id, 'hurt');
-      accuse(S, id, 'reckless', o, 2);
-    } else if (receipt(S, id, o)) {
-      change(S, o, 'body', -9);
-      even(S, id, o);
-    }
-  }
-  return settleBout(S, b, { ...r, stars: Math.round(clamp(m, 8, 98) / 10) / 2 });
 }

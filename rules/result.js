@@ -1,0 +1,91 @@
+// What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
+import { chance, clamp, pick, roll } from './dice.js';
+import { SHOWS, T } from './table.js';
+import { TEMPER } from '../seats/temper.js';
+import { accuse, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
+import { rival } from './booker.js';
+import { keeps } from '../seats/mind.js';
+
+const work = (id) => TEMPER[id].work;
+// What a result does to the two of them. It's the same for you as it is for anybody.
+export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
+  const loser = winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
+  const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout };
+  for (const id of [b.a, b.b]) {
+    const mine = id === 'you', p = S.people[id];
+    let over = ((stars - 2.4) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
+    if (!mine) over = over * 0.5 + (TEMPER[id].over - p.over) * 0.08;
+    change(S, id, 'over', over);
+    change(S, id, 'body', -T.wear[b.pos] * (TEMPER[id]?.wears || 1) - (b.title && S.champ === id ? 4 : 0));
+    change(S, id, 'burn', mine ? T.tired + (S.champ === id ? 4 : 0) : 6);
+    if (how === 'shoot' && !gave && winner === id && shooter === id) change(S, id, 'over', 6);
+    if (id !== shooter) change(S, id, 'office', id === loser && how === 'pin' ? 3 : 2);
+    if (mine && stars >= 3.5) change(S, id, 'office', 2);
+    if (!mine) change(S, id, 'office', (TEMPER[id].office - p.office) * 0.1);
+  }
+  if (shooter) {
+    const other = shooter === b.a ? b.b : b.a;
+    if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
+    else {
+      change(S, shooter, 'office', how === 'dq' ? -7 : -11);
+      change(S, shooter, 'word', how === 'dq' ? -3 : -6);
+      S.people[shooter].marks.refused = S.show;
+      if (how !== 'dq') accuse(S, shooter, 'shoot', other, 3);
+      grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
+      if (promised(S, shooter, other, 'stay')) {
+        res.lied = 1;
+        change(S, shooter, 'word', -6);
+        warm(S, other, shooter, -2);
+      }
+    }
+  } else if (how === 'pin') {
+    change(S, loser, 'word', 1);
+    if (promised(S, loser, winner, 'stay')) {
+      warm(S, winner, loser, 1);
+      oweFavour(S, winner, loser, 'stay');
+      res.kept = 1;
+    }
+  }
+  if (promised(S, b.win, b.lose, 'lie') && winner === b.win) {
+    // Gave their word that they'd lie down, and didn't.
+    grudge(S, b.lose, b.win, 'lie');
+    accuse(S, b.win, 'word', b.lose, 2);
+    log(S, { k: 'lied', by: b.win, to: b.lose });
+  }
+  if (b.title && (how === 'pin' || how === 'shoot') && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
+  S.results.push(res);
+  return res;
+}
+export function crown(S, id, from, how, vacant) {
+  if (!vacant && how === 'pin') S.people[from].marks.rematch = S.show + 3;
+  if (S.champ) delete S.people[S.champ].marks.stood;
+  delete S.people[id].marks.stood;
+  S.champ = id;
+  S.run = 0;
+  S.wonAt = S.show;
+  if (id === 'you') me(S).marks.won = 1;
+  log(S, { k: 'crown', who: id, from: vacant ? null : from, how });
+}
+export function simulate(S, b) {
+  const L = b.lose, W = b.win, pa = S.people[b.a], pb = S.people[b.b];
+  let r = { winner: W, how: 'pin' };
+  const lay = promised(S, W, L, 'lie');
+  if (lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
+  else if (S.plans[L] === 'shoot') {
+    const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
+    r = { winner: chance(S, p) ? L : W, how: 'shoot', shooter: L };
+  } else if (b.title && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+  const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
+  for (const id of [b.a, b.b]) {
+    const o = rival(b, id);
+    if (TEMPER[id].reckless && chance(S, TEMPER[id].reckless)) {
+      injure(S, o, pick(S, ['back', 'knees', 'neck']));
+      grudge(S, o, id, 'hurt');
+      accuse(S, id, 'reckless', o, 2);
+    } else if (receipt(S, id, o)) {
+      change(S, o, 'body', -9);
+      even(S, id, o);
+    }
+  }
+  return settleBout(S, b, { ...r, stars: Math.round(clamp(m, 8, 98) / 10) / 2 });
+}

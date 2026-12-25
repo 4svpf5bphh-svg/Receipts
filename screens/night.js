@@ -1,8 +1,10 @@
 // Where you sleep, who you ride with, and what happens on the way.
 import { T } from '../rules/table.js';
-import { crossed } from '../rules/night.js';
+import { crossed, wakeUp } from '../rules/night.js';
+import { shape } from '../story/after.js';
+import { PART } from '../story/moves.js';
 import { ALONE, DRIVE, WORDS } from '../story/scenes.js';
-import { fill, N, names, turn, WHO } from '../story/people.js';
+import { and, fill, N, names, turn, WHO } from '../story/people.js';
 import { BIG } from '../story/company.js';
 import { btn, draw, face, head, item, mug, place, ps, row } from './ui.js';
 import { did, stages } from './play.js';
@@ -14,8 +16,12 @@ stages.night = (S) => S2[S.night.step](S);
 function where(S) {
   const n = S.night, p = S.people.you;
   place('motel');
-  const opt = (k, t, sub) => row('k', t, sub, k, { off: p.cash < T.cost[k], end: T.cost[k] ? '$' + T.cost[k] : 'Free' });
-  draw(head('After the show', `You’ve got $${p.cash}`) + '<h2>Where are you sleeping?</h2><div class="list">' +
+  const opt = (k, t, sub) => {
+    const w = wakeUp(S, k), low = w.body < T.doctor;
+    return row('k', t, `${sub}<strong class="${low ? 'bad' : ''}">Body ${p.body} to ${w.body}. Burnout ${p.burn} to ${w.burn}</strong>`, k, { off: p.cash < T.cost[k], end: T.cost[k] ? '$' + T.cost[k] : 'Free' });
+  };
+  const hurt = Object.keys(p.hurt).filter((k) => p.hurt[k]).map((k) => PART[k]);
+  draw(head('After the show', `You’ve got $${p.cash}`) + `<h2>Where are you sleeping?</h2><div class="shape"><p class="small">${shape(p.body)}${hurt.length ? ` Your ${and(hurt)} ${hurt.length > 1 || hurt[0] === 'knees' ? 'are' : 'is'} hurt.` : ''}${p.pilled ? ' The pill wears off by the morning.' : ''}</p><div class="meter body"><i style="width:${Math.max(2, p.body)}%"></i></div><p class="small dim">A match takes 10 to 20 off your body. Under ${T.doctor}, the doctor stops you.</p></div><div class="list">` +
     opt('bar', 'You aren’t. The bar’s open', `${n.bar.length ? names(n.bar.slice(0, 4)) + ` ${n.bar.length > 1 ? 'are' : 'is'} going. ` : ''}${S.burden === 'drink' ? 'You’d be on lemonade, and it’s a long night. Good for your friendships' : 'Good for your head and your friendships, and bad for your body'}`) +
     opt('motel', 'The motel', 'A bed. It’s the best thing for your body, and for anything that’s hurt') +
     opt('car', 'The car', 'It saves the money. You’ll feel it') + '</div>', { k: (k) => did({ do: 'sleep', k }) });

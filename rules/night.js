@@ -1,5 +1,5 @@
 // After the bell: getting paid, the people you owe, where you sleep, who you ride with, and what happens on the way.
-import { between, chance, pick, roll, shuffle } from './dice.js';
+import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
 import { NPCS, SHOWS, T } from './table.js';
 import {
   accuse, both, change, grudge, injure, log, me, oweFavour, receipt
@@ -80,13 +80,19 @@ export function payBill(S, k) {
 export function openNight(S) {
   S.night = { ...whereTonight(S), step: 'where' };
 }
+// How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
+export function wakeUp(S, k) {
+  const p = me(S), pill = p.pilled ? T.pill.after - p.pills * 5 : 0, c = (n) => clamp(n, 0, 100);
+  return { body: c(c(p.body + T.heal[k]) + pill), burn: c(c(p.burn + easeOf(S, k)) + (p.pilled ? 8 : 0)) };
+}
+// A night at the bar is less of a rest when you can't have what everybody else is having.
+const easeOf = (S, k) => (k === 'bar' && S.burden === 'drink' ? T.sober : T.ease[k]);
 export function sleep(S, k) {
   const p = me(S), n = S.night;
   n.where = k;
   change(S, 'you', 'cash', -T.cost[k]);
   change(S, 'you', 'body', T.heal[k]);
-  // A night at the bar is less of a rest when you can't have what everybody else is having.
-  change(S, 'you', 'burn', k === 'bar' && S.burden === 'drink' ? T.sober : T.ease[k]);
+  change(S, 'you', 'burn', easeOf(S, k));
   p.hung = 0;
   if (k === 'bar') {
     p.hung = 1;

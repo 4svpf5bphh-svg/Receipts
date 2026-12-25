@@ -12,6 +12,8 @@ import { billOffers, dueNow } from '../rules/night.js';
 import { reason } from '../rules/booker.js';
 import { SCENES } from '../rules/scenes.js';
 import { MOVES } from '../rules/moves.js';
+import { MOMENTS } from '../rules/moments.js';
+import { MOMENT } from '../story/moments.js';
 import { NPCS, SHOWS } from '../rules/table.js';
 import { between, FLAGS, hello, label, outcome, regard } from '../story/talk.js';
 import { approachText, bookerLabel, bookerSays, micLabel, micSays, pillSays, refSays } from '../story/office.js';
@@ -111,5 +113,19 @@ test('the companies are only named in one file, and no file is too long', () => 
       assert.ok(t.split('\n').length <= 325, `${dir}/${f} is too long`);
       if (f !== 'company.js' && dir !== 'tests') assert.ok(!/NWL|Titan|National Wrestling/.test(t), `${dir}/${f} names a company`);
     }
+  }
+});
+test('everything that they can do to you has its three answers, and all of it can be read out', () => {
+  assert.deepEqual(Object.keys(MOMENT).sort(), Object.keys(MOMENTS).sort());
+  for (const [k, m] of Object.entries(MOMENTS)) {
+    const w = MOMENT[k], say = (t, max) => ok(fill(t, { X: m.who || 'birdie' }), k, max);
+    say(w.t, 150);
+    assert.equal(w.a.length, 3);
+    m.a.forEach((o, i) => {
+      assert.equal(w.a[i].length, o.odds ? 3 : 2, `${k} answer ${i}`);
+      assert.equal(!!o.risk, !!o.part, k);
+      say(w.a[i][0], 32);
+      w.a[i].slice(1).forEach((t) => say(t, 150));
+    });
   }
 });

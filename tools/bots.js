@@ -5,7 +5,7 @@ import { REPLIES } from '../rules/approach.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/night.js';
 import { SCENES } from '../rules/scenes.js';
-import { endings, preview } from '../rules/match.js';
+import { answers, endings, kit, preview } from '../rules/match.js';
 import { NPCS, T } from '../rules/table.js';
 import { SLOTS } from '../rules/moves.js';
 import { GOODS } from '../rules/shop.js';
@@ -91,9 +91,13 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'match') {
       const m = S.match;
       if (m.phase === 'over') return { do: 'ok' };
+      if (m.phase === 'answer') {
+        const l = answers(S);
+        return { do: 'round', k: random ? Math.floor(r() * l.length) : l.map((o, i) => [i, o.pop * (o.p ? 0.35 + 0.65 * o.p : 1) * (1 - o.risk * 1.8) + (o.body || 0) + (o.like || 0) * 2 + (o.office || 0) * 2]).sort((a, b) => b[1] - a[1])[0][0] };
+      }
       if (m.phase === 'one' || m.phase === 'two') {
         if (random) return { do: 'round', k: rnd(r, ['work', 'spot', 'trick']) };
-        return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, p.slots[k]).pop * (1 - preview(S, p.slots[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
+        return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, kit(S)[k]).pop * (1 - preview(S, kit(S)[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
       }
       const e = endings(S);
       if (random) return { do: 'last', k: rnd(r, e).k };

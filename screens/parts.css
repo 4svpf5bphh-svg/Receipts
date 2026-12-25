@@ -73,3 +73,4 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .beats.still p{animation:none}
 .four .row em{font:14px/1.2 "Libre Franklin",sans-serif;color:var(--dim)}
 .prop .item{width:110px;height:110px;margin:-6px auto}
+.row span strong{display:block;font-weight:600;color:#efe4c8;margin-top:3px}.row span strong.bad{color:#ff8d78}.shape p{margin:0 0 6px}.shape .meter{margin-bottom:6px}

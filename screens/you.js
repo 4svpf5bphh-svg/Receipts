@@ -1,5 +1,5 @@
 // Everything about you: what the scores mean, what you know, who you owe, and what you came for.
-import { MOVES, SLOTS } from '../rules/moves.js';
+import { BASICS, MOVES, SLOTS } from '../rules/moves.js';
 import { SHOWS } from '../rules/table.js';
 import { G, play } from '../solo/game.js';
 import { MOVE, PART, SLOT } from '../story/moves.js';
@@ -28,8 +28,8 @@ export function you(again) {
   if (!again) top(S);
   const hurt = Object.keys(p.hurt).filter((k) => p.hurt[k]);
   const moves = SLOTS.map((s) => {
-    const own = p.moves.filter((m) => MOVES[m].slot === s);
-    return `<div><p class="lab">${SLOT[s]}</p><div class="list">${own.map((m) => row('swap', MOVE[m].n, [STYLE[MOVES[m].style].word, risk(MOVES[m])].filter(Boolean).join('. '), m, { hot: p.slots[s] === m && own.length > 1, off: !can || own.length < 2 || p.slots[s] === m, end: own.length > 1 && p.slots[s] === m ? 'Using' : '' })).join('')}</div></div>`;
+    const own = [...p.moves, ...BASICS].filter((m) => MOVES[m].slot === s), choose = s === 'fin' && own.length > 1;
+    return `<div><p class="lab">${SLOT[s]}</p><div class="list">${own.map((m) => row('swap', MOVE[m].n, [STYLE[MOVES[m].style].word, risk(MOVES[m])].filter(Boolean).join('. '), m, { hot: choose && p.slots[s] === m, off: !can || !choose || p.slots[s] === m, end: choose && p.slots[s] === m ? 'Using' : '' })).join('')}</div></div>`;
   }).join('');
   const [t, d] = aim(p.agenda), items = Object.keys(p.items).map((k) => GOOD[k][0]), l = owed(S);
   draw(back('Back', 'shut') + `<h2>${cap(S.name)}</h2><p class="dim">${p.side === 'heel' ? 'A heel. They boo you' : 'A babyface. They cheer you'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p>` +
@@ -37,7 +37,7 @@ export function you(again) {
     (hurt.length ? `<p class="lab">Hurt: ${hurt.map((k) => PART[k]).join(', ')}. Go easy, or sleep in a bed</p>` : '') +
     (l.length ? `<div><p class="lab">Who owes who</p>${ps(l, 'small')}</div>` : '') +
     `<div class="table">${Object.entries(STATS).map(([k, [n, s]]) => `<p><b>${p[k]}</b><span><strong>${n}</strong>. ${s}</span><em></em></p>`).join('')}</div>` +
-    head('Your moves', can ? 'Tap one to use it' : '') + moves +
+    head('Your moves', '') + '<p class="dim small">In the ring you’re shown whichever ones that town would like best. You choose your finisher here, before the bell.</p>' + moves +
     (items.length ? `<p><span class="lab">In your bag</span> ${items.join(', ')}</p>` : '') +
     `<div class="two"><button class="link" data-a="sound">Sound: ${snd.state.mode}</button><button class="link" data-a="leave" style="text-align:right">Title page</button></div>`, {
     shut: go, sound: () => { snd.toggle(); you(1); }, leave: title, swap: (m) => { play({ do: 'swap', move: m }); you(1); }

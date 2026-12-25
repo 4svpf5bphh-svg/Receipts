@@ -3,7 +3,7 @@ import { outcome } from '../story/talk.js';
 import { approachText, bookerSays, micSays, pillSays, refSays } from '../story/office.js';
 import { billSaid } from '../story/after.js';
 import { WHO } from '../story/people.js';
-import { MOVE, SLOT } from '../story/moves.js';
+import { MOVE } from '../story/moves.js';
 import { MOVES } from '../rules/moves.js';
 import { btn, call, draw, face, place, ps, snd } from './ui.js';
 import { did, home, stages } from './play.js';
@@ -19,7 +19,7 @@ stages.said = (S) => {
     : s.kind === 'pill' ? pillSays(s.n) : s.kind === 'bill' ? billSaid(S, s) : outcome(S, s);
   if (s.kind === 'learnt' || (s.kind === 'mic' && s.good)) snd.hit('big');
   const [first, ...rest] = lines;
-  const extra = s.kind === 'learnt' ? `<p class="lab">${MOVE[s.move].n}: your ${SLOT[MOVES[s.move].slot].toLowerCase()} from now on</p>` : '';
+  const extra = s.kind === 'learnt' ? `<p class="lab">${MOVE[s.move].n}. ${MOVES[s.move].slot === 'fin' ? 'It’s your finisher from now on' : 'You’ll see it on nights when it suits the crowd'}</p>` : '';
   const body = `<p class="say">${first}</p>`;
   const faced = WHO[s.who] && !['you'].includes(s.who) && s.kind !== 'pill';
   draw((faced ? face(s.who, `<h3>${WHO[s.who].full}</h3>${body}`, look(S, s.who)) : body) + ps(rest) + extra + btn('ok', 'Go on'), {

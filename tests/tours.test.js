@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KINDS, play } from '../tools/bots.js';
 import { newGame, act } from '../rules/flow.js';
+import { wakeUp } from '../rules/night.js';
+import { MOMENTS } from '../rules/moments.js';
 import { twoAgendas } from '../rules/state.js';
 import { NPCS, SEATS, SHOWS } from '../rules/table.js';
 
@@ -63,4 +65,27 @@ test('trying is worth it: somebody going for the belt gets it far more often tha
   const climb = share('climber'), idle = share('idle');
   assert.ok(climb > 0.55 && climb < 0.92, 'climber ' + climb);
   assert.ok(idle < 0.12, 'idle ' + idle);
+});
+test('what you’re told about sleeping somewhere is what happens', () => {
+  let n = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    play(seed, 'casual', { each: (S) => {
+      if (S.stage !== 'night' || S.night.step !== 'where' || S.people.you.pilled) return;
+      for (const k of ['bar', 'motel', 'car']) {
+        const T2 = JSON.parse(JSON.stringify(S)), told = wakeUp(S, k);
+        T2.people.you.cash = 50;
+        act(T2, { do: 'sleep', k });
+        assert.deepEqual({ body: T2.people.you.body, burn: T2.people.you.burn }, told);
+        n++;
+      }
+    } });
+  }
+  assert.ok(n > 100);
+});
+test('nobody does the same thing to you twice in a tour', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const S = play(seed, 'casual'), l = S.moments || [];
+    assert.equal(new Set(l).size, l.length, l.join());
+    for (const k of l) assert.ok(MOMENTS[k]);
+  }
 });
