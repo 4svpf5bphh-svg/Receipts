@@ -1,0 +1,15 @@
+{
+  "name": "post-office-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Asynchronous turn-based game relay as a zero-dependency Cloudflare Worker with D1",
+  "scripts": {
+    "db:migrate:local": "wrangler d1 migrations apply post-office-local --local",
+    "dev": "wrangler dev --local",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
