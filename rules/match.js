@@ -93,13 +93,15 @@ export function fight(S, m, cards, shirt) {
   for (const [p, q] of [[w, l], [l, w]]) land(S, p, q, cards[p.id].land, r);
   const wrong = [w, l].filter((p) => r.falls[p.id].how === 'wrong');
   const up = cards[l.id].finish === 'up';
+  // Somebody who's looking out for trouble sometimes sees some that isn't there.
+  const scare = [w, l].some((p) => r.falls[p.id].how === 'big') && throwFor(S, 'looks|' + S.tonight.ref) < T.looks;
   const big = m.top && SHOWS[S.day].big,
     down = wrong.filter((p) => r.falls[p.id].out);
   if (big && shirt.stop !== 'stop' && !(shirt.stop === 'safe') && down.length) {
     // One of them can't get up. There isn't a finish, and the hall can see that there isn't.
     r.stopped = true;
     r.carried = down.map((p) => p.id);
-  } else if (big && (shirt.stop === 'stop' || (shirt.stop === 'safe' && wrong.length))) {
+  } else if (big && (shirt.stop === 'stop' || (shirt.stop === 'safe' && (wrong.length || scare)))) {
     r.stopped = true;
     // Stopped in time, so whoever it was will be all right for the next one.
     for (const p of down) {

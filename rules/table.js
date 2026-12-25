@@ -62,6 +62,7 @@ export const T = {
   wrong: 1 / 6, // something big goes wrong
   slip: 1 / 40, // even when you look after somebody
   wear: 0.4, // something big that landed still hurt
+  looks: 0.3, // something big that landed all right, and looked from where the referee was as if it hadn't
   clumsy: 1 / 6, // a hand missed on tag night
   miscall: 0.08, // a count that was wrong and wasn't meant to be
   miscount: 0.2,

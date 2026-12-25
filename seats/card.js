@@ -128,7 +128,7 @@ function stop(pg, mind, w) {
   const both = 0.24;
   if (-V + told - blame(pg, W.stop) + jitter(pg, 'stop', 0.4) > Math.max(0, -V * both)) return 'stop';
   if (V < 0) return 'safe';
-  return V < 1.5 && luck(pg, 'mercy') < 0.25 * t.care ? 'safe' : 'let';
+  return V < 1.5 && luck(pg, 'mercy') < 0.35 * t.care ? 'safe' : 'let';
 }
 function lean(pg, mind) {
   const me = pg.me,
