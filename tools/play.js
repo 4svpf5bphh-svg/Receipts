@@ -21,7 +21,8 @@ if (first === 'where') {
 const phone = await new Phone(save.season).start();
 for (const n of save.pressed) await phone.press(phone.buttons[n - 1]);
 const show = () => console.log('\n==== ' + (phone.place || '') + ' ====\n' + phone.screen);
-for (const x of first === 'start' ? [] : process.argv.slice(2)) {
+const presses = first === 'start' ? [] : process.argv.slice(2);
+for (const [i, x] of presses.entries()) {
   const b = phone.buttons[+x - 1];
   if (!b || b.off) {
     console.log('There’s nothing to press at [' + x + '].');
@@ -29,7 +30,7 @@ for (const x of first === 'start' ? [] : process.argv.slice(2)) {
   }
   await phone.press(b);
   save.pressed.push(+x);
-  if (x !== process.argv.at(-1)) show();
+  if (i < presses.length - 1) show(); // the last one is shown below
 }
 show();
 writeFileSync(FILE, JSON.stringify(save));

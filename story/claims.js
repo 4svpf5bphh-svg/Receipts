@@ -17,7 +17,7 @@ const self = {
   never: ['The booker never asked me about any of them.', 'He asked me about my boots. That was all.', 'He forgot what he’d called me in for.'],
   signed: ['I signed it.', 'I’ve signed. There. I’ve said it.', 'I took his fifty dollars.'],
   unsigned: ['I didn’t sign it.', 'I gave him his pen back.', 'I said no. He wrote that down as well.', 'I’ve not signed anything.'],
-  sore: ['It’s my {p}. Keep off {i}, would you?', 'My {b} bad.', 'Anywhere but my {p}.', 'My {b} not right. {H} been since Halloway.'],
+  sore: ['It’s my {p}. Keep off {i}, would you?', 'My {b} bad.', 'Stay off my {p} tonight. You can have the rest of me.', 'My {b} not right. {H} been since Halloway.'],
   packed: ['It’s packed.', 'It’s packed. I like to be ready.'],
   open: ['It’s not packed.', 'There’s nothing in it but boots.', 'No. I’ve got shirts on the radiator.'],
   locks: ['She’s changed the locks. Everything I own is in there.', 'I’ve got nowhere to unpack it. She’s changed the locks.', 'That’s not a packed case. That’s my house.'],
