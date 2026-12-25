@@ -1,0 +1,151 @@
+// Everything before the bell that isn't talking to a wrestler: the booker, the microphone, the referee, the cupboard and the fire door.
+import { chance, clamp, roll } from './dice.js';
+import { MOVES } from './moves.js';
+import { T } from './table.js';
+import { GOODS } from './shop.js';
+import { accuse, change, even, log, me, warm } from './state.js';
+import { boutOf, flip, place, rival } from './booker.js';
+import { plan } from '../seats/mind.js';
+
+const say = (S, who, kind, k, more = {}) => { S.said = { who, kind, k, r: Math.floor(roll(S) * 1000), ...more }; };
+
+export function bookerOffers(S) {
+  const p = me(S), b = boutOf(S, 'you');
+  const list = [];
+  if (S.champ !== 'you') list.push({ k: 'belt', n: place(S, 'you'), hot: place(S, 'you') <= 3 ? 1 : 0 });
+  if (b.lose === 'you' && !b.asked) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
+  if (p.items.cigars) list.push({ k: 'cigars', hot: 1 });
+  list.push({ k: 'errand' });
+  if (!S.bills.some((x) => x.who === 'booker')) list.push({ k: 'advance', n: T.advance });
+  return list.slice(0, 4);
+}
+function finishOdds(S, b) {
+  const p = finishChance(S, b);
+  return p > 0.6 ? 'yes' : p > 0.35 ? 'maybe' : p > 0.15 ? 'doubt' : 'no';
+}
+function finishChance(S, b) {
+  const p = me(S), o = S.people[rival(b, 'you')];
+  return clamp(0.32 + (p.office - 45) / 70 + (p.over - o.over) / 90 - (b.title ? 0.22 : 0), 0.03, 0.85);
+}
+export function booker(S, k) {
+  const p = me(S), b = boutOf(S, 'you');
+  if (k === 'belt') {
+    const n = place(S, 'you');
+    const need = n === 1 ? 'next' : p.over < 45 && p.over <= p.office ? 'crowd' : p.office < 50 ? 'trust' : 'wait';
+    change(S, 'you', 'office', 2);
+    if (n <= 3 && n > 1 && chance(S, 0.5)) {
+      p.marks.stood = 1;
+      return say(S, 'office', 'booker', k, { n, need: 'soon' });
+    }
+    return say(S, 'office', 'booker', k, { n, need });
+  }
+  if (k === 'finish') {
+    b.asked = 1;
+    if (chance(S, finishChance(S, b))) {
+      flip(b);
+      // They had one plan, and now they've got to make another.
+      const old = S.plans;
+      plan(S);
+      for (const x in old) if (x !== b.lose) S.plans[x] = old[x];
+      warm(S, b.lose, 'you', -1);
+      return say(S, 'office', 'booker', k, { good: 1 });
+    }
+    change(S, 'you', 'office', -2);
+    return say(S, 'office', 'booker', k, { good: 0 });
+  }
+  if (k === 'cigars') {
+    delete p.items.cigars;
+    change(S, 'you', 'office', 11);
+    return say(S, 'office', 'booker', k);
+  }
+  if (k === 'errand') {
+    change(S, 'you', 'office', 6);
+    change(S, 'you', 'word', -2);
+    change(S, 'you', 'body', -3);
+    return say(S, 'office', 'booker', k);
+  }
+  if (k === 'advance') {
+    change(S, 'you', 'cash', T.advance);
+    S.bills.push({ who: 'booker', n: T.owed, due: S.show + 2 });
+    change(S, 'you', 'office', -3);
+    return say(S, 'office', 'booker', k, { n: T.advance });
+  }
+  throw new Error('The booker doesn’t do that: ' + k);
+}
+
+export function micOffers(S) {
+  const b = boutOf(S, 'you'), x = rival(b, 'you');
+  const list = [{ k: 'sell', who: x, hot: b.title ? 1 : 0 }];
+  if (S.champ && S.champ !== 'you' && x !== S.champ && S.called?.who !== 'you') list.push({ k: 'call', who: S.champ, hot: place(S, 'you') <= 5 ? 1 : 0 });
+  const r = S.receipts.filter((q) => q.by === 'you').at(-1);
+  if (r) list.push({ k: 'truth', who: r.on, hot: 1 });
+  return list;
+}
+export function mic(S, k) {
+  const o = micOffers(S).find((q) => q.k === k), p = me(S);
+  const good = chance(S, 0.55 + p.over / 220 - (p.burn > 65 ? 0.2 : 0));
+  log(S, { k: 'mic', by: 'you', who: o.who, how: k });
+  if (k === 'sell') {
+    change(S, 'you', 'over', good ? 5 : 1);
+    change(S, 'you', 'office', 1);
+  }
+  if (k === 'call') {
+    change(S, 'you', 'over', good ? 4 : 0);
+    if (good) S.called = { who: 'you', show: S.show };
+    else change(S, 'you', 'word', -2);
+  }
+  if (k === 'truth') {
+    change(S, 'you', 'over', 7);
+    change(S, 'you', 'office', -5);
+    change(S, o.who, 'over', -5);
+    change(S, o.who, 'word', -6);
+    warm(S, o.who, 'you', -2);
+    even(S, 'you', o.who);
+    accuse(S, 'you', 'truth', o.who, 2);
+  }
+  say(S, 'you', 'mic', k, { good: good || k === 'truth' ? 1 : 0, x: o.who, side: p.side });
+}
+export function referee(S) {
+  const r = S.card.ref, p = me(S);
+  if (r === 'teddy') {
+    if (S.bribe && S.bribe !== 'you') return say(S, 'teddy', 'ref', 'taken');
+    change(S, 'you', 'cash', -15);
+    S.bribe = 'you';
+    return say(S, 'teddy', 'ref', 'bought');
+  }
+  if (r === 'dot') {
+    change(S, 'you', 'burn', -4);
+    p.minded = S.show;
+    change(S, 'you', 'body', 5);
+    return say(S, 'dot', 'ref', 'dot');
+  }
+  change(S, 'you', 'word', 2);
+  return say(S, 'norris', 'ref', 'norris');
+}
+export function buy(S, item) {
+  const p = me(S), g = GOODS[item];
+  if (!g || p.cash < g.price || p.items[item]) return false;
+  change(S, 'you', 'cash', -g.price);
+  if (item === 'strap') {
+    for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - 1);
+    change(S, 'you', 'body', 6);
+    p.strapped = S.show;
+  } else p.items[item] = g.uses || 1;
+  if (item === 'tape') change(S, 'you', 'over', 5);
+  if (item === 'robe') change(S, 'you', 'over', 4);
+  return true;
+}
+// It works. That's what's wrong with it.
+export function pill(S) {
+  const p = me(S);
+  change(S, 'you', 'cash', -T.pill.cost);
+  p.pilled = 1;
+  p.pills++;
+  change(S, 'you', 'body', Math.max(12, T.pill.lift - p.pills * 4));
+  say(S, 'pills', 'pill', 'took', { n: p.pills });
+}
+export const hurting = (p) => p.body < 50 || Object.values(p.hurt).some(Boolean);
+export function swap(S, id) {
+  const p = me(S);
+  if (p.moves.includes(id)) p.slots[MOVES[id].slot] = id;
+}

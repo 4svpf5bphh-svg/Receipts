@@ -1,0 +1,49 @@
+@font-face{font-family:"League Gothic";src:url(fonts/league-gothic-400.woff2)}
+@font-face{font-family:"Libre Franklin";src:url(fonts/libre-franklin-400.woff2)}
+@font-face{font-family:"Libre Franklin";font-weight:600;src:url(fonts/libre-franklin-600.woff2)}
+@font-face{font-family:"Libre Franklin";font-weight:700;src:url(fonts/libre-franklin-700.woff2)}
+@font-face{font-family:"Old Standard TT";src:url(fonts/old-standard-tt-400.woff2)}
+@font-face{font-family:"Old Standard TT";font-weight:700;src:url(fonts/old-standard-tt-700.woff2)}
+:root{color-scheme:dark;--bone:#efe4c8;--dim:#c0b294;--ink:#17110e;--ox:#b32b20;--lamp:#eaa64c;--line:#efe4c83d;--g:"League Gothic",Impact,sans-serif;--n:"Old Standard TT",Georgia,serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#070605;color:var(--bone);font:16px/1.4 "Libre Franklin",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--g);font-weight:400;line-height:.96;text-wrap:balance}
+h2{font-size:42px}h3{font-size:25px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:left;min-height:44px;overflow-wrap:anywhere}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+button:active{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+
+#back{position:fixed;inset:-40px;background:center/cover;filter:blur(36px) brightness(.35)}
+#plate{position:fixed;top:0;bottom:0;left:50%;height:100dvh;aspect-ratio:9/16;min-width:min(100%,560px);translate:-50% 0;overflow:hidden}
+.art{position:absolute;inset:0;background:center top/cover;opacity:0;transition:opacity .7s}
+.art.on{opacity:1;animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.05)}}
+.film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+#flash.go{animation:fl .5s}@keyframes fl{0%{opacity:.6}100%{opacity:0}}
+
+#ui{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;max-width:560px;margin:auto;pointer-events:none}
+#pane{pointer-events:auto;padding:64px 18px max(18px,env(safe-area-inset-bottom));display:grid;grid-auto-rows:max-content;gap:12px;background:linear-gradient(#07060500,#070605d9 84px,#070605f5 56%);max-height:calc(100dvh - 52px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;animation:up .35s}
+#pane.full{padding-top:40px;background:linear-gradient(#07060500,#070605c4 70px,#070605f2 52%)}
+#pane.title{max-height:none;height:100dvh;padding-top:max(28px,env(safe-area-inset-top));align-content:space-between;background:linear-gradient(#070605c4,#07060533 34%,#0000 46%,#070605d9 72%,#070605)}
+#pane.title h1{font-size:clamp(96px,30vw,150px);line-height:.92}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+#more{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;place-items:center;height:56px;padding-top:20px;background:linear-gradient(#07060500,#070605 66%);color:var(--lamp);font:18px/1 var(--g);pointer-events:none}
+#call{position:fixed;top:17%;left:0;right:0;padding:0 24px;text-align:center;font:clamp(50px,16vw,84px)/.88 var(--g);z-index:6;text-shadow:0 2px 24px #000,0 0 3px #000;pointer-events:none}
+#call.go{animation:slam .4s}@keyframes slam{from{transform:scale(1.4);opacity:0}}
+
+/* the scores, always there */
+#top{position:fixed;inset:0 0 auto;max-width:560px;margin:auto;z-index:8;padding-top:env(safe-area-inset-top);background:linear-gradient(#070605f5 70%,#07060500);padding-bottom:8px}
+#top:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);width:100%;min-height:48px;padding:6px 8px 0;text-align:center;align-items:start}
+.stats span{display:block;font-size:11.5px;line-height:1;color:var(--dim);letter-spacing:.1px}
+.stats b{display:block;font:25px/1 var(--g);margin-top:2px}
+.stats i{font-style:normal;position:relative}
+.stats .bad b{color:#ff8d78}
+.stats u{position:absolute;left:0;right:0;top:37px;text-decoration:none;font:17px/1 var(--g);color:var(--lamp);animation:pop 3.4s both;text-shadow:0 0 6px #000,0 0 3px #000}
+.stats u.down{color:#ff8d78}
+@keyframes pop{0%{opacity:0;transform:translateY(8px)}12%,82%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

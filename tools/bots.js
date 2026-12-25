@@ -1,0 +1,121 @@
+// Players for testing with. Each one plays a whole tour the way that a certain sort of person would.
+import { act, newGame, offers } from '../rules/flow.js';
+import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
+import { REPLIES } from '../rules/approach.js';
+import { pleas } from '../rules/court.js';
+import { billOffers, dueNow } from '../rules/night.js';
+import { SCENES } from '../rules/scenes.js';
+import { endings, preview } from '../rules/match.js';
+import { NPCS, T } from '../rules/table.js';
+import { SLOTS } from '../rules/moves.js';
+import { GOODS } from '../rules/shop.js';
+import { twoAgendas, me, promised } from '../rules/state.js';
+import { place } from '../rules/booker.js';
+
+const rnd = (r, l) => l[Math.floor(r() * l.length)];
+function acts(S) {
+  const list = [], p = me(S);
+  if (S.time > 0) {
+    for (const x of NPCS) for (const [g, l] of Object.entries(offers(S, x))) for (const o of l) if (!o.off && o.k !== 'callin') list.push({ do: 'talk', who: x, k: o.k, g, o });
+    for (const o of bookerOffers(S)) list.push({ do: 'booker', k: o.k, o });
+    for (const o of micOffers(S)) list.push({ do: 'mic', k: o.k, o });
+    if (S.card.ref !== 'teddy' || p.cash >= 15) list.push({ do: 'ref' });
+  }
+  return list;
+}
+const O = { yes: 3, maybe: 1.4, doubt: 0.4, no: 0 };
+// goes for the belt, and uses what's put in front of it
+function climber(S, r) {
+  const p = me(S), n = place(S, 'you');
+  return acts(S).map((a) => {
+    let w = r() * 0.8;
+    const od = a.o?.odds ? O[a.o.odds] : 2;
+    if (a.k === 'learn') w += od * 1.2;
+    if (a.k === 'word') w += od;
+    if (a.k === 'hang') w += 1.6;
+    if (a.k === 'challenge' && n <= 6) w += 4;
+    if (a.k === 'belt' && n <= 3) w += 2.5;
+    if (a.k === 'call') w += 3;
+    if (a.k === 'sell') w += 2;
+    if (a.k === 'repay') w += 4;
+    if (a.k === 'errand') w += 1.8;
+    if (a.k === 'finish') w += od * (a.o.hot ? 2.4 : 0.6);
+    if (a.k === 'lie') w += od * 2;
+    if (a.k === 'stay') w += S.card.bouts.at(-1).a === 'you' || S.card.bouts.at(-1).b === 'you' ? 4 : 0.6;
+    if (a.do === 'ref' && S.card.ref === 'teddy') w += S.card.bouts.at(-1).b === 'you' || S.champ === 'you' ? 3 : 0;
+    return [a, w, p];
+  }).sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+export const KINDS = {
+  random: { pick: (S, r) => (r() < 0.15 ? null : rnd(r, acts(S))) },
+  climber: { pick: climber },
+  casual: { pick: (S, r) => acts(S).map((a) => [a, r() * 2 + (a.o?.hot ? 1.5 : 0) + (a.o?.odds ? O[a.o.odds] * 0.4 : 0.4)]).sort((a, b) => b[1] - a[1])[0]?.[0] },
+  company: { pick: climber, honest: 1 },
+  shooter: { pick: climber, shoots: 1 },
+  idle: { pick: () => null, honest: 1 }
+};
+export function play(seed, kind, more = {}) {
+  let q = seed * 7919 + 13;
+  const r = () => ((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const K = KINDS[kind], random = kind === 'random';
+  const burden = ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
+  const S = newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
+  const trail = [];
+  for (let i = 0; S.stage !== 'end'; i++) {
+    if (i > 400) throw new Error('Stuck at ' + S.stage);
+    more.each?.(S);
+    const a = answer(S);
+    trail.push(a);
+    act(S, a);
+    if (more.reload && i % 3 === 0) Object.assign(S, JSON.parse(JSON.stringify(S)));
+  }
+  S.trail = trail;
+  return S;
+  function answer(S) {
+    const p = me(S);
+    if (S.said) return { do: 'ok' };
+    if (S.stage === 'doctor') return p.cash >= T.pill.cost && r() < 0.5 ? { do: 'pill' } : r() < 0.7 ? { do: 'strap' } : { do: 'out' };
+    if (S.stage === 'town') return { do: 'in' };
+    if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, REPLIES[S.asks.k]) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : REPLIES[S.asks.k][0] };
+    if (S.stage === 'back') {
+      if (!random && kind !== 'idle') {
+        for (const it of ['tape', 'robe', 'boots']) if (p.cash > GOODS[it].price + 45 && !p.items[it]) return { do: 'buy', item: it };
+      } else if (random && r() < 0.15) {
+        const it = rnd(r, Object.keys(GOODS));
+        if (p.cash >= GOODS[it].price && !p.items[it]) return { do: 'buy', item: it };
+      }
+      if (hurting(p) && !p.pilled && p.cash >= T.pill.cost && r() < (random ? 0.2 : 0.05)) return { do: 'pill' };
+      const a = S.time > 0 && K.pick(S, r);
+      return a ? { do: a.do, who: a.who, k: a.k } : { do: 'bell' };
+    }
+    if (S.stage === 'match') {
+      const m = S.match;
+      if (m.phase === 'over') return { do: 'ok' };
+      if (m.phase === 'one' || m.phase === 'two') {
+        if (random) return { do: 'round', k: rnd(r, ['work', 'spot', 'trick']) };
+        return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, p.slots[k]).pop * (1 - preview(S, p.slots[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
+      }
+      const e = endings(S);
+      if (random) return { do: 'last', k: rnd(r, e).k };
+      if (m.phase === 'cover') return { do: 'last', k: promised(S, 'you', m.x, 'lie') && e.some((o) => o.k === 'give') ? 'give' : 'cover' };
+      if (m.phase === 'gift') return { do: 'last', k: 'take' };
+      const kick = e.find((o) => o.k === 'kick');
+      if (!K.honest && m.title && kick.p > (K.shoots ? 0.3 : 0.4)) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
+      if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
+      return { do: 'last', k: 'stay' };
+    }
+    if (S.stage === 'court') return S.court.step === 'done' ? { do: 'ok' } : { do: 'plead', k: random ? rnd(r, pleas(S)) : pleas(S)[S.court.who === 'you' ? 0 : 1] };
+    if (S.stage === 'bill') {
+      const o = billOffers(S, dueNow(S)).filter((x) => !x.off);
+      return { do: 'pay', k: random ? rnd(r, o).k : o[0].k };
+    }
+    if (S.stage === 'night') {
+      const n = S.night;
+      if (n.step === 'where') return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= T.cost[k])) : p.cash < 25 ? 'car' : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
+      if (n.step === 'ride') return { do: 'ride', who: random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
+      if (n.step === 'scene') return { do: 'scene', i: Math.floor(r() * SCENES[n.scene].choices.length) };
+      return { do: 'ok' };
+    }
+    return { do: 'ok' };
+  }
+}

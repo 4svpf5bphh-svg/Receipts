@@ -1,0 +1,5 @@
+.DS_Store
+.env*
+.play.json
+dist/
+node_modules/

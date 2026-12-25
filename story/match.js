@@ -1,0 +1,59 @@
+// The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { MOVE, PART } from './moves.js';
+import { fill, turn } from './people.js';
+
+const bell = ['The bell goes. {X} wipes {his} boots, and so do you.', 'The bell goes. There’s a dog under the timekeeper’s table.', 'The bell goes. Somebody shouts your name. It sounds different out here.', 'The bell goes. Somebody’s grandad moves his chair back a foot.'];
+const theirs = {
+  vic: ['Vic takes your wrist as if he’s asking you to dance. Then you’re on the floor.', 'Vic does one hip toss. He does it so well that they clap the walk back.'],
+  silk: ['Silk drops you with an arm drag, and bows. You wait for him to finish.', 'Silk holds you upside down for a photograph. Somebody takes it.'],
+  colt: ['Colt hits a dropkick, half a step early. You meet it on the way.', 'Colt goes off the ropes. He looks as surprised as you do when it works.'],
+  birdie: ['Birdie ties you in a knot, and looks at the clock.', 'Birdie throws you. It’s so clean that you nearly say thank you.'],
+  ox: ['Ox picks you up. He asks if you’re all right, without moving his mouth.', 'Ox leans on you. The daylight goes.'],
+  presidente: ['El Presidente waves to all four sides. Then he dives through the ropes.', 'El Presidente chops you once. It’s followed by an announcement.'],
+  rev: ['Rev puts you down very gently. You find that you can’t get up.', 'Rev has your arm. He seems to be praying for it.'],
+  dutch: ['Dutch gives you a bear hug. He smells of soup.', 'Dutch runs at you, laughing. It’s like being hit by a party.'],
+  chip: ['Chip goes for a dropkick. It gets there in the end.', 'Chip forgets what’s next. You whisper it. He says “What?”']
+};
+const fins = {
+  vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business'
+};
+export const finOf = (S, id) => (id === 'you' ? S.fin || MOVE[S.people.you.slots.fin].the.replace(/^[A-ZÉ]\S+( Presidente)?’s /, 'the ') : fins[id]);
+export function beat(S, e) {
+  const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
+  const T = {
+    bell, theirs: theirs[x],
+    stiff: ['{X} hits you, and it’s real. {He} doesn’t say sorry. That was a receipt.', 'That one wasn’t part of the show. {X} looks at you to be sure that you know.'],
+    clumsy: ['Chip drops you on your head. “My bad, champ,” says Chip.', 'Chip lands on you with his whole career.'],
+    hurt: [`Something goes in your ${PART[e.part]}. You keep your face still.`, `That’s your ${PART[e.part]}. You know straight away.`],
+    receipt: ['You give {him} one back, and you mean it. {X} nods. That’s even.', 'You hit {X} for real. The boys at the curtain look at the ceiling.'],
+    wrong: ['You slip. It goes wrong, and the hall goes “ooh”.', 'You land badly. It’s a long way down when you’ve got time to think.'],
+    theyhurt: ['{X} doesn’t get up straight away. You did that.'],
+    caught: ['The referee saw it. The bell goes. You’re thrown out.', 'The referee’s looking straight at your hand. That’s the match.'],
+    stopped: ['Dot looks at your eyes, and then she waves her arms. It’s over.'],
+    myfin: [`You hit {X} with ${finOf(S, 'you')}. You’re on top.`], theirfin: [`{X} hits you with ${finOf(S, x)}. {He} covers you.`],
+    crossfin: [`{X} looks at you. Then {he} hits you with ${finOf(S, x)}, and covers you. {He} promised.`],
+    gift: ['{X} misses, and {he} misses on purpose. {He}’s lying there with {his} arms out, waiting for you.'],
+    three: ['One. Two. Three.'], mythree: ['One. Two. Three. You look at the lights.'],
+    ikick: ['One. Two. You get your shoulder up.'], theykick: ['One. Two. {X} kicks out. That wasn’t the plan.'],
+    fight: ['It stops looking like a match. The crowd goes quiet, and then it doesn’t.', 'Nobody’s calling it now. The referee’s mouth is open.'],
+    fightwon: ['You get {him} down, and you keep {him} there. Three.'], fightlost: ['You’ve nothing left. {X} has. Three.'],
+    gave: ['You pull {him} on top of you, and stay there. {X} looks at you all the way to three.'],
+    refused: ['You shake your head. {X} shrugs, and does it the booker’s way. Three.'],
+    bled: ['The tape comes off your finger. A moment later, they’re all standing up.'],
+    thrown: ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
+    unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],
+    coins: ['You’ve got a roll of coins in your fist. You kick out swinging.']
+  }[e.k];
+  // The same thing twice in one match is never told the same way twice.
+  const again = S.match.log.filter((o) => o.k === e.k && o.id === e.id), nth = (again[0]?.r || 0) + again.indexOf(e);
+  if (e.k === 'move') return f(turn(MOVE[e.id].hit, nth)) + (e.v === 'liked' ? ' It’s just what this town likes.' : e.v === 'seen' ? ' They’ve seen it before.' : '');
+  return f(turn(T, nth));
+}
+export const ending = {
+  cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],
+  give: ['Pull {him} on top', 'Let {him} win. The booker won’t like it'], take: ['Cover {him}', 'You win one that you were booked to lose'],
+  refuse: ['Shake your head', 'Lose, the way it was booked'], stay: ['Stay down', 'As booked. The booker remembers it'],
+  kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'They’ll help, if the referee doesn’t see'],
+  bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'You lose the match, and keep the belt']
+};
+export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;

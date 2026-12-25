@@ -1,0 +1,191 @@
+// One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
+import { SHOWS, T } from './table.js';
+import { change, fit, log, me, newYear } from './state.js';
+import { book, boutOf, makeLine, place, rival } from './booker.js';
+import { plan, politics } from '../seats/mind.js';
+import { last, round, simulate, startMatch } from './match.js';
+import { offers, talk } from './talk.js';
+import { booker, buy, mic, pill, referee, swap } from './backstage.js';
+import { approach, reply } from './approach.js';
+import { plead, session } from './court.js';
+import { dueNow, firstBills, morning, openNight, payBill, ride, scene, sleep, wages } from './night.js';
+
+export const newGame = (setup) => {
+  const S = newYear(setup);
+  firstBills(S);
+  open(S);
+  return S;
+};
+// The start of a show: the booker makes the card, and everybody makes their minds up.
+function open(S) {
+  S.delta = null;
+  S.kept = {};
+  S.heard = null;
+  S.mic = null;
+  S.promises = S.promises.filter((p) => p.show >= S.show);
+  // A champion who can't get there, or can't stand up, isn't the champion.
+  if (S.champ && !fit(S, S.champ)) strip(S);
+  book(S);
+  plan(S);
+  politics(S);
+  const p = me(S);
+  S.time = Math.max(1, T.things - (p.crew ? T.crew : 0));
+  if (boutOf(S, 'you')) {
+    S.asks = approach(S);
+    S.stage = p.body < T.doctor ? 'doctor' : 'town';
+  } else {
+    S.asks = null;
+    S.stage = 'missed';
+  }
+}
+export function strip(S) {
+  const was = S.champ;
+  log(S, { k: 'stripped', who: was });
+  S.lost = { who: was, show: S.show };
+  S.champ = null;
+  S.run = 0;
+  if (was === 'you') change(S, 'you', 'office', -8);
+}
+function bell(S) {
+  startMatch(S);
+  S.stage = 'match';
+}
+// Everybody else's matches happen while you're getting changed.
+function others(S) {
+  for (const b of S.card.bouts) if (b.a !== 'you' && b.b !== 'you') simulate(S, b);
+  if (S.champ) {
+    S.people[S.champ].nights++;
+    S.run++;
+  }
+  S.pay = wages(S);
+  S.line = makeLine(S);
+  S.stage = 'after';
+}
+function afterwards(S) {
+  S.court = session(S);
+  S.stage = S.court ? 'court' : 'bills';
+  if (!S.court) bills(S);
+}
+function bills(S) {
+  S.stage = dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
+  if (S.stage === 'night') openNight(S);
+}
+function next(S) {
+  morning(S);
+  S.show++;
+  S.night = null;
+  open(S);
+}
+export function sitOut(S) {
+  me(S).out = 1;
+  if (S.champ === 'you') strip(S);
+  change(S, 'you', 'over', -4);
+  book(S);
+  plan(S);
+  S.asks = null;
+}
+
+export function act(S, a) {
+  S.delta = null;
+  if (a.do === 'ok' && S.said) {
+    S.said = null;
+    if (S.stage === 'bill') bills(S);
+    if (S.stage === 'approach') S.stage = 'back';
+    return S;
+  }
+  S.said = null;
+  switch (S.stage + '.' + a.do) {
+    case 'doctor.pill':
+      pill(S);
+      S.stage = 'town';
+      break;
+    case 'doctor.strap':
+      change(S, 'you', 'body', 6);
+      me(S).word = Math.min(100, me(S).word + 2);
+      S.stage = 'town';
+      break;
+    case 'doctor.out':
+      sitOut(S);
+      S.stage = 'missed';
+      break;
+    case 'missed.ok':
+      others(S);
+      break;
+    case 'town.in':
+      S.stage = S.asks ? 'approach' : 'back';
+      break;
+    case 'approach.reply':
+      reply(S, a.v);
+      break;
+    case 'back.talk':
+      if (S.time < 1) throw new Error('No time left');
+      S.time--;
+      talk(S, a.who, a.k);
+      break;
+    case 'back.booker':
+      if (S.time < 1) throw new Error('No time left');
+      S.time--;
+      booker(S, a.k);
+      break;
+    case 'back.mic':
+      if (S.time < 1) throw new Error('No time left');
+      S.time--;
+      mic(S, a.k);
+      break;
+    case 'back.ref':
+      if (S.time < 1) throw new Error('No time left');
+      S.time--;
+      referee(S);
+      break;
+    case 'back.buy':
+      buy(S, a.item);
+      break;
+    case 'back.swap':
+      swap(S, a.move);
+      break;
+    case 'back.pill':
+      pill(S);
+      break;
+    case 'back.bell':
+      bell(S);
+      break;
+    case 'match.round':
+      round(S, a.k);
+      break;
+    case 'match.last':
+      last(S, a.k);
+      break;
+    case 'match.ok':
+      others(S);
+      break;
+    case 'after.ok':
+      afterwards(S);
+      break;
+    case 'court.plead':
+      plead(S, a.k);
+      break;
+    case 'court.ok':
+      S.court = null;
+      bills(S);
+      break;
+    case 'bill.pay':
+      payBill(S, a.k);
+      break;
+    case 'night.sleep':
+      sleep(S, a.k);
+      break;
+    case 'night.ride':
+      ride(S, a.who);
+      break;
+    case 'night.scene':
+      scene(S, a.i);
+      break;
+    case 'night.ok':
+      next(S);
+      break;
+    default:
+      throw new Error('Not now: ' + S.stage + '.' + a.do);
+  }
+  return S;
+}
+export { offers, place, rival };

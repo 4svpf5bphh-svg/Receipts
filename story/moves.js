@@ -1,0 +1,18 @@
+// What the moves are called, how you learn them, and how they sound when they land.
+export const SLOT = { work: 'Workhorse', spot: 'Crowd spot', trick: 'Dirty trick', fin: 'Finisher' };
+export const PART = { knees: 'knees', back: 'back', neck: 'neck' };
+export const MOVE = {
+  headlock: { n: 'Headlock', the: 'the headlock', hit: ['You put the headlock on. The front row settles in.', 'Headlock. It’s a good one. You’ve had a lot of practice.'] },
+  grind: { n: 'The Long Grind', the: 'Vic’s Long Grind', lesson: 'You lie on the floor with Vic for twenty minutes. “Now make it look as if it’s your idea,” he says. You’ve learnt the Long Grind.', hit: ['You take {X} down, and stay there. It’s the best rest that you’ve had all week.', 'You work the arm. Then you work it some more. An old man in row two nods.'] },
+  biceps: { n: 'The Double Biceps', the: 'Chip’s Double Biceps', lesson: '“It’s all in the breathing,” says Chip. It isn’t. You’ve learnt the Double Biceps.', hit: ['You stop, and flex. {X} waits. Somewhere, the booker’s delighted.'] },
+  slam: { n: 'Body Slam', the: 'the body slam', hit: ['You pick {X} up and put {him} down. The boards agree.', 'Body slam. The ring shakes, and so does the bell.'] },
+  german: { n: 'German Suplex', the: 'Birdie’s German Suplex', lesson: 'Birdie throws you eleven times. “That’s how it feels,” she says. “Now you.” You’ve learnt the German Suplex.', hit: ['You take {X} up and over, and hold the bridge. Nobody in here has seen you do that before.', 'German suplex. For a moment, there are more boots in the air than on the mat.'] },
+  crossbody: { n: 'Flying Cross-body', the: 'Colt’s Flying Cross-body', lesson: '“You just sort of go,” says Colt. “And then you’re there.” You’ve learnt the Flying Cross-body.', hit: ['You go off the top rope, flat out. {X} catches most of you.', 'Off the top. The whole hall breathes in, and then lets go.'] },
+  moonsault: { n: 'Moonsault', the: 'El Presidente’s Moonsault', lesson: '“First, you wave,” says El Presidente. It’s nearly half of it. You’ve learnt the Moonsault.', hit: ['You stand on the top rope with your back to {X}. Then you’re upside down. Then you’re a legend.', 'Moonsault. A child screams. It’s a good scream.'] },
+  rake: { n: 'Eye Rake', the: 'the eye rake', hit: ['You go for the eyes. A lady in row one tells you what she thinks of you.', 'Thumb to the eye. You show the referee an open hand. It was the other one.'] },
+  tights: { n: 'A Handful of Tights', the: 'Silk’s Handful of Tights', lesson: '“They’re called tights,” says Silk. “They’re practically asking.” You’ve learnt the Handful of Tights.', hit: ['You get a handful of tights, and {X} goes over much further than {he} meant to.', 'You hold on to something that you shouldn’t. It’s surprising how well it works.'] },
+  elbow: { n: 'Elbow Drop', the: 'the elbow drop', hit: ['You drop the elbow.'] },
+  backslide: { n: 'Backslide', the: 'Rev’s Backslide', lesson: '“Both shoulders,” says Rev. “And one hand up, so that He can see it’s you.” You’ve learnt the Backslide.', hit: ['Backslide. {X}’s shoulders are down before {he} knows where the floor is.'] },
+  powerslam: { n: 'Running Powerslam', the: 'Ox’s Powerslam', lesson: 'Ox puts his hand behind your head before he drops you. He shows you where the hand goes. He shows you that bit twice. You’ve learnt the Powerslam.', hit: ['You run the length of the ring with {X} on your shoulder. Then you stop, and {he} doesn’t.'] },
+  splash: { n: 'Big Splash', the: 'Dutch’s Big Splash', lesson: '“Think of soup,” says Dutch. “Be the lid.” You’ve learnt the Big Splash.', hit: ['You jump. For a second, you’re a ceiling. Then you’re a floor.'] }
+};

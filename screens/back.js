@@ -1,0 +1,61 @@
+// Backstage. Nine faces, five places to go, and three things that you've time for.
+import { NPCS, SHOWS, T } from '../rules/table.js';
+import { boutOf, place as inLine } from '../rules/booker.js';
+import { flag, offers } from '../rules/talk.js';
+import { hurting } from '../rules/backstage.js';
+import { ABOUT, cap, fill, N, num, WHO } from '../story/people.js';
+import { BUTTONS, FLAGS, between, hello, label, regard } from '../story/talk.js';
+import { PILL } from '../story/office.js';
+import { back, btn, draw, face, head, mug, place, ps, row } from './ui.js';
+import { did, go, stages, view } from './play.js';
+import { look } from './town.js';
+import { board, booker, cupboard, mic, ref } from './rooms.js';
+
+export const pips = (S) => `<span class="pips" aria-label="${S.time} left">${Array.from({ length: Math.max(T.things, S.time) }, (_, i) => `<i class="${i < S.time ? 'on' : ''}"></i>`).join('')}</span>`;
+export const open = (page, more = {}) => { Object.assign(view, { page, ...more }); return go(); };
+const pages = { person, group, booker, mic, ref, cupboard, board };
+stages.back = (S) => (pages[view.page] || room)(S);
+
+function room(S) {
+  place('locker');
+  const p = S.people.you, b = boutOf(S, 'you');
+  const faces = NPCS.map((x) => {
+    const out = S.people[x].out > 0, f = !out && flag(S, x);
+    return `<button data-a="who" data-v="${x}" class="${out ? 'out' : f ? 'hot' : ''}"${out ? ' disabled' : ''}>${mug(x)}<b>${N(x)}</b><span>${out ? 'Not here' : f ? fill(FLAGS[f], { X: x }) : ''}</span></button>`;
+  }).join('');
+  const spots = [['booker', 'Booker'], ['mic', 'Micro&shy;phone'], ['ref', 'Referee'], ['cupboard', 'Cupboard'], ['board', 'Board']];
+  const pill = !p.pilled && (hurting(p) || S.burden === 'pills');
+  const n = inLine(S, 'you');
+  const line = S.champ === 'you' ? 'You’re the champion' : n === 1 ? 'You’re next in line for the belt' : `You’re ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n]} in line for the belt`;
+  draw(head(SHOWS[S.show - 1].big ? 'The last night' : 'Backstage', line) +
+    `<div class="head"><span>${S.time ? `${cap(num(S.time))} thing${S.time > 1 ? 's' : ''} before the bell` : 'No time left'}</span>${pips(S)}</div>` +
+    `<div class="crew">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}">${t}</button>`).join('')}</div>` +
+    (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
+    btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` : '', S.time ? 'alt' : ''), {
+    who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })
+  }, 'full');
+}
+// Which of the reasons goes on the button: the one that matters most tonight.
+const lead = (list) => list.find((o) => o.hot && !o.off) || list.find((o) => !o.off) || list[0];
+function person(S) {
+  const x = view.who, all = offers(S, x);
+  place('locker');
+  const buttons = Object.entries(all).map(([g, list]) => {
+    const o = lead(list), [t, why] = label(S, x, o), more = list.filter((q) => q !== o).length;
+    const sub = g === 'money' ? (list.every((q) => q.off) && o.k === 'owe' ? why : o.k === 'borrow' || o.k === 'gift' ? t : why) : g === 'hang' ? why : t;
+    return row('g', BUTTONS[g].replace('&', '&amp;'), sub, g, { end: more ? `${more + 1} choices` : '', hot: o.hot && !o.off, off: !S.time || (list.length === 1 && o.off) });
+  }).join('');
+  const notes = between(S, x);
+  draw(back('Everybody', 'home') + face(x, `<h3>${WHO[x].full}</h3><p class="small">${ABOUT[x].line}</p><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
+    `<p class="say">${hello(S, x)}</p>` + (notes.length ? `<div class="rem">${ps(notes.slice(0, 4))}</div>` : '') +
+    `<div class="four">${buttons}</div>` + (S.time ? '' : '<p class="dim">There’s no time left before the bell.</p>'), {
+    home: () => open(null), g: (g) => (g === 'hang' ? did({ do: 'talk', who: x, k: 'hang' }) : open('group', { group: g }))
+  }, 'full');
+}
+function group(S) {
+  const x = view.who, g = view.group, list = offers(S, x)[g];
+  draw(back(N(x), 'person') + face(x, `<h3>${BUTTONS[g].replace('&', '&amp;')}</h3><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
+    `<div class="list">${list.map((o) => row('k', ...label(S, x, o), o.k, { hot: o.hot && !o.off, off: o.off })).join('')}</div>`, {
+    person: () => open('person'), k: (k) => (k === 'callin' ? open('group', { group: 'business' }) : did({ do: 'talk', who: x, k }))
+  }, 'full');
+}

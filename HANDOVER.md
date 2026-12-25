@@ -1,0 +1,28 @@
+# Handover
+
+**State, 25 December 2026.** The first tour of six shows is playable from start to finish. It's a fresh start: the older versions are in pull requests 1 to 4, unmerged, and this doesn't change them.
+
+## Where things are
+- `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
+- `seats/`: how the nine computer wrestlers decide, and what each one is like.
+- `story/`: every word. The company names are in `story/company.js` and nowhere else.
+- `screens/`: what you see. `play.js` picks the screen from the stage of the night.
+- `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
+- `spec/1-rules.md`: the rules on one page.
+
+## Running it
+- `node tools/serve.js`, then http://localhost:8000
+- `npm test`: about ten seconds
+- `npm run tours`: plays hundreds of tours and prints what happened
+- `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
+
+## What the measurements say
+150 tours each. Somebody who goes for the belt gets a shot in 86% of tours and wins it in 75%. Somebody who mostly presses what's lit up: 29% and 21%. Somebody who does nothing: 3% and 1%. Matches average three and a half stars when you try.
+
+## New pictures
+Put the file in `art/places`, `art/faces` or `art/items`, then add its name to the list in `screens/art.js`. The stand-in goes. Waiting for: faces for Chip, Norris, Teddy and Dot; the six halls; microphone; strapping.
+
+## Next
+1. Josh plays it. Nothing else goes in until then.
+2. The spring tour. `SHOWS` in `rules/table.js` is where it starts, and `bills()` in `flow.js` ends the game at a show marked `big`. The saved year carries on.
+3. Friends: the rules never ask who's a person, and the same acts on the same number always give the same tour. There's a test for that.
