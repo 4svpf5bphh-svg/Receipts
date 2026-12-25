@@ -28,23 +28,15 @@ export const slate = {
   called: (n) => '“That’s a shame,” says the booker. Your name moves from one page to another. You owe $' + n + ' at the door now.',
   done: 'He tears your page out and gives it to you. “We never spoke,” says the booker. He has said that to you before.'
 };
-export function favour(q) {
-  const x = obj(q.who),
-    y = obj(q.about);
-  return {
-    hurt: ['“You’re in there with ' + x + ' tonight,” says the booker. “I’d like ' + him(q.who) + ' to miss tomorrow.”', 'He straightens your page in his book. You owe him $' + q.owe + '.'],
-    stop: ['“You’ve got the shirt tonight,” says the booker. “People get hurt in main events. I’d hate you to let one go on too long.”', 'He straightens your page in his book. You owe him $' + q.owe + '.'],
-    long: ['“There’s a very pretty way round by the coast,” says the booker. He’s looking at the truck keys. “Take your time.”', 'He straightens your page in his book. You owe him $' + q.owe + '.'],
-    tell: ['“Tell ' + x + ' that ' + y + ' means to hurt ' + him(q.who) + ',” says the booker. “It might even be true.”', 'He straightens your page in his book. You owe him $' + q.owe + '.']
-  }[q.kind];
-}
-export const favourAsk = (q) =>
-  ({
-    hurt: 'Land on ' + obj(q.who) + ' badly tonight',
-    stop: 'Stop the main event tonight',
-    long: 'Take the truck the long way round',
-    tell: 'Tell ' + obj(q.who) + ' that ' + obj(q.about) + ' means to hurt ' + him(q.who)
-  })[q.kind];
+// Two things that he says, and what you'd be agreeing to.
+const wants = {
+  hurt: (q) => ['“You’re in there with ' + obj(q.who) + ' tonight,” says the booker. “I’d like ' + him(q.who) + ' to miss tomorrow.”', 'Land on ' + obj(q.who) + ' badly tonight'],
+  stop: () => ['“You’ve got the shirt tonight,” says the booker. “People get hurt in main events. I’d hate you to let one go on too long.”', 'Stop the main event tonight'],
+  long: () => ['“There’s a very pretty way round by the coast,” says the booker. He’s looking at the truck keys. “Take your time.”', 'Take the truck the long way round'],
+  tell: (q) => ['“Tell ' + obj(q.who) + ' that ' + obj(q.about) + ' means to hurt ' + him(q.who) + ',” says the booker. “It might even be true.”', 'Tell ' + obj(q.who) + ' that ' + obj(q.about) + ' means to hurt ' + him(q.who)]
+};
+export const favour = (q) => [wants[q.kind](q)[0], 'He straightens your page in his book. You owe him $' + q.owe + '.'];
+export const favourAsk = (q) => wants[q.kind](q)[1];
 
 // The one telephone call that anybody makes to the owner. She has a case opened in the morning, in front of everybody.
 export const ring = [
