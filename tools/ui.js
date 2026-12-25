@@ -30,7 +30,7 @@ for (const seed of seeds.split(',').map(Number)) {
       if (/[{}]|undefined|NaN|\bnull\b|\[object/.test(t)) out.push('bad words: ' + t.match(/.{0,30}([{}]|undefined|NaN|\bnull\b|\[object).{0,30}/)[0]);
       for (const e of pane.querySelectorAll('button,b,p,span,h2,h3')) if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push('spills: ' + e.innerText.slice(0, 40));
       for (const b of pane.querySelectorAll('button')) if (b.getBoundingClientRect().height < 43) out.push('small button: ' + b.innerText);
-      const kind = pane.querySelector('h1') ? 'title' : S && !pane.querySelector('[data-a=side],[data-a=b],#nm') ? S.stage + '-' + (S.said ? 'said-' + S.said.kind + (S.said.kind === 'pill' ? '' : '') : S.stage === 'night' ? S.night.step : S.stage === 'match' ? S.match.phase : pane.querySelector('h2,h3')?.innerText.slice(0, 14)) : 'start-' + pane.querySelector('h2')?.innerText.slice(0, 12);
+      const kind = pane.querySelector('h1') ? 'title' : S && !pane.querySelector('[data-a=side],[data-a=b],#nm') ? S.stage + '-' + (S.said ? 'said-' + S.said.kind + (S.said.kind === 'pill' ? '' : '') : S.stage === 'night' ? S.night.step : S.stage === 'match' ? (pane.querySelector('[data-a=ring]') ? 'curtain' : S.match.phase) : pane.querySelector('h2,h3')?.innerText.slice(0, 14)) : 'start-' + pane.querySelector('h2')?.innerText.slice(0, 12);
       return { out, kind, long: Math.round((pane.scrollHeight - pane.clientHeight)), words: t, stage: S?.stage, time: S?.time, buttons: [...pane.querySelectorAll('button:not(:disabled)')].map((b) => [b.dataset.a, b.dataset.v]) };
     });
     at.out.forEach((f) => note(f, seed + ' ' + at.kind));

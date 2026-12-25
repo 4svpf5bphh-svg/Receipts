@@ -2,11 +2,12 @@
 import { MOVES, SLOTS } from '../rules/moves.js';
 import { endings, preview } from '../rules/match.js';
 import { receipt } from '../rules/state.js';
-import { beat, ending, inTen } from '../story/match.js';
+import { beat, ending, entrance, inTen, SLOTTED } from '../story/match.js';
 import { MOVE, PART, SLOT } from '../story/moves.js';
 import { fill, N, WHO } from '../story/people.js';
 import { starText, verdict } from '../story/after.js';
-import { btn, call, draw, mug, place, row, snd } from './ui.js';
+import { btn, call, draw, head, mug, place, row, snd, warm } from './ui.js';
+import { film } from './film.js';
 import { G } from '../solo/game.js';
 import { did, stages, view } from './play.js';
 
@@ -40,8 +41,17 @@ function finish(S) {
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
   return `<div class="later"><h3>${f(ask[S.match.phase])}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(ending[o.k][0]), f(ending[o.k][1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
+// Behind the curtain, on your own, with the noise coming through it.
+function walkOut(S) {
+  place('curtain').then(() => film('curtain-opening'));
+  warm(['ring', 'cage']);
+  draw(head(SLOTTED[S.match.pos], S.match.title ? 'For the belt' : '') + `<h2>You against ${WHO[S.match.x].n}</h2><p class="say">${entrance(S)}</p>` + btn('ring', 'Walk out'), {
+    ring: () => { view.out = S.show; return stages.match(S); }
+  });
+}
 stages.match = (S) => {
   const m = S.match, over = m.phase === 'over';
+  if (m.log.length === 1 && view.out !== S.show) return walkOut(S);
   place(S.card.cage && m.title ? 'cage' : 'ring');
   if (view.seen > m.log.length) view.seen = 0;
   const from = view.seen === m.log.length ? view.from || 0 : view.seen;

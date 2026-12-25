@@ -17,7 +17,7 @@ import { between, FLAGS, hello, label, outcome, regard } from '../story/talk.js'
 import { approachText, bookerLabel, bookerSays, micLabel, micSays, pillSays, refSays } from '../story/office.js';
 import { billLabel, billSaid, billText, billWho, news, REASON, result, review, verdict } from '../story/after.js';
 import { charge, PLEA, ruling } from '../story/court.js';
-import { beat, ending } from '../story/match.js';
+import { beat, ending, entrance } from '../story/match.js';
 import { MOVE } from '../story/moves.js';
 import { fill } from '../story/people.js';
 import { aim, aimSeen, TOWNS } from '../story/start.js';
@@ -61,6 +61,7 @@ function read(S) {
     for (const l of S.line) ok(REASON[reason(S, l.id)], 'reason');
   }
   if (S.stage === 'match') {
+    ok(entrance(S), 'entrance', 90);
     for (const e of S.match.log) ok(beat(S, e), 'beat ' + e.k, 150);
     if (['cover', 'under', 'gift'].includes(S.match.phase)) for (const e of endings(S)) ending[e.k].forEach((t) => ok(fill(t, { X: S.match.x }), 'ending'));
     if (S.match.res) ok(verdict(S.match.res), 'verdict');

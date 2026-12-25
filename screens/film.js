@@ -1,29 +1,39 @@
-// Play a silent overlay after the still. A failed clip leaves the still in place.
+// Moving pictures. Each one is silent, starts on the still that it's laid over, and is no loss if it won't play.
 import { $ } from './ui.js';
+
+// The place that each clip belongs to. The loops play whenever you're there. The curtain opens once, and stays open.
+const CLIPS = { 'phonebox-rain': 'phonebox', 'night-drive': 'drive', 'curtain-opening': 'curtain' };
+export const LOOPS = { phonebox: 'phonebox-rain', drive: 'night-drive' };
 const files = {};
-const clips = { 'phonebox-rain': 'phonebox' };
 let request;
+const load = (k) => (files[k] ??= fetch('art/clips/' + k + '.mp4')
+  .then((r) => (r.ok ? r.blob() : null))
+  .then((b) => b && URL.createObjectURL(b))
+  .catch(() => null));
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const ready = (k) => { if (!still()) load(k); };
+
+// Nothing new starts, but whatever's on stays there until the next picture's ready.
+export const cancelFilm = () => { request = null; };
 export function stopFilm() {
   request = null;
-  $('.film')?.remove();
+  for (const v of document.querySelectorAll('.film')) {
+    v.classList.add('gone');
+    setTimeout(() => v.remove(), 700);
+  }
 }
 export async function film(k, loop = false) {
-  const here = clips[k];
-  if (!Object.hasOwn(clips, k) || here !== document.body.dataset.place ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (CLIPS[k] !== document.body.dataset.place || still()) return;
   stopFilm();
   const current = request = {};
-  const src = await (files[k] ??= fetch('art/clips/' + k + '.mp4')
-    .then((r) => r.ok ? r.blob() : null)
-    .then((b) => b && URL.createObjectURL(b))
-    .catch(() => null));
+  const src = await load(k);
   if (!src || request !== current) return;
   const v = document.createElement('video');
   Object.assign(v, { className: 'film', muted: true, playsInline: true, loop, src });
   v.hidden = true;
   v.setAttribute('aria-hidden', 'true');
   v.onplaying = () => { v.hidden = false; };
-  v.onended = v.onerror = () => v.remove();
+  v.onerror = () => v.remove();
   $('#plate').append(v);
   try {
     await v.play();

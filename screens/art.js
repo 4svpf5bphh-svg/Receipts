@@ -9,4 +9,4 @@ export const placeArt = (k) => {
   const base = PLACES.includes(k) ? k : 'locker';
   return { base, src: `art/places/${base}.jpg` };
 };
-export const itemArt = (k) => (k === 'strapping' ? 'art/stand-ins/strapping.svg' : `art/items/${k}.jpg`);
+export const itemArt = (k) => `art/items/${k}.jpg`;

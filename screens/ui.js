@@ -1,5 +1,5 @@
 // The pieces that every screen is made of.
-import { stopFilm } from './film.js';
+import { cancelFilm, film, LOOPS, stopFilm } from './film.js';
 import * as snd from './sound.js';
 import { WHO } from '../story/people.js';
 import { faceArt, itemArt, placeArt } from './art.js';
@@ -13,12 +13,13 @@ const ready = {};
 const fetchPic = (src) => (ready[src] ??= new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; }));
 export async function place(k) {
   const { src, base } = placeArt(k);
-  if (wanted !== src) stopFilm();
+  if (wanted !== src) cancelFilm();
   wanted = src;
   document.body.dataset.place = base;
   if (shown === src) return;
   await fetchPic(src);
   if (wanted !== src) return;
+  stopFilm();
   shown = src;
   const on = $('#plate .on'), off = $('#plate .art:not(.on)');
   off.style.backgroundImage = `url(${src})`;
@@ -27,6 +28,7 @@ export async function place(k) {
   $('#back').style.backgroundImage = `url(${src})`;
   document.body.dataset.s = HUM[base] || 'locker';
   snd.amb(HUM[base] || 'locker');
+  if (LOOPS[base]) film(LOOPS[base], true);
 }
 export const warm = (list) => list.forEach((k) => fetchPic(placeArt(k).src));
 

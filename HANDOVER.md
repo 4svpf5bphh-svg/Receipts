@@ -20,7 +20,7 @@
 150 tours each. Somebody who goes for the belt gets a shot in 86% of tours and wins it in 75%. Somebody who mostly presses what's lit up: 29% and 21%. Somebody who does nothing: 3% and 1%. Matches average three and a half stars when you try.
 
 ## New pictures
-Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Waiting for: strapping, the roll of tape in the cupboard.
+Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Clips go in `art/clips`, and are listed in `screens/film.js`. The spring road is the only picture still to come.
 
 ## Next
 1. Josh plays it. Nothing else goes in until then.

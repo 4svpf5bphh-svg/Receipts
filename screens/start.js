@@ -6,8 +6,7 @@ import { and, N } from '../story/people.js';
 import { twoAgendas } from '../rules/state.js';
 import { HERE, BIG } from '../story/company.js';
 import { BURDENS, TOWNS, aim } from '../story/start.js';
-import { $, back, btn, call, draw, esc, head, place, ps, row, snd, still } from './ui.js';
-import { film } from './film.js';
+import { $, back, btn, call, draw, esc, head, place, ps, row, snd } from './ui.js';
 import { go, home, top } from './play.js';
 
 let c = {};
@@ -17,7 +16,7 @@ export async function title() {
   top(null);
   call('');
   const S = load();
-  place('phonebox').then(() => still || film('phonebox-rain', true));
+  place('phonebox');
   const at = S && (S.stage === 'end' ? 'The winter tour’s over' : `Show ${S.show} of 6, ${TOWNS[SHOWS[S.show - 1].town].n}`);
   draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.on ? 'on' : 'off'}</button></div></div>`, {
     on: go, new: begin, how, sound: () => { snd.toggle(); title(); }

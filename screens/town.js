@@ -5,23 +5,26 @@ import { REPLIES } from '../rules/approach.js';
 import { news } from '../story/after.js';
 import { approachText } from '../story/office.js';
 import { cap, N, REFS, turn, WHO } from '../story/people.js';
+import { SLOTTED } from '../story/match.js';
 import { STYLE, TOWNS } from '../story/start.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
+import { ready } from './film.js';
 import { did, home, stages, view } from './play.js';
 
 export const showHead = (S) => head(`Show ${S.show} of ${SHOWS.length}`, SHOWS[S.show - 1].date);
-const slot = (pos) => ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'][pos];
 export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you <= -1 ? 'guarded' : '');
 
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p><div class="bout">${mug('you', '', '')}<div><b>${esc(S.name === 'You' ? 'You' : S.name)}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div><p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${slot(b.pos)}. ${belt || cap(turn(TOWNS[SHOWS[S.show - 1].town].line, S.rng >>> 3))}</p></div>`;
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p><div class="bout">${mug('you', '', '')}<div><b>${esc(S.name === 'You' ? 'You' : S.name)}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div><p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${belt || cap(turn(TOWNS[SHOWS[S.show - 1].town].line, S.rng >>> 3))}</p></div>`;
 }
 stages.town = (S) => {
   home();
   view.seen = 0;
+  view.out = 0;
+  ready('curtain-opening');
   const show = SHOWS[S.show - 1], t = TOWNS[show.town], p = S.people.you;
   place(t.art);
   warm(['locker', 'ring']);

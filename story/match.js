@@ -57,3 +57,22 @@ export const ending = {
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'You lose the match, and keep the belt']
 };
 export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
+
+export const SLOTTED = ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'];
+// Waiting to go on: how it sounds from behind the curtain. It goes by how well they know you.
+const ENTRANCE = {
+  face: [
+    ['Somebody claps. It’s the man who sells the raffle tickets.', 'It goes quiet. Somebody asks somebody else who you are.', 'A child waves. You wave back. He was waving at his mum.'],
+    ['They know your name. Most of them get it right.', 'There’s a sign with you on it. They’ve been kind about the nose.', 'The front row’s on its feet. The second row tells it to sit down.'],
+    ['You can feel the noise in your teeth.', 'They started before the bell did. They’re singing it, and it’s your name.', 'You can’t hear your own boots.']
+  ],
+  heel: [
+    ['They boo, but they’re only being polite.', 'Somebody boos. Somebody else asks him if he knows you.', '“Who’s this?” says a woman. She boos anyway, to be on the safe side.'],
+    ['They’re booing already, and you’ve only moved the curtain.', 'Somebody has brought a cabbage. He didn’t bring it to eat.', 'A small boy’s explaining to his grandad what you did.'],
+    ['It’s one long noise, and all of it’s for you.', 'They’ve put an extra policeman by the ropes. He’s booing.', 'Somebody’s grandma has got as far as the rail. It’s taking two people to hold her.']
+  ]
+};
+export function entrance(S) {
+  const p = S.people.you;
+  return turn(ENTRANCE[p.side][p.over < 35 ? 0 : p.over < 60 ? 1 : 2], S.show);
+}
