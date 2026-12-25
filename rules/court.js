@@ -15,10 +15,9 @@ export function charges(pg, who) {
   if (grievance(pg, who, pg.id)) out.push('word');
   if (pg.log.some((e) => e.k === 'trouble' && ['ring', 'tag', 'car', 'left', 'shirt', 'truck'].includes(e.job) && e.near.includes(who))) out.push('hurt');
   if (pg.log.some((e) => (e.k === 'counted' && e.short && e.held.some((h) => h.id === who)) || (e.k === 'light' && e.by !== who)) || pg.held.some((h) => h.id === who)) out.push('tin');
-  // Once everybody knows that somebody signed, there's nothing left to accuse them of.
+  // Once everybody knows that somebody signed, there's nothing left to accuse them of. If they've been found guilty, it waits until they've done their time.
   const p = pg.seats.find((x) => x.id === who);
-  const settled = p.owned || p.known || pg.log.some((e) => e.k === 'verdict' && e.who === who && e.charge === 'signed' && e.guilty);
-  return settled ? out : [...out, 'signed'];
+  return p.owned || p.known || p.alone >= pg.day ? out : [...out, 'signed'];
 }
 // Everything that one person could stand up and say about another. against: is it bad for them?
 export function evidence(pg, who) {

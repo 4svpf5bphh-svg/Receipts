@@ -75,7 +75,7 @@ export const T = {
   breakdown: 0.02, // a car that nobody touched
   push: 0.08, // the same, when there's nobody else there to push it
   seize: 0.025, // for each sore place, that it goes for good while they're lacing their boots
-  madeIt: 0.4, // somebody who was left behind gets there in time after all
+  madeIt: 0.5, // somebody who was left behind gets there in time after all
   forgot: 0.05, // you waited in the car, and then you thought that he was in the back
 
   board: { most: 2 }, // returns on one night

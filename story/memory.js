@@ -53,11 +53,16 @@ const saw = {
 // Everything that you know about one person, newest first. [when, what].
 export function dossier(pg, id) {
   const out = [];
+  // “Nobody meant it” isn't worth much unless you remember what it was about.
+  const quote = (e) => {
+    const about = e.c?.k === 'blame' && pg.log.find((x) => x.k === 'trouble' && x.key === e.c.key);
+    return (about ? trouble(about) + ' ' : '') + (e.k === 'heard' ? 'You heard this. ' : '') + told(e);
+  };
   for (const e of pg.log) {
     const add = (t) => t && out.push([date(e.day), t]);
     if (saw[e.k] && e.who === id) add(saw[e.k](e));
-    if (['claim', 'heard'].includes(e.k) && e.by === id) add((e.k === 'heard' ? 'You heard this. ' : '') + told(e));
-    else if (e.k === 'claim' && e.c.who === id && e.by !== 'you') add(told(e));
+    if (['claim', 'heard'].includes(e.k) && e.by === id) add(quote(e));
+    else if (e.k === 'claim' && e.c.who === id && e.by !== 'you') add(quote(e));
     if (e.k === 'trouble' && e.near.includes(id)) add(trouble(e));
     if (e.k === 'word' && [e.from, e.to].includes(id) && ['kept', 'broken'].includes(e.fate)) add(vow(e.from, e.to, e.term, e.foe) + (e.fate === 'kept' ? ' ' + cap(e.from === 'you' ? 'you' : he(e.from)) + ' did.' : ' ' + cap(e.from === 'you' ? 'you' : he(e.from)) + ' didn’t.'));
     if (e.k === 'return' && e.b === id && ['kept', 'broken'].includes(e.state)) add(cap(he(id)) + (e.state === 'kept' ? ' kept' : ' broke') + ' ' + his(id) + ' promise to ' + obj(e.a) + '.');
