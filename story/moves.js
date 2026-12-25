@@ -1,3 +1,4 @@
+// What everybody does in the ring, and what it says about them in the programme.
 export const finishers = ['Piledriver', 'Sleeper', 'Superkick', 'Top-rope splash', 'DDT', 'Figure-four leglock'];
 export const cast = {
   vic: {
@@ -72,6 +73,30 @@ export const cast = {
     years: 'In his fourth term',
     copy: 'Elected by a landslide. Thanks the people for their support.'
   },
+  rev: {
+    small: ['headlock', 'arm wringer', 'short clothesline'],
+    big: ['side suplex', 'flying headbutt'],
+    fin: 'The Collection',
+    detail: 'A backslide. Both of your shoulders, and one hand raised',
+    style: 'Gentle, and very hard to move',
+    name: 'Rev',
+    gimmick: 'He wears the collar. He has never said which church',
+    home: 'The last town, or the one before it',
+    years: '19',
+    copy: 'He would like to see you afterwards.'
+  },
+  dutch: {
+    small: ['bear hug', 'body slam', 'hip toss'],
+    big: ['avalanche', 'big splash'],
+    fin: 'The Dyke',
+    detail: 'He sits down, and you were there',
+    style: 'Heavy, cheerful, and always a second late',
+    name: 'Dutch',
+    gimmick: 'He laughs all the way to the ring. Nobody has told him why',
+    home: 'Up the coast. He won’t say how far',
+    years: '14',
+    copy: 'He put the ring up for six years before anybody let him stand in it.'
+  },
   you: {
     small: ['headlock', 'body slam', 'arm drag'],
     big: ['suplex', 'piledriver'],
@@ -88,7 +113,7 @@ export const cast = {
 
 export function printed(pg, id) {
   if (id !== 'you') return cast[id];
-  const { alias, home, fin, move, last } = pg.me.print || {};
+  const { alias, home, fin, move, last } = (pg.me || {}).print || {};
   const detail = finishers.includes(move) ? move : finishers[0];
   return {
     ...cast.you,
