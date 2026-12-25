@@ -20,7 +20,7 @@
 150 tours each. Somebody who goes for the belt gets a shot in 86% of tours and wins it in 75%. Somebody who mostly presses what's lit up: 29% and 21%. Somebody who does nothing: 3% and 1%. Matches average three and a half stars when you try.
 
 ## New pictures
-Put the file in `art/places`, `art/faces` or `art/items`, then add its name to the list in `screens/art.js`. The stand-in goes. Waiting for: faces for Chip, Norris, Teddy and Dot; the six halls; microphone; strapping.
+Put the file in `art/places`, `art/faces` or `art/items`, then add its name to the list in `screens/art.js`. The stand-in goes. Waiting for: faces for Chip, Norris, Teddy and Dot; strapping.
 
 ## Next
 1. Josh plays it. Nothing else goes in until then.

@@ -30,7 +30,7 @@
 .bout b{display:block;font:31px/.95 var(--g);font-weight:400}.bout span{font:15px/1.2 var(--n)}
 .stamp{justify-self:center;font:25px/1 var(--g);letter-spacing:.6px;color:#a3231a;border:3px solid;padding:5px 11px 3px;transform:rotate(-2.5deg)}.stamp.win{color:#26562f}
 .poster .under{border-top:1px solid #1b161355;padding-top:8px;font:14.5px/1.38 var(--n);text-align:center}
-.tags{display:grid;gap:6px}.tags p{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:15px;line-height:1.33}.tags p::before{content:'';width:8px;height:8px;background:var(--lamp);margin:7px 0 0 4px}.tags p.red::before{background:#e8523f}
+.tags{display:grid;gap:6px;position:relative}.tags p{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:15px;line-height:1.33}.tags p::before{content:'';width:8px;height:8px;background:var(--lamp);margin:7px 0 0 4px}.tags p.red::before{background:#e8523f}
 
 /* backstage */
 .crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 6px}
@@ -72,3 +72,4 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .table p{align-items:start}
 .beats.still p{animation:none}
 .four .row em{font:14px/1.2 "Libre Franklin",sans-serif;color:var(--dim)}
+.prop .item{width:110px;height:110px;margin:-6px auto}

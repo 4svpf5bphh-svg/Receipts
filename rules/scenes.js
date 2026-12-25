@@ -148,5 +148,15 @@ export const SCENES = {
     { fx: { cash: -8, burn: -12 } },
     { fx: { burn: 6 } }
   ] },
+  diner: { pair: 1, choices: [
+    { fx: { body: -4, cash: -2, like: { mate: 2 } } },
+    { fx: { body: 3, cash: -2, burn: -3, like: { mate: 1 } } },
+    { odds: 0.55, win: { body: 7, burn: -6, word: 2 }, lose: { cash: -14, over: -2, word: 1 } }
+  ] },
+  truck: { pair: 1, when: (S) => me(S).crew > 0, choices: [
+    { fx: { burn: -7, body: -3, like: { mate: 2 } } },
+    { fx: { office: 4, body: -3, like: { mate: -1 } } },
+    { fx: { office: -5, body: 4 } }
+  ] },
   quiet: { choices: [{ fx: { burn: -3 } }] }
 };

@@ -35,7 +35,7 @@ stages.town = (S) => {
     due && [`$${due.n} is due after tonight’s show.`, 1],
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
     ...news(S).map((n) => [n])
-  ].filter(Boolean).slice(0, 7);
+  ].filter(Boolean).slice(0, 6);
   draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${tags.map(([l, r]) => `<p class="${r ? 'red' : ''}">${l}</p>`).join('')}</div>` + btn('in', 'Go in'), { in: () => did({ do: 'in' }) });
 };
 stages.doctor = (S) => {

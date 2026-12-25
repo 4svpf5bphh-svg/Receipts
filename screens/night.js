@@ -4,7 +4,7 @@ import { crossed } from '../rules/night.js';
 import { ALONE, DRIVE, WORDS } from '../story/scenes.js';
 import { fill, N, names, turn, WHO } from '../story/people.js';
 import { BIG } from '../story/company.js';
-import { btn, draw, face, head, mug, place, ps, row } from './ui.js';
+import { btn, draw, face, head, item, mug, place, ps, row } from './ui.js';
 import { did, stages } from './play.js';
 import { look } from './town.js';
 import { nextTown } from './after.js';
@@ -36,7 +36,7 @@ function scene(S) {
   const moving = ['drive', 'driveday'].includes(w.place);
   const drive = n.mate ? turn(DRIVE[n.mate], S.show + S.seen.length) : turn(ALONE, S.show);
   const text = `<p class="say">${say(w.t, x)}</p>`;
-  draw(head(moving ? 'The road' : 'That night', `Next: ${nextTown(S)}`) + (moving ? `<p class="dim">${drive}</p>` : '') + (WHO[x] ? face(x, text, look(S, x)) : text) +
+  draw(head(moving || ['roadblock', 'breakdown', 'diner'].includes(w.place) ? 'The road' : 'That night', `Next: ${nextTown(S)}`) + (moving ? `<p class="dim">${drive}</p>` : '') + (WHO[x] ? face(x, text, look(S, x)) : text) + (w.item ? `<div class="prop">${item(w.item)}</div>` : '') +
     `<div class="list">${w.a.map(([t, h], i) => row('i', say(t, x), say(h, x), i)).join('')}</div>`, { i: (i) => did({ do: 'scene', i: +i }) });
 }
 function told(S) {

@@ -14,7 +14,7 @@ import { look, showHead } from './town.js';
 stages.after = (S) => {
   const all = S.results.filter((r) => r.show === S.show), mine = all.find((r) => r.a === 'you' || r.b === 'you');
   const crown = S.log.find((e) => e.k === 'crown' && e.show === S.show), title = all.find((r) => r.title);
-  place(crown?.who === 'you' ? 'belt-up' : 'curtain');
+  place(crown?.who === 'you' ? 'belt-up' : mine?.scout ? 'balcony' : 'curtain');
   const head1 = crown ? `${crown.who === 'you' ? 'You’re' : N(crown.who) + ' is'} the new champion` : S.champ === 'you' ? 'You’re still the champion' : S.champ ? `${N(S.champ)} keeps the belt` : 'Nobody has the belt';
   const others = all.filter((r) => r !== mine).sort((a, b) => b.pos - a.pos);
   const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['The booker’s kept half back', p.dock]].filter(([, n]) => n);

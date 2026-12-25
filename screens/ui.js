@@ -7,7 +7,7 @@ import { faceArt, itemArt, placeArt } from './art.js';
 export const $ = (q) => document.querySelector(q);
 export { snd };
 const pane = $('#pane');
-const HUM = { ring: 'ring', cage: 'ring', 'belt-up': 'ring', curtain: 'arena', drive: 'car', driveday: 'car', carnight: 'car', mirror: 'car', motel: 'motel', motelroom: 'motel', phonebox: 'motel', town: 'motel', hospital: 'motel', alley: 'arena' };
+const HUM = { ring: 'ring', cage: 'ring', 'belt-up': 'ring', curtain: 'arena', drive: 'car', driveday: 'car', carnight: 'car', mirror: 'car', motel: 'motel', motelroom: 'motel', phonebox: 'motel', town: 'motel', hospital: 'motel', alley: 'arena', microphone: 'arena', balcony: 'arena', stagedoor: 'motel', truck: 'motel', corridor: 'motel', diner: 'motel', breakdown: 'motel', roadblock: 'car', 'hall-gym': 'motel', 'hall-harbour': 'motel', 'hall-ballroom': 'motel', 'hall-barn': 'motel', 'hall-armoury': 'motel', 'hall-big': 'motel' };
 let shown = null, wanted = null;
 const ready = {};
 const fetchPic = (src) => (ready[src] ??= new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; }));

@@ -48,13 +48,13 @@ export function billSaid(S, s) {
   return s.who === 'booker' ? ['“Ah,” says the booker. He shuts the book. That’s worse.'] : ['It doesn’t take long, and nobody shouts. You drive with one hand afterwards.', 'It’s gone up. They’ll be back in two shows.'];
 }
 
-// Three things at most that happened while you were on the road.
+// Two things at most that happened while you were on the road.
 export function news(S) {
   const out = [], last = S.show - 1;
   const at = (k) => S.log.filter((e) => e.show >= last && e.k === k);
   if (S.lost && S.lost.show >= last) out.push(S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} couldn’t make it to the ring, so the belt’s vacant.`);
   const c = at('crown').at(-1);
-  if (c && c.who !== 'you' && S.champ === c.who) out.push(`${N(c.who)} is the champion.`);
+  if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
   if (S.feud === null && S.log.some((e) => e.k === 'callout' && e.show === last && S.card.bouts.some((b) => [b.a, b.b].includes('you') && [b.a, b.b].includes(e.who)))) out.push('The booker has given you the match that you asked for.');
   const cell = at('cell').at(-1);
   if (cell && S.stage === 'missed') out.push('You’re in a cell. They’ve taken your laces.');
@@ -63,6 +63,6 @@ export function news(S) {
   if (S.mic) out.push(turn(['{X}’s been on the microphone. {He}’s still got it.', '{X} got to the microphone first.'], S.show).replace('{X}', N(S.mic)).replace('{He}', WHO[S.mic].he === 'she' ? 'She' : 'He'));
   const b = at('buried').filter((e) => e.who !== 'you' && e.by !== 'you').at(-1);
   if (b) out.push(`Somebody’s been talking to the booker about ${obj(b.who)}.`);
-  return out.slice(0, 3);
+  return out.slice(0, 2);
 }
 export const REASON = { called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
