@@ -6,7 +6,7 @@
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
 - `seats/`: how the nine computer wrestlers decide, and what each one is like.
 - `story/`: every word. The company names are in `story/company.js` and nowhere else.
-- `screens/`: what you see. `play.js` picks the screen from the stage of the night.
+- `screens/`: what you see and hear. `music.js` plays the theme and the loop in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night.
 - `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
 - `spec/1-rules.md`: the rules on one page.
 
@@ -22,7 +22,10 @@
 ## New pictures
 Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Clips go in `art/clips`, and are listed in `screens/film.js`. The spring road is the only picture still to come.
 
+## Sound on an iPhone
+Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
+
 ## Next
-1. Josh plays it. Nothing else goes in until then.
+1. It gets played by a person. Nothing else goes in until then.
 2. The spring tour. `SHOWS` in `rules/table.js` is where it starts, and `bills()` in `flow.js` ends the game at a show marked `big`. The saved year carries on.
 3. Friends: the rules never ask who's a person, and the same acts on the same number always give the same tour. There's a test for that.

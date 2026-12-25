@@ -11,6 +11,7 @@ const root = fileURLToPath(new URL('..', import.meta.url)),
     '.css': 'text/css',
     '.webp': 'image/webp',
     '.mp4': 'video/mp4',
+    '.mp3': 'audio/mpeg',
     '.jpg': 'image/jpeg',
     '.svg': 'image/svg+xml'
   };

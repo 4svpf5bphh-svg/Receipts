@@ -19,6 +19,7 @@ for (const seed of seeds.split(',').map(Number)) {
   const rnd = (n) => Math.floor(((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * n);
   await page.goto(`http://localhost:${port}/`);
   await page.evaluate((s) => { Math.random = () => s; }, (seed * 0.137) % 1);
+  await page.click('[data-a=in]');
   await page.waitForSelector('[data-a=new]');
   let last = '';
   for (let i = 0; i < 900; i++) {

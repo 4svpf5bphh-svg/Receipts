@@ -39,7 +39,7 @@ export function you(again) {
     `<div class="table">${Object.entries(STATS).map(([k, [n, s]]) => `<p><b>${p[k]}</b><span><strong>${n}</strong>. ${s}</span><em></em></p>`).join('')}</div>` +
     head('Your moves', can ? 'Tap one to use it' : '') + moves +
     (items.length ? `<p><span class="lab">In your bag</span> ${items.join(', ')}</p>` : '') +
-    `<div class="two"><button class="link" data-a="sound">Sound: ${snd.state.on ? 'on' : 'off'}</button><button class="link" data-a="leave" style="text-align:right">Title page</button></div>`, {
+    `<div class="two"><button class="link" data-a="sound">Sound: ${snd.state.mode}</button><button class="link" data-a="leave" style="text-align:right">Title page</button></div>`, {
     shut: go, sound: () => { snd.toggle(); you(1); }, leave: title, swap: (m) => { play({ do: 'swap', move: m }); you(1); }
   }, 'full');
 }

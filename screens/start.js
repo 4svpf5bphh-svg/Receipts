@@ -9,7 +9,7 @@ import { BURDENS, TOWNS, aim } from '../story/start.js';
 import { $, back, btn, call, draw, esc, head, place, ps, row, snd } from './ui.js';
 import { go, home, top } from './play.js';
 
-let c = {};
+let c = {}, touched = false;
 const team = (side) => and(NPCS.filter((x) => TEMPER[x].side === side).map(N));
 export async function title() {
   home();
@@ -17,8 +17,11 @@ export async function title() {
   call('');
   const S = load();
   place('phonebox');
+  snd.tune('theme');
+  // A phone keeps quiet until it's been touched, so this is the tap that lets the music in.
+  if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; title(); } }, 'title');
   const at = S && (S.stage === 'end' ? 'The winter tour’s over' : `Show ${S.show} of 6, ${TOWNS[SHOWS[S.show - 1].town].n}`);
-  draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.on ? 'on' : 'off'}</button></div></div>`, {
+  draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div></div>`, {
     on: go, new: begin, how, sound: () => { snd.toggle(); title(); }
   }, 'title');
 }

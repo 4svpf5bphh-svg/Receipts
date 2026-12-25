@@ -1,12 +1,31 @@
-// All the sound, made in the browser. No files.
+// Every noise except the music, which is in music.js. These are all made in the browser, with no files.
+import { music, touch, tune } from './music.js';
+
+export { tune };
 let A, out, bedF, bg, low, lg, noise;
-export const state = { on: true };
+const KEY = 'receipts-sound', MODES = ['on', 'no music', 'off'];
+export const state = { mode: 'on', on: true };
+// Without this, an iPhone that's switched to silent plays nothing that's made in the browser.
+function session() {
+  try {
+    navigator.audioSession.type = state.on ? 'playback' : 'ambient';
+  } catch {
+    // Only Apple's browsers have it, and only they need it.
+  }
+}
+function set(mode) {
+  Object.assign(state, { mode, on: mode !== 'off' });
+  session();
+  music(mode === 'on');
+  if (out) out.gain.setTargetAtTime(state.on ? 0.7 : 0, A.currentTime, 0.05);
+}
 export function wake() {
-  if (A) return A.resume?.();
+  touch();
+  if (A) return A.resume().catch(() => {});
   try {
     A = new (window.AudioContext || webkitAudioContext)();
     out = A.createGain();
-    out.gain.value = 0.7;
+    out.gain.value = state.on ? 0.7 : 0;
     out.connect(A.destination);
     noise = A.createBuffer(1, A.sampleRate * 4, A.sampleRate);
     const d = noise.getChannelData(0);
@@ -89,9 +108,24 @@ export function hit(k, n = 0.5) {
   }
 }
 export function toggle() {
-  state.on = !state.on;
-  wake();
-  if (out) out.gain.setTargetAtTime(state.on ? 0.7 : 0, A.currentTime, 0.05);
+  set(MODES[(MODES.indexOf(state.mode) + 1) % MODES.length]);
+  try {
+    localStorage.setItem(KEY, state.mode);
+  } catch {
+    // It'll be back on next time.
+  }
+}
+// Nothing plays once you've put the phone away.
+document.addEventListener('visibilitychange', () => {
+  music(state.mode === 'on');
+  if (document.hidden) A?.suspend();
+  else A?.resume().catch(() => {});
+});
+try {
+  const mode = localStorage.getItem(KEY);
+  set(MODES.includes(mode) ? mode : 'on');
+} catch {
+  set('on');
 }
 
 export function silence() {
