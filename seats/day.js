@@ -17,6 +17,8 @@ const asked = (pg, to, k, who = to) =>
   today(pg, (e) => (e.k === 'claim' && e.by === to && e.to === pg.id && e.c.k === k && e.c.who === who) || (['silent', 'unanswered'].includes(e.k) && e.by === to && e.to === pg.id)) ||
   pg.today.waiting.some((q) => q.to === to);
 const told = (pg, to, k, who) => today(pg, (e) => e.k === 'claim' && e.by === pg.id && e.to === to && e.c.k === k && e.c.who === who);
+// How many people have already been to see them. Nobody likes to be fourth in a queue.
+const queue = (pg, id) => pg.log.filter((e) => e.day === pg.day && e.k === 'met' && [e.a, e.b].includes(id) && ![e.a, e.b].includes(pg.id)).length;
 const offered = (pg, to) => today(pg, (e) => e.k === 'offer' && e.a === pg.id && e.b === to) || pg.today.waiting.some((q) => q.to === to);
 
 function ideas(pg, mind, w) {
@@ -56,7 +58,7 @@ function ideas(pg, mind, w) {
     for (const id of near) {
       const last = lastStory(pg, id),
         stale = last ? pg.day - last.day : 9;
-      if (!asked(pg, id, 'night')) add((0.35 + 0.75 * t.nosy) * (stale > 3 ? 1 : 0.35) + 0.5 * mind[id].signed - (stories(pg, id).some((s) => s.to === pg.id) ? 0.35 : 0), { to: id, ask: { k: 'night', who: id } });
+      if (!asked(pg, id, 'night')) add((0.35 + 0.75 * t.nosy) * (stale > 3 ? 1 : 0.35) + 0.5 * mind[id].signed - (stories(pg, id).some((s) => s.to === pg.id) ? 0.35 : 0) - W.queue * queue(pg, id), { to: id, ask: { k: 'night', who: id } });
       // What did he say to you? Two people comparing notes is how anybody is ever caught.
       const about = suspect(pg, mind, [id]);
       if (about && about !== id && !asked(pg, id, 'night', about)) add(0.3 + 0.6 * t.nosy * mind[about].signed + 0.1 * mind[id].friend, { to: id, ask: { k: 'night', who: about } });

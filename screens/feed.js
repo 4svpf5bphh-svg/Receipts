@@ -2,7 +2,7 @@
 import { btn, call, draw, face, flash, item, mug, place, ps, snd } from './ui.js';
 import { film } from './film.js';
 import { why } from '../story/tin.js';
-import { N, his } from '../story/people.js';
+import { N, his, names } from '../story/people.js';
 
 const rows = (list) => '<div class="rows">' + list.map(([a, b]) => '<p><span>' + a + '</span><b>' + b + '</b></p>').join('') + '</div>';
 const hands = (e, day) =>
@@ -10,7 +10,7 @@ const hands = (e, day) =>
 const jury = (h) =>
   '<div class="jury">' + [['Guilty', true], ['Not guilty', false]].map(([t, up]) => { const ids = Object.keys(h).filter((id) => h[id] === up); return '<p><b>' + t + '</b><span>' + (ids.length ? ids.map((id) => mug(id)).join('') : 'Nobody') + '</span></p>'; }).join('') + '</div>';
 const cars = (e) =>
-  '<div class="cars">' + [...e.pairs, ...e.alone.map((id) => [id])].map((p) => '<p>' + p.map((id) => mug(id)).join('') + '<span>' + p.map(N).join(' and ') + (p.length < 2 ? ', on ' + his(p[0]) + ' own' : '') + '</span></p>').join('') + '</div>';
+  '<div class="cars">' + [...e.pairs, ...e.alone.map((id) => [id])].map((p) => p.slice().sort((a, b) => Number(b === 'you') - Number(a === 'you'))).map((p) => '<p>' + p.map((id) => mug(id)).join('') + '<span>' + names(p) + (p.length < 2 ? ', on ' + his(p[0]) + ' own' : '') + '</span></p>').join('') + '</div>';
 const things = (list) => '<div class="things">' + list.map(([k, t, hint]) => '<p>' + item(k === 'tin' ? 'tin-open' : k) + '<span><b>' + t + '</b>' + (hint || '') + '</span></p>').join('') + '</div>';
 
 export function body(s) {

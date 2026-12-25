@@ -67,6 +67,11 @@ function share(S, half) {
       const q = seatOf(S, y);
       note(S, [x], 'room', { who: y, packed: caseContents(S, q, 'room'), sores: sores(q) });
     }
+  // An odd number, and the last one gets it all for half the money.
+  for (const id of rest) {
+    if (rested(S, id)) heal(S, seatOf(S, id));
+    note(S, [id], 'room', { who: null });
+  }
 }
 function goHome(S, want) {
   // There are only so many seats on the bus.

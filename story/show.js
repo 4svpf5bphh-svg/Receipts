@@ -82,7 +82,7 @@ function bouts(pg, n, out) {
   const watch = n.results.filter((r) => !r.off && (mine(r) || top(r) || (n.ref === 'you' && n.results.length < 3))),
     rest = n.results.filter((r) => !r.off && !watch.includes(r));
   if (rest.length) out.push({ place, sub: 'Earlier on', h: rest.map((r) => obj(r.win || r.w)).length > 1 ? 'The other matches' : 'The other match', lines: rest.map((r) => result(pg, r)), hit: rest.some((r) => r.robbed) });
-  for (const r of n.results.filter((r) => r.off && (!top(r) || (r.kind === 'loser' && r.who.length > 1)))) out.push({ place, sub: 'Earlier on', h: N(r.w) + ' v ' + obj(r.l), lines: [reason(r) + ' It didn’t go on.'] });
+  for (const r of n.results.filter((r) => r.off && (!top(r) || (r.kind === 'loser' && r.who.length > 1)))) out.push({ place, sub: 'Earlier on', h: N(r.w) + ' v ' + obj(r.l), lines: [reason(r) + ' There wasn’t a match.'] });
   const forfeit = last(pg, 'forfeit');
   if (forfeit) out.push({ place, sub: 'Loser Leaves Town', call: forfeit.who === 'you' ? 'You’ve lost it' : N(forfeit.who) + ' has lost it', who: forfeit.who === 'you' ? forfeit.to : forfeit.who, h: N(forfeit.who) + ' ' + v(forfeit.who, 'isn’t', 'aren’t') + ' there', lines: [N(forfeit.to) + ' ' + v(forfeit.to, 'stands', 'stand') + ' in the ring until the bell goes again. That’s all it takes.', cap(he(forfeit.who)) + ' ' + v(forfeit.who, 'doesn’t', 'don’t') + ' come back.'] });
   for (const r of [...watch.filter((r) => !top(r)), ...watch.filter(top)]) {

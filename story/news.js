@@ -76,7 +76,7 @@ const roads = {
   noJob: (e) => ({ place: 'phone', h: 'No job', call: 'Engaged', lines: [road.noJob(e)] }),
   atPhone: (e) => ({ place: 'phone', who: e.who, h: N(e.who) + ' was on the phone', lines: [road.atPhone(e.who)] }),
   rang: (e) => ({ place: 'phone', h: 'You rang the owner', lines: [office.rang(e.who)] }),
-  room: (e) => ({ place: 'room', who: e.who, item: e.packed ? 'packed' : e.packed === null ? 'padlock' : 'case', h: 'Half a room', lines: road.room(e) }),
+  room: (e, pg) => !e.who ? { place: 'room', h: 'Half a room', lines: [road.spare(pg.day)] } : ({ place: 'room', who: e.who, item: e.packed ? 'packed' : e.packed === null ? 'padlock' : 'case', h: 'Half a room', lines: road.room(e) }),
   home: (e) => ({ place: 'town', h: 'Two seats on the bus', mugs: e.who, lines: [road.home(e)] })
 };
 function gone(e, pg, out) {

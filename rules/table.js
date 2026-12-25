@@ -25,9 +25,9 @@ export const BIG = SHOWS.flatMap((s, day) => (s?.big ? [day] : []));
 export const SPRING = [null, 18, 20, 21, 23, 24, 26, 29, 31, 38, 39];
 export const GOODS = {
   boots: { price: 25, uses: 2, public: true },
-  tape: { price: 40, public: true },
+  tape: { price: 30, public: true },
   robe: { price: 30, public: true },
-  pictures: { price: 25, uses: 4, public: true },
+  pictures: { price: 20, uses: 4, public: true },
   razor: { price: 5, uses: 2 },
   cigars: { price: 20 },
   coins: { price: 15 },
@@ -90,7 +90,7 @@ export const T = {
 
   visits: 3, // people you can go and see in a day
   words: 3, // things you can say to each of them
-  photo: 2, // a picture, for each point of Over
+  photo: 3, // from pictures, each time you wrestle, for each point of Over
   terms: 2, // on each side of a deal
   counters: 1,
   now: [10, 20, 30],

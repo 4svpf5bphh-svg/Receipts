@@ -107,6 +107,7 @@ export const W = {
   // Talking.
   approach: 0.9,
   tell: 0.8,
+  queue: 0.22,
   poison: 1.2,
   told: 1.4, // what somebody you trust says about somebody else
   fib: 0.2,

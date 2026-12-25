@@ -48,7 +48,7 @@ const cover_ = (a) => (he(a) === 'she' ? 'She covers ' : 'He covers ');
 // How it ended, in one line. For the ones that you only hear about, and for the board.
 export function result(pg, r) {
   if (r.off)
-    return N(r.w) + ' v ' + obj(r.l) + '. It didn’t go on.';
+    return N(r.w) + ' v ' + obj(r.l) + '. There wasn’t a match.';
   if (r.stopped) return N(r.w) + ' v ' + obj(r.l) + '. It was stopped.';
   const lose = r.win === r.w ? r.l : r.w;
   if (r.kind === 'barn' && !r.win) return N(r.w) + ' and ' + obj(r.l) + ' both lay down. Forty minutes in a barn, and nobody won.';

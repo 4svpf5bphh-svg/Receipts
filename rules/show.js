@@ -38,7 +38,8 @@ export function runShow(S, cards) {
   door(S);
   // Nobody can tell a back that has really gone from one that hasn't.
   const wrestling = (id) => t.matches.some((m) => [m.w, m.l].includes(id));
-  const seized = S.cast.filter((id) => wrestling(id) && throwFor(S, 'seize|' + id) < T.seize * sores(seatOf(S, id)).length);
+  // Not in the first week, because that's when everybody gets to owe somebody.
+  const seized = S.cast.filter((id) => S.day > T.week && wrestling(id) && throwFor(S, 'seize|' + id) < T.seize * sores(seatOf(S, id)).length);
   const why = (id) => missing(S, id) || (seatOf(S, id).door === S.day ? 'door' : null) || (cards[id]?.go === false || seized.includes(id) ? 'off' : null);
   const away = Object.fromEntries(S.cast.map((id) => [id, why(id)]).filter(([, x]) => x));
   t.away = away;
