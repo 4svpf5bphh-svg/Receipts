@@ -1,4 +1,5 @@
 // Wrestlers’ court. The judge had the referee’s shirt tonight, unless it’s about the referee. Either way, there’s a towel.
+import { T } from '../rules/table.js';
 import { the, weekday } from './calendar.js';
 import { parts } from './claims.js';
 import { N, cap, he, him, his, names, obj, one, poss, v } from './people.js';
@@ -66,6 +67,8 @@ export function fact(f, x) {
       return day + '. ' + saw[f.job](f, x);
     case 'word':
       return X + (f.v === 'broken' ? ' broke ' : ' kept ') + his(x) + ' word to me.';
+    case 'flush':
+      return X + ' told the man in the door that ' + he(x) + ' hadn’t got it. I saw it on ' + him(x) + '.';
     case 'lent':
       return X + ' lent me $' + f.n + ' out of the tin when I was short.';
     case 'coffee':
@@ -84,8 +87,8 @@ export function verdict(e) {
 }
 export const found = (e) => (e.guilty ? 'Guilty' : 'Not guilty');
 export function after(e) {
-  if (e.guilty) return e.charge === 'signed' ? 'It might even be true. For three nights nobody will give ' + him(e.who) + ' a job, and nobody will get into a car with ' + him(e.who) + '.' : 'The judge looks at the ceiling, and thinks about what to do.';
-  return N(e.who) + ' ' + v(e.who, 'sits', 'sit') + ' down. Everybody looks at ' + obj(e.by) + ' instead.';
+  if (e.guilty) return e.charge === 'signed' ? 'It might even be true. ' + cap(his(e.who)) + ' name comes off the posters. For three nights nobody will give ' + him(e.who) + ' a job, or get into a car with ' + him(e.who) + '.' : 'The judge looks at the ceiling, and thinks about what to do.';
+  return N(e.who) + ' ' + v(e.who, 'sits', 'sit') + ' down. The judge makes ' + obj(e.by) + ' pay ' + him(e.who) + ' $' + T.court.fine + ', or whatever ' + he(e.by) + v(e.by, '’s', '’ve') + ' got, for wasting the evening.';
 }
 // What the judge can do about it. The last five are what usually happens.
 export const punish = {

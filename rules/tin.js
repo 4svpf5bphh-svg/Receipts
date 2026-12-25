@@ -97,14 +97,15 @@ export function repayTin(S, id, n) {
 }
 
 // The man in the door, before the bell. If he isn't paid, you don't go on.
-export function door(S) {
+export function door(S, cards = {}) {
   const due = T.due[S.day] || 0;
   for (const id of S.cast) {
     const p = seatOf(S, id);
     if (id === S.gone) continue;
     const n = due + p.arrears;
     if (!n) continue;
-    if (p.cash >= n) {
+    const short = due && cards[id]?.door === 'short';
+    if (p.cash >= n && !short) {
       change(S, p, 'cash', -n, 'paid');
       change(S, p, 'arrears', -p.arrears, 'paid');
       note(S, [id], 'paid', { who: id, n });
@@ -113,6 +114,11 @@ export function door(S) {
       p.door = S.day;
       note(S, 'all', 'door', { who: id });
       note(S, [id], 'owes', { n: p.arrears, had: p.cash });
+      if (short && p.cash >= n) {
+        secret(S, 'pretended', { who: id });
+        const eyes = others(S, id).filter((x) => throwFor(S, 'flush|' + id + '|' + x) < T.flush);
+        if (eyes.length) note(S, eyes, 'flush', { who: id });
+      }
     }
   }
 }

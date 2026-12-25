@@ -37,6 +37,17 @@ Play to win, one screen at a time, and read everything as a new player would. Do
 4. `dagger`. Sign when he first asks. Lie about it, make your night go wrong without being caught, and try to drive off with the National's price in the car.
 5. `ember`. Sign, then change your mind and try to put it right.
 
+Use five different words if you've played those before, and say which.
+
+These are new since the first report, so say what you make of each:
+
+- **Who said what**, on your own page, on the board, and wherever you have to name somebody. Did you use it? Did it help you to work anybody out, or did it do the working out for you?
+- **Where you were**, when you open a season that you'd left.
+- **Saying that you're short** when you've got the money. Somebody else can do it too.
+- **The two names that the owner wants** after the last show. Did you know enough to answer?
+- **Being found guilty of signing**, which takes your name off every poster still to come.
+- **"Both go big"** as a deal, and tag night, when the two who win choose the next referee.
+
 After each show, write two or three lines: who you trusted and why, what you decided, and whether it was a real decision. At the end of each season, compare what you believed with what the last page says.
 
 ## Part two: look at it on a phone
@@ -56,14 +67,14 @@ If you can open a browser, use 390 × 844 and then 375 × 667, and play the firs
 
 ## The report
 
-Write `playtests/report-1.md`, in plain words, in this order:
+Write `playtests/report-2.md`, in plain words, in this order:
 
 1. **The ten things to fix first**, worst first. For each: what happened, what you expected, and the output of `node tools/play.js where` so that it can be repeated.
 2. **Each season in a few lines**: who you were, what you wanted, how it ended, who had really signed, and the show at which you worked it out, if you did.
 3. **The best moment and the dullest moment.**
-4. **Is being right about people worth it?** And did you ever have a reason to keep quiet, trust somebody or lie?
+4. **Is being right about people worth it?** Give the moment when it paid, or when it didn't. And did you ever have a reason to keep quiet, trust somebody or lie?
 5. **Everything else**, as a list.
 
-Commit only that file, to a new branch called `playtest/report-1`, made from the branch you've been playing on. Push it, and don't open a pull request. If you can't push, put the whole report in your last message instead.
+Commit only that file, to a new branch called `playtest/report-2`, made from the branch you've been playing on. Push it, and don't open a pull request. If you can't push, put the whole report in your last message instead.
 
 The repository is public. Put no names, addresses, keys or passwords in the report.

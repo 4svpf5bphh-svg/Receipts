@@ -50,6 +50,7 @@ export function clues(pg) {
   }
   for (const f of pg.fell) {
     if (f.why === 'off') for (const id of f.who) add(id, said[id] === f.day ? 'offNamed' : 'off');
+    if (f.why === 'door') for (const id of f.who) add(id, 'door');
     if (f.why === 'home') for (const id of f.who) add(id, 'home');
   }
   const seen = {},
@@ -79,6 +80,9 @@ export function clues(pg) {
       case 'witness':
         if (e.kind === 'picture' && e.by !== pg.id) add(who === e.by ? e.who : who, 'picture');
         break;
+      case 'flush':
+        add(who, 'flush');
+        break;
       case 'atPhone':
         add(who, 'phone');
         break;
@@ -103,6 +107,9 @@ export function clues(pg) {
       case 'verdict':
         if (e.charge === 'signed') add(e.who, e.guilty ? 'guilty' : 'cleared');
         break;
+      case 'bankVote':
+        for (const id in e.up) if (!e.up[id]) add(id, 'object');
+        break;
       case 'silent':
         if (e.about === 'night' && e.who === e.by) add(e.by, 'silent');
         break;
@@ -125,7 +132,7 @@ export function clues(pg) {
   return out;
 }
 // How it would look to a room that has only seen what everybody has seen, once you've stood up and told them the rest.
-const seenByAll = ['stop', 'stopHurt', 'landed', 'car', 'carSoft', 'drove', 'droveSoft', 'truck', 'truckPaid', 'tag', 'off', 'home', 'broke', 'kept', 'guilty', 'cleared', 'buried', 'twice', 'packed', 'picture'];
+const seenByAll = ['stop', 'stopHurt', 'landed', 'car', 'carSoft', 'drove', 'droveSoft', 'truck', 'truckPaid', 'tag', 'off', 'door', 'home', 'broke', 'kept', 'guilty', 'cleared', 'buried', 'twice', 'packed', 'picture'];
 export const room = (m) => prob(seenByAll.reduce((x, k) => x + (m[k] ? SIGNS[k] * Math.min(3, m[k]) : 0), SIGNS.prior));
 export function read(pg) {
   const t = temper(pg),

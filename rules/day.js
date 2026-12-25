@@ -113,11 +113,12 @@ function seen(S, who) {
   const eyes = here(S).filter((x) => x !== who && throwFor(S, 'corridor|' + who + '|' + x) < T.corridor);
   if (eyes.length) note(S, eyes, 'atOffice', { who });
 }
-// The man in the alley can get you through tonight. He can't get you through what comes after it.
+// The man in the alley can get you through tonight. He can't get you through what comes after it, and he keeps a book.
 function alley(S, p) {
   if (p.out < S.day || p.patched || p.cash < T.alley) return;
   change(S, p, 'cash', -T.alley, 'alley');
   p.patched = S.day;
+  p.alley = S.day;
   p.out = Math.max(p.out, S.day + T.after2);
   note(S, [p.id], 'alley', { who: p.id });
   secret(S, 'alley', { who: p.id });

@@ -31,6 +31,7 @@ export function evidence(pg, who, { charge, by } = {}) {
   for (const e of pg.log.slice().reverse()) {
     if (['sight', 'room', 'opened'].includes(e.k) && e.who === who && e.packed != null) add('case', e.packed, e.day, { v: e.packed });
     if (e.k === 'trouble' && ['ring', 'tag', 'car', 'left', 'shirt', 'truck'].includes(e.job) && e.near.includes(who)) add('saw', true, e.day, { key: e.key, job: e.job, victim: e.victim, part: e.part });
+    if (e.k === 'flush' && e.who === who) add('flush', true, e.day);
     if (e.k === 'picture' && e.who === who && e.key != null) add('picture', true, e.day, { key: e.key, job: e.job });
     if (e.k === 'word' && e.from === who && ['kept', 'broken'].includes(e.fate)) add('word', e.fate === 'broken', e.day, { v: e.fate });
     if (e.k === 'return' && e.b === who && e.a === pg.id && ['kept', 'broken'].includes(e.state)) add('word', e.state === 'broken', e.day, { v: e.state });
@@ -100,15 +101,22 @@ export function* court(S, calls) {
     q = seatOf(S, by);
   trust(p, by, T.trust.accused);
   secret(S, 'trial', { by, who, charge, guilty, signed: !!p.signed, tin: p.tinDebt });
-  if (!guilty) return change(S, q, 'word', T.word.cleared, 'cleared');
+  // Whoever gets everybody out of the bar for nothing pays for it.
+  if (!guilty) {
+    transfer(S, by, who, Math.min(T.court.fine, q.cash), 'wasted');
+    return change(S, q, 'word', T.word.cleared, 'cleared');
+  }
   change(S, p, 'word', plea === 'own' ? T.word.convicted + 1 : T.word.convicted, 'guilty');
   change(S, q, 'word', T.word.right, 'right');
   q.caughtFor.push(who);
   if (plea === 'own' && charge === 'signed') ownUp(S, who);
   // Six people have just said that somebody has signed. Nobody gives them a job after that, and nobody gets into a car with them.
-  if (charge === 'signed') p.alone = S.day + T.court.alone;
+  if (charge === 'signed') {
+    p.alone = S.day + T.court.alone;
+    for (const b of bills(S, who, by, judge)) paste(S, who, b);
+  }
   const holds = [S.belt === who && 'belt', S.has.tin === who && 'tin', S.has.keys === who && 'keys'].filter(Boolean);
-  const bill = billed(S, who, by, judge);
+  const [bill] = bills(S, who, by, judge);
   const choices = ['fine', ...(holds.length ? ['strip'] : []), ...(bill ? ['poster'] : []), ...(charge !== 'word' || holds.length === 0 ? ['bar'] : []), ...lot(S, silly, 'silly').slice(0, 2)];
   const got = yield* sealed(S, 'sentence', { [judge]: { ask: 'sentence', by, who, charge, choices, holds, bill } });
   const what = choices.includes(got[judge]?.what) ? got[judge].what : choices[0];
@@ -131,14 +139,14 @@ export function* court(S, calls) {
   const f = S.favours.find((x) => x.by === who && x.to === by && x.open && x.why === 'promise');
   if (f) f.open = false;
 }
-// The next poster that they're on top of, and who would go on it instead. Whoever brought it up is first in the queue.
-export function billed(S, who, by, judge) {
-  const night = BIG.find((d) => d > S.day && !fell(S, d) && [topOf(S, d)?.a, topOf(S, d)?.b].includes(who));
-  if (!night) return null;
-  const busy = S.board.filter((r) => r.day === night).flatMap((r) => [r.a, r.b]);
+// The posters that they're still on top of, and who would go on each of them instead. Whoever brought it up is first in the queue.
+export function bills(S, who, by, judge) {
   const fans = staying(S).sort((a, b) => seatOf(S, b).over - seatOf(S, a).over || a.localeCompare(b));
-  const now = [by, judge, ...fans].find((id) => id !== who && !busy.includes(id)) || null;
-  return now && { night, now };
+  return BIG.filter((d) => d > S.day && !fell(S, d) && [topOf(S, d)?.a, topOf(S, d)?.b].includes(who)).flatMap((night) => {
+    const busy = S.board.filter((r) => r.day === night).flatMap((r) => [r.a, r.b]);
+    const now = [by, judge, ...fans].find((id) => id !== who && !busy.includes(id));
+    return now ? [{ night, now }] : [];
+  });
 }
 // A strip of paper with another name on it, over the top of theirs. Whatever was owed on that poster isn't owed any more.
 function paste(S, who, { night, now }) {

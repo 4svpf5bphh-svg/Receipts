@@ -1,5 +1,5 @@
 // What a promise is worth to whoever gets it, and what it costs whoever makes it.
-import { BIG, T } from '../rules/table.js';
+import { BIG, SHOWS, T } from '../rules/table.js';
 import { cashOf } from '../rules/deals.js';
 import { foeOf, matchOf, sores } from '../rules/state.js';
 import { topMen } from '../rules/record.js';
@@ -13,7 +13,7 @@ const soon = (pg) => BIG.includes(tomorrow(pg)) && topMen(pg, tomorrow(pg)).incl
 // Do they want it in the bank? Above nought if they do.
 export function banking(pg, mind, w) {
   const V = w.V[tomorrow(pg)] || 0;
-  return (short(pg) > 0 ? -1.2 : 0.3) + (w.phase === 'go' && w.leave ? -1.3 : 0) + (w.phase === 'wreck' && V < 0 ? 0.8 : 0) + (V > 0 && pg.lid < T.ring * 2 ? -0.4 : 0) + (pg.me.dipped > 0 ? -1 : 0);
+  return (short(pg) > 0 ? -1.2 : 0.3) + (w.leave ? (w.phase === 'go' ? -W.fare : -W.fare * 0.8) : 0) + (w.phase === 'wreck' && V < 0 ? W.dry : 0) + (V > 0 && pg.lid < T.ring * 2 ? -0.4 : 0) + (pg.me.dipped > 0 ? -1 : 0);
 }
 export function gets(pg, mind, w, from, k) {
   const me = pg.me,
@@ -28,6 +28,8 @@ export function gets(pg, mind, w, from, k) {
   switch (k) {
     case 'care':
       return sure * (0.45 + 2.4 * threat(pg, mind, from) + 0.3 * sores(me).length + (soon(pg) ? 0.6 : 0));
+    case 'wild':
+      return sure * ((T.last - pg.day) * W.over * 0.5 + (me.aim === 'draw' ? 0.6 : 0) + greatTonight(pg, m) * 0.7) - 0.3 - 1.2 * threat(pg, mind, from) - 0.25 * sores(me).length - (soon(pg) ? 0.5 : 0);
     case 'stay': {
       const his = matchOf(pg.tonight, from);
       if (his !== m) return his?.title && me.aim === 'kingmaker' && his.w === me.pick ? 2.2 * sure : 0.05;
@@ -82,6 +84,8 @@ export function costs(pg, mind, w, to, k) {
   switch (k) {
     case 'care':
       return word * Math.max(0.1, (T.last - pg.day) * W.over * 0.45 * (me.over >= T.max ? 0 : 1));
+    case 'wild':
+      return word * (0.25 + 0.3 * t.care) - 0.6 * (me.over >= T.max ? 0 : 1) * 0.5;
     case 'stay':
       return word * ((me.aim === 'outlaw' && me.robs < T.outlaw ? 2.6 : 0.15) + (m?.title ? (me.aim === 'climber' ? 2.6 : 0.4) : 0));
     case 'up':
@@ -111,6 +115,8 @@ export function costs(pg, mind, w, to, k) {
   }
   return 0;
 }
+// Somebody who wants one great match, and has got a chance of it tonight.
+export const greatTonight = (pg, m) => (pg.me.aim === 'lastrun' && !pg.me.great && m?.top && SHOWS[pg.day].big ? W.great : 0);
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 // give and want are from where this one is sitting.
 export function balance(pg, mind, w, other, give, want) {
@@ -118,7 +124,7 @@ export function balance(pg, mind, w, other, give, want) {
 }
 // What it looks as if the other one would think of it.
 export function guess(pg, mind, other, give, want) {
-  const value = { care: 0.7, hurt: 2, up: 1.8, stay: 0.4, light: 0.3, name: 0.8, straight: 0.4, ride: 0.35, tin: 0.4, bank: 0.3, keep: 0.3, shirt: 0.4, callin: 0.7, favour: 0.6 };
+  const value = { care: 0.7, wild: 0.5, hurt: 2, up: 1.8, stay: 0.4, light: 0.3, name: 0.8, straight: 0.4, ride: 0.35, tin: 0.4, bank: 0.3, keep: 0.3, shirt: 0.4, callin: 0.7, favour: 0.6 };
   const at = (k) => value[k] ?? (cashOf(k) / 10) * (k.startsWith('after') ? 0.8 : 1);
   return sum(give.map(at)) - sum(want.map(at)) + 0.12 * mind[other].friend;
 }

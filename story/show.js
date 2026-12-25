@@ -56,13 +56,15 @@ function before(pg, n, out) {
   const shirt = last(pg, 'newShirt');
   if (shirt?.now && shirt.was) out.push({ place: 'locker', who: shirt.now === 'you' ? null : shirt.now, item: 'refshirt', h: N(shirt.now) + ' ' + v(shirt.now, 'puts', 'put') + ' the shirt on', lines: ['It was ' + (shirt.was === 'you' ? 'yours' : poss(shirt.was)) + '. ' + N(shirt.was) + ' can’t.'] });
 }
+const away = (pg, id) => !!SHOWS[pg.day].christmas && !!pg.home?.includes(id);
 function door(pg, out) {
   const paid = last(pg, 'paid'),
     owes = last(pg, 'owes'),
-    shut = all(pg, 'door').map((e) => e.who).filter((x) => x !== 'you');
+    shut = all(pg, 'door').map((e) => e.who).filter((x) => x !== 'you' && !away(pg, x));
   if (paid) out.push({ place: 'collector', h: owedTo(pg.me.burden) + ' · $' + paid.n, lines: [T.due[pg.day] ? dueLine(pg.day, pg.me.burden) : 'There’s still a bill from last time.', 'You count it into a hand. It’s paid.'] });
-  if (owes) out.push({ place: 'collector', h: owedTo(pg.me.burden), lines: [dueLine(pg.day, pg.me.burden), 'You’ve got $' + owes.had + '. He adds $' + T.late + ' for being late. The door shuts with you on the wrong side of it. You owe $' + owes.n + ' now, and you don’t go on tonight.'] });
+  if (owes) out.push({ place: 'collector', h: owedTo(pg.me.burden), lines: [dueLine(pg.day, pg.me.burden), 'You’ve got $' + owes.had + '. He adds $' + T.late + ' for being late. ' + (away(pg, 'you') ? 'He’s found out where you’ve gone, and he rings to say so. You owe $' + owes.n + ' now.' : 'The door shuts with you on the wrong side of it. You owe $' + owes.n + ' now, and you don’t go on tonight.')] });
   if (shut.length) out.push({ place: 'collector', h: 'The man in the door', mugs: shut, lines: [names(shut) + ' couldn’t pay. ' + (shut.length > 1 ? 'They’re' : cap(he(shut[0])) + '’s') + ' on the wrong side of the door, and ' + (shut.length > 1 ? 'they don’t' : he(shut[0]) + ' doesn’t') + ' go on tonight.'] });
+  for (const { who } of all(pg, 'flush')) out.push({ place: 'collector', who, h: Poss(who) + ' coat', lines: [N(who) + ' bends down for ' + his(who) + ' bag, on the wrong side of the door. There’s a fold of notes in ' + his(who) + ' coat. It’s more than the man wanted.'] });
 }
 const why = {
   gone: (id) => N(id) + ' ' + has(id) + ' gone to the National.',

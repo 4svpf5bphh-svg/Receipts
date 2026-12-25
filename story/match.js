@@ -69,7 +69,7 @@ export function beats(pg, r) {
   // Whoever is down to lose gets the better of it first. That's how it works.
   for (const [a, b] of [[l, w], [w, l]]) {
     add(landing(pg, r, a, b), { hit: r.falls[b].how !== 'safe' });
-    if (r.falls[b].sore && [a, b].includes('you')) add(b === 'you' ? 'It landed the way that it should. Your ' + parts[r.falls[b].sore] + ' doesn’t know that.' : N(b) + ' gets up holding ' + his(b) + ' ' + parts[r.falls[b].sore] + '. It landed all right. It still hurt.');
+    if (r.falls[b].sore && [a, b].includes('you')) add(b === 'you' ? 'It lands, and they love it. Your ' + parts[r.falls[b].sore] + ' doesn’t.' : N(b) + ' gets up holding ' + his(b) + ' ' + parts[r.falls[b].sore] + '. It landed all right. It still hurt.');
   }
   if (r.colour?.length) add('There’s blood on the towel. The front row leans in.');
   if (r.carried) {

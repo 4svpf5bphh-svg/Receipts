@@ -6,7 +6,7 @@ import { balance } from './worth.js';
 import { favour, signs } from './office.js';
 import { day } from './day.js';
 import { jury, plead, sentence, witness } from './court.js';
-import { count, date, motel, names, own } from './night.js';
+import { count, date, motel, names, own, sheet } from './night.js';
 import { cars, garage } from './road.js';
 import { valid } from '../rules/deals.js';
 import { luck, temper } from './read.js';
@@ -43,7 +43,7 @@ const asks = {
     const why = signs(pg);
     return { sign: !!why, why };
   },
-  date, own, names, count, cars, garage, motel, jury, witness, sentence,
+  date, own, names, sheet, count, cars, garage, motel, jury, witness, sentence,
   plead
 };
 // mind is who they think has signed. The tools can give them a different one, to see what being right is worth.

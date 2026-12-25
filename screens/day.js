@@ -1,6 +1,6 @@
 // The dressing room. Everything that you can do before the bell starts from here, and it always comes back here.
 import { T } from '../rules/table.js';
-import { packedSeen } from '../rules/record.js';
+import { excuse, packedSeen } from '../rules/record.js';
 import { date, town } from '../story/calendar.js';
 import { heading, owing, seen, status, tag, talkers, tonight, visits } from '../story/hub.js';
 import { lookOf } from '../story/looks.js';
@@ -20,7 +20,7 @@ import { btn, call, draw, place, setFaces } from './ui.js';
 // The faces change with what's happened between you, and a case that you've seen packed stays on them.
 export function faces(pg) {
   const six = pg.cast.filter((x) => x !== 'you');
-  setFaces(Object.fromEntries(six.map((id) => [id, lookOf(pg, id)])), six.filter((id) => packedSeen(pg, id)?.packed && pg.gone !== id));
+  setFaces(Object.fromEntries(six.map((id) => [id, lookOf(pg, id)])), six.filter((id) => packedSeen(pg, id)?.packed && pg.gone !== id && excuse(pg, id).letter !== id));
 }
 const key = (q) => page().day * 1000 + q.id;
 export const later = (q) => {

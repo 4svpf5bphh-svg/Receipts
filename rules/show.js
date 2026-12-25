@@ -37,7 +37,7 @@ export function runShow(S, cards) {
     seatOf(S, id).late = 0;
     note(S, 'all', 'madeIt', { who: id });
   }
-  door(S);
+  door(S, cards);
   // Nobody can tell a back that has really gone from one that hasn't.
   const wrestling = (id) => t.matches.some((m) => [m.w, m.l].includes(id));
   // Not in the first week, because that's when everybody gets to owe somebody.

@@ -14,6 +14,8 @@ export function options(pg) {
     out = {};
   if (m) {
     if (m.top && SHOWS[pg.day].big) out.go = [true, false];
+    // The man in the door only knows what you tell him.
+    if (m.top && T.due[pg.day] && p.cash >= T.due[pg.day] + p.arrears) out.door = ['pay', 'short'];
     out.land = ['safe', 'big', ...PARTS];
     out.finish = sealedName(m) ? ['other', 'self'] : m.w === id ? ['light', 'hold'] : ['stay', 'up'];
     if (m.kind === 'tag') out.tag = ['take', 'let'];
@@ -151,7 +153,8 @@ function after(S, r, w, l, up) {
     change(S, w, 'over', -T.robbed, 'robbed');
   } else if (!sealedName(r) && !up) change(S, l, 'office', T.office.booked, 'booked');
   if (r.hold && !up) trust(l, w.id, T.trust.held);
-  if (!r.hold) change(S, win, 'over', T.win, 'win');
+  // The hall can see somebody being sat on, whatever else happened.
+  change(S, win, 'over', r.hold ? -T.held : T.win, r.hold ? 'held' : 'win');
   win.lost = 0;
   if (++lose.lost >= T.twice) {
     change(S, lose, 'over', -1, 'twice');

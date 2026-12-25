@@ -6,7 +6,7 @@ import { excuse, lastStory, packedSeen, stories, topMen } from '../rules/record.
 import { W } from './temper.js';
 import { luck, temper } from './read.js';
 import { card, threat } from './card.js';
-import { balance, banking, guess } from './worth.js';
+import { balance, banking, greatTonight, guess } from './worth.js';
 import { signs } from './office.js';
 import { alibi, soreTo, suspect } from './say.js';
 import { boot, dueDay, fare, short } from './want.js';
@@ -45,6 +45,11 @@ function ideas(pg, mind, w) {
     const m = matchOf(pg.tonight, pg.id);
     deal(foe, ['care'], ['care'], soft);
     if (m.w === pg.id && !['barn', 'loser'].includes(m.kind)) deal(foe, ['light', 'care'].slice(0, me.cash > 30 ? 1 : 2), ['stay'], 0.9);
+    const great = greatTonight(pg, m);
+    if (great || me.aim === 'draw' || (!sores(me).length && temper(pg).care < 0.6)) {
+      deal(foe, ['wild'], ['wild'], great ? 1.8 : 0.9);
+      if (great && me.cash >= 20) deal(foe, ['wild', 'now10'], ['wild'], 1.7);
+    }
     if (m.kind === 'barn') deal(foe, ['care'], ['name'], 0.9);
     if (m.kind === 'loser' && me.cash >= 30) deal(foe, ['now30'], ['name'], 1.2);
     if (sores(me).length && !told(pg, foe, 'sore', pg.id)) {
@@ -65,6 +70,8 @@ function ideas(pg, mind, w) {
       const about = suspect(pg, mind, [id]);
       if (about && about !== id && !asked(pg, id, 'night', about)) add(0.3 + 0.6 * t.nosy * mind[about].signed + 0.1 * mind[id].friend, { to: id, ask: { k: 'night', who: about } });
     }
+  // It's a big one, they can't stand up, and there's hardly any season left to pay for it with.
+  if (me.out >= pg.day && !me.patched && pg.day >= T.lastGo && me.cash >= T.alley + (T.due[pg.day] || 0) && matchOf(pg.tonight, pg.id)?.top && (w.V[pg.day] ?? 1) > 0 && luck(pg, 'alley') < W.alley) add(1.4, { alley: true });
   gossip(pg, mind, w, add, near);
   rides(pg, mind, w, add, deal, near);
   return out;

@@ -31,8 +31,9 @@ function banks(pg, mind, w) {
   };
   let yes = W.bank + (pg.lid > 90 ? W.share : 0) + (pg.gone ? 0.4 : 0) + 0.35 * Math.max(...Object.values(mind).map((m) => m.signed));
   let against = Math.max(...Object.values(no)) + 0.25 * Object.values(no).filter((x) => x > 0).length;
-  if (w.phase === 'go' && w.leave) against += 1.1; // it's worth more in a car
-  if (w.phase === 'wreck') yes += (w.V[next] < 0 ? 0.9 : 0) - (pg.day >= 5 ? 0.5 : 0);
+  // It's worth more in a car than it is in a bank. But a truck that's late costs more when there's nothing in the tin.
+  if (w.leave) against += w.phase === 'go' ? W.fare : W.fare * 0.8;
+  if (w.phase === 'wreck' && w.V[next] < 0) yes += W.dry;
   if (w.phase === 'stuck' && w.V[next] < 0) yes += 0.8;
   const promise = pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('bank')))
     ? 1 : pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('keep'))) ? -1 : 0;
@@ -100,6 +101,12 @@ export function names(pg, mind, w, q) {
   return { pair, who };
 }
 
+// Who will still be here in the spring? Nobody gets to change their mind after this one.
+export function sheet(pg, mind, w, q) {
+  const sure = (id) => -4 * mind[id].signed + 0.15 * mind[id].friend + 0.1 * luck(pg, 'sheet|' + id);
+  return { who: q.free.slice().sort((a, b) => sure(b) - sure(a)).slice(0, T.sheet) };
+}
+
 // When a case has to be packed, if they're going to be ready. Too early, and somebody sees it.
 function packs(pg, w) {
   const me = pg.me;
@@ -115,7 +122,7 @@ function caught(pg, m, id) {
   const seen = packedSeen(pg, id),
     { said, letter } = excuse(pg, id);
   if (letter === id) return 0;
-  if (!seen?.packed || pg.day - seen.day >= 4) return m.signed * (pg.day >= 5 ? 0.62 : 0.3);
+  if (!seen?.packed || pg.day - seen.day >= 4) return m.signed * (pg.day < 5 ? 0.3 : pg.day >= 7 && pg.fell.length ? 0.85 : 0.62);
   if (letter || pg.me.locks || said === 'open') return 1;
   const s = m.signed * (said ? 0.25 : 0.45);
   return s / (0.17 + s);

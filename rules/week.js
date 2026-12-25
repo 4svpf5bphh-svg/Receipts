@@ -12,6 +12,9 @@ export function ring(S) {
     const i = v.indexOf(lead);
     [v[spot], v[i]] = [v[i], v[spot]];
   }
+  // In the spring you start with the first name that you gave the owner. Neither of you can say that you weren't asked.
+  const first = S.carry?.first;
+  if (v.includes(first) && v.includes('you')) v = [...['you', first].sort((a, b) => v.indexOf(a) - v.indexOf(b)), ...v.filter((id) => !['you', first].includes(id))];
   const beats = (i) => ({ w: v[i], l: v[(i + 1) % v.length] });
   return [null, [beats(0), beats(2), beats(4)], [beats(3), beats(5)], [beats(1), beats(6)]];
 }
@@ -24,7 +27,9 @@ export const liked = (S, id) => seatOf(S, id).office + (seatOf(S, id).signed ? 1
 function bookPair(S, free, day) {
   const wanted = setUp(S, free, Math.floor(day));
   if (wanted) return bookWin(S, wanted, day);
-  const pool = shuffle(free, S.seed + '|' + day + '|under').sort((a, b) => 2 * rested(S, b) - liked(S, b) / 2 - 2 * rested(S, a) + liked(S, a) / 2);
+  // The champion's on whenever there's room. That's what the belt's for.
+  const champ = (id) => 9 * Number(id === S.belt);
+  const pool = shuffle(free, S.seed + '|' + day + '|under').sort((a, b) => champ(b) - champ(a) + 2 * rested(S, b) - liked(S, b) / 2 - 2 * rested(S, a) + liked(S, a) / 2);
   return bookWin(S, pool.slice(0, 2), day);
 }
 // The night before a big one, he likes to put whoever signed for it in the ring with somebody who's on top of it.
@@ -57,11 +62,10 @@ export function nextCard(S, day = S.day + 1) {
     }
     while (matches.length < 2 && free().length >= 4) matches.push(bookPair(S, free(), day + matches.length / 10));
     if (day === 1) matches[Math.floor(hash(S.seed + '|gold') * matches.length)].title = true;
-    else for (const m of matches) if (belt(m)) m.title = true;
   } else if (show.big) {
     const top = topOf(S, day);
     // Whoever is owed is down to win it. Nobody has told the owner that.
-    if (top) matches.push({ w: top.a, l: top.b, top: true, ret: top.id, ...(show.barn ? { kind: 'barn' } : {}), ...([top.a, top.b].includes(S.belt) ? { title: true } : {}) });
+    if (top) matches.push({ w: top.a, l: top.b, top: true, ret: top.id, ...(show.barn ? { kind: 'barn' } : {}) });
     const under = S.board.find((r) => r.day === day && !r.top);
     if (under && fit.includes(under.a) && fit.includes(under.b)) matches.push({ w: under.a, l: under.b, ret: under.id, ...(show.barn ? { kind: 'barn' } : {}) });
     else if (free().length >= 4) matches.push({ ...bookPair(S, free(), day), ...(show.barn ? { kind: 'barn' } : {}) });
@@ -76,16 +80,18 @@ export function nextCard(S, day = S.day + 1) {
     // It's on the poster whether or not they can both be there. Not turning up is the same as losing.
     if (S.pair) {
       const [w, l] = S.pair;
-      matches.push({ w, l, top: true, kind: 'loser', ...(S.pair.includes(S.belt) ? { title: true } : {}) });
+      matches.push({ w, l, top: true, kind: 'loser' });
     }
     const rest = free();
     if (rest.length >= 4 || (rest.length >= 2 && !matches.length)) {
       const m = rest.includes(S.belt)
         ? bookWin(S, [S.belt, shuffle(rest.filter((x) => x !== S.belt), S.seed + '|last').sort((a, b) => seatOf(S, b).over - seatOf(S, a).over)[0]], day)
         : bookPair(S, rest, day);
-      matches.push({ ...m, ...([m.w, m.l].includes(S.belt) ? { title: true } : {}) });
+      matches.push(m);
     }
   }
+  // Whoever's got the belt puts it up whenever they wrestle, whoever it is.
+  if (S.belt) for (const m of matches) if (belt(m) && m.kind !== 'tag') m.title = true;
   return (S.next = { day, matches, free: free(), tin: null, keys: null, ref: null });
 }
 // Everybody who isn't wrestling can be given a job, unless court has said that nobody is to give them one.
@@ -114,6 +120,7 @@ export function giveJobs(S, tins, shirts) {
   n.keys = left.find((x) => x !== n.ref) || (n.free.length > 1 ? n.ref : n.tin) || null;
   n.disagreed = named.length > 1;
   n.votes = votes;
+  n.chose = Object.keys(shirts);
   handOver(S, true);
 }
 // Somebody has gone, or they've been left at a garage. Whatever they were down to do, somebody else does it.
@@ -151,7 +158,7 @@ function handOver(S, back = false) {
   }
   S.has = { tin: n.tin, keys: n.keys };
   if (n.tin && S.held.at(-1)?.id !== n.tin) S.held.push({ id: n.tin, day: S.day });
-  note(S, 'all', 'jobs', { for: n.day, tin: n.tin, keys: n.keys, ref: n.ref, votes: n.votes, ...(n.disagreed ? { disagreed: true } : {}) });
+  note(S, 'all', 'jobs', { for: n.day, tin: n.tin, keys: n.keys, ref: n.ref, votes: n.votes, ...(n.disagreed ? { disagreed: true } : {}), ...(back && n.chose?.length ? { chose: n.chose } : {}) });
 }
 
 // Losing in the first week is worth something. Whoever beat them owes them one, on a big night that they pick.

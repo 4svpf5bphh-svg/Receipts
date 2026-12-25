@@ -1,6 +1,6 @@
 // What everybody came for, who is waiting for the money, and how you're doing.
 import { NAMED, T } from '../rules/table.js';
-import { crowned, topBilling } from '../rules/endings.js';
+import { champion, crowned, topBilling } from '../rules/endings.js';
 import { isSpring, the } from './calendar.js';
 import { springBurdens } from './spring.js';
 import { N, cap, he, him, his, num } from './people.js';
@@ -20,11 +20,11 @@ export const aimPitch = (a) =>
     company: 'You learned to do this here. You’d like there to be a here.'
   })[a.aim];
 const targets = {
-  climber: () => 'Have the belt when the season ends, or drive off with it in the car.',
+  climber: () => 'Win a match with the belt on it, from ' + the(T.climb) + ' on. Or drive off with it in the car.',
   outlaw: () => 'Win ' + num(T.outlaw) + ' matches that you were booked to lose.',
   receipt: (x) => 'Any one of these. Take ' + him(x) + ' to court and have ' + him(x) + ' found guilty. Have the owner catch ' + him(x) + ' with ' + his(x) + ' case packed. Leave ' + him(x) + ' at a garage. Or see ' + him(x) + ' lose Loser Leaves Town, with your vote.',
   kingmaker: (x) => cap(he(x)) + ' has to win a match with the belt on it, from ' + the(T.crown) + ' on, and you need a hand in it. Lose to ' + him(x) + ', count it, or do a deal with ' + him(x) + ' that day.',
-  shepherd: (x) => 'Give ' + him(x) + ' $' + T.fund + ' before the end, and see that ' + he(x) + ' owes nobody anything on New Year’s Night.',
+  shepherd: (x) => 'Give ' + him(x) + ' $' + T.fund + ' before the end, and see that ' + he(x) + '’s still in work on New Year’s Night, and owes nobody anything.',
   lastrun: () => 'Be on top of a big night. Both of you go big, both of you land it, and it ends as booked with nobody leaning on anybody.',
   draw: () => 'Finish with ' + T.draw + ' Over or more, and no more than one person ahead of you.',
   company: () => 'Look after the tin or the truck ' + num(T.loyal) + ' times and hand it back as you found it. Don’t sign. Don’t leave. The company has to live.'
@@ -36,11 +36,11 @@ export function progress(pg) {
     S = { nights: pg.nights, seats: pg.seats };
   const over = pg.seats.find((q) => q.id === 'you').over;
   return {
-    climber: pg.belt === 'you' ? 'You’ve got it. Hang on to it.' : pg.belt ? N(pg.belt) + ' has got it.' : 'Nobody has got it.',
-    outlaw: p.robs >= T.outlaw ? 'Done. You’ve stolen ' + num(p.robs) + '.' : p.robs ? 'One stolen. One to go.' : 'None stolen yet.',
+    climber: champion(S, p) ? 'Done. You were the champion when it mattered.' : pg.belt === 'you' ? 'You’ve got it. Now win with it on, from ' + the(T.climb) + ' on.' : pg.belt ? N(pg.belt) + ' has got it.' : 'Nobody has got it.',
+    outlaw: p.robs >= T.outlaw ? 'Done. You’ve stolen ' + num(p.robs) + '.' : p.robs ? cap(num(p.robs)) + ' stolen. ' + cap(num(T.outlaw - p.robs)) + ' to go.' : 'None stolen yet.',
     receipt: p.caughtFor.includes(p.pick) ? 'Done. ' + x + ' was caught.' : 'Not yet.',
     kingmaker: crowned(S, p) ? 'Done. ' + x + ' had the belt, and you helped.' : pg.belt === p.pick ? x + ' has got it now. It has to be won in a match, with your help.' : 'Not yet.',
-    shepherd: p.gave >= T.fund ? 'You’ve given ' + x + ' enough. Now see that nobody’s owed.' : 'You’ve given ' + x + ' $' + p.gave + ' so far.',
+    shepherd: p.gave >= T.fund ? 'You’ve given ' + x + ' enough. Now see that ' + he(p.pick) + '’s still in work, and owes nobody.' : 'You’ve given ' + x + ' $' + p.gave + ' so far.',
     lastrun: p.great ? 'Done. You had it.' : 'Not yet.',
     draw: 'You’re on ' + over + '. ' + (topBilling({ seats: pg.seats, gone: pg.gone }, { over }) ? 'That’s enough, if it lasts.' : 'You need ' + T.draw + '.'),
     company: num(p.clean)[0].toUpperCase() + num(p.clean).slice(1) + ' of ' + num(T.loyal) + ' so far.' + (p.signed ? ' But you’ve signed.' : '')

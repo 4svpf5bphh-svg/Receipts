@@ -3,7 +3,7 @@ import { troubles } from '../rules/record.js';
 import { W } from './temper.js';
 import { luck, temper } from './read.js';
 
-const strong = { picture: 1.6, twice: 0.9, case: 0.75, saw: 0.45, night: 0.45, word: 0.35, lent: 0.3, coffee: 0.15 };
+const strong = { picture: 1.6, twice: 0.9, case: 0.75, flush: 0.9, saw: 0.45, night: 0.45, word: 0.35, lent: 0.3, coffee: 0.15 };
 export function plead(pg, mind, w, q) {
   const me = pg.me,
     t = temper(pg),

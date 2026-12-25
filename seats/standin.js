@@ -33,6 +33,10 @@ export function standin(pg, q) {
       return { bank: false, why: 'trouble', tin: kind(pg, q.able), shirt: q.shirt && kind(pg, q.shirt), pay: q.owes.map(() => true) };
     case 'names':
       return { pair: 0, who: kind(pg, q.free) };
+    case 'sheet': {
+      const one = kind(pg, q.free);
+      return { who: [one, kind(pg, q.free.filter((x) => x !== one))] };
+    }
     case 'cars':
       return { want: [kind(pg, q.free)] };
     case 'garage':

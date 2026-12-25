@@ -4,7 +4,7 @@ import { foeOf, matchOf, missing, note, sealedName, seatOf, topOf, transfer, tru
 import { lendTin } from './tin.js';
 
 export const cashOf = (k) => Number(k.replace(/\D/g, '')) || 0;
-export const ringTerms = ['stay', 'up', 'light', 'care', 'hurt', 'name', 'straight'];
+export const ringTerms = ['stay', 'up', 'light', 'care', 'wild', 'hurt', 'name', 'straight'];
 const isTop = (S, id, day) => {
   const x = topOf(S, day);
   return !!x && [x.a, x.b].includes(id);
@@ -22,7 +22,7 @@ export function lines(pg, a, b) {
     out = [],
     last = pg.day === T.last;
   const m = matchOf(t, a);
-  if (foeOf(t, a) === b) out.push('care', sealedName(m) ? 'name' : m.l === a ? 'stay' : 'light');
+  if (foeOf(t, a) === b) out.push('care', 'wild', sealedName(m) ? 'name' : m.l === a ? 'stay' : 'light');
   // You can ask somebody to do as they're told tonight, or not to, when it's nothing to do with you.
   else if (m) {
     if (!sealedName(m) && m.l === a) out.push('stay', 'up');
@@ -32,7 +32,8 @@ export function lines(pg, a, b) {
   if (pg.day >= T.cars && !last && !shunned(pg, a) && !shunned(pg, b)) out.push('ride');
   if (!last && free(pg, b)) out.push('tin');
   if (SHOWS[pg.day].bank) out.push('bank', 'keep');
-  if (!last && SHOWS[pg.day + 1].big && isTop(pg, a, pg.day + 1) && free(pg, b)) out.push('shirt');
+  // After tag night it's the winners who choose the referee, so anybody who's on it might.
+  if (!last && SHOWS[pg.day + 1].big && (pg.tonight.matches.some((x) => x.kind === 'tag') ? m?.kind === 'tag' : isTop(pg, a, pg.day + 1)) && free(pg, b)) out.push('shirt');
   if (pg.has.tin === a) for (const n of T.borrow) if (pg.tin == null || pg.tin >= n) out.push('loan' + n);
   for (const n of T.now) if (!p || p.cash >= n) out.push('now' + n);
   if (!last) out.push(...T.after.map((n) => 'after' + n));
@@ -40,10 +41,10 @@ export function lines(pg, a, b) {
   return [...out, 'favour'];
 }
 export const sides = (d) => [[d.a, d.b, d.give], [d.b, d.a, d.want]];
-const kind = (k) => k.replace(/\d/g, '').replace('keep', 'bank').replace('hurt', 'care').replace('up', 'stay');
+const kind = (k) => k.replace(/\d/g, '').replace('keep', 'bank').replace(/hurt|wild/, 'care').replace('up', 'stay');
 export function valid(pg, a, b, give, want) {
   if (!Array.isArray(give) || !Array.isArray(want) || (!give.length && !want.length)) return false;
-  if (give.some((k) => !['care', 'ride', 'tin'].includes(k) && want.includes(k))) return false;
+  if (give.some((k) => !['care', 'wild', 'ride', 'tin'].includes(k) && want.includes(k))) return false;
   return sides({ a, b, give, want }).every(([x, y, terms]) => {
     const can = lines(pg, x, y);
     return terms.length <= T.terms && new Set(terms.map(kind)).size === terms.length && terms.every((k) => can.includes(k));
@@ -126,6 +127,7 @@ export function settleRing(S) {
     if (k === 'hurt') return r.falls[r.w === a ? r.l : r.w].how === 'wrong';
     if (k === 'up') return r.robbed || r.tried ? true : false;
     if (k === 'care') return { safe: true, big: false }[r.falls[b].how] ?? null; // when it went wrong, nobody can say
+    if (k === 'wild') return { big: true, safe: false }[r.falls[b].how] ?? null;
     if (k === 'light') return !r.hold;
     if (k === 'stay') return r.hold ? null : !r.robbed;
     return r.names?.[a] === b;

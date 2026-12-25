@@ -2,7 +2,7 @@
 
 This page is for whoever picks the game up next, a person or an AI that has seen none of the conversation. It's updated with every push. If it disagrees with an older file, this page wins.
 
-**25 December 2026.** The first playtest fixes are in. The rule book is up to date. The live game hasn't changed.
+**25 December 2026.** Two sets of fixes for the first playtest have been joined, and the plan that came out of them is built: being right about people counts for more, there's a page that shows who said what, and the rule book is up to date. Next is a second playtest, with `playtests/brief.md`.
 
 ## What this is
 
@@ -14,7 +14,8 @@ The owner of the game plays each version on an iPhone and says what they think. 
 
 | | |
 |---|---|
-| Branch | `codex/after-8879098`, based on `claude/project-thread-00vhnt` at `8879098` |
+| Branch | `claude/project-thread-00vhnt`. `codex/after-8879098` has been joined to it, and is finished with |
+| The game to play | https://claude.ai/artifact/TLmHM68FgLBQs2ACuNVhZa. Its files are `index.html`, `rules/`, `screens/`, `seats/`, `solo/`, `story/`, `table/` and `art/`, and nothing else |
 | The rule book | `spec/1-rules.md`. The numbers in it are from `rules/table.js`, which wins |
 | What happens | `rules/`. One season is one long generator. It stops at each stage, gives every seat its questions, and carries on when it has the answers |
 | Who's sitting where | `table/table.js`. Seats are people or computers, answers come in any order, and the same answers always give the same season |
@@ -35,33 +36,45 @@ Nothing to install and nothing to build. Node 22 or later.
     npm run right -- 100            how often somebody wins if they're right about who signed, wrong, or guessing
     node tools/read.js one          a whole season written out, with everybody's secrets
 
-## First playtest
+## What's new in this version
 
-`playtests/report-1.md` came from `playtest/report-1` at `35c9dd8`. It describes `80d35d5`. The button numbers in it can have changed. The first ten findings have been addressed. See `tests/playtest.test.js` for the situations and the outcomes to keep.
+Each one is there because somebody asked "why would he do that?" or because being right about people wasn't worth enough. See `tests/being-right.test.js` and `tests/playtest.test.js`.
 
-- At the garage, waiting still carries the one in twenty risk of leaving somebody behind by mistake. Both kinds of departure look alike. There are no coffees afterwards. Prices and loads show up before you pick a passenger. Only the holder can see inside the tin.
-- Owning up ends the booker's offer. The last page remembers the signature and when the work stopped. The National can take only one caller, and a poster taken down early counts once.
-- Court explains who judges, whose case had to wait and why. An admission goes straight to sentence. Evidence uses the injury people saw and the dates they could know.
-- People away for Christmas can stand in the vote but can't vote. Everybody sees the tally. Earlier places for owning up stand. If several people own up together for too few places, they draw lots.
-- A promise to name somebody who can't stand lapses. A favour bought just with a tin vote is earned when the vote is cast. The bank reminder follows the truck. Tag night names the teams.
-- The envelope shows the cash you had then. The owner accounts for the bank, the tin, your share and any debts afterwards.
+- **At the door.** On top of a big night, with the money in your pocket, you can say that you're short. The night falls through. Somebody might see the notes in your coat.
+- **Court.** Found guilty of signing, and you come off every poster still to come. Found not guilty, and whoever accused you pays you.
+- **The last night.** The owner wants two names from everybody, for the spring. If either of them signed, you've no job. So the last thing you do is say who you believe. The first name is your first match next season.
+- **Holding somebody down** costs you 1 Over, whatever else happened. It used to be free if you went big as well.
+- **Tag night** matters, because the two who win choose the next referee. **"Both go big"** is a deal that you can make.
+- **A letter** for whoever has been locked out by their ex, so nobody loses anything because of it and nobody's paid for it.
+- **Waiting at the garage** is waiting. Now and then you miss each other at the doors, and the game tells you that's what happened. The others can't tell the difference.
+- **Pills** can be worth it late, and then you owe the man in the alley in the spring.
+- **Who said what** (`screens/wall.js`, `story/wall.js`): every face against the five big nights. It holds what you've been told and seen, and never what it means. **Where you were** (`story/recap.js`) comes up when you open a season that you'd left.
+- Two or three people with the same bit of news come together, once.
+- People can say that they don't know, or that somebody hasn't told them.
+- Fewer accidents. The aims were evened out.
 
-**Saves** are now version 3. An unfinished version 2 game won't resume. The same answers would lead to a different season.
+**Saves** are version 4. An unfinished game from version 3 won't open, because the same answers would lead to a different season.
 
-## Checks on this pass
+## Measured on this version
 
-- All 33 tests passed, including 16 new ones. Automated playthroughs reached the last page on all five seeds in the brief. Four of those also ran through to the end in touch-enabled Chromium at 375 × 667 or 390 × 844. No sideways scrolling or browser errors. A save on show 4 resumed on the same screen.
-- In 100 computer seasons the company folded 41 times and somebody left for the National 30 times. All four results came up.
-- `npm run right -- 300` compares the same 300 starts three ways. Among players who never signed, 66% won when right about the signers, 59% when wrong and 61% when relying on clues.
+| | |
+|---|---|
+| Right about who signed, and never signed yourself | 73 won in 100 |
+| Just as sure, and always wrong | 51 in 100. About 490 seasons of each. The target was a gap of 25, and it's 22 |
+| Convicted of signing when they hadn't | 14 to 17 in 100 convictions. The target was under 25 |
+| Aims met | Shepherd 47, Belt 47, Outlaw 42, Company Man 40, Receipt 40, Draw 32, Last Run 26, Kingmaker 26. The target was 25 to 50 |
+| The company folds | 30 in 100. Never when nobody signed. 9 with one, 26 with two, 64 with three |
+| Somebody leaves for the National | 28 in 100 |
+
+One sample of 100 can be ten either way, so measure 300 or more before believing a change.
 
 ## Next
 
-1. Try this revision on an iPhone in Safari. Check the first two choices, the car rankings, the Christmas tally and the last envelope. The browser checks didn't cover Safari's bars or the keyboard.
-2. Replace the old game at its existing link once the owner confirms where to publish. No live address or publishing instructions were in the project. No new hosting or accounts.
-3. For a fresh playtest, use `playtests/brief.md` on this revision. Its checkout command points to the earlier branch. The report also asks for a plain way to say somebody hasn't told you, and questions the reward for reporting an innocent person's packed case. Those are still open.
+1. The second playtest, and the owner of the game's own season on an iPhone.
+2. Three more seasons in 100 on the gap between right and wrong, if it can be had without making clues certain.
+3. Before anything goes online: talking during the day has to become one round of messages and one of replies, or whoever's awake most does best. Design only. No hosting and no accounts until the owner asks.
 4. The microphone, the police, the fire bell, ribs, keepsakes and letters from the old version are still worth having. The words are in the old commit.
 5. **Waiting for the owner to decide.** Leave out the scene on a Boxing Day coach about a guest of the office who won't leave a woman alone while she works.
-6. Friends in the seats can wait until the owner asks.
 
 ## Rules to keep
 
@@ -70,7 +83,7 @@ Nothing to install and nothing to build. Node 22 or later.
 3. A line that somebody says about themselves has to work when it's true and when it's a lie.
 4. The six never know or do anything that a person in their seat couldn't.
 5. Being right about people has to win clearly more often than being wrong. Run `npm run right` after changing any number.
-6. Pills and drink are written straight. They're never a joke and never the best answer.
+6. Pills and drink are written straight. They're never a joke. They can be worth it on the last nights, and then they cost you the spring.
 7. El Presidente's jokes come from his swagger. Never from his size, and never from where he's from. Nobody in the game knows who's under the mask, and the game never says.
 8. Say babyface and heel, never good guy and bad guy.
 9. No server, account, library, build step or analytics. No calls to other sites.

@@ -154,3 +154,22 @@
 }
 /* Short answers go side by side */
 .two .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Who said what: a page out of your notebook, pinned to the board */
+.wall{position:relative;padding:16px 8px 8px;background:linear-gradient(172deg,#f3e6bd,#e0ca90);color:#2a1a12;box-shadow:0 8px 18px #000a}
+.wall::before{content:"";position:absolute;left:50%;top:5px;width:12px;height:12px;border-radius:9px;background:radial-gradient(circle at 35% 30%,#f0776a,#a51f15 60%);box-shadow:2px 3px 3px #0007}
+.wall .top,.wall .line{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));align-items:center;width:100%}
+.wall .top b{font:19px/1.2 var(--g);text-align:center;justify-self:center}
+.wall .top .fell{color:#a3231a;text-decoration:line-through;text-decoration-thickness:3px}
+.wall .top .off{color:#2c5b34}
+.wall .line{border-top:1px solid #2a1a1238;padding:3px 0 2px;min-height:44px}
+.wall .mug{width:36px;height:40px;border-width:1px;border-color:#2a1a12;color:var(--bone);font-size:13px}
+.wall .mug u{display:none}
+.wall .line span{align-self:stretch;display:grid;place-items:center;border-left:1px solid #2a1a1222}
+.wall .line .fell{background:#a3231a1f}
+.wall .line em{grid-column:1/-1;font:22px/.95 hand-you,cursive;padding:3px 0 1px}
+#pane.notebook{max-height:100dvh;padding-top:max(8px,env(safe-area-inset-top));gap:8px}
+@media(max-height:700px){.wall .mug{width:31px;height:34px}.wall .line{padding-block:2px 0}.wall .line em{font-size:20px;padding:1px 0 0}.notebook h2{font-size:28px}.notebook .hint{font-size:13.5px}}
+.ring{width:22px;height:20px;border:3px solid #2a1a12;border-radius:48% 52% 46% 54%;transform:rotate(-12deg)}
+.ring.other{border-style:dotted}
+.two .ring{border-color:#c22417;box-shadow:0 0 0 1px #c22417}

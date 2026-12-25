@@ -9,7 +9,7 @@ function tagNight(pg) {
   if (!teams.length) return ['A change of plan', ['There aren’t enough of you fit for a tag match. The booker’s changed the card.']];
   const mate = partnerOf(pg.tonight, pg.id);
   return ['Tag night', [names(teams.map((m) => m.w)) + ' against ' + names(teams.map((m) => m.l)) + '.',
-    mate ? 'Your partner’s ' + obj(mate) + '. If one of you misses the other’s hand, somebody gets hurt.' : 'You’re outside the ring tonight. Watch who reaches for a hand, and who misses.']];
+    mate ? 'Your partner’s ' + obj(mate) + '. If one of you misses the other’s hand, somebody gets hurt.' : 'You’re outside the ring tonight. Watch who reaches for a hand, and who misses.', 'There’s a big night next. The two who win tonight choose the referee for it.']];
 }
 
 export const lessons = (pg) =>
@@ -23,7 +23,7 @@ export const lessons = (pg) =>
     7: tagNight(pg),
     8: ['Home for ' + holidayName(), ['Tonight you can say that you’d like to go home for ' + holidayName() + '. There are two seats on the bus. It mends everything, but you miss the show, and it’s a big one.']],
     9: [holidayName() + ' Day', ['It’s the last big night. Everybody’s paid double.', 'Anybody who signed gets a last chance to own up. Then you vote on any places left in Loser Leaves Town.']],
-    10: [lastNight(), ['There’s one more show. At midnight the owner reads out a letter from the National, with the name of everybody who signed.', 'Whatever you owe, you need it by then. She shares the bank money and what’s left in the tin between whoever stays.']]
+    10: [lastNight(), ['After the show the owner wants two names from you, for the spring. If either of them has signed, you’ll have nobody to wrestle, and no job. At midnight she reads out who signed.', 'Whatever you owe, you need it by then. She shares the bank money and what’s left in the tin between whoever stays.']]
   })[pg.day];
 
 const winter = ['St Orrin has put up the Christmas lights. Half of them say Merry.', 'The Lakes are frozen. Somebody has driven a car on to one of them for a bet.', 'Port Calder, and it’s raining sideways. The whole town smells of fish and rope.', 'Halloway has one street, and it goes round.', 'Dry Fork has one road, one motel and one bar, and the bar’s somebody’s front room.', 'Port Calder smells of fish and rope again. The wind has changed ends.', 'In St Orrin, the other half says Merry as well.', 'The Lakes are still frozen. The car’s still there.', 'Port Calder has put a paper crown on the statue of the harbourmaster.', 'St Orrin is counting down to midnight. The clock over the door has stopped.'];
@@ -45,11 +45,13 @@ export const help = () => [
   ['Driving off', 'From show ' + T.go + '. Your night has fallen through, your case has been packed for ' + num(T.packed) + ' nights, you still have your one call, there’s somebody at the counter getting the coffees, and there’s enough in the car.'],
   ['What’s in the car', 'The tin, $' + T.keys + ' for the truck, $' + T.belt + ' for the belt, and your own money. The National wants less if people come to see you, and less for every night that has fallen through.'],
   ['Over and Word', 'Over is how much people want to see you. It’s worth $' + T.payOver + ' a show for each point. Word is how much your promise is worth. It settles who gets the tin when it’s close.'],
-  ['The tin, the truck and the shirt', 'Whoever isn’t wrestling has one. You vote on the tin. The two on top choose the referee. The booker gives the keys to whoever’s left.'],
+  ['The tin, the truck and the shirt', 'Whoever isn’t wrestling has one. You vote on the tin. The two on top choose the referee, and after tag night it’s the two who won. The booker gives the keys to whoever’s left.'],
   ['The booker', 'He decides who wrestles whom, who wins and who drives the truck. He’s kind to people who do as they’re told. If somebody has signed, he might put them in with whoever’s on top tomorrow.'],
   ['Sore places', 'A bad landing on somewhere that’s already sore, and you miss the next show. It only mends if you’ve got a bed to yourself on a night when you haven’t wrestled.'],
   ['The owner', 'One call each, from show ' + T.garage + '. She’ll have one case opened in front of everybody in the morning. If you’ve used it on her, you can’t ring the National. A packed case isn’t always what it looks like. Somebody who really has been locked out of their house can prove it.'],
   ['Being found out', 'If court says that you signed, or your case is opened and you can’t explain why it’s packed, everybody knows. After that, it’s no help to you if the company goes under.'],
   ['Owning up', 'If you’ve signed, you can say so before the last night. Give the money back and take a place in Loser Leaves Town. If too many own up together, draw lots. Win it and she tears your name off the letter.'],
-  ['Money', 'Someone wants paying before shows 4, 6 and 9. Miss a payment and you miss the show. It costs another $' + T.late + '. You can borrow from the tin if whoever has it says yes, or from the booker, who’ll want a favour.']
+  ['The spring', 'After the last show you give the owner two names. Those are your matches in the spring. If either of them signed, they won’t be there, and neither will you.'],
+  ['Court', 'One case each, from show ' + T.court.from + '. If they’re found guilty of signing, their name comes off every poster still to come, and yours goes over it if you’re free that night. If they aren’t, you pay them $' + T.court.fine + '.'],
+  ['Money', 'Someone wants paying before shows 4, 6 and 9. Miss a payment and you miss the show, and it costs another $' + T.late + '. Some people who say they’re short aren’t. You can borrow from the tin if whoever has it says yes, or from the booker, who’ll want a favour.']
 ];

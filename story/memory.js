@@ -48,6 +48,7 @@ const saw = {
   picture: (e) => (e.key != null ? 'You’ve got a picture of ' + him(e.who) + ' doing something on purpose.' : 'You’ve got a picture of ' + him(e.who) + ', doing nothing wrong.'),
   off: (e) => cap(he(e.who)) + ' couldn’t go on.',
   door: (e) => cap(he(e.who)) + ' couldn’t pay the man in the door.',
+  flush: (e) => cap(he(e.who)) + ' had a fold of notes on ' + him(e.who) + ', after telling the man that there wasn’t any.',
   atPhone: (e) => cap(he(e.who)) + ' was in the telephone box when you came out.'
 };
 // Everything that you know about one person, newest first. [when, what].
@@ -78,6 +79,7 @@ export function dossier(pg, id) {
 }
 const because = { need: 'because somebody might need to borrow from it', trouble: 'in case of trouble on the road', who: 'because of who was carrying it', quiet: 'and wouldn’t say why', safe: 'because it’s safe there', share: 'because it’s shared out at the end', light: 'to see it counted' };
 export const votes = (r, id, who = cap(he(id))) => who + ' wanted the tin ' + (r.up ? 'banked, ' : 'left alone, ') + because[r.why] + '.' + (r.so === true ? { need: ' ' + cap(he(id)) + ' did borrow from it.', trouble: ' They did need another ring.', light: ' It was light.' }[r.why] : r.so === false && r.why === 'trouble' ? ' The truck got there. They didn’t need another ring.' : '');
+
 // Every big night, and who has said that they were asked about it.
 export function nights(pg) {
   return BIG.map((d) => {

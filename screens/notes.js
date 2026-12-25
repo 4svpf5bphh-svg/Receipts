@@ -5,13 +5,14 @@ import { aimName, owedTo, progress, target } from '../story/goals.js';
 import { lastNight, the } from '../story/calendar.js';
 import { parts } from '../story/claims.js';
 import { help } from '../story/lessons.js';
-import { nights, dossier } from '../story/memory.js';
+import { dossier } from '../story/memory.js';
 import { owing } from '../story/hub.js';
-import { N, and, cap, num, obj } from '../story/people.js';
+import { N, and, cap, num } from '../story/people.js';
 import { answer, app, page, save } from './app.js';
 import { day } from './day.js';
 import { ask, people, read, tell } from './steps.js';
 import { btn, call, draw, link, place, ps } from './ui.js';
+import { whoSaid } from './wall.js';
 
 const box = (h, lines) => '<div class="part"><b>' + h + '</b>' + ps(lines) + '</div>';
 export function you(back) {
@@ -31,11 +32,11 @@ export function you(back) {
       box('Your body', [(sore.length ? cap(and(sore.map((k) => (k === 'hands' ? 'your ' : 'your ') + parts[k]))) + (sore.length > 1 || sore[0] === 'hands' ? ' are' : ' is') + ' sore. If it lands there again, you miss a show.' : 'Nothing hurts. It’s a funny feeling.') + (hurt ? ' You aren’t fit to go on tonight.' : '')]) +
       box('Over ' + me.over + ' · Word ' + me.word, ['Over is how much they want to see you. Word is what your promise is worth.']) +
       (p.asked ? box(p.signed ? 'You signed' : 'You didn’t sign', p.signed ? signedLines(pg) : ['He asked you about ' + the(p.night) + '.']) : '') +
-      '<div class="nav n3"><button data-a="told">Everybody<small>What you know</small></button><button data-a="nights">Who said what<small>Night by night</small></button><button data-a="help">How it works<small>If you’re lost</small></button></div>' +
+      '<div class="nav n3"><button data-a="told">Everybody<small>What you know</small></button><button data-a="nights">Who said what<small>All of them at once</small></button><button data-a="help">How it works<small>If you’re lost</small></button></div>' +
       (hurt && !p.patched ? btn('alley', 'The man in the alley', '$' + T.alley, 'alt') : '') + (p.signed && !p.owned && pg.day < T.last && pg.seats.filter((x) => x.owned).length < 2 ? btn('own', 'Own up', 'Tell everybody that you signed', 'alt') : ''),
     {
       back, told: () => people({ h: 'What you know', back: again, ids: pg.cast.filter((x) => x !== 'you'), line: (id) => ((n) => (n ? num(n) + (n > 1 ? ' things' : ' thing') : 'nothing yet'))(dossier(pg, id).length), done: (id) => read({ h: N(id), who: id, back: again, lines: dossier(pg, id) }) }),
-      nights: () => read({ h: 'Who was asked about what', back: again, limit: 5, lines: nights(pg).map((n) => [cap(the(n.day)), n.said.length ? n.said.map((s) => N(s.id) + ' said so, to ' + and(s.to.map(obj)) + '.').join(' ') : (p.asked && (p.first || p.night) === n.day ? 'You were.' : 'Nobody has said.')]) }),
+      nights: () => whoSaid(again),
       help: () => ask({ h: 'How it works', back: again, options: help().map(([t], i) => ({ v: i, t })), done: (i) => read({ h: help()[i][0], back: again, lines: [help()[i][1]] }) }),
       alley: () => alley(again), own: () => own(again)
     },
@@ -51,11 +52,16 @@ function signedLines(pg) {
     'If you don’t get the job, she reads your name out on ' + lastNight() + '. ' + (found(p) ? 'Everybody thinks so already, so it won’t help you if the company goes under.' : 'If the company goes under first, nobody ever knows.')
   ];
 }
-// Written straight. There's nothing funny about it, and it's never the best thing to do.
+// Written straight. There's nothing funny about it. Late in the season it can be worth it, and then you belong to him in the spring.
 function alley(back) {
+  const left = Math.min(T.after2, T.last - page().day);
   tell({
     place: 'alley', h: 'The man in the alley', back, go: 'Pay him $' + T.alley,
-    lines: ['He has got something that will get you through tonight. You’ll go on, and you won’t feel it until tomorrow.', 'Then you’ll feel it for ' + num(T.after2) + ' shows, and you won’t go on for either of them. He won’t sell it to you twice.'],
+    lines: [
+      'He has got something that will get you through tonight. You’ll go on, and you won’t feel it until tomorrow.',
+      (left ? 'Then you’ll feel it for ' + num(left) + (left > 1 ? ' shows, and you won’t go on for either of them.' : ' show, and you won’t go on for it.') : 'There’s nothing after tonight to miss.') + ' He won’t sell it to you twice.',
+      'He writes your name in his book. In the spring, he’s who you’ll owe.'
+    ],
     then: () => (answer(0, { alley: true }), app.game.take((e) => e.k === 'alley'), save(), tell({ place: 'alley', h: 'You can lace your boots', lines: ['You can’t feel your hands doing it.'], then: day }))
   });
 }

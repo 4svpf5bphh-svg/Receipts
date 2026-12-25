@@ -3,7 +3,7 @@ import { T } from '../rules/table.js';
 import { beds } from '../story/road.js';
 import { holidayName } from '../story/calendar.js';
 import { ring } from '../story/office.js';
-import { packedSeen } from '../rules/record.js';
+import { excuse, packedSeen } from '../rules/record.js';
 import { parts } from '../story/claims.js';
 import { and, cap, num, obj } from '../story/people.js';
 import { done, page } from './app.js';
@@ -37,6 +37,11 @@ export function motel(q) {
       'steps'
     );
   }
-  const owner = () => people({ place: 'phone', h: 'Whose case is packed?', lines: ring, back: room, ids: q.call, line: (id) => ((s) => (s ? (s.packed ? 'you’ve seen it packed' : 'you’ve seen it open') : ''))(packedSeen(pg, id)), done: (id) => ((a.call = id), room()) });
+  const about = (id) => {
+    const seen = packedSeen(pg, id),
+      { said, letter } = excuse(pg, id);
+    return letter === id ? 'it’s the locks. You’ve seen the letter' : [seen && (seen.packed ? 'you’ve seen it packed' : 'you’ve seen it open'), said === 'locks' && 'says it’s the locks'].filter(Boolean).join(', ');
+  };
+  const owner = () => people({ place: 'phone', h: 'Whose case is packed?', lines: ring, back: room, ids: q.call, line: (id) => about(id), done: (id) => ((a.call = id), room()) });
   bed();
 }

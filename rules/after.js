@@ -11,20 +11,27 @@ import { canCall, court, ownUp } from './court.js';
 export const WHY = { no: ['need', 'trouble', 'who', 'quiet'], yes: ['safe', 'share', 'light'] };
 export function* after(S) {
   rename(S);
-  if (S.day === T.last) return;
+  if (S.day === T.last) return yield* sheets(S);
   yield* dates(S);
   if (S.day === T.last - 1) yield* names(S);
   nextCard(S);
   yield* hands(S);
 }
+// The two on top choose their own referee. After tag night it's the two who won, and that's what makes it worth winning.
+export function pickers(S) {
+  const top = S.next.matches.find((m) => m.top);
+  if (!top) return [];
+  const won = (S.nights.at(-1)?.results || []).filter((r) => r.kind === 'tag' && r.win).map((r) => r.win);
+  return won.length ? won : [top.w, top.l];
+}
 function* hands(S) {
   const people = here(S),
     n = S.next,
-    top = n.matches.find((m) => m.top),
+    choose = pickers(S),
     able = canHold(S),
     bank = canBank(S);
   // It's only now that everybody knows who could have been given what.
-  const can = { tin: (a, b) => canHold(S).includes(b), shirt: (a, b) => n.free.includes(b) && !!top && [top.w, top.l].includes(a) };
+  const can = { tin: (a, b) => canHold(S).includes(b), shirt: (a, b) => n.free.includes(b) && choose.includes(a) };
   for (const { d, a, b, k } of pending(S)) if (can[k] && !can[k](a, b)) settle(S, d, a, b, k, 'lapsed');
   neverMind(S);
   const owed = Object.fromEntries(people.map((id) => [id, pending(S).filter((x) => x.a === id && x.k.startsWith('after'))]));
@@ -36,7 +43,7 @@ function* hands(S) {
         id,
         {
           ask: 'count', bank, able,
-          shirt: top && [top.w, top.l].includes(id) ? able : null,
+          shirt: choose.includes(id) ? able.filter((x) => x !== id) : null,
           owes: owed[id].map((x) => ({ to: x.b, n: cashOf(x.k) })),
           sue: canCall(S, id)
         }
@@ -45,7 +52,7 @@ function* hands(S) {
   );
   if (bank) vote(S, people, got);
   const chose = (k) => Object.fromEntries(people.map((id) => [id, got[id]?.[k]]));
-  giveJobs(S, chose('tin'), Object.fromEntries(top ? [top.w, top.l].map((id) => [id, got[id]?.shirt]) : []));
+  giveJobs(S, chose('tin'), Object.fromEntries(choose.map((id) => [id, got[id]?.shirt === id ? null : got[id]?.shirt])));
   settleWhere(S, ['tin'], (a, b) => got[a]?.tin === b);
   settleWhere(S, ['shirt'], (a, b) => got[a]?.shirt === b);
   for (const id of people)
@@ -56,6 +63,19 @@ function* hands(S) {
       settle(S, d, id, b, k, pays ? 'kept' : 'broken');
     });
   yield* court(S, Object.fromEntries(people.filter((id) => got[id]?.sue).map((id) => [id, got[id].sue])));
+}
+// The last thing of the year. She can only take somebody back in the spring if there's work for them, and the posters go to the
+// printer before the post comes. So everybody writes down who they'll be wrestling, and hopes that they'll be there.
+function* sheets(S) {
+  const left = staying(S).filter((id) => id !== S.loser);
+  const asks = Object.fromEntries(left.map((id) => [id, { ask: 'sheet', free: left.filter((x) => x !== id) }]).filter(([, q]) => q.free.length >= T.sheet));
+  const got = yield* sealed(S, 'sheet', asks);
+  for (const id in asks) {
+    const { free } = asks[id];
+    const said = Array.isArray(got[id]?.who) ? got[id].who : [];
+    seatOf(S, id).sheet = [...new Set([...said, ...free])].filter((x) => free.includes(x)).slice(0, T.sheet);
+    note(S, [id], 'sheet', { who: seatOf(S, id).sheet });
+  }
 }
 // Most hands wins. Everybody has to say why, and the game remembers it.
 function vote(S, people, got) {

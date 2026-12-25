@@ -6,7 +6,7 @@ import { soreAt } from '../rules/record.js';
 import { parts } from '../story/claims.js';
 import { vow } from '../story/deals.js';
 import { printed } from '../story/moves.js';
-import { N, Poss, he, him, his, names, obj, poss } from '../story/people.js';
+import { N, Poss, he, him, his, names, num, obj, poss } from '../story/people.js';
 import { done, page } from './app.js';
 import { day } from './day.js';
 import { ask, people } from './steps.js';
@@ -24,14 +24,18 @@ const steps = {
     place: 'arena', h: 'Are you going on?', lines: ['You’re on top tonight, against ' + obj(foe) + '. If you don’t go on, it falls through.'],
     options: [{ v: true, t: 'Go on' }, { v: false, t: 'Say that your back’s gone', hint: 'Nobody can prove that it hasn’t. It happens to people' }]
   }),
+  door: (pg) => ({
+    place: 'collector', h: 'The man’s in the door', lines: ['He wants $' + (T.due[pg.day] + pg.me.arrears) + '. You’ve got $' + pg.me.cash + '.'],
+    options: [{ v: 'pay', t: 'Pay him' }, { v: 'short', t: 'Tell him you haven’t got it', hint: 'You don’t go on, so it falls through. You’ll owe him $' + T.late + ' more. Somebody might see that you had it' }]
+  }),
   land(pg, foe) {
     const move = printed(pg, 'you').big[0].split(',')[0].toLowerCase(),
       sore = soreAt(pg, foe);
     return {
-      place: 'ring', h: 'How do you land on ' + obj(foe) + '?', more: mem(vows(pg, ['care', 'hurt'])),
+      place: 'ring', h: 'How do you land on ' + obj(foe) + '?', more: mem(vows(pg, ['care', 'wild', 'hurt'])),
       options: [
         { v: 'safe', t: 'Look after ' + him(foe), hint: 'Hardly ever goes wrong' },
-        { v: 'big', t: 'Go big', hint: 'Up 1 Over, and $' + T.bigMove + ' in the tin, if it lands. One time in six it doesn’t, and ' + he(foe) + '’s hurt' },
+        { v: 'big', t: 'Go big', hint: 'Up 1 Over, and $' + T.bigMove + ' in the tin, if it lands. One time in ' + num(Math.round(1 / T.wrong)) + ' it doesn’t, and ' + he(foe) + '’s hurt' },
         { v: 'hurt', t: 'Hurt ' + him(foe), hint: 'It’ll look the same as if it went wrong' }
       ],
       then: { hurt: (put, back) => ask({ h: 'Where?', lines: ['If it’s sore there already, ' + he(foe) + ' misses the next show.'], back, options: PARTS.map((k) => ({ v: k, t: cap(parts[k]), hint: sore[k] ? { told: cap(he(foe)) + ' told you that it’s sore', room: 'You’ve seen the tape on it', seen: 'You saw it go' }[sore[k].how] : '' })), done: put }) },
@@ -47,7 +51,7 @@ const steps = {
       const last = m.kind === 'loser';
       return { place: last ? 'arena' : 'barn', h: 'Whose name do you write?', more, lines: [last ? 'You each write down who wins. If you both write your own, it’s a real fight, and whoever’s in better shape wins it. Whoever loses goes home for good.' : 'There’s no ring and no count. You each write down who wins. If you both write your own, it’s a real fight, and you both get hurt.'], options: [{ v: 'other', t: poss(foe).replace(/^./, (x) => x.toUpperCase()) }, { v: 'self', t: 'Yours' }] };
     }
-    if (m.w === 'you') return { place: 'ring', h: 'You’re down to win. How do you cover ' + him(foe) + '?', more, options: [{ v: 'light', t: 'Cover ' + him(foe) + ' light', hint: cap(he(foe)) + ' can get up, if ' + he(foe) + ' wants to. Up 1 Over if ' + he(foe) + ' doesn’t' }, { v: 'hold', t: 'Lean on ' + him(foe), hint: cap(he(foe)) + ' can’t get up. Nobody claps, and you’ll never know if ' + he(foe) + ' would have' }] };
+    if (m.w === 'you') return { place: 'ring', h: 'You’re down to win. How do you cover ' + him(foe) + '?', more, options: [{ v: 'light', t: 'Cover ' + him(foe) + ' light', hint: cap(he(foe)) + ' can get up, if ' + he(foe) + ' wants to. Up 1 Over if ' + he(foe) + ' doesn’t' }, { v: 'hold', t: 'Lean on ' + him(foe), hint: cap(he(foe)) + ' can’t get up. Down ' + T.held + ' Over, because nobody likes it, and you’ll never know if ' + he(foe) + ' would have' }] };
     const owed = pg.day <= T.week, // whoever loses in the first week is owed one back
       stay = owed ? cap(he(foe)) + '’ll owe you one, on a big night that you pick' : promised?.from ? 'That’s what you promised' : 'The booker likes people who do as they’re told';
     return { place: 'ring', h: 'You’re down to lose. What do you do?', more, options: [{ v: 'stay', t: 'Stay down', hint: stay }, { v: 'up', t: 'Get up at two', hint: 'If ' + he(foe) + '’s covering you light, you win' + (owed ? ', and you’ll owe ' + him(foe) : '') }] };
@@ -73,7 +77,7 @@ const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export function card(q) {
   const pg = page(),
     all = cardFor({ ...pg, id: 'you' }),
-    order = ['go', 'land', 'finish', 'tag', 'colour', 'lean', 'stop', 'camera', 'drive'].filter((k) => all[k]),
+    order = ['door', 'go', 'land', 'finish', 'tag', 'colour', 'lean', 'stop', 'camera', 'drive'].filter((k) => all[k]),
     m = matchOf(pg.tonight, 'you'),
     foe = foeOf(pg.tonight, 'you'),
     chosen = {};
@@ -81,6 +85,7 @@ export function card(q) {
   const app_ = () => day();
   function at(i) {
     // Nobody lands on anybody if they aren't going on.
+    if (chosen.door === 'short' && ['go', 'land', 'finish', 'colour'].includes(order[i])) return at(i + 1);
     if (chosen.go === false && ['land', 'finish', 'colour'].includes(order[i])) return at(i + 1);
     const k = order[i];
     if (!k) return seal();
@@ -103,7 +108,8 @@ export function card(q) {
 }
 function summary(pg, c, foe) {
   const out = [];
-  if (c.go === false) out.push('You’ll say that your back’s gone.');
+  if (c.door === 'short') out.push('You’ll tell the man in the door that you haven’t got it.');
+  else if (c.go === false) out.push('You’ll say that your back’s gone.');
   else if (c.land) {
     out.push(c.land === 'safe' ? 'You’ll look after ' + obj(foe) + '.' : c.land === 'big' ? 'You’ll go big on ' + obj(foe) + '.' : 'You’ll land on ' + poss(foe) + ' ' + parts[c.land] + '.');
     out.push({ light: 'You’ll cover ' + him(foe) + ' light.', hold: 'You’ll lean on ' + him(foe) + '.', stay: 'You’ll stay down.', up: 'You’ll get up at two.', other: 'You’ll write ' + his(foe) + ' name.', self: 'You’ll write your own name.' }[c.finish]);

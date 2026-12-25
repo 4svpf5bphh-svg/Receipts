@@ -1,7 +1,8 @@
 // Everything that happens between one decision and the next, in the order that you'd find it out.
 import { SHOWS, T } from '../rules/table.js';
+import { topMen } from '../rules/record.js';
 import { told } from './bench.js';
-import { fact } from './claims.js';
+import { fact, gossip } from './claims.js';
 import { holidayName, longDate, the, town } from './calendar.js';
 import * as court from './court.js';
 import { lessons, townLine } from './lessons.js';
@@ -56,6 +57,12 @@ function posters(pg, e, out) {
 function hands(e, pg, out) {
   out.push({ place: 'votes', votes: e, h: e.passed ? 'It’s going to the bank' : 'It stays in the tin', sub: '“Let’s bank it.” $' + e.lid, lines: [] });
 }
+function chosen(e, pg) {
+  const top = topMen(pg, e.for),
+    who = !e.chose?.length ? '' : e.chose.every((id) => top.includes(id)) ? 'The two on top' : 'Whoever won on tag night';
+  if (!who) return 'The booker’s choice';
+  return e.disagreed ? who + ' didn’t agree, so the booker picked' : who + ' chose';
+}
 function jobs(e, pg, out) {
   const day = e.for,
     big = SHOWS[day].big,
@@ -63,7 +70,7 @@ function jobs(e, pg, out) {
   const lines = [];
   if (e.tin) lines.push(['tin', N(e.tin) + ' ' + has(e.tin) + ' got the tin', voted.length ? names(voted) + ' voted for ' + him(e.tin) : '']);
   if (e.keys) lines.push(['keys', N(e.keys) + ' ' + has(e.keys) + ' got the truck', 'The booker’s choice']);
-  if (e.ref) lines.push(['refshirt', N(e.ref) + ' ' + has(e.ref) + ' got the shirt', big ? (e.disagreed ? 'The two on top didn’t agree, so the booker picked' : 'The two on top chose') : 'The booker’s choice']);
+  if (e.ref) lines.push(['refshirt', N(e.ref) + ' ' + has(e.ref) + ' got the shirt', big ? chosen(e, pg) : 'The booker’s choice']);
   out.push({ place: 'locker', sub: 'For ' + the(day), h: 'Who’s got what', things: lines, lines: [] });
 }
 const roads = {
@@ -122,7 +129,12 @@ function trial(e, pg, out) {
   if (e.k === 'witness') witness(e, out);
   if (e.k === 'verdict') out.push({ place: 'court', who: face(e.who), hands: e.hands, call: court.found(e), h: court.found(e), lines: [court.verdict(e), court.after(e)] });
   if (e.k === 'sentence') out.push({ place: 'court', who: face(e.who), h: court.sentence(e), lines: [] });
-  if (e.k === 'pasted') out.push({ place: 'board', h: 'Somebody else’s name', lines: [court.pasted(e)] });
+  if (e.k === 'pasted') {
+    // More than one poster can go at once.
+    const same = out.at(-1);
+    if (same?.k === 'pasted') same.lines.push(court.pasted(e));
+    else out.push({ k: 'pasted', place: 'board', h: 'Somebody else’s name', lines: [court.pasted(e)] });
+  }
   if (e.k === 'taken' && e.what) (out.at(-1).lines ||= []).push(court.handed(e));
 }
 // If two or more of them say the same thing, they say it together.
@@ -138,9 +150,20 @@ const courtly = ['summons', 'plea', 'witness', 'verdict', 'sentence', 'pasted'];
 const bell = ['madeIt', 'paid', 'door', 'off', 'newShirt', 'match', 'fell', 'pay'];
 // How it looked at the end of one day. You can miss a whole one, if you've gone home.
 const asOf = (pg, day) => (day === pg.day ? pg : { ...pg, day, nights: pg.nights.filter((n) => n.day <= day), fell: pg.fell.filter((f) => f.day <= day), tonight: { ...pg.tonight, cars: pg.nights.find((n) => n.day === day)?.cars || {} } });
+// If three of them come and tell you the same thing, that's one visit and not three.
+function same(e, out) {
+  if (e.k !== 'claim' || e.to !== 'you' || e.c.who === e.by || !gossip(e.c)) return false;
+  const said = [e.c.k, e.c.who, e.c.v, e.c.key].join('|'),
+    s = out.find((x) => x.said === said);
+  if (!s || s.by.includes(e.by)) return !!s;
+  s.by.push(e.by);
+  Object.assign(s, { who: null, mugs: s.by, h: names(s.by) + ' find you', lines: ['They ' + (s.by.length > 2 ? 'all' : 'both') + ' tell you that ' + gossip(e.c) + '.', 'You don’t know who said it first.'] });
+  return true;
+}
 function lines(e, pg, out) {
+  if (same(e, out)) return;
   const s = day[e.k]?.(e, pg) || roads[e.k]?.(e, pg);
-  if (s) out.push(s);
+  if (s) out.push(e.k === 'claim' ? { ...s, by: [e.by], said: [e.c.k, e.c.who, e.c.v, e.c.key].join('|') } : s);
   if (e.k === 'poster') posters(pg, e, out);
   if (e.k === 'bankVote') hands(e, pg, out);
   if (e.k === 'jobs' && (e.for > 1 || pg.day > 1)) jobs(e, pg, out);

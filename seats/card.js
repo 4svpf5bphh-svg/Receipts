@@ -41,11 +41,12 @@ function land(pg, mind, w, foe, m) {
     any = Object.values(at).reduce((a, b) => a + b, 0) / PARTS.length + 0.06,
     // Somebody who's leaving doesn't care as much what the front row thinks.
     over = (T.last - pg.day) * W.over * (me.over >= T.max ? 0 : 1) * (['wreck', 'go'].includes(w.phase) ? 0.6 : 1) + (me.aim === 'draw' ? W.tidy : 0),
-    promised = pledged(pg, pg.id, foe, 'care');
+    promised = pledged(pg, pg.id, foe, 'care'),
+    wild = pledged(pg, pg.id, foe, 'wild');
   const dear = (0.4 + t.care) * (1 + 0.25 * f.friend) * (me.pick === foe && me.aim !== 'receipt' ? 1.8 : 1);
   const score = {
     safe: 0.75 * t.care + (promised ? W.deal * t.honest : 0) + 0.12 * f.friend + jitter(pg, 'safe'),
-    big: over * (1 - 2 * T.wrong) - T.wrong * (W.hurtFriend * dear + any * V) - (promised ? W.deal * t.honest * 0.8 : 0) + jitter(pg, 'big')
+    big: over * (1 - 2 * T.wrong) - T.wrong * (W.hurtFriend * dear + any * V) - (promised ? W.deal * t.honest * 0.8 : 0) + (wild ? W.deal * t.honest : 0) + jitter(pg, 'big')
   };
   if (me.aim === 'lastrun' && !me.great && m.top && SHOWS[pg.day].big) score.big += W.great;
   const angry = pg.favours.some((x) => x.by === foe && x.to === pg.id && x.open && ['promise', 'word'].includes(x.why)) ? t.grudge : 0;
@@ -66,6 +67,8 @@ function getUp(pg, mind, w, m, foe) {
     ret = pg.board.find((r) => r.id === m.ret),
     owes = ret?.b === pg.id && ret.from;
   let gain = W.win + 0.12 * wage(me.over) * 0.4;
+  // Whoever wins tonight has a say in who counts the next one.
+  if (m.kind === 'tag') gain += W.choose * Math.abs(w.V[pg.day + 1] || 0);
   if (m.title) gain += me.aim === 'climber' ? W.climber : W.title;
   if (me.aim === 'outlaw' && me.robs < T.outlaw) gain += W.outlaw * (me.robs ? 1.2 : 1);
   if (me.aim === 'kingmaker' && me.pick === foe && m.title) gain -= W.king;
@@ -159,6 +162,11 @@ export function card(pg, mind, w) {
     foe = foeOf(t, pg.id),
     out = {};
   if (allowed.go) out.go = goOn(pg, mind, w, foe);
+  // Not having the money looks better than having a bad back.
+  if (allowed.door) {
+    const V = w.V[pg.day] ?? 0;
+    if (V < 0 && -V > blame(pg, W.door) + jitter(pg, 'door', 0.9)) Object.assign(out, { door: 'short', go: true });
+  }
   if (allowed.land) out.land = land(pg, mind, w, foe, m);
   if (allowed.finish) {
     if (sealedName(m)) out.finish = whose(pg, mind, w, m, foe);

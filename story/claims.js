@@ -149,3 +149,30 @@ export function question(k, who, whom, trouble) {
     short: 'Can you pay him?', took: 'Have you been in the tin?', blame: trouble || 'Who did that?'
   }[k];
 }
+// What two or three of them have all come to tell you, about somebody who isn't one of them.
+export function gossip(c) {
+  const x = c.who,
+    who = obj(x),
+    is = (yes, a, b = a) => who + ' ' + v(x, a, b) + yes;
+  switch (c.k) {
+    case 'night':
+      return is(c.v ? ' told people that the booker asked about ' + the(c.v) : ' told people that the booker never asked', 'has', 'have');
+    case 'signed':
+      return is(' signed', c.v ? 'has' : 'hasn’t', c.v ? 'have' : 'haven’t');
+    case 'case':
+      return poss(x) + ' case ' + (c.v ? 'is' : 'isn’t') + ' packed';
+    case 'sore':
+      return poss(x) + ' ' + (c.v === 'hands' ? 'hands are' : parts[c.v] + ' is') + ' bad';
+    case 'trust':
+      return 'they ' + (c.v ? 'would' : 'wouldn’t') + ' get into a car with ' + who;
+    case 'short':
+      return who + (c.v ? ' can’t' : ' can') + ' pay the man in the door';
+    case 'plan':
+      return who + (c.v === 'up' ? ' won’t' : ' will') + ' stay down tonight';
+    case 'means':
+      return is(' to hurt ' + obj(c.v), 'means', 'mean');
+    case 'took':
+      return who + (c.v ? ' took some out of the tin' : ' didn’t touch the tin');
+  }
+  return null;
+}

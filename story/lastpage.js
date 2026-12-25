@@ -1,6 +1,6 @@
 // When it's all over, and nobody has any secrets left. This is the only place that's allowed to know them.
 import { BIG, T } from '../rules/table.js';
-import { alive } from '../rules/endings.js';
+import { alive, bare } from '../rules/endings.js';
 import { causeOf } from '../rules/record.js';
 import { closing, rooms } from './burdens.js';
 import { date, lastNight, seasonName, the } from './calendar.js';
@@ -31,6 +31,9 @@ export function finale(S) {
       for (const id of e.names.slice().sort((a, b) => Number(b === S.gone) - Number(a === S.gone))) out.push({ place: 'votes', who: id === 'you' ? null : id, call: N(id), h: N(id), lines: [id === S.gone ? '“' + N(id) + '.” You all knew about that one. She folds the page over, to hide the rest.'.replace(e.names.length > 1 ? 'zzz' : ' She folds the page over, to hide the rest.', '') : office.nameRead[id]], hit: true });
       for (const id of e.torn) out.push({ place: 'votes', who: id === 'you' ? null : id, h: 'And ' + obj(id), lines: [office.torn(id)] });
     }
+    // Nobody who's just been read out needs telling about their posters.
+    const mine = e.sheets?.you;
+    if (mine && !e.names.includes('you')) out.push({ place: 'office', mugs: mine, bad: bare(S, you), call: bare(S, you) ? 'No match' : '', h: 'Your two for the spring', lines: [office.sheet(mine, mine.filter((id) => e.names.includes(id)))] });
     if (share && (share.total || share.left.includes('you'))) {
       const rows = [['In the bank', '$' + S.bank], ['In the tin', '$' + S.tin]];
       const mine = share.left.includes('you');
@@ -52,7 +55,7 @@ export function verdict(S) {
     m = p.marks,
     went = S.gone === 'you';
   const owing = p.arrears + p.slate + p.tinDebt;
-  const up = m.up ? (went ? 'You drove off, and you left ' + obj(S.left) + ' behind.' : 'You were still there at midnight.') : !alive(S) ? 'The company went under, and you were in it.' : S.loser === 'you' ? 'You lost Loser Leaves Town.' : 'You signed, and she read your name out.';
+  const up = m.up ? (went ? 'You drove off, and you left ' + obj(S.left) + ' behind.' : 'You were still there at midnight.') : !alive(S) ? 'The company went under, and you were in it.' : S.loser === 'you' ? 'You lost Loser Leaves Town.' : !p.out_ ? 'You were counting on ' + names(p.sheet.filter((id) => seat(S, id).out_)) + ', and that was who had signed. No match, no job.' : 'You signed, and she read your name out.';
   return {
     level: m.level, title: results[m.level], line: m.sank ? 'You signed, and the company went under. That was the job. You just never got paid for it.' : levels[m.level],
     ticks: [
@@ -108,7 +111,7 @@ export function nights(S) {
       stopped: () => (by ? N(by) + ' stopped it on purpose.' + crook(by) : N(x) + ' stopped it because ' + he(x) + ' thought that somebody was hurt.'),
       ring: () => (e?.stolen ? N(e.near[0]) + ' took the truck to the National.' : by ? N(by) + ' took the truck round by the coast.' + crook(by) : 'The truck really did break down.') + ' There wasn’t $' + T.ring + ' in the tin.',
       off: () => f.who.map((id) => (secrets(S, 'off').find((o) => o.day === day && o.who === id)?.meant ? 'There was nothing wrong with ' + obj(id) + '.' + crook(id) : Poss(id) + ' back really had gone.')).join(' '),
-      door: () => names(f.who) + ' couldn’t pay the man in the door. That was all it was.',
+      door: () => f.who.map((id) => (secrets(S, 'pretended').some((o) => o.day === day && o.who === id) ? N(id) + ' told the man in the door that ' + he(id) + ' hadn’t got it. ' + cap(he(id)) + ' had.' + crook(id) : N(id) + ' couldn’t pay the man in the door. That was all it was.')).join(' '),
       home: () => names(f.who) + ' went home for the day.' + (seat(S, x).signed ? crook(x) : ' ' + cap(he(x)) + ' just wanted to be at home.'),
       gone: () => N(x) + ' had gone to the National, and ' + his(x) + ' name was on it.'
     }[f.why];
@@ -124,6 +127,7 @@ function onPurpose(S, id) {
     out.push(d + { ring: 'Landed on ' + poss(e.victim) + ' ' + parts[e.part] + ', and meant to.', tag: 'Let go of ' + poss(e.victim) + ' hand.', shirt: 'Stopped the main event. Nobody needed ' + him(id) + ' to.', count: 'Counted it for ' + obj(e.forWhom) + '.', car: 'Did something to the car.', left: 'Drove off without ' + obj(e.victim) + '.', truck: 'Took the truck the long way round.' }[e.job]);
   }
   for (const o of secrets(S, 'off').filter((o) => o.who === id && o.meant)) out.push(date(o.day) + '. Said that something had gone. Nothing had.');
+  for (const o of secrets(S, 'pretended').filter((o) => o.who === id)) out.push(date(o.day) + '. Told the man in the door that ' + he(id) + ' couldn’t pay. ' + cap(he(id)) + ' could.');
   const dips = secrets(S, 'dip').filter((x) => x.who === id && x.n > 0).reduce((n, x) => n + x.n, 0);
   if (dips) out.push('Had $' + dips + ' out of the tin when nobody was looking.');
   for (const x of secrets(S, 'didFavour').filter((x) => x.who === id)) out.push(date(x.day) + '. Did the booker a favour.');

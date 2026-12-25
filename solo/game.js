@@ -6,7 +6,7 @@ import { news } from '../story/news.js';
 import { replay, Table } from '../table/table.js';
 
 export const KEY = 'receipts-owes-1',
-  VERSION = 3; // Change it whenever the same answers might not lead to the same season any more
+  VERSION = 4; // Change it whenever the same answers might not lead to the same season any more
 const ME = 'you';
 const options = ({ seed, setup }) => ({ seed, setup, people: [ME], brain, standin });
 // seen: how much of what's been written down they've been shown. later: things they haven't been shown yet. told: the last morning.

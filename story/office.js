@@ -80,6 +80,11 @@ export const openedEnd = (e) =>
 export const reward = (n) => 'There’s an envelope for you from the owner. $' + n + ', and no note.';
 
 // New Year’s Night. The only time that anybody sees her.
+// Why she wants two names, and why she wants them before anybody knows.
+export const spring = [
+  'It’s the owner on the telephone. “I can’t pay people who’ve got nobody to wrestle,” she says. “I need two matches out of each of you, or I can’t have you back.”',
+  'The printer shuts at eleven, and the post comes at midnight. If either of the two you pick has signed for the National, that’s your job gone as well.'
+];
 export const owner = [
   'At a quarter to twelve, a small woman in a big coat walks into the dressing room. She has a letter in her hand. It’s the owner.',
   '“I’ve had this from the National,” she says. “It’s about who belongs to them, from midnight.” She puts her glasses on.'
@@ -97,5 +102,10 @@ export const nameRead = {
   dutch: '“Dutch.” He laughs. Then he sees that nobody else is.',
   you: 'She reads out your name. You’d thought about what your face would do. It doesn’t do that.'
 };
+// What became of the two names that you wrote down.
+export const sheet = (ids, bad) =>
+  bad.length
+    ? 'You’d put down ' + and(ids.map(obj)) + '. ' + and(bad.map(N)) + (bad.length > 1 ? ' aren’t' : ' isn’t') + ' coming back. She looks at the poster, and then at you. “I’m sorry,” she says. “I did say.”'
+    : 'You’d put down ' + and(ids.map(obj)) + '. They’re both still here. “That’s two matches,” she says. “I’ll see you in ' + when('March', 'the summer') + '.”';
 export const torn = (id) => 'There’s one more name on it. She tears that bit off, and gives it to ' + obj(id) + '. “You told me yourself,” she says.';
 export const both = and;

@@ -44,7 +44,7 @@ export const T = {
   radix: 36,
 
   start: { cash: 30, over: 3, word: 5, office: 3, tin: 60 },
-  due: { 4: 50, 6: 60, 9: 90 }, // before the show
+  due: { 4: 40, 6: 60, 9: 80 }, // before the show
   late: 10, // more, if you can't pay
   spring: 60, // the most that you can still owe from one season to the next
 
@@ -60,21 +60,21 @@ export const T = {
   dull: 10, // a finish nobody clapped
   refund: 50, // when a big night falls through
 
-  wrong: 1 / 6, // something big goes wrong
+  wrong: 1 / 10, // something big goes wrong
   slip: 1 / 40, // even when you look after somebody
   wear: 0.4, // something big that landed still hurt
-  looks: 0.3, // something big that landed all right, and looked from where the referee was as if it hadn't
-  clumsy: 1 / 6, // a hand missed on tag night
+  looks: 0.2, // something big that landed all right, and looked from where the referee was as if it hadn't
+  clumsy: 1 / 8, // a hand missed on tag night
   miscall: 0.08, // a count that was wrong and wasn't meant to be
   miscount: 0.2,
   miscounts: [5, 10],
-  bolts: 0.07, // trouble with the truck that nobody meant
+  bolts: 0.05, // trouble with the truck that nobody meant
   truckFrom: 4, // before that it's always all right
   banking: 60, // nobody says it for less than this
   ring: 60, // what it costs to put a ring up when there is
-  breakdown: 0.02, // a car that nobody touched
+  breakdown: 0.015, // a car that nobody touched
   push: 0.08, // the same, when there's nobody else there to push it
-  seize: 0.025, // for each sore place, that it goes for good while they're lacing their boots
+  seize: 0.015, // for each sore place, that it goes for good while they're lacing their boots
   madeIt: 0.5, // somebody who was left behind gets there in time after all
   doors: 0.015, // you waited outside one door of the café, and he came out of the other
 
@@ -83,6 +83,7 @@ export const T = {
   win: 1, // Over
   crowd: 1, // Over, for something big that lands
   flop: 1, // Over, for something big that doesn't
+  held: 1, // Over lost by whoever held somebody down in front of everybody
   robbed: 1, // Over lost by whoever was pinned out of turn
   twice: 2, // losses running that cost 1 Over
   word: { kept: 1, broken: -2, robbed: -1, convicted: -2, cleared: -1, caught: -3, right: 1, owned: 1 },
@@ -119,20 +120,24 @@ export const T = {
   stiff: 0.25, // a night in the car, and something hurts in the morning
   clue: 0.09, // each other person who might notice a packed case, each morning
   notice: 0.12,
+  flush: 0.12, // each person who might see that somebody who couldn't pay the man had it all along
   corridor: 0.3, // each person who might see you coming out of the office
   alley: 10,
+  book: 30, // what the man in the alley says you owe him in the spring
   after2: 2, // shows you miss when it wears off
 
   court: { from: 4, gap: 2, fine: 20, alone: 3 }, // alone: nights that nobody will get into a car with them
   reward: 50, // from the owner, if you rang her and the case was packed
   home: { most: 2 }, // for Christmas
+  sheet: 2, // matches that you have to have in the spring
 
-  outlaw: 2,
-  crown: 4, // the first show that counts for a Kingmaker
-  fund: 60,
+  outlaw: 3,
+  crown: 2, // the first show that counts for a Kingmaker
+  climb: 4, // and for somebody who wants the belt
+  fund: 80,
   draw: 7,
   drawAhead: 1,
-  loyal: 3,
+  loyal: 4,
 
   trust: {
     limit: 3,

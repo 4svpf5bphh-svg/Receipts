@@ -1,5 +1,6 @@
 // Whole seasons with nobody in the seats, to see if it's fair and if it's tense. node tools/seasons.js 1000 [seed]
 import { BIG, SEATS } from '../rules/table.js';
+import { bare } from '../rules/endings.js';
 import { Table } from '../table/table.js';
 import { brain } from '../seats/brain.js';
 import { standin } from '../seats/standin.js';
@@ -41,7 +42,7 @@ for (let i = 0; i < N; i++) {
   for (const f of S.fell) {
     why[f.why] = (why[f.why] || 0) + 1;
     const near = ev.findLast((e) => e.k === 'trouble' && e.day <= f.day && ((f.why === 'hurt' && e.job !== 'shirt' && e.out && f.who.includes(e.victim)) || (f.why === 'late' && (e.late?.some((x) => f.who.includes(x)) || f.who.includes(e.victim))) || (f.why === 'stopped' && e.job === 'shirt') || (f.why === 'ring' && e.job === 'truck')));
-    const on = f.why === 'off' ? S.secret.some((e) => e.k === 'off' && e.day === f.day && f.who.includes(e.who) && e.meant) : f.why === 'home' ? !!S.seats.find((p) => p.id === f.who[0]).signed : near && !!causes.find((c) => c.key === near.key).culprit;
+    const on = f.why === 'door' ? S.secret.some((e) => e.k === 'pretended' && e.day === f.day && f.who.includes(e.who)) : f.why === 'off' ? S.secret.some((e) => e.k === 'off' && e.day === f.day && f.who.includes(e.who) && e.meant) : f.why === 'home' ? !!S.seats.find((p) => p.id === f.who[0]).signed : near && !!causes.find((c) => c.key === near.key).culprit;
     if (on) meant[f.why] = (meant[f.why] || 0) + 1;
   }
   add('fell', S.fell.length);
@@ -64,6 +65,7 @@ for (let i = 0; i < N; i++) {
   for (const r of S.board.filter((x) => x.from)) add('ret_' + r.state);
   add('door', ev.filter((e) => e.k === 'door').length);
   add('courts', S.courts.length);
+  if (S.end === 'over') for (const p of S.seats.filter((x) => x.sheet && !x.out_)) add(bare(S, p) ? 'dud' : 'fine');
   add('convicted', ev.filter((e) => e.k === 'verdict' && e.guilty).length);
   add('rightly', S.secret.filter((e) => e.k === 'trial' && e.guilty && e.charge === 'signed' && e.signed).length);
   add('signedGuilty', S.secret.filter((e) => e.k === 'trial' && e.guilty && e.charge === 'signed').length);
@@ -110,5 +112,6 @@ const rets = ['kept', 'held', 'broken', 'stopped', 'fell', 'up'].map((k) => k + 
 console.log('Promises on the board: ' + rets.join(', ') + '   robbed ' + (C.robbed / N).toFixed(1) + ' of ' + (C.matches / N).toFixed(1) + ' matches');
 console.log('Kept outside by the man in the door: ' + (C.door / N).toFixed(2) + ' a season');
 console.log('Court ' + (C.courts / N).toFixed(2) + ', guilty ' + pc(C.convicted || 0, C.courts) + ', of those charged with signing ' + pc(C.rightly || 0, C.signedGuilty) + ' had. Calls to the owner ' + (C.calls / N).toFixed(2) + ', right ' + pc(C.callsRight || 0, C.calls) + '. Left at the garage out of spite ' + (C.left / N).toFixed(2));
+console.log('In the spring, somebody on their sheet had signed: ' + pc(C.dud || 0, (C.dud || 0) + C.fine));
 console.log('Banking: passed ' + pc(C.banked || 0, C.votes) + '. Crooks object ' + pc(reason.crook[1], reason.crook[0] + reason.crook[1]) + ', others ' + pc(reason.honest[1], reason.honest[0] + reason.honest[1]) + '. Reasons (others/crooks): ' + JSON.stringify(reason.no) + ' ' + JSON.stringify(reason.yes));
 console.log('Said ' + (C.said / N).toFixed(0) + ' things, ' + pc(C.lies, C.said) + ' lies. About their own night ' + (C.nights / N).toFixed(0) + ', ' + pc(C.nightLies, C.nights) + ' lies. To one seat ' + (C.toYou / N).toFixed(1) + ', ' + pc(C.toYouLies, C.toYou) + ' lies. Came to see it ' + (C.visitsYou / N).toFixed(1) + '. Deals ' + (C.deals / N).toFixed(1));
