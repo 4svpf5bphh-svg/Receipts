@@ -1,7 +1,7 @@
 // Wrestlers' court. Everybody gets to say one thing, and then everybody votes.
 import { charges, fact, forWhat, helps, punish } from '../story/court.js';
 import { the } from '../story/calendar.js';
-import { N, Poss, he, him, obj } from '../story/people.js';
+import { N, Poss, he, him, names, obj } from '../story/people.js';
 import { done, page } from './app.js';
 import { ask, people } from './steps.js';
 import { mem } from './ui.js';
@@ -19,9 +19,10 @@ export const witness = (q) =>
     options: [...q.facts.map((f, i) => ({ v: i, t: '“' + fact(f, q.who) + '”', hint: helps(f, q.who) })), { v: null, t: 'Stay sitting down' }], done: (i) => done(0, { fact: i }), cls: 'court'
   });
 export function jury(q) {
-  const said = page().log.filter((e) => e.k === 'witness' && e.day === page().day && e.who === q.who).map((e) => N(e.by) + ' said: “' + fact(e, e.who) + '”');
+  const said = new Map();
+  for (const e of page().log.filter((x) => x.k === 'witness' && x.day === page().day && x.who === q.who)) said.set(fact(e, e.who), [...(said.get(fact(e, e.who)) || []), e.by]);
   ask({
-    place: 'court', sub: against(q) + ' · ' + charges[q.charge], who: q.who, h: 'Did ' + he(q.who) + ' do it?', lines: q.point ? [N(q.who) + ' says that it was ' + obj(q.point) + '.'] : [], more: mem(said.slice(-4), 'What was said'),
+    place: 'court', sub: against(q) + ' · ' + charges[q.charge], who: q.who, h: 'Did ' + he(q.who) + ' do it?', lines: q.point ? [N(q.who) + ' says that it was ' + obj(q.point) + '.'] : [], more: mem([...said].map(([text, by]) => names(by) + ' said: “' + text + '”').slice(-4), 'What was said'),
     options: [{ v: true, t: 'Guilty', hint: 'Put your hand up' }, { v: false, t: 'Not guilty', hint: 'Keep it down' }], done: (guilty) => done(0, { guilty })
   });
 }

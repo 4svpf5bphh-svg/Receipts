@@ -18,7 +18,7 @@ import { btn, call, draw, face, link, mem, place, ps } from './ui.js';
 export function when(q) {
   const pg = page();
   ask({
-    place: 'board', h: 'Which night do you want it?', lines: [N(q.by) + ' beat you, so ' + he(q.by) + ' owes you one. Pick a big night, and ' + he(q.by) + '’s booked to lose to you on it.'],
+    place: 'board', cls: 'two', h: 'Which night do you want it?', lines: [N(q.by) + ' beat you, so ' + he(q.by) + ' owes you one. Pick a big night, and ' + he(q.by) + '’s booked to lose to you on it.'],
     options: q.nights.map((d) => {
       const on = pg.board.filter((r) => r.day === d);
       return { v: d, t: cap(the(d)), hint: town(d) + '. ' + (on.length ? names([on[0].a, on[0].b]).replace(' and ', ' v ') + ' is on it. Whoever has more fans goes on top' : 'Nobody’s on it yet') };
@@ -83,8 +83,8 @@ const foe = (pg) => {
 function sue(pg, back, then) {
   const again = () => sue(pg, back, then);
   people({
-    place: 'court', h: 'Who is it?', back, ids: pg.here.filter((x) => x !== 'you'),
-    done: (who) => ask({ place: 'court', h: 'What did ' + he(who) + ' do?', back: again, options: charges({ ...pg, id: 'you' }, who).map((k) => ({ v: k, t: named[k], hint: { word: 'You’ve got the poster, so it’s as good as proved', signed: 'Guilty, and nobody gives ' + him(who) + ' a job or a seat for ' + ['', 'one night', 'two nights', 'three nights'][T.court.alone] }[k] || '' })), done: (charge) => then({ who, charge }) })
+    place: 'court', h: 'Who is it?', back, ids: pg.here.filter((x) => x !== 'you' && charges(pg, x).length),
+    done: (who) => ask({ place: 'court', h: 'What did ' + he(who) + ' do?', back: again, options: charges(pg, who).map((k) => ({ v: k, t: named[k], hint: { word: 'You’ve got the poster, so it’s as good as proved', signed: 'Guilty, and nobody gives ' + him(who) + ' a job or a seat for ' + ['', 'one night', 'two nights', 'three nights'][T.court.alone] }[k] || '' })), done: (charge) => then({ who, charge }) })
   });
 }
 // The night before the last show. You can say that you signed, or you can hope.

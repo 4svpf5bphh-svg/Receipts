@@ -4,7 +4,7 @@ import { foeOf, matchOf } from '../rules/state.js';
 import { troubles } from '../rules/record.js';
 import { fact, question } from '../story/claims.js';
 import { ack, says, told } from '../story/bench.js';
-import { status, tag } from '../story/hub.js';
+import { doing } from '../story/hub.js';
 import { about, asking, dossier, trouble } from '../story/memory.js';
 import { N, cap, he, him, his, num, obj } from '../story/people.js';
 import { lent } from '../story/tin.js';
@@ -22,19 +22,19 @@ export function talk(id) {
   const pg = page(),
     n = pg.today.said[id],
     more = n == null ? (pg.today.left ? T.words : 0) : T.words - n,
-    where = [status(pg, id), tag(pg, id) && 'has the ' + tag(pg, id).toLowerCase().replace(' · ', ' and the ')].filter(Boolean).join(', ');
+    where = doing(pg, id);
   place('locker');
   call('');
   const why = pg.seats.find((p) => p.id === id).missing === 'late' ? N(id) + ' isn’t here yet.' : n != null ? cap(he(id)) + '’s got things to do.' : 'There’s no more time to see anybody.';
   const rows = [
-    row('ask', 'Ask ' + him(id) + ' something'),
+    row('ask', 'Ask ' + him(id) + ' something', questions(pg, id).length ? '' : 'There’s nothing left to ask today', '›', '', { off: !questions(pg, id).length }),
     row('tell', 'Tell ' + him(id) + ' something'),
     row('deal', 'Make a deal'),
-    ...(pg.has.tin === id ? [row('loan', 'Borrow from the tin', 'It says $' + pg.lid + ' on the lid'), ...(pg.me.tinDebt && pg.me.cash >= 10 ? [row('repay', 'Put some back in the tin', 'You’ve had $' + pg.me.tinDebt + ' out of it')] : [])] : [])
+    ...(pg.has.tin === id ? [row('loan', 'Borrow from the tin', 'It says $' + pg.lid + ' on the lid', '›', '', { off: pg.lid < T.borrow[0] }), ...(pg.me.tinDebt && pg.me.cash >= 10 ? [row('repay', 'Put some back in the tin', 'You’ve had $' + pg.me.tinDebt + ' out of it')] : [])] : [])
   ];
   const known = dossier(pg, id);
   draw(
-    link('back', '‹ Back') + face(id, '<h2>' + N(id) + '</h2>' + (where ? '<p class="sub">' + where + '</p>' : '') + ps([says(pg, id, 'hello')], 'say')) +
+    link('back', '‹ Back') + face(id, '<h2>' + N(id) + '</h2>' + (where ? '<p class="sub">' + where + '</p>' : '') + (n ? '' : ps([says(pg, id, 'hello')], 'say'))) +
       (more > 0 && pg.seats.find((p) => p.id === id).missing !== 'late' ? '<div class="list">' + rows.join('') + '</div><p class="hint">You can say ' + num(more) + (more > 1 ? ' things' : ' more thing') + ' to ' + him(id) + '.' + (n == null ? ' You’ve got time to see ' + num(pg.today.left) + (pg.today.left > 1 ? ' people.' : ' person.') : '') + '</p>' : '<p class="say">' + why + '</p>') +
       (known.length ? '<div class="list">' + row('known', 'What you know about ' + him(id), known.length > 1 ? num(known.length)[0].toUpperCase() + num(known.length).slice(1) + ' things' : 'One thing') + '</div>' : ''),
     {
@@ -53,23 +53,29 @@ export function reply(id, h, lines, extra = '') {
   place('locker');
   draw(face(id, (h ? '<p class="sub">' + h + '</p>' : '') + ps(lines, 'say')) + extra + btn('on', 'Go on'), { on: again(id) }, 'steps low');
 }
+// There's no point in asking the same thing twice in a day. You'd get the same answer.
+const asked = (pg, id, k, who = id) => pg.log.some((e) => e.day === pg.day && e.by === id && e.to === 'you' && (e.k === 'silent' ? e.about === k && e.who === who : e.k === 'claim' && e.c.who === who && (e.c.k === k || (k === 'case' && e.c.k === 'locks'))));
+function questions(pg, id) {
+  const m = matchOf(pg.tonight, id),
+    due = Object.keys(T.due).map(Number).find((d) => d >= pg.day);
+  const list = [
+    pg.day >= 2 && ['night'], pg.day >= 2 && ['signed'], pg.day >= 3 && ['case'], m?.l === id && ['plan', 'You could always believe it'], foeOf(pg.tonight, 'you') === id && ['sore', 'So that you can keep off it'],
+    due - pg.day <= 1 && ['short'], pg.held.some((x) => x.id === id) && ['took'], ['aim']
+  ].filter((x) => x && !asked(pg, id, x[0])).map(([k, hint]) => ({ v: { k }, t: question(k, id, id), hint }));
+  if (pg.day >= 2) list.splice(Math.min(2, list.length), 0, { v: 'who', t: 'Ask about somebody else' });
+  if (recent(pg).length) list.splice(Math.min(3, list.length), 0, { v: 'blame', t: 'Ask about something that went wrong' });
+  return list;
+}
 function asks(id) {
   const pg = page(),
     back = () => talk(id),
-    m = matchOf(pg.tonight, id),
-    due = Object.keys(T.due).map(Number).find((d) => d >= pg.day);
-  const list = [
-    pg.day >= 2 && ['night'], pg.day >= 2 && ['signed'], pg.day >= 3 && ['case'], m && ['plan', 'You could always believe it'], foeOf(pg.tonight, 'you') === id && ['sore', 'So that you can keep off it'],
-    due - pg.day <= 1 && ['short'], pg.held.some((x) => x.id === id) && ['took'], ['aim']
-  ].filter(Boolean).map(([k, hint]) => ({ v: { k }, t: question(k, id, id), hint }));
-  if (pg.day >= 2) list.splice(2, 0, { v: 'who', t: 'Ask about somebody else' });
-  if (recent(pg).length) list.splice(3, 0, { v: 'blame', t: 'Ask about something that went wrong' });
+    list = questions(pg, id);
   ask({ place: 'locker', h: 'What do you ask ' + him(id) + '?', back, options: list, done: (v) => (v === 'who' ? asksWho(id) : v === 'blame' ? asksBlame(id) : send(id, v)) });
 }
 function asksWho(id) {
   people({
     h: 'Who about?', back: () => asks(id), ids: others(page(), id),
-    done: (who) => ask({ h: 'What about ' + obj(who) + '?', back: () => asksWho(id), options: ['night', 'signed', 'case', 'trust', 'means'].map((k) => ({ v: { k, who }, t: question(k, id, who) })), done: (v) => send(id, v) })
+    done: (who) => ask({ h: 'What about ' + obj(who) + '?', back: () => asksWho(id), options: ['night', 'signed', ...(page().day >= 3 ? ['case'] : []), 'trust', 'means'].filter((k) => !asked(page(), id, k, who)).map((k) => ({ v: { k, who }, t: question(k, id, who) })), done: (v) => send(id, v) })
   });
 }
 const asksBlame = (id) => ask({ h: 'What about?', back: () => asks(id), options: recent(page()).map((e) => ({ v: { k: 'blame', key: e.key }, t: asking(e), hint: trouble(e) })), done: (v) => send(id, v) });
@@ -87,8 +93,8 @@ function send(id, { k, who = id, key }) {
 function tells(id) {
   const pg = page(),
     list = [
-      pg.day >= 2 && ['night', 'Which night he asked you about'], pg.day >= 2 && ['signed', 'Whether you signed'], ['who', 'Something about somebody else'], recent(pg).length && ['blame', 'Who was behind something'],
-      ['means', 'That somebody means to hurt ' + him(id)], matchOf(pg.tonight, 'you') && ['plan', 'What you’re doing tonight'], ['sore', 'Where it hurts'], pg.day >= 3 && ['case', 'Whether your case is packed'], ['aim', 'What you came here for'], pg.held.some((x) => x.id === 'you') && ['took', 'Whether you’ve been in the tin']
+      pg.day >= 2 && ['night', 'Which night he asked you about'], pg.day >= 2 && ['signed', 'Whether you signed'], pg.day >= 2 && ['who', 'Something about somebody else'], recent(pg).length && ['blame', 'Who was behind something'],
+      ['means', 'That somebody means to hurt ' + him(id)], matchOf(pg.tonight, 'you')?.l === 'you' && ['plan', 'What you’re doing tonight'], ['sore', 'Where it hurts'], pg.day >= 3 && ['case', 'Whether your case is packed'], ['aim', 'What you came here for'], pg.held.some((x) => x.id === 'you') && ['took', 'Whether you’ve been in the tin']
     ].filter(Boolean);
   const back = () => talk(id);
   ask({
@@ -106,7 +112,7 @@ function tellsWho(id) {
     done: (who) =>
       ask({
         h: 'What about ' + obj(who) + '?', back: () => tellsWho(id),
-        options: [['night', 'Which night ' + he(who) + ' was asked about'], ['signed', 'Whether ' + he(who) + ' signed'], ['case', 'Whether ' + his(who) + ' case is packed'], ['trust', 'Whether to get in a car with ' + him(who)]].map(([v, t]) => ({ v, t })),
+        options: [['night', 'Which night ' + he(who) + ' was asked about'], ['signed', 'Whether ' + he(who) + ' signed'], page().day >= 3 && ['case', 'Whether ' + his(who) + ' case is packed'], ['trust', 'Whether to get in a car with ' + him(who)]].filter(Boolean).map(([v, t]) => ({ v, t })),
         done: (k) => choose({ k, who, to: id, h: 'What do you say about ' + obj(who) + '?', back: () => tellsWho(id), done: (c) => speak(id, c) })
       })
   });

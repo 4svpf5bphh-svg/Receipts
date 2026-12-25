@@ -71,6 +71,11 @@ export function runShow(S, cards) {
     gate += T.gate * (seatOf(S, m.w).over + seatOf(S, m.l).over);
     gate += Object.values(r.falls).filter((f) => f.how === 'big').length * T.bigMove - (r.hold ? T.dull : 0);
   }
+  const last = results.find((r) => r.kind === 'loser' && r.off);
+  if (last?.who.length === 1) {
+    S.loser = last.who[0];
+    note(S, 'all', 'forfeit', { who: S.loser, to: [last.w, last.l].find((id) => id !== S.loser) });
+  }
   // Somebody left standing in the ring on their own on tag night has no partner.
   if (show.tag && t.matches.filter((m) => m.kind === 'tag').every((m) => !results.find((r) => r.w === m.w).off)) tags(S, cards);
   photographs(S, cards, away);

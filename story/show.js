@@ -54,7 +54,7 @@ function before(pg, n, out) {
     else out.push({ place: 'mattress', who: id, h: N(id) + ' isn’t going on', lines: [turn(cantGo, pg.log.filter((e) => e.k === 'off').indexOf(last(pg, 'off', (e) => e.who === id)))(N(id), id)] });
   }
   const shirt = last(pg, 'newShirt');
-  if (shirt?.now && shirt.was) out.push({ place: 'locker', who: shirt.now === 'you' ? null : shirt.now, item: 'refshirt', h: N(shirt.now) + ' ' + v(shirt.now, 'puts', 'put') + ' the shirt on', lines: ['It was ' + poss(shirt.was) + '. ' + N(shirt.was) + ' can’t.'] });
+  if (shirt?.now && shirt.was) out.push({ place: 'locker', who: shirt.now === 'you' ? null : shirt.now, item: 'refshirt', h: N(shirt.now) + ' ' + v(shirt.now, 'puts', 'put') + ' the shirt on', lines: ['It was ' + (shirt.was === 'you' ? 'yours' : poss(shirt.was)) + '. ' + N(shirt.was) + ' can’t.'] });
 }
 function door(pg, out) {
   if (!T.due[pg.day]) return;
@@ -82,7 +82,9 @@ function bouts(pg, n, out) {
   const watch = n.results.filter((r) => !r.off && (mine(r) || top(r) || (n.ref === 'you' && n.results.length < 3))),
     rest = n.results.filter((r) => !r.off && !watch.includes(r));
   if (rest.length) out.push({ place, sub: 'Earlier on', h: rest.map((r) => obj(r.win || r.w)).length > 1 ? 'The other matches' : 'The other match', lines: rest.map((r) => result(pg, r)), hit: rest.some((r) => r.robbed) });
-  for (const r of n.results.filter((r) => r.off && !top(r))) out.push({ place, sub: 'Earlier on', h: N(r.w) + ' v ' + obj(r.l), lines: [reason(r) + ' It didn’t go on.'] });
+  for (const r of n.results.filter((r) => r.off && (!top(r) || (r.kind === 'loser' && r.who.length > 1)))) out.push({ place, sub: 'Earlier on', h: N(r.w) + ' v ' + obj(r.l), lines: [reason(r) + ' It didn’t go on.'] });
+  const forfeit = last(pg, 'forfeit');
+  if (forfeit) out.push({ place, sub: 'Loser Leaves Town', call: forfeit.who === 'you' ? 'You’ve lost it' : N(forfeit.who) + ' has lost it', who: forfeit.who === 'you' ? forfeit.to : forfeit.who, h: N(forfeit.who) + ' ' + v(forfeit.who, 'isn’t', 'aren’t') + ' there', lines: [N(forfeit.to) + ' ' + v(forfeit.to, 'stands', 'stand') + ' in the ring until the bell goes again. That’s all it takes.', cap(he(forfeit.who)) + ' ' + v(forfeit.who, 'doesn’t', 'don’t') + ' come back.'] });
   for (const r of [...watch.filter((r) => !top(r)), ...watch.filter(top)]) {
     // The whole match is one scene. It plays a line at a time.
     const slips = all(pg, 'trouble', (e) => e.job === 'tag' && [r.w, r.l].includes(e.victim)).map((e) => ({ text: missed(e), hit: true }));
@@ -111,7 +113,8 @@ function money(pg, n, out) {
   const pay = last(pg, 'pay'),
     me = pg.me.changes.filter((c) => c.day === pg.day),
     sum = (k) => me.filter((c) => c.k === k).reduce((a, c) => a + c.n, 0);
-  const empties = all(pg, 'empty', (e) => e.what !== 'ring').map((e) => tin.empty(e)),
+  // If there wasn't enough twice in one night, once is enough to say so.
+  const empties = all(pg, 'empty', (e) => e.what !== 'ring').map((e) => tin.empty(e)).slice(-1),
     counted = all(pg, 'counted', (e) => ['hall', 'refund'].includes(e.where)).flatMap((e) => tin.counted(e).filter(Boolean));
   const pictures = me.find((c) => c.why === 'pictures');
   const rows = [];
@@ -122,7 +125,7 @@ function money(pg, n, out) {
   rows.push(['It says on the tin', '$' + n.lid]);
   if (n.bank) rows.push(['In the bank', '$' + n.bank]);
   const quiet = !pay && pg.staying.includes('you') ? [pg.me.late === pg.day ? 'You weren’t there, so there’s nothing in it for you.' : 'Nothing for you tonight.'] : [];
-  out.push({ place: n.results.some((r) => r.title && r.win === 'you') ? 'beltUp' : 'office', h: pay ? 'Your envelope' : 'No envelope', lines: [...counted, ...empties, ...quiet, ...(pay?.poor ? ['It’s half of what it should be.'] : [])], rows });
+  out.push({ place: n.results.some((r) => r.title && r.win === 'you') ? 'beltUp' : 'office', h: pay ? 'Your envelope' : 'No envelope', lines: [...counted, ...empties, ...quiet, ...(pay?.poor && !empties.length ? ['It’s half of what it should be.'] : [])], rows });
 }
 function promises(pg, out) {
   const words = all(pg, 'word', (e) => ['kept', 'broken'].includes(e.fate)),

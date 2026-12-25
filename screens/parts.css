@@ -141,3 +141,5 @@
 @media(max-height:760px){.crew .mug{width:68px;height:70px}.crew{gap:9px 6px}#pane.room{gap:5px}.nav button{min-height:52px;padding-block:6px}.beats{min-height:140px}.match{font-size:17.5px;padding:6px 0}}
 @media(max-height:600px){.crew .mug{width:56px;height:56px}.crew b{font-size:19px}.seen{font-size:15px}}
 @media(max-width:350px){#pane{padding-inline:11px}.nav button{font-size:18px}}
+/* Short answers go side by side */
+.two .list{grid-template-columns:repeat(2,minmax(0,1fr))}

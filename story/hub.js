@@ -6,7 +6,7 @@ import { nextDue, owedTo } from './goals.js';
 import { the } from './calendar.js';
 import { seen as gear } from './shop.js';
 import { light, lidOff, loan, lent } from './tin.js';
-import { N, cap, he, him, his, names, obj } from './people.js';
+import { N, cap, has, he, him, his, names, obj } from './people.js';
 
 const jobsOf = (pg, id) => [pg.has.tin === id && 'the tin', pg.tonight.keys === id && 'the truck', pg.tonight.ref === id && 'the shirt'].filter(Boolean);
 const list = new Intl.ListFormat('en-GB');
@@ -47,6 +47,14 @@ export function status(pg, id) {
   if (p.owned) return 'owned up';
   if (p.alone >= pg.day) return 'on ' + his(id) + ' own';
   return foe ? 'v ' + (foe === 'you' ? 'you' : obj(foe)) : '';
+}
+// The same thing in full, for when you're standing in front of them.
+export function doing(pg, id) {
+  const foe = foeOf(pg.tonight, id),
+    at = [...jobsOf(pg, id), pg.belt === id && 'the belt'].filter(Boolean),
+    first = pg.seats.find((x) => x.id === id).missing || !foe ? status(pg, id) : 'wrestling ' + (foe === 'you' ? 'you' : obj(foe)) + ' tonight';
+  const all = [first, at.length && has(id) + ' got ' + list.format(at)].filter(Boolean).join(', and ');
+  return cap(all);
 }
 export function owing(pg) {
   const d = nextDue(pg);

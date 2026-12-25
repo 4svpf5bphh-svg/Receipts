@@ -54,7 +54,7 @@ function hub(pg, all, q) {
     due = owing(pg),
     left = pg.today.left;
   const nav = [
-    ['board', 'Board', pg.fell.length ? pg.fell.length + ' of ' + T.fold + ' down' : 'Big nights', pg.fell.length],
+    ['board', 'Board', pg.fell.length ? pg.fell.length + ' down' : 'Posters', pg.fell.length],
     ['tin', 'Tin', '$' + pg.lid, pg.has.tin === 'you'],
     ['office', 'Booker', pg.me.slate ? 'You owe $' + pg.me.slate : 'Office', pg.me.slate],
     ...(pg.shelf.length ? [['shop', 'Cupboard', 'Open', true]] : []),
@@ -65,7 +65,7 @@ function hub(pg, all, q) {
       '<button class="match" data-a="board"><b>' + heading(pg) + '</b>' + tonight(pg) + '</button>' +
       crew(six, { line: (id) => (waiting(id) ? 'wants a word' : status(pg, id)), tag: (id) => tag(pg, id), dot: waiting, off: (id) => pg.gone === id }) +
       (news.length ? '<button class="seen" data-a="seen"><span>' + news[0] + '</span>' + (news.length > 1 ? '<i>+' + (news.length - 1) + '</i>' : '') + '</button>' : '<p class="seen"></p>') +
-      '<p class="owing' + (due.short ? ' short' : '') + '">' + due.text + '. You’ve got $' + pg.me.cash + '.</p>' +
+      '<p class="owing' + (due.short ? ' short' : '') + '">' + due.text + '.</p>' +
       '<div class="nav n' + nav.length + '">' + nav.map(([a, t, hint, on]) => '<button data-a="' + a + '"' + (on ? ' class="on"' : '') + '>' + t + '<small>' + hint + '</small></button>').join('') + '</div>' +
       btn('card', 'Get changed', visits(left) + '.'),
     { who: (id) => (waiting(id) ? wants(waiting(id)) : talk(id)), board: () => board(day), tin: () => tin(day), office: () => office(day), shop: () => cupboard(day), you: () => you(day), seen: () => today(pg), card: () => ready(q, all, left) },

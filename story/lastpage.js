@@ -1,7 +1,7 @@
 // When it's all over, and nobody has any secrets left. This is the only place that's allowed to know them.
 import { BIG, T } from '../rules/table.js';
 import { alive } from '../rules/endings.js';
-import { closing } from './burdens.js';
+import { closing, rooms } from './burdens.js';
 import { date, lastNight, seasonName, the } from './calendar.js';
 import { fact, parts } from './claims.js';
 import { aimName, levels, owedTo, results, target } from './goals.js';
@@ -32,7 +32,7 @@ export function finale(S) {
     }
     if (share?.total) out.push({ place: 'tin', h: '$' + share.total, lines: ['That’s the tin and the bank together. There are ' + num(share.left.length) + ' of you left to share it.', share.left.includes('you') ? 'You get $' + share.each + '.' : 'You don’t get any of it.'] });
   }
-  out.push({ place: { town: 'mattress', gone: 'mirror' }[you.marks.up ? 'x' : 'town'] || 'town', h: owedTo(you.burden), lines: [closing(S)] });
+  out.push({ place: rooms[you.burden], h: owedTo(you.burden), lines: [closing(S)] });
   return out;
 }
 export function verdict(S) {

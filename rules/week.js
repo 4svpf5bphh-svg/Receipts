@@ -62,7 +62,8 @@ export function nextCard(S, day = S.day + 1) {
       matches.push({ ...a, kind: 'tag' }, { ...b, kind: 'tag' });
     } else if (four.length >= 3) matches.push(bookPair(S, four, day));
   } else if (show.last) {
-    if (S.pair && S.pair.every((id) => fit.includes(id))) {
+    // It's on the poster whether or not they can both be there. Not turning up is the same as losing.
+    if (S.pair && !S.pair.includes(S.gone)) {
       const [w, l] = S.pair;
       matches.push({ w, l, top: true, kind: 'loser', ...(S.pair.includes(S.belt) ? { title: true } : {}) });
     }

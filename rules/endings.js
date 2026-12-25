@@ -57,10 +57,7 @@ export function newYear(S) {
 }
 // Whoever has owned up has to win on the last night, or turn up for it when the other one doesn't.
 function saved(S, p) {
-  if (S.gone === p.id || !S.pair?.includes(p.id)) return false;
-  const r = S.nights.at(-1).results.find((x) => x.kind === 'loser');
-  if (!r) return false;
-  return r.off ? !r.who.includes(p.id) : r.win === p.id;
+  return S.gone !== p.id && !!S.pair?.includes(p.id) && !!S.loser && S.loser !== p.id;
 }
 
 // What goes with them into the spring. Whoever has gone is replaced by somebody who has been waiting for years.

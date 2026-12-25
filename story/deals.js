@@ -1,7 +1,7 @@
 // What's written on the notes that people pass each other.
 import { cashOf } from '../rules/deals.js';
 import { foeOf } from '../rules/state.js';
-import { N, he, him, obj } from './people.js';
+import { N, cap, he, him, obj } from './people.js';
 
 const short = {
   care: 'Look after each other in the ring', stay: 'Stay down tonight', up: 'Get up tonight', light: 'Cover them light', name: 'Write their name', straight: 'Count it straight', ride: 'Share a car tonight',
@@ -17,7 +17,7 @@ const mine = {
   hurt: (x) => 'I’ll see that ' + x.foe + ' gets hurt.',
   name: () => 'I’ll write your name.',
   straight: () => 'I’ll count it straight.',
-  ride: () => 'I’ll go in your car.',
+  ride: () => 'I’ll put you first for the cars.',
   tin: () => 'I’ll say your name for the tin.',
   bank: () => 'I’ll put my hand up to bank it.',
   keep: () => 'I’ll say to leave the tin alone.',
@@ -36,7 +36,7 @@ const yours = {
   hurt: (x) => 'You see that ' + x.foe + ' gets hurt.',
   name: () => 'You write my name.',
   straight: () => 'You count it straight.',
-  ride: () => 'You come in my car.',
+  ride: () => 'You put me first for the cars.',
   tin: () => 'You say my name for the tin.',
   bank: () => 'You put your hand up to bank it.',
   keep: () => 'You say to leave the tin alone.',
@@ -65,11 +65,11 @@ export function vow(from, to, k, f) {
     who = to === from ? him(to) : obj(to),
     d = {
       care: 'look after ' + who, stay: 'stay down', up: 'get up', light: 'cover ' + who + ' light', hurt: 'hurt ' + (f ? obj(f) : 'somebody'), name: 'write ' + (to === 'you' ? 'your' : obj(to) + '’s') + ' name', straight: 'count it straight',
-      ride: 'go in ' + (to === 'you' ? 'your' : obj(to) + '’s') + ' car', tin: 'name ' + who + ' for the tin', bank: 'vote to bank it', keep: 'vote to leave the tin alone', shirt: 'give ' + who + ' the shirt', favour: 'owe ' + who + ' one', callin: 'call it quits',
+      ride: 'put ' + who + ' first for the cars', tin: 'name ' + who + ' for the tin', bank: 'vote to bank it', keep: 'vote to leave the tin alone', shirt: 'give ' + who + ' the shirt', favour: 'owe ' + who + ' one', callin: 'call it quits',
       loan: 'lend ' + who + ' $' + n, now: 'give ' + who + ' $' + n, after: 'give ' + who + ' $' + n + ' after the show'
     }[base(k)];
   return N(from) + ' said ' + x + '’d ' + d + '.';
 }
 export const fates = { kept: 'Kept it.', broken: 'Didn’t.', unknown: 'Nobody can say if it was kept.', lapsed: 'It never came to it.', pending: '' };
-export const kept = (e) => vow(e.from, e.to, e.term, e.foe) + ' ' + (e.fate === 'kept' ? N(e.from) + ' did.' : e.fate === 'broken' ? N(e.from) + ' didn’t.' : fates[e.fate]);
+export const kept = (e) => vow(e.from, e.to, e.term, e.foe) + ' ' + (e.fate === 'kept' ? cap(he(e.from)) + ' did.' : e.fate === 'broken' ? cap(he(e.from)) + ' didn’t.' : fates[e.fate]);
 export const label = (k) => short[k] || short[base(k)] || '$' + cashOf(k) + (k.startsWith('after') ? ' after the show' : k.startsWith('loan') ? ' out of the tin' : ' now');

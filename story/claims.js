@@ -21,7 +21,7 @@ const self = {
   packed: ['It’s packed.', 'It’s packed. I like to be ready.'],
   open: ['It’s not packed.', 'There’s nothing in it but boots.', 'No. I’ve got shirts on the radiator.'],
   locks: ['She’s changed the locks. Everything I own is in there.', 'I’ve got nowhere to unpack it. She’s changed the locks.', 'That’s not a packed case. That’s my house.'],
-  stay: ['I’ll be staying down.', 'I’m doing what it says on the board.', 'I’ll be looking at the lights.'],
+  stay: ['I’ll be staying down.', 'I’m doing what it says on the board.', 'I’ll be looking at the lights.', 'I’m losing. It’s on the board.'],
   up: ['I’m getting up.', 'I’m going to get up tonight. I thought you should know.'],
   short: ['I can’t pay him.', 'I haven’t got it. I’m not close.'],
   paid: ['I’ve got it.', 'I can pay him. Just.'],

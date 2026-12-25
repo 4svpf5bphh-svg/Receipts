@@ -34,12 +34,12 @@ const obj_ = (ids) => and(ids.map(obj));
 // Somebody has looked in it, in front of everybody.
 export function counted(e, what) {
   const place = { bank: 'at the bank', ring: 'to pay for a ring', refund: 'to pay the hall back', hall: 'to pay for the hall' }[e.where] || 'on the table';
-  const held = e.held.length > 1 ? Poss_(e.held.at(-1).id) + ' had it. Before that it was ' + and(e.held.slice(0, -1).map((h) => obj(h.id))) + '.' : e.held.length ? N(e.held[0].id) + ' ' + has(e.held[0].id) + ' had it since it was last counted.' : '';
+  const held = e.held.length > 1 ? N(e.held.at(-1).id) + ' had it. Before that it was ' + and(e.held.slice(0, -1).map((h) => obj(h.id))) + '.' : e.held.length ? N(e.held[0].id) + ' ' + has(e.held[0].id) + ' had it since it was last counted.' : '';
   if (!e.short) return ['It’s counted ' + place + '. The lid says $' + e.lid + ', and there’s $' + e.real + ' in it.', what || ''];
   return ['It’s counted ' + place + '. The lid says $' + e.lid + '. There’s $' + e.real + '.', '$' + e.short + ' has gone. ' + held];
 }
-const Poss_ = (id) => N(id);
-export const empty = (e) => ({ ring: 'There isn’t enough in the tin for a ring. There’s $' + e.had + '. The man with the ring puts his coat back on.', hall: 'There isn’t enough in the tin for the hall. There was $' + e.had + '. Everybody gets half of what they’re owed.', refund: 'The hall wants its money back, and there’s only $' + e.had + ' in the tin. Everybody gets half of what they’re owed.' })[e.what] || 'The tin’s empty.';
+
+export const empty = (e) => ({ ring: 'There isn’t enough in the tin for a ring. There’s $' + e.had + '. The man with the ring puts his coat back on.', hall: 'There isn’t enough in the tin for the hall. There was $' + e.had + '. Everybody gets half tonight.', refund: 'The hall wants its money back, and there’s only $' + e.had + ' in the tin. Everybody gets half of what they’re owed.' })[e.what] || 'The tin’s empty.';
 export const lidOff = (id) => 'You see ' + obj(id) + ' with the lid off the tin. It could be going in. It could be coming out.';
 export const light = (e) => N(e.by) + ' ' + v(e.by, 'says', 'say') + ' that the tin’s light, by $' + e.n + '.';
 export const holds = (pg) => (pg.has.tin ? N(pg.has.tin) + ' ' + has(pg.has.tin) + ' got the tin.' : 'Nobody has got the tin.') + ' It says $' + pg.lid + ' on the lid.';

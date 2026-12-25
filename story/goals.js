@@ -3,7 +3,7 @@ import { NAMED, T } from '../rules/table.js';
 import { crowned, topBilling } from '../rules/endings.js';
 import { isSpring, the } from './calendar.js';
 import { springBurdens } from './spring.js';
-import { N, num, obj, poss } from './people.js';
+import { N, cap, he, him, his, num } from './people.js';
 
 export const aimNames = { climber: 'The Belt', outlaw: 'The Outlaw', receipt: 'The Receipt', kingmaker: 'The Kingmaker', shepherd: 'The Shepherd', lastrun: 'The Last Run', draw: 'The Draw', company: 'The Company Man' };
 export const aimName = (p) => aimNames[p.aim] + (p.pick ? ' (' + N(p.pick) + ')' : '');
@@ -19,19 +19,17 @@ export const aimPitch = (a) =>
     draw: 'You want to be the name that people come to see.',
     company: 'You learned to do this here. You’d like there to be a here.'
   })[a.aim];
-export const target = (p) => {
-  const x = obj(p.pick);
-  return {
-    climber: 'Have the belt when the season ends, or drive off with it in the car.',
-    outlaw: 'Win ' + num(T.outlaw) + ' matches that you were booked to lose.',
-    receipt: 'Get ' + x + ' found guilty in court, or ring the owner when ' + poss(p.pick) + ' case is packed, or leave ' + x + ' at the garage, or vote ' + x + ' out of town and see it happen.',
-    kingmaker: N(p.pick) + ' has to win a match with the belt on it, from the ' + the(T.crown) + ' on. You need a hand in it. Lose to ' + x + ', count it, or do a deal with ' + x + ' that day.',
-    shepherd: 'Give ' + x + ' $' + T.fund + ' before the end, and see that ' + x + ' owes nobody anything on New Year’s Night.',
-    lastrun: 'Be on top of a big night. Both of you go big, both of you land it, and it ends as booked with nobody leaning.',
-    draw: 'Finish with ' + T.draw + ' Over or more, and no more than one person ahead of you.',
-    company: 'Look after the tin or the truck ' + num(T.loyal) + ' times and hand it back as you found it. Don’t sign. Don’t leave. The company has to live.'
-  }[p.aim];
+const targets = {
+  climber: () => 'Have the belt when the season ends, or drive off with it in the car.',
+  outlaw: () => 'Win ' + num(T.outlaw) + ' matches that you were booked to lose.',
+  receipt: (x) => 'Any one of these. Take ' + him(x) + ' to court and have ' + him(x) + ' found guilty. Have ' + his(x) + ' packed case opened by the owner. Leave ' + him(x) + ' at a garage. Or see ' + him(x) + ' lose Loser Leaves Town, with your vote.',
+  kingmaker: (x) => cap(he(x)) + ' has to win a match with the belt on it, from ' + the(T.crown) + ' on, and you need a hand in it. Lose to ' + him(x) + ', count it, or do a deal with ' + him(x) + ' that day.',
+  shepherd: (x) => 'Give ' + him(x) + ' $' + T.fund + ' before the end, and see that ' + he(x) + ' owes nobody anything on New Year’s Night.',
+  lastrun: () => 'Be on top of a big night. Both of you go big, both of you land it, and it ends as booked with nobody leaning on anybody.',
+  draw: () => 'Finish with ' + T.draw + ' Over or more, and no more than one person ahead of you.',
+  company: () => 'Look after the tin or the truck ' + num(T.loyal) + ' times and hand it back as you found it. Don’t sign. Don’t leave. The company has to live.'
 };
+export const target = (p) => targets[p.aim](p.pick);
 export function progress(pg) {
   const p = pg.me,
     x = N(p.pick),

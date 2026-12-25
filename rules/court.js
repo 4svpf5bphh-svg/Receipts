@@ -15,7 +15,10 @@ export function charges(pg, who) {
   if (grievance(pg, who, pg.id)) out.push('word');
   if (pg.log.some((e) => e.k === 'trouble' && ['ring', 'tag', 'car', 'left', 'shirt', 'truck'].includes(e.job) && e.near.includes(who))) out.push('hurt');
   if (pg.log.some((e) => (e.k === 'counted' && e.short && e.held.some((h) => h.id === who)) || (e.k === 'light' && e.by !== who)) || pg.held.some((h) => h.id === who)) out.push('tin');
-  return [...out, 'signed'];
+  // Once everybody knows that somebody signed, there's nothing left to accuse them of.
+  const p = pg.seats.find((x) => x.id === who);
+  const settled = p.owned || p.known || pg.log.some((e) => e.k === 'verdict' && e.who === who && e.charge === 'signed' && e.guilty);
+  return settled ? out : [...out, 'signed'];
 }
 // Everything that one person could stand up and say about another. against: is it bad for them?
 export function evidence(pg, who) {
@@ -38,7 +41,7 @@ export function evidence(pg, who) {
   }
   out.sort((a, b) => Number(b.kind === 'picture') - Number(a.kind === 'picture'));
   const said = [...new Set(nights.values())].filter((v) => v != null);
-  if (said.length > 1) out.unshift({ kind: 'twice', against: true, v: said.slice(0, 2), when: pg.day });
+  if (said.length > 1) out.unshift({ kind: 'twice', against: true, v: said.slice(0, 2).sort((a, b) => a - b), when: pg.day });
   else if (said.length) add('night', pg.fell.some((f) => f.day === said[0]), pg.day, { v: said[0] });
   // And what somebody could make up.
   add('case', true, pg.day, { v: true, made: true });

@@ -104,11 +104,20 @@ function trial(e, pg, out) {
     out.push({ place: 'court', who: face(e.who), sub: 'Wrestlers’ court', h: N(e.by) + ' against ' + obj(e.who), lines: [c] });
   }
   if (e.k === 'plea') out.push({ place: 'court', who: face(e.who), h: { own: 'Guilty', deny: 'Not guilty', point: 'It wasn’t me' }[e.plea], lines: [court.pleaded(e)] });
-  if (e.k === 'witness') out.push({ place: 'court', who: face(e.by), sub: N(e.by) + ' ' + v(e.by, 'stands', 'stand') + ' up', h: court.witness(e), lines: [] });
+  if (e.k === 'witness') witness(e, out);
   if (e.k === 'verdict') out.push({ place: 'court', who: face(e.who), hands: e.hands, call: court.found(e), h: court.found(e), lines: [court.verdict(e), court.after(e)] });
   if (e.k === 'sentence') out.push({ place: 'court', who: face(e.who), h: court.sentence(e), lines: [] });
   if (e.k === 'pasted') out.push({ place: 'board', h: 'Somebody else’s name', lines: [court.pasted(e)] });
   if (e.k === 'taken' && e.what) (out.at(-1).lines ||= []).push(court.handed(e));
+}
+// If two or more of them say the same thing, they say it together.
+function witness(e, out) {
+  const said = court.witness(e),
+    same = out.find((s) => s.said === said),
+    by = [...(same?.by || []), e.by];
+  const scene = { place: 'court', said, by, who: by.length > 1 ? null : face(e.by), mugs: by.length > 1 ? by : [], sub: names(by) + ' ' + (by.length > 1 ? 'stand' : v(e.by, 'stands', 'stand')) + ' up', h: said, lines: [] };
+  if (same) Object.assign(same, scene);
+  else out.push(scene);
 }
 const courtly = ['summons', 'plea', 'witness', 'verdict', 'sentence', 'pasted'];
 const bell = ['madeIt', 'paid', 'door', 'off', 'newShirt', 'match', 'fell', 'pay'];
@@ -128,7 +137,7 @@ function lines(e, pg, out) {
 }
 function loser(e, out) {
   const who = e.sure.length > 1 ? 'they’re' : e.sure[0] === 'you' ? 'you’re' : e.sure.length ? he(e.sure[0]) + '’s' : '';
-  out.push({ place: 'votes', mugs: e.pair, call: 'Loser Leaves Town', h: names(e.pair), lines: [e.sure.length ? names(e.sure) + ' owned up, so ' + who + ' in it.' : 'Everybody has written a name on a bit of paper.', 'Whoever loses goes home, and doesn’t come back.'] });
+  out.push({ place: 'votes', mugs: e.pair, call: 'Loser Leaves Town', h: names(e.pair), lines: [e.sure.length ? names(e.sure) + ' owned up, so ' + who + ' in it.' : 'Everybody has written a name on a bit of paper.', 'Whoever loses goes home, and doesn’t come back. If you don’t turn up, you’ve lost.'] });
 }
 // events: whatever has been written down since you last looked. since: the last morning that you've been told about.
 export function news(pg, events, since = pg.day) {
@@ -150,6 +159,8 @@ export function news(pg, events, since = pg.day) {
       out.push(...showScenes(view));
     }
     lines(e, view, out);
+    // Once you've driven off, the rest of the season is something that you hear about later.
+    if (e.k === 'gone' && e.id === 'you') return out;
   }
   if (pg.end == null) dawn(pg.day);
   return out;

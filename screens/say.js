@@ -49,5 +49,5 @@ export function choose(s) {
     done(c);
   };
   const before = ['night', 'signed', 'case', 'took', 'aim'].includes(k) ? mem(mine(pg, k, who), 'You’ve already said…') : '';
-  ask({ h, back, label, more: more + before, options: list[k](pg, who, to, key), done: out, foot, acts });
+  ask({ h, back, label, more: more + before, options: list[k](pg, who, to, key), done: out, foot, acts, cls: ['night', 'sore'].includes(k) ? 'two' : '' });
 }
