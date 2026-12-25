@@ -68,7 +68,7 @@ One job, so one person. From the 18th, at the garage on the way to the next town
 
 1. You signed, and the night he named fell through.
 2. Your case has been packed for two nights. He wants to see it by the door before he'll tell them that you're coming.
-3. There's enough in the car. The National wants $330, less $10 for each point of Over that you have. The belt is worth $160, the truck $100, and the tin whatever is really in it. It counts what you and your passenger have between you, and if that's a bit short you can make it up out of your own pocket.
+3. There's enough in the car. The National wants $290, less $10 for each point of Over that you have, and $40 less for each big night that has fallen through. The belt is worth $140, the truck $100, and the tin whatever is really in it. It counts what you and your passenger have between you, and if that's a bit short you can make it up out of your own pocket.
 4. Your one telephone call.
 5. Your passenger goes in for the coffees.
 
@@ -81,7 +81,10 @@ If two people ring on the same night, one gets through.
 - From the second show there are four cars. Everybody names who they'd like to ride with, all at once.
 - From the third show you stop for coffee. Both of you decide at the same time: go in, or stay in the car. Going in is a small kindness, and staying in says that you don't trust him.
 - Whoever stays, if the other goes in, can wait, or drive off without him (*"I thought you were in the back"*), or do something to the car so that you're both late.
-- Whoever is late misses the next show. So the night before a big night, it matters who the two on top are riding with.
+- The two who are on top tomorrow choose first, and nobody says no to them. So the night before a big night, it matters who they ride with.
+- Whoever is late has an even chance that somebody stops for them. They're on the road all day, so there's nobody to talk to. They decide what they'd do in the ring, and hope.
+- Anybody can go on their own if there's a car left. On your own, there's nobody to push, and it breaks down more often.
+- Now and then somebody who only waited in the car drives off without you by mistake. So being left behind doesn't prove anything either.
 
 ## 7. The tin
 
@@ -106,7 +109,7 @@ An honest man can need any of these. A crook can use any of them. So can somebod
 
 ## 8. The man in the door
 
-$50 before the show on the 15th, $70 on the 18th, $100 on Christmas Day. If you can't pay, he keeps you outside, and you don't go on. You still owe it, and $10 more. All three are big nights.
+$50 before the show on the 15th, $60 on the 18th, $90 on Christmas Day. If you can't pay, he keeps you outside, and you don't go on. You still owe it, and $10 more. All three are big nights.
 
 ## 9. In the ring
 
@@ -118,13 +121,13 @@ Two choices, sealed. Nobody sees them, and what people do see never says if it w
 - **Go big.** If it lands, you're 1 more Over, and the house is up. One time in six it goes wrong, and he's hurt somewhere.
 - **Land on his neck, back, shoulder, hands or knee.** It looks the same as something big that went wrong.
 
-**Sore places.** Everybody starts with one. A bad landing makes a place sore. **A bad landing on a place that's already sore, and he misses the next show.** A bed mends one a night.
+**Sore places.** Everybody starts with one. A bad landing makes a place sore. **A bad landing on a place that's already sore, and he misses the next show.** One place mends if you have a bed to yourself on a night when you haven't wrestled. Wrestling on a sore place can make another one sore. Now and then, a back that's sore goes by itself on the night.
 
 **You can show him where it hurts.** Somebody who's looking after you keeps off it, even when something goes wrong. Somebody who isn't knows where to land. You can also show him the wrong place. If he lands on it, you know what he is.
 
 **The finish.** Stay down or get up. Cover light or hold him down.
 
-**The shirt.** On a big night the two on top each say who they want counting. If they can't agree, the booker picks. Whoever has it can count straight or bend it, and decides what happens if somebody's hurt: stop it, let them finish, or stop it whatever happens.
+**The shirt.** On a big night the two on top each say who they want counting. If they can't agree, the booker picks. Whoever has it can count straight or bend it, and decides what happens if somebody's hurt: stop it, let them finish, or stop it whatever happens. On a big night, a bad landing on a sore place means that there isn't a finish, unless whoever has the shirt is looking after them. Looking after them has a price. Now and then they stop one that was all right.
 
 Three nights are different:
 
@@ -134,10 +137,11 @@ Three nights are different:
 
 ## 10. Going to court
 
-- Anybody can call court, once in a season, after a show. It sits at most every other night.
-- What for: he broke his word, he meant to hurt somebody, he's been in the tin, or he's signed.
+- Anybody can call court, once in a season, after a show, from the first big night on. It sits at most every other night.
+- What for: he broke his word, he meant to hurt somebody, he's been in the tin, or he's signed. Only a promise on the back of a poster is proof.
 - He can own up, deny it, or point at somebody else. Everybody else can say one thing that they know, or say it isn't so. Then hands go up.
-- **Whoever had the shirt that night is the judge.** They choose what happens: a fine, take the belt, the tin or the truck off him, nobody hands him a job again, or something silly.
+- **Whoever had the shirt that night is the judge.** They choose what happens: a fine, take the belt, the tin or the truck off him, paste somebody else's name over his on a poster (nobody owes anybody for that one any more), nobody hands him a job again, or something silly.
+- Found guilty of signing, and nobody gives him a job or gets in a car with him for three nights.
 - Court can be wrong. Nobody finds out until the last page.
 
 ## 11. Your one telephone call
@@ -145,7 +149,7 @@ Three nights are different:
 Everybody has one, for the whole season.
 
 - **The National**, from the garage, if it's you who's going.
-- **The owner**, last thing at night. She has one person's case opened in the morning, in front of everybody. If it's packed, he unpacks it, and he won't be going anywhere this season. If it isn't, you look a fool.
+- **The owner**, last thing at night. She has one person's case opened in the morning, in front of everybody. If it's packed, he unpacks it, he won't be going anywhere this season, and she sends you $50. If it isn't, you look a fool.
 
 People pack for other reasons. They're going home for Christmas, or they never unpack.
 
@@ -160,7 +164,7 @@ Somebody else got the job, or your case was opened, or there are no big nights l
 ## 13. New Year
 
 - After Christmas Day everybody names two who are level, one win each. The two with the most are in **Loser Leaves Town**. Anybody who has owned up is in it already. If nobody is level, everybody writes one name.
-- In that match each writes down who stays. If they agree, that's that. If they both want to stay, it's a fight, and the one in better shape wins it.
+- In that match each writes down who stays. If they agree, that's that. If they both want to stay, it's a fight, and the one in better shape wins it. **If one of them doesn't turn up, he's lost.** So it matters who you ride with that night as well.
 - After the last show **the owner comes**. You've never seen her before. She has a letter from the National. *Dear Madam. The following no longer belong to you.* Everybody who signed is on it, and finished. Some years there's nobody on it but the booker.
 - Then what's in the bank is shared between whoever's left, and it goes to whoever they still owe.
 
@@ -171,7 +175,7 @@ Somebody else got the job, or your case was opened, or there are no big nights l
 | **The Belt** | Have it at midnight on New Year's Eve, or in the car when you go |
 | **The Outlaw** | Win two that you were meant to lose |
 | **The Receipt** | Somebody owes you for October. Leave them at a garage, get their case opened when it's packed, get them found guilty, or see them lose Loser Leaves Town |
-| **The Kingmaker** | Get somebody the belt. Once is enough. Don't leave them behind |
+| **The Kingmaker** | See somebody win a match with the belt on it, from the first big night on, with a hand in it yourself: lose to them, count it, or do a deal with them that day |
 | **The Shepherd** | Give somebody $60, and see that they owe nobody at the end |
 | **The Last Run** | One big night on top where you both go big, you both land it, and it finishes as promised |
 | **The Draw** | Be one of the two biggest names, with at least 7 Over |
@@ -183,3 +187,34 @@ Somebody else got the job, or your case was opened, or there are no big nights l
 - The season stops at a **stage**. In a *sealed* stage everybody has one question, answers can come in any order, and nothing happens until they're all in. In the *open* stage, during the day, people talk, and what they say happens in the order that it arrives.
 - If somebody doesn't turn up, the game keeps their word for them until they come back: it goes on, stays down, looks after people, pays what it can and never signs anything.
 - Nobody ever has to be there at the same time as anybody else.
+
+## 16. Clues, and how far to trust them
+
+Nothing on this list proves anything, except the owner opening a case, somebody owning up, and a picture.
+
+| What you see | Who it could be |
+|---|---|
+| **A packed case**, from sharing a room, or from having to move it | Somebody who's going. Or somebody going home for Christmas. Or the one whose ex has changed the locks, whose case is always packed |
+| **A padlock on it** | Somebody with something to hide, or somebody who has read the same clues as you |
+| **Coming out of the booker's office** | Signing, borrowing, paying him back, or saying no again |
+| **The lid off the tin** | It could be going in, or coming out |
+| **The telephone box** | The National, or the owner |
+| **A bad landing, a flat tyre, a stopped match** | See section 3. Each one of them also happens by bad luck |
+| **The night they say he asked them about** | Everybody can say anything. The game remembers who told whom what |
+| **What they said about banking the tin** | The game remembers if it turned out to be so |
+
+- **Standing by the boiler** takes one of your visits. You hear one thing that two people said to each other today.
+- **The camera** costs money, and you point it at one person before the bell. If they do something on purpose that night, you get the picture, and court believes it.
+
+## 17. Small print
+
+- Everybody has a different burden. One of them, the ex, makes somebody look guilty all season. El Presidente never has pills or drink.
+- Three visits a day, and three things to say on each. A favour ("you owe me one") can be called in later.
+- One visit a day to the booker about money. No borrowing twice, and no paying back on the day that you borrowed.
+- The bank's open after shows 3, 5, 6 and 8, if there's at least $60 on the lid.
+- A room to yourself is $10, half a room is $5, and the car's free, with one chance in four that something else hurts in the morning.
+- The cupboard opens on shows 2, 5 and 7. Everybody can see what's on the shelf, and what somebody bought if they use it.
+- Going home for Christmas: there are two seats on the bus. Whoever goes misses the show on the 25th.
+- The man in the alley, $10, once: you go on tonight when you couldn't have, and then you miss the next two shows. It's written straight, and it's never the best answer. The computer never does it.
+- A job counts as handed back clean once a night.
+- When the season's over, the last page says what everybody signed, wanted, did and lied about. A second season in the spring carries on from it, with somebody new in the seat of whoever has gone.

@@ -21,7 +21,7 @@ export function back(pg, day) {
   const { x, stamp, bad } = poster(pg, day),
     out = [],
     f = pg.fell.find((e) => e.day === day);
-  if (!x) return ['Nobody’s on it yet.'];
+  if (!x) return ['Somebody who’s owed a win will pick it.'];
   const under = pg.board.find((r) => r.day === day && r !== x);
   if (!stamp) out.push(names([x.a, x.b]) + ' are on top.' + (under ? ' ' + N(under.a) + ' v ' + obj(under.b) + ' is underneath.' : ''));
   if (!x.from) out.push('The owner put this one on. Nobody owes anybody.');

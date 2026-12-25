@@ -6,6 +6,8 @@ import { finale, asText, verdict } from '../story/lastpage.js';
 import { AIMS, BURDENS } from '../rules/table.js';
 import { levels, results, target } from '../story/goals.js';
 import { inSeason } from '../story/calendar.js';
+import { springWords } from '../story/spring.js';
+import { why } from '../story/tin.js';
 import { table } from './helpers.js';
 
 const root = new URL('..', import.meta.url),
@@ -23,6 +25,13 @@ test('babyface and heel, no long dashes, and nobody else’s spelling', () => {
 test('every aim says what it asks for, and every level says what it means', () => {
   for (const aim of AIMS) for (const pick of ['vic', 'birdie']) assert.ok(target({ aim, pick }).length > 20);
   for (const k of ['major', 'victory', 'minor', 'defeat']) assert.ok(results[k] && levels[k]);
+});
+test('everything that changes in the spring is still written somewhere', () => {
+  const words = files.filter((f) => /^(story|screens)/.test(f) && !/spring/.test(f)).map(read).join('');
+  for (const [from] of springWords) assert.ok(words.includes(from), 'Nobody says this any more: ' + from);
+});
+test('no two people give the same reason in the same words', () => {
+  for (const k of ['need', 'trouble', 'who', 'quiet', 'safe', 'share', 'light']) for (let day = 1; day <= 10; day++) assert.equal(new Set([0, 1, 2, 3, 4, 5, 6].map((i) => why(i, k, day))).size, 7, k);
 });
 test('thirty last pages, all of them whole', () => {
   for (let i = 0; i < 30; i++) {

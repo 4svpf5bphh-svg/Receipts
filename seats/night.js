@@ -40,12 +40,12 @@ function banks(pg, mind, w) {
     const odd = pg.log.some((e) => e.k === 'light' && pg.day - e.day < 3) || (pg.has.tin && pg.has.tin !== pg.id && mind[pg.has.tin].signed > 0.5);
     return { bank, why: best({ light: (odd ? 0.3 : -0.2) + luck(pg, 'light'), share: pg.lid > 90 ? 0.2 + luck(pg, 'share') : 0, safe: 0.2 + luck(pg, 'safe') }) };
   }
-  // Whoever doesn't want to say why says something else. It's usually something that could be so.
+  // Whoever doesn't want to say why says something else. It's usually something that could be so. Everybody can say that the road's bad, so they say it last.
   const said = {
     ...no, need: Math.max(no.need, dueDay(pg) && pg.has.tin !== pg.id ? 0.2 : 0),
     who: Math.max(no.who, pg.has.tin && pg.has.tin !== pg.id ? 0.5 * (1 - t.honest) + Math.max(0, -0.3 * mind[pg.has.tin].friend) : 0)
   };
-  const so = best(Object.fromEntries(Object.entries(said).map(([k, n]) => [k, n && n + luck(pg, 'why' + k) * 1.4]))),
+  const so = best(Object.fromEntries(Object.entries(said).map(([k, n]) => [k, n && Math.min(n, k === 'trouble' ? 0.2 : 0.7) + luck(pg, 'why' + k) * 1.4]))),
     shy = so === 'quiet' || said[so] <= 0 || (so === 'who' && t.honest < 0.7);
   if (!shy) return { bank, why: so };
   const cover = [risky && 'trouble', dueDay(pg) && 'need', 'who'].filter(Boolean);

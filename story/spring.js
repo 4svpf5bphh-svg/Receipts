@@ -1,29 +1,12 @@
 // What is different in the spring season.
+// Anything on the left is written for December, and it's changed on its way to the screen. tests/words.test.js checks that it's still there.
 export const springWords = [
   ['New Year’s Night', 'Easter Monday'],
-  ['“Thank you. I’ll get the ice off first.”', '“Thank you. I’ll get the crumbs out first.”'],
-  ['He has brushed the snow off a square of pavement for your things. The square is going white again.', 'He has brushed the snow off a square of pavement for your things. It’s meant to be spring.'],
-  ['The snow is filling up the tracks.', 'It snows here until May.'],
-  ['it’s snowing on the map', 'it’s raining on the map'],
-  ['“It’s icy.”', '“It’s dark.”'],
-  ['you’ll see this winter', 'you’ll see this spring'],
-  ['“That’s Christmas dinner.”', '“That’s Easter dinner.”'],
-  ['One says Merry and the other says Christmas.', 'One says Merry and the other says Christmas. They’ve got a lot left.'],
-  ['It is four below. You wear everything that you own, in order, and then you put your boots on your hands. Nobody comes.', 'It rains all night, and it finds the one place where the roof has rusted through. You sleep round it.'],
-  ['You wake up at five, because the windows have frozen on the inside. You have written your name in it. You do not remember that.', 'A lamb wakes you up at five. It is looking in at you as if you were late.'],
-  ['I had you down for New Year.', 'I had you down for Easter.']
-];
-export const springTowns = [
-  'St Orrin has taken down the Christmas lights, except for one that nobody can reach. It says M.',
-  'The lakes have thawed. There is a man out in a rowing boat, looking over the side for a car.',
-  'Port Calder, and it is raining straight down, for a change. The whole town smells of fish and paint.',
-  'Somebody in Halloway has painted a handle on the door that is painted on.',
-  'Dry Fork has a second bar now. It is the same front room, with a curtain down the middle.',
-  'Port Calder has painted all its boats blue. There was some left over, and the statue of the harbourmaster has got it.',
-  'There are lambs on the road into St Orrin. They were there first, and they know it.',
-  'The man in the rowing boat has found the car. He does not know what to do next.',
-  'Easter Sunday in Port Calder. Somebody has given the harbourmaster ears.',
-  'Easter Monday in St Orrin. The clock over the door is going again. It is an hour out.'
+  ['“It’s for New Year. Let’s put it away for New Year.”', '“It’s for Easter. Let’s put it away for Easter.”'],
+  ['get through this winter', 'get as far as the summer'],
+  ['He has brushed the snow off a square of pavement for your things. The square’s going white again.', 'He has brushed the hail off a square of pavement for your things. It’s meant to be spring.'],
+  ['There’s frost on the telephone box', 'There’s dew on the telephone box'],
+  ['It’s four below. You wear everything that you own, in order, and then you put your boots on your hands.', 'It rains all night, and it comes in at the one place where your head has to go.']
 ];
 // Who is waiting, and what they say on the three nights when they want paying.
 export const springBurdens = {

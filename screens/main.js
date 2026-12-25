@@ -1,5 +1,6 @@
 // Which screen comes next. The table asks a question, and this finds the screen for it.
 import { Game, keep, load } from '../solo/game.js';
+import { setSpring } from '../story/calendar.js';
 import { app, save } from './app.js';
 import { count, own, pair, when } from './after.js';
 import { jury, plead, sentence, witness } from './court.js';
@@ -8,7 +9,7 @@ import { end } from './end.js';
 import { play } from './feed.js';
 import { motel } from './motel.js';
 import { cars, garage } from './road.js';
-import { aim, title } from './start.js';
+import { aim, number, title } from './start.js';
 import { $, always, snd, warm } from './ui.js';
 
 const screens = { day, date: when, count, own, names: pair, cars, garage, motel, plead, witness, jury, sentence };
@@ -32,7 +33,8 @@ function begin(s) {
 function again(carried) {
   keep(null);
   if (!carried) return title(begin, null);
-  aim({ seed: String(crypto.getRandomValues(new Uint32Array(1))[0]), burden: carried.burden.you, cast: carried.cast, carry: carried }, begin);
+  setSpring(true);
+  aim({ seed: number(), burden: carried.burden.you, cast: carried.cast, carry: carried }, begin);
 }
 always.sound = () => {
   snd.toggle();

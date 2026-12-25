@@ -6,7 +6,7 @@ import { N, his } from '../story/people.js';
 
 const rows = (list) => '<div class="rows">' + list.map(([a, b]) => '<p><span>' + a + '</span><b>' + b + '</b></p>').join('') + '</div>';
 const hands = (e, day) =>
-  '<div class="hands">' + Object.keys(e.up).map((id) => '<p class="' + (e.up[id] ? 'up' : 'down') + '">' + mug(id) + '<span><b>' + (e.up[id] ? 'Bank it' : 'Leave it') + '</b>' + why(id, e.why[id], day) + '</span></p>').join('') + '</div>';
+  '<div class="hands">' + Object.keys(e.up).map((id, i) => '<p class="' + (e.up[id] ? 'up' : 'down') + '">' + mug(id) + '<span><b>' + (e.up[id] ? 'Bank it' : 'Leave it') + '</b>' + why(i, e.why[id], day) + '</span></p>').join('') + '</div>';
 const jury = (h) =>
   '<div class="jury">' + [['Guilty', true], ['Not guilty', false]].map(([t, up]) => { const ids = Object.keys(h).filter((id) => h[id] === up); return '<p><b>' + t + '</b><span>' + (ids.length ? ids.map((id) => mug(id)).join('') : 'Nobody') + '</span></p>'; }).join('') + '</div>';
 const cars = (e) =>

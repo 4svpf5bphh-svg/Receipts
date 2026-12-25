@@ -2,7 +2,7 @@
 import { BURDENS, T } from '../rules/table.js';
 import { choices } from '../rules/state.js';
 import { aimName, aimPitch, burdens, levels, results, target } from '../story/goals.js';
-import { seasonName, setSpring } from '../story/calendar.js';
+import { seasonName, setSpring, when } from '../story/calendar.js';
 import { help, premise } from '../story/lessons.js';
 import { finishers } from '../story/moves.js';
 import { springBurdens } from '../story/spring.js';
@@ -13,7 +13,7 @@ import { play } from './feed.js';
 import { ask, read } from './steps.js';
 import { $, btn, call, draw, link, place, ps } from './ui.js';
 
-const number = () => new URL(location.href).searchParams.get('season') || String(crypto.getRandomValues(new Uint32Array(1))[0]);
+export const number = () => new URL(location.href).searchParams.get('season') || String(crypto.getRandomValues(new Uint32Array(1))[0]);
 export function title(begin, saved) {
   setSpring(saved?.setup.carry);
   place('arena');
@@ -21,7 +21,7 @@ export function title(begin, saved) {
   const home = () => title(begin, saved);
   const known = past().seasons.length;
   draw(
-    '<div><p class="sub">Ten shows in December 1984</p><h1>Receipts</h1><p class="say">Seven wrestlers, one tin, and a booker who wants somebody to ruin it.</p></div>' +
+    '<div><p class="sub">Ten shows in ' + when('December 1984', 'the spring of 1985') + '</p><h1>Receipts</h1><p class="say">Seven wrestlers, one tin, and a booker who wants somebody to ruin it.</p></div>' +
       '<div class="foot">' + (saved ? btn('on', 'Carry on', 'Show ' + (saved.told || 1) + ' of ' + T.last) + btn('new', 'Start a new season', 'This one will be lost', 'alt') : btn('new', 'Start a season')) +
       '<div class="pager">' + link('help', 'How it works') + (known ? link('past', 'Past seasons') : '') + '</div></div>',
     {
