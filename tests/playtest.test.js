@@ -40,17 +40,27 @@ function drive(seed, does) {
   return S;
 }
 
-test('an honest mistake and an intentional departure look alike, and neither ends with coffee', () => {
-  const mistake = drive('ember', 'wait'), deliberate = drive('ember', 'leave');
-  assert.equal(seatOf(mistake, 'ox').late, 6);
-  assert.equal(text(mistake), text(deliberate));
-  assert.match(text(mistake), /drove off without Ox/);
-  assert.doesNotMatch(text(mistake), /still there|Two coffees/);
-  assert.equal(mistake.secret.find((e) => e.job === 'left').culprit, null);
+test('whoever waits did wait, and losing somebody at the wrong door looks to the others like leaving them', () => {
+  const deliberate = drive('ember', 'leave');
+  assert.match(text(deliberate), /drove off without Ox/);
+  assert.doesNotMatch(text(deliberate), /still there|Two coffees/);
   assert.equal(deliberate.secret.find((e) => e.job === 'left').culprit, 'you');
-  assert.match(text(drive('apple', 'wait')), /Ox comes out with two cups/);
-  assert.match(text(drive('apple', 'in')), /You both go in/);
   assert.ok(aimed(deliberate, { ...mine(deliberate).me, aim: 'receipt', pick: 'ox' }));
+  assert.match(text(drive('apple', 'wait')), /You’re still there|Two coffees/);
+  assert.match(text(drive('apple', 'in')), /You both go in/);
+  // Now and then the two of them really do miss each other.
+  let lost = null;
+  for (let i = 0; !lost && i < 1000; i++) {
+    const S = drive('door' + i, 'wait');
+    if (S.secret.some((e) => e.job === 'left')) lost = S;
+  }
+  assert.equal(seatOf(lost, 'ox').late, 6);
+  assert.equal(lost.secret.find((e) => e.job === 'left').culprit, null);
+  assert.match(text(lost), /never came out/);
+  assert.doesNotMatch(text(lost), /You drove off|Two coffees/);
+  assert.ok(!aimed(lost, { ...mine(lost).me, aim: 'receipt', pick: 'ox' }));
+  const seen = (S) => page(S, 'vic').log.filter((e) => e.k === 'trouble' || e.k === 'waited').map(({ key, ...e }) => e);
+  assert.deepEqual(seen(lost), seen(deliberate));
 });
 
 test('the passenger left at the National call can miss a big night without crashing the last page', () => {
@@ -122,7 +132,7 @@ test('competing charges keep their turn and an accused referee never judges the 
   assert.equal(g.next().value.asks.colt.ask, 'plead');
   assert.equal(seatOf(S, 'you').sued, false);
   assert.equal(events(S, 'summons')[0].judge, 'you');
-  assert.match(text(S), /Colt had the shirt.*stand in as judge/);
+  assert.match(text(S), /Colt had the shirt.*you’re the judge/);
   assert.match(text(S), /You still have your turn/);
   assert.ok(!page(S, 'vic').log.some((e) => e.k === 'deferred'));
   const next = g.next({ colt: { plea: 'own' } });
@@ -162,7 +172,7 @@ test('the Christmas ballot includes absent wrestlers but only those present vote
   assert.deepEqual(S.pair, ['presidente', 'ox']);
   assert.deepEqual(S.pairVotes.you, ['ox']);
   assert.deepEqual(S.pairVotes.vic, []);
-  assert.ok(scenes(S).some((s) => s.rows?.some(([name, n]) => name === 'Ox' && n === 2)));
+  assert.ok(scenes(S).some((s) => s.tally?.some(([id, by]) => id === 'ox' && by.length === 2)));
 });
 
 test('a finalist leaving for the National forfeits if the other finalist turns up', () => {

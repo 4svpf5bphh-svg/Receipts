@@ -29,7 +29,7 @@ export function motel(q) {
   function room() {
     place('room');
     call('');
-    const why = p.locks ? 'She’s changed the locks. Everything that you own is in there' : packed() ? 'Anybody you share a room with will see. Somebody might notice in the morning' : pg.me.signed && !pg.me.owned ? 'You can’t go anywhere until it’s been packed for ' + num(T.packed) + ' nights' : 'Only somebody who’s going somewhere needs it packed';
+    const why = p.locks ? 'She’s changed the locks. Everything that you own is in there, and so is her solicitor’s letter' : packed() ? 'Anybody you share a room with will see. Somebody might notice in the morning' : pg.me.signed && !pg.me.owned ? 'You can’t go anywhere until it’s been packed for ' + num(T.packed) + ' nights' : 'Only somebody who’s going somewhere needs it packed';
     draw(
       link('back', '‹ Back') + '<h2>Before you turn the light out</h2>' + ps([a.call ? 'You’re going to ring the owner about ' + obj(a.call) + '.' : ''], 'say') +
         '<div class="list">' + row('pack', packed() ? 'Your case is packed' : 'Your case isn’t packed', why, p.locks ? '' : packed() ? 'Unpack' : 'Pack', '', { off: p.locks, thing: packed() ? 'packed' : 'case' }) + (q.call.length && !a.call ? row('call', 'Ring the owner', 'You’ve got one call all season. It’s this, or the National') : a.call ? row('call', 'Don’t ring her after all') : '') + '</div>' + btn('on', 'Turn the light out'),

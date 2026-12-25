@@ -1,7 +1,7 @@
 // How somebody says a thing. Every line that people say about themselves has to work when it's so and when it isn't.
 import { BIG, T } from '../rules/table.js';
 import { the } from './calendar.js';
-import { N, Poss, he, him, his, num, obj, one, poss, v } from './people.js';
+import { N, Poss, cap, he, him, his, num, obj, one, poss, v } from './people.js';
 
 export const parts = { neck: 'neck', back: 'back', shoulder: 'shoulder', hands: 'hands', knee: 'knee' };
 const areBad = (k) => (k === 'hands' ? 'hands are' : parts[k] + '’s');
@@ -28,6 +28,19 @@ const self = {
   took: ['I’ve had some out of it. It’s going back.', 'I borrowed some. I’ve got it written down.'],
   untouched: ['I’ve not touched it.', 'It’s all there, as far as I know.', 'I haven’t had the lid off.']
 };
+// What they say about somebody else. {X} is who, and it works if that's you.
+const other = {
+  signed: ['{X} {has} signed. I’d put money on it.', 'It’s {X}. I’d bet my boots.', 'I think that {X} took the fifty dollars.', '{X}. I can’t prove it.', 'If you want a name, it’s {X}.', 'I’d say that it’s {X}.', 'I’ve thought about it. It’s {X}.'],
+  unsigned: ['Not {X}. I don’t think {he} signed.', '{X}? No. I’d be surprised.', 'I don’t think that it’s {X}.', 'If {X} signed, I’m a ballet dancer.', 'I’d leave {X} out of it.', 'It isn’t {X}. I’d put money on that.'],
+  packed: ['{Xs} case is packed. I’ve seen it.', 'I’ve seen {xs} case. It’s packed.', '{Xs} case? Packed. I saw it myself.', 'It’s packed, {xs} case. I looked.'],
+  open: ['I’ve seen in {xs} case. It wasn’t packed.', '{Xs} case isn’t packed. I looked.', '{Xs} case? I’ve seen in it. It’s nowhere near packed.', 'I’ve seen {xs} case open. It wasn’t packed.'],
+  trust: ['I’d get in a car with {X}.', 'I’d lend {X} my boots.', 'I’d go in for the coffees, and leave {X} with the car.', '{X}? I’d share a room with {him}.', 'I’d let {X} hold the tin.', 'I’d sleep in a car that {X} was driving.'],
+  doubt: ['I wouldn’t get in a car with {X}.', 'I wouldn’t lend {X} my boots.', 'I’d sit where I can see {X}.', 'I wouldn’t leave {X} with the car.', 'I’d count the tin if {X} had been near it.', 'I’d want to see {X} go in for the coffees first.'],
+  night: ['{He} hasn’t told me.', 'You’d have to ask {him}.', '{He}’s never said. Not to me.', 'I don’t know. {He} hasn’t told me.'],
+  whether: ['I don’t know. I go back and forth.', 'I couldn’t tell you.', 'I really don’t know.', 'Ask me tomorrow. I don’t know.', 'I can’t make {him} out.'],
+  unseen: ['I haven’t seen in it.', 'I don’t know. I’ve not seen in it.', 'I couldn’t tell you what’s in it.', 'No. I haven’t had the chance.'],
+  means: ['Not that I’ve heard.', 'If {he} {is}, {he} {has}n’t told me.', 'I haven’t heard anything.', 'Nobody’s said so to me.']
+};
 const aims = (pick, me) => ({
   climber: 'I came for the belt.',
   outlaw: 'I want to win ' + num(T.outlaw) + ' that I was told to lose.',
@@ -43,6 +56,11 @@ export function fact(c, by, to, key = '') {
     who = c.who === to ? 'you' : obj(c.who),
     words = { d: BIG.includes(c.v) && the(c.v), D: BIG.includes(c.v) && the(c.v).replace('t', 'T'), p: parts[c.v], b: parts[c.v] && areBad(c.v), i: c.v === 'hands' ? 'them' : 'it', H: c.v === 'hands' ? 'They haven’t' : 'It hasn’t' },
     say = (k) => one(self[k], [key, by, to, k].join('|')).replace(/\{(\w)\}/g, (_, x) => words[x]),
+    them = c.who === to ? 'you' : c.who,
+    about = (k) => {
+      const w = { X: who, He: cap(he(them)), he: he(them), him: him(them), has: v(them, 'has', 'have'), is: v(them, 'is', 'are'), xs: poss(them), Xs: Poss(them) };
+      return cap(one(other[k], [key, by, to, c.who, k].join('|')).replace(/\{(\w+)\}/g, (_, x) => w[x])).replace(/([.?!] )(you)\b/g, (_, a, b) => a + cap(b));
+    },
     You = who[0].toUpperCase() + who.slice(1),
     yours = c.who === to ? 'Your' : Poss(c.who);
   switch (c.k) {
@@ -53,11 +71,13 @@ export function fact(c, by, to, key = '') {
     }
     case 'signed':
       if (mine) return say(c.v ? 'signed' : 'unsigned');
-      return c.v ? You + ' ' + v(c.who === to ? 'you' : c.who, 'has', 'have') + ' signed. I’d put money on it.' : 'Not ' + who + '. I don’t think ' + (c.who === to ? 'you' : he(c.who)) + ' signed.';
+      return about(c.v ? 'signed' : 'unsigned');
     case 'sore':
       return mine ? say('sore') : yours + ' ' + areBad(c.v) + ' bad.';
     case 'case':
-      return mine ? say(c.v ? 'packed' : 'open') : c.v ? yours + ' case is packed. I’ve seen it.' : 'I’ve seen in ' + (c.who === to ? 'your' : poss(c.who)) + ' case. It wasn’t packed.';
+      return mine ? say(c.v ? 'packed' : 'open') : about(c.v ? 'packed' : 'open');
+    case 'dunno':
+      return about({ night: 'night', signed: 'whether', case: 'unseen', means: 'means' }[c.v]);
     case 'locks':
       return say('locks');
     case 'aim': {
@@ -67,7 +87,7 @@ export function fact(c, by, to, key = '') {
     case 'plan':
       return mine ? say(c.v === 'up' ? 'up' : 'stay') : You + (c.v === 'up' ? '’s going to get up tonight.' : '’ll stay down.');
     case 'trust':
-      return c.v ? 'I’d get in a car with ' + who + '.' : 'I wouldn’t get in a car with ' + who + '.';
+      return about(c.v ? 'trust' : 'doubt');
     case 'short':
       return mine ? say(c.v ? 'short' : 'paid') : You + (c.v ? ' can’t pay him.' : ' can pay him.');
     case 'means':
@@ -100,6 +120,8 @@ export function clause(c, by) {
       return 'that ' + s_his + ' case ' + (c.v ? 'was packed' : 'wasn’t packed');
     case 'locks':
       return 'that she’d changed the locks';
+    case 'dunno':
+      return 'that ' + { night: s + ' hadn’t told ' + him(by), signed: he(by) + ' didn’t know if ' + s + ' had signed', case: he(by) + ' hadn’t seen in ' + s_his + ' case', means: he(by) + ' hadn’t heard anything about ' + s }[c.v];
     case 'aim':
       return 'that ' + s + ' ' + (s === 'you' ? aimOf(c).replace('was looking', 'were looking') : aimOf(c));
     case 'plan':

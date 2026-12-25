@@ -29,6 +29,34 @@ export const quiet = ['“Thanks.” The lid comes off. You lend a hand.', '“T
 export const garageBill = ['The lights are on at Fallow Cross. There’s a garage, a café and a telephone box.', 'Fallow Cross again. The café has got a new sign. It says OPEN, and it’s a lie by one minute.', 'You pull in at Fallow Cross. The petrol man’s asleep, with his hat on the pump.', 'Fallow Cross. There’s frost on the telephone box, apart from one handprint.', 'Fallow Cross. The woman in the café has started doing you a discount. It’s one spoon.', 'You could find Fallow Cross with your eyes shut. Last week, somebody did.'];
 // They went in, and you had the car, the keys and a telephone box. They came out, and you were still there.
 export const cameBack = (id) => N(id) + ' ' + v(id, 'comes', 'come') + ' out with two cups. You’re still there.';
+// The café has two doors. Somebody who waited can lose you out of the other one, and somebody who didn't can say so.
+export const waited = {
+  vic: '“I waited,” says Vic. “I was so worried that I had to have a sandwich.”',
+  silk: '“I waited,” says Silk. “I’m told that I’ve no gift for it.”',
+  colt: '“I did wait,” says Colt. “I counted to a thousand. Then I counted back.”',
+  birdie: '“I waited,” says Birdie. “Then I’d waited.”',
+  ox: '“I waited,” says Ox. For Ox, that’s a speech.',
+  presidente: '“I waited,” says El Presidente. “I’d never done it before. I didn’t care for it.”',
+  rev: '“I waited,” says Rev. “I got as far as Leviticus.”',
+  dutch: '“I waited,” says Dutch. “I know how it sounds. I’ve heard me before.”'
+};
+const noCar = ['You come out with two cups. There’s no car.', 'You push the door open with your back, because of the cups. Then you turn round, and there’s no car.', 'You come out with two cups, and stand where the car ought to be.', 'You come out. You look at the cups, and then you look at the road.'];
+export const leftBehind = (id, day) => [noCar[day % noCar.length] + ' You drink yours. Then you drink ' + his(id) + '.', 'You ring the motel. ' + waited[id] + ' You never came out, ' + he(id) + ' ' + v(id, 'says', 'say') + '. The café has got two doors.'];
+// You did wait. It made no difference.
+const lost = [
+  (x) => 'You wait until the windscreen steams up. Then you go in and ask. “' + cap(he(x)) + ' went ten minutes ago,” says the woman. “Two cups.” The café has got two doors.',
+  (x) => 'The queue’s gone, and so ' + v(x, 'has', 'have') + ' ' + he(x) + '. There’s another door on the lorry side. There’s a cup on the step, still warm.',
+  (x) => 'You go in after ' + him(x) + '. The woman points at the other door. Out there it’s all lorries. One of them’s just leaving, and it’s going the wrong way.'
+];
+export const lostThem = (id, day, went) => (went ? 'You’re back at the car first. ' : '') + lost[day % lost.length](id);
+// You didn't wait.
+const away = [
+  (x) => 'You let the brake off, and roll down to the road before you start it up. Through the window, ' + he(x) + '’s still in the queue.',
+  (x) => 'You go with the lights off. ' + cap(he(x)) + '’s at the counter, with ' + his(x) + ' back to you.',
+  (x) => 'You pull out slowly, like somebody who’s looking for a better place to park. ' + cap(he(x)) + '’s counting out your money for the coffees.',
+  (x) => 'There’s a scarf on the passenger seat. You find that out at the first bend.'
+];
+export const droveOff = (id, day) => away[day % away.length](id) + ' The café has got two doors. You can say that you waited.';
 export const youWent = (id) => 'You come out with two cups. The car’s where you left it. So is ' + obj(id) + '.';
 export const bothSat = () => 'Neither of you gets out. You both say that you’re not thirsty. You drive on without the coffee.';
 export const bothIn = (id) => 'You both go in. ' + N(id) + ' ' + v(id, 'pays', 'pay') + ' for one, and you pay for the other. It’s the wrong way round, and neither of you says so.';

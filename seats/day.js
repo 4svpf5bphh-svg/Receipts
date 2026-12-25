@@ -2,13 +2,13 @@
 import { BIG, GOODS, SHOWS, T } from '../rules/table.js';
 import { foeOf, matchOf, sores } from '../rules/state.js';
 import { valid } from '../rules/deals.js';
-import { lastStory, stories, topMen } from '../rules/record.js';
+import { excuse, lastStory, packedSeen, stories, topMen } from '../rules/record.js';
 import { W } from './temper.js';
 import { luck, temper } from './read.js';
 import { card, threat } from './card.js';
 import { balance, banking, guess } from './worth.js';
 import { signs } from './office.js';
-import { soreTo, suspect } from './say.js';
+import { alibi, soreTo, suspect } from './say.js';
 import { boot, dueDay, fare, short } from './want.js';
 
 const today = (pg, test) => pg.log.some((e) => e.day === pg.day && test(e));
@@ -59,6 +59,8 @@ function ideas(pg, mind, w) {
       const last = lastStory(pg, id),
         stale = last ? pg.day - last.day : 9;
       if (!asked(pg, id, 'night')) add((0.35 + 0.75 * t.nosy) * (stale > 3 ? 1 : 0.35) + 0.5 * mind[id].signed - (stories(pg, id).some((s) => s.to === pg.id) ? 0.35 : 0) - W.queue * queue(pg, id), { to: id, ask: { k: 'night', who: id } });
+      // There could be a good reason for it. There's only one person who'd know.
+      if (packedSeen(pg, id)?.packed && !excuse(pg, id).said && !asked(pg, id, 'case') && w.phase === 'stay') add(0.5 + 0.8 * mind[id].signed + 0.3 * t.nosy, { to: id, ask: { k: 'case', who: id } });
       // What did he say to you? Two people comparing notes is how anybody is ever caught.
       const about = suspect(pg, mind, [id]);
       if (about && about !== id && !asked(pg, id, 'night', about)) add(0.3 + 0.6 * t.nosy * mind[about].signed + 0.1 * mind[id].friend, { to: id, ask: { k: 'night', who: about } });
@@ -153,7 +155,7 @@ function gossip(pg, mind, w, add, near) {
     }
     if (bad && (mind[bad].signed > 0.6 || (w.phase !== 'stay' && mind[bad].signed > 0.35 && pg.fell.length)) && !told(pg, id, 'signed', bad)) add(0.55 + 0.35 * t.nosy - 0.3 * t.quiet, { to: id, tell: { k: 'signed', who: bad, v: true } });
   }
-  if (me.locks && pg.day >= 3) for (const id of near) if (!pg.log.some((e) => e.k === 'claim' && e.by === pg.id && e.to === id && e.c.k === 'locks')) add(0.25 + 0.1 * mind[id].friend, { to: id, tell: { k: 'locks', who: pg.id, v: true } });
+  if ((me.locks || alibi(pg, w)) && pg.day >= 3) for (const id of near) if (!pg.log.some((e) => e.k === 'claim' && e.by === pg.id && e.to === id && e.c.k === 'locks')) add(0.25 + 0.1 * mind[id].friend, { to: id, tell: { k: 'locks', who: pg.id, v: true } });
   if (pg.id === 'presidente' && pg.day >= 3) for (const id of near) if (!pg.log.some((e) => e.k === 'claim' && e.by === pg.id && e.to === id && e.c.k === 'signed')) add(0.55, { to: id, tell: { k: 'signed', who: pg.id, v: true } });
   // Getting ready to have a bad back.
   if (w.phase === 'wreck' && topMen(pg, me.night).includes(pg.id) && me.night - pg.day <= 2) for (const id of near) if (!told(pg, id, 'sore', pg.id)) add(0.55, { to: id, tell: { k: 'sore', who: pg.id, v: sores(me)[0] || 'back' } });

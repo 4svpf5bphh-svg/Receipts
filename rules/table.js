@@ -76,7 +76,7 @@ export const T = {
   push: 0.08, // the same, when there's nobody else there to push it
   seize: 0.025, // for each sore place, that it goes for good while they're lacing their boots
   madeIt: 0.5, // somebody who was left behind gets there in time after all
-  forgot: 0.05, // you waited in the car, and then you thought that he was in the back
+  doors: 0.015, // you waited outside one door of the café, and he came out of the other
 
   board: { most: 2 }, // returns on one night
   setUp: 0.75, // how often the booker puts somebody who has signed in with somebody who's on top tomorrow

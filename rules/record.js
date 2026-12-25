@@ -56,6 +56,12 @@ export function soreAt(pg, who) {
   }
   return at;
 }
+// What somebody has said about their own case, as far as this seat knows, and whether they've ever proved it.
+export function excuse(pg, who) {
+  const said = pg.log.findLast((e) => ['claim', 'heard'].includes(e.k) && e.by === who && e.c?.who === who && ['locks', 'case'].includes(e.c.k));
+  const letter = pg.log.find((e) => e.k === 'opened' && e.letter);
+  return { said: !said ? null : said.c.k === 'locks' ? 'locks' : said.c.v ? 'packed' : 'open', letter: letter?.who || null };
+}
 export const packedSeen = (pg, who) => pg.log.findLast((e) => ['sight', 'room', 'opened'].includes(e.k) && e.who === who && e.packed != null) || null;
 // Which jobs somebody has had, and which big nights they could have touched.
 export const topMen = (pg, day) => {

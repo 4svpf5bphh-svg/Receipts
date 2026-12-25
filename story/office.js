@@ -1,7 +1,7 @@
 // The booker is “he”, and he’s the crook. The owner is “she”, and nobody sees her until New Year’s Night.
 import { T } from '../rules/table.js';
 import { the, lastNight, when } from './calendar.js';
-import { N, Poss, and, cap, him, num, obj, poss, v } from './people.js';
+import { N, Poss, and, cap, he, him, num, obj, poss, v } from './people.js';
 
 const D = (day) => cap(the(day));
 // The only time that he asks. night is the one with a ring round it.
@@ -19,7 +19,7 @@ export const signed = (night) => '“It’s nothing personal,” says the booker
 export const refused = '“I never said it, then,” says the booker. He holds the door for you. “You know where I am.”';
 export const signLater = (night) => '“I kept your page,” says the booker. ' + D(night) + ' has a ring round it. The pen’s already on the desk.';
 // He has changed his mind about which night, because yours came off.
-export const renamed = (night) => (night ? 'A note from the booker. “That one went very well.” He’s underlined very twice. “Let’s say ' + the(night) + '.”' : 'The booker sends your page back. Every date on it has a line through it.');
+export const renamed = (night, away) => away ? 'There’s a message for you, on the back of a menu. “That one went very well,” it says. ' + (night ? '“Let’s say ' + the(night) + '.”' : '“That was the last of them.”') + ' Nobody has signed it.' : (night ? 'The booker stops you in the corridor. “That one went very well,” he says. He doesn’t sound pleased. “Let’s say ' + the(night) + '.”' : 'The booker walks past you in the corridor. There aren’t any nights left to go wrong. He doesn’t look up.');
 
 export const slate = {
   lend: 'He counts it out twice, and gives you the second pile. “We’re friends,” says the booker. “Friends ask each other for things.”',
@@ -41,7 +41,7 @@ export const favourAsk = (q) => wants[q.kind](q)[1];
 // The one telephone call that anybody makes to the owner. She has a case opened in the morning, in front of everybody.
 export const ring = [
   'Every wrestler who ever lost two in a row has rung her to say that the booker’s a crook. She’ll listen to one thing, once. Whose case is packed?',
-  'It’s opened in front of everybody in the morning. If it’s packed, they’re caught, you’re trusted more, and she sends you $' + T.reward + '. If it isn’t, you’re the one who rang.'
+  'It’s opened in front of everybody in the morning. If it’s packed, they’re caught, you’re trusted more, and she sends you $' + T.reward + '. If it isn’t, or they can prove that they’ve been locked out of their own house, you’re the one who rang.'
 ];
 export const rang = (id) => '“Thank you,” says the owner. “I’ll have ' + poss(id) + ' case opened in the morning.” She rings off before your money runs out.';
 const open = {
@@ -72,7 +72,9 @@ export function opened(e) {
   return by + Poss(e.who) + ' case is on the table in front of everybody.';
 }
 export const openedEnd = (e) =>
-  e.packed
+  e.letter
+    ? N(e.who) + ' ' + v(e.who, 'finds', 'find') + ' the solicitor’s letter, and ' + v(e.who, 'passes', 'pass') + ' it round. She’s changed the locks. That’s everything ' + he(e.who) + ' ' + v(e.who, 'owns', 'own') + '. Nobody knows where to look. ' + (e.by.includes('you') ? 'You’re the one who rang.' : 'Then they all look at ' + (e.by.length > 1 ? 'whoever rang.' : obj(e.by[0]) + '.'))
+  : e.packed
     ? Poss(e.who) + ' case was packed. ' + N(e.who) + (e.who === 'you' ? ' can’t' : ' can’t') + ' ring the National now, and everybody knows why.'
     : 'It isn’t packed. Everybody finds something else to look at. ' + N(e.who) + ' ' + v(e.who, 'puts', 'put') + ' it all back in, one thing at a time.';
 export const reward = (n) => 'There’s an envelope for you from the owner. $' + n + ', and no note.';

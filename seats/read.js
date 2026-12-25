@@ -54,6 +54,7 @@ export function clues(pg) {
   }
   const seen = {},
     locks = {},
+    proof = {},
     broke = {};
   for (const e of pg.log) {
     const who = e.who || e.by;
@@ -69,7 +70,8 @@ export function clues(pg) {
         break;
       case 'opened':
         seen[who] = false;
-        add(who, e.packed ? (locks[who] ? 'caughtLocks' : 'caught') : 'clean');
+        if (e.letter) proof[who] = true;
+        add(who, e.letter || !e.packed ? 'clean' : locks[who] ? 'caughtLocks' : 'caught');
         break;
       case 'picture':
         if (e.key != null) add(who, 'picture');
@@ -102,7 +104,7 @@ export function clues(pg) {
         if (e.charge === 'signed') add(e.who, e.guilty ? 'guilty' : 'cleared');
         break;
       case 'silent':
-        if (e.about === 'night') add(e.by, 'silent');
+        if (e.about === 'night' && e.who === e.by) add(e.by, 'silent');
         break;
       case 'match':
         if (e.ret == null && !e.kind) add(e.l, 'buried');
@@ -112,7 +114,11 @@ export function clues(pg) {
     }
   }
   for (const id in out) {
-    if (seen[id]) add(id, locks[id] ? 'packedLocks' : pg.day >= 8 ? 'packedLate' : 'packed');
+    // Only one of them can really have been locked out, and somebody who has been can't have an empty case.
+    const others = Object.keys(locks).filter((x) => x !== id);
+    if (locks[id] && !proof[id] && (pg.me.locks || seen[id] === false || others.some((x) => proof[x]))) add(id, 'liar');
+    else if (locks[id] && !proof[id] && others.length) add(id, 'both');
+    if (seen[id] && !proof[id]) add(id, locks[id] ? 'packedLocks' : pg.day >= 8 ? 'packedLate' : 'packed');
     if (seen[id] === false) add(id, 'open');
     if (broke[id]) add(id, 'word', Math.min(2, broke[id]));
   }

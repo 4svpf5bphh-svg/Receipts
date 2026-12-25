@@ -1,12 +1,14 @@
 // What people say to each other. Every one of these works just as well when it isn't true.
 import { BIG, PARTS } from './table.js';
-import { note, pick, seatOf, secret, throwFor } from './state.js';
+import { note, page, pick, seatOf, secret, throwFor } from './state.js';
+import { packedSeen, stories } from './record.js';
 
 // night: which one he asked them about. 0 means that he never asked.
 // signed, sore, case, aim, plan, trust, short: about somebody. means: that somebody means to hurt somebody else.
 // blame: who was behind something that everybody saw. was: what somebody told somebody else.
 // locks: that her solicitor has changed the locks, so the case is always packed. took: that they've had some out of the tin.
-export const KINDS = ['night', 'signed', 'sore', 'case', 'locks', 'aim', 'plan', 'trust', 'short', 'means', 'blame', 'took'];
+// dunno: that you can't say. v is what you were asked about somebody else.
+export const KINDS = ['night', 'signed', 'sore', 'case', 'locks', 'aim', 'plan', 'trust', 'short', 'means', 'blame', 'took', 'dunno'];
 export const same = (a, b) => ['k', 'who', 'v', 'key', 'pick'].every((k) => (a[k] ?? null) === (b[k] ?? null));
 export function claimLike(S, c) {
   if (!c || !KINDS.includes(c.k) || c.v === undefined || c.v === null) return false;
@@ -14,6 +16,7 @@ export function claimLike(S, c) {
   if (c.k === 'night') return c.v === 0 || BIG.includes(c.v);
   if (c.k === 'sore') return PARTS.includes(c.v);
   if (c.k === 'means') return S.cast.includes(c.v);
+  if (c.k === 'dunno') return ['night', 'signed', 'case', 'means'].includes(c.v);
   if (c.k === 'blame') return (c.v === 'nobody' || S.cast.includes(c.v)) && S.log.some((x) => x.event.k === 'trouble' && x.event.key === c.key);
   return true;
 }
@@ -28,6 +31,8 @@ function truth(S, c, by) {
   if (c.k === 'blame') return (S.secret.find((x) => x.k === 'cause' && x.key === c.key).culprit || 'nobody') === c.v;
   if (c.k === 'trust') return seatOf(S, by).trust[c.who] >= 0 === !!c.v;
   if (c.k === 'took') return p.tinDebt > 0 === !!c.v;
+  if (c.k === 'dunno' && c.v === 'night') return !stories(page(S, by), c.who).some((s) => s.to === by);
+  if (c.k === 'dunno' && c.v === 'case') return !packedSeen(page(S, by), c.who);
   return null; // nobody can say until afterwards
 }
 export function claim(S, by, to, c) {

@@ -65,6 +65,9 @@ export function suspect(pg, mind, not = []) {
   const list = Object.keys(mind).filter((x) => !not.includes(x) && pg.staying.includes(x));
   return list.sort((a, b) => mind[b].signed - mind[a].signed)[0] || null;
 }
+// A good reason for a packed case, for somebody who hasn't got one. It has to be told before anybody has seen it, and kept up.
+export const alibi = (pg, w) => !pg.me.locks && !!pg.me.signed && !pg.me.owned && !pg.me.known && !!w.leave && always(pg, 'alibi') < W.alibi + 0.5 * temper(pg).nerve;
+const told = (pg) => pg.log.some((e) => e.k === 'claim' && e.by === pg.id && e.c.k === 'locks');
 export function answer(pg, mind, w, q) {
   const me = pg.me,
     t = temper(pg),
@@ -78,7 +81,7 @@ export function answer(pg, mind, w, q) {
         return v == null ? {} : say('night', pg.id, v);
       }
       const heard = stories(pg, q.who).findLast((x) => x.to !== q.from);
-      if (!heard) return {};
+      if (!heard) return say('dunno', q.who, 'night');
       if (crook && luck(pg, 'twist|' + q.who) < 0.22 * (1.4 - t.honest)) {
         const bad = pg.fell.at(-1)?.day || BIG.find((d) => d !== heard.v);
         return say('night', q.who, bad, { from: pg.id });
@@ -90,7 +93,7 @@ export function answer(pg, mind, w, q) {
       const m = mind[q.who];
       if (crook && m.friend < 1 && luck(pg, 'frame|' + q.who) < 0.3) return say('signed', q.who, true);
       if (m.signed > 0.46) return say('signed', q.who, true);
-      return m.signed < 0.3 ? say('signed', q.who, false) : {};
+      return m.signed < 0.3 ? say('signed', q.who, false) : say('dunno', q.who, 'signed');
     }
     case 'sore': {
       if (!own) return {};
@@ -100,9 +103,10 @@ export function answer(pg, mind, w, q) {
     case 'case': {
       if (!own) {
         const seen = packedSeen(pg, q.who);
-        return seen ? say('case', q.who, seen.packed) : {};
+        return seen ? say('case', q.who, seen.packed) : say('dunno', q.who, 'case');
       }
       if (me.locks) return luck(pg, 'locks|' + q.from) < 0.85 ? say('locks', pg.id, true) : say('case', pg.id, true);
+      if (told(pg) || alibi(pg, w)) return say('locks', pg.id, true);
       if (!me.packed) return say('case', pg.id, false);
       return luck(pg, 'case|' + q.from) < 0.4 + 0.3 * t.nerve ? say('locks', pg.id, true) : say('case', pg.id, false);
     }
@@ -120,7 +124,7 @@ export function answer(pg, mind, w, q) {
       return own ? say('short', pg.id, short(pg) > 0) : {};
     case 'means': {
       const m = mind[q.who];
-      return m && m.signed > 0.45 ? say('means', q.who, q.from) : {};
+      return m && m.signed > 0.45 ? say('means', q.who, q.from) : say('dunno', q.who, 'means');
     }
     case 'blame': {
       const e = troubles(pg).find((x) => x.key === q.key);

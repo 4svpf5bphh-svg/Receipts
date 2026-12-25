@@ -66,9 +66,9 @@ function sit(q, back) {
   ask({
     place: 'garageCar', h: cap(he(mate)) + '’s got your money for the coffees', lines: ['If ' + he(mate) + ' goes in, you’ll be on your own out here for as long as it takes to fill two cups.'], back,
     options: [
-      { v: 'wait', t: 'Wait for ' + him(mate), hint: 'In the dark it’s easy to mistake a coat for somebody in the back' },
+      { v: 'wait', t: 'Wait for ' + him(mate) },
       { v: 'ring', t: 'Walk over to the phone', hint: c.signed ? 'There’s $' + q.value + ' in the car' : 'It’s only any use to somebody who has signed' },
-      { v: 'leave', t: 'Drive off without ' + him(mate), hint: 'You can say that you thought ' + he(mate) + ' was in the back. ' + cap(he(mate)) + '’ll probably miss the next show' },
+      { v: 'leave', t: 'Drive off without ' + him(mate), hint: 'You can say that you waited, and ' + he(mate) + ' never came out. ' + cap(he(mate)) + '’ll probably miss the next show' },
       { v: 'break', t: 'Do something to the car', hint: 'Neither of you will get far. Cars do that' }
     ],
     done: (v) => (v === 'ring' ? phone(q, () => sit(q, back)) : done(0, { does: v }))

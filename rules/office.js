@@ -1,6 +1,6 @@
 // The booker, who travels with them, and the owner, who doesn't. He wants the company gone. She wants it kept.
 import { SHOWS, T } from './table.js';
-import { ahead, change, fell, foeOf, note, seatOf, secret, shuffle, throwFor, topOf, trust } from './state.js';
+import { ahead, change, fell, foeOf, here, note, seatOf, secret, shuffle, throwFor, topOf, trust } from './state.js';
 import { caseContents } from './shop.js';
 
 const jobGoing = (S) => !S.gone;
@@ -37,14 +37,14 @@ export function refuse(S, id) {
   change(S, p, 'office', T.office.refused, 'refused');
   note(S, [id], 'saidNo', { night: p.night });
 }
-// If the night that he named has come off after all, he names the next one.
+// If the night that he named has come off after all, he names the next one. Once you've given the money back, he has finished with you.
 export function rename(S) {
   if (!jobGoing(S)) return;
   for (const p of S.seats) {
     if (!p.signed || p.owned || p.night !== S.day || fell(S, p.night)) continue;
     const next = ahead(S).find((d) => !fell(S, d));
     p.night = next || p.night;
-    note(S, [p.id], 'renamed', { night: next || 0 });
+    note(S, [p.id], 'renamed', { night: next || 0, away: !here(S).includes(p.id) });
     secret(S, 'renamed', { who: p.id, night: next || 0 });
   }
 }
@@ -136,18 +136,21 @@ export function inspections(S) {
   for (const who of new Set(calls.map((c) => c.who))) {
     const by = calls.filter((c) => c.who === who).map((c) => c.by),
       p = seatOf(S, who),
-      packed = caseContents(S, p, 'owner');
-    note(S, 'all', 'opened', { by, who, packed });
-    if (packed) {
+      packed = caseContents(S, p, 'owner'),
+      // Somebody who really has been locked out has got the solicitor's letter to prove it. Then it's only a case.
+      letter = packed && p.locks,
+      caught = packed && !letter;
+    note(S, 'all', 'opened', { by, who, packed, letter });
+    if (caught) {
       p.known = true;
-      if (!p.locks) p.packed = 0;
+      p.packed = 0;
       change(S, p, 'word', T.word.caught, 'caught');
     }
     for (const id of by) {
       const q = seatOf(S, id);
-      if (packed) q.caughtFor.push(who);
-      change(S, q, 'word', packed ? T.word.right : T.word.cleared, packed ? 'right' : 'wrong');
-      if (packed) {
+      if (caught) q.caughtFor.push(who);
+      change(S, q, 'word', caught ? T.word.right : T.word.cleared, caught ? 'right' : 'wrong');
+      if (caught) {
         change(S, q, 'cash', T.reward, 'reward');
         note(S, [id], 'reward', { n: T.reward });
       }

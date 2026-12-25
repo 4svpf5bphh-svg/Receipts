@@ -26,17 +26,19 @@ function people(seed, seats, turn = (list) => list[0], each = () => {}) {
   return t;
 }
 test('a hundred seasons of people doing anything they like all finish, and the sums are right', () => {
-  const ends = new Set();
+  const ends = {};
+  // Seven people doing anything they like hardly ever get as far as the last night, so in half of these five of them know what they're doing.
+  const some = (pg, q) => (['you', 'colt'].includes(pg.id) ? wild() : brain)(pg, q);
   for (let i = 0; i < 100; i++) {
-    const { S, over } = table('any' + i);
+    const { S, over } = table('any' + i, i % 2 ? { brain: some } : {});
     assert.ok(over);
-    ends.add(S.end);
+    ends[S.end] = (ends[S.end] || 0) + 1;
     for (const p of S.seats) for (const k of ['cash', 'arrears', 'slate', 'tinDebt', 'over', 'word']) assert.ok(Number.isInteger(p[k]) && p[k] >= 0, `any${i}: ${p.id} has ${p[k]} ${k}`);
     assert.ok(S.tin >= 0 && S.lid >= 0 && S.bank >= 0);
     assert.equal(S.end === 'folded', S.fell.length >= T.fold);
     assert.ok(S.fell.every((f) => BIG.includes(f.day)));
   }
-  assert.ok(ends.size > 1);
+  assert.ok(ends.over > 5 && ends.folded > 5, JSON.stringify(ends));
 });
 test('it makes no difference who answers first when everybody answers at once', () => {
   for (const seed of ['order1', 'order2', 'order3']) assert.equal(state(people(seed, ['you', 'vic', 'birdie'])), state(people(seed, ['you', 'vic', 'birdie'], (list) => list.at(-1))));

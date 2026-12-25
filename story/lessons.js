@@ -48,8 +48,8 @@ export const help = () => [
   ['The tin, the truck and the shirt', 'Whoever isn’t wrestling has one. You vote on the tin. The two on top choose the referee. The booker gives the keys to whoever’s left.'],
   ['The booker', 'He decides who wrestles whom, who wins and who drives the truck. He’s kind to people who do as they’re told. If somebody has signed, he might put them in with whoever’s on top tomorrow.'],
   ['Sore places', 'A bad landing on somewhere that’s already sore, and you miss the next show. It only mends if you’ve got a bed to yourself on a night when you haven’t wrestled.'],
-  ['The owner', 'One call each, from show ' + T.garage + '. She’ll have one case opened in front of everybody in the morning. If you’ve used it on her, you can’t ring the National.'],
-  ['Being found out', 'If court says that you signed, or your case is opened and it’s packed, everybody thinks you did it. After that, it’s no help to you if the company goes under.'],
+  ['The owner', 'One call each, from show ' + T.garage + '. She’ll have one case opened in front of everybody in the morning. If you’ve used it on her, you can’t ring the National. A packed case isn’t always what it looks like. Somebody who really has been locked out of their house can prove it.'],
+  ['Being found out', 'If court says that you signed, or your case is opened and you can’t explain why it’s packed, everybody knows. After that, it’s no help to you if the company goes under.'],
   ['Owning up', 'If you’ve signed, you can say so before the last night. Give the money back and take a place in Loser Leaves Town. If too many own up together, draw lots. Win it and she tears your name off the letter.'],
   ['Money', 'Someone wants paying before shows 4, 6 and 9. Miss a payment and you miss the show. It costs another $' + T.late + '. You can borrow from the tin if whoever has it says yes, or from the booker, who’ll want a favour.']
 ];

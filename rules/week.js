@@ -94,10 +94,11 @@ export const canHold = (S, n = S.next) => {
   return ok.length ? ok : n.free;
 };
 export const shut = (p, day) => p.barred || p.alone >= day;
-export function count(S, names, label, eligible = []) {
+// Most names first. If two are level, it's whoever is trusted more, unless it isn't something that you'd want.
+export function count(S, names, label, { eligible = [], worst = false } = {}) {
   const tally = Object.fromEntries(eligible.map((id) => [id, 0]));
   for (const id of Object.values(names)) if (id) tally[id] = (tally[id] || 0) + 1;
-  return lot(S, Object.keys(tally), label).sort((a, b) => tally[b] - tally[a] || seatOf(S, b).word - seatOf(S, a).word);
+  return lot(S, Object.keys(tally), label).sort((a, b) => tally[b] - tally[a] || (seatOf(S, b).word - seatOf(S, a).word) * (worst ? -1 : 1));
 }
 // The tin goes to whoever has the most names. The two on top choose the shirt, and whoever is left has the truck.
 export function giveJobs(S, tins, shirts) {

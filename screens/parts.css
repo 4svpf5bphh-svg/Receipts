@@ -113,6 +113,7 @@
 .hands .mug u{display:none}
 .hands b{display:block;font:18px/1.05 var(--g);color:var(--dim)}
 .hands .up b{color:var(--lamp)}
+.hands .mug u{display:none}
 .jury{display:grid;gap:8px}
 .jury p{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px}
 .jury b{font:20px/1 var(--g);color:var(--lamp)}

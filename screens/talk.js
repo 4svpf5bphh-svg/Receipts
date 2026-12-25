@@ -54,7 +54,7 @@ export function reply(id, h, lines, extra = '') {
   draw(face(id, (h ? '<p class="sub">' + h + '</p>' : '') + ps(lines, 'say')) + extra + btn('on', 'Go on'), { on: again(id) }, 'steps low');
 }
 // There's no point in asking the same thing twice in a day. You'd get the same answer.
-const asked = (pg, id, k, who = id) => pg.log.some((e) => e.day === pg.day && e.by === id && e.to === 'you' && (e.k === 'silent' ? e.about === k && e.who === who : e.k === 'claim' && e.c.who === who && (e.c.k === k || (k === 'case' && e.c.k === 'locks'))));
+const asked = (pg, id, k, who = id) => pg.log.some((e) => e.day === pg.day && e.by === id && e.to === 'you' && (e.k === 'silent' ? e.about === k && e.who === who : e.k === 'claim' && e.c.who === who && (e.c.k === k || (k === 'case' && e.c.k === 'locks') || (e.c.k === 'dunno' && e.c.v === k))));
 function questions(pg, id) {
   const m = matchOf(pg.tonight, id),
     due = Object.keys(T.due).map(Number).find((d) => d >= pg.day);
@@ -82,7 +82,7 @@ const asksBlame = (id) => ask({ h: 'What about?', back: () => asks(id), options:
 function send(id, { k, who = id, key }) {
   const before = about(page(), k, who);
   answer(0, { to: id, ask: { k, who, ...(key != null ? { key } : {}) } });
-  const subject = (e) => e.k === 'silent' || (e.c && (k === 'case' ? ['case', 'locks'] : [k]).includes(e.c.k) && (k === 'blame' ? e.c.key === key : e.c.who === who));
+  const subject = (e) => e.k === 'silent' || (e.c && (e.c.k === 'dunno' ? e.c.v === k : (k === 'case' ? ['case', 'locks'] : [k]).includes(e.c.k)) && (k === 'blame' ? e.c.key === key : e.c.who === who));
   const [e] = app.game.take((x) => ['claim', 'silent'].includes(x.k) && x.by === id && x.to === 'you' && x.day === page().day && subject(x));
   save();
   const q = '“' + (k === 'blame' ? asking(troubles(page()).find((x) => x.key === key)) : question(k, id, who)) + '”';
@@ -166,7 +166,7 @@ export function wants(q) {
     draw(face(id, '<p class="sub">You say, “' + fact(c, 'you', id) + '”</p>' + ps([ack(page(), id)], 'say')) + btn('on', 'Go on'), { on: day }, 'steps low');
   };
   choose({
-    k: q.k, who: q.who === 'you' || e ? 'you' : q.who, to: id, key: q.key, h: '', label: '', done: picked, foot: foot,
+    k: q.k, who: q.who === 'you' || e ? 'you' : q.who, to: id, key: q.key, h: '', label: '', asked: true, done: picked, foot: foot,
     acts: { quiet: () => (answer(q.id, {}), app.game.take((x) => x.k === 'silent' && x.by === 'you'), save(), day()), later: () => later(q) }, more: opening
   });
   return back;

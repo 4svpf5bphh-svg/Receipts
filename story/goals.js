@@ -22,7 +22,7 @@ export const aimPitch = (a) =>
 const targets = {
   climber: () => 'Have the belt when the season ends, or drive off with it in the car.',
   outlaw: () => 'Win ' + num(T.outlaw) + ' matches that you were booked to lose.',
-  receipt: (x) => 'Any one of these. Take ' + him(x) + ' to court and have ' + him(x) + ' found guilty. Have ' + his(x) + ' packed case opened by the owner. Leave ' + him(x) + ' at a garage. Or see ' + him(x) + ' lose Loser Leaves Town, with your vote.',
+  receipt: (x) => 'Any one of these. Take ' + him(x) + ' to court and have ' + him(x) + ' found guilty. Have the owner catch ' + him(x) + ' with ' + his(x) + ' case packed. Leave ' + him(x) + ' at a garage. Or see ' + him(x) + ' lose Loser Leaves Town, with your vote.',
   kingmaker: (x) => cap(he(x)) + ' has to win a match with the belt on it, from ' + the(T.crown) + ' on, and you need a hand in it. Lose to ' + him(x) + ', count it, or do a deal with ' + him(x) + ' that day.',
   shepherd: (x) => 'Give ' + him(x) + ' $' + T.fund + ' before the end, and see that ' + he(x) + ' owes nobody anything on New Year’s Night.',
   lastrun: () => 'Be on top of a big night. Both of you go big, both of you land it, and it ends as booked with nobody leaning on anybody.',

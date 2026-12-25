@@ -81,12 +81,13 @@ export function signings(S) {
 export function nights(S) {
   return BIG.filter((d) => S.nights.some((n) => n.day === d) || S.fell.some((f) => f.day === d)).map((day) => {
     const f = S.fell.find((x) => x.day === day);
-    const asked = S.seats.filter((p) => {
-      const back = events(S, 'ownedUp').find((e) => e.who === p.id);
-      if (back && (back.day < day || (back.day === day && !back.afterShow))) return false;
-      return p.signed && (p.first === day || secrets(S, 'renamed').some((e) => e.who === p.id && e.night === day));
-    }).map((p) => p.id);
-    if (!f) return { day, ok: true, h: cap(the(day)) + ' came off', lines: [asked.length ? names(asked) + ' had signed to see that it didn’t.' : 'Nobody had signed for that one.'] };
+    // Somebody who had owned up by then wasn't doing it for him any more.
+    const paid = S.seats.filter((p) => p.signed && (p.first === day || secrets(S, 'renamed').some((e) => e.who === p.id && e.night === day))),
+      out = (p) => p.owned && p.owned <= day,
+      asked = paid.filter((p) => !out(p)).map((p) => p.id),
+      sorry = paid.filter((p) => out(p) && p.first === day).map((p) => p.id);
+    const gave = sorry.length ? names(sorry) + ' had signed for that one, and then owned up.' : '';
+    if (!f) return { day, ok: true, h: cap(the(day)) + ' came off', lines: [asked.length ? names(asked) + ' had signed to see that it didn’t.' : gave || 'Nobody had signed for that one.'] };
     const e = causeOf({ log: events(S, 'trouble') }, f),
       by = e && secrets(S, 'cause').find((c) => c.key === e.key)?.culprit,
       x = f.who[0],
@@ -96,7 +97,7 @@ export function nights(S) {
         const gone = events(S, 'gone').find((g) => g.day === day - 1 && f.who.includes(g.mate));
         if (gone) return N(gone.id) + ' left ' + obj(gone.mate) + ' at the garage and went to the National.';
         if (!e) return names(f.who) + ' missed the bell.';
-        if (e.job === 'left') return by ? N(by) + ' drove off without ' + obj(e.victim) + ' on purpose.' + crook(by) : N(e.near[0]) + ' really did think that ' + he(e.victim) + ' was in the back.';
+        if (e.job === 'left') return by ? N(by) + ' drove off without ' + obj(e.victim) + ' on purpose.' + crook(by) : N(e.near[0]) + ' really did wait. ' + N(e.victim) + ' had come out of the other door.';
         return by ? N(by) + ' did something to the car.' + crook(by) : 'It was only the car. Nobody had touched it.';
       },
       hurt: () => {
@@ -111,7 +112,7 @@ export function nights(S) {
       home: () => names(f.who) + ' went home for the day.' + (seat(S, x).signed ? crook(x) : ' ' + cap(he(x)) + ' just wanted to be at home.'),
       gone: () => N(x) + ' had gone to the National, and ' + his(x) + ' name was on it.'
     }[f.why];
-    return { day, ok: false, h: cap(the(day)) + ' fell through', lines: [(true_ ? true_() : '') + (asked.length ? ' ' + names(asked) + ' had been paid for that one.' : '')] };
+    return { day, ok: false, h: cap(the(day)) + ' fell through', lines: [(true_ ? true_() : '') + (asked.length ? ' ' + names(asked) + ' had been paid for that one.' : gave && ' ' + gave)] };
   });
 }
 // Things that somebody meant, which everybody thought were bad luck.
@@ -145,6 +146,7 @@ function truthAbout(S, c) {
   if (c.k === 'sore') return 'It wasn’t.';
   if (c.k === 'case') return c.v ? 'It wasn’t.' : 'It was.';
   if (c.k === 'locks') return 'Nobody had changed anything.';
+  if (c.k === 'dunno') return cap(he(c.who)) + ' had.';
   if (c.k === 'took') return c.v ? 'It was all there.' : cap(he(c.who)) + ' had.';
   return '';
 }

@@ -7,6 +7,7 @@ import { N, his, names } from '../story/people.js';
 const rows = (list) => '<div class="rows">' + list.map(([a, b]) => '<p><span>' + a + '</span><b>' + b + '</b></p>').join('') + '</div>';
 const hands = (e, day) =>
   '<div class="hands">' + Object.keys(e.up).map((id, i) => '<p class="' + (e.up[id] ? 'up' : 'down') + '">' + mug(id) + '<span><b>' + N(id) + ' · ' + (e.up[id] ? 'Bank it' : 'Leave it') + '</b>' + why(i, e.why[id], day) + '</span></p>').join('') + '</div>';
+const tally = (list) => '<div class="hands">' + list.map(([id, by]) => '<p>' + mug(id) + '<span><b>' + N(id) + ' · ' + by.length + '</b>' + names(by) + '</span></p>').join('') + '</div>';
 const jury = (h) =>
   '<div class="jury">' + [['Guilty', true], ['Not guilty', false]].map(([t, up]) => { const ids = Object.keys(h).filter((id) => h[id] === up); return '<p><b>' + t + '</b><span>' + (ids.length ? ids.map((id) => mug(id)).join('') : 'Nobody') + '</span></p>'; }).join('') + '</div>';
 const cars = (e) =>
@@ -20,7 +21,7 @@ export function body(s) {
     (s.who ? face(s.who, text) : s.item ? '<div class="who">' + item(s.item, 'big') + '<div>' + text + '</div></div>' : text) +
     (s.who && s.item ? '<div class="extra">' + item(s.item, 'big') + '</div>' : '') +
     (s.mugs?.length ? '<div class="mugs">' + s.mugs.map((id) => mug(id)).join('') + '</div>' : '') +
-    (s.votes ? hands(s.votes, s.votes.day) : '') + (s.hands ? jury(s.hands) : '') + (s.pairs ? cars(s.pairs) : '') + (s.things ? things(s.things) : '') + (s.rows ? rows(s.rows) : '')
+    (s.votes ? hands(s.votes, s.votes.day) : '') + (s.tally ? tally(s.tally) : '') + (s.hands ? jury(s.hands) : '') + (s.pairs ? cars(s.pairs) : '') + (s.things ? things(s.things) : '') + (s.rows ? rows(s.rows) : '')
   );
 }
 export async function play(list, then) {
@@ -35,7 +36,7 @@ export async function play(list, then) {
   if (s.sound) snd.signal(s.sound);
   call(s.call, s.hit || s.bad || (s.call && s.votes));
   if (s.beats) return match(s, on);
-  draw(body(s) + btn('on', s.go || 'Go on'), { on }, s.votes || s.pairs ? 'steps' : 'low');
+  draw(body(s) + btn('on', s.go || 'Go on'), { on }, s.votes || s.pairs || s.tally ? 'steps' : 'low');
 }
 // The bell, the landings and the count. How long each line takes only depends on how long it is to read.
 function match(s, then) {

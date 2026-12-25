@@ -5,7 +5,7 @@ import { reasons as past } from '../rules/record.js';
 import { WHY } from '../rules/after.js';
 import { lastNight, the, town } from '../story/calendar.js';
 import { charges as named } from '../story/court.js';
-import { vow } from '../story/deals.js';
+import { off, vow } from '../story/deals.js';
 import { tag } from '../story/hub.js';
 import { reasons } from '../story/tin.js';
 import { N, cap, he, him, names, obj } from '../story/people.js';
@@ -26,8 +26,7 @@ export function when(q) {
     done: (d) => done(0, { day: d })
   });
 }
-const promised = (pg, terms, eligible) => pg.deals.filter((d) => d.day === pg.day).flatMap((d) => [[d.a, d.b, d.give], [d.b, d.a, d.want]].flatMap(([a, b, list]) =>
-  a === 'you' ? list.filter((k) => terms.includes(k)).map((k) => eligible && !eligible.includes(b) ? N(b) + ' isn’t on the list. Your promise to name ' + him(b) + ' is off.' : vow(a, b, k)) : []));
+const promised = (pg, terms) => pg.deals.filter((d) => d.day === pg.day).flatMap((d) => [[d.a, d.b, d.give], [d.b, d.a, d.want]].flatMap(([a, b, list]) => (a === 'you' ? list.filter((k) => terms.includes(k)).map((k) => vow(a, b, k) + (d.fate[a + k] === 'lapsed' && off[k] ? ' ' + off[k](b) : '')) : [])));
 export function count(q) {
   const pg = page(),
     a = { bank: false, why: null, tin: null, shirt: null, pay: [], sue: null };
@@ -98,8 +97,7 @@ export function pair(q) {
   const pg = page(),
     level = q.pairs.map((p, i) => ({ v: i, t: names(p).replace(' and ', ' v '), hint: 'They’ve beaten each other once each' }));
   const one = (back) =>
-    people({ place: 'votes', h: 'Loser Leaves Town', lines: [q.sure.length ? names(q.sure) + ' owned up, so ' + (q.sure[0] === 'you' ? 'you’re' : he(q.sure[0]) + '’s') + ' in it. Who goes in with ' + him(q.sure[0]) + '?' : 'Whoever loses goes home, and doesn’t come back. Who do you want in it?'], back, ids: q.free,
-      line: (id) => pg.here.includes(id) ? '' : 'back for the match', tag: (id) => tag({ ...pg, tonight: null }, id), done: (who) => done(0, { who }) });
+    people({ place: 'votes', h: 'Loser Leaves Town', lines: [q.sure.length ? names(q.sure) + ' owned up, so ' + (q.sure[0] === 'you' ? 'you’re' : he(q.sure[0]) + '’s') + ' in it. Who goes in with ' + him(q.sure[0]) + '?' : 'Whoever loses goes home, and doesn’t come back. Who do you want in it?'], back, ids: q.free, tag: (id) => tag({ ...pg, tonight: null }, id), line: (id) => (pg.here.includes(id) ? '' : 'has gone home, and can’t argue'), done: (who) => done(0, { who }) });
   if (q.sure.length || !level.length) return one();
   const list = () => ask({ place: 'votes', h: 'Loser Leaves Town', lines: ['Pick a pair or write one name. The two with the most votes wrestle on ' + lastNight() + '. Whoever loses goes home.'], options: [...level, { v: 'who', t: 'Somebody else', hint: 'Pick one person' }], done: (v) => (v === 'who' ? one(list) : done(0, { pair: v })) });
   list();

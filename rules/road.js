@@ -2,7 +2,7 @@
 import { SHOWS, T, price } from './table.js';
 import { ahead, change, fell, here, lot, note, sealed, seatOf, secret, throwFor, topOf, trouble, trust } from './state.js';
 import { readyNights } from './office.js';
-import { settleWhere } from './deals.js';
+import { neverMind, settleWhere } from './deals.js';
 import { recast } from './week.js';
 
 // The two who are on top tomorrow. Whoever has more fans is asked first.
@@ -55,6 +55,7 @@ export function* cars(S) {
   S.tonight.cars = cars;
   S.nights.at(-1).cars = { ...cars };
   settleWhere(S, ['ride'], (a, b) => (cars[a] === b ? true : (got[a]?.want || [])[0] === b ? 'lapsed' : (got[b]?.want || [])[0] === a ? false : 'lapsed'));
+  neverMind(S);
   note(S, 'all', 'cars', { pairs: Object.entries(cars).filter(([a, b]) => a < b), alone: solo });
 }
 
@@ -88,15 +89,15 @@ export function* garage(S) {
   for (const [id, mate] of Object.entries(c)) asks[id] = { ask: 'garage', mate, ...ready(S, id, mate) };
   const got = yield* sealed(S, 'garage', asks);
   const says = (id) => (['in', 'wait', 'leave', 'break', 'ring'].includes(got[id]?.does) ? got[id].does : 'in');
-  // Somebody who only meant to wait can still drive off without you. They look round, and there's a coat on the back seat.
-  const forgot = (id) => says(id) === 'wait' && says(c[id]) === 'in' && throwFor(S, 'forgot|' + id) < T.forgot;
-  const does = (id) => (forgot(id) ? 'leave' : says(id));
+  // The café has two doors. Somebody can wait outside one of them all night, and lose whoever comes out of the other.
+  // It's never anybody's choice that's undone: whoever is waiting did wait.
+  const missed = (id) => says(c[id]) === 'in' && (says(id) === 'wait' || (says(id) === 'in' && lot(S, [id, c[id]], 'first')[0] === id)) && throwFor(S, 'doors|' + id) < T.doors;
   const late = new Set();
   // Cars break down. So do people who don't want to be somewhere.
   for (const id of here(S)) {
     const mate = c[id] || null;
     if (mate && mate < id) continue;
-    const by = [id, mate].find((x) => x && does(x) === 'break' && does(c[x]) === 'in') || null;
+    const by = [id, mate].find((x) => x && says(x) === 'break' && says(c[x]) === 'in') || null;
     if (!by && throwFor(S, 'car|' + id) >= (mate ? T.breakdown : T.push)) continue;
     for (const x of [id, mate]) if (x) {
       seatOf(S, x).late = S.day + 1;
@@ -104,39 +105,39 @@ export function* garage(S) {
     }
     trouble(S, 'car', [id, mate], by, { late: [id, mate].filter(Boolean) });
   }
-  const callers = [];
+  const callers = [],
+    cups = [];
   for (const [id, mate] of Object.entries(c)) {
-    const mine = does(id),
-      his = does(mate),
+    const mine = says(id),
+      his = says(mate),
       p = seatOf(S, id);
     if (late.has(id)) continue;
     if (his === 'in') {
-      if (mine === 'in') {
-        trust(p, mate, T.trust.coffee);
-        if (id < mate) note(S, [id, mate], 'bothIn', { a: id, b: mate });
-      }
-      if (mine === 'leave') {
+      if (mine === 'in') trust(p, mate, T.trust.coffee);
+      if (mine === 'leave' || missed(id)) {
         seatOf(S, mate).late = S.day + 1;
         late.add(mate);
         trust(seatOf(S, mate), id, T.trust.left);
-        p.caughtFor.push(mate);
-        trouble(S, 'left', [id], forgot(id) ? null : id, { victim: mate });
-      }
-      if (mine === 'ring') callers.push(id);
-      if (mine === 'wait') note(S, [id, mate], 'coffee', { by: mate, to: id });
+        if (missed(id)) note(S, [id], 'waited', { for: mate, in: mine === 'in' });
+        else p.caughtFor.push(mate);
+        trouble(S, 'left', [id], missed(id) ? null : id, { victim: mate });
+      } else if (mine === 'ring') callers.push(id);
+      else cups.push([mate, id]);
     } else if (mine === 'in') trust(p, mate, T.trust.coffee);
     else if (id < mate) {
       note(S, [id, mate], 'stayed', { a: id, b: mate });
       for (const [x, y] of [[id, mate], [mate, id]]) trust(seatOf(S, x), y, T.trust.stayed);
     }
   }
-  // The calls are simultaneous. Take the price and eligibility before anybody leaves.
+  // The calls are simultaneous. Take the price and what's in the car before anybody leaves.
   const calls = lot(S, callers, 'phone').map((id) => ({ id, mate: c[id], ...ready(S, id, c[id]), ...haul(S, id, c[id], S.tin) }));
-  for (const call of calls) phone(S, call);
+  for (const call of calls) if (!phone(S, call)) cups.push([call.mate, call.id]);
+  for (const [by, to] of cups) if (!late.has(by) && !late.has(to)) note(S, [by, to], 'coffee', { by, to });
   if (S.fell.length < T.fold && (late.size || S.gone)) recast(S);
 }
+// Has the call been made? If it hasn't, nobody saw anything.
 function phone(S, { id, mate, checks, price: ask, cargo, value }) {
-  if (!Object.values(checks).every(Boolean)) return;
+  if (!Object.entries(checks).every(([k, ok]) => ok || k === 'enough')) return false;
   const p = seatOf(S, id);
   p.called = true;
   secret(S, 'phone', { who: id, mate, value, price: ask, late: !!S.gone });
@@ -144,7 +145,7 @@ function phone(S, { id, mate, checks, price: ask, cargo, value }) {
   if (S.gone || value + p.cash < ask) {
     note(S, [id], 'noJob', { why: S.gone ? 'gone' : 'short', value, price: ask });
     note(S, [mate], 'atPhone', { who: id });
-    return;
+    return true;
   }
   Object.assign(S, { gone: id, left: mate, cargo, value });
   // If the car's a bit short, they'll take the rest out of your pocket.
@@ -165,4 +166,5 @@ function phone(S, { id, mate, checks, price: ask, cargo, value }) {
     note(S, 'all', 'fell', { night: day, n: S.fell.length, why: 'gone', who: [id], a: x.a, b: x.b });
   }
   if (S.fell.length >= T.fold) S.end = 'folded';
+  return true;
 }

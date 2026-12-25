@@ -41,7 +41,7 @@ export const asking = (e) => ({ ring: 'Did ' + obj(e.near[0]) + ' mean to hurt '
 const saw = {
   sight: (e) => Poss(e.who) + ' case is packed. You had to move it.',
   room: (e) => 'You shared a room. ' + (e.packed == null ? 'There was a padlock on ' + his(e.who) + ' case.' : e.packed ? cap(his(e.who)) + ' case was packed.' : cap(his(e.who)) + ' case wasn’t packed.'),
-  opened: (e) => 'The owner had ' + poss(e.who) + ' case opened. It ' + (e.packed ? 'was packed.' : 'wasn’t packed.'),
+  opened: (e) => 'The owner had ' + poss(e.who) + ' case opened. It ' + (e.letter ? 'was packed, and ' + he(e.who) + ' had the solicitor’s letter.' : e.packed ? 'was packed.' : 'wasn’t packed.'),
   atOffice: (e) => 'You saw ' + him(e.who) + ' coming out of the booker’s office.',
   lidOff: (e) => 'You saw ' + him(e.who) + ' with the lid off the tin.',
   ownedUp: (e) => cap(he(e.who)) + ' owned up to signing.',

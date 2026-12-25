@@ -29,7 +29,7 @@ function morning(pg, events, out) {
     if (e.k === 'banked') Object.assign(out.at(-1), { lines: [...out.at(-1).lines, tin.banked(e)] });
     if (e.k === 'opened') {
       out.push({ place: 'locker', item: e.packed ? 'packed' : 'case', h: 'The owner wants a case opened', lines: [office.opened(e)], go: 'Open it' });
-      out.push({ place: 'locker', item: e.packed ? 'packed' : 'case', call: e.packed ? 'It’s packed' : '', h: e.packed ? 'It’s packed' : 'It isn’t packed', lines: [office.contents(e.who, e.packed).join(' '), office.openedEnd(e)] });
+      out.push({ place: 'locker', item: e.packed ? 'packed' : 'case', call: e.packed && !e.letter ? 'It’s packed' : '', h: e.letter ? 'It’s packed, and there’s a letter' : e.packed ? 'It’s packed' : 'It isn’t packed', lines: [office.contents(e.who, e.packed).join(' '), office.openedEnd(e)] });
     }
     if (e.k === 'reward') out.push({ place: 'locker', item: 'receipt', h: 'An envelope', lines: [office.reward(e.n)] });
     if (e.k === 'sight') out.push({ place: 'car', who: e.who, item: 'packed', h: Poss(e.who) + ' case', lines: [one([N(e.who) + ' needs both hands to get ' + his(e.who) + ' case down the stairs.', 'You move ' + poss(e.who) + ' case to get to yours. It doesn’t want to move.', N(e.who) + ' puts ' + his(e.who) + ' case in the car, and the back of the car goes down.', Poss(e.who) + ' case is by the door already. The straps are done up to the last hole.'], e.who + pg.day), 'It’s packed.'] });
@@ -43,7 +43,7 @@ const day = {
   tinLoan: (e) => [e.by, e.to].includes('you') && e.quiet && { place: 'tin', who: face(e.by) || face(e.to), h: '$' + e.n + ' out of the tin', lines: [e.to === 'you' ? tin.lent.yes(e) : tin.loan(e)] },
   gift: (e) => e.who === 'you' && { place: 'locker', who: e.by, item: e.item === 'tape' ? 'tape-slow' : e.item, h: 'A present', lines: [shop.gift(e)] },
   ownedUp: (e, pg) => ({ place: 'court', who: face(e.who), call: N(e.who) + ' signed', h: N(e.who) + ' ' + v(e.who, 'owns', 'own') + ' up', lines: [court.ownedUp(e, pg.log.find((x) => x.k === 'returned'))] }),
-  renamed: (e) => ({ place: 'office', who: 'office', h: e.night ? 'It’s ' + the(e.night) + ' now' : 'Nothing left to ruin', lines: [office.renamed(e.night)] }),
+  renamed: (e) => ({ place: 'office', who: 'office', h: e.night ? 'It’s ' + the(e.night) + ' now' : 'Nothing left to ruin', lines: [office.renamed(e.night, e.away)] }),
   signed: () => null
 };
 function posters(pg, e, out) {
@@ -71,10 +71,12 @@ const roads = {
     const mate = pg.tonight.cars.you || null;
     return { place: 'carnight', sub: 'The cars', h: mate ? 'You’re with ' + obj(mate) : pg.here.includes('you') ? 'You’re on your own' : 'The cars', pairs: e, lines: pg.here.includes('you') ? [road.wheel(pg, mate)] : [] };
   },
-  coffee: (e) => ({ place: 'garageCar', who: e.to === 'you' ? e.by : e.to, h: 'Two coffees', lines: [e.to === 'you' ? road.cameBack(e.by) : road.youWent(e.to)] }),
-  bothIn: (e) => {
-    const who = e.a === 'you' ? e.b : e.a;
-    return { place: 'garage', who, h: 'Two coffees', lines: [road.bothIn(who)] };
+  // If you both went in, that's one story and not two.
+  coffee: (e, pg) => {
+    const you = e.by === 'you',
+      who = you ? e.to : e.by,
+      both = pg.log.some((x) => x.k === 'coffee' && x.day === e.day && x.by === e.to && x.to === e.by);
+    return both && you ? null : { place: 'garageCar', who, h: 'Two coffees', lines: [(both ? road.bothIn : you ? road.youWent : road.cameBack)(who)] };
   },
   stayed: (e) => ({ place: 'garageCar', who: e.a === 'you' ? e.b : e.a, h: 'Neither of you gets out', lines: [road.bothSat()] }),
   noJob: (e) => ({ place: 'phone', h: 'No job', call: 'Engaged', lines: [road.noJob(e)] }),
@@ -97,9 +99,16 @@ function stranded(e, pg, out) {
   if (e.job === 'car') {
     if (e.near.includes('you')) out.push({ place: 'garage', h: 'You’re not getting there tonight', who: e.near.find((x) => x !== 'you'), lines: [road.brokenYou(e), road.nextShow(big)] });
     else out.push({ place: 'garage', mugs: e.near, h: names(e.near) + ' won’t be there tomorrow', lines: [road.brokeDown(e)] });
-  } else if (e.victim === 'you') out.push({ place: 'garage', call: 'Left behind', who: e.near[0], h: N(e.near[0]) + ' drove off', lines: [road.leftYou[e.near[0]], road.nextShow(big)] });
-  else if (e.near[0] === 'you') out.push({ place: 'mirror', who: e.victim, h: 'You drove off without ' + obj(e.victim), lines: [road.mirror[e.victim], cap(he(e.victim)) + ' won’t be at tomorrow’s show, unless somebody stops for ' + him(e.victim) + '.'] });
-  else out.push({ place: 'garage', mugs: [e.near[0], e.victim], h: N(e.near[0]) + ' drove off without ' + obj(e.victim), lines: ['“I thought that ' + he(e.victim) + ' was in the back,” says ' + obj(e.near[0]) + '. ' + N(e.victim) + ' has rung the hall from Fallow Cross. ' + cap(he(e.victim)) + ' isn’t laughing.'] });
+    return;
+  }
+  const [by] = e.near,
+    x = e.victim,
+    waited = pg.log.find((w) => w.k === 'waited' && w.day === e.day),
+    miss = cap(he(x)) + ' won’t be at tomorrow’s show, unless somebody stops for ' + him(x) + '.';
+  if (x === 'you') out.push({ place: 'garage', call: 'Left behind', who: by, h: 'You’re on your own', lines: [...road.leftBehind(by, e.day), road.nextShow(big)] });
+  else if (by !== 'you') out.push({ place: 'garage', mugs: [by, x], h: N(by) + ' drove off without ' + obj(x), lines: [road.waited[by] + ' ' + N(x) + ' has rung the motel from Fallow Cross. ' + cap(he(x)) + ' says that ' + he(x) + ' did come out, and there wasn’t a car.'] });
+  else if (waited) out.push({ place: 'garage', who: x, h: N(x) + ' never came out', lines: [road.lostThem(x, e.day, waited.in), miss] });
+  else out.push({ place: 'garageCar', who: x, h: 'You drove off without ' + obj(x), lines: [road.droveOff(x, e.day), miss] });
 }
 function trial(e, pg, out) {
   if (e.k === 'summons') {
@@ -143,11 +152,11 @@ function lines(e, pg, out) {
 }
 function loser(e, out) {
   const who = e.sure.length > 1 ? 'they’re' : e.sure[0] === 'you' ? 'you’re' : e.sure.length ? he(e.sure[0]) + '’s' : '';
-  const rows = (e.order || []).map((id) => [N(id), Object.values(e.votes).filter((vote) => vote.includes(id)).length]);
-  const cut = e.pair.length - e.sure.length;
-  const tie = cut && rows[cut - 1][1] === rows[cut][1];
-  out.push({ place: 'votes', mugs: e.pair, sub: 'Loser Leaves Town', h: names(e.pair), rows,
-    lines: [e.draw ? 'Too many hands went up together. They drew lots for the places left.' : e.sure.length ? names(e.sure) + ' owned up, so ' + who + ' in it.' : 'The two with the most votes go in.', tie ? 'A tie goes on Word. Level on Word, they draw lots.' : '', 'Whoever loses goes home. If you don’t turn up, you’ve lost.'] });
+  const said = {};
+  for (const [id, list] of Object.entries(e.votes)) for (const x of list) (said[x] ||= []).push(id);
+  const tally = Object.entries(said).sort((a, b) => Number(e.pair.includes(b[0])) - Number(e.pair.includes(a[0])) || b[1].length - a[1].length);
+  if (tally.length) out.push({ place: 'votes', tally, h: 'Who goes in the ring?', lines: [e.sure.length ? names(e.sure) + ' owned up, so ' + who + ' in it already.' : 'Everybody has written a name on a bit of paper.', ...(e.level ? ['It’s level. It goes to whoever you all trust less.'] : [])] });
+  out.push({ place: 'votes', mugs: e.pair, call: 'Loser Leaves Town', h: names(e.pair), lines: [...(e.draw ? ['Too many hands went up together. They drew lots for the places left.'] : tally.length ? [] : [names(e.sure) + ' owned up, so ' + who + ' in it.']), 'Whoever loses goes home, and doesn’t come back. If you don’t turn up, you’ve lost.'] });
 }
 // events: whatever has been written down since you last looked. since: the last morning that you've been told about.
 export function news(pg, events, since = pg.day) {

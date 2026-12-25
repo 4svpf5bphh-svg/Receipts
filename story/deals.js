@@ -18,7 +18,7 @@ const mine = {
   name: () => 'I’ll write your name.',
   straight: () => 'I’ll count it straight.',
   ride: () => 'I’ll put you first for the cars.',
-  tin: () => 'I’ll say your name for the tin if you’re on the list.',
+  tin: () => 'If you can have the tin, I’ll say your name.',
   bank: () => 'I’ll put my hand up to bank it.',
   keep: () => 'I’ll say to leave the tin alone.',
   shirt: () => 'I’ll give you the shirt tomorrow.',
@@ -37,7 +37,7 @@ const yours = {
   name: () => 'You write my name.',
   straight: () => 'You count it straight.',
   ride: () => 'You put me first for the cars.',
-  tin: () => 'You say my name for the tin if I’m on the list.',
+  tin: () => 'If I can have the tin, you say my name.',
   bank: () => 'You put your hand up to bank it.',
   keep: () => 'You say to leave the tin alone.',
   shirt: () => 'You give me the shirt tomorrow.',
@@ -70,6 +70,8 @@ export function vow(from, to, k, f) {
     }[base(k)];
   return N(from) + ' said ' + x + '’d ' + d + '.';
 }
+// Somebody was down to wrestle, so they couldn't have had it anyway.
+export const off = { tin: (b) => cap(he(b)) + ' can’t have it, so that’s off.', shirt: (b) => cap(he(b)) + ' can’t have it, so that’s off.' };
 export const fates = { kept: 'Kept it.', broken: 'Didn’t.', unknown: 'Nobody can say if it was kept.', lapsed: 'It never came to it.', pending: '' };
 export const kept = (e) => vow(e.from, e.to, e.term, e.foe) + ' ' + (e.fate === 'kept' ? cap(he(e.from)) + ' did.' : e.fate === 'broken' ? cap(he(e.from)) + (e.term === 'care' ? ' went big on ' + him(e.to) + '.' : ' didn’t.') : fates[e.fate]);
 export const label = (k) => short[k] || short[base(k)] || '$' + cashOf(k) + (k.startsWith('after') ? ' after the show' : k.startsWith('loan') ? ' out of the tin' : ' now');

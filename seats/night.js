@@ -2,10 +2,11 @@
 import { BIG, SHOWS, T } from '../rules/table.js';
 import { sores } from '../rules/state.js';
 import { grievance } from '../rules/court.js';
-import { packedSeen, topMen, troubles } from '../rules/record.js';
+import { excuse, packedSeen, topMen, troubles } from '../rules/record.js';
 import { W } from './temper.js';
 import { always, luck, room, temper } from './read.js';
 import { best, jitter, pledged } from './card.js';
+import { alibi } from './say.js';
 import { boot, dueDay, fare, short } from './want.js';
 
 const top = (list, score) => list.reduce((a, b) => (a == null || score(b) > score(a) ? b : a), null);
@@ -104,9 +105,20 @@ function packs(pg, w) {
   const me = pg.me;
   if (me.locks) return undefined;
   if (!w.leave || me.known) return me.packed ? false : undefined;
+  if (alibi(pg, w)) return true; // they've said that it always is
   const from = Math.max(T.go, w.phase === 'go' ? pg.day : me.night) - T.packed;
   if (pg.day >= from - (always(pg, 'early') < W.packEarly ? 1 : 0)) return true;
   return me.packed ? false : undefined;
+}
+// How sure they are that somebody would be caught, if it was opened in front of everybody. One of them might really have been locked out.
+function caught(pg, m, id) {
+  const seen = packedSeen(pg, id),
+    { said, letter } = excuse(pg, id);
+  if (letter === id) return 0;
+  if (!seen?.packed || pg.day - seen.day >= 4) return m.signed * (pg.day >= 5 ? 0.62 : 0.3);
+  if (letter || pg.me.locks || said === 'open') return 1;
+  const s = m.signed * (said ? 0.25 : 0.45);
+  return s / (0.17 + s);
 }
 function ring(pg, mind, w, q) {
   if (!q.call.length || (w.phase !== 'stay' && !(w.phase === 'stuck' && !pg.gone))) return null;
@@ -114,11 +126,10 @@ function ring(pg, mind, w, q) {
   let who = null,
     most = 0;
   for (const id of q.call) {
-    const seen = packedSeen(pg, id),
-      fresh = seen?.packed && pg.day - seen.day < 4;
-    let p = mind[id].signed * (fresh ? 1 : pg.day >= 5 ? 0.62 : 0.3);
-    if (me.aim === 'receipt' && me.pick === id) p = fresh ? 1.2 : p + 0.1;
-    if (pg.gone) p = me.aim === 'receipt' && me.pick === id && fresh ? 1.2 : 0;
+    let p = caught(pg, mind[id], id);
+    const mine = me.aim === 'receipt' && me.pick === id;
+    if (mine && p) p += p > 0.5 ? 0.2 : 0.1;
+    if (pg.gone && !(mine && p > 0.5)) p = 0;
     p -= 0.05 * mind[id].friend;
     if (p > most) [who, most] = [id, p];
   }

@@ -129,6 +129,6 @@ export function shareOut(S, left) {
       change(S, p, k, -n, 'settled');
     }
   }
-  if (total || left.length) note(S, 'all', 'share', { total, each, left });
+  if (total || left.length) note(S, 'all', 'share', { total, each, left, bank: S.bank, tin: S.tin });
 }
 export const canBank = (S) => !!SHOWS[S.day].bank && S.lid >= T.banking && !!S.next;

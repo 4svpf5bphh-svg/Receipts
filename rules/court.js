@@ -20,8 +20,9 @@ export function charges(pg, who) {
   const p = pg.seats.find((x) => x.id === who);
   return p.owned || p.known || p.alone >= pg.day ? out : [...out, 'signed'];
 }
-// Everything that one person could stand up and say about another. against: is it bad for them?
-export function evidence(pg, who) {
+// Everything that one person could stand up and say about another. against: is it bad for them? A broken promise is only about promises.
+const promises = ['word', 'lent', 'coffee'];
+export function evidence(pg, who, { charge, by } = {}) {
   const out = [],
     add = (kind, against, when, more = {}) => {
       if (!out.some((f) => f.kind === kind && f.v === more.v && f.key === more.key)) out.push({ kind, against, when, ...more });
@@ -39,15 +40,20 @@ export function evidence(pg, who) {
   out.sort((a, b) => Number(b.kind === 'picture') - Number(a.kind === 'picture'));
   const said = [...new Set(nights.values())].filter((v) => v != null);
   if (said.length > 1) out.unshift({ kind: 'twice', against: true, v: said.slice(0, 2).sort((a, b) => a - b), when: pg.day });
-  else if (said.length && said[0] <= pg.day) add('night', !said[0] || pg.fell.some((f) => f.day === said[0]), pg.day, { v: said[0] });
+  // Nobody can say how a night went until it has been.
+  else if (said.length && (said[0] <= pg.day || pg.fell.some((f) => f.day === said[0]))) add('night', !said[0] || pg.fell.some((f) => f.day === said[0]), pg.day, { v: said[0] });
   // And what somebody could make up.
   add('case', true, pg.day, { v: true, made: true });
+  if (charge === 'word') add('word', true, pg.day, { v: 'broken', made: true });
   add('word', false, pg.day, { v: 'kept', made: true });
-  return out.slice(0, 6);
+  return out.filter((f) => (charge !== 'word' || promises.includes(f.kind)) && (by !== pg.id || f.against)).slice(0, 6);
 }
+// Nobody judges themselves. After the shirt it's whoever had the truck, and then whoever had the tin.
 function judgeOf(S, who) {
-  const t = S.tonight;
-  return [t.ref, t.keys, t.tin, ...here(S)].find((id) => id && id !== who && here(S).includes(id));
+  const t = S.tonight,
+    can = (id) => id && id !== who && here(S).includes(id);
+  const why = ['ref', 'keys', 'tin'].find((k) => can(t[k])) || 'left';
+  return { judge: t[why] || here(S).find(can), why, shirt: t.ref || null };
 }
 export function* court(S, calls) {
   const list = lot(S, Object.keys(calls), 'court')
@@ -55,13 +61,15 @@ export function* court(S, calls) {
     .filter((c) => canCall(S, c.by) && c.who !== c.by && here(S).includes(c.who) && charges(page(S, c.by), c.who).includes(c.charge));
   if (!list.length) return;
   const weight = (c) => (c.charge === 'word' ? 10 : 0) + list.filter((x) => x.who === c.who).length;
-  const { by, who, charge } = list.sort((a, b) => weight(b) - weight(a))[0];
+  const [{ by, who, charge }, ...others] = list.sort((a, b) => weight(b) - weight(a));
   seatOf(S, by).sued = true;
   const proof = charge === 'word';
   S.courts.push({ day: S.day, by, who, charge });
-  const judge = judgeOf(S, who);
-  for (const c of list.slice(1)) note(S, [c.by], 'deferred', { who: c.who, charge: c.charge });
-  note(S, 'all', 'summons', { by, who, charge, proof, judge, ref: S.tonight.ref });
+  const chair = judgeOf(S, who),
+    { judge } = chair;
+  note(S, 'all', 'summons', { by, who, charge, proof, ...chair });
+  // It's one case a night. Anybody else who was getting up hasn't used theirs.
+  for (const c of others) note(S, [c.by], 'deferred', { who: c.who, charge: c.charge });
   const room = here(S).filter((id) => id !== who);
   const said = yield* sealed(S, 'plea', { [who]: { ask: 'plead', by, charge, proof, points: room } });
   const plea = ['own', 'point'].includes(said[who]?.plea) ? said[who].plea : 'deny',
@@ -71,7 +79,7 @@ export function* court(S, calls) {
   if (!guilty) {
     const asks = {};
     for (const id of room) {
-      const facts = evidence(page(S, id), who).filter((f) => (id !== by || f.against) && (!proof || f.kind === 'word'));
+      const facts = evidence(page(S, id), who, { charge, by });
       if (facts.length) asks[id] = { ask: 'witness', by, who, charge, proof, facts };
     }
     const testimony = yield* sealed(S, 'hearing', asks);
@@ -160,7 +168,7 @@ export function take(S, k, who, by) {
 export function ownUp(S, id) {
   const p = seatOf(S, id);
   if (!p.signed || p.owned || S.day >= T.last) return false;
-  p.owned = true;
+  p.owned = S.day + (S.nights.at(-1)?.day === S.day ? 1 : 0); // the first night that he hasn't got you for
   const n = Math.min(p.cash, T.sign);
   change(S, p, 'cash', -n, 'ownedUp');
   if (n < T.sign) change(S, p, 'tinDebt', T.sign - n, 'ownedUp');

@@ -1,4 +1,4 @@
-// Wrestlers’ court. The judge had the referee’s shirt tonight, and he has got a towel on his head.
+// Wrestlers’ court. The judge had the referee’s shirt tonight, unless it’s about the referee. Either way, there’s a towel.
 import { the, weekday } from './calendar.js';
 import { parts } from './claims.js';
 import { N, cap, he, him, his, names, obj, one, poss, v } from './people.js';
@@ -17,12 +17,17 @@ const first = [
   'There’s one matter first. The boys against Vic, for finishing a story. Nobody had known that he could.',
   'There’s one matter first. The boys against Birdie, for being right. She doesn’t contest it.'
 ];
+const isJudge = (id) => ', so ' + he(id) + v(id, '’s', '’re') + ' the judge. ';
+function chair({ who, judge, why, shirt }) {
+  const j = N(judge);
+  if (why === 'ref') return j + ' had the shirt tonight' + isJudge(judge);
+  const not = !shirt ? '' : N(shirt) + ' had the shirt tonight, and ' + (shirt === who ? he(who) + ' can’t judge ' + self[him(who)] + 'self. ' : he(shirt) + v(shirt, ' isn’t', ' aren’t') + ' here. ');
+  return not + (why === 'left' ? 'That leaves ' + obj(judge) + '. ' : j + ' had the ' + { keys: 'truck', tin: 'tin' }[why] + isJudge(judge));
+}
 export function summons(e) {
-  const why = e.ref === e.judge ? N(e.judge) + ' had the shirt tonight, so ' + he(e.judge) + ' ' + v(e.judge, 'is', 'are') + ' the judge.'
-    : (e.ref ? N(e.ref) + ' had the shirt, but ' + he(e.ref) + ' can’t judge ' + ({ him: 'himself', her: 'herself', you: 'yourself' })[him(e.ref)] + '. ' : 'Nobody had the shirt tonight. ') + N(e.judge) + ' ' + v(e.judge, 'stands', 'stand') + ' in as judge.';
   return [
-    why + ' The towel goes on ' + his(e.judge) + ' head.',
-    one(first.filter((x) => !x.includes(obj(e.who))), 'first' + e.day),
+    chair(e) + 'The towel goes on ' + his(e.judge) + ' head.',
+    one(first.filter((x) => ![e.who, e.by, e.judge].some((id) => x.includes(' ' + obj(id) + ','))), 'first' + e.day),
     'Then ' + obj(e.by) + ' ' + v(e.by, 'stands', 'stand') + ' up. It’s ' + obj(e.who) + ', for ' + forWhat(e.charge, e.who) + '.' + (e.proof ? ' ' + cap(his(e.by)) + ' poster’s on the table, with the promise on the back of it.' : '')
   ];
 }

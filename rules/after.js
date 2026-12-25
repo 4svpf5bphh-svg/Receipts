@@ -3,7 +3,7 @@ import { T } from './table.js';
 import { here, lot, note, seatOf, sealed, staying, transfer } from './state.js';
 import { canHold, count, dates, giveJobs, level, nextCard } from './week.js';
 import { canBank } from './tin.js';
-import { pending, cashOf, settle, settleWhere } from './deals.js';
+import { pending, cashOf, neverMind, settle, settleWhere } from './deals.js';
 import { rename } from './office.js';
 import { canCall, court, ownUp } from './court.js';
 
@@ -23,6 +23,10 @@ function* hands(S) {
     top = n.matches.find((m) => m.top),
     able = canHold(S),
     bank = canBank(S);
+  // It's only now that everybody knows who could have been given what.
+  const can = { tin: (a, b) => canHold(S).includes(b), shirt: (a, b) => n.free.includes(b) && !!top && [top.w, top.l].includes(a) };
+  for (const { d, a, b, k } of pending(S)) if (can[k] && !can[k](a, b)) settle(S, d, a, b, k, 'lapsed');
+  neverMind(S);
   const owed = Object.fromEntries(people.map((id) => [id, pending(S).filter((x) => x.a === id && x.k.startsWith('after'))]));
   const got = yield* sealed(
     S,
@@ -42,7 +46,8 @@ function* hands(S) {
   if (bank) vote(S, people, got);
   const chose = (k) => Object.fromEntries(people.map((id) => [id, got[id]?.[k]]));
   giveJobs(S, chose('tin'), Object.fromEntries(top ? [top.w, top.l].map((id) => [id, got[id]?.shirt]) : []));
-  settleWhere(S, ['tin', 'shirt'], (a, b, k) => (able.includes(b) ? got[a]?.[k] === b : 'lapsed'));
+  settleWhere(S, ['tin'], (a, b) => got[a]?.tin === b);
+  settleWhere(S, ['shirt'], (a, b) => got[a]?.shirt === b);
   for (const id of people)
     owed[id].forEach(({ d, b, k }, i) => {
       const sum = cashOf(k),
@@ -89,10 +94,12 @@ function* names(S) {
       votes[id] = said;
       for (const who of said) ballot[id + '|' + who] = who;
     }
-    const order = count(S, ballot, 'names', eligible);
+    const order = count(S, ballot, 'names', { eligible, worst: true }),
+      hands = (x) => Object.values(ballot).filter((y) => y === x).length,
+      [last, next] = order.slice(1 - sure.length);
     S.pair = [...sure, ...order].slice(0, 2);
     S.pairVotes = votes;
-    note(S, 'all', 'names', { votes, pair: S.pair, sure, order });
+    note(S, 'all', 'names', { votes, pair: S.pair, sure, order, level: !!next && hands(last) === hands(next) });
   } else {
     S.pair = sure;
     S.pairVotes = {};
