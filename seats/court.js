@@ -1,47 +1,51 @@
-import { roll, rumour, witnessed, suspicion, emptyWeight } from './worth.js';
+// In court. Whether they believe it, whether they care, and what they'd have them do.
+import { troubles } from '../rules/record.js';
 import { W } from './temper.js';
-import { promises } from '../rules/deals.js';
+import { luck, temper } from './read.js';
 
-export function writeName(pg) {
-  const p = pg.me;
-  const frame = p.packed && roll(pg, 'deflect') < W.frameCourt;
-  const risk = (id) =>
-    (witnessed(pg, id) ? 1 : witnessed(pg, id) === false ? -emptyWeight(pg) : 0) +
-    (rumour(pg, id) ? W.reportCourt : 0) +
-    suspicion(pg, id) -
-    W.riskCourt * p.trust[id];
-  const options = pg.seats
-    .filter((x) => x.id !== p.id && !x.caught && !pg.home.includes(x.id))
-    .map(({ id }) => ({ id, score: (frame ? -1 : 1) * risk(id) + roll(pg, 'jury|' + id) * W.noiseCourt }));
-  return options.sort((a, b) => b.score - a.score)[0]?.id || null;
+const strong = { twice: 0.9, case: 0.75, saw: 0.45, night: 0.45, word: 0.35, lent: 0.3, coffee: 0.15 };
+export function plead(pg, mind, w, q) {
+  const me = pg.me,
+    t = temper(pg),
+    did = q.charge === 'word' ? true : q.charge === 'signed' ? me.signed && !me.owned : q.charge === 'tin' ? me.tinDebt > 0 : false;
+  if (q.charge === 'word') return { plea: luck(pg, 'plea') < 0.55 + 0.35 * t.honest ? 'own' : 'deny' };
+  if (did && q.charge === 'signed' && w.phase === 'stuck' && luck(pg, 'plea') < 0.5 * t.honest) return { plea: 'own' };
+  if (did && q.charge === 'tin' && luck(pg, 'plea') < 0.6 * t.honest) return { plea: 'own' };
+  // It's a good idea to look at somebody else, if there's anybody to look at.
+  const other = q.points.filter((x) => mind[x] && x !== q.by).sort((a, b) => mind[b].signed - mind[a].signed)[0];
+  if (other && mind[other].signed > 0.42 && luck(pg, 'point') < 0.35 + 0.35 * (did ? 1 : 0)) return { plea: 'point', point: other };
+  return { plea: 'deny' };
 }
-export function testify(q, t) {
-  const truth = q.facts.findIndex((x) => x.against === q.against);
-  const falsehood = q.facts.findIndex((x) => x.against !== q.against);
-  if (falsehood >= 0 && roll(q.page, 'testify') > t.honest) return falsehood;
-  return truth;
+export function witness(pg, mind, w, q) {
+  const m = mind[q.who],
+    t = temper(pg);
+  const side = (m.signed - 0.42) * 1.6 - 0.22 * m.friend + (pg.me.signed && !pg.me.owned ? 0.25 : 0) + (pg.me.aim === 'receipt' && pg.me.pick === q.who ? 0.5 : 0);
+  let best = null,
+    most = 0.12 + 0.35 * t.quiet;
+  q.facts.forEach((f, i) => {
+    let n = (f.against ? side : -side) * strong[f.kind] * 2.2 + (f.kind === 'twice' ? 0.35 : 0);
+    if (f.made) n -= 0.35 + 0.9 * t.honest;
+    n += (luck(pg, 'fact' + i) - 0.5) * 0.3;
+    if (n > most) [best, most] = [i, n];
+  });
+  return { fact: best };
 }
-export function vote(pg, t) {
-  const p = pg.me,
-    who = pg.tonight.trial;
-  const promised = promises(pg, p.id).find((x) => ['open', 'shut'].includes(x.k));
-  if (promised && roll(pg, 'handshake') < t.honest) return promised.k === 'open';
-  const seen = witnessed(pg, who);
-  let chance = W.chanceCourt - W.doubtCourt * p.trust[who];
-  if (seen) chance += W.factCourt;
-  if (seen === false) chance -= W.factCourt * emptyWeight(pg);
-  if (rumour(pg, who)) chance += W.leanCourt;
-  for (const e of pg.log)
-    if (e.day === pg.day) {
-      if (e.k === 'bench') chance += e.why === 'photo' ? W.caseCourt : W.proofCourt;
-      if (e.k === 'witness' && e.by !== p.id)
-        chance += (e.against ? 1 : -emptyWeight(pg)) * (['case', 'sight', 'heard'].includes(e.kind) ? W.factCourt : W.riskCourt);
-      if (e.k === 'defence') {
-        if (e.answer === 'open' && !seen) chance -= W.leanCourt;
-        const x = e.redirect?.who;
-        if (x === p.id) chance += W.pointCourt;
-        else if (x && p.trust[x] < p.trust[who]) chance -= W.leanCourt;
-      }
-    }
-  return roll(pg, 'hand') < chance;
+export function jury(pg, mind, w, q) {
+  const m = mind[q.who],
+    today = pg.log.filter((e) => e.day === pg.day && e.k === 'witness' && e.who === q.who);
+  // What somebody says in front of everybody counts for as much as whoever says it.
+  const said = today.reduce((n, e) => n + (e.against ? 1 : -1) * strong[e.kind] * (e.by === pg.id ? 0 : 0.42) * (1.15 - (mind[e.by]?.signed ?? 0.3)), 0);
+  let p = q.charge === 'word' ? 1.4 : 0.1 + 0.95 * m.signed;
+  if (q.charge === 'hurt') p += troubles(pg).filter((e) => e.near.includes(q.who) && pg.day - e.day < 3).length * 0.14;
+  if (q.charge === 'tin') p += 0.12;
+  p += said - W.friend * m.friend * 0.45 + (q.point === pg.id ? 0.3 : 0) + (q.by === pg.id ? 0.4 : 0) + (pg.me.signed && !pg.me.owned ? W.jury : 0) + (luck(pg, 'jury') - 0.5) * 0.3;
+  return { guilty: p > 0.62 };
+}
+export function sentence(pg, mind, w, q) {
+  const m = mind[q.who],
+    keen = m.signed > 0.45 || (pg.me.signed && !pg.me.owned);
+  if (q.choices.includes('strip') && (keen || luck(pg, 'strip') < 0.4)) return { what: 'strip' };
+  if (q.choices.includes('bar') && m.signed > 0.5) return { what: 'bar' };
+  if (m.friend > 0.8 || luck(pg, 'silly') < 0.4) return { what: q.choices.at(-1) };
+  return { what: 'fine' };
 }

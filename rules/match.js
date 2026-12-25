@@ -1,157 +1,165 @@
-import { T } from './table.js';
-import { sealed, seatOf, throwFor, tick, change, trust, note, secret, matchOf } from './state.js';
-import { incident } from './incidents.js';
-import { open, owes } from './receipts.js';
-import { barn, collar, colour, colourResult } from './specials.js';
+// Two choices each, and the shirt. What people see never says if anybody meant it.
+import { PARTS, SHOWS, T } from './table.js';
+import { change, hit, lot, matchOf, note, partnerOf, pick, sealedName, seatOf, secret, sores, throwFor, trouble, trust } from './state.js';
+import { settleReturn } from './week.js';
 import { use } from './cupboard.js';
-import { verdict, ringTerms, sides, settle } from './deals.js';
 
+export const topMatch = (t) => t.matches.find((m) => m.top) || null;
+// What somebody can seal for tonight. The first of each is what happens if they send something that isn't there.
 export function options(pg) {
-  const p = pg.me,
-    t = pg.tonight;
-  const extra = p.bag.camera ? { camera: [null, ...pg.seats.filter((x) => x.id !== p.id).map((x) => x.id)] } : {};
-  const duties = t.tin === p.id ? { take: T.take } : {};
-  if (t.ref === p.id)
-    for (const m of t.matches) if (m.kind !== 'cage') duties[m.w] = [null, m.w, m.l];
-  const m = matchOf(t, p.id);
-  if (!m) return { ...duties, ...extra };
-  const finish = sealed(m) ? ['self', 'other'] : m.w === p.id
-    ? (p.body.hands ? ['light', 'hold'] : ['light']) : p.body.knee ? ['stay', 'up'] : ['stay'];
-  const fall = m.kind === 'collar' ? { treat: ['pull', 'hurt'] } : {
-    neck: p.body.back ? ['small', 'big', ...p.learned] : ['small'],
-    treat: ['care', 'liberty', 'hurt']
-  };
-  return { ...duties, ...fall, finish, ...(m.kind === 'tag' ? { tag: ['take', 'let'] } : {}), ...(p.bag.razor && p.body.neck ? { colour: [false, true] } : {}), ...extra };
+  const t = pg.tonight,
+    id = pg.id,
+    p = pg.me,
+    m = matchOf(t, id),
+    out = {};
+  if (m) {
+    if (m.top && SHOWS[pg.day].big) out.go = [true, false];
+    out.land = ['safe', 'big', ...PARTS];
+    out.finish = sealedName(m) ? ['other', 'self'] : m.w === id ? ['light', 'hold'] : ['stay', 'up'];
+    if (m.kind === 'tag') out.tag = ['take', 'let'];
+    if (p.bag.razor) out.colour = [false, true];
+  }
+  if (t.ref === id) {
+    out.lean = [null, ...t.matches.flatMap((x) => [x.w, x.l])];
+    if (topMatch(t) && SHOWS[pg.day].big) out.stop = ['let', 'safe', 'stop'];
+  }
+  if (p.bag.camera) out.camera = [null, ...pg.here.filter((x) => x !== id)];
+  return out;
 }
-function catchFall(S, p, q, move, treat, r) {
-  const big = move !== 'small';
-  const learned = ['top', 'lift'].includes(move);
-  const risk = !q.body.shoulder ? T.shoulder : big ? T.wrong : 0;
-  if (learned) tick(S, q, 'shoulder');
-  if (treat === 'care' && throwFor(S, 'catch|' + p.id) >= risk) {
-    if (big) {
-      if (!learned) tick(S, q, 'shoulder');
-      change(S, p, 'over', move === 'top' ? T.topOver : 1, move);
-      if (move === 'lift') change(S, q, 'over', 1, 'lift');
+export const tidy = (allowed, answer = {}) =>
+  Object.fromEntries(Object.entries(allowed).map(([k, list]) => [k, list.includes(answer?.[k]) ? answer[k] : list[0]]));
+
+// Has this one really shown that one where it hurts?
+export const shown = (S, id, to) =>
+  S.log.some(({ event: e }) => e.k === 'claim' && e.c.k === 'sore' && e.by === id && e.to === to && e.c.who === id && seatOf(S, id).body[e.c.v]);
+function land(S, p, q, how, r) {
+  const meant = PARTS.includes(how),
+    risk = how === 'big' ? T.wrong : T.slip;
+  if (!meant && throwFor(S, 'land|' + p.id) >= risk) {
+    r.falls[q.id] = { how };
+    if (how === 'big') change(S, p, 'over', T.crowd, 'crowd');
+    trust(q, p.id, how === 'big' ? T.trust.big : T.trust.safe);
+    return;
+  }
+  let part = meant ? how : pick(PARTS, throwFor(S, 'part|' + p.id));
+  // Somebody who's looking after you keeps off the place that you showed them, even when it goes wrong.
+  if (!meant && q.body[part] && shown(S, q.id, p.id)) part = lot(S, PARTS.filter((k) => !q.body[k]), 'off|' + p.id)[0] || part;
+  const boots = use(q, 'boots'),
+    out = !boots && hit(S, q, part);
+  r.falls[q.id] = { how: 'wrong', part, ...(out ? { out } : {}), ...(boots ? { boots } : {}) };
+  change(S, p, 'over', -T.flop, 'flop');
+  trust(q, p.id, T.trust.wrong);
+  trouble(S, 'ring', [p.id], meant ? p.id : null, { victim: q.id, part, out, night: S.day });
+}
+function condition(S, w, l, lean) {
+  if (lean) return lean;
+  return lot(S, [w, l], 'fight').sort((a, b) => sores(a).length - sores(b).length)[0].id;
+}
+// The barn and Loser Leaves Town. Each writes a name. Agree, and that's who it is.
+function named(S, r, w, l, cards, lean) {
+  const says = (p, q) => (cards[p.id].finish === 'self' ? p.id : q.id);
+  r.names = { [w.id]: says(w, l), [l.id]: says(l, w) };
+  const [a, b] = [r.names[w.id], r.names[l.id]];
+  if (a === b) r.win = a;
+  else if (a === w.id) {
+    r.fight = true;
+    r.win = condition(S, w, l, lean);
+    r.lean = lean;
+    for (const p of [w, l]) {
+      const part = pick(PARTS, throwFor(S, 'fight|' + p.id));
+      r.falls[p.id].fight = part;
+      if (hit(S, p, part)) r.falls[p.id].out = true;
     }
-    trust(p, q.id, big ? T.trust.big : T.trust.small);
-    r.points += learned ? T[move] : big ? T.big : T.small;
-    return big ? 'big' : 'small';
-  }
-  incident(S, 'drop', [q.id], treat === 'care' ? null : q.id, { victim: p.id });
-  tick(S, p, 'neck');
-  const boots = use(p, 'boots');
-  if (big && boots) (r.boots ??= []).push(p.id);
-  if (move === 'top') p.out = S.day + 1;
-  if (big) change(S, p, 'over', -T.fell, 'fell');
-  if (move === 'lift') tick(S, q, 'back');
-  if (big && !boots) tick(S, p, 'back');
-  if (treat === 'hurt') {
-    const receipt = open(S, q.id, p.id)[0];
-    if (receipt) receipt.open = false;
-    else owes(S, p.id, q.id, 'hurt');
-    trust(p, q.id, T.trust.hurt);
-    return big ? 'bigHurt' : 'hurt';
-  }
-  change(S, q, 'over', 1, 'danger');
-  trust(p, q.id, big ? T.trust.wrong : T.trust.dropped);
-  return big ? 'wrong' : 'dropped';
+  } else if (r.kind === 'loser') {
+    r.coin = true;
+    r.win = lot(S, [w.id, l.id], 'coin')[0];
+  } else r.win = null;
 }
-export function fight(S, m, cards, lean = null, protectedByOffice = false) {
+export function fight(S, m, cards, shirt) {
   const w = seatOf(S, m.w),
-    l = seatOf(S, m.l);
-  if (m.kind === 'cage') lean = null;
+    l = seatOf(S, m.l),
+    r = { ...m, win: null, falls: {} };
+  let lean = [m.w, m.l].includes(shirt.lean) ? shirt.lean : null;
+  const meant = !!lean;
+  if (!lean && throwFor(S, 'miscall|' + m.w) < T.miscall) lean = pick([m.w, m.l], throwFor(S, 'whose|' + m.w));
+  for (const [p, q] of [[w, l], [l, w]]) land(S, p, q, cards[p.id].land, r);
+  const wrong = [w, l].filter((p) => r.falls[p.id].how === 'wrong');
   const up = cards[l.id].finish === 'up';
-  const coins = up && cards[w.id].finish === 'hold' && !lean && use(l, 'coins');
-  const hold = cards[w.id].finish === 'hold' && !coins;
-  const robbed = up && (lean ? lean === l.id : !hold);
-  const win = robbed ? l : w,
-    lose = robbed ? w : l;
-  const r = { ...m, win: win.id, lean, hold, robbed, necks: {}, points: m.title ? T.title : 0 };
-  colour(S, r, w, l, cards);
-  const deal = S.deals.find((d) => !d.row && d.day === S.day && [d.a, d.b].includes(w.id) && [d.a, d.b].includes(l.id));
-  for (const [p, q] of [[w, l], [l, w]]) {
-    if (m.kind === 'collar') {
-      collar(S, p, q, cards[q.id].treat);
-      r.necks[p.id] = 'collar';
-    } else {
-      if (m.kind === 'cage') tick(S, p, 'knee');
-      r.necks[p.id] = catchFall(S, p, q, cards[p.id].neck || 'small', cards[q.id].treat, r);
+  if (m.top && SHOWS[S.day].big && (shirt.stop === 'stop' || (shirt.stop === 'safe' && wrong.length))) {
+    r.stopped = true;
+    // Stopped in time, so whoever it was will be all right for the next one.
+    for (const p of wrong) if (r.falls[p.id].out) {
+      p.out = 0;
+      delete r.falls[p.id].out;
+      r.falls[p.id].saved = true;
     }
+    trouble(S, 'shirt', [S.tonight.ref], shirt.stop === 'stop' ? S.tonight.ref : null, { hurt: wrong.map((p) => p.id), stopped: true });
+  } else if (sealedName(m)) named(S, r, w, l, cards, lean);
+  else {
+    const coins = up && cards[w.id].finish === 'hold' && !lean && use(l, 'coins');
+    r.hold = cards[w.id].finish === 'hold' && !coins;
+    r.robbed = up && (lean ? lean === l.id : !r.hold);
+    r.win = r.robbed ? l.id : w.id;
+    r.lean = lean;
+    if (up && !r.robbed) r.tried = true;
   }
-  if (T.specials.includes(m.kind)) r.points += T.specialGate;
-  const learned = [w, l].filter((p) => ['top', 'lift'].includes(cards[p.id].neck));
-  if (learned.length && m.kind !== 'collar') r.moves = Object.fromEntries(learned.map((p) => [p.id, cards[p.id].neck]));
-  if (sealed(m)) {
-    r.lean = null;
-    barn(S, r, w, l, cards, lean);
-  } else ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice });
-  colourResult(S, r, w, l);
-  for (const p of [w, l]) {
-    const safe = !m.kind && ['small', 'dropped', 'hurt'].includes(r.necks[p.id]) && !r.colour?.includes(p.id);
-    p.dull = safe ? p.dull + 1 : 0;
-    if (p.dull < T.quiet) continue;
-    change(S, p, 'over', -1, 'quiet');
-    p.dull = 0;
-  }
-  for (const d of S.deals)
-    if (!d.row && d.day === S.day)
-      for (const [a, b, terms] of sides(d)) {
-        for (const k of terms) {
-          if (!ringTerms.includes(k) || ![m.w, m.l].includes(['bend', 'straight'].includes(k) ? b : a)) continue;
-          const fate = m.kind === 'collar' || ((m.kind === 'cage' || (sealed(m) && !r.fight)) && ['straight', 'bend'].includes(k))
-            ? 'lapsed' : k === 'name' ? (cards[a]?.finish === 'other' ? 'kept' : 'broken') : verdict(k, r, b);
-          settle(S, d, a, b, k, fate);
-          if (k === 'care' && ['dropped', 'hurt'].includes(r.necks[b])) change(S, seatOf(S, a), 'word', -1, 'dropped');
-        }
-      }
-  if (
-    deal &&
-    (!sealed(m) || (r.win && !r.fight && !r.coin)) &&
-    !r.robbed &&
-    !r.hold &&
-    !r.lean &&
-    Object.values(r.necks).every((x) => ['small', 'big'].includes(x)) &&
-    sides(deal).every(([a, , terms]) => terms.some((k) => ringTerms.includes(k)) && terms.every((k) => deal.fate[a + k] === 'kept'))
-  ) {
-    r.bonus = true;
-    r.points += T.bonus;
-    for (const [p, q] of [[w, l], [l, w]]) {
-      change(S, p, 'word', 1, 'deal');
-      trust(p, q.id, T.trust.kept);
-    }
-  }
+  // A bad count only shows when somebody got up, or when it settled a fight.
+  if (r.lean && (up || r.fight)) trouble(S, 'count', [S.tonight.ref], meant ? S.tonight.ref : null, { forWhom: lean });
+  else delete r.lean;
+  if (cards[w.id].colour || cards[l.id].colour) colour(S, r, [w, l].filter((p) => cards[p.id].colour));
+  after(S, r, w, l, up);
   note(S, 'all', 'match', r);
-  secret(S, 'cards', { w: m.w, l: m.l, up, hold, ...(coins ? { coins } : {}), necks: r.necks, first: cards[m.w], second: cards[m.l] });
+  if (r.ret != null) settleReturn(S, r);
+  secret(S, 'cards', { w: m.w, l: m.l, first: cards[m.w], second: cards[m.l], shirt: { who: S.tonight.ref, ...shirt } });
   return r;
 }
-
-function ordinaryFinish(S, { m, r, w, l, win, lose, hold, up, lean, robbed, deal, protectedByOffice }) {
-  if (hold) {
-    tick(S, w, 'hands');
-    l.held = true;
+function colour(S, r, cut) {
+  for (const p of cut) {
+    if (!use(p, 'razor')) continue;
+    hit(S, p, 'neck');
+    change(S, p, 'over', 1, 'colour');
+    (r.colour ??= []).push(p.id);
   }
-  if (lean === w.id) l.held = true;
-  if (up) tick(S, l, 'knee');
-  if (robbed) {
-    l.robs++;
-    if (!protectedByOffice) change(S, l, 'office', -T.robbedOffice, 'robbed');
-    if (w.alignment !== 'good') change(S, w, 'over', -1, 'robbed');
-    if (deal) change(S, l, 'word', -T.robbedWord, 'robbed');
-    trust(w, l.id, deal ? T.trust.betrayed : T.trust.robbed);
-  } else change(S, l, 'office', 1, 'booked');
-  r.points += robbed ? T.robbed : hold ? 0 : T.finish;
-  if (lean) {
-    r.points -= T.bent;
-  }
-  if (robbed && win.alignment === 'bad') change(S, win, 'over', T.badOver, 'robbed');
-  else if (!lean && !hold) change(S, win, 'over', 1, 'win');
+}
+function after(S, r, w, l, up) {
+  if (!r.win) return;
+  const win = seatOf(S, r.win),
+    lose = r.win === w.id ? l : w;
+  const theft = r.robbed || (r.kind === 'barn' && r.win === l.id);
+  if (theft) win.robs++;
+  if (r.robbed) {
+    change(S, win, 'office', T.office.robbed, 'robbed');
+    if (r.ret == null) change(S, win, 'word', T.word.robbed, 'robbed');
+    trust(w, l.id, T.trust.robbed);
+    change(S, w, 'over', -T.robbed, 'robbed');
+  } else if (!sealedName(r) && !up) change(S, l, 'office', T.office.booked, 'booked');
+  if (r.hold && !up) trust(l, w.id, T.trust.held);
+  if (!r.hold) change(S, win, 'over', T.win, 'win');
   win.lost = 0;
-  if (++lose.lost >= T.losses) {
-    if (!robbed || lose.alignment !== 'good') change(S, lose, 'over', -1, 'twice');
+  if (++lose.lost >= T.twice) {
+    change(S, lose, 'over', -1, 'twice');
     lose.lost = 0;
   }
-  if (m.title) S.belt = win.id;
-  if (S.day >= T.great && !robbed && Object.values(r.necks).every((x) => x === 'big')) w.great = l.great = true;
-
+  if (r.title) S.belt = r.win;
+  if (r.top && SHOWS[S.day].big && [w, l].every((p) => r.falls[p.id].how === 'big') && !theft && !r.hold && !r.fight) w.great = l.great = true;
+  if (r.kind === 'loser') S.loser = lose.id;
+}
+// Tag night. Your partner reaches for you. A hand can be missed by accident, and from the seats it looks the same.
+export function tags(S, cards) {
+  const t = S.tonight;
+  for (const id of S.cast) {
+    const mate = partnerOf(t, id);
+    if (!mate || !cards[id] || !cards[mate]) continue;
+    const let_ = cards[id].tag === 'let',
+      q = seatOf(S, mate);
+    if (!let_ && throwFor(S, 'tag|' + id) >= T.clumsy) {
+      trust(q, id, T.trust.safe);
+      continue;
+    }
+    const part = pick(PARTS, throwFor(S, 'tagpart|' + id)),
+      out = hit(S, q, part);
+    change(S, seatOf(S, id), 'over', 1, 'tag');
+    trust(q, id, T.trust.wrong);
+    trouble(S, 'tag', [id], let_ ? id : null, { victim: mate, part, out });
+  }
 }

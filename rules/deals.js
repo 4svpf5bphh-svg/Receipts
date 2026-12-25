@@ -1,92 +1,58 @@
-import { T } from './table.js';
-import { note, sealed, seatOf, matchOf, foeOf, partnerOf } from './state.js';
-import { change } from './state.js';
-import { open, owes } from './receipts.js';
-import { ride, stranded } from './cars.js';
-import { apart } from './rows.js';
-import { eligible } from './jobs.js';
+// What people promise each other during the day, apart from what's on the posters.
+import { SHOWS, T } from './table.js';
+import { foeOf, matchOf, note, sealedName, seatOf, topOf, transfer, trust } from './state.js';
+import { lendTin } from './tin.js';
 
-export const ringTerms = ['stay', 'light', 'care', 'bend', 'straight', 'name'];
 export const cashOf = (k) => Number(k.replace(/\D/g, '')) || 0;
+export const ringTerms = ['stay', 'light', 'care', 'name', 'straight'];
+const isTop = (S, id, day) => {
+  const x = topOf(S, day);
+  return !!x && [x.a, x.b].includes(id);
+};
+// Everything that a could promise b today. It works from a page as well as from the season itself.
 export function lines(pg, a, b) {
-  if (apart(pg, a, b)) return [];
   const t = pg.tonight,
+    p = pg.me ? (pg.me.id === a ? pg.me : null) : seatOf(pg, a),
     out = [],
-    p = pg.me?.id === a ? pg.me : !pg.me ? seatOf(pg, a) : null;
+    last = pg.day === T.last;
   if (foeOf(t, a) === b) {
     const m = matchOf(t, a);
-    out.push(sealed(m) ? 'name' : m.l === a ? 'stay' : 'light', 'care');
-    if (pg.day >= T.specialFrom && !T.sealed.concat('tag').includes(m.kind))
-      out.push(...T.specials.filter((k) => !(k === 'collar' && m.title) && !pg.nights.some((n) => n.matches.some((x) => x.kind === k))));
+    out.push('care', sealedName(m) ? 'name' : m.l === a ? 'stay' : 'light');
   }
-  if (partnerOf(t, a) === b) out.push('tag');
-  if (t.ref === a && matchOf(t, b)?.kind !== 'cage' && matchOf(t, b)) out.push('bend', 'straight');
-  if (pg.day >= T.cars && !t.cars[a] && !t.cars[b] && !stranded(t, a, b, pg)) out.push('ride');
-  if (pg.day < T.last && eligible(pg, a).includes(b)) out.push('vote');
-  if (T.list.includes(pg.day) && (!p || p.office > 0)) out.push('putInWord');
-  if (t.trial && t.trial !== a) out.push('open', 'shut');
-  if (t.trial !== a && open(pg, b, a).some((r) => r.why === 'case')) out.push('unpack');
-  if (open(pg, a, b).length) out.push('tear', 'quiet');
-  if (pg.favours.some((f) => f.by === b && f.to === a && f.open)) out.push('callin');
+  if (t.ref === a && matchOf(t, b)) out.push('straight');
+  if (pg.day >= T.cars && !last) out.push('ride');
+  if (!last) out.push('tin');
+  if (SHOWS[pg.day].bank) out.push('bank', 'keep');
+  if (!last && SHOWS[pg.day + 1].big && isTop(pg, a, pg.day + 1)) out.push('shirt');
+  if (pg.has.tin === a) for (const n of T.borrow) if (pg.tin == null || pg.tin >= n) out.push('loan' + n);
   for (const n of T.now) if (!p || p.cash >= n) out.push('now' + n);
-  return out.concat(
-    T.after.map((n) => 'after' + n),
-    'favour'
-  );
+  if (!last) out.push(...T.after.map((n) => 'after' + n));
+  if (pg.favours.some((f) => f.by === b && f.to === a && f.open && f.why !== 'promise')) out.push('callin');
+  return [...out, 'favour'];
 }
-export const sides = (d) => [
-  [d.a, d.b, d.give],
-  [d.b, d.a, d.want]
-];
-export function promises(pg, id) {
-  return pg.deals
-    .filter((d) => !d.row && d.day === pg.day)
-    .flatMap((d) =>
-      sides(d)
-        .filter(([a]) => a === id)
-        .flatMap(([, to, terms]) => terms.map((k) => ({ k, to })))
-    );
-}
+export const sides = (d) => [[d.a, d.b, d.give], [d.b, d.a, d.want]];
+const kind = (k) => k.replace(/\d/g, '').replace('keep', 'bank');
 export function valid(pg, a, b, give, want) {
-  if ((!give.length && !want.length) || give.some((k) => k !== 'care' && !T.specials.includes(k) && want.includes(k))) return false;
-  const specials = give.concat(want).filter((k) => T.specials.includes(k));
-  if (specials.length && (specials.length !== T.pair || specials[0] !== specials[1] || !give.includes(specials[0]) || !want.includes(specials[0])))
-    return false;
+  if (!Array.isArray(give) || !Array.isArray(want) || (!give.length && !want.length)) return false;
+  if (give.some((k) => !['care', 'ride'].includes(k) && want.includes(k))) return false;
   return sides({ a, b, give, want }).every(([x, y, terms]) => {
-    const options = lines(pg, x, y);
-    const kinds = terms.map((k) =>
-      k.replace(/\d/g, '').replace('bend', 'straight').replace('quiet', 'tear').replace('open', 'shut')
-    );
-    return terms.length <= T.terms && new Set(kinds).size === terms.length && terms.every((k) => options.includes(k));
+    const can = lines(pg, x, y);
+    return terms.length <= T.terms && new Set(terms.map(kind)).size === terms.length && terms.every((k) => can.includes(k));
   });
 }
-export function transfer(S, a, b, n) {
-  const p = seatOf(S, a);
-  change(S, p, 'cash', -n, 'gave');
-  change(S, seatOf(S, b), 'cash', n, 'given');
-  if (p.pick === b) p.gave += n;
-}
+const later = [...ringTerms, 'ride', 'tin', 'bank', 'keep', 'shirt'];
 export function shake(S, a, b, give, want) {
   if (!valid(S, a, b, give, want)) return false;
-  const d = { day: S.day, a, b, give, want, fate: {} };
-  // Agreeing to tear up the very proof that buys unpacking spends it just once.
-  const tears = new Map(sides(d).map(([x, y]) => [x, open(S, x, y)[0]]));
-  const cases = new Map(sides(d).map(([x, y]) => [x, open(S, y, x).find((r) => r.why === 'case')]));
+  const d = { id: S.deals.length, day: S.day, a, b, give, want, fate: {} };
   for (const [x, y, terms] of sides(d))
     for (const k of terms) {
-      if (k === 'unpack') {
-        cases.get(x).open = false;
-        seatOf(S, x).packed = 0;
-        seatOf(S, y).cases[x] = false;
-        note(S, [x, y], 'case', { who: x, packed: false, unpacked: true });
-      }
-      if (k === 'ride') ride(S, x, y);
-      if (k.startsWith('now')) transfer(S, x, y, cashOf(k));
-      if (k === 'tear') tears.get(x).open = false;
-      if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open).open = false;
-      if (k === 'favour') S.favours.push({ by: x, to: y, open: true });
-      d.fate[x + k] =
-        ringTerms.includes(k) || T.specials.includes(k) || k.startsWith('after') || ['quiet', 'vote', 'open', 'shut', 'putInWord'].includes(k) ? 'pending' : 'kept';
+      const n = cashOf(k);
+      let ok = true;
+      if (k.startsWith('now')) transfer(S, x, y, n);
+      if (k.startsWith('loan')) ok = lendTin(S, x, y, n, false);
+      if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open && f.why !== 'promise').open = false;
+      if (k === 'favour') S.favours.push({ by: x, to: y, why: 'deal', day: S.day, open: true });
+      d.fate[x + k] = later.includes(k) || k.startsWith('after') ? 'pending' : ok ? 'kept' : 'broken';
     }
   S.deals.push(d);
   note(S, [a, b], 'deal', { a, b, give, want });
@@ -95,13 +61,35 @@ export function shake(S, a, b, give, want) {
 export function settle(S, d, from, to, term, fate) {
   d.fate[from + term] = fate;
   note(S, [from, to], 'word', { from, to, term, fate });
-  if (fate === 'broken') owes(S, to, from, 'word', true, { a: d.a, b: d.b, give: d.give, want: d.want, term, day: d.day });
+  const q = seatOf(S, to);
+  if (fate === 'broken') {
+    trust(q, from, T.trust.broken / 2);
+    S.favours.push({ by: from, to, why: 'word', day: S.day, term, open: true });
+  } else if (fate === 'kept') trust(q, from, T.trust.kept / 2);
 }
-export function verdict(k, r, to) {
-  const yes = (b) => (b ? 'kept' : 'broken');
-  if (k === 'care') return r.necks[to] === 'wrong' ? 'unknown' : yes(['small', 'big'].includes(r.necks[to]));
-  if (k === 'light') return yes(!r.hold);
-  if (k === 'stay') return (r.hold && !r.robbed) || r.lean === r.w ? 'unknown' : yes(!r.robbed);
-  if (k === 'straight' && r.lean) return 'unknown';
-  return yes(k === 'bend' ? r.lean === to : !r.lean);
+export const pending = (S) =>
+  S.deals.filter((d) => d.day === S.day).flatMap((d) => sides(d).flatMap(([a, b, terms]) => terms.filter((k) => d.fate[a + k] === 'pending').map((k) => ({ d, a, b, k }))));
+// Settle whatever a test can decide. A test says yes, no, or that nobody can tell.
+export function settleWhere(S, terms, test) {
+  for (const { d, a, b, k } of pending(S)) {
+    if (!terms.includes(k) && !terms.includes(k.replace(/\d/g, ''))) continue;
+    const got = test(a, b, k);
+    settle(S, d, a, b, k, got == null ? 'unknown' : got === 'lapsed' ? 'lapsed' : got ? 'kept' : 'broken');
+  }
+}
+export function settleRing(S) {
+  const n = S.nights.at(-1);
+  settleWhere(S, ringTerms, (a, b, k) => {
+    if (k === 'straight') {
+      const r = n.results.find((x) => [x.w, x.l].includes(b));
+      if (n.ref !== a || !r || r.off) return 'lapsed';
+      return r.stopped ? null : !r.lean || r.lean === b;
+    }
+    const r = n.results.find((x) => [x.w, x.l].includes(a) && [x.w, x.l].includes(b));
+    if (!r || r.off || r.stopped) return 'lapsed';
+    if (k === 'care') return r.falls[b].how === 'wrong' ? null : true;
+    if (k === 'light') return !r.hold;
+    if (k === 'stay') return r.hold ? null : !r.robbed;
+    return r.names?.[a] === b;
+  });
 }

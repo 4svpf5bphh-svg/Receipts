@@ -1,5 +1,7 @@
 # Handover
 
+> **Being rebuilt, 25 December 2026.** This branch is the new version of the game, half way through. `spec/1-rules.md` is its rule book. `rules/`, `table/` and `seats/` are new. `screens/`, `story/` and the rest of this page still belong to the old version, which is finished and playable at commit `7f2d945`.
+
 This page is for whoever picks the game up next, a person or an AI that has seen none of the conversation. It is updated with every push. If it disagrees with an older file, this page wins.
 
 **Last updated:** 24 December 2026, after the owner's fifth season. All three stages are built, and the faults they found are fixed.

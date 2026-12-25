@@ -1,207 +1,149 @@
+// Every number in the game. The computer wrestlers' temperaments are in seats/temper.js, and there are no numbers anywhere else.
 export const SEATS = ['you', 'vic', 'silk', 'colt', 'birdie', 'ox', 'presidente'];
+export const SPARE = ['rev', 'dutch']; // They wrestle from the second season on, for whoever has gone.
 export const PARTS = ['neck', 'back', 'shoulder', 'hands', 'knee'];
 export const AIMS = ['climber', 'outlaw', 'receipt', 'kingmaker', 'shepherd', 'lastrun', 'draw', 'company'];
 export const NAMED = ['receipt', 'kingmaker', 'shepherd'];
 export const BURDENS = ['family', 'parents', 'ex', 'pills', 'drink', 'business'];
+
+// big: the owner has paid for something special. bank: there's one open the next morning.
 export const SHOWS = [
   null,
-  { date: 10, town: 'orrin', hall: 75 },
-  { date: 12, town: 'lakes', hall: 80 },
-  { date: 13, town: 'calder', hall: 85 },
-  { date: 15, town: 'halloway', hall: 90 },
-  { date: 16, town: 'fork', hall: 95 },
-  { date: 18, town: 'calder', hall: 100 },
-  { date: 21, town: 'orrin', hall: 105 },
-  { date: 23, town: 'lakes', hall: 115 },
-  { date: 25, town: 'calder', hall: 175 },
-  { date: 31, town: 'orrin', hall: 125 }
+  { date: 10, town: 'orrin', hall: 40 },
+  { date: 12, town: 'lakes', hall: 40 },
+  { date: 13, town: 'calder', hall: 40, bank: true },
+  { date: 15, town: 'halloway', hall: 50, big: true },
+  { date: 16, town: 'fork', hall: 50, big: true, bank: true, barn: true },
+  { date: 18, town: 'calder', hall: 60, big: true, bank: true },
+  { date: 21, town: 'orrin', hall: 50, tag: true },
+  { date: 23, town: 'lakes', hall: 60, big: true, bank: true },
+  { date: 25, town: 'calder', hall: 60, big: true, christmas: true },
+  { date: 31, town: 'orrin', hall: 60, last: true }
 ];
-// The spring season has the same ten halls. Each number is a day of March 1985, so 38 is Easter Sunday, the 7th of April.
+export const BIG = SHOWS.flatMap((s, day) => (s?.big ? [day] : []));
+// The spring has the same ten halls. Each number is a day of March 1985, so 38 is Easter Sunday, the 7th of April.
 export const SPRING = [null, 18, 20, 21, 23, 24, 26, 29, 31, 38, 39];
 export const GOODS = {
-  boots: { price: 25, uses: 4, public: true },
+  boots: { price: 25, uses: 2, public: true },
   tape: { price: 40, public: true },
   robe: { price: 30, public: true },
   pictures: { price: 25, uses: 4, public: true },
   razor: { price: 5, uses: 2 },
-  cigars: { price: 20, anonymous: true },
-  coins: { price: 15, anonymous: true },
+  cigars: { price: 20 },
+  coins: { price: 15 },
   padlock: { price: 15, public: true },
-  case: { price: 20, anonymous: true },
-  camera: { price: 35, anonymous: true }
+  case: { price: 20 },
+  camera: { price: 30 }
 };
-export const TAPES = ['slow', 'fast', 'nasty'];
-export const LESSONS = { top: 50, lift: 30 };
+
 export const T = {
-  social: { from: 2, caught: 0.25, misheard: -0.3, rowAt: -2, rowNights: 2, rowLimit: 2, rowSeats: 3, peace: -1,
-    thanks: 0.4, compare: 0.5, silence: 3, stories: 3, giftRide: 1, storyGood: 0.2 },
-  keepsakes: { vic: 'gloves', silk: 'postcard', colt: 'keyring', birdie: 'buckle', ox: 'coat', presidente: 'medal' },
-  roadReplies: {
-    vic: ['left', 'right', 'left'],
-    silk: ['left', 'right', 'left'],
-    colt: ['left', 'right', 'right'],
-    birdie: ['right', 'left', 'right'],
-    ox: ['left', 'right', 'left'],
-    presidente: ['left', 'right', 'right']
-  },
-  specials: ['cage', 'collar'],
-  sealed: ['barn', 'loser'],
-  specialFrom: 4,
-  specialGate: 30,
-  barn: 5,
-  barnAgree: 20,
-  barnWin: 2,
-  tag: 7,
-  hotTag: 2,
-  collarHurt: 2,
-  colour: 20,
-  shop: [2, 4, 6, 7],
-  shelf: 4,
-  always: ['pictures', 'razor'],
-  bag: 3,
-  tapes: 3,
-  lessons: [3, 5, 7],
-  alley: 10,
-  lastTreatment: 2,
-  top: 25,
-  lift: 20,
-  topOver: 2,
-  topCare: 2,
-  emptyDoubt: 0.5,
-  list: [3, 6],
-  bookings: 2,
-  influence: 2,
-  slate: { advance: 20, limit: 60, payment: 10, through: 7, due: 9, ask: 0.5, check: 0.22 },
-  hat: { gap: 30, amounts: [0, 5, 10] },
-  badOver: 2,
-  court: [5, 8],
-  summons: 2,
-  hands: 3,
-  sentenceChoices: 3,
-  fine: 5,
-  sentences: ['bags', 'announce', 'robe', 'sweep', 'bath'],
-  carry: { trust: 0.5, left: -1, debt: 150, least: 2, most: 6 },
-  start: { cash: 30, over: 3, word: 3, office: 3, box: 2, tin: 100 },
+  last: 10,
+  week: 3, // the first three shows make the promises
+  fold: 3, // big nights that can fall through before the company does
   max: 10,
-  first: 1,
-  cars: 2,
-  phone: 3,
-  lastCall: 9,
-  last: SHOWS.length - 1,
-  titles: [2, 4, 6, 8, 10],
-  note: 58,
-  wants: [450, 350],
-  star: 10,
-  ask: (day, over) => T.wants[day < 5 ? 0 : 1] - T.star * over,
-  aimLimit: 2,
-  keys: 100,
-  belt: 200,
-  truck: 100,
-  gate: 5,
-  small: 5,
-  big: 15,
-  wrong: 1 / 6,
-  shoulder: 0.5,
-  finish: 10,
-  robbed: 20,
-  bonus: 10,
-  title: 15,
-  bent: 10,
-  robbedWord: 2,
-  robbedOffice: 2,
-  losses: 2,
-  pinned: 2,
-  christmas: 9,
-  crowd: 60,
-  double: 2,
-  home: { most: 2, mend: 4 },
-  pay: 10,
-  payOver: 5,
-  photo: 2,
-  life: {
-    micFrom: 2, sell: 15, promo: 1,
-    ribs: [3, 5, 7], kinds: ['call', 'nails', 'letter'], ribPay: 10, ribTrust: 0.3,
-    openNights: [4, 6, 8], open: ['police', 'fire', 'scene'], scenes: [2, 9],
-    offered: 0.3, eyes: 2, out: 10,
-    scene: {
-      door: { cast: ['ox', 'silk'], does: [{ trust: { silk: 0.6, ox: -0.6 } }, { trust: { silk: 0.6, ox: 0.6 }, body: 'shoulder' }, { trust: { silk: -0.3, ox: -0.3 } }] },
-      goose: { cast: ['colt', 'birdie'], does: [{ trust: { colt: 0.6, birdie: -0.3 } }, { trust: { colt: -0.6, birdie: 0.6 } }] },
-      ice: { winter: true, cast: ['birdie', 'ox'], does: [{ trust: { birdie: 0.6, ox: 0.3 } }, { trust: { birdie: -0.3, ox: 0.3 } }] },
-      radio: { cast: ['presidente'], does: [{ trust: { presidente: 0.6 } }, { trust: { presidente: -0.6 }, over: 1 }] },
-      husband: { cast: ['vic'], does: [{ trust: { vic: 0.6 } }, { trust: { vic: -0.6 } }] },
-      snow: { winter: true, cast: ['colt', 'silk'], does: [{ trust: { colt: 0.6, silk: -0.3 } }, { trust: { colt: -0.6, silk: 0.6 } }] },
-      wash: { cast: ['presidente', 'vic'], does: [{ trust: { presidente: 0.6 } }, { trust: { presidente: -0.6, vic: 0.6 } }] },
-      towel: { cast: ['silk'], does: [{ trust: { silk: 0.6 } }, { trust: { silk: -0.6 } }] },
-      cards: { cast: ['birdie', 'colt'], does: [{ trust: { birdie: 0.6, colt: -0.3 } }, { trust: { birdie: -0.6, colt: 0.6 } }] },
-      bed: { cast: ['ox', 'vic'], does: [{ trust: { ox: 0.6, vic: -0.3 } }, { trust: { ox: -0.3, vic: 0.6 } }] }
-    }
-  },
-  road: {
-    chance: 0.45, bill: 20,
-    kinds: {
-      tyre: { own: { body: 'back' } },
-      deer: { own: { cash: 20 } },
-      radio: { own: { cash: 15 } },
-      toll: { own: { cash: 15 } },
-      ditch: { own: { body: 'knee' } },
-      window: { own: { body: 'hands' } },
-      heater: { own: { cash: 20 } },
-      fans: { own: { over: 1 } },
-      bridge: { own: { body: 'back' }, truck: true },
-      chain: { own: { body: 'hands' }, truck: true },
-      petrol: { own: { cash: 20 }, truck: true },
-      sheep: { own: { over: 1 }, truck: true }
-    }
-  },
-  quiet: 2,
-  fell: 2,
-  gift: 0.6,
-  gifts: ['robe', 'tape', 'boots', 'pictures', 'padlock'],
-  giftOffice: 1,
-  petrol: 10,
-  halve: 0.5,
-  due: { 3: 60, 6: 90, 9: 120 },
-  late: 20,
-  take: [0, 20],
-  delay: 20,
-  penalty: 2,
-  clue: 0.27,
-  bed: 20,
-  half: 10,
-  mend: 2,
-  now: [5, 10, 20],
-  after: [10, 20],
-  visits: 2,
-  terms: 2,
-  counters: 2,
-  choices: 2,
-  bouts: 2,
-  wrestlers: 4,
-  pair: 2,
-  ballot: 3,
   radix: 36,
-  fund: 145,
-  draw: 5,
+
+  start: { cash: 30, over: 3, word: 5, office: 3, tin: 60 },
+  due: { 4: 50, 6: 70, 9: 100 }, // before the show
+  late: 10, // more, if you can't pay
+
+  pay: 12, // everybody who does a job or a match
+  payOver: 3, // for each point of Over
+  payWin: 5,
+  topPay: 2, // on top on a big night
+  holiday: 2, // on Christmas Day, for everybody
+
+  gate: 3, // a point of Over on the card is worth this at the door
+  bigGate: 40, // when a big night comes off
+  bigMove: 5, // each big landing
+  dull: 10, // a finish nobody clapped
+  refund: 60, // when a big night falls through
+
+  wrong: 1 / 6, // something big goes wrong
+  slip: 1 / 40, // even when you look after somebody
+  clumsy: 1 / 6, // a hand missed on tag night
+  miscall: 0.08, // a count that was wrong and wasn't meant to be
+  miscount: 0.2,
+  miscounts: [5, 10],
+  bolts: 0.1, // trouble with the truck that nobody meant
+  truckFrom: 4, // before that it's always all right
+  banking: 60, // nobody says it for less than this
+  ring: 60, // what it costs to put a ring up when there is
+  breakdown: 0.03, // a car that nobody touched
+  forgot: 0.05, // you waited in the car, and then you thought that he was in the back
+
+  board: { most: 2 }, // returns on one night
+  win: 1, // Over
+  crowd: 1, // Over, for something big that lands
+  flop: 1, // Over, for something big that doesn't
+  robbed: 1, // Over lost by whoever was pinned out of turn
+  twice: 2, // losses running that cost 1 Over
+  word: { kept: 1, broken: -2, robbed: -1, convicted: -2, cleared: -1, caught: -3, right: 1, owned: 1 },
+  office: { signed: 1, refused: -1, booked: 1, robbed: -1, favour: 1, no: -2 },
+
+  visits: 3, // people you can go and see in a day
+  words: 3, // things you can say to each of them
+  photo: 2, // a picture, for each point of Over
+  terms: 2, // on each side of a deal
+  counters: 1,
+  now: [10, 20, 30],
+  after: [10, 20, 30],
+
+  calls: { 2: 4, 3: 3 }, // how many he calls into the office on those days
+  sign: 50,
+  slate: { advance: 20, limit: 60 },
+  dip: [10, 20, 40],
+  borrow: [10, 20, 30, 40, 50],
+
+  shop: { days: [2, 5, 7], shelf: 4, always: ['pictures', 'razor'], bag: 3, tapes: ['slow', 'fast', 'nasty'], gifts: ['robe', 'tape', 'boots', 'pictures', 'padlock'] },
+
+  seats: 4, // cars
+  cars: 2, // the first night that cars are shared
+  garage: 3, // the first night you stop for coffee
+  go: 6, // the first night that somebody can drive off
+  packed: 2, // nights
+  lastGo: 9,
+  ask: { base: 245, star: 10 },
+  keys: 100,
+  belt: 160,
+
+  bed: { bed: 10, half: 5, car: 0 },
+  stiff: 0.25, // a night in the car, and something hurts in the morning
+  clue: 0.09, // each other person who might notice a packed case, each morning
+  notice: 0.12,
+  corridor: 0.3, // each person who might see you coming out of the office
+  alley: 10,
+  after2: 2, // shows you miss when it wears off
+
+  court: { from: 4, gap: 2, fine: 20 },
+  home: { most: 2 }, // for Christmas
+
+  outlaw: 2,
+  crown: 4, // the first show that counts for a Kingmaker
+  fund: 60,
+  draw: 7,
   drawAhead: 1,
-  great: 3,
-  outlaw: 3,
-  loyal: 6,
-  notice: 0.2,
-  sore: 0.4,
-  short: 0.65,
-  aim: 0.8,
+  loyal: 3,
+
   trust: {
     limit: 3,
-    kept: 0.4,
-    big: 0.5,
-    small: 0.2,
-    robbed: -0.7,
-    betrayed: -1.6,
-    hurt: -1.5,
-    wrong: -0.7,
-    dropped: -1.1,
-    exposed: -3.5,
-    alley: -0.4,
-    shared: 0.3
+    kept: 1,
+    broken: -1.6,
+    robbed: -0.6,
+    safe: 0.2,
+    big: 0.4,
+    wrong: -0.6,
+    hurt: -1.4,
+    held: -0.3,
+    lent: 0.8,
+    refused: -0.3,
+    shared: 0.3,
+    coffee: 0.15,
+    stayed: -0.3,
+    left: -2.5,
+    accused: -1,
+    backed: 0.5,
+    voted: 0.3
   }
 };
+export const price = (over) => T.ask.base - T.ask.star * over;

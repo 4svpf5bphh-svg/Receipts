@@ -1,203 +1,155 @@
-import { SEATS, T } from './table.js';
-import { ask, change, here, isHome, matchOf, note, others, sealed, seatOf, secret, shuffle, throwFor } from './state.js';
-import { settle, sides } from './deals.js';
-import { caseContents } from './cupboard.js';
-import { catchOut } from './receipts.js';
+// The booker, who travels with them, and the owner, who doesn't. He wants the company gone. She wants it kept.
+import { BIG, SHOWS, T } from './table.js';
+import { ahead, change, fell, foeOf, lot, note, others, pick, seatOf, secret, shuffle, staying, throwFor, topOf, trust } from './state.js';
+import { caseContents } from './shop.js';
 
-const list = (S, k) => S.secret.filter((e) => e.day === S.day && e.k === k);
-const choices = ['push', 'bury'];
-
-export function* recommendations(S) {
-  if (!T.list.includes(S.day)) return;
+const jobGoing = (S) => !S.gone;
+// Four of them are seen going in on the second day and three on the third. He tells each of them that they're the only one.
+export function callIns(S) {
+  const n = T.calls[S.day];
+  if (!n) return [];
+  const order = shuffle(S.cast, S.seed + '|called').sort((a, b) => Number(b === S.lead) - Number(a === S.lead));
+  const from = Object.keys(T.calls).filter((d) => +d < S.day).reduce((v, d) => v + T.calls[d], 0);
+  const who = order.slice(from, from + n);
+  for (const id of who) seatOf(S, id).asked = S.day;
+  note(S, 'all', 'calledIn', { who });
+  return who;
+}
+export function nextNight(S, p) {
+  if (p.night >= S.day && !fell(S, p.night)) return p.night;
+  return ahead(S, S.day - 1).find((d) => !fell(S, d)) || 0;
+}
+export function sign(S, id) {
+  const p = seatOf(S, id),
+    night = nextNight(S, p);
+  if (!p.asked || p.signed || !jobGoing(S) || !night) return false;
+  p.night = night;
+  p.first = night;
+  p.signed = S.day;
+  change(S, p, 'cash', T.sign, 'signed');
+  change(S, p, 'office', T.office.signed, 'signed');
+  note(S, [id], 'signed', { night });
+  secret(S, 'signed', { who: id, night });
+  return true;
+}
+export function refuse(S, id) {
+  const p = seatOf(S, id);
+  change(S, p, 'office', T.office.refused, 'refused');
+  note(S, [id], 'saidNo', { night: p.night });
+}
+// If the night that he named has come off after all, he names the next one.
+export function rename(S) {
+  if (!jobGoing(S)) return;
   for (const p of S.seats) {
-    if (!p.office) continue;
-    const names = others(p.id);
-    const a = yield ask(S, p.id, 'officeList', { names });
-    if (!names.includes(a?.who) || !choices.includes(a.kind)) continue;
-    change(S, p, 'office', -1, 'putInWord');
-    secret(S, 'recommend', { by: p.id, who: a.who, kind: a.kind });
-    note(S, [p.id], 'myWord', { who: a.who, kind: a.kind });
+    if (!p.signed || p.night > S.day || fell(S, p.night)) continue;
+    const next = ahead(S).find((d) => !fell(S, d));
+    p.night = next || p.night;
+    note(S, [p.id], 'renamed', { night: next || 0 });
+    secret(S, 'renamed', { who: p.id, night: next || 0 });
   }
 }
 
-export function* pickBookings(S) {
-  if (!T.list.includes(S.day)) return;
-  const words = list(S, 'recommend');
-  const order = shuffle(SEATS, S.seed + '|' + S.day + '|bookings');
-  const office = (id) => seatOf(S, id).office;
-  const adjustment = (id) => words.reduce((n, e) =>
-    n + (e.who === id ? (e.kind === 'push' ? T.influence : -T.influence) : 0), 0);
-  const dealt = [];
-  for (const kind of choices) {
-    const candidates = order.filter((id) =>
-      !dealt.includes(id) && !seatOf(S, id).booking &&
-      !(kind === 'push' && seatOf(S, id).caught) &&
-      !S.secret.some((e) => e.k === 'booking' && e.who === id && e.kind === kind));
-    const sense = kind === 'push' ? -1 : 1;
-    const raw = (id) => office(id) + Number(words.some((e) => e.by === id));
-    const onlyOffice = candidates.slice().sort((a, b) => sense * (raw(a) - raw(b)))[0];
-    const id = candidates.sort((a, b) => sense * (office(a) + adjustment(a) - office(b) - adjustment(b)))[0];
-    if (!id) continue;
-    const p = seatOf(S, id);
-    dealt.push(id);
-    p.booking = { kind, left: T.bookings };
-    change(S, p, 'over', kind === 'push' ? 1 : -1, kind);
-    const mentions = words.filter((e) => e.who === id && e.kind === kind).length;
-    secret(S, 'booking', { who: id, kind, mentions, influenced: id !== onlyOffice });
-    note(S, [id], 'booking', { kind, mentions });
-  }
-  for (const d of S.deals)
-    if (!d.row && d.day === S.day)
-      for (const [a, b, terms] of sides(d))
-        if (terms.includes('putInWord'))
-          settle(S, d, a, b, 'putInWord', words.some((e) => e.by === a && e.who === b && e.kind === 'push') ? 'kept' : 'broken');
-  for (const id of dealt)
-    yield ask(S, id, 'booking', { decision: seatOf(S, id).booking.kind,
-      mentions: words.filter((e) => e.who === id && e.kind === seatOf(S, id).booking.kind).length });
-}
-
-export function borrowable(S, p, unaffordable = false) {
-  return S.day <= T.slate.through && p.slate + T.slate.advance <= T.slate.limit &&
-    (unaffordable || p.cash < (T.due[S.day + 1] || 0) + p.arrears && !!T.due[S.day + 1]);
-}
-
-export function lend(S, p) {
-  change(S, p, 'cash', T.slate.advance, 'slate');
+// Money, and what he wants for it.
+export function borrow(S, id) {
+  const p = seatOf(S, id);
+  if (p.slate + T.slate.advance > T.slate.limit || p.favour) return false;
   p.slate += T.slate.advance;
-  note(S, [p.id], 'loan', { n: T.slate.advance });
-  secret(S, 'loan', { who: p.id, n: T.slate.advance });
+  p.lentOn = S.day;
+  change(S, p, 'cash', T.slate.advance, 'slate');
+  note(S, [id], 'loan', { n: T.slate.advance });
+  secret(S, 'loan', { who: id, n: T.slate.advance });
+  return true;
 }
-
-export function* askForLoan(S) {
-  if (T.shop.includes(S.day)) return;
-  for (const p of S.seats)
-    if (borrowable(S, p) && (yield ask(S, p.id, 'slate', { short: T.due[S.day + 1] + p.arrears - p.cash })))
-      lend(S, p);
+export function payBack(S, id) {
+  const p = seatOf(S, id);
+  if (!p.slate || p.cash < p.slate) return false;
+  change(S, p, 'cash', -p.slate, 'slatePaid');
+  p.slate = 0;
+  p.favour = null;
+  note(S, [id], 'slatePaid', {});
+  return true;
 }
-
-export function repay(S, p, n = T.slate.payment, reason = 'slatePay') {
-  const amount = Math.min(n, p.slate);
-  if (!amount) return;
-  p.slate -= amount;
-  note(S, [p.id], reason, { n: amount });
-}
-
-export function envelopeLoan(S, p) {
-  const amount = Math.min(p.cash, p.slate, T.slate.payment);
-  change(S, p, 'cash', -amount, 'slatePay');
-  repay(S, p, amount);
-}
-
-export function* requests(S) {
-  const pending = {};
+export function favours(S) {
+  const asks = {};
   for (const p of S.seats) {
-    if (!p.slate || isHome(S, p.id) || throwFor(S, 'office-request|' + p.id) >= T.slate.ask) continue;
-    const m = matchOf(S.tonight, p.id);
-    const mate = S.tonight.cars[p.id];
-    const claim = S.log.findLast(({ event: e }) => e.k === 'claim' && e.to === p.id)?.event;
-    const options = [];
-    if (m?.l === p.id && !sealed(m) && m.kind !== 'collar' && p.body.knee) options.push({ kind: 'up', who: m.w });
-    if (claim) options.push({ kind: 'tell', who: claim.by, claim });
-    const passenger = seatOf(S, mate);
-    if (passenger && !passenger.bag.padlock && p.carNight !== S.day && passenger.carNight !== S.day &&
-      ([p.id, mate].includes(S.tonight.tin) || Math.min(p.cash, passenger.cash) >= T.half))
-      options.push({ kind: 'look', who: mate });
-    const request = shuffle(options, S.seed + '|' + S.day + '|office|' + p.id)[0];
-    if (!request) continue;
-    const yes = (yield ask(S, p.id, 'officeRequest', { request })) === true;
-    secret(S, 'officeRequest', { who: p.id, request, yes });
-    if (!yes) change(S, p, 'office', -T.penalty, 'officeDeclined');
-    else if (request.kind === 'tell') {
-      repay(S, p, T.slate.payment, 'officeFavour');
-      const c = request.claim.c;
-      if (c.k === 'case' && c.v && !seatOf(S, c.who).caught && throwFor(S, 'office-check|' + p.id) < T.slate.check) {
-        const packed = caseContents(S, seatOf(S, c.who), 'office', []);
-        note(S, 'all', 'officeCheck', { who: c.who, packed });
-        if (packed) catchOut(S, c.who);
-      }
-    } else pending[p.id] = request.kind;
-    if (yes && request.kind === 'look') note(S, [p.id], 'officeLook', { who: request.who });
-    if (request.kind === 'up') note(S, [p.id], 'officeAskedUp', { who: request.who });
-    if (yes && request.kind === 'up') note(S, [p.id], 'officeUp', { who: request.who });
-  }
-  return pending;
-}
-
-export function settleUps(S, requests, cards) {
-  const helped = new Set();
-  for (const [id, kind] of Object.entries(requests)) {
-    if (kind !== 'up') continue;
-    const p = seatOf(S, id);
-    if (cards[id]?.finish === 'up') {
-      helped.add(id);
-      repay(S, p, T.slate.payment, 'officeFavour');
-    } else change(S, p, 'office', -T.penalty, 'officeDeclined');
-  }
-  return helped;
-}
-
-export function settleLook(S, p, plan, looked) {
-  const pending = list(S, 'officeRequest').some((e) => e.who === p.id && e.yes && e.request.kind === 'look');
-  if (!pending) return;
-  if (looked) repay(S, p, T.slate.payment, 'officeFavour');
-  else if (plan.bed !== 'half' || !plan.look) change(S, p, 'office', -T.penalty, 'officeDeclined');
-}
-
-export function* collectHat(S) {
-  const gap = T.note * S.day - S.tin - S.bank;
-  if (T.shop.includes(S.day)) {
-    S.hatWaiting ||= gap > 0 && gap <= T.hat.gap;
-    return;
-  }
-  const waiting = S.hatWaiting;
-  S.hatWaiting = false;
-  if (gap <= 0 || (!waiting && gap > T.hat.gap)) return;
-  const gifts = {};
-  for (const p of here(S).map((id) => seatOf(S, id))) {
-    const amounts = T.hat.amounts.filter((n) => n <= p.cash);
-    const amount = amounts.length > 1 ? yield ask(S, p.id, 'hat', { gap, amounts }) : 0;
-    gifts[p.id] = amounts.includes(amount) ? amount : 0;
-  }
-  const total = Object.values(gifts).reduce((n, v) => n + v, 0);
-  S.tin += total;
-  for (const p of S.seats) {
-    if (!gifts[p.id]) continue;
-    change(S, p, 'cash', -gifts[p.id], 'hat');
-    if (total >= gap) change(S, p, 'office', 1, 'hat');
-  }
-  secret(S, 'hat', { gifts, total });
-}
-
-export function officeMorning(S) {
-  const hat = S.secret.findLast((e) => e.k === 'hat' && e.day === S.day - 1);
-  if (hat) note(S, 'all', 'hatTotal', { total: hat.total });
-  for (const p of S.seats) {
-    if (!p.turn) continue;
-    p.alignment = p.turn;
-    note(S, 'all', 'turn', { who: p.id, alignment: p.alignment });
-    delete p.turn;
-  }
-}
-
-export function* crowd(S, results) {
-  if (S.day === T.first) {
-    const sides = {};
-    for (const p of S.seats) {
-      const a = yield ask(S, p.id, 'alignment');
-      sides[p.id] = a === 'bad' ? 'bad' : 'good';
+    if (!p.slate || p.id === S.gone || p.lentOn === S.day || p.favour) continue;
+    const t = S.tonight,
+      list = [],
+      foe = foeOf(t, p.id),
+      soon = topOf(S, S.day + 1),
+      next = ahead(S, S.day - 1).map((d) => topOf(S, d)).find((x) => x && x.state === 'up');
+    if (foe && soon && SHOWS[S.day + 1]?.big && [soon.a, soon.b].includes(foe)) list.push({ kind: 'hurt', who: foe });
+    if (t.ref === p.id && SHOWS[S.day].big) list.push({ kind: 'stop' });
+    if (t.keys === p.id && SHOWS[S.day].big) list.push({ kind: 'long' });
+    if (next && ![next.a, next.b].includes(p.id)) {
+      const [who, about] = throwFor(S, 'tell|' + p.id) < 0.5 ? [next.a, next.b] : [next.b, next.a];
+      list.push({ kind: 'tell', who, about });
     }
-    for (const p of S.seats) p.alignment = sides[p.id];
+    const f = list[0] && (list.find((x) => x.kind !== 'tell') || list[0]);
+    if (f) asks[p.id] = { ask: 'favour', ...f, owe: p.slate };
   }
-  for (const r of results.filter((r) => r.robbed)) {
-    const p = seatOf(S, r.win);
-    if (p.turned) continue;
-    const a = yield ask(S, p.id, 'turn', { foe: r.w });
-    const alignment = a === 'sorry' ? 'good' : a === 'enjoy' ? 'bad' : p.alignment;
-    if (alignment !== p.alignment) {
-      p.turn = alignment;
-      p.turned = true;
-      change(S, p, 'over', 1, 'turn');
-      secret(S, 'turn', { who: p.id, alignment });
+  return asks;
+}
+export function answerFavour(S, id, q, yes) {
+  const p = seatOf(S, id),
+    { kind, who, about } = q;
+  secret(S, 'favour', { who: id, kind, target: who, about, yes: !!yes });
+  if (yes) {
+    p.favour = { kind, who, about, day: S.day };
+    note(S, [id], 'favourYes', { kind, who, about });
+  } else callItIn(S, p);
+}
+function callItIn(S, p) {
+  change(S, p, 'arrears', p.slate, 'calledIn');
+  p.slate = 0;
+  p.favour = null;
+  change(S, p, 'office', T.office.no, 'no');
+  note(S, [p.id], 'calledItIn', { n: p.arrears });
+}
+// Did they do it? He doesn't take their word for it.
+export function settleFavours(S, cards) {
+  for (const p of S.seats) {
+    const f = p.favour;
+    if (!f || f.day !== S.day) continue;
+    const c = cards[p.id] || {};
+    const did =
+      f.kind === 'hurt' ? !['safe', 'big', undefined].includes(c.land)
+      : f.kind === 'stop' ? c.stop === 'stop'
+      : f.kind === 'long' ? c.drive === 'long'
+      : S.log.some(({ event: e }) => e.k === 'claim' && e.day === S.day && e.by === p.id && e.to === f.who && e.c.k === 'means' && e.c.who === f.about);
+    if (!did) {
+      callItIn(S, p);
+      continue;
+    }
+    p.slate = 0;
+    p.favour = null;
+    change(S, p, 'office', T.office.favour, 'favour');
+    note(S, [p.id], 'straight', {});
+    secret(S, 'didFavour', { who: p.id, ...f });
+  }
+}
+
+// The owner has somebody's case opened, in front of everybody. She only ever does it because somebody rang.
+export function inspections(S) {
+  const calls = S.rang.filter((c) => c.who !== S.gone && c.by !== S.gone);
+  S.rang = [];
+  for (const who of new Set(calls.map((c) => c.who))) {
+    const by = calls.filter((c) => c.who === who).map((c) => c.by),
+      p = seatOf(S, who),
+      packed = caseContents(S, p, 'owner');
+    note(S, 'all', 'opened', { by, who, packed });
+    if (packed) {
+      p.known = true;
+      if (!p.locks) p.packed = 0;
+      change(S, p, 'word', T.word.caught, 'caught');
+    }
+    for (const id of by) {
+      const q = seatOf(S, id);
+      if (packed) q.caughtFor.push(who);
+      change(S, q, 'word', packed ? T.word.right : T.word.cleared, packed ? 'right' : 'wrong');
+      trust(p, id, T.trust.accused);
     }
   }
 }
+export const readyNights = (S, p) => (p.packed ? S.day - p.packed : 0);
+export { BIG, lot, others, pick, staying };

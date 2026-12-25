@@ -1,0 +1,134 @@
+// After the show: which night they pick, whose hand goes up, who gets what, and what they do last thing.
+import { BIG, SHOWS, T } from '../rules/table.js';
+import { sores } from '../rules/state.js';
+import { grievance } from '../rules/court.js';
+import { packedSeen, topMen, troubles } from '../rules/record.js';
+import { W } from './temper.js';
+import { always, luck, temper } from './read.js';
+import { best, jitter, pledged } from './card.js';
+import { boot, dueDay, fare, short } from './want.js';
+
+const top = (list, score) => list.reduce((a, b) => (a == null || score(b) > score(a) ? b : a), null);
+export function date(pg, mind, w, q) {
+  const early = mind[q.by].signed > 0.35 ? -0.12 : 0.02;
+  return { day: +best(Object.fromEntries(q.nights.map((d) => [d, (w.phase === 'wreck' && d === pg.me.night ? 2 : 0) + ([5, 8].includes(d) ? 0.5 : 0) + early * d + 1.6 * luck(pg, 'date' + d)]))) };
+}
+
+// How much somebody can be left holding something.
+export const safe = (pg, m) => -3 * m.signed + 0.45 * m.friend;
+function banks(pg, mind, w) {
+  const me = pg.me,
+    t = temper(pg),
+    next = pg.day + 1,
+    risky = !!SHOWS[next].big,
+    need = me.slate || me.arrears ? 0 : short(pg);
+  const no = {
+    need: need > 0 && dueDay(pg) && pg.has.tin !== pg.id ? W.need * Math.min(1.6, need / 20) : 0,
+    trouble: risky ? W.trouble * (0.4 + Math.max(0, w.V[next] || 0) * 0.35) : 0,
+    who: pg.has.tin && pg.has.tin !== pg.id ? Math.max(0, W.who * (mind[pg.has.tin].signed - 0.4)) : 0,
+    quiet: me.dipped > 0 ? W.quiet : 0
+  };
+  let yes = W.bank + (pg.lid > 90 ? W.share : 0) + (pg.gone ? 0.4 : 0) + 0.35 * Math.max(...Object.values(mind).map((m) => m.signed));
+  let against = Math.max(...Object.values(no)) + 0.25 * Object.values(no).filter((x) => x > 0).length;
+  if (w.phase === 'go' && w.leave) against += 1.1; // it's worth more in a car
+  if (w.phase === 'wreck') yes += (w.V[next] < 0 ? 0.9 : 0) - (pg.day >= 5 ? 0.5 : 0);
+  if (w.phase === 'stuck' && w.V[next] < 0) yes += 0.8;
+  const promise = pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('bank')))
+    ? 1 : pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('keep'))) ? -1 : 0;
+  const bank = yes - against + promise * W.deal * t.honest * 1.5 + jitter(pg, 'bank') > 0;
+  if (bank) return { bank, why: pg.log.some((e) => e.k === 'light' && pg.day - e.day < 3) || (pg.has.tin && pg.has.tin !== pg.id && mind[pg.has.tin].signed > 0.5) ? 'light' : pg.lid > 90 ? 'share' : 'safe' };
+  // Whoever doesn't want to say why says something else. It's usually something that could be so.
+  const so = best(no),
+    shy = so === 'quiet' || no[so] <= 0 || (so === 'who' && t.honest < 0.7);
+  if (!shy) return { bank, why: so };
+  const cover = [risky && 'trouble', dueDay(pg) && 'need', 'who'].filter(Boolean);
+  return { bank, why: luck(pg, 'cover') < t.nerve ? cover[Math.floor(luck(pg, 'which') * cover.length)] : 'quiet' };
+}
+function complaint(pg, mind) {
+  const t = temper(pg),
+    score = {};
+  for (const id of pg.here) {
+    if (id === pg.id) continue;
+    const m = mind[id],
+      cool = -0.3 * m.friend;
+    if (grievance(pg, id, pg.id)) score[id + '|word'] = 0.6 + t.grudge + cool;
+    const hurt = troubles(pg).filter((e) => e.near.includes(id) && e.victim === pg.id && pg.day - e.day < 3 && e.out);
+    if (hurt.length) score[id + '|hurt'] = 0.35 + t.grudge * 0.8 + m.signed + cool;
+    score[id + '|signed'] = m.signed * 1.7 - 0.25 + cool * 0.5;
+    const lost = pg.log.findLast((e) => e.k === 'counted' && e.short && pg.day - e.day < 2);
+    if (lost && lost.held.length < 3 && lost.held.some((h) => h.id === id)) score[id + '|tin'] = 0.5 + m.signed + 0.3 * t.grudge + cool;
+    if (pg.me.aim === 'receipt' && pg.me.pick === id) for (const k in score) if (k.startsWith(id + '|')) score[k] += 0.55;
+  }
+  const k = Object.keys(score).length && best(score);
+  if (!k || score[k] + (luck(pg, 'sue') - 0.5) * 0.8 < W.sue) return null;
+  const [who, charge] = k.split('|');
+  return { who, charge };
+}
+export function count(pg, mind, w, q) {
+  const t = temper(pg),
+    tomorrow = pg.day + 1,
+    V = w.V[tomorrow] || 0;
+  const names = q.able.filter((x) => x !== pg.id);
+  const kind = (id) => mind[id].friend * 0.3 + (pledged(pg, pg.id, id, 'tin') ? 3 * t.honest : 0) + luck(pg, 'tin|' + id) * 0.8;
+  const tin = top(names, (id) => kind(id) + (w.phase === 'stay' ? safe(pg, mind[id]) : w.phase === 'go' ? 0.6 * mind[id].friend : 0));
+  const shirt = q.shirt && top(q.shirt, (id) => (pledged(pg, pg.id, id, 'shirt') ? 3 * t.honest : 0) + mind[id].friend * 0.4 + (V < 0 ? 2 : -3) * mind[id].signed + luck(pg, 'shirt|' + id) * 0.7);
+  const cash = pg.me.cash;
+  const pay = q.owes.map((o, i) => cash >= o.n && (w.phase === 'go' && w.leave === pg.day ? 0.4 : 1) * (0.5 + t.honest) + 0.2 * mind[o.to].friend - (short(pg) > 0 ? 0.6 : 0) + jitter(pg, 'pay' + i, 0.5) > 0.55);
+  const sue = q.sue ? complaint(pg, mind) : null;
+  return { ...(q.bank ? banks(pg, mind, w) : {}), tin, shirt, pay, sue };
+}
+
+export function own(pg, mind, w) {
+  // This is the last night that anybody can go. Whoever still might, keeps quiet.
+  const could = w.phase === 'go' && w.leave === pg.day && pg.here.some((x) => x !== pg.id && boot(pg, pg.id, x) >= fare(pg));
+  return { own: could ? luck(pg, 'own') < 0.4 : luck(pg, 'own') < 0.95 - 0.25 * temper(pg).nerve };
+}
+export function names(pg, mind, w, q) {
+  const me = pg.me;
+  const dislike = (id) => (id === pg.id ? -4 : 2 * mind[id].signed - 0.5 * mind[id].friend + (me.aim === 'receipt' && me.pick === id ? 3 : 0) - (['kingmaker', 'shepherd'].includes(me.aim) && me.pick === id ? 2 : 0) + luck(pg, 'names|' + id));
+  const pair = top(q.pairs.map((_, i) => i), (i) => q.pairs[i].filter((x) => !q.sure.includes(x)).reduce((n, id) => n + dislike(id), 0));
+  const who = top(pg.staying.filter((x) => x !== pg.id && !q.sure.includes(x)), dislike);
+  return { pair, who };
+}
+
+// When a case has to be packed, if they're going to be ready. Too early, and somebody sees it.
+function packs(pg, w) {
+  const me = pg.me;
+  if (me.locks) return undefined;
+  if (!w.leave || me.known) return me.packed ? false : undefined;
+  const from = Math.max(T.go, w.phase === 'go' ? pg.day : me.night) - T.packed;
+  if (pg.day >= from - (always(pg, 'early') < W.packEarly ? 1 : 0)) return true;
+  return me.packed ? false : undefined;
+}
+function ring(pg, mind, w, q) {
+  if (!q.call.length || (w.phase !== 'stay' && !(w.phase === 'stuck' && !pg.gone))) return null;
+  const me = pg.me;
+  let who = null,
+    most = 0;
+  for (const id of q.call) {
+    const seen = packedSeen(pg, id),
+      fresh = seen?.packed && pg.day - seen.day < 4;
+    let p = mind[id].signed * (fresh ? 1 : pg.day >= 5 ? 0.62 : 0.3);
+    if (me.aim === 'receipt' && me.pick === id) p = fresh ? 1.2 : p + 0.1;
+    if (pg.gone) p = me.aim === 'receipt' && me.pick === id && fresh ? 1.2 : 0;
+    p -= 0.05 * mind[id].friend;
+    if (p > most) [who, most] = [id, p];
+  }
+  return most + (luck(pg, 'ring') - 0.5) * 0.25 > W.call ? who : null;
+}
+export function motel(pg, mind, w, q) {
+  const me = pg.me,
+    n = sores(me).length,
+    tight = short(pg) > 0,
+    pack = packs(pg, w),
+    hides = (pack === true || (me.packed && pack !== false)) && !me.locks && !me.bag.padlock,
+    soon = topMen(pg, pg.day + 1).includes(pg.id) && BIG.includes(pg.day + 1);
+  const want = hides ? 1 : n ? (tight && !soon ? 0.4 : soon ? 1 : 0.7) : 0.05;
+  let bed = want > luck(pg, 'bed') ? 'bed' : n || !tight ? 'half' : luck(pg, 'half') < 0.6 ? 'half' : 'car';
+  if (hides && !q.beds.includes('bed')) bed = 'car';
+  if (!q.beds.includes(bed)) bed = q.beds.includes('half') ? 'half' : 'car';
+  const xmas = topMen(pg, pg.day + 1).includes(pg.id);
+  const home = q.home && (w.V[pg.day + 1] < 0 && xmas ? luck(pg, 'home') < 0.75 : !xmas && (pg.seats.find((p) => p.id === pg.id).next === 'hurt' || (n > 1 && w.phase === 'stay' && luck(pg, 'home') < 0.4) || (me.burden === 'family' && w.phase === 'stay' && luck(pg, 'home') < 0.3)));
+  return { bed, pack, call: ring(pg, mind, w, q), home };
+}
+export { top };

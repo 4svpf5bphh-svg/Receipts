@@ -1,135 +1,109 @@
-import { officeKinds, officePlayer, officeMeasures, officeWatch, countOffice } from './office-balance.js';
-import { moneyKinds, spending, moneyMeasures, countMoney } from './money.js';
-import { kinds, courtPlayer, observe, measures, countCourt } from './court.js';
-import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
-import { play } from '../solo/drive.js';
-import { styles, strategy } from './strategies.js';
-import { habits, socialKinds, socialPlayer } from './bots.js';
-import { socialMeasures, socialWatch, countSocial } from './social-balance.js';
-import { AIMS } from '../rules/table.js';
-import { truthOf } from '../rules/talk.js';
+// Whole seasons with nobody in the seats, to see if it's fair and if it's tense. node tools/seasons.js 1000 [seed]
+import { BIG, SEATS, T } from '../rules/table.js';
+import { Table } from '../table/table.js';
+import { brain } from '../seats/brain.js';
+import { standin } from '../seats/standin.js';
 
-export function tally(kind, n) {
-  const office = process.env.RECEIPTS_ROUND === 'office';
-  const social = process.env.RECEIPTS_ROUND === 'social';
-  const measureInfluence = !office && !social && process.env.RECEIPTS_ROUND !== 'money';
-  const counts = { major: 0, victory: 0, minor: 0, defeat: 0, left: 0, gone: 0, engaged: 0, late: 0, lie: 0 };
-  const aims = Object.fromEntries(AIMS.map((k) => [k, [0, 0]]));
-  let days = 0;
-  const sample = [],
-    extra = {
-      court: measures(),
-      social: socialMeasures(),
-      office: officeMeasures(),
-      money: moneyMeasures(),
-      none: 0,
-      packed3: 0,
-      gone4: 0,
-      full: 0,
-      sign: 0,
-      wrong: 0,
-      meant: 0,
-      unpack: 0,
-      blackmail: 0,
-      claims: 0,
-      trueClaims: 0,
-      eligible: 0,
-      early: 0,
-      near: 0,
-      innocent: 0,
-      departures: {}
-    };
-  for (let i = 0; i < n; i++) {
-    const aim = kind.startsWith('aim: ') ? kind.slice(5) : AIMS[i % AIMS.length],
-      observed = new Map(),
-      packed = {},
-      changes = new Set(),
-      bot = socialPlayer(kind, officePlayer(kind, spending(kind, courtPlayer(kind,
-        strategy(kinds.includes(kind) || moneyKinds.includes(kind) || officeKinds.includes(kind) || socialKinds.includes(kind) ? habits[2] : kind,
-          packed, measureInfluence ? changes : undefined)))));
-    let first;
-    const S = play(i + 1, { you: { aim } }, { you: bot }, (q, a, s) => {
-      // A controlled perception experiment only. Never pass the world into a seat.
-      if (social) socialWatch(extra.social, q, s);
-      if (office) officeWatch(observed, q, a, s);
-      if (measureInfluence) observe(changes, q, a, bot);
-      if (q.ask === 'approach' && q.seat === 'you') for (const p of s.seats) packed[p.id] = !!p.packed;
-      if (q.ask === 'ring' && q.can && q.seat === 'you' && !first) first = [i + 1, s.day, q.mate, q.value, q.clear, q.good];
-    });
-    if (first && sample.length < 20) sample.push(first);
-    if (social) countSocial(extra.social, S);
-    if (office) countOffice(extra.office, S, observed);
-    else if (!social) countMoney(extra.money, S);
-    const me = S.seats[0],
-      events = S.log.map((x) => x.event),
-      causes = S.secret.filter((x) => x.k === 'cause');
-    const cases = S.secret.find((x) => x.k === 'cases' && x.day === 3);
-    extra.packed3 += Object.entries(cases?.packed || {}).filter(([id, v]) => id !== 'you' && v).length;
-    extra.gone4 += !!S.gone && S.day <= 4;
-    extra.none += !S.secret.some((x) => x.k === 'phone');
-    extra.full += S.end === 'stayed';
-    extra.sign += S.log.some((x) => (x.see === 'all' || x.see.includes('you')) && x.event.who !== 'you' && x.event.packed);
-    extra.wrong += causes.length;
-    extra.meant += causes.filter((x) => x.culprit).length;
-    for (const d of S.deals) {
-      const terms = d.give.concat(d.want);
-      extra.unpack += terms.includes('unpack');
-      extra.blackmail += terms.includes('quiet');
-    }
-    const claims = S.secret.filter((x) => x.k === 'said' && x.said.c.k === 'case' && x.said.c.v && x.said.c.who !== x.said.by);
-    extra.claims += claims.length;
-    extra.trueClaims += claims.filter((x) => x.actual.v).length;
-    if (S.seats.find((x) => x.id === 'presidente').aim !== 'company') {
-      extra.eligible++;
-      extra.early += S.secret.some((x) => x.k === 'cases' && x.day <= 3 && x.packed.presidente);
-    }
-    if (S.gone) extra.departures[S.gone] = (extra.departures[S.gone] || 0) + 1;
-    if (S.day >= 6) {
-      const near = {};
-      for (const e of events) if (e.k === 'trouble' && e.day <= 6) for (const id of e.near) near[id] = (near[id] || 0) + 1;
-      const top = Object.keys(near).sort((a, b) => near[b] - near[a])[0];
-      if (top) {
-        extra.near++;
-        extra.innocent += !causes.some((x) => x.day <= 6 && x.culprit === top);
-      }
-    }
-    counts[me.marks.level]++;
-    counts.left += S.left === 'you';
-    days += S.day;
-    aims[aim][0]++;
-    aims[aim][1] += me.marks.level === 'major';
-    counts.gone += !!S.gone;
-    counts.late += me.late;
-    counts.engaged += S.log.some((e) => e.event.k === 'engaged');
-    const swung = !social && countCourt(extra.court, S, changes);
-    counts.lie += measureInfluence && (swung || S.secret.some((x) => x.k === 'said' && changes.has(x.said) && !truthOf(S, x).true));
+const N = +process.argv[2] || 300,
+  salt = process.argv[3] || 's';
+const pc = (n, of = N) => ((100 * n) / (of || 1)).toFixed(0) + '%';
+const C = {},
+  add = (k, n = 1) => (C[k] = (C[k] || 0) + n);
+const why = {},
+  meant = {},
+  level = {},
+  bySeat = Object.fromEntries(SEATS.map((id) => [id, { signed: 0, gone: 0, major: 0, victory: 0, minor: 0, defeat: 0 }])),
+  byAim = {},
+  signedN = Array(8).fill(0),
+  goneDay = {},
+  fellN = [0, 0, 0, 0],
+  reason = { yes: {}, no: {}, crook: [0, 0], honest: [0, 0] },
+  calib = Array.from({ length: 10 }, () => [0, 0]);
+const t0 = Date.now();
+for (let i = 0; i < N; i++) {
+  const t = new Table({ seed: salt + i, brain, standin }),
+    S = t.S,
+    ev = S.log.map((x) => x.event);
+  const signers = S.seats.filter((p) => p.signed);
+  signedN[signers.length]++;
+  fellN[S.fell.length]++;
+  if (S.end === 'folded') add('folded');
+  if (S.gone) {
+    add('gone');
+    goneDay[S.secret.find((e) => e.k === 'phone' && e.who === S.gone).day] = (goneDay[S.secret.find((e) => e.k === 'phone' && e.who === S.gone).day] || 0) + 1;
   }
-  const pct = (x) => ((100 * x) / n).toFixed(2) + '%';
-  return {
-    kind,
-    row: [kind, ...Object.entries(counts).map(([k, v]) => k === 'lie' && !measureInfluence ? '—' : pct(v)), (days / n).toFixed(2)].join(' | '),
-    aims: AIMS.map((x) => aims[x][0] ? ((100 * aims[x][1]) / aims[x][0]).toFixed(1) + '%' : '—'),
-    sample,
-    extra
-  };
-}
-if (!isMainThread) parentPort.postMessage(tally(...workerData));
-else if (process.argv[1]?.endsWith('seasons.js')) {
-  const n = Number(process.argv[2]) || 4000;
-  console.log(n, 'per player. Win | away | standing | left | lost | gone | engaged | late | consequential lie | mean night');
-  const jobs = process.argv.slice(3).length
-    ? process.argv.slice(3)
-    : process.env.RECEIPTS_ROUND === 'social' ? [...socialKinds, ...AIMS.map((aim) => 'aim: ' + aim)]
-    : process.env.RECEIPTS_ROUND === 'office' ? officeKinds.slice() : [...new Set([habits[2], habits[7], habits[9], ...habits, ...kinds, ...moneyKinds, ...Object.keys(styles)])];
-  async function run() {
-    while (jobs.length) {
-      const worker = new Worker(new URL(import.meta.url), { workerData: [jobs.shift(), n] });
-      const result = await new Promise((resolve, reject) => worker.on('message', resolve).on('error', reject));
-      console.log(result.row);
-      console.log(JSON.stringify([result.kind, result.aims, result.extra]));
-      if (result.kind === habits[2])
-        console.log(AIMS.join(' | '), '\n', result.aims.join(' | '), '\nFirst decisions', JSON.stringify(result.sample));
+  const causes = S.secret.filter((e) => e.k === 'cause');
+  for (const f of S.fell) {
+    why[f.why] = (why[f.why] || 0) + 1;
+    const near = ev.findLast((e) => e.k === 'trouble' && e.day <= f.day && ((f.why === 'hurt' && e.out && f.who.includes(e.victim)) || (f.why === 'late' && (e.late?.some((x) => f.who.includes(x)) || f.who.includes(e.victim))) || (f.why === 'stopped' && e.job === 'shirt') || (f.why === 'ring' && e.job === 'truck')));
+    const on = f.why === 'off' ? !!S.seats.find((p) => p.id === f.who[0]).signed : f.why === 'home' ? !!S.seats.find((p) => p.id === f.who[0]).signed : near && !!causes.find((c) => c.key === near.key).culprit;
+    if (on) meant[f.why] = (meant[f.why] || 0) + 1;
+  }
+  add('fell', S.fell.length);
+  add('bigs', Math.min(BIG.filter((d) => d <= S.nights.at(-1).day).length, 5));
+  for (const p of S.seats) {
+    level[p.marks.level] = (level[p.marks.level] || 0) + 1;
+    bySeat[p.id][p.marks.level]++;
+    if (p.signed) bySeat[p.id].signed++;
+    if (S.gone === p.id) bySeat[p.id].gone++;
+    const a = (byAim[p.aim] ||= { n: 0, aim: 0, signed: 0 });
+    a.n++;
+    if (p.marks.aim) a.aim++;
+    if (p.signed) a.signed++;
+    if (p.signed) {
+      add('sMajor' + p.marks.level);
+      add('signers');
+      if (S.fell.some((f) => f.day === p.first)) add('firstFell');
+    } else add('hMajor' + p.marks.level);
+  }
+  for (const r of S.board.filter((x) => x.from)) add('ret_' + r.state);
+  add('door', ev.filter((e) => e.k === 'door').length);
+  add('courts', S.courts.length);
+  add('convicted', ev.filter((e) => e.k === 'verdict' && e.guilty).length);
+  add('rightly', S.secret.filter((e) => e.k === 'trial' && e.guilty && e.charge === 'signed' && e.signed).length);
+  add('signedGuilty', S.secret.filter((e) => e.k === 'trial' && e.guilty && e.charge === 'signed').length);
+  add('calls', S.secret.filter((e) => e.k === 'caseOpened' && e.place === 'owner').length);
+  add('callsRight', S.secret.filter((e) => e.k === 'caseOpened' && e.place === 'owner' && e.packed && S.seats.find((p) => p.id === e.who).signed).length);
+  add('left', ev.filter((e) => e.k === 'trouble' && e.job === 'left').length);
+  add('robbed', S.nights.flatMap((n) => n.results).filter((r) => r.robbed).length);
+  add('matches', S.nights.flatMap((n) => n.results).filter((r) => !r.off).length);
+  for (const e of ev.filter((e) => e.k === 'bankVote')) {
+    add('votes');
+    if (e.passed) add('banked');
+    for (const id of Object.keys(e.up)) {
+      const s = S.seats.find((p) => p.id === id),
+        crook = s.signed && s.signed <= e.day;
+      reason[crook ? 'crook' : 'honest'][e.up[id] ? 0 : 1]++;
+      const box = e.up[id] ? reason.yes : reason.no;
+      (box[e.why[id]] ||= [0, 0])[crook ? 1 : 0]++;
     }
   }
-  await Promise.all(Array.from({ length: 4 }, run));
+  const tells = S.secret.filter((e) => e.k === 'said');
+  add('said', tells.length);
+  add('lies', tells.filter((e) => e.true === false).length);
+  const mine = tells.filter((e) => e.said.c.k === 'night' && e.said.c.who === e.said.by);
+  add('nights', mine.length);
+  add('nightLies', mine.filter((e) => !e.true).length);
+  add('toYou', tells.filter((e) => e.said.to === 'you').length);
+  add('toYouLies', tells.filter((e) => e.said.to === 'you' && e.true === false).length);
+  add('visitsYou', ev.filter((e) => e.k === 'met' && e.b === 'you').length);
+  add('deals', S.deals.length);
 }
+const ms = (Date.now() - t0) / N;
+const list = (o, of = N) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => k + ' ' + pc(v, of)).join(', ');
+console.log(N + ' seasons, ' + ms.toFixed(0) + ' ms each');
+console.log('Signed: ' + signedN.map((n, i) => i + ':' + pc(n)).join(' ') + '  average ' + (C.signers / N).toFixed(2) + ', and the first night they were given fell for ' + pc(C.firstFell || 0, C.signers));
+console.log('Big nights that fell: ' + pc(C.fell, C.bigs) + '   by how many: ' + fellN.map((n, i) => i + ':' + pc(n)).join(' '));
+console.log('  why: ' + list(why, C.fell) + '   on purpose: ' + Object.keys(why).map((k) => k + ' ' + pc(meant[k] || 0, why[k])).join(', '));
+console.log('Company folded ' + pc(C.folded || 0) + ', somebody left ' + pc(C.gone || 0) + ' on ' + JSON.stringify(goneDay));
+console.log('Levels: ' + list(level, N * 7));
+console.log('  signed: ' + ['major', 'victory', 'minor', 'defeat'].map((k) => k + ' ' + pc(C['sMajor' + k] || 0, C.signers)).join(', ') + '   never signed: ' + ['major', 'victory', 'minor', 'defeat'].map((k) => k + ' ' + pc(C['hMajor' + k] || 0, N * 7 - C.signers)).join(', '));
+console.log('Seats: ' + SEATS.map((id) => id + ' signed ' + pc(bySeat[id].signed) + ' left ' + pc(bySeat[id].gone) + ' won ' + pc(bySeat[id].major + bySeat[id].victory)).join('; '));
+console.log('Aims: ' + Object.entries(byAim).map(([k, a]) => k + ' ' + pc(a.aim, a.n) + ' (signed ' + pc(a.signed, a.n) + ')').join(', '));
+const rets = ['kept', 'held', 'broken', 'stopped', 'fell', 'up'].map((k) => k + ' ' + pc(C['ret_' + k] || 0, N * 7));
+console.log('Promises on the board: ' + rets.join(', ') + '   robbed ' + (C.robbed / N).toFixed(1) + ' of ' + (C.matches / N).toFixed(1) + ' matches');
+console.log('Kept outside by the man in the door: ' + (C.door / N).toFixed(2) + ' a season');
+console.log('Court ' + (C.courts / N).toFixed(2) + ', guilty ' + pc(C.convicted || 0, C.courts) + ', of those charged with signing ' + pc(C.rightly || 0, C.signedGuilty) + ' had. Calls to the owner ' + (C.calls / N).toFixed(2) + ', right ' + pc(C.callsRight || 0, C.calls) + '. Left at the garage out of spite ' + (C.left / N).toFixed(2));
+console.log('Banking: passed ' + pc(C.banked || 0, C.votes) + '. Crooks object ' + pc(reason.crook[1], reason.crook[0] + reason.crook[1]) + ', others ' + pc(reason.honest[1], reason.honest[0] + reason.honest[1]) + '. Reasons (others/crooks): ' + JSON.stringify(reason.no) + ' ' + JSON.stringify(reason.yes));
+console.log('Said ' + (C.said / N).toFixed(0) + ' things, ' + pc(C.lies, C.said) + ' lies. About their own night ' + (C.nights / N).toFixed(0) + ', ' + pc(C.nightLies, C.nights) + ' lies. To one seat ' + (C.toYou / N).toFixed(1) + ', ' + pc(C.toYouLies, C.toYou) + ' lies. Came to see it ' + (C.visitsYou / N).toFixed(1) + '. Deals ' + (C.deals / N).toFixed(1));
+export { T, calib };

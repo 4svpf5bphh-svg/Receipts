@@ -1,116 +1,86 @@
-import { hash, pick } from '../rules/dice.js';
-import { lines, valid } from '../rules/deals.js';
-import { others } from '../rules/state.js';
-import { open } from '../rules/receipts.js';
-import { T } from '../rules/table.js';
+import { hash } from '../rules/dice.js';
+import { BIG, PARTS, T, AIMS } from '../rules/table.js';
+import { cardFor } from '../rules/day.js';
+import { lines } from '../rules/deals.js';
+import { WHY } from '../rules/after.js';
+import { charges } from '../rules/court.js';
+import { Table } from '../table/table.js';
 
-export function anything(seed) {
-  let attempts = 0;
-  return (q) => {
-    const pg = q.page,
-      id = q.seat;
-    const any = (xs, label) => pick(xs, hash([seed, pg.day, id, q.ask, q.to, q.rounds, label].join('|')));
-    const coin = (label) => any([false, true], label);
+// Somebody who does anything that they're allowed to do, for no reason at all. Good for finding holes.
+export function wild(salt = '') {
+  return (pg, q) => {
+    let n = 0;
+    const roll = () => hash([salt, pg.luck, pg.id, q.ask, q.id ?? '', pg.log.length, pg.today?.left ?? '', JSON.stringify(pg.today?.said ?? ''), n++].join('|')),
+      pick = (list) => list[Math.floor(roll() * list.length)],
+      yes = (p = 0.5) => roll() < p,
+      others = pg.here.filter((x) => x !== pg.id);
+    const claim = (who = pick([...others, pg.id])) => {
+      const seen = pg.log.filter((e) => e.k === 'trouble');
+      const k = pick(['night', 'signed', 'sore', 'case', 'aim', 'trust', 'short', 'means', 'blame', 'plan']);
+      const v = { night: () => pick([0, ...BIG]), signed: () => yes(), sore: () => pick(PARTS), case: () => yes(), aim: () => pick(AIMS), trust: () => yes(), short: () => yes(), means: () => pick(others), blame: () => pick(others), plan: () => pick(['stay', 'up']) }[k]();
+      return { k, who, v, ...(k === 'blame' && seen.length ? { key: pick(seen).key } : {}) };
+    };
+    const terms = (a, b) => {
+      const list = lines(pg, a, b);
+      return yes(0.8) && list.length ? [pick(list)] : [];
+    };
+    const card = () => Object.fromEntries(Object.entries(cardFor(pg)).map(([k, list]) => [k, k === 'go' ? yes(0.93) : pick(list)]));
     switch (q.ask) {
-      case 'plea':
-        return coin('plea');
-      case 'defend':
-        return any(['open', 'silent', { point: 0 }], 'defend');
-      case 'bench':
-      case 'testify':
-        return coin('give') ? 0 : null;
-      case 'sentence':
-        return any(q.choices, 'sentence');
-      case 'approach':
-        return { wait: true };
-      case 'room': {
-        attempts = 0;
-        const to = any([...q.available, null], 'visit');
-        return to ? { to } : null;
+      case 'day': {
+        if (yes(0.2)) return { card: card() };
+        const to = pick(others);
+        return pick([
+          () => ({ to, ask: { k: 'night', who: to } }),
+          () => ({ to, tell: claim() }),
+          () => ({ to, offer: { give: terms(pg.id, to), want: terms(to, pg.id) } }),
+          () => ({ to: pg.has.tin, loan: pick(T.borrow) }),
+          () => ({ to: pg.has.tin, back: 10 }),
+          () => ({ office: pick(['sign', 'borrow', 'pay']) }),
+          () => ({ dip: pick([-10, 10, 20, 40]) }),
+          () => ({ light: 20 }),
+          () => ({ buy: pick(['boots', 'tape', 'robe', 'pictures', 'razor', 'cigars', 'coins', 'padlock', 'case', 'camera']), to: yes(0.3) ? to : undefined }),
+          () => ({ alley: true }),
+          () => ({ own: yes(0.1) }),
+          () => ({ listen: [pick(others), pick(others)] }),
+          () => ({ card: card() })
+        ])();
       }
-      case 'talk': {
-        if (!attempts++) {
-          if (coin('ask')) return { ask: { k: any(['case', 'plan', 'trust', 'aim'], 'question'), who: q.to } };
-          if (coin('tell')) return { tell: { k: 'case', who: id, v: coin('packed'), src: 'say' } };
-        }
-        if (q.offer && coin('yes')) return { yes: true };
-        if (q.rounds > T.counters || coin('leave')) return null;
-        const terms = (x, y) =>
-          lines(pg, x, y)
-            .map((k) => [hash(pg.luck + '|' + x + k), k])
-            .sort(([a], [b]) => a - b)
-            .slice(0, any([1, 2], x))
-            .map(([, k]) => k);
-        const give = [],
-          want = [];
-        for (const k of terms(id, q.to)) if (valid(pg, id, q.to, [...give, k], want)) give.push(k);
-        for (const k of terms(q.to, id)) if (valid(pg, id, q.to, give, [...want, k])) want.push(k);
-        return { offer: { give, want } };
-      }
-      case 'officeList':
-        return any([null, ...q.names.map((who) => ({ who, kind: coin('push') ? 'push' : 'bury' }))], 'word');
-      case 'officeRequest':
-      case 'slate':
-        return coin(q.ask);
-      case 'alignment':
-        return any(['good', 'bad'], 'alignment');
-      case 'turn':
-        return any(['sorry', 'enjoy'], 'turn');
-      case 'hat':
-        return any(q.amounts, 'gift');
-      case 'cupboard': {
-        if (q.loan && coin('loan')) return { borrow: true };
-        const item = any([null, ...q.shelf.filter((k) => !q.blocked[k])], 'buy');
-        return item ? { item, tape: any(['slow', 'fast', 'nasty'], 'tape') } : null;
-      }
-      case 'mattress':
-      case 'alley':
-        return any([null, ...q.choices], q.ask);
-      case 'card':
-        if (q.jury)
-          return { ...Object.fromEntries(Object.entries(q.allowed).map(([k, xs]) => [k, any(xs, k)])), jury: coin('jury') };
-        return Object.fromEntries(Object.entries(q.allowed).map(([k, xs]) => [k, any(xs, k)]));
-      case 'debt':
-        return any([...others(id), 'hammer', ...(q.tin ? ['tin'] : [])], 'help');
-      case 'help':
-      case 'owed':
-        return q.can && coin('pay');
-      case 'night':
-        return {
-          office: q.office ? any([null, ...others(id)], 'office') : null,
-          bed: any(Object.keys(q.prices), 'bed'),
-          pack: q.pack && coin('pack'),
-          look: coin('look'),
-          vote: any(q.names, 'name') || null,
-          pin: any([null, ...open(pg, id).keys()], 'pin')
-        };
-      case 'accuse':
-        return { who: any([...q.names, null], 'accuse') };
-      case 'home':
-        return 'due' in q && coin('home');
+      case 'office':
+        return { sign: yes(0.3) };
+      case 'favour':
+        return { yes: yes() };
+      case 'question':
+        return yes(0.8) ? { say: { ...claim(q.who), ...(q.k === 'night' ? { k: 'night', v: pick([0, ...BIG]) } : {}) } } : {};
+      case 'offer':
+        return yes() ? { yes: true } : { offer: { give: terms(pg.id, q.from), want: terms(q.from, pg.id) } };
+      case 'loan':
+        return { yes: yes(), written: yes() };
+      case 'date':
+        return { day: pick(q.nights) };
+      case 'own':
+        return { own: yes(0.3) };
       case 'names':
-        return q.names ? { who: any(q.names, 'names') } : null;
-      case 'mic':
-        return any([{ kind: 'sell' }, ...others(id).map((who) => ({ kind: 'over', who })), ...q.targets.map((who) => ({ kind: 'shoot', who }))], 'mic');
-      case 'rib':
-        return any([null, ...others(id).map((who) => ({ who }))], 'rib');
-      case 'boot':
-        return any(['mine', 'theirs'], 'boot');
-      case 'trouble':
-        return { self: coin('self') };
-      case 'fire':
-        return { bring: coin('bring') };
-      case 'scene':
-        return { reply: any(T.life.scene[q.key].does.map((_, i) => i), 'reply') };
-      case 'bar':
-        return { show: coin('show') };
-      case 'route':
-      case 'dip':
-        return coin(q.ask);
-      case 'ring':
-        return any([false, ...(q.can ? [true] : []), ...(q.bank ? ['bank'] : []), ...(q.sit ? ['sit'] : [])], 'ring');
-      default:
-        return null;
+        return q.pairs.length ? { pair: Math.floor(roll() * q.pairs.length), who: pick(others) } : { who: pick(others) };
+      case 'count': {
+        const bank = yes();
+        const who = pick(others);
+        return { bank, why: pick(WHY[bank ? 'yes' : 'no']), tin: pick(q.able), shirt: q.shirt ? pick(q.shirt) : null, pay: q.owes.map(() => yes()), ...(q.sue && yes(0.25) ? { sue: { who, charge: pick(charges(pg, who)) } } : {}) };
+      }
+      case 'plead':
+        return { plea: pick(['own', 'deny', 'point']), point: pick(q.points) };
+      case 'witness':
+        return { fact: q.facts.length && yes() ? Math.floor(roll() * q.facts.length) : null };
+      case 'jury':
+        return { guilty: yes() };
+      case 'sentence':
+        return { what: pick(q.choices) };
+      case 'cars':
+        return { want: yes(0.8) ? [pick(q.free), pick(q.free)] : [], alone: yes(0.2) };
+      case 'garage':
+        return { does: q.checks.open && Object.values(q.checks).every(Boolean) ? 'ring' : pick(['in', 'in', 'in', 'wait', 'wait', 'leave', 'break', 'ring']) };
+      case 'motel':
+        return { bed: pick(q.beds), pack: pick([true, false, undefined]), call: q.call.length && yes(0.1) ? pick(q.call) : null, home: q.home && yes(0.3) };
     }
   };
 }
+export const table = (seed, more = {}) => new Table({ seed, brain: wild(), standin: wild('stand'), ...more });

@@ -1,75 +1,109 @@
-import { report } from '../rules/social.js';
-import { T } from '../rules/table.js';
-import { haul } from '../rules/cars.js';
-import { seatOf, hurts } from '../rules/state.js';
-import { W, TEMPER } from './temper.js';
-import { hash } from '../rules/dice.js';
-export const roll = (pg, key) => hash(pg.luck + '|' + key);
-export function witnessed(pg, id) {
-  return (
-    pg.log.findLast((e) => e.who === id && (['sight', 'heft', 'case', 'inspection'].includes(e.k) || (e.k === 'letterOut' && !e.packed)) && e.packed != null)?.packed ??
-    pg.me.cases[id]
-  );
+// What a promise is worth to whoever gets it, and what it costs whoever makes it.
+import { BIG, T } from '../rules/table.js';
+import { cashOf } from '../rules/deals.js';
+import { matchOf, sores } from '../rules/state.js';
+import { topMen } from '../rules/record.js';
+import { W } from './temper.js';
+import { keeps, temper } from './read.js';
+import { threat } from './card.js';
+import { boot, fare, short } from './want.js';
+
+const tomorrow = (pg) => pg.day + 1;
+const soon = (pg) => BIG.includes(tomorrow(pg)) && topMen(pg, tomorrow(pg)).includes(pg.id);
+// Do they want it in the bank? Above nought if they do.
+export function banking(pg, mind, w) {
+  const V = w.V[tomorrow(pg)] || 0;
+  return (short(pg) > 0 ? -1.2 : 0.3) + (w.phase === 'go' && w.leave ? -1.3 : 0) + (w.phase === 'wreck' && V < 0 ? 0.8 : 0) + (V > 0 && pg.lid < T.ring * 2 ? -0.4 : 0) + (pg.me.dipped > 0 ? -1 : 0);
 }
-export function wearing(pg, id, item) {
-  return pg.log.findLast((e) => ['gear', 'gearLost'].includes(e.k) && e.who === id && e.item === item)?.k === 'gear';
-}
-export function emptyWeight(pg) {
-  return pg.log.some((e) => e.k === 'shelfGone' && e.item === 'case') ? T.emptyDoubt : 1;
-}
-export function rumour(pg, id) {
-  return pg.log.findLast((e) => report(e, pg.me.id) && e.c.k === 'case' && e.c.who === id && e.c.v && e.by !== id);
-}
-export function suspicion(pg, id) {
-  let risk = 0;
-  for (const e of pg.log) {
-    if (e.k === 'fire' && e.left.includes(id)) risk += W.leftCase;
-    if (e.k === 'letterOut' && e.who === id && e.packed) risk += W.believed;
-    if (e.k === 'trouble' && e.job !== 'rib' && e.near.includes(id)) risk += W.danger / e.near.length;
-    if (report(e, pg.me.id) && e.c.k === 'blame' && e.c.v === id)
-      risk += W.danger * Math.max(0, 1 + pg.me.trust[e.by]);
-  }
-  return risk + (wearing(pg, id, 'padlock') ? W.padlock : 0);
-}
-// A question's log is a snapshot. A different log (including a comparison without a claim) gets a fresh index.
-const readings = new WeakMap();
-export function danger(pg, id) {
-  let risk = readings.get(pg.log);
-  if (!risk) {
-    risk = {};
-    readings.set(pg.log, risk);
-  }
-  if (risk[id] != null) return risk[id];
-  const seen = witnessed(pg, id),
-    report = rumour(pg, id);
-  return (risk[id] =
-    suspicion(pg, id) - (seen === false ? W.padlock * emptyWeight(pg) : 0) + (seen ? W.seen : TEMPER[id].itch + (report ? W.hearsay * Math.max(0, 1 + pg.me.trust[report.by]) : 0)));
-}
-export function score(pg, id) {
-  const p = pg.me,
-    other = seatOf(pg, id);
-  const free = [p.id, id].includes(pg.tonight.tin);
-  let n = W.base + W.friendly * p.trust[id] + (free ? W.free + W.hurt * hurts(p) : W.ride);
-  if (pg.day >= T.phone) {
-    if (haul(pg, p.id, id).value >= T.ask(pg.day, other.over)) n += W.richTrust * p.trust[id] - W.wary - W.risk * danger(pg, id);
-    else if (haul(pg, id, null).cargo.length) n += W.reputation * other.word - W.risk * danger(pg, id);
-    if (p.packed) {
-      n += W.discount * Math.min(1, haul(pg, p.id, id).value / T.ask(pg.day, p.over));
-      if (p.aim === 'receipt' && p.pick === id) n += W.target;
+export function gets(pg, mind, w, from, k) {
+  const me = pg.me,
+    m = matchOf(pg.tonight, pg.id),
+    f = mind[from],
+    sure = keeps(pg, mind, from),
+    n = cashOf(k);
+  const poor = short(pg) > 0 ? 1.5 : 1;
+  if (k.startsWith('now')) return (n / 10) * poor;
+  if (k.startsWith('after')) return (n / 10) * poor * sure;
+  if (k.startsWith('loan')) return short(pg) > 0 ? (Math.min(n, short(pg) + 10) / 10) * 1.4 : 0.1;
+  switch (k) {
+    case 'care':
+      return sure * (0.45 + 2.4 * threat(pg, mind, from) + 0.3 * sores(me).length + (soon(pg) ? 0.6 : 0));
+    case 'stay':
+      return sure * (0.35 + (1 - sure) * 2 + (m?.title ? 0.6 : 0));
+    case 'light':
+      return me.aim === 'outlaw' && me.robs < T.outlaw ? 1.6 : 0.3;
+    case 'name':
+      return m?.kind === 'loser' ? 5 * sure : 0.8;
+    case 'straight':
+      return 0.35;
+    case 'ride': {
+      const go = w.phase === 'go' && w.leave === pg.day;
+      if (go && boot(pg, pg.id, from) >= fare(pg)) return 3;
+      return 0.4 + 0.2 * f.friend - 1.5 * f.signed * (soon(pg) || pg.day >= T.go ? 0.6 : 0.15) + ((w.V[tomorrow(pg)] || 0) < 0 && topMen(pg, tomorrow(pg)).includes(from) ? 2 : 0);
     }
+    case 'tin':
+      return (me.aim === 'company' ? 1.1 : 0.15) + (['wreck', 'go'].includes(w.phase) ? 0.9 : 0) + (short(pg) > 0 ? 0.5 : 0);
+    case 'bank':
+      return 0.5 * banking(pg, mind, w);
+    case 'keep':
+      return -0.5 * banking(pg, mind, w);
+    case 'shirt':
+      return (w.V[tomorrow(pg)] || 0) < 0 ? 1.8 : 0.2;
+    case 'callin':
+      return 0.7;
+    case 'favour':
+      return 0.65 * sure;
   }
-  return n;
+  return 0;
 }
-export function chooseVote(pg, names, terms, keep, read) {
-  const p = pg.me,
-    options = names.filter((x) => !p.cases[x]);
-  const promised = terms.find((t) => t.k === 'vote' && options.includes(t.to));
-  if (keep && promised) return promised.to;
-  const value = (x) =>
-    p.trust[x] +
-    W.vote * seatOf(pg, x).word -
-    W.suspicion * danger(pg, x) +
-    W.noise * roll(pg, 'vote|' + x) -
-    (read ? W.seen * read(x) : 0);
-  return options.sort((a, b) => value(b) - value(a))[0] || null;
+export function costs(pg, mind, w, to, k) {
+  const me = pg.me,
+    t = temper(pg),
+    m = matchOf(pg.tonight, pg.id),
+    f = mind[to],
+    n = cashOf(k);
+  const poor = me.cash - n < 0 || short(pg) + n > 0 ? 1.7 : 1;
+  if (k.startsWith('now')) return (n / 10) * poor;
+  if (k.startsWith('after')) return (n / 10) * poor * (0.25 + 0.75 * t.honest);
+  if (k.startsWith('loan')) return 0.2 + Math.max(0, 0.9 * f.signed) + (BIG.includes(pg.day) && pg.tin - n < T.ring ? 0.4 * Math.max(0, w.V[pg.day] || 0) : 0) - (w.phase === 'wreck' ? 0.6 : 0) + (w.phase === 'go' ? 1 : 0);
+  const word = 0.3 + 0.7 * t.honest; // somebody who isn't going to keep it doesn't mind saying it
+  switch (k) {
+    case 'care':
+      return word * Math.max(0.1, (T.last - pg.day) * W.over * 0.45 * (me.over >= T.max ? 0 : 1));
+    case 'stay':
+      return word * ((me.aim === 'outlaw' && me.robs < T.outlaw ? 2.6 : 0.15) + (m?.title ? (me.aim === 'climber' ? 2.6 : 0.4) : 0));
+    case 'light':
+      return word * 0.2;
+    case 'name':
+      return m?.kind === 'loser' ? 6 * word : 0.4;
+    case 'straight':
+      return 0.1;
+    case 'ride':
+      return 0.08;
+    case 'tin':
+      return word * (0.25 + (w.phase === 'stay' ? 1.8 * f.signed : 0.2) - 0.15 * f.friend);
+    case 'bank':
+      return word * Math.max(0.1, -banking(pg, mind, w));
+    case 'keep':
+      return word * Math.max(0.1, banking(pg, mind, w));
+    case 'shirt':
+      return word * (0.2 + (w.V[tomorrow(pg)] > 0 ? 2.2 * f.signed : 0.2) - 0.15 * f.friend);
+    case 'callin':
+      return 0.6;
+    case 'favour':
+      return 0.7 * word;
+  }
+  return 0;
 }
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+// give and want are from where this one is sitting.
+export function balance(pg, mind, w, other, give, want) {
+  return sum(want.map((k) => gets(pg, mind, w, other, k))) - sum(give.map((k) => costs(pg, mind, w, other, k)));
+}
+// What it looks as if the other one would think of it.
+export function guess(pg, mind, other, give, want) {
+  const value = { care: 0.7, stay: 0.4, light: 0.3, name: 0.8, straight: 0.4, ride: 0.35, tin: 0.4, bank: 0.3, keep: 0.3, shirt: 0.4, callin: 0.7, favour: 0.6 };
+  const at = (k) => value[k] ?? (cashOf(k) / 10) * (k.startsWith('after') ? 0.8 : 1);
+  return sum(give.map(at)) - sum(want.map(at)) + 0.12 * mind[other].friend;
+}
+
