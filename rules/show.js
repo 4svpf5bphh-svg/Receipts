@@ -27,16 +27,25 @@ function fall(S, why, who, extra = {}) {
 export function runShow(S, cards) {
   const t = S.tonight,
     show = SHOWS[S.day];
+  // A lorry, a milk float, or a man who was going that way anyway.
+  for (const id of here(S)) {
+    if (seatOf(S, id).late !== S.day || throwFor(S, 'madeit|' + id) >= T.madeIt) continue;
+    seatOf(S, id).late = 0;
+    note(S, 'all', 'madeIt', { who: id });
+  }
   door(S);
-  const why = (id) => missing(S, id) || (seatOf(S, id).door === S.day ? 'door' : null) || (cards[id]?.go === false ? 'off' : null);
+  // Nobody can tell a back that has really gone from one that hasn't.
+  const wrestling = (id) => t.matches.some((m) => [m.w, m.l].includes(id));
+  const seized = S.cast.filter((id) => wrestling(id) && throwFor(S, 'seize|' + id) < T.seize * sores(seatOf(S, id)).length);
+  const why = (id) => missing(S, id) || (seatOf(S, id).door === S.day ? 'door' : null) || (cards[id]?.go === false || seized.includes(id) ? 'off' : null);
   const away = Object.fromEntries(S.cast.map((id) => [id, why(id)]).filter(([, x]) => x));
   t.away = away;
   for (const [id, x] of Object.entries(away)) if (x === 'off') {
     note(S, 'all', 'off', { who: id });
-    secret(S, 'off', { who: id, sore: sores(seatOf(S, id)).length > 0 });
+    secret(S, 'off', { who: id, meant: cards[id]?.go === false });
+    if (seized.includes(id) && cards[id]?.go !== false) note(S, [id], 'seized', { part: sores(seatOf(S, id))[0] });
   }
   // If whoever had the shirt can't be here, somebody else puts it on, and counts what they see.
-  const wrestling = (id) => t.matches.some((m) => [m.w, m.l].includes(id));
   let shirt = cards[t.ref] || {};
   if (!t.ref || away[t.ref]) {
     const old = t.ref;
@@ -56,7 +65,7 @@ export function runShow(S, cards) {
     }
     const r = fight(S, m, Object.fromEntries([m.w, m.l].map((id) => [id, cards[id]])), shirt);
     results.push(r);
-    if (top && r.stopped) fall(S, 'stopped', [t.ref], { hurt: Object.keys(r.falls).filter((id) => r.falls[id].how === 'wrong') });
+    if (top && r.stopped) fall(S, r.carried ? 'hurt' : 'stopped', r.carried || [t.ref], { hurt: Object.keys(r.falls).filter((id) => r.falls[id].how === 'wrong') });
     gate += T.gate * (seatOf(S, m.w).over + seatOf(S, m.l).over);
     gate += Object.values(r.falls).filter((f) => f.how === 'big').length * T.bigMove - (r.hold ? T.dull : 0);
   }

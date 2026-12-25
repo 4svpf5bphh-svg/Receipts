@@ -6,6 +6,8 @@ import { inspections } from './office.js';
 import { bankIt } from './tin.js';
 import { recast } from './week.js';
 
+// A place mends if you leave it alone for a night.
+export const rested = (S, id) => !S.nights.at(-1).results.some((r) => !r.off && [r.w, r.l].includes(id));
 export const stuck = (S, id) => seatOf(S, id).late === S.day + 1;
 export function* motel(S) {
   const people = here(S).filter((id) => !stuck(S, id)),
@@ -17,7 +19,7 @@ export function* motel(S) {
         const p = seatOf(S, id),
           mate = S.tonight.cars[id];
         return [id, {
-          ask: 'motel', mate: people.includes(mate) ? mate : null,
+          ask: 'motel', mate: people.includes(mate) ? mate : null, rested: rested(S, id),
           beds: Object.keys(T.bed).filter((k) => p.cash >= T.bed[k]),
           call: S.day >= T.garage && !p.called ? staying(S).filter((x) => x !== id && !seatOf(S, x).known) : [],
           home: xmas
@@ -34,8 +36,8 @@ export function* motel(S) {
     if (a.pack != null) secret(S, 'pack', { who: id, packed: !!p.packed });
     bed[id] = T.bed[a.bed] != null && p.cash >= T.bed[a.bed] ? a.bed : 'car';
     change(S, p, 'cash', -T.bed[bed[id]], 'bed');
-    if (bed[id] !== 'car') heal(S, p);
-    else if (throwFor(S, 'stiff|' + id) < T.stiff) {
+    if (bed[id] === 'bed' && rested(S, id)) heal(S, p);
+    if (bed[id] === 'car' && throwFor(S, 'stiff|' + id) < T.stiff) {
       const part = lot(S, PARTS.filter((k) => !p.body[k]), 'stiff|' + id)[0];
       if (part) {
         p.body[part] = 1;

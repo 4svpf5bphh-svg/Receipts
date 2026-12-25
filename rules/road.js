@@ -1,6 +1,6 @@
 // Four cars, and a garage with a telephone box outside it.
 import { T, price } from './table.js';
-import { ahead, fell, here, lot, note, sealed, seatOf, secret, throwFor, topOf, trouble, trust } from './state.js';
+import { ahead, change, fell, here, lot, note, sealed, seatOf, secret, throwFor, topOf, trouble, trust } from './state.js';
 import { readyNights } from './office.js';
 import { settleWhere } from './deals.js';
 import { recast } from './week.js';
@@ -58,7 +58,7 @@ export function ready(S, id, mate) {
       fell: !!p.signed && fell(S, p.night),
       packed: readyNights(S, p) >= T.packed,
       call: !p.called && !p.known,
-      enough: value >= price(p.over)
+      enough: value + p.cash >= price(p.over)
     }
   };
 }
@@ -119,12 +119,14 @@ function phone(S, id, mate) {
   p.called = true;
   secret(S, 'phone', { who: id, mate, value, price: price(p.over), late: !!S.gone });
   // They count what's in the tin before they'll open the gate.
-  if (S.gone || value < price(p.over)) {
+  if (S.gone || value + p.cash < price(p.over)) {
     note(S, [id], 'noJob', { why: S.gone ? 'gone' : 'short', value, price: price(p.over) });
     note(S, [mate], 'atPhone', { who: id });
     return;
   }
   Object.assign(S, { gone: id, left: mate, cargo, value });
+  // If the car's a bit short, they'll take the rest out of your pocket.
+  change(S, p, 'cash', -Math.max(0, price(p.over) - value), 'fare');
   S.clear = p.cash + value >= p.arrears + p.slate + p.tinDebt + Object.entries(T.due).filter(([d]) => +d > S.day).reduce((n, [, v]) => n + v, 0);
   seatOf(S, mate).late = S.day + 1;
   trust(seatOf(S, mate), id, T.trust.left);

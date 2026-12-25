@@ -35,7 +35,7 @@ function banks(pg, mind, w) {
   if (w.phase === 'stuck' && w.V[next] < 0) yes += 0.8;
   const promise = pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('bank')))
     ? 1 : pg.deals.some((d) => d.day === pg.day && [[d.a, d.give], [d.b, d.want]].some(([a, terms]) => a === pg.id && terms.includes('keep'))) ? -1 : 0;
-  const bank = yes - against + promise * W.deal * t.honest * 1.5 + jitter(pg, 'bank') > 0;
+  const bank = yes - against + promise * W.deal * t.honest * 1.5 + jitter(pg, 'bank', 1.7) > 0;
   if (bank) return { bank, why: pg.log.some((e) => e.k === 'light' && pg.day - e.day < 3) || (pg.has.tin && pg.has.tin !== pg.id && mind[pg.has.tin].signed > 0.5) ? 'light' : pg.lid > 90 ? 'share' : 'safe' };
   // Whoever doesn't want to say why says something else. It's usually something that could be so.
   const so = best(no),
@@ -51,10 +51,10 @@ function complaint(pg, mind) {
     if (id === pg.id) continue;
     const m = mind[id],
       cool = -0.3 * m.friend;
-    if (grievance(pg, id, pg.id)) score[id + '|word'] = 0.6 + t.grudge + cool;
+    if (grievance(pg, id, pg.id)) score[id + '|word'] = 0.45 + 0.8 * t.grudge + cool;
     const hurt = troubles(pg).filter((e) => e.near.includes(id) && e.victim === pg.id && pg.day - e.day < 3 && e.out);
     if (hurt.length) score[id + '|hurt'] = 0.35 + t.grudge * 0.8 + m.signed + cool;
-    score[id + '|signed'] = m.signed * 1.7 - 0.25 + cool * 0.5;
+    score[id + '|signed'] = m.signed * 2.2 - 0.35 + cool * 0.5;
     const lost = pg.log.findLast((e) => e.k === 'counted' && e.short && pg.day - e.day < 2);
     if (lost && lost.held.length < 3 && lost.held.some((h) => h.id === id)) score[id + '|tin'] = 0.5 + m.signed + 0.3 * t.grudge + cool;
     if (pg.me.aim === 'receipt' && pg.me.pick === id) for (const k in score) if (k.startsWith(id + '|')) score[k] += 0.55;
@@ -123,8 +123,8 @@ export function motel(pg, mind, w, q) {
     pack = packs(pg, w),
     hides = (pack === true || (me.packed && pack !== false)) && !me.locks && !me.bag.padlock,
     soon = topMen(pg, pg.day + 1).includes(pg.id) && BIG.includes(pg.day + 1);
-  const want = hides ? 1 : n ? (tight && !soon ? 0.4 : soon ? 1 : 0.7) : 0.05;
-  let bed = want > luck(pg, 'bed') ? 'bed' : n || !tight ? 'half' : luck(pg, 'half') < 0.6 ? 'half' : 'car';
+  const want = hides ? 1 : n && q.rested ? (tight && !soon ? 0.4 : soon ? 1 : 0.8) : 0.05;
+  let bed = want > luck(pg, 'bed') ? 'bed' : soon || !tight ? 'half' : luck(pg, 'half') < 0.6 ? 'half' : 'car';
   if (hides && !q.beds.includes('bed')) bed = 'car';
   if (!q.beds.includes(bed)) bed = q.beds.includes('half') ? 'half' : 'car';
   const xmas = topMen(pg, pg.day + 1).includes(pg.id);

@@ -1,7 +1,7 @@
 // What a promise is worth to whoever gets it, and what it costs whoever makes it.
 import { BIG, T } from '../rules/table.js';
 import { cashOf } from '../rules/deals.js';
-import { matchOf, sores } from '../rules/state.js';
+import { foeOf, matchOf, sores } from '../rules/state.js';
 import { topMen } from '../rules/record.js';
 import { W } from './temper.js';
 import { keeps, temper } from './read.js';
@@ -28,8 +28,20 @@ export function gets(pg, mind, w, from, k) {
   switch (k) {
     case 'care':
       return sure * (0.45 + 2.4 * threat(pg, mind, from) + 0.3 * sores(me).length + (soon(pg) ? 0.6 : 0));
-    case 'stay':
+    case 'stay': {
+      const his = matchOf(pg.tonight, from);
+      if (his !== m) return his?.title && me.aim === 'kingmaker' && his.w === me.pick ? 2.2 * sure : 0.05;
       return sure * (0.35 + (1 - sure) * 2 + (m?.title ? 0.6 : 0));
+    }
+    case 'up': {
+      const his = matchOf(pg.tonight, from);
+      return me.aim === 'kingmaker' && me.pick === from && his?.title ? 2.4 : 0.05;
+    }
+    case 'hurt': {
+      const who = foeOf(pg.tonight, from),
+        V = topMen(pg, tomorrow(pg)).includes(who) ? w.V[tomorrow(pg)] || 0 : 0;
+      return V < 0 ? -V * 0.45 * sure : 0;
+    }
     case 'light':
       return me.aim === 'outlaw' && me.robs < T.outlaw ? 1.6 : 0.3;
     case 'name':
@@ -72,6 +84,10 @@ export function costs(pg, mind, w, to, k) {
       return word * Math.max(0.1, (T.last - pg.day) * W.over * 0.45 * (me.over >= T.max ? 0 : 1));
     case 'stay':
       return word * ((me.aim === 'outlaw' && me.robs < T.outlaw ? 2.6 : 0.15) + (m?.title ? (me.aim === 'climber' ? 2.6 : 0.4) : 0));
+    case 'up':
+      return word * (1.6 + 1.2 * t.honest) * (me.aim === 'outlaw' || (me.aim === 'climber' && m?.title) ? 0.1 : 1);
+    case 'hurt':
+      return word * (1.2 + W.foul * t.care + 0.3 * (mind[foeOf(pg.tonight, pg.id)]?.friend || 0) + (topMen(pg, tomorrow(pg)).includes(foeOf(pg.tonight, pg.id)) ? 0.4 * Math.max(0, w.V[tomorrow(pg)] || 0) : 0));
     case 'light':
       return word * 0.2;
     case 'name':
@@ -102,7 +118,7 @@ export function balance(pg, mind, w, other, give, want) {
 }
 // What it looks as if the other one would think of it.
 export function guess(pg, mind, other, give, want) {
-  const value = { care: 0.7, stay: 0.4, light: 0.3, name: 0.8, straight: 0.4, ride: 0.35, tin: 0.4, bank: 0.3, keep: 0.3, shirt: 0.4, callin: 0.7, favour: 0.6 };
+  const value = { care: 0.7, hurt: 2, up: 1.8, stay: 0.4, light: 0.3, name: 0.8, straight: 0.4, ride: 0.35, tin: 0.4, bank: 0.3, keep: 0.3, shirt: 0.4, callin: 0.7, favour: 0.6 };
   const at = (k) => value[k] ?? (cashOf(k) / 10) * (k.startsWith('after') ? 0.8 : 1);
   return sum(give.map(at)) - sum(want.map(at)) + 0.12 * mind[other].friend;
 }

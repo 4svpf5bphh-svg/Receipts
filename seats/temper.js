@@ -26,7 +26,7 @@ export const W = {
   limit: 3.4,
 
   // Signing.
-  sign: -1.15,
+  sign: -1.05,
   short: 0.5, // for each ten dollars that they'll be short
   aim: { climber: 0.45, outlaw: 0.3, receipt: 0.75, kingmaker: -0.35, shepherd: -0.45, lastrun: -0.1, draw: -0.15, company: -9 },
   ownNight: -0.35,
@@ -38,7 +38,7 @@ export const W = {
   // What a big night is worth if you'd like the company to live, by how many have gone.
   save: [1.1, 1.9, 3.2],
   mine: 1.6,
-  wreck: -3.6,
+  wreck: -4.4,
   hurry: -1.4,
   spare: 0.7,
   sink: -2.6,
@@ -47,8 +47,8 @@ export const W = {
 
   // How bad each of these looks, in notches.
   stop: 2.1,
-  car: 0.75,
-  drove: 3,
+  car: 1.25,
+  drove: 3.9,
   off: 0.9,
   truck: 0.55,
   truckPaid: 0.3,
@@ -62,8 +62,8 @@ export const W = {
   foul: 1,
   revenge: 1.5,
   word: 0.75,
-  promise: 2,
-  booked: 1.35, // doing as you're told, when nobody has promised anything
+  promise: 1.75,
+  booked: 2, // doing as you're told, when nobody has promised anything
   deal: 1.6,
   win: 0.7,
   title: 1.3,
@@ -78,7 +78,7 @@ export const W = {
 
   // The tin.
   need: 1.7,
-  trouble: 1.25,
+  trouble: 0.85,
   who: 1.5,
   quiet: 1.3,
   bank: 0.5,
@@ -94,9 +94,10 @@ export const W = {
   prize: 1.6,
 
   // Court and the telephone.
-  sue: 1.35,
+  sue: 1.05,
   call: 0.74,
-  jury: 0.15,
+  jury: 0.1,
+  beyond: 0.52, // how sure is sure enough
   friend: 0.22,
 
   // Talking.

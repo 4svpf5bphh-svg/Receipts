@@ -35,10 +35,12 @@ function land(pg, mind, w, foe, m) {
     me = pg.me,
     f = mind[foe],
     next = pg.day + 1,
-    V = BIG.includes(next) && topMen(pg, next).includes(foe) ? w.V[next] || 0 : 0,
+    // Tonight's match, if it's on top, and tomorrow's, if he's in it. Hurt him properly and there won't be one.
+    V = (BIG.includes(next) && topMen(pg, next).includes(foe) ? w.V[next] || 0 : 0) + (m.top && BIG.includes(pg.day) ? w.V[pg.day] || 0 : 0),
     at = stillSore(pg, foe),
     any = Object.values(at).reduce((a, b) => a + b, 0) / PARTS.length + 0.06,
-    over = (T.last - pg.day) * W.over * (me.over >= T.max ? 0 : 1) + (me.aim === 'draw' ? W.tidy : 0),
+    // Somebody who's leaving doesn't care as much what the front row thinks.
+    over = (T.last - pg.day) * W.over * (me.over >= T.max ? 0 : 1) * (['wreck', 'go'].includes(w.phase) ? 0.6 : 1) + (me.aim === 'draw' ? W.tidy : 0),
     promised = pledged(pg, pg.id, foe, 'care');
   const dear = (0.4 + t.care) * (1 + 0.25 * f.friend) * (me.pick === foe && me.aim !== 'receipt' ? 1.8 : 1);
   const score = {
@@ -50,7 +52,8 @@ function land(pg, mind, w, foe, m) {
   for (const k of PARTS) {
     const out = at[k] || 0.08;
     const loud = V ? W.landed : W.landedSoft;
-    const gain = -V * out + (hurts(pg, foe) ? slate(pg) : 0) + angry * W.revenge * out;
+    const hired = pg.here.some((x) => x !== foe && pledged(pg, pg.id, x, 'hurt')) ? W.deal * (0.4 + t.honest) + W.foul * dear * 0.6 : 0;
+    const gain = -V * out + (hurts(pg, foe) ? slate(pg) : 0) + angry * W.revenge * out + hired;
     if (gain > 0) score[k] = gain - blame(pg, loud + 0.2) - over - W.foul * dear + (promised ? -W.deal * t.honest : 0) + jitter(pg, k, 0.3);
   }
   return best(score);
@@ -68,8 +71,14 @@ function getUp(pg, mind, w, m, foe) {
   if (me.aim === 'kingmaker' && me.pick === foe && m.title) gain -= W.king;
   if (me.aim === 'lastrun' && !me.great && m.top) gain -= W.great;
   let cost = (0.35 + t.honest) * (owes ? W.promise : pledged(pg, pg.id, foe, 'stay') ? W.deal : W.booked);
-  if (owes) cost += -T.word.broken * W.word * 0.6;
+  if (owes) cost += -T.word.broken * W.word * 0.3;
   if (me.aim === 'company') cost += 1.5;
+  // Somebody else has paid for this.
+  for (const id of pg.here) {
+    if (id === pg.id || id === foe) continue;
+    if (pledged(pg, pg.id, id, 'up')) gain += W.deal * (0.5 + t.honest);
+    if (pledged(pg, pg.id, id, 'stay')) cost += W.deal * (0.3 + t.honest);
+  }
   // Somebody who owes you one back is worth being straight with.
   if (pg.board.some((r) => r.b === foe && r.a === pg.id && r.state === 'up' && r.day > pg.day)) cost += 1.1;
   if (pg.favours.some((x) => x.by === foe && x.to === pg.id && x.open && ['promise', 'word'].includes(x.why))) gain += W.revenge * t.grudge;
@@ -105,7 +114,7 @@ function goOn(pg, mind, w, foe) {
     pay = 0.15 * wage(pg.me.over);
   if (V < 0) {
     const said = sores(pg.me).length || pg.log.some((e) => e.k === 'claim' && e.by === pg.id && e.c.k === 'sore' && e.c.who === pg.id);
-    return -V < blame(pg, W.off * (said ? 0.8 : 1.3)) + pay + jitter(pg, 'go', 0.6);
+    return -V < blame(pg, W.off * (said ? 0.8 : 1.3)) + pay * 0.7 + jitter(pg, 'go', 0.9);
   }
   const n = sores(pg.me).length;
   if (!n) return true;

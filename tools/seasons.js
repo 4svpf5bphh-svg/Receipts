@@ -10,6 +10,7 @@ const pc = (n, of = N) => ((100 * n) / (of || 1)).toFixed(0) + '%';
 const C = {},
   add = (k, n = 1) => (C[k] = (C[k] || 0) + n);
 const why = {},
+  jobs = {},
   meant = {},
   level = {},
   bySeat = Object.fromEntries(SEATS.map((id) => [id, { signed: 0, gone: 0, major: 0, victory: 0, minor: 0, defeat: 0 }])),
@@ -33,10 +34,15 @@ for (let i = 0; i < N; i++) {
     goneDay[S.secret.find((e) => e.k === 'phone' && e.who === S.gone).day] = (goneDay[S.secret.find((e) => e.k === 'phone' && e.who === S.gone).day] || 0) + 1;
   }
   const causes = S.secret.filter((e) => e.k === 'cause');
+  for (const c of causes) {
+    const j = (jobs[c.job] ||= [0, 0]);
+    j[0]++;
+    if (c.culprit) j[1]++;
+  }
   for (const f of S.fell) {
     why[f.why] = (why[f.why] || 0) + 1;
-    const near = ev.findLast((e) => e.k === 'trouble' && e.day <= f.day && ((f.why === 'hurt' && e.out && f.who.includes(e.victim)) || (f.why === 'late' && (e.late?.some((x) => f.who.includes(x)) || f.who.includes(e.victim))) || (f.why === 'stopped' && e.job === 'shirt') || (f.why === 'ring' && e.job === 'truck')));
-    const on = f.why === 'off' ? !!S.seats.find((p) => p.id === f.who[0]).signed : f.why === 'home' ? !!S.seats.find((p) => p.id === f.who[0]).signed : near && !!causes.find((c) => c.key === near.key).culprit;
+    const near = ev.findLast((e) => e.k === 'trouble' && e.day <= f.day && ((f.why === 'hurt' && e.job !== 'shirt' && e.out && f.who.includes(e.victim)) || (f.why === 'late' && (e.late?.some((x) => f.who.includes(x)) || f.who.includes(e.victim))) || (f.why === 'stopped' && e.job === 'shirt') || (f.why === 'ring' && e.job === 'truck')));
+    const on = f.why === 'off' ? S.secret.some((e) => e.k === 'off' && e.day === f.day && f.who.includes(e.who) && e.meant) : f.why === 'home' ? !!S.seats.find((p) => p.id === f.who[0]).signed : near && !!causes.find((c) => c.key === near.key).culprit;
     if (on) meant[f.why] = (meant[f.why] || 0) + 1;
   }
   add('fell', S.fell.length);
@@ -95,6 +101,7 @@ console.log(N + ' seasons, ' + ms.toFixed(0) + ' ms each');
 console.log('Signed: ' + signedN.map((n, i) => i + ':' + pc(n)).join(' ') + '  average ' + (C.signers / N).toFixed(2) + ', and the first night they were given fell for ' + pc(C.firstFell || 0, C.signers));
 console.log('Big nights that fell: ' + pc(C.fell, C.bigs) + '   by how many: ' + fellN.map((n, i) => i + ':' + pc(n)).join(' '));
 console.log('  why: ' + list(why, C.fell) + '   on purpose: ' + Object.keys(why).map((k) => k + ' ' + pc(meant[k] || 0, why[k])).join(', '));
+console.log('Trouble a season (meant): ' + Object.keys(jobs).map((k) => k + ' ' + (jobs[k][0] / N).toFixed(2) + ' (' + pc(jobs[k][1], jobs[k][0]) + ')').join(', '));
 console.log('Company folded ' + pc(C.folded || 0) + ', somebody left ' + pc(C.gone || 0) + ' on ' + JSON.stringify(goneDay));
 console.log('Levels: ' + list(level, N * 7));
 console.log('  signed: ' + ['major', 'victory', 'minor', 'defeat'].map((k) => k + ' ' + pc(C['sMajor' + k] || 0, C.signers)).join(', ') + '   never signed: ' + ['major', 'victory', 'minor', 'defeat'].map((k) => k + ' ' + pc(C['hMajor' + k] || 0, N * 7 - C.signers)).join(', '));

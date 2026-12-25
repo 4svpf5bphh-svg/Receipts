@@ -30,7 +30,7 @@ export function nightsNobodySaid(pg) {
 export const troubles = (pg) => pg.log.filter((e) => e.k === 'trouble');
 export function causeOf(pg, f) {
   const list = troubles(pg).slice().reverse();
-  if (f.why === 'hurt') return list.find((e) => e.day < f.day && e.out && f.who.includes(e.victim));
+  if (f.why === 'hurt') return list.find((e) => e.day <= f.day && e.out && f.who.includes(e.victim));
   if (f.why === 'late') return list.find((e) => e.day === f.day - 1 && (e.late?.some((x) => f.who.includes(x)) || f.who.includes(e.victim)));
   if (f.why === 'stopped') return list.find((e) => e.day === f.day && e.job === 'shirt');
   if (f.why === 'ring') return list.find((e) => e.day === f.day && e.job === 'truck');
@@ -50,6 +50,7 @@ export function soreAt(pg, who) {
       const f = e.falls[who];
       if (f.how === 'wrong' && !f.boots) see(f.part, e.day, 'seen');
       if (f.fight) see(f.fight, e.day, 'seen');
+      if (f.sore && [e.w, e.l].includes(pg.id)) see(f.sore, e.day, 'seen');
     }
     if (e.k === 'trouble' && e.job === 'tag' && e.victim === who) see(e.part, e.day, 'seen');
   }

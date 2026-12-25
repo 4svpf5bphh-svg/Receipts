@@ -37,7 +37,15 @@ function land(S, p, q, how, r) {
     risk = how === 'big' ? T.wrong : T.slip;
   if (!meant && throwFor(S, 'land|' + p.id) >= risk) {
     r.falls[q.id] = { how };
-    if (how === 'big') change(S, p, 'over', T.crowd, 'crowd');
+    if (how === 'big') {
+      change(S, p, 'over', T.crowd, 'crowd');
+      // It landed. It still hurt.
+      const part = lot(S, PARTS.filter((k) => !q.body[k]), 'wear|' + p.id)[0];
+      if (part && throwFor(S, 'wear|' + p.id) < T.wear) {
+        hit(S, q, part);
+        r.falls[q.id].sore = part;
+      }
+    }
     trust(q, p.id, how === 'big' ? T.trust.big : T.trust.safe);
     return;
   }
@@ -85,10 +93,16 @@ export function fight(S, m, cards, shirt) {
   for (const [p, q] of [[w, l], [l, w]]) land(S, p, q, cards[p.id].land, r);
   const wrong = [w, l].filter((p) => r.falls[p.id].how === 'wrong');
   const up = cards[l.id].finish === 'up';
-  if (m.top && SHOWS[S.day].big && (shirt.stop === 'stop' || (shirt.stop === 'safe' && wrong.length))) {
+  const big = m.top && SHOWS[S.day].big,
+    down = wrong.filter((p) => r.falls[p.id].out);
+  if (big && shirt.stop !== 'stop' && !(shirt.stop === 'safe') && down.length) {
+    // One of them can't get up. There isn't a finish, and the hall can see that there isn't.
+    r.stopped = true;
+    r.carried = down.map((p) => p.id);
+  } else if (big && (shirt.stop === 'stop' || (shirt.stop === 'safe' && wrong.length))) {
     r.stopped = true;
     // Stopped in time, so whoever it was will be all right for the next one.
-    for (const p of wrong) if (r.falls[p.id].out) {
+    for (const p of down) {
       p.out = 0;
       delete r.falls[p.id].out;
       r.falls[p.id].saved = true;

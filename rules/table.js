@@ -44,7 +44,7 @@ export const T = {
   radix: 36,
 
   start: { cash: 30, over: 3, word: 5, office: 3, tin: 60 },
-  due: { 4: 50, 6: 70, 9: 100 }, // before the show
+  due: { 4: 50, 6: 60, 9: 90 }, // before the show
   late: 10, // more, if you can't pay
 
   pay: 12, // everybody who does a job or a match
@@ -54,13 +54,14 @@ export const T = {
   holiday: 2, // on Christmas Day, for everybody
 
   gate: 3, // a point of Over on the card is worth this at the door
-  bigGate: 40, // when a big night comes off
+  bigGate: 60, // when a big night comes off
   bigMove: 5, // each big landing
   dull: 10, // a finish nobody clapped
-  refund: 60, // when a big night falls through
+  refund: 50, // when a big night falls through
 
   wrong: 1 / 6, // something big goes wrong
   slip: 1 / 40, // even when you look after somebody
+  wear: 0.4, // something big that landed still hurt
   clumsy: 1 / 6, // a hand missed on tag night
   miscall: 0.08, // a count that was wrong and wasn't meant to be
   miscount: 0.2,
@@ -70,6 +71,8 @@ export const T = {
   banking: 60, // nobody says it for less than this
   ring: 60, // what it costs to put a ring up when there is
   breakdown: 0.03, // a car that nobody touched
+  seize: 0.025, // for each sore place, that it goes for good while they're lacing their boots
+  madeIt: 0.4, // somebody who was left behind gets there in time after all
   forgot: 0.05, // you waited in the car, and then you thought that he was in the back
 
   board: { most: 2 }, // returns on one night
@@ -103,11 +106,11 @@ export const T = {
   go: 6, // the first night that somebody can drive off
   packed: 2, // nights
   lastGo: 9,
-  ask: { base: 245, star: 10 },
+  ask: { base: 230, star: 10 },
   keys: 100,
-  belt: 160,
+  belt: 140,
 
-  bed: { bed: 10, half: 5, car: 0 },
+  bed: { bed: 10, half: 5, car: 0 }, // only a bed to yourself mends anything, on a night when you haven't wrestled
   stiff: 0.25, // a night in the car, and something hurts in the morning
   clue: 0.09, // each other person who might notice a packed case, each morning
   notice: 0.12,

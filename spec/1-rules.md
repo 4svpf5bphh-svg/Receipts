@@ -68,7 +68,7 @@ One job, so one person. From the 18th, at the garage on the way to the next town
 
 1. You signed, and the night he named fell through.
 2. Your case has been packed for two nights. He wants to see it by the door before he'll tell them that you're coming.
-3. There's enough in the car. The National wants $330, less $10 for each point of Over that you have. The belt is worth $160, the truck $100, and the tin whatever is really in it. It counts what you and your passenger have between you.
+3. There's enough in the car. The National wants $330, less $10 for each point of Over that you have. The belt is worth $160, the truck $100, and the tin whatever is really in it. It counts what you and your passenger have between you, and if that's a bit short you can make it up out of your own pocket.
 4. Your one telephone call.
 5. Your passenger goes in for the coffees.
 

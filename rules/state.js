@@ -63,6 +63,7 @@ export function newSeason(seed, setup = {}) {
   const people = shuffle(cast, seed + '|asked');
   const nights = [...shuffle(BIG, seed + '|nights'), ...shuffle(BIG, seed + '|again')].slice(0, cast.length);
   // Everybody has somebody waiting for the money, and it's a different somebody.
+  const moods = shuffle(cast.map((_, i) => (i + hash(seed + '|mood' + i)) / cast.length), seed + '|moods');
   const homes = shuffle(BURDENS.filter((b) => !cast.some((id) => setup[id]?.burden === b)), seed + '|homes');
   for (const id of cast) {
     const roll = (label) => hash(seed + '|start|' + id + '|' + label);
@@ -78,6 +79,7 @@ export function newSeason(seed, setup = {}) {
       pick: NAMED.includes(mine.aim) ? mine.pick || pick(cast.filter((x) => x !== id), roll('pick')) : null,
       burden: setup[id]?.burden || homes.splice(Math.max(0, homes.findIndex((b) => id !== 'presidente' || !['pills', 'drink'].includes(b))), 1)[0] || 'family',
       cash: T.start.cash, over: T.start.over, word: T.start.word, office: T.start.office,
+      mood: moods.pop(), // how restless they are this season. Only the computers use it
       night: nights[people.indexOf(id)], // the night he will ask them about. Nobody sees this until he does
       asked: 0, signed: 0, first: null, owned: false,
       packed: 0, known: false, locks: false, called: false, barred: false, sued: false,

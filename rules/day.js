@@ -17,21 +17,23 @@ export function cardFor(pg) {
 }
 export function* day(S) {
   const D = (S.today = { left: {}, said: {}, inbox: {}, cards: {}, met: [], n: 0 });
-  const people = about(S);
-  for (const id of people) Object.assign(D, { left: { ...D.left, [id]: T.visits }, said: { ...D.said, [id]: {} }, inbox: { ...D.inbox, [id]: [] } });
-  const send = (to, q) => D.inbox[to]?.push({ id: ++D.n, to, ...q });
+  // Whoever is still on the road has nobody to talk to. They can only say what they'll do if they get there.
+  const people = here(S),
+    road = people.filter((id) => !about(S).includes(id));
+  for (const id of people) Object.assign(D, { left: { ...D.left, [id]: road.includes(id) ? 0 : T.visits }, said: { ...D.said, [id]: {} }, inbox: { ...D.inbox, [id]: [] } });
+  const send = (to, q) => !road.includes(to) && D.inbox[to]?.push({ id: ++D.n, to, ...q });
   for (const id of callIns(S)) if (people.includes(id)) send(id, { ask: 'office', night: seatOf(S, id).night, money: T.sign });
   for (const [id, q] of Object.entries(favours(S))) if (people.includes(id)) send(id, q);
   while (people.some((id) => !D.cards[id])) {
     const asks = {};
     for (const id of people) {
       const list = D.inbox[id].slice();
-      if (!D.cards[id]) list.push({ id: 0, ask: 'day' });
+      if (!D.cards[id]) list.push({ id: 0, ask: 'day', ...(road.includes(id) ? { late: true } : {}) });
       if (list.length) asks[id] = list;
     }
     const got = yield { mode: 'open', name: 'day', asks };
     const { seat, id, a } = got || {};
-    if (!people.includes(seat)) continue;
+    if (!people.includes(seat) || (road.includes(seat) && !a?.card)) continue;
     if (id) reply(S, seat, id, a || {}, send);
     else if (!D.cards[seat]) act(S, seat, a || {}, send);
   }

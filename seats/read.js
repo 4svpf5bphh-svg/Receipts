@@ -13,7 +13,7 @@ export const always = (pg, label) => hash(pg.seedLuck + '|' + label);
 // What kind of thing it was, to somebody who was standing there.
 function kindOf(pg, e, fallen) {
   if (e.job === 'shirt') return e.hurt.length ? 'stopHurt' : 'stop';
-  if (e.job === 'ring') return e.out && topMen(pg, e.day + 1).includes(e.victim) ? 'landed' : 'landedSoft';
+  if (e.job === 'ring') return fallen || (e.out && topMen(pg, e.day + 1).includes(e.victim)) ? 'landed' : 'landedSoft';
   if (e.job === 'car') return e.late.some((x) => topMen(pg, e.day + 1).includes(x)) ? 'car' : 'carSoft';
   if (e.job === 'left') return topMen(pg, e.day + 1).includes(e.victim) ? 'drove' : 'droveSoft';
   if (e.job === 'truck') return e.stolen ? null : fallen ? 'truck' : 'truckPaid';

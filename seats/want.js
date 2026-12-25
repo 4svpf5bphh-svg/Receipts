@@ -34,7 +34,7 @@ export function want(pg, mind) {
   for (const d of left) {
     const mine = topMen(pg, d).includes(pg.id) ? W.mine : 0;
     if (phase === 'stay' || phase === 'go') V[d] = W.save[n] * (phase === 'go' ? W.spare : 1) + mine;
-    if (phase === 'wreck') V[d] = d === me.night ? (n === 2 ? W.sink : W.wreck + (d >= 8 ? W.hurry : 0)) + mine * 0.6 : W.save[n] * W.spare + mine;
+    if (phase === 'wreck') V[d] = d === me.night ? (n === 2 ? W.sink : W.wreck + (d >= 8 ? W.hurry : 0)) : W.save[n] * W.spare + mine;
     if (phase === 'stuck') V[d] = sinks(pg) ? W.sink : W.save[n];
   }
   return { phase, V, left, short: short(pg), leave: phase === 'go' || phase === 'wreck' ? leaveDay(pg, phase) : null };
@@ -58,6 +58,7 @@ export function boot(pg, a, b) {
   if (has(pg.belt)) n += T.belt;
   return n;
 }
-export const fare = (pg) => price(pg.me.over);
+// What they still need, once they've turned out their own pockets.
+export const fare = (pg) => price(pg.me.over) - pg.me.cash;
 // What having been told on is worth avoiding. It costs more if you're hoping that somebody will get into a car with you.
 export const blame = (pg, notches) => notches * W.blame * (1 - W.calm * temper(pg).nerve);

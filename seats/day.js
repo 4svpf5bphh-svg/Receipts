@@ -50,6 +50,7 @@ function ideas(pg, mind, w) {
       if (v) add(0.75 + threat(pg, mind, foe), { to: foe, tell: { k: 'sore', who: pg.id, v } });
     }
   }
+  hire(pg, mind, w, deal, near);
   // Which night did he ask you about? It's the only question that matters.
   if (pg.day >= 3)
     for (const id of near) {
@@ -108,6 +109,18 @@ function money(pg, mind, w, add, deal, near) {
   if (T.shop.days.includes(pg.day)) for (const item of Object.keys(GOODS)) if (rich >= GOODS[item].price + 12 && !me.bag[item]) add(useful[item] + 0.1, { buy: item });
 }
 const offeredTo = (pg, to) => offered(pg, to);
+// Getting somebody else to do it. It's safer, until they tell somebody who asked them.
+function hire(pg, mind, w, deal, near) {
+  const me = pg.me,
+    next = pg.day + 1,
+    pay = (n) => (me.cash >= n + 10 ? ['now' + n] : ['favour']);
+  for (const m of pg.tonight.matches) {
+    if ([m.w, m.l].includes(pg.id) || ['barn', 'loser'].includes(m.kind)) continue;
+    if (me.aim === 'kingmaker' && m.title && m.l === me.pick && near.includes(m.l)) deal(m.l, pay(20), ['up'], 1.3);
+    if (me.aim === 'kingmaker' && m.title && m.w === me.pick && near.includes(m.l)) deal(m.l, pay(10), ['stay'], 1.3);
+    if ((w.V[next] || 0) < 0) for (const [a, b] of [[m.w, m.l], [m.l, m.w]]) if (topMen(pg, next).includes(b) && !topMen(pg, next).includes(a) && near.includes(a) && mind[a].friend > 0.3) deal(a, pay(20), ['hurt'], 0.8);
+  }
+}
 function gossip(pg, mind, w, add, near) {
   const me = pg.me,
     t = temper(pg),
@@ -155,8 +168,9 @@ function rides(pg, mind, w, add, deal, near) {
   if ((w.V[next] || 0) < 0 && !topMen(pg, next).includes(pg.id)) for (const id of topMen(pg, next)) if (near.includes(id)) deal(id, ['favour'], ['shirt'], 1);
   if (me.aim === 'company' && me.clean < T.loyal) for (const id of near) deal(id, ['light', 'straight', 'favour'].filter((k) => valid(pg, pg.id, id, [k], ['tin'])).slice(0, 1), ['tin'], 0.9);
 }
-export function day(pg, mind, w) {
+export function day(pg, mind, w, q) {
   const t = temper(pg);
+  if (q.late) return { card: card(pg, mind, w) };
   const list = ideas(pg, mind, w).sort((a, b) => b[0] - a[0]);
   if (list.length && list[0][0] > 0.35 + 0.35 * t.quiet) return list[0][1];
   return { card: card(pg, mind, w) };

@@ -52,7 +52,7 @@ export function garage(pg, mind, w, q) {
     next = pg.day + 1;
   if (Object.values(q.checks).every(Boolean)) {
     // Whoever has the tin knows what's in it. Anybody else is hoping.
-    const sure = pg.has.tin === q.mate ? (q.value - pg.lid * 0.12 >= q.price ? 1 : 0.4) : 1;
+    const sure = pg.has.tin === q.mate ? (q.value - pg.lid * 0.12 >= fare(pg) ? 1 : 0.4) : 1;
     const right = me.aim === 'receipt' ? q.mate === me.pick || me.caughtFor.includes(me.pick) : me.aim === 'climber' ? pg.belt === pg.id || pg.belt === q.mate : ['kingmaker', 'shepherd'].includes(me.aim) ? q.mate !== me.pick : done(pg);
     const go = sure * (right ? 1 : 0.55) + (last(pg) ? 0.6 : 0.12 * (pg.day - T.go)) + (luck(pg, 'go') - 0.5) * 0.4;
     if (go > W.sure) return { does: 'ring' };

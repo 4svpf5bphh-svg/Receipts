@@ -4,7 +4,8 @@ import { change, here, lot, note, page, sealed, seatOf, secret, transfer, trust 
 import { put } from './tin.js';
 
 const silly = ['bags', 'announce', 'robe', 'sweep', 'bath'];
-export const grievance = (pg, by, to) => pg.favours.find((f) => f.by === by && f.to === to && f.open && ['promise', 'word'].includes(f.why));
+// Only what's on the back of a poster is proof. Nobody can prove what was said by the boiler.
+export const grievance = (pg, by, to) => pg.favours.find((f) => f.by === by && f.to === to && f.open && f.why === 'promise');
 export const canCall = (S, id) =>
   S.day >= T.court.from && S.day < T.last && !seatOf(S, id).sued && here(S).length > 3 && !S.courts.some((c) => S.day - c.day < T.court.gap);
 // What you could take somebody to court for. The first of these comes with proof.
@@ -109,7 +110,7 @@ export function* court(S, calls) {
     for (const k of ['tin', 'keys']) if (S.has[k] === who) take(S, k, who, by);
     if (S.next?.ref === who) S.next.ref = replacement(S, who);
   }
-  const f = S.favours.find((x) => x.by === who && x.to === by && x.open && ['promise', 'word'].includes(x.why));
+  const f = S.favours.find((x) => x.by === who && x.to === by && x.open && x.why === 'promise');
   if (f) f.open = false;
 }
 const replacement = (S, who) => {

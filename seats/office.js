@@ -3,7 +3,7 @@ import { T } from '../rules/table.js';
 
 import { topMen } from '../rules/record.js';
 import { TEMPER, W } from './temper.js';
-import { always, luck, temper } from './read.js';
+import { luck, temper } from './read.js';
 import { blame, short } from './want.js';
 
 // Why somebody would sign. It's what has happened to them, far more than who they are.
@@ -19,7 +19,7 @@ export function reasons(pg, later = false) {
     night: (topMen(pg, night).includes(pg.id) ? W.ownNight : 0) + (night === 9 ? -0.3 : night >= 8 ? -0.1 : 0.1),
     company: later ? W.later + W.fallen * pg.fell.length - 0.2 * Math.max(0, pg.day - 5) : 0,
     wronged: pg.log.some((e) => e.k === 'verdict' && e.who === pg.id && e.guilty) ? 0.5 : 0,
-    mood: (always(pg, 'sign') - 0.5) * 2 * W.noise
+    mood: (me.mood - 0.5) * 2 * W.noise
   };
 }
 export function signs(pg, later) {

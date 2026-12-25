@@ -4,7 +4,7 @@ import { foeOf, matchOf, note, sealedName, seatOf, topOf, transfer, trust } from
 import { lendTin } from './tin.js';
 
 export const cashOf = (k) => Number(k.replace(/\D/g, '')) || 0;
-export const ringTerms = ['stay', 'light', 'care', 'name', 'straight'];
+export const ringTerms = ['stay', 'up', 'light', 'care', 'hurt', 'name', 'straight'];
 const isTop = (S, id, day) => {
   const x = topOf(S, day);
   return !!x && [x.a, x.b].includes(id);
@@ -15,9 +15,12 @@ export function lines(pg, a, b) {
     p = pg.me ? (pg.me.id === a ? pg.me : null) : seatOf(pg, a),
     out = [],
     last = pg.day === T.last;
-  if (foeOf(t, a) === b) {
-    const m = matchOf(t, a);
-    out.push('care', sealedName(m) ? 'name' : m.l === a ? 'stay' : 'light');
+  const m = matchOf(t, a);
+  if (foeOf(t, a) === b) out.push('care', sealedName(m) ? 'name' : m.l === a ? 'stay' : 'light');
+  // You can ask somebody to do as they're told tonight, or not to, when it's nothing to do with you.
+  else if (m) {
+    if (!sealedName(m) && m.l === a) out.push('stay', 'up');
+    out.push('hurt');
   }
   if (t.ref === a && matchOf(t, b)) out.push('straight');
   if (pg.day >= T.cars && !last) out.push('ride');
@@ -31,10 +34,10 @@ export function lines(pg, a, b) {
   return [...out, 'favour'];
 }
 export const sides = (d) => [[d.a, d.b, d.give], [d.b, d.a, d.want]];
-const kind = (k) => k.replace(/\d/g, '').replace('keep', 'bank');
+const kind = (k) => k.replace(/\d/g, '').replace('keep', 'bank').replace('hurt', 'care').replace('up', 'stay');
 export function valid(pg, a, b, give, want) {
   if (!Array.isArray(give) || !Array.isArray(want) || (!give.length && !want.length)) return false;
-  if (give.some((k) => !['care', 'ride'].includes(k) && want.includes(k))) return false;
+  if (give.some((k) => !['care', 'ride', 'tin'].includes(k) && want.includes(k))) return false;
   return sides({ a, b, give, want }).every(([x, y, terms]) => {
     const can = lines(pg, x, y);
     return terms.length <= T.terms && new Set(terms.map(kind)).size === terms.length && terms.every((k) => can.includes(k));
@@ -55,6 +58,8 @@ export function shake(S, a, b, give, want) {
       d.fate[x + k] = later.includes(k) || k.startsWith('after') ? 'pending' : ok ? 'kept' : 'broken';
     }
   S.deals.push(d);
+  // Whoever has done business with somebody in a title match has had a hand in it.
+  for (const [x, y] of [[a, b], [b, a]]) if (S.tonight.matches.some((m) => m.title && [m.w, m.l].includes(y))) seatOf(S, x).helped = S.day;
   note(S, [a, b], 'deal', { a, b, give, want });
   return true;
 }
@@ -85,8 +90,10 @@ export function settleRing(S) {
       if (n.ref !== a || !r || r.off) return 'lapsed';
       return r.stopped ? null : !r.lean || r.lean === b;
     }
-    const r = n.results.find((x) => [x.w, x.l].includes(a) && [x.w, x.l].includes(b));
+    const r = n.results.find((x) => [x.w, x.l].includes(a));
     if (!r || r.off || r.stopped) return 'lapsed';
+    if (k === 'hurt') return r.falls[r.w === a ? r.l : r.w].how === 'wrong';
+    if (k === 'up') return r.robbed || r.tried ? true : false;
     if (k === 'care') return r.falls[b].how === 'wrong' ? null : true;
     if (k === 'light') return !r.hold;
     if (k === 'stay') return r.hold ? null : !r.robbed;
