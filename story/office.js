@@ -19,7 +19,7 @@ export const signed = (night) => '“It’s nothing personal,” says the booker
 export const refused = '“I never said it, then,” says the booker. He holds the door for you. “You know where I am.”';
 export const signLater = (night) => '“I kept your page,” says the booker. ' + D(night) + ' has a ring round it. The pen’s already on the desk.';
 // He has changed his mind about which night, because yours came off.
-export const renamed = (night) => (night ? 'The booker stops you in the corridor. “That one went very well,” he says. He doesn’t sound pleased. “Let’s say ' + the(night) + '.”' : 'The booker walks past you in the corridor. There aren’t any nights left to go wrong. He doesn’t look up.');
+export const renamed = (night) => (night ? 'A note from the booker. “That one went very well.” He’s underlined very twice. “Let’s say ' + the(night) + '.”' : 'The booker sends your page back. Every date on it has a line through it.');
 
 export const slate = {
   lend: 'He counts it out twice, and gives you the second pile. “We’re friends,” says the booker. “Friends ask each other for things.”',

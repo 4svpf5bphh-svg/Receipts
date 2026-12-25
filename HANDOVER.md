@@ -2,7 +2,7 @@
 
 This page is for whoever picks the game up next, a person or an AI that has seen none of the conversation. It's updated with every push. If it disagrees with an older file, this page wins.
 
-**Last updated:** 25 December 2026. The new version can be played from start to finish. It's being played and corrected now.
+**25 December 2026.** The first playtest fixes are in. The rule book is up to date. The live game hasn't changed.
 
 ## What this is
 
@@ -14,7 +14,7 @@ The owner of the game plays each version on an iPhone and says what they think. 
 
 | | |
 |---|---|
-| Branch | `claude/project-thread-00vhnt` |
+| Branch | `codex/after-8879098`, based on `claude/project-thread-00vhnt` at `8879098` |
 | The rule book | `spec/1-rules.md`. The numbers in it are from `rules/table.js`, which wins |
 | What happens | `rules/`. One season is one long generator. It stops at each stage, gives every seat its questions, and carries on when it has the answers |
 | Who's sitting where | `table/table.js`. Seats are people or computers, answers come in any order, and the same answers always give the same season |
@@ -35,14 +35,33 @@ Nothing to install and nothing to build. Node 22 or later.
     npm run right -- 100            how often somebody wins if they're right about who signed, wrong, or guessing
     node tools/read.js one          a whole season written out, with everybody's secrets
 
+## First playtest
+
+`playtests/report-1.md` came from `playtest/report-1` at `35c9dd8`. It describes `80d35d5`. The button numbers in it can have changed. The first ten findings have been addressed. See `tests/playtest.test.js` for the situations and the outcomes to keep.
+
+- At the garage, waiting still carries the one in twenty risk of leaving somebody behind by mistake. Both kinds of departure look alike. There are no coffees afterwards. Prices and loads show up before you pick a passenger. Only the holder can see inside the tin.
+- Owning up ends the booker's offer. The last page remembers the signature and when the work stopped. The National can take only one caller, and a poster taken down early counts once.
+- Court explains who judges, whose case had to wait and why. An admission goes straight to sentence. Evidence uses the injury people saw and the dates they could know.
+- People away for Christmas can stand in the vote but can't vote. Everybody sees the tally. Earlier places for owning up stand. If several people own up together for too few places, they draw lots.
+- A promise to name somebody who can't stand lapses. A favour bought just with a tin vote is earned when the vote is cast. The bank reminder follows the truck. Tag night names the teams.
+- The envelope shows the cash you had then. The owner accounts for the bank, the tin, your share and any debts afterwards.
+
+**Saves** are now version 3. An unfinished version 2 game won't resume. The same answers would lead to a different season.
+
+## Checks on this pass
+
+- All 33 tests passed, including 16 new ones. Automated playthroughs reached the last page on all five seeds in the brief. Four of those also ran through to the end in touch-enabled Chromium at 375 × 667 or 390 × 844. No sideways scrolling or browser errors. A save on show 4 resumed on the same screen.
+- In 100 computer seasons the company folded 41 times and somebody left for the National 30 times. All four results came up.
+- `npm run right -- 300` compares the same 300 starts three ways. Among players who never signed, 66% won when right about the signers, 59% when wrong and 61% when relying on clues.
+
 ## Next
 
-1. Play whole seasons and correct what's wrong. `playtests/brief.md` is the brief for somebody else doing that, and `playtests/report-*.md` is what they found.
-2. Catch `spec/1-rules.md` up with the code.
-3. Publish it at the game's link in place of the old version.
-4. Things from the old version that aren't in this one yet, all of which are worth having: the microphone, the police, the fire bell, ribs, keepsakes and letters. The words are in the old commit.
-5. **Waiting for the owner to decide:** a scene on a Boxing Day coach, about a guest of the office who won't leave a woman alone while she works. Leave it out until they have.
-6. Later: friends in the seats. Nothing to do with hosting or accounts is to be set up until the owner says so.
+1. Try this revision on an iPhone in Safari. Check the first two choices, the car rankings, the Christmas tally and the last envelope. The browser checks didn't cover Safari's bars or the keyboard.
+2. Replace the old game at its existing link once the owner confirms where to publish. No live address or publishing instructions were in the project. No new hosting or accounts.
+3. For a fresh playtest, use `playtests/brief.md` on this revision. Its checkout command points to the earlier branch. The report also asks for a plain way to say somebody hasn't told you, and questions the reward for reporting an innocent person's packed case. Those are still open.
+4. The microphone, the police, the fire bell, ribs, keepsakes and letters from the old version are still worth having. The words are in the old commit.
+5. **Waiting for the owner to decide.** Leave out the scene on a Boxing Day coach about a guest of the office who won't leave a woman alone while she works.
+6. Friends in the seats can wait until the owner asks.
 
 ## Rules to keep
 

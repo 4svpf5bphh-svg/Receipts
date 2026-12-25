@@ -35,7 +35,7 @@ const rules = (back) => ask({ place: 'board', h: 'How it works', back, options: 
 function burden(begin, back) {
   const seed = number();
   ask({
-    place: 'town', h: 'Who’s waiting for the money?', lines: ['Everybody on this bus owes somebody. $' + Object.values(T.due).reduce((a, b) => a + b) + ' by Christmas, in three goes.'], back,
+    place: 'town', cls: 'burden', h: 'Who’s waiting for the money?', lines: ['Everybody here owes somebody. $' + Object.values(T.due).reduce((a, b) => a + b) + ' by Christmas, in three goes.'], back,
     options: BURDENS.map((k) => ({ v: k, t: burdens[k][0], hint: burdens[k][1] + (k === 'ex' ? '. Your case is always packed, so everybody will wonder' : '') })),
     done: (k) => aim({ seed, burden: k }, begin, () => burden(begin, back))
   });
@@ -49,7 +49,7 @@ export function aim(s, begin, back) {
     (back ? link('back', '‹ Back') : '<p class="sub">' + seasonName() + '</p>') + ps([s.carry ? springBurdens[s.burden][0] : burdens[s.burden][2]], 'say') + '<h2>Why did you come? Keep one</h2>' +
       '<div class="letters">' + two.map((p, i) => btn('pick', aimName(p), aimPitch(p) + '<em>' + target(p) + '</em>', '', i)).join('') + '</div>' + levelsText(),
     { back, pick: (i) => (s.carry ? begin(save(s, two[i], s.carry.print)) : programme(s, two[i], begin, () => aim(s, begin, back))) },
-    'steps'
+    'steps aim'
   );
 }
 const save = (s, a, print) => fresh(s.seed, { lead: 'you', ...(s.cast ? { cast: s.cast } : {}), ...(s.carry ? { carry: s.carry } : {}), you: { aim: a.aim, pick: a.pick, burden: s.burden, print } });

@@ -57,12 +57,11 @@ function before(pg, n, out) {
   if (shirt?.now && shirt.was) out.push({ place: 'locker', who: shirt.now === 'you' ? null : shirt.now, item: 'refshirt', h: N(shirt.now) + ' ' + v(shirt.now, 'puts', 'put') + ' the shirt on', lines: ['It was ' + (shirt.was === 'you' ? 'yours' : poss(shirt.was)) + '. ' + N(shirt.was) + ' can’t.'] });
 }
 function door(pg, out) {
-  if (!T.due[pg.day]) return;
   const paid = last(pg, 'paid'),
     owes = last(pg, 'owes'),
     shut = all(pg, 'door').map((e) => e.who).filter((x) => x !== 'you');
-  if (paid) out.push({ place: 'collector', h: owedTo(pg.me.burden) + ' · $' + paid.n, lines: [dueLine(pg.day, pg.me.burden), 'You count it into a hand. It’s paid.'] });
-  if (owes) out.push({ place: 'collector', h: owedTo(pg.me.burden), lines: [dueLine(pg.day, pg.me.burden), 'You’ve got $' + owes.had + '. It isn’t enough. The door shuts with you on the wrong side of it. You owe $' + owes.n + ' now, and you don’t go on tonight.'] });
+  if (paid) out.push({ place: 'collector', h: owedTo(pg.me.burden) + ' · $' + paid.n, lines: [T.due[pg.day] ? dueLine(pg.day, pg.me.burden) : 'There’s still a bill from last time.', 'You count it into a hand. It’s paid.'] });
+  if (owes) out.push({ place: 'collector', h: owedTo(pg.me.burden), lines: [dueLine(pg.day, pg.me.burden), 'You’ve got $' + owes.had + '. He adds $' + T.late + ' for being late. The door shuts with you on the wrong side of it. You owe $' + owes.n + ' now, and you don’t go on tonight.'] });
   if (shut.length) out.push({ place: 'collector', h: 'The man in the door', mugs: shut, lines: [names(shut) + ' couldn’t pay. ' + (shut.length > 1 ? 'They’re' : cap(he(shut[0])) + '’s') + ' on the wrong side of the door, and ' + (shut.length > 1 ? 'they don’t' : he(shut[0]) + ' doesn’t') + ' go on tonight.'] });
 }
 const why = {
@@ -105,12 +104,13 @@ function stamp(pg, n, out) {
     const left = BIG.filter((d) => d > pg.day && !pg.fell.some((x) => x.day === d)).length;
     return out.push({ place: 'count', call: 'It came off', good: true, h: cap(the(pg.day)) + ' came off', lines: ['$' + T.bigGate + ' more in the tin.', (count ? ordinal[count] + ' ' : '') + (left ? num(left)[0].toUpperCase() + num(left).slice(1) + ' to go.' : 'That was the last of them.')] });
   }
-  const cause = f.why === 'stopped' ? N(f.who[0]) + ' stopped it.' : f.why === 'hurt' ? 'It hasn’t got a finish. ' + names(f.who) + ' couldn’t get up.' : reason({ why: f.why, who: f.who });
+  const cause = f.why === 'stopped' ? N(f.who[0]) + ' stopped it.' : f.why === 'hurt' && r?.carried ? 'It hasn’t got a finish. ' + names(f.who) + ' couldn’t get up.' : reason({ why: f.why, who: f.who });
   out.push({ place: 'count', call: 'It fell through', bad: true, h: cap(the(pg.day)) + ' fell through', lines: [(r?.off ? N(r.w) + ' v ' + obj(r.l) + ' never happened. ' : '') + cause, ordinal[Math.min(3, count)] + (count >= T.fold ? ' There isn’t a company any more.' : count === T.fold - 1 ? ' One more, and there isn’t a company.' : ' Three, and there isn’t a company.')] });
 }
 const signed = (n) => (n > 0 ? 'Up ' : 'Down ') + Math.abs(n);
 function money(pg, n, out) {
-  const pay = last(pg, 'pay'),
+  const envelope = last(pg, 'pay'),
+    pay = envelope?.n ? envelope : null,
     me = pg.me.changes.filter((c) => c.day === pg.day),
     sum = (k) => me.filter((c) => c.k === k).reduce((a, c) => a + c.n, 0);
   // If there wasn't enough twice in one night, once is enough to say so.
@@ -120,8 +120,11 @@ function money(pg, n, out) {
   const rows = [];
   if (pay) rows.push(['Tonight’s money', '$' + pay.n]);
   if (pictures) rows.push(['Pictures signed', '$' + pictures.n]);
-  rows.push(['In your pocket', '$' + pg.me.cash]);
-  for (const [k, label] of [['over', 'Over'], ['word', 'Word']]) if (sum(k)) rows.push([label, signed(sum(k)) + ', to ' + pg.seats.find((p) => p.id === 'you')[k]]);
+  rows.push(['In your pocket', '$' + (envelope?.pocket ?? pg.me.cash)]);
+  for (const [k, label] of [['over', 'Over'], ['word', 'Word']]) if (sum(k)) {
+    const hint = pg.day === 1 ? (k === 'over' ? ' · Fans' : ' · Promises') : '';
+    rows.push([label + hint, signed(sum(k)) + ', to ' + pg.me[k]]);
+  }
   rows.push(['It says on the tin', '$' + n.lid]);
   if (n.bank) rows.push(['In the bank', '$' + n.bank]);
   const quiet = !pay && pg.staying.includes('you') ? [pg.me.late === pg.day ? 'You weren’t there, so there’s nothing in it for you.' : 'Nothing for you tonight.'] : [];

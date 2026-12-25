@@ -3,6 +3,7 @@ import { BIG, T } from './table.js';
 import { change, fell, here, lot, note, page, sealed, seatOf, secret, staying, topOf, transfer, trust } from './state.js';
 import { put } from './tin.js';
 import { recast, shut } from './week.js';
+import { stories } from './record.js';
 
 const silly = ['bags', 'announce', 'robe', 'sweep', 'bath'];
 // Only what's on the back of a poster is proof. Nobody can prove what was said by the boiler.
@@ -25,13 +26,10 @@ export function evidence(pg, who) {
     add = (kind, against, when, more = {}) => {
       if (!out.some((f) => f.kind === kind && f.v === more.v && f.key === more.key)) out.push({ kind, against, when, ...more });
     };
-  const nights = new Map();
+  const nights = new Map(stories(pg, who).map((s) => [s.to, s.v]));
   for (const e of pg.log.slice().reverse()) {
-    if (e.k === 'claim' && e.c.k === 'night' && e.c.who === who && !e.c.from && e.by === who) nights.set(e.to, e.c.v);
-    if (e.k === 'heard' && e.c?.k === 'night' && e.c.who === who && e.by === who) nights.set(e.to, e.c.v);
-    if (e.k === 'claim' && e.c.k === 'night' && e.c.who === who && e.c.from) nights.set(e.c.from, e.c.v);
-    if (['sight', 'case'].includes(e.k) && e.who === who && e.packed != null) add('case', e.packed, e.day, { v: e.packed });
-    if (e.k === 'trouble' && ['ring', 'tag', 'car', 'left', 'shirt', 'truck'].includes(e.job) && e.near.includes(who)) add('saw', true, e.day, { key: e.key, job: e.job, victim: e.victim });
+    if (['sight', 'room', 'opened'].includes(e.k) && e.who === who && e.packed != null) add('case', e.packed, e.day, { v: e.packed });
+    if (e.k === 'trouble' && ['ring', 'tag', 'car', 'left', 'shirt', 'truck'].includes(e.job) && e.near.includes(who)) add('saw', true, e.day, { key: e.key, job: e.job, victim: e.victim, part: e.part });
     if (e.k === 'picture' && e.who === who && e.key != null) add('picture', true, e.day, { key: e.key, job: e.job });
     if (e.k === 'word' && e.from === who && ['kept', 'broken'].includes(e.fate)) add('word', e.fate === 'broken', e.day, { v: e.fate });
     if (e.k === 'return' && e.b === who && e.a === pg.id && ['kept', 'broken'].includes(e.state)) add('word', e.state === 'broken', e.day, { v: e.state });
@@ -41,7 +39,7 @@ export function evidence(pg, who) {
   out.sort((a, b) => Number(b.kind === 'picture') - Number(a.kind === 'picture'));
   const said = [...new Set(nights.values())].filter((v) => v != null);
   if (said.length > 1) out.unshift({ kind: 'twice', against: true, v: said.slice(0, 2).sort((a, b) => a - b), when: pg.day });
-  else if (said.length) add('night', pg.fell.some((f) => f.day === said[0]), pg.day, { v: said[0] });
+  else if (said.length && said[0] <= pg.day) add('night', !said[0] || pg.fell.some((f) => f.day === said[0]), pg.day, { v: said[0] });
   // And what somebody could make up.
   add('case', true, pg.day, { v: true, made: true });
   add('word', false, pg.day, { v: 'kept', made: true });
@@ -62,25 +60,28 @@ export function* court(S, calls) {
   const proof = charge === 'word';
   S.courts.push({ day: S.day, by, who, charge });
   const judge = judgeOf(S, who);
-  note(S, 'all', 'summons', { by, who, charge, proof, judge });
+  for (const c of list.slice(1)) note(S, [c.by], 'deferred', { who: c.who, charge: c.charge });
+  note(S, 'all', 'summons', { by, who, charge, proof, judge, ref: S.tonight.ref });
   const room = here(S).filter((id) => id !== who);
-  const said = yield* sealed(S, 'hearing', {
-    [who]: { ask: 'plead', by, charge, proof, points: here(S).filter((x) => x !== who) },
-    ...Object.fromEntries(room.map((id) => [id, { ask: 'witness', by, who, charge, proof, facts: evidence(page(S, id), who) }]))
-  });
+  const said = yield* sealed(S, 'plea', { [who]: { ask: 'plead', by, charge, proof, points: room } });
   const plea = ['own', 'point'].includes(said[who]?.plea) ? said[who].plea : 'deny',
     point = plea === 'point' && room.includes(said[who].point) ? said[who].point : null;
   note(S, 'all', 'plea', { who, plea: plea === 'point' && !point ? 'deny' : plea, point });
-  for (const id of lot(S, room, 'witnesses')) {
-    const facts = evidence(page(S, id), who),
-      f = facts[said[id]?.fact];
-    if (!f) continue;
-    const { made, ...fact } = f;
-    note(S, 'all', 'witness', { by: id, who, ...fact });
-    if (made) secret(S, 'perjury', { by: id, who, kind: f.kind });
-  }
   let guilty = plea === 'own';
   if (!guilty) {
+    const asks = {};
+    for (const id of room) {
+      const facts = evidence(page(S, id), who).filter((f) => (id !== by || f.against) && (!proof || f.kind === 'word'));
+      if (facts.length) asks[id] = { ask: 'witness', by, who, charge, proof, facts };
+    }
+    const testimony = yield* sealed(S, 'hearing', asks);
+    for (const id of lot(S, room, 'witnesses')) {
+      const f = asks[id]?.facts[testimony[id]?.fact];
+      if (!f) continue;
+      const { made, ...fact } = f;
+      note(S, 'all', 'witness', { by: id, who, ...fact });
+      if (made) secret(S, 'perjury', { by: id, who, kind: f.kind });
+    }
     const votes = yield* sealed(S, 'jury', Object.fromEntries(room.map((id) => [id, { ask: 'jury', by, who, charge, proof, point }])));
     const hands = Object.fromEntries(room.map((id) => [id, !!votes[id]?.guilty]));
     guilty = Object.values(hands).filter(Boolean).length > room.length / 2;
@@ -165,6 +166,7 @@ export function ownUp(S, id) {
   if (n < T.sign) change(S, p, 'tinDebt', T.sign - n, 'ownedUp');
   put(S, n);
   change(S, p, 'word', T.word.owned, 'ownedUp');
-  note(S, 'all', 'ownedUp', { who: id, night: p.first });
+  note(S, 'all', 'ownedUp', { who: id, night: p.first, afterShow: S.nights.at(-1)?.day === S.day });
+  note(S, [id], 'returned', { paid: n, owe: T.sign - n });
   return true;
 }

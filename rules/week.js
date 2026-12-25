@@ -74,7 +74,7 @@ export function nextCard(S, day = S.day + 1) {
     } else if (four.length >= 3) matches.push(bookPair(S, four, day));
   } else if (show.last) {
     // It's on the poster whether or not they can both be there. Not turning up is the same as losing.
-    if (S.pair && !S.pair.includes(S.gone)) {
+    if (S.pair) {
       const [w, l] = S.pair;
       matches.push({ w, l, top: true, kind: 'loser', ...(S.pair.includes(S.belt) ? { title: true } : {}) });
     }
@@ -94,8 +94,8 @@ export const canHold = (S, n = S.next) => {
   return ok.length ? ok : n.free;
 };
 export const shut = (p, day) => p.barred || p.alone >= day;
-export function count(S, names, label) {
-  const tally = {};
+export function count(S, names, label, eligible = []) {
+  const tally = Object.fromEntries(eligible.map((id) => [id, 0]));
   for (const id of Object.values(names)) if (id) tally[id] = (tally[id] || 0) + 1;
   return lot(S, Object.keys(tally), label).sort((a, b) => tally[b] - tally[a] || seatOf(S, b).word - seatOf(S, a).word);
 }

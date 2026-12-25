@@ -1,5 +1,5 @@
 // What one seat can work out from its own page. The phone shows it to people, and the computers use the same thing.
-import { BIG, SHOWS } from './table.js';
+import { BIG, SHOWS, T } from './table.js';
 
 // What somebody has said about which night he asked them about, and who they said it to.
 export function stories(pg, who) {
@@ -31,7 +31,7 @@ export const troubles = (pg) => pg.log.filter((e) => e.k === 'trouble');
 export function causeOf(pg, f) {
   const list = troubles(pg).slice().reverse();
   if (f.why === 'hurt') return list.find((e) => e.day <= f.day && e.out && f.who.includes(e.victim));
-  if (f.why === 'late') return list.find((e) => e.day === f.day - 1 && (e.late?.some((x) => f.who.includes(x)) || f.who.includes(e.victim)));
+  if (f.why === 'late') return list.find((e) => e.day === f.day - 1 && (e.late?.some((x) => f.who.includes(x)) || (e.job === 'left' && f.who.includes(e.victim))));
   if (f.why === 'stopped') return list.find((e) => e.day === f.day && e.job === 'shirt');
   if (f.why === 'ring') return list.find((e) => e.day === f.day && e.job === 'truck');
   return null;
@@ -69,10 +69,10 @@ export function reasons(pg, who) {
     .filter((e) => e.k === 'bankVote' && e.why[who])
     .map((e) => {
       const why = e.why[who],
-        due = [4, 6, 9].find((d) => d > e.day) || 10;
+        due = Object.keys(T.due).map(Number).find((d) => d > e.day) || T.last;
       let so = null;
       if (why === 'need' && pg.day >= due) so = pg.log.some((x) => x.k === 'tinLoan' && x.to === who && x.day > e.day && x.day <= due) || null;
-      if (why === 'trouble' && pg.day > e.day) so = troubles(pg).some((x) => x.job === 'truck' && x.day === e.day + 1);
+      if (why === 'trouble' && pg.nights.some((n) => n.day === e.day + 1)) so = troubles(pg).some((x) => x.job === 'truck' && x.day === e.day + 1);
       if (why === 'light') so = pg.log.find((x) => x.k === 'counted' && x.day > e.day)?.short > 0 || null;
       return { day: e.day, up: e.up[who], why, so };
     });

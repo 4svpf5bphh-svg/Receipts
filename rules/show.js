@@ -1,6 +1,6 @@
 // Tonight. The man in the door, who isn't here, the matches, and what's left when everybody has been paid.
 import { SHOWS, T } from './table.js';
-import { change, here, missing, note, seatOf, secret, sores, throwFor, topOf, trouble } from './state.js';
+import { change, fell, here, missing, note, seatOf, secret, sores, throwFor, topOf, trouble } from './state.js';
 import { fight, tags } from './match.js';
 import { owe } from './week.js';
 import { door, put, spend } from './tin.js';
@@ -21,6 +21,8 @@ export function theRing(S) {
   trouble(S, 'truck', [by], meant ? by : null, { paid: !S.tonight.noRing, n: T.ring, ...(by === S.gone ? { stolen: true } : {}) });
 }
 function fall(S, why, who, extra = {}) {
+  // Leaving for the National already took this poster down.
+  if (fell(S, S.day)) return;
   S.fell.push({ day: S.day, why, who, ...extra });
   const x = topOf(S, S.day);
   if (x) x.state = 'fell';
@@ -129,6 +131,7 @@ function settle(S, results, gate, away, fallen) {
     }
   }
   S.nights.push({ day: S.day, tin: t.tin, keys: t.keys, ref: t.ref, matches: t.matches.map((m) => ({ ...m })), results, away, poor, fallen, before, lid: S.lid, bank: S.bank, belt: S.belt, cars: {} });
-  for (const id of Object.keys(pay)) note(S, [id], 'pay', { n: pay[id], poor });
+  // The envelope comes before the owner shares anything out, even on the last night.
+  for (const p of S.seats) if (p.id !== S.gone) note(S, [p.id], 'pay', { n: pay[p.id] || 0, poor, pocket: p.cash });
   if (S.fell.length >= T.fold) S.end = 'folded';
 }

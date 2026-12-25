@@ -1,6 +1,7 @@
 // When it's all over, and nobody has any secrets left. This is the only place that's allowed to know them.
 import { BIG, T } from '../rules/table.js';
 import { alive } from '../rules/endings.js';
+import { causeOf } from '../rules/record.js';
 import { closing, rooms } from './burdens.js';
 import { date, lastNight, seasonName, the } from './calendar.js';
 import { fact, parts } from './claims.js';
@@ -30,7 +31,18 @@ export function finale(S) {
       for (const id of e.names.slice().sort((a, b) => Number(b === S.gone) - Number(a === S.gone))) out.push({ place: 'votes', who: id === 'you' ? null : id, call: N(id), h: N(id), lines: [id === S.gone ? '“' + N(id) + '.” You all knew about that one. She folds the page over, to hide the rest.'.replace(e.names.length > 1 ? 'zzz' : ' She folds the page over, to hide the rest.', '') : office.nameRead[id]], hit: true });
       for (const id of e.torn) out.push({ place: 'votes', who: id === 'you' ? null : id, h: 'And ' + obj(id), lines: [office.torn(id)] });
     }
-    if (share?.total) out.push({ place: 'tin', h: '$' + share.total, lines: ['That’s the tin and the bank together. There are ' + num(share.left.length) + ' of you left to share it.', share.left.includes('you') ? 'You get $' + share.each + '.' : 'You don’t get any of it.'] });
+    if (share && (share.total || share.left.includes('you'))) {
+      const rows = [['In the bank', '$' + S.bank], ['In the tin', '$' + S.tin]];
+      const mine = share.left.includes('you');
+      if (mine) {
+        const paid = you.changes.filter((c) => c.k === 'cash' && c.why === 'settled').reduce((sum, c) => sum - c.n, 0);
+        rows.push(['Your share', '$' + share.each]);
+        if (paid) rows.push(['Paid to the people you owe', '$' + paid]);
+        rows.push(['In your pocket now', '$' + you.cash]);
+      }
+      const split = share.left.length === 1 ? 'Only one of you is left.' : 'There are ' + num(share.left.length) + ' of you left to share it.';
+      out.push({ place: 'tin', h: '$' + share.total, lines: [split, mine ? '' : 'You don’t get any of it.'], rows });
+    }
   }
   out.push({ place: rooms[you.burden], h: owedTo(you.burden), lines: [closing(S)] });
   return out;
@@ -65,23 +77,35 @@ export function signings(S) {
     return { id: p.id, h: N(p.id) + ' signed on ' + the(p.signed), lines: ['For ' + the(p.first) + '. ' + (p.id === 'you' ? '' : because[e.why]?.(p.id, S) || '') + ' ' + end] };
   });
 }
-const trouble = (S, f) =>
-  events(S, 'trouble').findLast((e) => e.day <= f.day && ((f.why === 'hurt' && e.out && f.who.includes(e.victim)) || (f.why === 'late' && e.day === f.day - 1 && (e.late?.some((x) => f.who.includes(x)) || f.who.includes(e.victim))) || (f.why === 'stopped' && e.day === f.day && e.job === 'shirt') || (f.why === 'ring' && e.day === f.day && e.job === 'truck')));
 // What happened to each of the five, and whether anybody had meant it to.
 export function nights(S) {
   return BIG.filter((d) => S.nights.some((n) => n.day === d) || S.fell.some((f) => f.day === d)).map((day) => {
     const f = S.fell.find((x) => x.day === day);
-    const asked = S.seats.filter((p) => p.signed && (p.first === day || secrets(S, 'renamed').some((e) => e.who === p.id && e.night === day))).map((p) => p.id);
+    const asked = S.seats.filter((p) => {
+      const back = events(S, 'ownedUp').find((e) => e.who === p.id);
+      if (back && (back.day < day || (back.day === day && !back.afterShow))) return false;
+      return p.signed && (p.first === day || secrets(S, 'renamed').some((e) => e.who === p.id && e.night === day));
+    }).map((p) => p.id);
     if (!f) return { day, ok: true, h: cap(the(day)) + ' came off', lines: [asked.length ? names(asked) + ' had signed to see that it didn’t.' : 'Nobody had signed for that one.'] };
-    const e = trouble(S, f),
+    const e = causeOf({ log: events(S, 'trouble') }, f),
       by = e && secrets(S, 'cause').find((c) => c.key === e.key)?.culprit,
       x = f.who[0],
       crook = (id) => (seat(S, id).signed ? ' ' + cap(he(id)) + '’d signed.' : ' ' + cap(he(id)) + ' hadn’t signed. ' + cap(he(id)) + ' just wanted to.');
     const true_ = {
-      late: () => (e.job === 'left' ? (by ? N(by) + ' drove off without ' + obj(e.victim) + ' on purpose.' + crook(by) : N(e.near[0]) + ' really did think that ' + he(e.victim) + ' was in the back.') : by ? N(by) + ' did something to the car.' + crook(by) : 'It was only the car. Nobody had touched it.'),
-      hurt: () => (by ? N(by) + ' meant to land on ' + poss(e.victim) + ' ' + parts[e.part] + '.' + crook(by) : 'Nobody meant it. It just landed wrong.'),
+      late: () => {
+        const gone = events(S, 'gone').find((g) => g.day === day - 1 && f.who.includes(g.mate));
+        if (gone) return N(gone.id) + ' left ' + obj(gone.mate) + ' at the garage and went to the National.';
+        if (!e) return names(f.who) + ' missed the bell.';
+        if (e.job === 'left') return by ? N(by) + ' drove off without ' + obj(e.victim) + ' on purpose.' + crook(by) : N(e.near[0]) + ' really did think that ' + he(e.victim) + ' was in the back.';
+        return by ? N(by) + ' did something to the car.' + crook(by) : 'It was only the car. Nobody had touched it.';
+      },
+      hurt: () => {
+        if (!e) return names(f.who) + ' couldn’t go on hurt.';
+        if (e.job === 'tag') return by ? N(by) + ' let ' + poss(e.victim) + ' hand go on purpose.' + crook(by) : 'The hand really did miss.';
+        return by ? N(by) + ' meant to land on ' + poss(e.victim) + ' ' + parts[e.part] + '.' + crook(by) : 'Nobody meant it. It just landed wrong.';
+      },
       stopped: () => (by ? N(by) + ' stopped it on purpose.' + crook(by) : N(x) + ' stopped it because ' + he(x) + ' thought that somebody was hurt.'),
-      ring: () => (by ? N(by) + ' took the truck round by the coast.' + crook(by) : 'The truck really did break down.') + ' There wasn’t $' + T.ring + ' in the tin.',
+      ring: () => (e?.stolen ? N(e.near[0]) + ' took the truck to the National.' : by ? N(by) + ' took the truck round by the coast.' + crook(by) : 'The truck really did break down.') + ' There wasn’t $' + T.ring + ' in the tin.',
       off: () => f.who.map((id) => (secrets(S, 'off').find((o) => o.day === day && o.who === id)?.meant ? 'There was nothing wrong with ' + obj(id) + '.' + crook(id) : Poss(id) + ' back really had gone.')).join(' '),
       door: () => names(f.who) + ' couldn’t pay the man in the door. That was all it was.',
       home: () => names(f.who) + ' went home for the day.' + (seat(S, x).signed ? crook(x) : ' ' + cap(he(x)) + ' just wanted to be at home.'),
@@ -101,7 +125,7 @@ function onPurpose(S, id) {
   for (const o of secrets(S, 'off').filter((o) => o.who === id && o.meant)) out.push(date(o.day) + '. Said that something had gone. Nothing had.');
   const dips = secrets(S, 'dip').filter((x) => x.who === id && x.n > 0).reduce((n, x) => n + x.n, 0);
   if (dips) out.push('Had $' + dips + ' out of the tin when nobody was looking.');
-  for (const x of secrets(S, 'favour').filter((x) => x.who === id && x.yes)) out.push(date(x.day) + '. Did the booker a favour.');
+  for (const x of secrets(S, 'didFavour').filter((x) => x.who === id)) out.push(date(x.day) + '. Did the booker a favour.');
   for (const x of secrets(S, 'phone').filter((x) => x.who === id)) out.push(date(x.day) + '. Rang the National' + (S.gone === id ? '.' : x.late ? '. Somebody had got there first.' : '. There wasn’t enough in the car.'));
   return out;
 }
@@ -116,7 +140,7 @@ export const lies = (S, id) => secrets(S, 'said').filter((x) => x.true != null &
 function truthAbout(S, c) {
   const p = seat(S, c.who);
   if (c.k === 'night') return p.asked ? 'It was ' + the(p.first || p.night) + '.' : 'He never did ask.';
-  if (c.k === 'signed') return cap(he(c.who)) + (p.signed ? ' had.' : ' hadn’t.');
+  if (c.k === 'signed') return cap(he(c.who)) + (c.v ? ' hadn’t.' : ' had.');
   if (c.k === 'aim') return 'It was ' + aimName(p) + '.';
   if (c.k === 'sore') return 'It wasn’t.';
   if (c.k === 'case') return c.v ? 'It wasn’t.' : 'It was.';

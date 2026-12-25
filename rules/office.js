@@ -41,7 +41,7 @@ export function refuse(S, id) {
 export function rename(S) {
   if (!jobGoing(S)) return;
   for (const p of S.seats) {
-    if (!p.signed || p.night > S.day || fell(S, p.night)) continue;
+    if (!p.signed || p.owned || p.night !== S.day || fell(S, p.night)) continue;
     const next = ahead(S).find((d) => !fell(S, d));
     p.night = next || p.night;
     note(S, [p.id], 'renamed', { night: next || 0 });
@@ -125,7 +125,7 @@ export function settleFavours(S, cards) {
     p.favour = null;
     change(S, p, 'office', T.office.favour, 'favour');
     note(S, [p.id], 'straight', {});
-    secret(S, 'didFavour', { who: p.id, ...f });
+    secret(S, 'didFavour', { who: p.id, kind: f.kind, target: f.who, about: f.about });
   }
 }
 

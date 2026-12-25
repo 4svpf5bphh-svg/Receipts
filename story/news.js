@@ -42,7 +42,7 @@ const day = {
   claim: (e, pg) => e.to === 'you' && { place: 'locker', who: e.by, sub: 'Before the bell', h: N(e.by) + ' finds you', lines: [told(pg, e.by, fact(e.c, e.by, 'you'))] },
   tinLoan: (e) => [e.by, e.to].includes('you') && e.quiet && { place: 'tin', who: face(e.by) || face(e.to), h: '$' + e.n + ' out of the tin', lines: [e.to === 'you' ? tin.lent.yes(e) : tin.loan(e)] },
   gift: (e) => e.who === 'you' && { place: 'locker', who: e.by, item: e.item === 'tape' ? 'tape-slow' : e.item, h: 'A present', lines: [shop.gift(e)] },
-  ownedUp: (e) => ({ place: 'court', who: face(e.who), call: N(e.who) + ' signed', h: N(e.who) + ' ' + v(e.who, 'owns', 'own') + ' up', lines: [court.ownedUp(e)] }),
+  ownedUp: (e, pg) => ({ place: 'court', who: face(e.who), call: N(e.who) + ' signed', h: N(e.who) + ' ' + v(e.who, 'owns', 'own') + ' up', lines: [court.ownedUp(e, pg.log.find((x) => x.k === 'returned'))] }),
   renamed: (e) => ({ place: 'office', who: 'office', h: e.night ? 'It’s ' + the(e.night) + ' now' : 'Nothing left to ruin', lines: [office.renamed(e.night)] }),
   signed: () => null
 };
@@ -71,7 +71,11 @@ const roads = {
     const mate = pg.tonight.cars.you || null;
     return { place: 'carnight', sub: 'The cars', h: mate ? 'You’re with ' + obj(mate) : pg.here.includes('you') ? 'You’re on your own' : 'The cars', pairs: e, lines: pg.here.includes('you') ? [road.wheel(pg, mate)] : [] };
   },
-  coffee: (e) => (e.to === 'you' ? { place: 'garageCar', who: e.by, h: 'Two coffees', lines: [road.cameBack(e.by)] } : null),
+  coffee: (e) => ({ place: 'garageCar', who: e.to === 'you' ? e.by : e.to, h: 'Two coffees', lines: [e.to === 'you' ? road.cameBack(e.by) : road.youWent(e.to)] }),
+  bothIn: (e) => {
+    const who = e.a === 'you' ? e.b : e.a;
+    return { place: 'garage', who, h: 'Two coffees', lines: [road.bothIn(who)] };
+  },
   stayed: (e) => ({ place: 'garageCar', who: e.a === 'you' ? e.b : e.a, h: 'Neither of you gets out', lines: [road.bothSat()] }),
   noJob: (e) => ({ place: 'phone', h: 'No job', call: 'Engaged', lines: [road.noJob(e)] }),
   atPhone: (e) => ({ place: 'phone', who: e.who, h: N(e.who) + ' was on the phone', lines: [road.atPhone(e.who)] }),
@@ -101,7 +105,9 @@ function trial(e, pg, out) {
   if (e.k === 'summons') {
     const [a, b, c] = court.summons(e);
     out.push({ place: 'court', who: face(e.judge), sub: 'Wrestlers’ court', h: 'All rise', lines: [a, b] });
-    out.push({ place: 'court', who: face(e.who), sub: 'Wrestlers’ court', h: N(e.by) + ' against ' + obj(e.who), lines: [c] });
+    const passed = pg.log.find((x) => x.k === 'deferred' && x.day === e.day);
+    const kept = passed ? 'They’re only hearing one case. Yours against ' + obj(passed.who) + ' can wait. You still have your turn.' : '';
+    out.push({ place: 'court', who: face(e.who), sub: 'Wrestlers’ court', h: N(e.by) + ' against ' + obj(e.who), lines: [c, kept] });
   }
   if (e.k === 'plea') out.push({ place: 'court', who: face(e.who), h: { own: 'Guilty', deny: 'Not guilty', point: 'It wasn’t me' }[e.plea], lines: [court.pleaded(e)] });
   if (e.k === 'witness') witness(e, out);
@@ -137,7 +143,11 @@ function lines(e, pg, out) {
 }
 function loser(e, out) {
   const who = e.sure.length > 1 ? 'they’re' : e.sure[0] === 'you' ? 'you’re' : e.sure.length ? he(e.sure[0]) + '’s' : '';
-  out.push({ place: 'votes', mugs: e.pair, call: 'Loser Leaves Town', h: names(e.pair), lines: [e.sure.length ? names(e.sure) + ' owned up, so ' + who + ' in it.' : 'Everybody has written a name on a bit of paper.', 'Whoever loses goes home, and doesn’t come back. If you don’t turn up, you’ve lost.'] });
+  const rows = (e.order || []).map((id) => [N(id), Object.values(e.votes).filter((vote) => vote.includes(id)).length]);
+  const cut = e.pair.length - e.sure.length;
+  const tie = cut && rows[cut - 1][1] === rows[cut][1];
+  out.push({ place: 'votes', mugs: e.pair, sub: 'Loser Leaves Town', h: names(e.pair), rows,
+    lines: [e.draw ? 'Too many hands went up together. They drew lots for the places left.' : e.sure.length ? names(e.sure) + ' owned up, so ' + who + ' in it.' : 'The two with the most votes go in.', tie ? 'A tie goes on Word. Level on Word, they draw lots.' : '', 'Whoever loses goes home. If you don’t turn up, you’ve lost.'] });
 }
 // events: whatever has been written down since you last looked. since: the last morning that you've been told about.
 export function news(pg, events, since = pg.day) {

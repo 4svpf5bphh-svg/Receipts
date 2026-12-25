@@ -105,6 +105,7 @@ export const T = {
   shop: { days: [2, 5, 7], shelf: 4, always: ['pictures', 'razor'], bag: 3, tapes: ['slow', 'fast', 'nasty'], gifts: ['robe', 'tape', 'boots', 'pictures', 'padlock'] },
 
   seats: 4, // cars
+  preferences: 3, // names on a car list
   cars: 2, // the first night that cars are shared
   garage: 3, // the first night you stop for coffee
   go: 6, // the first night that somebody can drive off

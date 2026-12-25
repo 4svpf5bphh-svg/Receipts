@@ -77,7 +77,7 @@ export function dossier(pg, id) {
   return out.reverse();
 }
 const because = { need: 'because somebody might need to borrow from it', trouble: 'in case of trouble on the road', who: 'because of who was carrying it', quiet: 'and wouldn’t say why', safe: 'because it’s safe there', share: 'because it’s shared out at the end', light: 'to see it counted' };
-const votes = (r, id) => cap(he(id)) + ' wanted the tin ' + (r.up ? 'banked, ' : 'left alone, ') + because[r.why] + '.' + (r.so === true ? { need: ' ' + cap(he(id)) + ' did borrow from it.', trouble: ' There was trouble.', light: ' It was light.' }[r.why] : r.so === false && r.why === 'trouble' ? ' There wasn’t any trouble.' : '');
+export const votes = (r, id, who = cap(he(id))) => who + ' wanted the tin ' + (r.up ? 'banked, ' : 'left alone, ') + because[r.why] + '.' + (r.so === true ? { need: ' ' + cap(he(id)) + ' did borrow from it.', trouble: ' They did need another ring.', light: ' It was light.' }[r.why] : r.so === false && r.why === 'trouble' ? ' The truck got there. They didn’t need another ring.' : '');
 // Every big night, and who has said that they were asked about it.
 export function nights(pg) {
   return BIG.map((d) => {

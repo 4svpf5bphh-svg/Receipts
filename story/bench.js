@@ -34,7 +34,7 @@ export const bench = {
     yes: ['“Yes please. Sorry. Yes.” He writes it on his wrist.', '“I’ll remember. Do you want me to run through it?”', 'Colt shakes your hand so hard that it undoes his watch.', '“Deal,” says Colt. He has always wanted to say that.'],
     no: ['“I don’t think I’d be much use to you. Doing that, I mean.”', '“I’d better say no while I can still remember why.”', '“Sorry. I practised saying that on the way over.”', '“No thank you.” He looks to see how you took it.', '“I’d be letting somebody down. I know I’m doing that now as well.”', 'Colt puts his hands behind his back. “I can’t.”'],
     quiet: ['“I never heard anything about that. Was I meant to?”', 'Colt gives the question a good long think. You get a shake of the head.', '“I could ask for you.” He looks round for somebody who might know.', '“I don’t know enough to tell you.”', '“I’m sorry. I thought I knew for a minute.”', '“Would you believe I was just going to ask you that?”'],
-    lead: ['I think I can tell you', 'I was going to say', 'Here goes', 'You did ask me', 'I hope this helps', 'Let me get this right'],
+    lead: ['I think I can tell you', 'I was going to say', 'Here goes', 'I don’t know how to put it', 'I hope this helps', 'Let me get this right'],
     broke: ['“You promised, though,” says Colt. He isn’t telling you off. He has honestly come to check.', '“Did I do something wrong?” says Colt. He has been going through it, and he thinks that it must have been him.'],
     kept: ['“You did it!” says Colt. “You said that you would, and you did. I told everybody that you would.”', '“Brilliant!” says Colt. He goes to hug you, and thinks better of it, and then does it.']
   },
@@ -43,7 +43,7 @@ export const bench = {
     yes: ['“Done. Now we both know.”', '“All right.” Birdie takes the pencil from behind your ear, and makes a note.', 'Birdie puts out her hand. “Once is enough.”', '“Agreed,” says Birdie. She writes it down. There’s a whole book of them.'],
     no: ['“Leave it. We could both do better.”', '“I’d be doing all the work. I can do that on my own.”', 'Birdie reads it back to you very slowly. “Hear it now?”', '“No. You can tell them I said it twice.”', '“I’ve made that mistake. I got a dressing gown out of it.”', '“Take your hand back. You’ll want it later.”'],
     quiet: ['Birdie folds the paper the other way, and carries on reading.', '“Ask the person who’d know.”', 'Birdie keeps her pencil moving. “Pass.”', '“I’ve got nothing for you on that.”', 'She shakes her head once. The conversation carries on round you.', '“If I knew, I’d tell you.”'],
-    lead: ['Here it is', 'Listen once', 'You asked me straight', 'Get this right', 'Just between the two of us', 'I’ll make it easy'],
+    lead: ['Here it is', 'Listen once', 'I’ll tell you straight', 'Get this right', 'Just between the two of us', 'I’ll make it easy'],
     broke: ['“Page nineteen,” says Birdie. That’s where you are now.', '“You gave me your word,” says Birdie. “I had it here. I’d made a space for it.”'],
     kept: ['“You did what you said,” says Birdie. She puts a very small tick in the book.', '“Good,” says Birdie. She writes it down, and the time, and the weather.']
   },

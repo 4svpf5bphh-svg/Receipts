@@ -1,5 +1,5 @@
 // What the dressing room looks like today, in as few words as possible.
-import { SHOWS } from '../rules/table.js';
+import { SHOWS, T } from '../rules/table.js';
 import { foeOf, matchOf, partnerOf } from '../rules/state.js';
 import { topMen } from '../rules/record.js';
 import { nextDue, owedTo } from './goals.js';
@@ -60,7 +60,9 @@ export function owing(pg) {
   const d = nextDue(pg);
   if (!d) return { text: 'Nobody’s waiting for money', short: false };
   const when = d.day === pg.day ? 'today' : d.day === pg.day + 1 ? 'on ' + the(d.day) + ', next show' : d.day ? 'by ' + the(d.day) : 'at the end';
-  return { text: owedTo(pg.me.burden) + ' wants $' + d.n + ' ' + when, short: pg.me.cash < d.n && !!d.day && d.day - pg.day <= 1, now: d.day === pg.day };
+  const short = pg.me.cash < d.n && !!d.day && d.day - pg.day <= 1;
+  const late = short && d.day === pg.day ? '. Miss it and you owe $' + T.late + ' more' : '';
+  return { text: owedTo(pg.me.burden) + ' wants $' + d.n + ' ' + when + late, short, now: d.day === pg.day };
 }
 const looks = {
   met: (e) => ![e.a, e.b].includes('you') && names([e.a, e.b]) + ' have been talking.',

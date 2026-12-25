@@ -2,6 +2,7 @@
 import { GOODS, T } from '../rules/table.js';
 import { goods, picturesWorth, tapes } from '../story/shop.js';
 import { reasons } from '../rules/record.js';
+import { votes } from '../story/memory.js';
 import { date } from '../story/calendar.js';
 import { holds } from '../story/tin.js';
 import { N, num } from '../story/people.js';
@@ -70,7 +71,7 @@ export function tin(back) {
     place: 'tin', h: 'The tin', back, lines, options,
     done(k) {
       if (k === 'who') return read({ h: 'Who’s had it', back: again, lines: had, empty: 'It’s only just been counted.' });
-      if (k === 'votes') return read({ h: 'Who wanted it banked', back: again, limit: 7, lines: pg.cast.filter((id) => id !== 'you').flatMap((id) => reasons(pg, id).map((r) => [date(r.day), N(id) + (r.up ? ' wanted it banked. ' : ' didn’t. ') + said[r.why] + (r.so === false ? ' There wasn’t any trouble.' : '')])).reverse() });
+      if (k === 'votes') return read({ h: 'Who wanted it banked', back: again, limit: 7, lines: pg.cast.filter((id) => id !== 'you').flatMap((id) => reasons(pg, id).map((r) => [date(r.day), votes(r, id, N(id))])).reverse() });
       const sums = k === 'out' ? T.dip.filter((n) => n <= pg.tin) : k === 'in' ? [10, 20, 40].filter((n) => n < Math.min(p.cash, p.tinDebt)).concat(Math.min(p.cash, p.tinDebt)) : [10, 20, 30, 40, 60];
       ask({
         place: 'tin', h: { out: 'How much do you take?', in: 'How much do you put back?', light: 'How much do you say is missing?' }[k], back: again,
@@ -80,4 +81,3 @@ export function tin(back) {
     }
   });
 }
-const said = { need: '“I might need to borrow from it.”', trouble: '“Something always goes wrong on that road.”', who: '“I don’t like whose bag it’s in.”', quiet: 'No reason given.', safe: '“It can’t drive off if it’s in the bank.”', share: '“The more that goes in, the more we all get.”', light: '“Let’s see it counted.”' };

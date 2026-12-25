@@ -1,6 +1,6 @@
 // When everybody has been paid. Dates, hands in the air, who has what tomorrow, and anybody who wants a word.
 import { T } from './table.js';
-import { here, note, seatOf, sealed, transfer } from './state.js';
+import { here, lot, note, seatOf, sealed, staying, transfer } from './state.js';
 import { canHold, count, dates, giveJobs, level, nextCard } from './week.js';
 import { canBank } from './tin.js';
 import { pending, cashOf, settle, settleWhere } from './deals.js';
@@ -21,6 +21,7 @@ function* hands(S) {
   const people = here(S),
     n = S.next,
     top = n.matches.find((m) => m.top),
+    able = canHold(S),
     bank = canBank(S);
   const owed = Object.fromEntries(people.map((id) => [id, pending(S).filter((x) => x.a === id && x.k.startsWith('after'))]));
   const got = yield* sealed(
@@ -30,8 +31,8 @@ function* hands(S) {
       people.map((id) => [
         id,
         {
-          ask: 'count', bank, able: canHold(S),
-          shirt: top && [top.w, top.l].includes(id) ? n.free.filter((x) => x !== id) : null,
+          ask: 'count', bank, able,
+          shirt: top && [top.w, top.l].includes(id) ? able : null,
           owes: owed[id].map((x) => ({ to: x.b, n: cashOf(x.k) })),
           sue: canCall(S, id)
         }
@@ -41,8 +42,7 @@ function* hands(S) {
   if (bank) vote(S, people, got);
   const chose = (k) => Object.fromEntries(people.map((id) => [id, got[id]?.[k]]));
   giveJobs(S, chose('tin'), Object.fromEntries(top ? [top.w, top.l].map((id) => [id, got[id]?.shirt]) : []));
-  settleWhere(S, ['tin'], (a, b) => (canHold(S).includes(b) ? got[a]?.tin === b : 'lapsed'));
-  settleWhere(S, ['shirt'], (a, b) => (n.free.includes(b) ? got[a]?.shirt === b : 'lapsed'));
+  settleWhere(S, ['tin', 'shirt'], (a, b, k) => (able.includes(b) ? got[a]?.[k] === b : 'lapsed'));
   for (const id of people)
     owed[id].forEach(({ d, b, k }, i) => {
       const sum = cashOf(k),
@@ -67,30 +67,36 @@ function vote(S, people, got) {
 }
 // The night before the last show. Two of them go in the ring, and one of those two goes home.
 function* names(S) {
-  const people = here(S);
-  const own = yield* sealed(S, 'own', Object.fromEntries(people.filter((id) => seatOf(S, id).signed && !seatOf(S, id).owned).map((id) => [id, { ask: 'own' }])));
-  for (const id of people) if (own[id]?.own) ownUp(S, id);
-  const pairs = level(S).filter((p) => p.every((id) => id !== S.gone)),
-    sure = S.seats.filter((p) => p.owned && p.id !== S.gone).map((p) => p.id).slice(0, 2);
+  const people = here(S),
+    first = S.log.filter(({ event }) => event.k === 'ownedUp').map(({ event }) => event.who);
+  const own = first.length >= 2 ? {} : yield* sealed(S, 'own', Object.fromEntries(people.filter((id) => seatOf(S, id).signed && !seatOf(S, id).owned).map((id) => [id, { ask: 'own' }])));
+  // Keep the places already promised. Draw lots if the last hands go up together.
+  const hands = people.filter((id) => own[id]?.own && ownUp(S, id));
+  const full = first.length + hands.length > 2;
+  const sure = [...first, ...(full ? lot(S, hands, 'last places') : hands)].slice(0, 2);
   if (sure.length < 2) {
-    const got = yield* sealed(S, 'names', Object.fromEntries(people.map((id) => [id, { ask: 'names', pairs, sure }])));
+    // The people at home miss the vote, but they'll be back for the match.
+    const pairs = sure.length ? [] : level(S),
+      eligible = staying(S).filter((x) => !sure.includes(x)),
+      asks = Object.fromEntries(people.map((id) => [id, { ask: 'names', pairs, sure, free: eligible.filter((x) => x !== id) }]));
+    const got = yield* sealed(S, 'names', asks);
     const ballot = {};
     const votes = {};
     for (const id of people) {
       const a = got[id] || {};
-      const pair = pairs[a.pair];
-      const said = pair && !sure.length ? pair : S.cast.includes(a.who) && a.who !== S.gone && !sure.includes(a.who) ? [a.who] : pair ? pair.filter((x) => !sure.includes(x)).slice(0, 1) : [];
+      const pair = Number.isInteger(a.pair) && pairs[a.pair];
+      const said = pair || (asks[id].free.includes(a.who) ? [a.who] : []);
       votes[id] = said;
       for (const who of said) ballot[id + '|' + who] = who;
     }
-    S.pair = [...sure, ...count(S, ballot, 'names').filter((x) => !sure.includes(x))].slice(0, 2);
+    const order = count(S, ballot, 'names', eligible);
+    S.pair = [...sure, ...order].slice(0, 2);
     S.pairVotes = votes;
-    if (S.pair.length < 2) S.pair = [...S.pair, ...people.filter((x) => !S.pair.includes(x))].slice(0, 2);
-    note(S, 'all', 'names', { votes, pair: S.pair, sure });
+    note(S, 'all', 'names', { votes, pair: S.pair, sure, order });
   } else {
     S.pair = sure;
     S.pairVotes = {};
-    note(S, 'all', 'names', { votes: {}, pair: S.pair, sure });
+    note(S, 'all', 'names', { votes: {}, pair: S.pair, sure, draw: full && hands.length > 1 });
   }
 }
 

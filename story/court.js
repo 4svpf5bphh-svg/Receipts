@@ -18,8 +18,10 @@ const first = [
   'There’s one matter first. The boys against Birdie, for being right. She doesn’t contest it.'
 ];
 export function summons(e) {
+  const why = e.ref === e.judge ? N(e.judge) + ' had the shirt tonight, so ' + he(e.judge) + ' ' + v(e.judge, 'is', 'are') + ' the judge.'
+    : (e.ref ? N(e.ref) + ' had the shirt, but ' + he(e.ref) + ' can’t judge ' + ({ him: 'himself', her: 'herself', you: 'yourself' })[him(e.ref)] + '. ' : 'Nobody had the shirt tonight. ') + N(e.judge) + ' ' + v(e.judge, 'stands', 'stand') + ' in as judge.';
   return [
-    N(e.judge) + ' had the shirt tonight, so ' + he(e.judge) + ' ' + v(e.judge, 'is', 'are') + ' the judge. The towel goes on ' + his(e.judge) + ' head.',
+    why + ' The towel goes on ' + his(e.judge) + ' head.',
     one(first.filter((x) => !x.includes(obj(e.who))), 'first' + e.day),
     'Then ' + obj(e.by) + ' ' + v(e.by, 'stands', 'stand') + ' up. It’s ' + obj(e.who) + ', for ' + forWhat(e.charge, e.who) + '.' + (e.proof ? ' ' + cap(his(e.by)) + ' poster’s on the table, with the promise on the back of it.' : '')
   ];
@@ -34,8 +36,8 @@ export function pleaded(e) {
   return plea[e.plea === 'own' ? 'own' : 'deny'][e.who];
 }
 const saw = {
-  ring: (f, x) => cap(he(x)) + v(x, ' was', ' were') + ' in the ring when ' + poss(f.victim) + ' ' + (f.part ? parts[f.part] : 'back') + ' went.',
-  tag: (f, x) => obj(f.victim) + ' was reaching for ' + his(x) + ' hand, and ' + he(x) + ' missed it.',
+  ring: (f, x) => cap(he(x)) + v(x, ' was', ' were') + ' in the ring when ' + poss(f.victim) + ' ' + parts[f.part] + ' went.',
+  tag: (f, x) => N(f.victim) + v(f.victim, ' was', ' were') + ' reaching for ' + his(x) + ' hand, and ' + he(x) + ' missed it.',
   car: (f, x) => cap(he(x)) + v(x, ' was', ' were') + ' in the car that stopped on the hill.',
   left: (f, x) => cap(he(x)) + ' drove off without ' + obj(f.victim) + '.',
   shirt: (f, x) => cap(he(x)) + ' had the shirt when it was stopped.',
@@ -105,7 +107,7 @@ export function sentence(e) {
 }
 export const pasted = (e) => 'There’s a strip of paper over ' + poss(e.was) + ' name on the poster for ' + the(e.night) + '. It says ' + (e.now === 'you' ? 'yours' : obj(e.now)) + ' now. Whatever was promised on that one doesn’t count any more.';
 export const handed = (e) => N(e.to) + ' ' + v(e.to, 'has', 'have') + ' got ' + things[e.what] + ' now.';
-export const ownedUp = (e) =>
+export const ownedUp = (e, paid) =>
   e.who === 'you'
-    ? 'You stand on the bench, and tell them that you signed, and that it was ' + the(e.night) + '. You put the fifty dollars in the tin.'
-    : N(e.who) + ' stands on the bench. “I signed,” ' + he(e.who) + ' says. “It was ' + the(e.night) + '.” ' + cap(he(e.who)) + ' puts the fifty dollars in the tin.';
+    ? 'You stand on the bench, and tell them that you signed, and that it was ' + the(e.night) + '. ' + (paid.owe ? 'You put $' + paid.paid + ' in the tin. You still owe it $' + paid.owe + '.' : 'You put the fifty dollars in the tin.')
+    : N(e.who) + ' stands on the bench. “I signed,” ' + he(e.who) + ' says. “It was ' + the(e.night) + '.” ' + cap(he(e.who)) + ' settles up with whoever’s got the tin.';

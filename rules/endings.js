@@ -7,7 +7,7 @@ export const alive = (S) => S.end !== 'folded';
 export const topBilling = (S, p) => p.over >= T.draw && staying(S).filter((id) => seatOf(S, id).over > p.over).length <= T.drawAhead;
 // A Kingmaker has to have had a hand in it: they lost to them, they had the shirt, or they'd paid them to be there.
 export const crowned = (S, p) =>
-  S.nights.some((n) => n.results.some((r) => r.title && r.win === p.pick && n.day >= T.crown && !r.off && ([r.w, r.l].includes(p.id) || n.ref === p.id || p.helped >= n.day)));
+  S.nights.some((n) => n.results.some((r) => r.title && r.win === p.pick && n.day >= T.crown && !r.off && ([r.w, r.l].includes(p.id) || n.ref === p.id || p.helped?.some((x) => x.day === n.day && x.who === p.pick))));
 export function aimed(S, p) {
   const went = S.gone === p.id,
     q = p.pick && seatOf(S, p.pick);

@@ -1,6 +1,6 @@
 // What people promise each other during the day, apart from what's on the posters.
 import { SHOWS, T } from './table.js';
-import { foeOf, matchOf, note, sealedName, seatOf, topOf, transfer, trust } from './state.js';
+import { foeOf, matchOf, missing, note, sealedName, seatOf, topOf, transfer, trust } from './state.js';
 import { lendTin } from './tin.js';
 
 export const cashOf = (k) => Number(k.replace(/\D/g, '')) || 0;
@@ -9,6 +9,12 @@ const isTop = (S, id, day) => {
   const x = topOf(S, day);
   return !!x && [x.a, x.b].includes(id);
 };
+// The full card isn't up yet. The posters, injuries and bans are public.
+function possibleHolder(pg, id) {
+  const p = seatOf(pg, id), day = pg.day + 1;
+  return p && !p.barred && p.alone < day && !(pg.me ? p.next : missing(pg, id, day)) &&
+    !pg.board.some((r) => r.day === day && [r.a, r.b].includes(id));
+}
 // Everything that a could promise b today. It works from a page as well as from the season itself.
 export function lines(pg, a, b) {
   const t = pg.tonight,
@@ -24,9 +30,9 @@ export function lines(pg, a, b) {
   }
   if (t.ref === a && matchOf(t, b)) out.push('straight');
   if (pg.day >= T.cars && !last) out.push('ride');
-  if (!last) out.push('tin');
+  if (!last && possibleHolder(pg, b)) out.push('tin');
   if (SHOWS[pg.day].bank) out.push('bank', 'keep');
-  if (!last && SHOWS[pg.day + 1].big && isTop(pg, a, pg.day + 1)) out.push('shirt');
+  if (!last && SHOWS[pg.day + 1].big && isTop(pg, a, pg.day + 1) && possibleHolder(pg, b)) out.push('shirt');
   if (pg.has.tin === a) for (const n of T.borrow) if (pg.tin == null || pg.tin >= n) out.push('loan' + n);
   for (const n of T.now) if (!p || p.cash >= n) out.push('now' + n);
   if (!last) out.push(...T.after.map((n) => 'after' + n));
@@ -44,6 +50,7 @@ export function valid(pg, a, b, give, want) {
   });
 }
 const later = [...ringTerms, 'ride', 'tin', 'bank', 'keep', 'shirt'];
+const owe = (S, by, to) => S.favours.push({ by, to, why: 'deal', day: S.day, open: true });
 export function shake(S, a, b, give, want) {
   if (!valid(S, a, b, give, want)) return false;
   const d = { id: S.deals.length, day: S.day, a, b, give, want, fate: {} };
@@ -54,17 +61,29 @@ export function shake(S, a, b, give, want) {
       if (k.startsWith('now')) transfer(S, x, y, n);
       if (k.startsWith('loan')) ok = lendTin(S, x, y, n, false);
       if (k === 'callin') S.favours.find((f) => f.by === y && f.to === x && f.open && f.why !== 'promise').open = false;
-      if (k === 'favour') S.favours.push({ by: x, to: y, why: 'deal', day: S.day, open: true });
+      if (k === 'favour') {
+        // A favour bought with just a vote isn't owed until the vote is cast.
+        const price = x === a ? want : give;
+        if (price.length === 1 && price[0] === 'tin') {
+          d.fate[x + k] = 'pending';
+          continue;
+        }
+        owe(S, x, y);
+      }
       d.fate[x + k] = later.includes(k) || k.startsWith('after') ? 'pending' : ok ? 'kept' : 'broken';
     }
   S.deals.push(d);
   // Whoever has done business with somebody in a title match has had a hand in it.
-  for (const [x, y] of [[a, b], [b, a]]) if (S.tonight.matches.some((m) => m.title && [m.w, m.l].includes(y))) seatOf(S, x).helped = S.day;
+  for (const [x, y] of [[a, b], [b, a]]) if (S.tonight.matches.some((m) => m.title && [m.w, m.l].includes(y))) (seatOf(S, x).helped ??= []).push({ day: S.day, who: y });
   note(S, [a, b], 'deal', { a, b, give, want });
   return true;
 }
 export function settle(S, d, from, to, term, fate) {
   d.fate[from + term] = fate;
+  if (term === 'tin' && d.fate[to + 'favour'] === 'pending') {
+    d.fate[to + 'favour'] = fate === 'kept' ? 'kept' : 'lapsed';
+    if (fate === 'kept') owe(S, to, from);
+  }
   note(S, [from, to], 'word', { from, to, term, fate });
   const q = seatOf(S, to);
   if (fate === 'broken') {

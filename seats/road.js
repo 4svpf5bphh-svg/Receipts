@@ -43,7 +43,7 @@ export function cars(pg, mind, w, q) {
     if (me.aim === 'receipt' && me.pick === id && pg.day >= T.garage && !me.caughtFor.includes(id)) n += 1.6;
     score[id] = n;
   }
-  const want = q.free.slice().sort((a, b) => score[b] - score[a]).slice(0, 3);
+  const want = q.free.slice().sort((a, b) => score[b] - score[a]).slice(0, T.preferences);
   // Nobody to push, against somebody who might not want to.
   const on = q.first.includes(pg.id),
     risk = fear(pg, mind, want[0]);

@@ -10,7 +10,7 @@ const against = (q) => (q.by === 'you' ? 'You' : N(q.by)) + ' against ' + obj(q.
 export const plead = (q) =>
   ask({
     place: 'court', sub: 'Wrestlers’ court', who: q.by, h: 'It’s you', lines: [N(q.by) + ' says that you’re guilty of ' + forWhat(q.charge, 'you') + '.' + (q.proof ? ' The poster’s on the table.' : '')],
-    options: [{ v: 'deny', t: 'Say that you didn’t' }, { v: 'point', t: 'Say that it was somebody else', hint: 'It works better if they believe it' }, { v: 'own', t: 'Say that you did', hint: q.charge === 'signed' ? 'That’s owning up. You’ll be in Loser Leaves Town' : 'The judge goes easier on people who say so' }],
+    options: [{ v: 'deny', t: 'Say that you didn’t' }, { v: 'point', t: 'Say that it was somebody else', hint: 'It works better if they believe it' }, { v: 'own', t: 'Say that you did', hint: q.charge === 'signed' ? (page().pair || page().seats.filter((p) => p.owned).length >= 2 ? 'The places in Loser Leaves Town are already taken' : 'If you signed, that’s owning up. You’ll be in Loser Leaves Town') : 'The judge goes easier on people who say so' }],
     done: (plea) => (plea === 'point' ? people({ place: 'court', h: 'Who was it?', back: () => plead(q), ids: q.points, done: (point) => done(0, { plea, point }) }) : done(0, { plea }))
   });
 export const witness = (q) =>

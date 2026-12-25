@@ -95,7 +95,7 @@ export function names(pg, mind, w, q) {
   const me = pg.me;
   const dislike = (id) => (id === pg.id ? -4 : 2 * mind[id].signed - 0.5 * mind[id].friend + (me.aim === 'receipt' && me.pick === id ? 3 : 0) - (['kingmaker', 'shepherd'].includes(me.aim) && me.pick === id ? 2 : 0) + luck(pg, 'names|' + id));
   const pair = top(q.pairs.map((_, i) => i), (i) => q.pairs[i].filter((x) => !q.sure.includes(x)).reduce((n, id) => n + dislike(id), 0));
-  const who = top(pg.staying.filter((x) => x !== pg.id && !q.sure.includes(x)), dislike);
+  const who = top(q.free, dislike);
   return { pair, who };
 }
 

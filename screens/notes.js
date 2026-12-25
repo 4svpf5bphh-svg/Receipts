@@ -32,7 +32,7 @@ export function you(back) {
       box('Over ' + me.over + ' · Word ' + me.word, ['Over is how much they want to see you. Word is what your promise is worth.']) +
       (p.asked ? box(p.signed ? 'You signed' : 'You didn’t sign', p.signed ? signedLines(pg) : ['He asked you about ' + the(p.night) + '.']) : '') +
       '<div class="nav n3"><button data-a="told">Everybody<small>What you know</small></button><button data-a="nights">Who said what<small>Night by night</small></button><button data-a="help">How it works<small>If you’re lost</small></button></div>' +
-      (hurt && !p.patched ? btn('alley', 'The man in the alley', '$' + T.alley, 'alt') : '') + (p.signed && !p.owned && !pg.gone ? btn('own', 'Own up', 'Tell everybody that you signed', 'alt') : ''),
+      (hurt && !p.patched ? btn('alley', 'The man in the alley', '$' + T.alley, 'alt') : '') + (p.signed && !p.owned && pg.day < T.last && pg.seats.filter((x) => x.owned).length < 2 ? btn('own', 'Own up', 'Tell everybody that you signed', 'alt') : ''),
     {
       back, told: () => people({ h: 'What you know', back: again, ids: pg.cast.filter((x) => x !== 'you'), line: (id) => ((n) => (n ? num(n) + (n > 1 ? ' things' : ' thing') : 'nothing yet'))(dossier(pg, id).length), done: (id) => read({ h: N(id), who: id, back: again, lines: dossier(pg, id) }) }),
       nights: () => read({ h: 'Who was asked about what', back: again, limit: 5, lines: nights(pg).map((n) => [cap(the(n.day)), n.said.length ? n.said.map((s) => N(s.id) + ' said so, to ' + and(s.to.map(obj)) + '.').join(' ') : (p.asked && (p.first || p.night) === n.day ? 'You were.' : 'Nobody has said.')]) }),
@@ -45,7 +45,7 @@ export function you(back) {
 // Where it leaves you. The last of these is the only help there is if you don't get the job.
 function signedLines(pg) {
   const p = pg.me;
-  if (p.owned) return ['You’ve owned up. Win Loser Leaves Town, and she tears your name off the letter.'];
+  if (p.owned) return [pg.pair && !pg.pair.includes(pg.id) ? 'You owned up, but you missed out on a place in Loser Leaves Town.' : 'You’ve owned up. Win Loser Leaves Town, and she tears your name off the letter.'];
   return [
     'He wants ' + the(p.night) + ' to go wrong.' + (pg.fell.some((f) => f.day === p.night) ? ' It has.' : ''),
     'If you don’t get the job, she reads your name out on ' + lastNight() + '. ' + (found(p) ? 'Everybody thinks so already, so it won’t help you if the company goes under.' : 'If the company goes under first, nobody ever knows.')
@@ -62,7 +62,7 @@ function alley(back) {
 function own(back) {
   ask({
     place: 'locker', h: 'Tell them that you signed?', back,
-    lines: ['You put the $' + T.sign + ' in the tin, and you can never ring the National.', 'You’ll be in Loser Leaves Town on ' + lastNight() + '. Win it, and the owner tears your name off the letter. Lose it, and you’re finished.'],
+    lines: ['You give the tin $' + T.sign + ' and owe whatever you can’t pay. You can never ring the National.', 'You’ll be in Loser Leaves Town on ' + lastNight() + '. Win it, and the owner tears your name off the letter. Lose it, and you’re finished.'],
     options: [{ v: 1, t: 'Own up', hint: 'You can’t take it back' }],
     done: () => (answer(0, { own: true }), save(), day())
   });

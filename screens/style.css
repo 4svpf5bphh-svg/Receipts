@@ -67,7 +67,7 @@ button:disabled{cursor:default}
 label{display:grid;gap:2px;font:20px/1.1 var(--g);color:var(--lamp)}
 input,textarea{width:100%;background:none;border:0;border-bottom:2px solid var(--bone);border-radius:0;color:var(--bone);font:24px/1.2 var(--n);padding:6px 0}
 input:focus{outline:0;border-color:var(--lamp)}
-input::placeholder{color:#efe4c880}
+input::placeholder{color:#efe4c8b8;opacity:1}
 textarea{height:240px;border:1px solid #efe4c859;font:14px/1.4 var(--b);padding:10px}
 @media(max-height:700px){#pane{gap:9px;padding-top:44px}h2{font-size:34px}.say{font-size:18.5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.film{display:none}}

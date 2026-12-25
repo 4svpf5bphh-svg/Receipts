@@ -16,7 +16,7 @@ export function* cars(S) {
     shut = (id) => seatOf(S, id).alone >= S.day,
     got = yield* sealed(S, 'cars', Object.fromEntries(people.filter((id) => !shut(id)).map((id) => [id, { ask: 'cars', first: stars(S, people).filter((x) => !shut(x)), free: people.filter((x) => x !== id && !shut(x)) }])));
   const want = (a, b) => {
-    const i = (got[a]?.want || []).indexOf(b);
+    const i = (got[a]?.want || []).slice(0, T.preferences).indexOf(b);
     return i < 0 ? 0 : 1 / (i + 1);
   };
   const cars = {},
@@ -32,7 +32,7 @@ export function* cars(S) {
   // Whoever is on top tomorrow chooses first, and nobody says no to them.
   for (const id of stars(S, people)) {
     if (!free(id)) continue;
-    const mate = (got[id]?.want || []).find((x) => x !== id && free(x));
+    const mate = (got[id]?.want || []).slice(0, T.preferences).find((x) => x !== id && free(x));
     if (got[id]?.alone && room > 0) {
       solo.push(id);
       room--;
@@ -111,41 +111,44 @@ export function* garage(S) {
       p = seatOf(S, id);
     if (late.has(id)) continue;
     if (his === 'in') {
-      if (mine === 'in') trust(p, mate, T.trust.coffee);
+      if (mine === 'in') {
+        trust(p, mate, T.trust.coffee);
+        if (id < mate) note(S, [id, mate], 'bothIn', { a: id, b: mate });
+      }
       if (mine === 'leave') {
         seatOf(S, mate).late = S.day + 1;
         late.add(mate);
         trust(seatOf(S, mate), id, T.trust.left);
+        p.caughtFor.push(mate);
         trouble(S, 'left', [id], forgot(id) ? null : id, { victim: mate });
       }
       if (mine === 'ring') callers.push(id);
-      note(S, [id, mate], 'coffee', { by: mate, to: id });
+      if (mine === 'wait') note(S, [id, mate], 'coffee', { by: mate, to: id });
     } else if (mine === 'in') trust(p, mate, T.trust.coffee);
     else if (id < mate) {
       note(S, [id, mate], 'stayed', { a: id, b: mate });
       for (const [x, y] of [[id, mate], [mate, id]]) trust(seatOf(S, x), y, T.trust.stayed);
     }
   }
-  for (const id of lot(S, callers, 'phone')) phone(S, id, c[id]);
+  // The calls are simultaneous. Take the price and eligibility before anybody leaves.
+  const calls = lot(S, callers, 'phone').map((id) => ({ id, mate: c[id], ...ready(S, id, c[id]), ...haul(S, id, c[id], S.tin) }));
+  for (const call of calls) phone(S, call);
   if (S.fell.length < T.fold && (late.size || S.gone)) recast(S);
 }
-function phone(S, id, mate) {
-  const p = seatOf(S, id),
-    { checks } = ready(S, id, mate),
-    { cargo, value } = haul(S, id, mate, S.tin);
-  const able = Object.entries(checks).every(([k, ok]) => ok || k === 'enough');
-  if (!able) return;
+function phone(S, { id, mate, checks, price: ask, cargo, value }) {
+  if (!Object.values(checks).every(Boolean)) return;
+  const p = seatOf(S, id);
   p.called = true;
-  secret(S, 'phone', { who: id, mate, value, price: price(p.over, S.fell.length), late: !!S.gone });
+  secret(S, 'phone', { who: id, mate, value, price: ask, late: !!S.gone });
   // They count what's in the tin before they'll open the gate.
-  if (S.gone || value + p.cash < price(p.over, S.fell.length)) {
-    note(S, [id], 'noJob', { why: S.gone ? 'gone' : 'short', value, price: price(p.over, S.fell.length) });
+  if (S.gone || value + p.cash < ask) {
+    note(S, [id], 'noJob', { why: S.gone ? 'gone' : 'short', value, price: ask });
     note(S, [mate], 'atPhone', { who: id });
     return;
   }
   Object.assign(S, { gone: id, left: mate, cargo, value });
   // If the car's a bit short, they'll take the rest out of your pocket.
-  change(S, p, 'cash', -Math.max(0, price(p.over, S.fell.length) - value), 'fare');
+  change(S, p, 'cash', -Math.max(0, ask - value), 'fare');
   S.clear = p.cash + value >= p.arrears + p.slate + p.tinDebt + Object.entries(T.due).filter(([d]) => +d > S.day).reduce((n, [, v]) => n + v, 0);
   seatOf(S, mate).late = S.day + 1;
   trust(seatOf(S, mate), id, T.trust.left);
