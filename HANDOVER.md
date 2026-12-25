@@ -53,7 +53,7 @@ Each one is there because somebody asked "why would he do that?" or because bein
 - People can say that they don't know, or that somebody hasn't told them.
 - Fewer accidents. The aims were evened out.
 
-- **Copy the season** is on the last page. It used to be hidden behind "Go again". Pushed on 25 December, and not at the game link yet.
+- **Copy the season** is on the last page. It used to be hidden behind "Go again". It says what somebody told you in proper English now, and why somebody was hurt.
 
 **Saves** are version 4. An unfinished game from version 3 won't open, because the same answers would lead to a different season.
 

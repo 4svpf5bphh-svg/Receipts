@@ -104,7 +104,7 @@ export function nights(S) {
         return by ? N(by) + ' did something to the car.' + crook(by) : 'It was only the car. Nobody had touched it.';
       },
       hurt: () => {
-        if (!e) return names(f.who) + ' couldn’t go on hurt.';
+        if (!e) return names(f.who) + ' couldn’t go on. It was an old injury, and nobody had meant it.';
         if (e.job === 'tag') return by ? N(by) + ' let ' + poss(e.victim) + ' hand go on purpose.' + crook(by) : 'The hand really did miss.';
         return by ? N(by) + ' meant to land on ' + poss(e.victim) + ' ' + parts[e.part] + '.' + crook(by) : 'Nobody meant it. It just landed wrong.';
       },
@@ -154,6 +154,10 @@ function truthAbout(S, c) {
   if (c.k === 'took') return c.v ? 'It was all there.' : cap(he(c.who)) + ' had.';
   return '';
 }
+const tally = (n, bad) => {
+  if (n < 2) return !n ? 'Nothing, about anything that mattered.' : bad ? 'One thing, and it was a lie.' : 'One thing, and it wasn’t a lie.';
+  return cap(num(n)) + ' things. ' + (bad ? cap(num(bad)) + (bad > 1 ? ' of them were lies.' : ' of them was a lie.') : 'Not one of them was a lie.');
+};
 export function person(S, id) {
   const p = seat(S, id),
     out = [],
@@ -166,7 +170,7 @@ export function person(S, id) {
   if (id !== 'you') {
     const seen = new Set();
     const list = wrong.map((x) => fact(x.said.c, id, 'you', 'end') + '” ' + truthAbout(S, x.said.c)).filter((x) => !seen.has(x) && seen.add(x)).map((x) => '“' + x);
-    out.push(['Told you', num(told.length)[0].toUpperCase() + num(told.length).slice(1) + ' things. ' + (wrong.length ? cap(num(wrong.length)) + (wrong.length > 1 ? ' of them were lies.' : ' of them was a lie.') : told.length ? 'Not one of them was a lie.' : '')]);
+    out.push(['Told you', tally(told.length, wrong.length)]);
     if (list.length) out.push(['The lies', list.slice(0, 6)]);
   }
   out.push(['Ended up with', results[p.marks.level] + '.']);
