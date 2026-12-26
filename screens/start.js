@@ -30,6 +30,7 @@ function how() {
   draw(head('How it works') + `<div class="list">${ps([
     '<b>The belt.</b> The booker decides who gets a shot, and who’s meant to win. The crowd, the booker and the boys can all move you up the line.',
     '<b>Before the bell.</b> You’ve time for three things. Talk to somebody, see the booker, or get on the microphone. The faces with writing under them have a reason to talk to you.',
+    '<b>Turning them on each other.</b> Hang out with people, and they’ll tell you things. Then Stir It Up, and tell whoever it’s about. You can make it up as well.',
     '<b>The match.</b> Choose what to show the crowd. At the end, if you’re booked to lose, you can stay down or kick out. If you kick out, it’s a real fight, and it’ll be remembered.',
     '<b>Afterwards.</b> Get paid, pay who you owe, and choose where you sleep and who you ride with.',
     '<b>Babyfaces and heels.</b> The public think that you hate each other. Don’t get caught being friends.',
