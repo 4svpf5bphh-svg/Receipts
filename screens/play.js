@@ -1,0 +1,31 @@
+// What's on the screen at the moment. Each stage of the night has one function, and go() calls it.
+import { G, play } from '../solo/game.js';
+import { STATS } from '../story/start.js';
+import { tourOf } from '../rules/table.js';
+import { season } from './art.js';
+import { $, snd } from './ui.js';
+
+export const stages = {};
+export const view = { page: null, who: null, group: null, seen: 0 };
+export const home = () => Object.assign(view, { page: null, who: null, group: null });
+const order = ['over', 'office', 'word', 'body', 'burn', 'cash'];
+let told = null;
+export function top(S) {
+  if (!S) return ($('#top').innerHTML = '');
+  const p = S.people.you, bad = { body: p.body < 35, burn: p.burn > 65, cash: p.cash < 12, over: 0, office: 0, word: 0 };
+  // A change is shown once, and not again when you come back to the same page.
+  const d = told === S.delta ? {} : S.delta || {};
+  told = S.delta;
+  $('#top').innerHTML = `<button class="stats" data-a="you" aria-label="About you">${order.map((k) => `<i class="${bad[k] ? 'bad' : ''}"><span>${STATS[k][0]}</span><b>${k === 'cash' ? '$' : ''}${p[k]}</b>${d[k] ? `<u class="${(d[k] > 0) === (k !== 'burn') ? '' : 'down'}">${d[k] > 0 ? '+' : '−'}${Math.abs(d[k])}</u>` : ''}</i>`).join('')}</button>`;
+}
+export function go() {
+  const S = G.S;
+  snd.tune('road');
+  season(tourOf(S.show));
+  top(S);
+  return S.said ? stages.said(S) : stages[S.stage](S);
+}
+export function did(a) {
+  play(a);
+  return go();
+}

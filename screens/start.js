@@ -1,0 +1,68 @@
+// The title, and the four things that you choose before the year starts.
+import { load, newSeed, start } from '../solo/game.js';
+import { NPCS, SHOWS, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { TEMPER } from '../seats/temper.js';
+import { and, cap, N } from '../story/people.js';
+import { onTour } from '../rules/tours.js';
+import { twoAgendas } from '../rules/state.js';
+import { HERE, BIG } from '../story/company.js';
+import { BURDENS, TOWNS, aim } from '../story/start.js';
+import { $, back, btn, call, draw, esc, head, place, ps, row, snd } from './ui.js';
+import { go, home, top } from './play.js';
+
+let c = {}, touched = false;
+const team = (side) => and(NPCS.filter((x) => TEMPER[x].side === side).map(N));
+export async function title() {
+  home();
+  top(null);
+  call('');
+  const S = load();
+  place('phonebox');
+  snd.tune('theme');
+  // A phone keeps quiet until it's been touched, so this is the tap that lets the music in.
+  if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; title(); } }, 'title');
+  const at = S && (S.stage === 'end' ? `The ${TOURS[tourOf(S.show) - 1]} tour’s over` : ['home', 'aim'].includes(S.stage) ? 'Between tours' : `${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}, ${TOWNS[SHOWS[S.show - 1].town].n}`);
+  draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div></div>`, {
+    on: go, new: begin, how, sound: () => { snd.toggle(); title(); }
+  }, 'title');
+}
+function how() {
+  draw(head('How it works') + `<div class="list">${ps([
+    '<b>The belt.</b> The booker decides who gets a shot, and who’s meant to win. The crowd, the booker and the boys can all move you up the line.',
+    '<b>Before the bell.</b> You’ve time for three things. Talk to somebody, see the booker, or get on the microphone. The faces with writing under them have a reason to talk to you.',
+    '<b>The match.</b> Choose what to show the crowd. At the end, if you’re booked to lose, you can stay down or kick out. If you kick out, it’s a real fight, and it’ll be remembered.',
+    '<b>Afterwards.</b> Get paid, pay who you owe, and choose where you sleep and who you ride with.',
+    '<b>Babyfaces and heels.</b> The public think that you hate each other. Don’t get caught being friends.',
+    '<b>Keeping it.</b> Being champion wears you out. If you can’t make it to the ring, they take the belt off you.'
+  ])}</div>` + btn('back', 'Right'), { back: title }, 'full');
+}
+function begin() {
+  c = { seed: newSeed(), side: null, burden: null, agenda: null };
+  side();
+}
+function side() {
+  place('curtain');
+  draw(back('Start again') + '<h2>When you come through that curtain, who are you?</h2>' + `<div class="side">
+<button data-a="side" data-v="face"><b>A babyface</b><span>They cheer you. Fight fair, or you’ll lose them.</span></button>
+<button data-a="side" data-v="heel"><b>A heel</b><span>They boo you. Dirty tricks go down very well.</span></button></div>
+<p class="dim small">Babyfaces: ${team('face')}. Heels: ${team('heel')}. Be careful who sees you with the other side.</p>`, { back: title, side: (v) => { c.side = v; burden(); } });
+}
+function burden() {
+  draw(back() + '<h2>Why do you need the money?</h2>' + `<div class="list">${Object.entries(BURDENS).map(([k, [t, s]]) => row('b', t, s, k)).join('')}</div>`, { back: side, b: (v) => { c.burden = v; agenda(); } }, 'full');
+}
+function agenda() {
+  place('locker');
+  const two = twoAgendas(c.seed);
+  draw(back() + `<p class="say">${BURDENS[c.burden][2]}</p><h2>What have you really come for?</h2><p class="dim">Keep one. Nobody else knows. The belt’s the race, and this is on top of it.</p><div class="list">${two.map((a, i) => row('a', ...aim(a), i)).join('')}</div>`, { back: burden, a: (v) => { c.agenda = two[v]; name(); } }, 'full');
+}
+function name() {
+  draw(back() + `<h2>What’s it going to say on the poster?</h2><label>Your ring name<input type="text" id="nm" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Leave it, and you’re You" value="${esc(c.name || '')}"></label><label>What you call your finisher<input type="text" id="fn" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="The Elbow Drop" value="${esc(c.fin || '')}"></label>` + btn('ok', 'Start the year', `Nobody at ${BIG.short} has heard of you yet`), {
+    back: agenda,
+    ok: () => {
+      const v = (q) => $(q).value.replace(/[<>&"{}]/g, '').trim();
+      start({ ...c, name: v('#nm') || 'You', fin: v('#fn') });
+      home();
+      go();
+    }
+  }, 'full');
+}

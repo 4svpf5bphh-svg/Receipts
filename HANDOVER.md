@@ -1,0 +1,53 @@
+# Handover
+
+**State, 26 December 2026.** The winter and spring tours, twelve shows of the year’s twenty-four, are playable from start to finish, and a year saved at the end of the first version of winter carries on. It's a fresh start: the older versions are in pull requests 1 to 4, unmerged, and this doesn't change them.
+
+## Where things are
+- `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
+- `seats/`: how the computer wrestlers decide, and what each one is like.
+- `story/`: every word. The company names are in `story/company.js` and nowhere else.
+- `screens/`: what you see and hear. `music.js` plays the theme and the loop in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night.
+- `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
+- `rules/tours.js`: the gap between tours, towns that remember, and turning. `rules/spring.js` and `story/spring.js`: the road in spring.
+- `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
+- `rules/shop.js`: what's on sale, and the prices. `rules/lots.js`: Mrs Lamb's tin (sealed bids) and what everything does, with its words in `story/shop.js` and its page in `screens/tin.js`. The others' bids are only worked out when she opens the tin, so there's nothing in the save to look at. For friends, a bid is one more sealed choice.
+- `story/eve.js`: the last page of every night (the `eve` stage), the race, and what went on behind your back. The next show is booked before that page is shown, so that what it says is true.
+- `spec/1-rules.md`: the rules on one page.
+
+## Running it
+- `node tools/serve.js`, then http://localhost:8000
+- `node tools/text.js`: the same game in a terminal, for anybody without a browser. The top of the file says how
+- `npm test`: about fifteen seconds
+- `npm run tours`: plays hundreds of tours and prints what happened. `node tools/tours.js 200 12` reports on spring
+- `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
+
+## What the measurements say
+200 tours of each. In winter, somebody who goes for the belt gets a shot in 88% of tours and wins it in 70%, and holds it for 1.3 nights. Somebody who mostly presses what's lit up: 53%, 45% and 0.6. Somebody who does nothing: 16% and 5%.
+
+In spring, carrying on from the winter that they had: 99%, 87% and 3.6 nights; 92%, 77% and 1.9; 25%, 11% and 0.1. The belt changes hands two to four times. Doing nothing but call the champion out gets a shot by show 4 in 4% of winters or fewer; it used to be 40%. So by spring the race is about keeping it, not getting it. The first version of spring had good players holding it nearly every night, and the section of the rules called “What stops it running away with itself” is what fixed that. Summer will need checking for the same thing.
+
+The shop, over 600 years each way: nothing in it is worth buying every time. Buying the dog, the card or the blanket whenever it's there changes the year by less than 0.3 of a night. Bidding a fair amount wins about one time in three, at about $24. Winning nearly everything at the lowest price, which can't happen in a real game, is worth 0.7 of a night. If you add something, check it the same way: `play()` in `tools/bots.js` takes `buys`, `not`, `keen` and `skint`.
+
+## Adding to the matches
+What the others do in the middle of a match is in `rules/moments.js` (numbers) and `story/moments.js` (words), in the same order. A test checks that they match. More of those is the cheapest way to make matches less alike.
+
+What gets said is in `story/ring.js`. `told()` counts how often each kind of thing has happened this year, and the lists are read in order, so nothing comes back until the whole list has been used. Add to any list. Over two tours, about 1 line in 100 has been read before (it was 1 in 5 when they were picked at random).
+
+The second half starts with something in front of you, and one move that's only there because of it: `rules/openings.js` (numbers) and `story/openings.js` (words). Moves that everybody knows are only offered once a match. A test checks all of this.
+
+## New pictures
+Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Clips go in `art/clips`, and are listed in `screens/film.js`. Sixteen of the places have a spring version, saved as `<name>-spring.jpg` and listed in `SPRING` in `screens/art.js`. The night drive has its own rain in spring, and every third time one flash of lightning.
+
+## Sound on an iPhone
+Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
+
+## Another tour
+Add its shows to `SHOWS` in `rules/table.js`, whoever joins to `JOINS` in `rules/tours.js`, and its words: `ON` and `OFF.t` in `story/end.js`, its towns in `story/start.js`, and its bills in `rules/night.js`. The lists of numbers in `T` that go up through the year already have four entries. Go by `seats(S)` and `npcs(S)`, never by `SEATS`, because people join.
+
+## Friends, later
+The same acts on the same number always give the same year, and there’s a test for that, so a friend’s phone could check it. `rules/tours.js` and `rules/approach.js` take any seat. The rest of `rules/` still says `'you'` about 280 times. A test counts them, file by file, and fails if there are ever more: new rules take a seat’s id. When a file’s count comes down, lower its number in the test. Two people in a match will both have to seal their choices beforehand.
+
+## Next
+1. Spring wants playing by a person.
+2. Summer, with Apollo Grant, and then autumn and the end of the year.
+3. Friends.

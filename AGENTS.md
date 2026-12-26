@@ -1,0 +1,17 @@
+# Working on this
+
+Read `HANDOVER.md`, then `spec/1-rules.md`.
+
+- Plain files. No build step, no libraries, no server, no database, no analytics.
+- This repository is public. No keys, no personal details, and no real people's names, in any file.
+- No file over 300 lines or so. Numbers go in `rules/table.js` or `seats/temper.js`. Words go in `story/`.
+- Every change to the game goes through `act()`. The rules never look at the screen, and never use `Math.random`.
+- Run `npm test` and `node tools/ui.js 1` before you push. Keep `HANDOVER.md` true.
+
+## How it's written
+- British spelling. Short, dry and exact. The narrator never lies.
+- The joke stands next to the dark thing, never on top of it. Pills and drink are written straight: no jokes, and no amounts.
+- "Babyface" and "heel", never good guy and bad guy.
+- El Presidente is funny because of how sure he is of himself. Never his size, never where he's from. Nobody knows who's under the mask, and nobody finds out.
+- Never a paragraph with a long list of answers under it.
+- Which face is shown depends on how they feel about you. It must never depend on whether they're telling the truth.

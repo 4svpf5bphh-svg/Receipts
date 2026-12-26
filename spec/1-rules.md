@@ -1,0 +1,70 @@
+# The rules, on one page
+
+The year is four tours of six shows. **Winter and spring are built.** Whoever has been champion for the most nights by New Year wins. It's total nights, not the longest run.
+
+## Getting the belt
+- The booker puts the top of the line in the main event. Your place comes from **Over** (the crowd), **Office** (the booker), calling the champion out, a return match, winning lately, and not having had a turn yet this tour. Refusing to lose puts you back for two shows. The last page of every night says where you are, and why.
+- He also decides who is meant to win. Anybody booked to lose can kick out. From there it's a real fight, on body, toughness, moves and referee, and the odds are shown.
+- Going against the booker costs Office, Word and a receipt, and it ends in wrestlers' court.
+- If a champion promises you a shot, you get it at the next show, as long as they've still got the belt. Nobody gets a third title match in three shows.
+- A champion who can't make it to the ring is stripped, and the belt's vacant that night.
+
+## A show
+1. **The town.** What the crowd likes, who's refereeing, and if you're booked to win.
+2. **Somebody wants a word.** At most one, and it's free.
+3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free. The microphone's once a night, and calling the same champion out works less well each time in a tour. The booker has one errand for you a night.
+4. **The match.** Show them something. The other one does something, and you’ve three ways to answer it. Show them something else. Then the finish.
+5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for.
+6. **Before you turn the light out.** Who you've got tomorrow, how it's booked, what's due, and who wants a word.
+
+## Nobody forgets
+- What you did on the road comes back some shows later, and so do lies, loans, favours and promises. One of them at a time.
+- You can't promise the same person two things that can't both happen.
+- Somebody with a receipt, or a favour to pay back, can turn up in the middle of your match.
+- What people hold against you carries over from one tour to the next. The end of a tour tells you what went on behind your back.
+
+## The cupboard, and Mrs Lamb's tin
+Neither takes any time.
+- **The cupboard** always has strapping, and four other things that change every show. Nothing in it lasts for good and takes a choice away. The blanket is one night, and worse than a motel. The solicitor's card works once, in court or in a cell. The dog takes 9 off your burnout every night, but he costs $2 a night, and you can't use motels.
+- **Mrs Lamb** has one thing a show, from the second show of the year: all five in every tour, in an order that nobody knows. You put money in an envelope, and so do the others. She says who's been to look, and not how much they'll put in. She opens them after the last match, the most wins it, and everybody else gets their money back.
+- The champion can't bid. They earn $20 a night more than anybody else, and they'd win the lot.
+- **A gold watch** changes one finish. **A photograph** makes one wrestler say yes to one big thing, and stick to it. **Somebody's bar bill** means that they owe you. **A coachload of fans** makes one night louder. **A lesson** is a finisher that nobody else will ever be taught.
+- The others use what they win: they'll buy a finish, bring a coach, or show a photograph to you.
+
+## The scores
+Over, Office and Word get you up the line, on the winning side, and out of trouble. Body under 22 means that the doctor stops you. Burnout over 65 makes you careless. Money pays for boots, beds and debts.
+
+## Moves
+Four sorts: workhorse, crowd spot, dirty trick, finisher. You start with four of each of the first three, and learn more from the others. In the ring you’re shown whichever ones that town would like best, and not the one you’ve just done. You choose your own finisher. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
+
+In the middle of the match, the other one does something of their own. There are 48: three for each wrestler, one for each town (two from spring), and some for the referees, the cage, the dog collars and the belt. You never get the same one twice until you’ve had them all.
+
+After that, there's something in front of you: they're outside, or caught in the ropes, or you're flat on your back. One of your three moves is only there because of it. There are 14, and which one you get depends on how the middle went.
+
+## Babyfaces and heels
+You choose at the start. Be seen being friendly with the other side, and it costs you with the crowd, and maybe in court. Dirty tricks suit heels.
+
+## Referees
+Norris is honest and sees most things. Teddy misses nearly everything, and can be bought. Dot will stop a match if you're hurt.
+
+## At the end of the tour
+Major victory: the belt and your own secret aim. Victory: the belt. Minor: the aim. Everybody else's aim is shown.
+
+## Between tours
+- Seven weeks off, and one thing to do with them: go home, work on the docks, go back to the ring school, or be in an advert. What each would do to you is on the button.
+- The belt, money, debts, favours, receipts, moves, friendships and nights all carry on. Your body heals. Over, Office and Word go halfway back to the middle, more or less.
+- Everybody gets a new aim. You choose from two, and neither is the one you’ve just had. After the winter, some of them ask for more.
+
+## From spring
+- **The Matron** joins. Eleven wrestlers means that one of the others is off each night.
+- **Towns remember** the last thing that you did there. It makes the start of your match louder or quieter, and the poster page says so. It’s the same for everybody.
+- **Turning.** Once in a tour, from the third show, the booker may ask you to turn on your closest friend from your own side. You change sides after the match: more Over, more Office, and a receipt from your friend. One of the others may turn as well.
+- **A card from the big company**, once in the year, if their scout sees you in a match worth three and a half stars. Keep it, show it to the booker, or give it to Colt.
+- **The last night’s in dog collars.** Like the cage, nobody’s thrown out.
+- **It gets harder.** The booker’s quicker to want a new champion, and the others are hungrier.
+
+## What stops it running away with itself
+These are true all year. The more the crowd loves you, the better the match has to be. Each time that you refuse to lose in a tour, the next real fight’s harder. The booker gets less likely to change a finish for you each time he does it.
+
+## Not built yet
+Summer and autumn tours; Apollo Grant; tag matches; friends.

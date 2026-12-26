@@ -1,0 +1,142 @@
+// The last page of the night: who you've got next, what's between you, and what it does to the year.
+// It never says what they mean to do about it, unless somebody in the car told you.
+import { boutOf, met, place, reason, rival } from '../rules/booker.js';
+import { SHOWS, tourOf, YEAR } from '../rules/table.js';
+import { cap, fill, N, num, obj, WHO } from './people.js';
+import { TOWNS } from './start.js';
+
+const said = (t, X, more = {}) => fill(t, { X, ...more }).replace(/^./, (c) => c.toUpperCase());
+const day = (s) => s.date.split(' ');
+// Tomorrow, if it is.
+export function when(show) {
+  const [d, n, m] = day(SHOWS[show - 1]), [, was, month] = day(SHOWS[show - 2] || SHOWS[0]);
+  return m === month && +n === +was + 1 ? 'Tomorrow night' : 'On ' + d;
+}
+export function billed(S) {
+  const b = boutOf(S, 'you');
+  if (!b) return S.people.you.slept ? 'You shut your eyes for a minute.' : S.log.some((e) => e.k === 'cell' && e.show === S.show - 1) ? 'You won’t be there. You’ll be in a cell.' : 'You won’t be there.';
+  const x = rival(b, 'you'), win = b.win === 'you', X = obj(x);
+  if (b.vacant) return `The belt’s vacant. It’s you or ${X}, and you’re booked to ${win ? 'win' : 'lose'}.`;
+  if (b.title && S.champ === 'you') return `Your belt’s on the line, against ${X}. You’re booked to ${win ? 'keep' : 'lose'} it.`;
+  if (b.title) return `It’s you against ${X}, for the belt. You’re booked to ${win ? 'win' : 'lose'}.`;
+  return `${met(S, 'you', x, 2) ? 'It’s ' + X + ' again' : 'You’ve got ' + X}. You’re booked to ${win ? 'win' : 'lose'}.`;
+}
+const RECEIPT = {
+  lie: 'You gave {him} your word, and you broke it. {He} hasn’t mentioned it.', shoot: 'The last time {he} was meant to beat you, you wouldn’t stay down. {He}’s watched it back in {his} head since.',
+  dq: 'You got yourself thrown out to spite {him}. {He}’s asked for it to be done properly this time.', hurt: 'You hurt {him}. It’s still strapped up.',
+  buried: 'Somebody has told {him} what you said to the booker.', favour: 'You owed {him} one, and you wouldn’t pay.', told: 'You told on {him}. {He} found out who it was.',
+  turn: 'You turned on {him}, in front of everybody. They’ll all have come to see this.', court: '{He} remembers what you said in court.', road: '{He} hasn’t forgotten what happened on the road.', money: 'It’s about the money.'
+};
+// What's between the two of you, worst first.
+export function trouble(S) {
+  const b = boutOf(S, 'you');
+  if (!b) return '';
+  const x = rival(b, 'you'), f = (t, more) => said(t, x, more);
+  const c = S.log.findLast((e) => e.k === 'court' && e.show === S.show - 1);
+  if (c?.who === x && c.said === 'against') return f('{He} heard everything that you said in court.');
+  if (c?.who === x && c.said === 'for') return f('You stuck up for {him} in court. {He} hasn’t said thank you. {He}’s been looking at you, though.');
+  if (c?.who === 'you' && c.by === x) return f('{He}’s the one who took you to court.');
+  const vow = (S.vows || []).find((v) => v.by === x && v.on === 'you' && !v.help);
+  if (vow) return f('{He} said that {he}’d collect. Now {he} doesn’t even have to wait behind the curtain.');
+  const r = S.receipts.find((q) => q.by === x && q.on === 'you');
+  if (r?.why === 'lie' && r.n) return f('You took {his} ${n}, and broke your word. {He} told you to keep the money.', { n: r.n });
+  if (r) return f(RECEIPT[r.why] || RECEIPT.road);
+  if (S.receipts.some((q) => q.by === 'you' && q.on === x)) return f('You’ve got a receipt for {him}. This would be the night for it.');
+  const debt = (a, z) => S.money.find((m) => m.from === a && m.to === z)?.n, owe = debt('you', x), owed = debt(x, 'you');
+  if (owe) return f('You still owe {him} ${n}. {He} knows it to the cent.', { n: owe });
+  if (S.favours.some((q) => q.from === 'you' && q.to === x)) return f('You owe {him} a favour, and {he} knows what night it is.');
+  if (owed) return f('{He} owes you ${n}.', { n: owed });
+  if (S.favours.some((q) => q.from === x && q.to === 'you')) return f('{He} owes you one.');
+  const last = S.results.findLast((q) => [q.a, q.b].includes('you') && [q.a, q.b].includes(x));
+  if (last?.shooter && !last.gave) return f(last.winner === 'you' ? 'You beat {him} last time. It turned into a real fight.' : '{He} beat you last time. It turned into a real fight.');
+  const n = S.like[x].you;
+  if (n >= 3) return f(Object.keys(S.people).some((o) => o !== x && S.like[o].you > n) ? '{He} likes you. One of you still has to lie down.' : '{He}’s the best friend that you’ve got here.');
+  if (n <= -2) return f('{He} can’t stand you.');
+  if (last) return f(last.winner === 'you' ? 'You won the last one.' : '{He} won the last one.');
+  return '';
+}
+// Everybody's nights, most first, and what the next one could do.
+export function standings(S) {
+  const best = Object.keys(S.people).filter((x) => x !== 'you').sort((a, b) => S.people[b].nights - S.people[a].nights || (b === S.champ) - (a === S.champ))[0];
+  return { me: S.people.you.nights, best, top: S.people[best].nights };
+}
+const nights = (n) => `${num(n)} night${n === 1 ? '' : 's'}`;
+export const tally = (S) => {
+  const { me, best, top } = standings(S);
+  return me >= top ? `You ${me}. ${N(best)} ${top}.` : `${N(best)} ${top}. You ${me}.`;
+};
+// For the envelope, after every show. Nobody has to go and look at the board.
+export function raceSays(S) {
+  const { me, best, top } = standings(S), gap = me - top, left = YEAR - S.show;
+  if (S.champ === 'you') return gap > 0 ? `You’re leading the year by ${nights(gap)}.` : gap === 0 ? 'You’re level. Keep the belt one more night, and you’re in front.' : `You’re ${nights(-gap)} behind. Keep the belt for ${num(1 - gap)} more, and you’re in front.`;
+  if (gap > 0) return `You’re leading the year by ${nights(gap)}, and you haven’t got the belt.${S.champ === best ? ` ${cap(WHO[best].he)}’s got it, and ${WHO[best].he}’s catching you up.` : ''}`;
+  if (gap === 0) return me ? `You’re level${S.champ === best ? `, and ${WHO[best].he}’s got the belt` : S.champ ? ', and somebody else has got the belt' : ', and the belt’s vacant'}.` : 'Nobody’s in front yet.';
+  return `You’re ${nights(-gap)} behind, with ${num(left)} shows left this year.${S.champ === best && S.show === 1 ? ` Every time that ${WHO[best].he} keeps it, it’s one more.` : ''}`;
+}
+// For the last page: only when the next show could change who's in front.
+export function stake(S) {
+  const b = boutOf(S, 'you'), { me, best, top } = standings(S), gap = me - top;
+  if (b?.title) {
+    if (gap === 0 && me) return `${tally(S)} ${S.champ === 'you' ? 'Keep it' : 'Win it'}, and you’re leading the year.`;
+    if (gap === -1) return `${tally(S)} ${S.champ === 'you' ? 'Keep it' : 'Win it'}, and you’re level for the year.`;
+    if (gap === 1 && S.champ === best) return `${tally(S)} Lose, and ${WHO[best].he}’s level with you.`;
+    return S.champ === 'you' && S.people.you.nights === 1 ? 'You’ve had it for one night. That’s one more than most people get.' : '';
+  }
+  if (S.champ === best && gap === 1) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s level with you.`;
+  if (S.champ === best && gap === 0 && me) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s in front.`;
+  return '';
+}
+// Where you are in the line for the belt, and the reason, if it's something that you did. Nobody should have to wonder why it wasn't them.
+const LINE = {
+  refused: 'You’re {n} in line for the belt. You wouldn’t do as you were told, and it’s put you back.', had: 'You’re {n} in line for the belt. You’ve just had a go.',
+  called: 'You’re {n} in line for the belt. Calling out the champion has helped.', asked: 'You’re {n} in line for the belt. The champion’s asked for you, and that’s helped.'
+};
+const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'];
+export function lineSays(S) {
+  const b = boutOf(S, 'you'), n = place(S, 'you');
+  if (!b || b.title || n < 1) return '';
+  return (LINE[reason(S, 'you')] || (n < 4 ? 'You’re {n} in line for the belt. Win this, and you’ll be nearer.' : 'You’re {n} in line for the belt.')).replace('{n}', n === S.line.length ? 'last' : PLACES[n]);
+}
+// Somebody wants a word when you get there. It says who, and it doesn't quite say why.
+const WORD = {
+  collect: '{X}’s been asking which car’s yours.', square: '{X} wants to do something for you. {He} hasn’t said what.', letme: '{X} wants a word before the bell. {He}’s been to the bank.', easy: '{X} wants a word before the bell. {He} hasn’t slept.',
+  lastnight: '{X} wants a word before the bell. {He}’s still got the belt on.', warning: '{X} wants a word before the bell. {He} isn’t smiling.', told: '{X} has heard something. It’s about you.',
+  dueloss: '{X} says that it’s about that favour.', duecash: '{X} says that it’s about that favour.', dueword: '{X} says that it’s about that favour.', loan: '{X}’s been asking if you’ve been paid yet.',
+  plot: '{X} wants a word when you get there. You’re not to bring anybody.', nephew: 'The booker wants to talk to you about his nephew.', meet: 'There’s somebody new, waiting at the stage door.', card: 'Norris has got some post for you.',
+  turnheel: 'The booker wants a word with you. He’s asked for the door to be shut.', turnface: 'The booker wants a word with you. He’s asked for the door to be shut.'
+};
+// Anything else that's waiting for you when you get there. Two at most.
+export function waitingThere(S) {
+  const p = S.people.you, b = boutOf(S, 'you'), x = b && rival(b, 'you'), out = [];
+  if (!b) return out;
+  if (S.tip) out.push(`${S.tip.who === x ? '' : `${N(S.tip.who)}’s booked to lose to ${obj(S.plans && rival(boutOf(S, S.tip.who), S.tip.who))}. `}“${cap(S.tip.who === x ? WHO[x].he : obj(S.tip.who))}${S.tip.shoot ? ' isn’t lying down for anybody' : '’ll do as ' + (WHO[S.tip.who].he) + '’s told'},” says ${obj(S.tip.by)}.`);
+  const swore = S.log.findLast((e) => e.k === 'deal' && e.a === 'you' && e.what === 'shot' && e.show === S.show - 1);
+  if (swore && swore.b !== S.champ) out.push(said('{X} promised you a shot. It isn’t {his} belt now.', swore.b));
+  if (S.eve?.to === 'doctor') out.push('You can hardly stand. The doctor will want a look at you first.');
+  const v = (S.vows || []).find((q) => q.on === 'you' && !q.help && q.by !== x);
+  if (v) out.push(said('{X} still hasn’t collected.', v.by));
+  if (S.asks && S.eve?.to !== 'doctor') out.push(said(WORD[S.asks.k], S.asks.who));
+  const due = S.bills.filter((q) => q.due <= S.show).reduce((n, q) => n + q.n, 0);
+  if (due > p.cash) out.push(`$${due} is due after the show. You’ve got $${p.cash}.`);
+  return out.slice(0, 2);
+}
+export const there = (S) => TOWNS[SHOWS[S.show - 1].town].n;
+export const bailed = (S) => (S.log.some((e) => e.k === 'bailed' && e.show === S.show - 1) ? 'You gave the sergeant your solicitor’s card. He read both sides of it, and let you go at breakfast.' : '');
+export const lastNight = (S) => SHOWS[S.show - 1].big ? `It’s the last night of the ${['winter', 'spring', 'summer', 'autumn'][tourOf(S.show) - 1]} tour.` : '';
+
+// What went on behind your back this tour. All of it's true, and this is the only place that you're told.
+export function behind(S, from) {
+  const l = S.log.filter((e) => e.show >= from), times = (n) => (n === 1 ? '' : n === 2 ? ', twice' : `, ${num(n)} times`), out = [];
+  const count = (k, ok) => Object.entries(l.filter((e) => e.k === k && ok(e)).reduce((t, e) => ({ ...t, [e.by]: (t[e.by] || 0) + 1 }), {})).filter(([x]) => x !== 'you');
+  for (const [x, n] of count('buried', (e) => e.who === 'you')) out.push([x, `${N(x)} ran you down to the booker${times(n)}.`]);
+  for (const [x, n] of count('fib', () => true)) out.push([x, `${N(x)} told you something that wasn’t true${times(n)}.`]);
+  for (const [x, n] of count('lied', (e) => e.to === 'you')) out.push([x, `${N(x)} promised to lie down for you, and didn’t${times(n)}.`]);
+  // And whoever did the most of it, even if it wasn't to you.
+  const [worst] = count('buried', (e) => e.who !== 'you').sort((a, b) => b[1] - a[1]);
+  if (worst && worst[1] > 1) out.push([worst[0], `${N(worst[0])} went to the booker about somebody else${times(worst[1])}.`]);
+  for (const e of l.filter((q) => q.k === 'bent')) {
+    const r = S.results.find((q) => q.show === e.show && [q.a, q.b].includes('you') && [q.a, q.b].includes(e.by));
+    if (r) out.push([e.by, `${N(e.by)} had bought Teddy a drink, the night that you met at ${TOWNS[SHOWS[e.show - 1].town].n}.`]);
+  }
+  return out;
+}

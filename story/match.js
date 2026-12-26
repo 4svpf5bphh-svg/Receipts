@@ -1,0 +1,49 @@
+// The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { MOVE, PART } from './moves.js';
+import { MOMENT } from './moments.js';
+import { cap, fill, N, obj, turn, WHO } from './people.js';
+import { OPEN } from './openings.js';
+import { BELL, ENTRANCE, HIT, LIKED, SEEN, THEIR_FIN, THEIRS } from './ring.js';
+
+const fins = {
+  vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business', matron: 'Lights Out'
+};
+export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id].fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
+export function beat(S, e) {
+  const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
+  const f = (t) => fill(t.replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]), { X: x }).replace(/^./, (c) => c.toUpperCase());
+  const T = {
+    ...HIT, bell: BELL[e.v] || BELL.new, theirs: THEIRS[x], open: [OPEN[e.id]?.t],
+    theirfin: S.people[x].fin ? HIT.theirfin : [...THEIR_FIN[x], HIT.theirfin[0], HIT.theirfin[2]],
+    myfin: S.fin || mine === 'elbow' ? HIT.myfin : [...MOVE[mine].hit, ...HIT.myfin],
+    stopped: ['Dot looks at your eyes, and then she waves her arms. It’s over.'],
+    friend: [`There’s somebody at the edge of the ring. It’s ${obj(e.by)}, looking at ${e.by ? WHO[e.by].his : ''} nails. If this goes wrong, you’ve got company.`],
+    collects: [`${N(e.by)}’s at the edge of the ring. ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out, quite neatly. “That’s us straight,” says ${obj(e.by)}.`],
+    thrown: ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
+    unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],
+    moment: [MOMENT[e.id]?.t], answer: [MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]]
+  }[e.k];
+  // The same thing twice in one match is never told the same way twice.
+  const again = S.match.log.filter((o) => o.k === e.k && o.id === e.id), nth = (again[0]?.r || 0) + again.indexOf(e);
+  if (e.k === 'move') {
+    const hall = e.v === 'liked' ? LIKED[S.card.style] : e.v === 'seen' ? SEEN : null;
+    return f(turn(MOVE[e.id].hit, nth)) + (hall ? ' ' + turn(hall, e.t || 0) : '');
+  }
+  return f(turn(T, nth));
+}
+export const cost = 'It’s a real fight from there. Win or lose, you’ll go back in the line for the belt';
+export const ready = 'It’s a real fight, and they’ve all heard what you’re like. It’s harder than last time';
+export const ending = {
+  cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],
+  give: ['Pull {him} on top', 'Let {him} win. The booker won’t like it'], take: ['Cover {him}', 'You win one that you were booked to lose'],
+  refuse: ['Shake your head', 'Lose, the way it was booked'], stay: ['Stay down', 'As booked. The booker remembers it'],
+  kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'They’ll help, if the referee doesn’t see'],
+  bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'If it’s seen, you lose the match and keep the belt']
+};
+export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
+
+export const SLOTTED = ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'];
+export function entrance(S) {
+  const p = S.people.you;
+  return turn(ENTRANCE[p.side][p.over < 35 ? 0 : p.over < 60 ? 1 : 2], S.show);
+}
