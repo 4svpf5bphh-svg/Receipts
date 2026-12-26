@@ -64,10 +64,11 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
   if (b.title && ['pin', 'shoot', 'climb', 'corner'].includes(how) && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
-  // With four of them in it, the belt goes with whoever did the pinning, and only if it was the champion who got pinned.
-  if (b.title && how === 'tag') {
-    if ((b.vacant || more.on === S.champ) && more.by !== S.champ) crown(S, more.by, more.on, how, b.vacant);
-    else res.held = 1;
+  // The champion's shoulders were down, and it wasn't for the belt. With four of them in it, it might not be the two who were booked.
+  const [by, on] = how === 'tag' ? [more.by, more.on] : ['pin', 'shoot'].includes(how) ? [winner, loser] : [];
+  if (!b.title && on && on === S.champ) {
+    S.people[by].marks.pinned = { who: on, show: S.show };
+    if (!more.tagged) log(S, { k: 'pinned', by, on });
   }
   S.results.push(res);
   return res;

@@ -7,7 +7,11 @@ import { endings } from '../rules/match.js';
 import { floors, sides } from '../rules/jacks.js';
 import { corners, handOdds, near } from '../rules/tag.js';
 import { dashOdds, pulls } from '../rules/rope.js';
-import { result, verdict } from '../story/after.js';
+import { boutOf, claims, kindOf, standing } from '../rules/booker.js';
+import { mend } from '../rules/mend.js';
+import { claimSays, result, verdict } from '../story/after.js';
+import { billed } from '../story/eve.js';
+import { billing, noBelt } from '../story/kinds.js';
 
 const until = (show, phase, ok = () => true) => {
   for (let seed = 1; seed < 500; seed++) {
@@ -80,17 +84,47 @@ test('you can hand it over, or walk out, and it isn’t you that gets beaten', (
   act(c, { do: 'ok' });
   assert.equal(c.results.filter((r) => r.show === 10 && [r.a, r.b].includes(m)).length, 1);
 });
-test('the belt only goes if it’s the champion who’s pinned, and it goes to whoever did it', () => {
-  const S = until(10, 'under', (q) => q.match.title && q.champ === 'you'), m = S.match.mate;
-  const [walked] = tries(S, { do: 'last', k: 'walk' }, 1), [lay] = tries(S, { do: 'last', k: 'stay' }, 1);
-  assert.equal(walked.champ, 'you');
-  assert.equal(lay.champ, S.match.x);
-  const T = until(10, 'cover', (q) => q.match.title && q.champ === q.match.x), n = T.match.mate;
-  const [gave] = tries(T, { do: 'last', k: 'hand' }, 1);
-  assert.equal(gave.champ, n);
-  assert.ok(gave.people[T.match.x].marks.rematch, 'and the old champion’s owed another go');
+const boss = (S) => S.match.x === S.champ;
+test('the belt’s never on the line in a tag match, whatever happens in it', () => {
+  let n = 0;
+  for (let seed = 1; seed <= 60; seed++) play(seed, 'random', { shows: 11, each: (S) => {
+    if (S.show !== 10 || !S.card) return;
+    const top = S.card.bouts.at(-1), kind = kindOf(S, 'you');
+    assert.equal(top.title, !!top.vacant);
+    if (kind === 'tag') assert.ok(!boutOf(S, 'you').title);
+    if (S.stage !== 'after') return;
+    n++;
+    assert.ok(top.vacant || !S.log.some((e) => e.k === 'crown' && e.show === 10));
+  } });
+  assert.ok(n > 30);
+});
+test('pin the champion in one, and you’re nearer a shot. So is your partner, if it’s them that does it', () => {
+  const S = until(10, 'cover', boss), x = S.match.x, m = S.match.mate;
+  const won = tries(S, { do: 'last', k: 'cover' }).find((c) => c.match.res.winner === 'you');
+  assert.ok(claims(won, 'you') && !claims(won, m) && won.champ === x);
+  const less = structuredClone(won);
+  delete less.people.you.marks.pinned;
+  assert.ok(standing(won, 'you') > standing(less, 'you') + 10);
+  assert.ok(claimSays(won).startsWith('You pinned the champion'));
+  const [gave] = tries(S, { do: 'last', k: 'hand' }, 1);
+  assert.ok(claims(gave, m) && !claims(gave, 'you') && gave.champ === x);
   said(gave);
-  assert.ok(m);
+  // It's about this champion, and not the next one.
+  won.champ = m;
+  assert.ok(!claims(won, 'you'));
+  const T = until(10, 'under', (q) => q.champ === 'you');
+  const [lay] = tries(T, { do: 'last', k: 'stay' }, 1), [walked] = tries(T, { do: 'last', k: 'walk' }, 1);
+  assert.ok(claims(lay, T.match.x) && !claims(walked, T.match.x));
+  assert.deepEqual([lay.champ, walked.champ], ['you', 'you']);
+});
+test('a tag night that was saved when the belt was on the line comes back without it', () => {
+  const S = until(10, 'pick', (q) => q.champ === 'you'), x = S.match.x;
+  Object.assign(S, { stage: 'town', match: null, asks: null });
+  S.card.bouts.at(-1).title = true;
+  S.people[x].marks.shot = 10;
+  mend(S);
+  assert.ok(!S.card.bouts.at(-1).title && !S.people[x].marks.shot && noBelt(S) && billing(S, 'you')[0] === 'Tag match');
+  assert.ok(!/line, against/.test(billed(S)));
 });
 test('on a rope, you can get ahead by force, or without anybody noticing', () => {
   const S = until(11, 'rope', (q) => q.match.booked === 'lose' && q.match.go === 1), before = structuredClone(S);

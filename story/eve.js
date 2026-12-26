@@ -3,6 +3,7 @@
 import { boutOf, met, place, reason, rival } from '../rules/booker.js';
 import { SHOWS, tourOf, YEAR } from '../rules/table.js';
 import { cap, fill, N, num, obj, WHO } from './people.js';
+import { billing } from './kinds.js';
 import { TOWNS } from './start.js';
 
 const said = (t, X, more = {}) => fill(t, { X, ...more }).replace(/^./, (c) => c.toUpperCase());
@@ -15,11 +16,11 @@ export function when(show) {
 export function billed(S) {
   const b = boutOf(S, 'you');
   if (!b) return S.people.you.slept ? 'You shut your eyes for a minute.' : S.log.some((e) => e.k === 'cell' && e.show === S.show - 1) ? 'You won’t be there. You’ll be in a cell.' : 'You won’t be there.';
-  const x = rival(b, 'you'), win = b.win === 'you', X = obj(x);
-  if (b.vacant) return `The belt’s vacant. It’s you or ${X}, and you’re booked to ${win ? 'win' : 'lose'}.`;
-  if (b.title && S.champ === 'you') return `Your belt’s on the line, against ${X}. You’re booked to ${win ? 'keep' : 'lose'} it.`;
-  if (b.title) return `It’s you against ${X}, for the belt. You’re booked to ${win ? 'win' : 'lose'}.`;
-  return `${met(S, 'you', x, 2) ? 'It’s ' + X + ' again' : 'You’ve got ' + X}. You’re booked to ${win ? 'win' : 'lose'}.`;
+  const x = rival(b, 'you'), win = b.win === 'you', X = obj(x), how = billing(S, 'you')[1];
+  if (b.vacant) return `The belt’s vacant. It’s you or ${X}${how}, and you’re booked to ${win ? 'win' : 'lose'}.`;
+  if (b.title && S.champ === 'you') return `Your belt’s on the line, against ${X}${how}. You’re booked to ${win ? 'keep' : 'lose'} it.`;
+  if (b.title) return `It’s you against ${X}, for the belt${how}. You’re booked to ${win ? 'win' : 'lose'}.`;
+  return `${met(S, 'you', x, 2) ? 'It’s ' + X + ' again' : 'You’ve got ' + X}${how}. You’re booked to ${win ? 'win' : 'lose'}.`;
 }
 const RECEIPT = {
   lie: 'You gave {him} your word, and you broke it. {He} hasn’t mentioned it.', shoot: 'The last time {he} was meant to beat you, you wouldn’t stay down. {He}’s watched it back in {his} head since.',
@@ -84,6 +85,12 @@ export function stake(S) {
     if (gap === 1 && S.champ === best) return `${tally(S)} Lose, and ${WHO[best].he}’s level with you.`;
     return S.champ === 'you' && S.people.you.nights === 1 ? 'You’ve had it for one night. That’s one more than most people get.' : '';
   }
+  // On tag night, whoever's got it keeps it.
+  if (S.card.bouts.at(-1).title === false) {
+    if (S.champ === 'you') return 'The belt’s not on the line. Turn up, and you’ll still have it afterwards.';
+    if (S.champ === best && (gap === 1 || (gap === 0 && me))) return `${tally(S)} The belt’s not on the line, so ${WHO[best].he}’ll be ${gap ? 'level with you' : 'in front'}.`;
+    return b && rival(b, 'you') === S.champ ? 'It isn’t for the belt. Pin the champion, though, and you’ll be nearer a shot at it.' : '';
+  }
   if (S.champ === best && gap === 1) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s level with you.`;
   if (S.champ === best && gap === 0 && me) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s in front.`;
   return '';
@@ -91,6 +98,7 @@ export function stake(S) {
 // Where you are in the line for the belt, and the reason, if it's something that you did. Nobody should have to wonder why it wasn't them.
 const LINE = {
   refused: 'You’re {n} in line for the belt. You wouldn’t do as you were told, and it’s put you back.', had: 'You’re {n} in line for the belt. You’ve just had a go.',
+  pinned: 'You’re {n} in line for the belt. You pinned the champion, and that’s helped.',
   called: 'You’re {n} in line for the belt. Calling out the champion has helped.', asked: 'You’re {n} in line for the belt. The champion’s asked for you, and that’s helped.'
 };
 const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'];

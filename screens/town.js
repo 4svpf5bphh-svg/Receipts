@@ -1,7 +1,7 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { memory, onTour } from '../rules/tours.js';
-import { boutOf, rival } from '../rules/booker.js';
+import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { replies } from '../rules/approach.js';
 import { news } from '../story/after.js';
 import { approachText } from '../story/office.js';
@@ -9,7 +9,7 @@ import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { SLOTTED } from '../story/match.js';
 import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel } from '../story/debts.js';
-import { rules } from '../story/kinds.js';
+import { billing, noBelt, rules } from '../story/kinds.js';
 import { POSTER } from '../story/royal.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
@@ -22,7 +22,12 @@ export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p><div class="bout">${mug('you')}<div><b>${esc(S.name === 'You' ? 'You' : S.name)}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div><p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3))}</p></div>`;
+  const me = esc(S.name), kind = billing(S, 'you')[0], tag = kindOf(S, 'you') === 'tag';
+  // Nobody's picked yet, so each side has a gap in it.
+  const who = tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
+    : `<div class="bout">${mug('you')}<div><b>${me}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div>`;
+  const under = tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${under}</p></div>`;
 }
 stages.town = (S) => {
   home();
@@ -35,13 +40,14 @@ stages.town = (S) => {
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
     rules(S) && [rules(S)],
+    noBelt(S) && [noBelt(S)],
     [STYLE[show.style].likes + '.'],
     [REFS[S.card.ref].line],
     past?.n && [remembers(past)],
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],
     S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets away, so it’s whoever’s got more left.' : 'The main event’s in the cage. You can win it by climbing out.'],
-    ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
+    top.title && ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
     due && [`$${due} is due after tonight’s show.${p.terms?.warned && !p.terms.lost && S.bills.some((b) => b.who === 'burden' && b.due <= S.show) ? ' You’ve had your warning.' : ''}`, 1],
     p.terms?.late === S.show && ['You got here late, and you don’t feel well. You’ve only time for one thing.', 1],
     p.terms && !p.terms.lost && S.burden === 'ex' && onTour(S) === 1 && ['Your solicitor has sent you his card. It’s in your bag.'],

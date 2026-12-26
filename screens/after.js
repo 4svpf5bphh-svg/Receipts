@@ -2,7 +2,7 @@
 import { SHOWS } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/debts.js';
-import { billLabel, billText, billWho, result, review, starText, turned } from '../story/after.js';
+import { billLabel, billText, billWho, claimSays, result, review, starText, turned } from '../story/after.js';
 import { bench, charge, plea, ruling } from '../story/court.js';
 import { fill, N } from '../story/people.js';
 import { scout } from '../story/end.js';
@@ -27,6 +27,7 @@ stages.after = (S) => {
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +
     (mine ? `<p><b>${result(S, mine)}</b> <span class="stars">${starText(mine.stars)}</span></p><p>${review(S, mine)}</p>` : `<p>You weren’t on. ${title && !crown ? 'Nobody asked where you were.' : 'The crowd noticed, for a minute or two.'}</p>`) +
     S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
+    (claimSays(S) ? `<p>${claimSays(S)}</p>` : '') +
     (royalResult(S) ? `<p><b>${royalResult(S)}</b></p>` : '') +
     others.map((r) => `<p>${result(S, r)} <span class="stars">${starText(r.stars)}</span></p>`).join('') + '</div>' +
     (mine && outside(S) ? `<p class="dim">${outside(S)}</p>` : '') +

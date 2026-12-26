@@ -19,6 +19,12 @@ export function result(S, r) {
   const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;
 }
+// Somebody pinned the champion, on a night when it wasn't for the belt.
+export function claimSays(S) {
+  const e = S.log.findLast((q) => q.k === 'pinned' && q.show === S.show);
+  if (!e) return '';
+  return `${e.on === 'you' ? `${N(e.by)} pinned you, and you’re the champion` : `${N(e.by)} pinned the champion`}. It wasn’t for the belt, but it’s put ${e.by === 'you' ? 'you' : WHO[e.by].him} nearer a shot at it.`;
+}
 export function verdict(r) {
   if (kindVerdict(r)) return kindVerdict(r);
   if (r.how === 'dq') return r.loser === 'you' ? 'Thrown out' : 'You win. They threw the other one out';
@@ -91,7 +97,7 @@ export function news(S) {
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
   if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
     const x = S.feud.a === 'you' ? S.feud.b : S.feud.a;
-    out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + ' for the belt' : 'the two of you elsewhere'} tonight.`);
+    out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + (S.card.bouts.at(-1).title ? ' for the belt' : ' for the main event') : 'the two of you elsewhere'} tonight.`);
   }
   if (S.feud === null && S.log.some((e) => e.k === 'callout' && e.show === last && S.card.bouts.some((b) => [b.a, b.b].includes('you') && [b.a, b.b].includes(e.who)))) out.push('The booker has given you the match that you asked for.');
   if (S.wound && S.card.bouts.some((b) => b.win === S.wound)) out.push(`The booker’s got a new watch. ${N(S.wound)}’s booked to win tonight.`);
@@ -112,6 +118,6 @@ export const turned = (e) => {
   return e.to === 'heel' ? `${W} turned on ${x} after the bell. A boy in row two took ${mine ? 'your' : WHO[e.who].his} badge off. ${mine ? 'You’re' : W + '’s'} a heel now.`
     : `${W} stopped ${x} from hurting a young lad after the bell. It took the crowd a moment to work out that they were cheering. ${mine ? 'You’re' : W + '’s'} a babyface now.`;
 };
-export const REASON = { royal: 'Won the battle royal', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
+export const REASON = { royal: 'Won the battle royal', pinned: 'Pinned the champion', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
 // How you look in the motel mirror.
 export const shape = (n) => (n >= 75 ? 'Your body’s in good shape.' : n >= 55 ? 'You’re sore, but you’ll do.' : n >= 38 ? 'You’re in a bad way.' : 'You can hardly get your coat on.');

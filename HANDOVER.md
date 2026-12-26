@@ -64,10 +64,12 @@ The royal is `rules/royal.js`, `story/royal.js` and `screens/royal.js`; the numb
 
 In a tag match, the two others come from the nearest match on the card. That match is still on it, but it's marked `done` when yours is over, and its result has `tagged`, so that nobody's told about it twice.
 
+The belt's never on the line in a tag match, so on tag night (`tagNight` in `rules/booker.js`) the main event has `title: false`, and nobody's shot, promise or battle royal win gets used up. Whoever pins the champion gets `marks.pinned`, which is worth `T.pinned` in the line. `rules/mend.js` puts right a year that was saved under an older rule. `billing()` in `story/kinds.js` is what the poster calls a match.
+
 Over 150 half-years each, somebody going for the belt has about 5.4 nights however they go about any of the three, and it was 5.3 before there were any. Picking the partner who doesn't like you means that they take the win off you on about one night in eight.
 
 ## Next
 1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
-2. More sorts of match: tag, bull rope and lumberjack. Triple threats are for autumn, once, as something the booker’s made up.
+2. Triple threats are for autumn, once, as something the booker’s made up.
 3. Summer, with Apollo Grant, and then autumn and the end of the year.
 4. Friends.

@@ -4,13 +4,19 @@ import { firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
 import { TEMPER } from '../seats/temper.js';
 
+// Nobody defends the belt in a tag match, so on tag night it isn't on the line, and that night doesn't count against anybody who's waiting for a shot.
+export const tagNight = (show) => SHOWS[show - 1].mine === 'tag';
+const ago = (S, show) => S.show - show - SHOWS.slice(show, S.show - 1).filter((s) => s.mine === 'tag').length;
+// Pinned the champion when it wasn't for the belt. It's a good reason for a shot, for as long as it's the same champion. It isn't a promise.
+export const claims = (S, id) => { const c = S.people[id].marks.pinned; return !!c && c.who === S.champ && ago(S, c.show) <= 2; };
 const others = (S) => seats(S).filter((x) => x !== S.champ);
 export function standing(S, id) {
   const p = S.people[id];
   let n = p.over * 0.55 + p.office * 0.45 + (id === 'you' ? (tourOf(S.show) === 1 ? T.newface : 0) : (TEMPER[id].push || 0) + T.hungry[tourOf(S.show) - 1]);
   const m = p.marks;
-  if (S.called?.who === id && S.show - S.called.show <= 1) n += S.called.n || T.callout;
+  if (S.called?.who === id && ago(S, S.called.show) <= 1) n += S.called.n || T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
+  if (claims(S, id)) n += T.pinned;
   if (m.shot && S.show - m.shot <= 1) n -= 18;
   else if (m.shot && S.show - m.shot === 2) n -= 6;
   if (m.refused && S.show - m.refused <= 2) n -= S.show - m.refused < 2 ? 14 : 7;
@@ -25,7 +31,8 @@ export function standing(S, id) {
 export function reason(S, id) {
   const p = S.people[id], m = p.marks;
   if (hasRoyal(S, id)) return 'royal';
-  if (S.called?.who === id && S.show - S.called.show <= 1) return 'called';
+  if (claims(S, id)) return 'pinned';
+  if (S.called?.who === id && ago(S, S.called.show) <= 1) return 'called';
   if (m.rematch && S.show <= m.rematch) return 'rematch';
   if (m.talked === S.show) return 'talked';
   if (m.stood || m.said) return 'asked';
@@ -36,7 +43,7 @@ export function reason(S, id) {
   return p.over >= p.office + 8 ? 'crowd' : p.office >= p.over + 8 ? 'office' : 'steady';
 }
 // Won it at the last show, so it's theirs, whatever anybody thinks of them.
-export const hasRoyal = (S, id) => !!S.people[id].marks.royal && S.show - S.people[id].marks.royal <= 2;
+export const hasRoyal = (S, id) => !!S.people[id].marks.royal && ago(S, S.people[id].marks.royal) <= 2;
 export const makeLine = (S) => others(S).filter((x) => S.people[x].out < 1).map((id) => ({ id, n: standing(S, id) + (hasRoyal(S, id) ? 100 : 0) })).sort((a, b) => b.n - a.n);
 export const place = (S, id) => S.line.findIndex((l) => l.id === id) + 1;
 
@@ -61,7 +68,7 @@ export function book(S) {
   const set = tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
   const line = S.line.filter((l) => free.includes(l.id) && !(q && !forBelt && q.includes(l.id)));
   let top;
-  const vacant = !free.includes(S.champ);
+  const vacant = !free.includes(S.champ), title = vacant || !tagNight(S.show);
   if (vacant) {
     // If the last champion promised somebody a shot, and then couldn't get here, they still get one.
     const word = S.lost?.show === S.show ? line.filter((l) => S.people[l.id].marks.said === S.lost.who) : [];
@@ -73,10 +80,11 @@ export function book(S) {
     top = [S.champ, c];
   }
   top.forEach(take);
-  for (const id of top) if (id !== S.champ) {
+  if (title) for (const id of top) if (id !== S.champ) {
     S.people[id].marks.shot = S.show;
     delete S.people[id].marks.said;
     delete S.people[id].marks.royal;
+    delete S.people[id].marks.pinned;
   }
   const [champ, rival] = top;
   let win = champ;
@@ -120,7 +128,7 @@ export function book(S) {
   while (free.length) pairUp(free.slice().sort((a, b) => standing(S, b) - standing(S, a))[0]);
   pairs.sort((p, q) => standing(S, p[0]) + standing(S, p[1]) - standing(S, q[0]) - standing(S, q[1]));
   for (const [a, b] of pairs) bouts.push({ a, b, win: S.show === 1 && a === 'you' ? b : winnerOf(S, a, b) });
-  bouts.push({ a: champ, b: rival, win, title: true, vacant });
+  bouts.push({ a: champ, b: rival, win, title, vacant });
   bouts.forEach((b, i) => {
     b.pos = i === bouts.length - 1 ? 4 : i;
     b.lose = b.win === b.a ? b.b : b.a;
@@ -131,6 +139,8 @@ export function book(S) {
   return S.card;
 }
 export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === id);
+// What sort of match somebody's in. If the belt's vacant, whoever's fighting for it does that one against one.
+export const kindOf = (S, id) => { const b = boutOf(S, id); return (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
 export const rival = (b, id) => (b.a === id ? b.b : b.a);
 export function flip(b) {
   [b.win, b.lose] = [b.lose, b.win];

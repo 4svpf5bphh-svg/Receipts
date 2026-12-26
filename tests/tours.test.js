@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { KINDS, play } from '../tools/bots.js';
 import { newGame, act } from '../rules/flow.js';
-import { book } from '../rules/booker.js';
+import { book, tagNight } from '../rules/booker.js';
 import { news } from '../story/after.js';
 import { billOffers, dueNow } from '../rules/debts.js';
 import { wakeUp } from '../rules/night.js';
@@ -132,7 +132,7 @@ test('a champion who promises you a shot, and keeps the belt, gives you it', () 
       if (S.stage === 'back' && by) sworn = { by, show: S.show };
       if (S.stage === 'town' && sworn?.show === S.show - 1) {
         if (S.champ === sworn.by && S.results.at(-1).show === S.show - 1) {
-          assert.ok(S.card.bouts.at(-1).title && [S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you'));
+          assert.ok((S.card.bouts.at(-1).title || tagNight(S.show)) && [S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you'));
           n++;
         }
         sworn = null;

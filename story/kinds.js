@@ -3,19 +3,33 @@ import { counted, quiet } from '../rules/rope.js';
 import { sides } from '../rules/jacks.js';
 import { near } from '../rules/tag.js';
 import { fond, receipt } from '../rules/state.js';
-import { boutOf, rival } from '../rules/booker.js';
+import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { and, cap, fill, N, num, obj } from './people.js';
 
 export const KIND = { jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
 export const POSTED = { jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
+// What it says across the top of the poster, and how you'd put it to somebody.
+const BILLED = { jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
+export function billing(S, id) {
+  const b = boutOf(S, id);
+  return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : kindOf(S, id)] || ['', ''];
+}
+// Nobody defends the belt on tag night.
+export function noBelt(S) {
+  const top = S.card.bouts.at(-1), c = S.champ, b = boutOf(S, 'you'), four = near(S, 'you');
+  if (top.title !== false || !c) return '';
+  if (c === 'you') return 'The belt’s not on the line. Whoever pins you will be nearer a shot at it, though.';
+  if (b && rival(b, 'you') === c) return `The belt’s not on the line. Pin ${obj(c)}, though, and you’ll be nearer a shot at it.`;
+  return `Nobody’s defending the belt tonight.${b && four && [four.a, four.b].includes(c) ? ` ${N(c)}’s in your match, as one of the four.` : ''}`;
+}
 // What it means, for the poster, before you've got your coat off.
 export function rules(S) {
-  const b = boutOf(S, 'you'), k = S.card.mine;
+  const b = boutOf(S, 'you'), k = kindOf(S, 'you');
   if (!b || !k) return '';
   if (k === 'jacks') return 'Yours is a lumberjack match. Everybody else is standing round the ring, and if you go out, they put you back. It matters who likes you.';
   if (k === 'rope') return fill('You and {X} are on a bull rope tonight. Nobody has to be pinned. The first to touch all four corners wins.', { X: rival(b, 'you') });
   const c = near(S, 'you');
-  return c ? `It’s a tag match, and you get first pick of a partner: ${obj(c.a)} or ${obj(c.b)}.${b.title ? ' Whoever pins the champion gets the belt.' : ''}` : '';
+  return c ? `It’s a tag match, and you get first pick of a partner: ${obj(c.a)} or ${obj(c.b)}.` : '';
 }
 export const KIND_HIT = {
   floor: ['{X} throws you at the ropes, and you aren’t stopping. You’ve got about a second to pick a side.', 'You’re going over the top. You can see who’s waiting. You’ve just got time to choose.'],
@@ -67,8 +81,8 @@ const ENDING = {
     kick: (S) => { const n = sides(S, 'you'); return ['Kick out', `It’s a real fight. ${n.mine ? cap(num(n.mine)) : 'None'} of them would help you, and ${none(n.theirs)} would help {him}`]; }
   },
   tag: {
-    hand: (S) => (S.match.phase === 'cover' ? ['Let {T} finish it', S.match.title && S.champ !== 'you' ? 'You’d win, and {T} would have the belt' : '{T} gets the win. That’s a favour']
-      : ['Tag {T} in, to lose it', S.match.title && S.champ === 'you' ? 'You’d keep the belt. The booker won’t like it, and nor will {T}' : 'You wouldn’t be the one who’s beaten. You’d owe {T} one']),
+    hand: (S) => (S.match.phase === 'cover' ? ['Let {T} finish it', S.match.x === S.champ ? 'You’d win, but it’s {T} who’d have pinned the champion' : '{T} gets the win. That’s a favour']
+      : ['Tag {T} in, to lose it', S.champ === 'you' ? 'Nobody would have pinned the champion. You’d owe {T} one' : 'You wouldn’t be the one who’s beaten. You’d owe {T} one']),
     walk: () => ['Walk out on {T}', '{T} gets beaten, and has a receipt for you. The boys won’t forget it']
   },
   rope: {

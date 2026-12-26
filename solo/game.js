@@ -1,5 +1,6 @@
 // The year in progress, kept on this phone and nowhere else. A game with friends would swap this file for one that sends the same acts to them.
 import { act, newGame } from '../rules/flow.js';
+import { mend } from '../rules/mend.js';
 import { VERSION } from '../rules/state.js';
 
 const KEY = 'receipts-belt-1';
@@ -7,7 +8,7 @@ export const G = { S: null };
 export function load() {
   try {
     const S = JSON.parse(localStorage.getItem(KEY));
-    if (S?.v === VERSION) G.S = S;
+    if (S?.v === VERSION) G.S = mend(S);
   } catch {
     // No storage, or something that isn't ours. Start again.
   }

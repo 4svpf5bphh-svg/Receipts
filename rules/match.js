@@ -14,7 +14,7 @@ import { TEMPER } from '../seats/temper.js';
 import {
   accuse, careless, change, even, grudge, injure, isHurt, log, me, numb, promised, receipt, warm
 } from './state.js';
-import { boutOf, rival } from './booker.js';
+import { boutOf, kindOf, rival } from './booker.js';
 import { callers } from './callers.js';
 import { settleBout } from './result.js';
 import { memory } from './tours.js';
@@ -26,7 +26,7 @@ export function startMatch(S, id) {
   const b = boutOf(S, id);
   const x = rival(b, id);
   const p = me(S);
-  const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: S.card.mine || null });
+  const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: kindOf(S, id) });
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
   m.meter += (memory(S, id)?.n || 0) + crowd(S, rival(b, x));
   m.clean = !!promised(S, x, id, 'clean') || !!promised(S, id, x, 'clean');

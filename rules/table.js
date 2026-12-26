@@ -63,6 +63,7 @@ export const T = {
   callout: 16,
   newface: 7.5, // the booker likes somebody that nobody has seen yet
   rematch: 14,
+  pinned: 18, // pinned the champion, on a night when it wasn't for the belt
   won: 5, // how far a win moves you up the line
   fresh: 2.4, // and how much it helps, each show, that you've never had a shot
   lie: 45,
@@ -97,7 +98,7 @@ export const COLLAR = { pull: 13, back: 5, pop: 7, counts: 0.3, most: 12 };
 export const ROYAL = { want: [4, 3, 2, 1], left: [7, 4], shove: 0.2, two: 0.22, turn: 0.85, trip: 0.65, help: 0.6, last: -0.12, hid: -0.09, threw: 0.05, risk: 0.09, foe: 0.16, cross: 0.4, asBooked: 0.75, over: 4, meddle: -4, against: -9 };
 // Everybody round the ring. What a friend's worth when you land on them, what the others do to you, how much the hall likes it, and what each of them's worth at the end.
 export const JACKS = { friend: 3, boot: 5, owed: 9, pop: 9, more: 6, out: 3, hit: 5, each: 3, most: 12 };
-// Tag. trust: how likely your partner is to take it, and how much that goes by what they think of you. last: how much less, if they'd be the one who loses.
-export const TAG = { trust: 0.6, fond: 0.07, last: 0.2, rest: 9, let: 5, fight: 0.5, hold: -8, steal: 0.14, belt: 0.28, office: -5, belted: -9, walk: { office: -9, word: -7, over: -4 } };
+// Tag. steal, champ: how likely they are to pin somebody before you can, and how likely if it's the champion. trust: how likely your partner is to take it, and how much that goes by what they think of you. last: how much less, if they'd be the one who loses.
+export const TAG = { trust: 0.6, fond: 0.07, last: 0.2, rest: 9, let: 5, fight: 0.5, hold: -8, steal: 0.14, champ: 0.28, office: -5, walk: { office: -9, word: -7, over: -4 } };
 // The bull rope. by: how much being worn out counts. lead: what each corner's worth at the end. sly: and each one that nobody noticed.
 export const ROPE = { haul: 0.6, by: 140, tired: -3, sly: 0.75, dash: 0.33, lead: 0.15, touched: 0.06, bell: 9, end: 17, quiet: -3 };

@@ -29,6 +29,10 @@
 .bout{display:grid;grid-template-columns:76px 1fr 76px;gap:10px;align-items:center;text-align:center}
 .bout .mug{width:76px;height:90px;border:0;font-size:29px;outline:2px solid #1b1613}.bout .mug.me{color:var(--bone)}
 .bout b{display:block;font:31px/.95 var(--g);font-weight:400}.bout span{font:15px/1.2 var(--n)}
+.poster .kind{font:25px/1 var(--g);text-align:center;letter-spacing:.6px}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;text-align:center}.teams p{display:flex;justify-content:center;gap:6px;margin-bottom:7px}.teams .v{align-self:center}
+.teams .mug{width:58px;height:69px;border:0;font-size:23px;outline:2px solid #1b1613}.teams .mug.me{color:var(--bone)}.teams .mug.gap{background:none;outline-style:dashed;color:#1b161399}
+.teams b{display:block;font:25px/1 var(--g);font-weight:400}.teams span{font:14px/1.2 var(--n)}.teams .belt{left:-2px;right:-2px;bottom:-2px}
 .stamp{justify-self:center;font:25px/1 var(--g);letter-spacing:.6px;color:#a3231a;border:3px solid;padding:5px 11px 3px;transform:rotate(-2.5deg)}.stamp.win{color:#26562f}
 .poster .under{border-top:1px solid #1b161355;padding-top:8px;font:14.5px/1.38 var(--n);text-align:center}
 .tags{display:grid;gap:6px;position:relative}.tags p{display:grid;grid-template-columns:22px 1fr;gap:6px;font-size:15px;line-height:1.33}.tags p::before{content:'';width:8px;height:8px;background:var(--lamp);margin:7px 0 0 4px}.tags p.red::before{background:#e8523f}

@@ -1,5 +1,6 @@
 // A tag match: the two of you, and two more from another match. You choose who's in your corner, and whether you can count on them depends on what you've done to them.
 // It's still your match against whoever you were booked with. But somebody else can win it, or lose it.
+// The champion can be in one, and the belt's never on the line. Pin the champion, and you're nearer a shot at it.
 import { chance, clamp } from './dice.js';
 import { accuse, change, fond, grudge, oweFavour, warm } from './state.js';
 import { TAG } from './table.js';
@@ -8,10 +9,10 @@ import { boutOf } from './booker.js';
 import { settleBout } from './result.js';
 import { add, end, known, ring, second } from './match.js';
 
-// Whoever's nearest to you on the card, and never the main event.
+// Whoever's nearest to you on the card, and the bigger match if there are two. Never one that's for the belt.
 export function near(S, id) {
   const b = boutOf(S, id);
-  return b && S.card.bouts.filter((c) => c !== b && !c.title).sort((p, q) => Math.abs(p.pos - b.pos) - Math.abs(q.pos - b.pos))[0];
+  return b && S.card.bouts.filter((c) => c !== b && !c.title).sort((p, q) => Math.abs(p.pos - b.pos) - Math.abs(q.pos - b.pos) || q.pos - p.pos)[0];
 }
 export function pair(S, id) {
   const c = near(S, id);
@@ -56,13 +57,13 @@ export function corner(S, k, id) {
 // You've done the work, and somebody slaps you on the back on their way past. They only do it if they don't like you.
 export function blind(S, id) {
   const m = S.match, f = fond(S, m.mate, id);
-  if (f > 0 || !chance(S, (m.title ? TAG.belt : TAG.steal) * (f <= -2 ? 1.6 : 1))) return;
+  if (f > 0 || !chance(S, (m.x === S.champ ? TAG.champ : TAG.steal) * (f <= -2 ? 1.6 : 1))) return;
   add(S, 'blind', { about: m.mate, and: m.x });
   grudge(S, id, m.mate, 'blind');
   end(S, { winner: id, how: 'tag', by: m.mate, on: m.x, blind: 1 });
 }
 export function handOver(S, id) {
-  const m = S.match, belt = m.title && S.champ === id;
+  const m = S.match;
   if (m.phase === 'cover') {
     add(S, 'handed', { about: m.mate, and: m.x });
     warm(S, m.mate, id, 2);
@@ -79,7 +80,7 @@ export function handOver(S, id) {
   add(S, 'handlost', { about: m.mate, and: m.x });
   warm(S, m.mate, id, -1);
   oweFavour(S, id, m.mate, 'tag');
-  change(S, id, 'office', belt ? TAG.belted : TAG.office);
+  change(S, id, 'office', TAG.office);
   return end(S, { winner: m.x, how: 'tag', by: m.x, on: m.mate });
 }
 // Down off the ring, and up the aisle. Nobody pins you, because you aren't there.
