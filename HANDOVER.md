@@ -1,6 +1,6 @@
 # Handover
 
-**State, 25 December 2026.** The winter and spring tours, twelve shows of the year’s twenty-four, are playable from start to finish, and a year saved at the end of the first version of winter carries on. It's a fresh start: the older versions are in pull requests 1 to 4, unmerged, and this doesn't change them.
+**State, 26 December 2026.** The winter and spring tours, twelve shows of the year’s twenty-four, are playable from start to finish, and a year saved at the end of the first version of winter carries on. It's a fresh start: the older versions are in pull requests 1 to 4, unmerged, and this doesn't change them.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
