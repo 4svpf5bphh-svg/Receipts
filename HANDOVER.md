@@ -51,6 +51,9 @@ Add its shows to `SHOWS` in `rules/table.js`, whoever joins to `JOINS` in `rules
 ## Friends, later
 The same acts on the same number always give the same year, and there’s a test for that, so a friend’s phone could check it. `rules/tours.js` and `rules/approach.js` take any seat. The rest of `rules/` still says `'you'` about 280 times. A test counts them, file by file, and fails if there are ever more: new rules take a seat’s id. When a file’s count comes down, lower its number in the test. Two people in a match will both have to seal their choices beforehand.
 
+## The last nights
+`rules/special.js` has what's different about the cage and the collars; the numbers are `CAGE` and `COLLAR` in `rules/table.js`, and the endings are in `rules/endings.js`. Over 300 winters, somebody who climbs whenever it looks better than a real fight does about as well as somebody who never climbs, so it's a choice and not the answer. Pulling the chain wins 6% to 11% more spring main events, and the crowd likes it less.
+
 ## Next
 1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
 2. Summer, with Apollo Grant, and then autumn and the end of the year.

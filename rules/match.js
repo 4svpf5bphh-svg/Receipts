@@ -3,10 +3,12 @@ import { chance, clamp, pick, weighted } from './dice.js';
 import { BASICS, first, MOVES, SLOTS } from './moves.js';
 import { nextOpening, told } from './openings.js';
 import { MOMENTS } from './moments.js';
-import { SHOWS, T, tourOf } from './table.js';
+import { endings, fightOdds, SEES } from './endings.js';
+import { climbOdds, collared, shut } from './special.js';
+import { CAGE, COLLAR, SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
-  accuse, both, careless, change, even, grudge, injure, isHurt, log, me, numb, odds, oweFavour, power, promised, receipt, warm
+  accuse, both, careless, change, even, grudge, injure, isHurt, log, me, numb, oweFavour, promised, receipt, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
 import { callers } from './callers.js';
@@ -89,8 +91,7 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
-// Only the main event's in the cage. Everybody else can still be thrown out.
-const caged = (S) => S.card.cage && S.match.title;
+const caged = (S) => shut(S, S.match.title);
 // The referee's looking, or he isn't.
 function caught(S, dq) {
   S.match.dirty = 1;
@@ -163,6 +164,11 @@ export function round(S, k) {
     even(S, 'you', x);
     m.meter += 6;
     m.gave = 1;
+  } else if (k === 'chain' && collared(S, m.title)) {
+    add(S, 'chain');
+    change(S, x, 'body', -COLLAR.pull);
+    change(S, 'you', 'body', -COLLAR.back);
+    m.meter += COLLAR.pop * known(S);
   } else {
     const have = kit(S), id = have[k], mv = MOVES[id], v = preview(S, id);
     // What everybody knows is only offered once a match. What you've been taught can wait for the second half.
@@ -219,81 +225,71 @@ function finish(S) {
   }
   m.b = b.pos;
 }
-// The best that you know of each sort. It all comes back to you when it's real.
-const edge = (S) => SLOTS.reduce((t, k) => t + Math.max(...(k === 'fin' ? [me(S).slots.fin] : [...me(S).moves, ...BASICS].filter((id) => MOVES[id].slot === k)).map((id) => MOVES[id].edge)), 0) * 0.55;
-export function fightOdds(S, extra = 0) {
-  const x = S.match.x;
-  return odds(power(S, 'you') + edge(S) + extra - (me(S).marks.times || 0) * T.ready + (S.bribe === 'you' ? 10 : 0) + (S.match.hand || 0), power(S, x) + work(x) * 0.5 + T.hungry[tourOf(S.show) - 1] * 0.75 + (S.bribe === x ? 10 : 0));
-}
-// How often each of them would see a chair.
-const SEES = { norris: 1, dot: 0.8, teddy: 0.4 };
-// What you can do at the end. Each one says what it would mean, and the odds if it turns into a fight.
-export function endings(S) {
-  const m = S.match, p = me(S), champ = m.title && S.champ === 'you';
-  if (m.phase === 'gift') return [{ k: 'take' }, { k: 'refuse' }];
-  if (m.phase === 'cover')
-    return [{ k: 'cover' }, { k: 'hold' }, ...(!m.title || promised(S, 'you', m.x, 'lie') ? [{ k: 'give' }] : [])];
-  const list = [{ k: 'stay' }, { k: 'kick', p: fightOdds(S) }];
-  if (p.items.coins) list.push({ k: 'coins', p: fightOdds(S, 18) });
-  if (p.items.razor) list.push({ k: 'bleed' });
-  if (champ && !caged(S)) list.push({ k: 'dq', p: SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
-  return list;
-}
-export function last(S, k) {
-  const m = S.match, x = m.x, p = me(S);
+export { endings, fightOdds };
+export function last(S, k, id) {
+  const m = S.match, x = m.x, p = S.people[id];
   const fightIt = (starter, extra = 0) => {
     const win = chance(S, fightOdds(S, extra));
     m.meter += 6;
-    add(S, starter === 'you' ? 'ikick' : 'theykick');
+    add(S, starter === id ? 'ikick' : 'theykick');
     add(S, 'fight');
-    change(S, 'you', 'body', win ? -7 : -12);
+    change(S, id, 'body', win ? -7 : -12);
     change(S, x, 'body', win ? -12 : -7);
     add(S, win ? 'fightwon' : 'fightlost');
-    return end(S, { winner: win ? 'you' : x, how: 'shoot', shooter: starter });
+    return end(S, { winner: win ? id : x, how: 'shoot', shooter: starter });
   };
   if (k === 'cover' || k === 'hold') {
     if (k === 'hold') {
       m.meter -= 4;
-      warm(S, x, 'you', -1);
+      warm(S, x, id, -1);
     }
     if (m.plan === 'shoot') return fightIt(x, k === 'hold' ? 12 : 0);
     add(S, 'three');
-    return end(S, { winner: 'you', how: 'pin' });
+    return end(S, { winner: id, how: 'pin' });
   }
   if (k === 'give') {
     add(S, 'gave');
-    both(S, 'you', x, 2);
-    if (!promised(S, 'you', x, 'lie')) oweFavour(S, x, 'you', 'gave');
-    return end(S, { winner: x, how: 'shoot', shooter: 'you', gave: 1 });
+    both(S, id, x, 2);
+    if (!promised(S, id, x, 'lie')) oweFavour(S, x, id, 'gave');
+    return end(S, { winner: x, how: 'shoot', shooter: id, gave: 1 });
   }
   if (k === 'take') {
     add(S, 'three');
     m.lay = 1;
-    oweFavour(S, 'you', x, 'lie');
-    log(S, { k: 'lay', by: x, to: 'you' });
-    return end(S, { winner: 'you', how: 'shoot', shooter: x, gave: 1 });
+    oweFavour(S, id, x, 'lie');
+    log(S, { k: 'lay', by: x, to: id });
+    return end(S, { winner: id, how: 'shoot', shooter: x, gave: 1 });
   }
   if (k === 'refuse') {
     add(S, 'refused');
-    warm(S, x, 'you', 1);
+    warm(S, x, id, 1);
     return end(S, { winner: x, how: 'pin' });
   }
   if (k === 'stay' || k === 'bleed') {
     if (k === 'bleed') {
       add(S, 'bled');
       m.meter += 13;
-      change(S, 'you', 'body', -8);
+      change(S, id, 'body', -8);
       if (--p.items.razor < 1) delete p.items.razor;
     }
     add(S, 'mythree');
     return end(S, { winner: x, how: 'pin' });
+  }
+  if (k === 'climb') {
+    const over = chance(S, climbOdds(S, id, x));
+    add(S, over ? 'over' : 'fell');
+    m.meter += over ? 8 : 3;
+    if (over) return end(S, { winner: id, how: 'climb', shooter: id });
+    change(S, id, 'body', CAGE.fall);
+    hurtMe(S, 'knees');
+    return end(S, { winner: x, how: 'climb', shooter: id });
   }
   if (k === 'dq') {
     // He has to see it.
     if (chance(S, SEES[S.card.ref])) {
       add(S, 'thrown');
       m.meter -= 8;
-      return end(S, { winner: x, how: 'dq', shooter: 'you' });
+      return end(S, { winner: x, how: 'dq', shooter: id });
     }
     add(S, 'unseen');
     add(S, 'mythree');
@@ -302,13 +298,13 @@ export function last(S, k) {
   if (k === 'coins') {
     delete p.items.coins;
     add(S, 'coins');
-    if (!caged(S) && S.bribe !== 'you' && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
+    if (!caged(S) && S.bribe !== id && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
       add(S, 'caught');
-      return end(S, { winner: x, how: 'dq', shooter: 'you' });
+      return end(S, { winner: x, how: 'dq', shooter: id });
     }
-    return fightIt('you', 18);
+    return fightIt(id, 18);
   }
-  return fightIt('you');
+  return fightIt(id);
 }
 function end(S, r) {
   const m = S.match, b = boutOf(S, 'you');

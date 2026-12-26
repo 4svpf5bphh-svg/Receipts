@@ -1,6 +1,7 @@
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
 import { chance, clamp, pick, roll } from './dice.js';
-import { seats, SHOWS, STIR, T } from './table.js';
+import { climbOdds, roofless } from './special.js';
+import { CAGE, seats, SHOWS, STIR, T } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
 import { rival } from './booker.js';
@@ -33,12 +34,13 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
     const other = shooter === b.a ? b.b : b.a;
     if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
     else {
-      change(S, shooter, 'office', how === 'dq' ? -7 : -11);
-      change(S, shooter, 'word', how === 'dq' ? -3 : -6);
+      const soft = how === 'dq' || how === 'climb'; // nobody was made to look at the lights
+      change(S, shooter, 'office', how === 'climb' ? CAGE.cross : soft ? -7 : -11);
+      change(S, shooter, 'word', soft ? -3 : -6);
       S.people[shooter].marks.refused = S.show;
       S.people[shooter].marks.times = (S.people[shooter].marks.times || 0) + 1;
-      if (how !== 'dq') accuse(S, shooter, 'shoot', other, 3);
-      grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
+      if (!soft) accuse(S, shooter, 'shoot', other, 3);
+      if (how !== 'climb') grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
       if (promised(S, shooter, other, 'stay')) {
         res.lied = 1;
         change(S, shooter, 'word', -6);
@@ -59,12 +61,12 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
     accuse(S, b.win, 'word', b.lose, 2);
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
-  if (b.title && (how === 'pin' || how === 'shoot') && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
+  if (b.title && ['pin', 'shoot', 'climb'].includes(how) && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
   S.results.push(res);
   return res;
 }
 export function crown(S, id, from, how, vacant) {
-  if (!vacant && how === 'pin') S.people[from].marks.rematch = S.show + 3;
+  if (!vacant && how !== 'shoot') S.people[from].marks.rematch = S.show + 3;
   if (S.champ) delete S.people[S.champ].marks.stood;
   delete S.people[id].marks.stood;
   // A shot that the old champion had promised went with the belt.
@@ -84,6 +86,7 @@ export function simulate(S, b) {
   let r = { winner: W, how: 'pin' };
   const lay = promised(S, W, L, 'lie');
   if (lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
+  else if (S.plans[L] === 'shoot' && roofless(S, b.title)) r = { winner: chance(S, climbOdds(S, L, W)) ? L : W, how: 'climb', shooter: L };
   else if (S.plans[L] === 'shoot') {
     const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, p) ? L : W, how: 'shoot', shooter: L };

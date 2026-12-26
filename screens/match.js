@@ -1,8 +1,10 @@
 // The match. Two rounds of what to show them, and then somebody has to lie down.
 import { MOVES, SLOTS } from '../rules/moves.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
+import { collared } from '../rules/special.js';
+import { COLLAR } from '../rules/table.js';
 import { receipt } from '../rules/state.js';
-import { beat, cost, ending, entrance, inTen, ready, SLOTTED } from '../story/match.js';
+import { beat, chained, cost, ending, entrance, inTen, ready, SLOTTED } from '../story/match.js';
 import { MOMENT } from '../story/moments.js';
 import { MOVE, PART } from '../story/moves.js';
 import { fill, N, WHO } from '../story/people.js';
@@ -44,6 +46,8 @@ function moves(S) {
     return row('m', MOVE[id].n, notes.slice(0, 2).join('. '), k, { hot: v.liked || id === m.open, end: loud(v.pop) });
   });
   const x = m.x;
+  // On a chain, you can pull it instead of wrestling. It never takes the place of the one that's only there now.
+  if (collared(S, m.title)) list[have.work === m.open ? 2 : 0] = row('m', 'Pull the chain', fill('It wears {him} out, and you a bit', { X: x }), 'chain', { end: loud(COLLAR.pop) });
   if (!m.gave && (receipt(S, 'you', x) || m.stiff)) list.push(row('m', fill('Give {him} one back', { X: x }), 'For real. The boys would understand', 'receipt', { hot: 1 }));
   return `<div class="head later"><b>${m.phase === 'one' ? 'What do you show them first?' : 'And then?'}</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
 }
@@ -53,7 +57,7 @@ const ask = {
 function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
-  return `<div class="later"><h3>${f(ask[S.match.phase])}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(ending[o.k][0]), o.k === 'kick' && S.people.you.marks.times ? ready : o.k === 'kick' && !S.match.title ? cost : f(ending[o.k][1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  return `<div class="later"><h3>${f(ask[S.match.phase])}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(ending[o.k][0]), o.k === 'kick' && collared(S, S.match.title) ? chained : o.k === 'kick' && S.people.you.marks.times ? ready : o.k === 'kick' && !S.match.title ? cost : f(ending[o.k][1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {
@@ -77,7 +81,7 @@ stages.match = (S) => {
     call('');
     if (over) {
       const r = m.res;
-      setTimeout(() => G.S === S && call(r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'dq' ? 'Out!' : r.how === 'stop' ? 'Stopped' : 'Three!', r.winner === 'you' || r.stars >= 4 ? 'big' : 'count'), 300);
+      setTimeout(() => G.S === S && call(r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : 'Three!', r.winner === 'you' || r.stars >= 4 ? 'big' : 'count'), 300);
     } else if (fresh.some((e) => ['move', 'receipt', 'myfin', 'theirfin', 'crossfin', 'stiff', 'wrong', 'answer'].includes(e.k))) snd.hit(fresh.some((e) => e.v === 'liked') ? 'big' : 'count');
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';

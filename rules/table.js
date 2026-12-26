@@ -85,3 +85,7 @@ export const STIR = {
   hurt: 8, // what a match like that does to the pair of them, on top
   angry: 0.25 // how much likelier the one that you told is to refuse to lose it
 };
+// The cage: how likely somebody is to get over the top of it, and what it costs them if they don't.
+export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7 };
+// The dog collars: what pulling the chain takes out of each of you, and how much being worn out counts at the end.
+export const COLLAR = { pull: 13, back: 5, pop: 7, counts: 0.3, most: 12 };

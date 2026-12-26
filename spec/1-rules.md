@@ -68,6 +68,11 @@ In the middle of the match, the other one does something of their own. There are
 
 After that, there's something in front of you: they're outside, or caught in the ropes, or you're flat on your back. One of your three moves is only there because of it. There are 14, and which one you get depends on how the middle went.
 
+## The last night of each tour
+Only the main event is ever one of these, and nobody can be thrown out of it.
+- **Winter: the cage.** If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.
+- **Spring: the dog collars.** Instead of wrestling, you can pull the chain. It takes 13 off their body and 5 off yours, and isn’t much to look at. If it turns into a real fight, whoever has more left in their body has a better chance than usual.
+
 ## Babyfaces and heels
 You choose at the start. Be seen being friendly with the other side, and it costs you with the crowd, and maybe in court. Dirty tricks suit heels.
 

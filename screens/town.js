@@ -36,7 +36,7 @@ stages.town = (S) => {
     [REFS[S.card.ref].line],
     past?.n && [remembers(past)],
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
-    S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets thrown out.' : 'The main event’s in the cage. Nobody can get thrown out of a cage.'],
+    S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets away, so it’s whoever’s got more left.' : 'The main event’s in the cage. You can win it by climbing out.'],
     ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
     due && [`$${due} is due after tonight’s show.${p.terms?.warned && !p.terms.lost && S.bills.some((b) => b.who === 'burden' && b.due <= S.show) ? ' You’ve had your warning.' : ''}`, 1],
     p.terms?.late === S.show && ['You got here late, and you don’t feel well. You’ve only time for one thing.', 1],

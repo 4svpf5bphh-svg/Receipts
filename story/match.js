@@ -38,8 +38,10 @@ export const ending = {
   give: ['Pull {him} on top', 'Let {him} win. The booker won’t like it'], take: ['Cover {him}', 'You win one that you were booked to lose'],
   refuse: ['Shake your head', 'Lose, the way it was booked'], stay: ['Stay down', 'As booked. The booker remembers it'],
   kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'They’ll help, if the referee doesn’t see'],
+  climb: ['Get up, and climb out', 'You’d win without beating {him}. Fall, and it’s your knees'],
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
+export const chained = 'It’s a real fight, and it’s whoever has more left in their body';
 export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
 
 export const SLOTTED = ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'];

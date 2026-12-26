@@ -12,6 +12,7 @@ export function result(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.`;
+  if (r.how === 'climb') return r.winner === r.shooter ? `${W} climbed out of the cage, and left ${l} in it.` : `${N(r.shooter)} tried to climb out of the cage, and fell. ${W} beat ${l}.`;
   const by = r.gave ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
   const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;
@@ -19,7 +20,7 @@ export function result(S, r) {
 export function verdict(r) {
   if (r.how === 'dq') return r.loser === 'you' ? 'Thrown out' : 'You win. They threw the other one out';
   if (r.how === 'stop') return 'Stopped';
-  if (r.winner === 'you') return r.booked === 'you' ? 'You win' : 'You stole it';
+  if (r.winner === 'you') return r.booked === 'you' ? 'You win' : r.how === 'climb' ? 'You’re out, and they aren’t' : 'You stole it';
   return r.booked === 'you' ? 'You were meant to win' : 'You lose';
 }
 // The Courier. He has something to say about how it ended first, and then about how good it was. He tries not to say the same thing twice.
@@ -35,13 +36,14 @@ const ENDED = {
   out: ['“Disgraceful,” says the Courier. He’s underlined it. He’s got tickets for the next one.', 'The Courier saw what you did with your hand. He’s drawn a diagram.'],
   stole: ['“That was not what anybody expected,” says the Courier, “including, I think, the man underneath.”', 'The Courier has asked if that was supposed to happen. Nobody will tell him.', '“I’ve checked the poster,” says the Courier. “It doesn’t say who was supposed to win.”', '“It stopped looking like wrestling,” says the Courier. “I moved back a row.”'],
   tried: ['“For a minute, it all looked rather real,” says the Courier.', 'The Courier didn’t like the last minute. He says that somebody wasn’t acting.', '“They were asked to stop,” says the Courier, “and one of them did.”'],
+  climb: ['“I had to put my head back to see it,” says the Courier. “I have hurt my neck.”', 'The Courier has drawn the cage. He’s drawn an arrow, to show which way up it goes.'],
   crown: ['“A new champion,” says the Courier. He’s used up all his capital letters.', 'The Courier has your picture on the front. It’s where the weather usually goes.', 'The Courier held the front page. The council’s bins are on page two.'],
   again: ['“Them again,” says the Courier. He’s fond of you both.', 'The Courier has printed last time’s report, and changed the date.', 'The Courier says that you two know each other’s elbows by now.', '“They ought to get a room and settle it,” says the Courier. He means a hall.']
 };
 export function review(S, r) {
   const mine = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes(r.a) && [q.a, q.b].includes(r.b)), near = mine.filter((q) => q.show >= r.show - 3).length;
   const won = S.log.some((e) => e.k === 'crown' && e.show === r.show && [r.a, r.b].includes(e.who));
-  const k = r.how === 'dq' ? (r.shooter ? 'chair' : 'out') : won ? 'crown' : r.how === 'shoot' && !r.gave ? (r.winner === r.shooter ? 'stole' : 'tried') : near > 1 || (near && r.stars < 4) ? 'again' : null;
+  const k = r.how === 'dq' ? (r.shooter ? 'chair' : 'out') : won ? 'crown' : r.how === 'climb' ? 'climb' : r.how === 'shoot' && !r.gave ? (r.winner === r.shooter ? 'stole' : 'tried') : near > 1 || (near && r.stars < 4) ? 'again' : null;
   const band = STARS.find(([n]) => r.stars >= n)[1];
   // How many times he's been here before with you, so that he moves on to the next thing.
   const before = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes('you'));
@@ -84,7 +86,7 @@ export function news(S) {
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
   const g = S.people.you.marks.gone;
-  if (g?.show === last) out.push(`${N(g.by)} lost the belt last night, so the shot that ${WHO[g.by].he} promised you has gone with it.`);
+  if (g?.show === last) out.push(`${N(g.by)} lost the belt last night, so the shot that ${WHO[g.by].he} promised you went with it.`);
   if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
     const x = S.feud.a === 'you' ? S.feud.b : S.feud.a;
     out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + ' for the belt' : 'the two of you elsewhere'} tonight.`);

@@ -201,7 +201,7 @@ export function act(S, a, id = 'you') {
       round(S, a.k);
       break;
     case 'match.last':
-      last(S, a.k);
+      last(S, a.k, id);
       break;
     case 'match.ok':
       others(S);

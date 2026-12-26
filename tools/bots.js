@@ -136,7 +136,9 @@ export function play(seed, kind, more = {}) {
         return { do: 'round', k: random ? Math.floor(r() * l.length) : l.map((o, i) => [i, o.pop * (o.p ? 0.35 + 0.65 * o.p : 1) * (1 - o.risk * 1.8) + (o.body || 0) + (o.like || 0) * 2 + (o.office || 0) * 2]).sort((a, b) => b[1] - a[1])[0][0] };
       }
       if (m.phase === 'one' || m.phase === 'two') {
-        if (random) return { do: 'round', k: rnd(r, ['work', 'spot', 'trick']) };
+        const chain = S.card.collar && m.title;
+        if (random) return { do: 'round', k: rnd(r, [chain ? 'chain' : 'work', 'spot', 'trick']) };
+        if (chain && (more.chain ?? (m.booked === 'lose' && K.shoots))) return { do: 'round', k: 'chain' };
         return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, kit(S)[k]).pop * (1 - preview(S, kit(S)[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
       }
       const e = endings(S);
@@ -144,6 +146,8 @@ export function play(seed, kind, more = {}) {
       if (m.phase === 'cover') return { do: 'last', k: promised(S, 'you', m.x, 'lie') && e.some((o) => o.k === 'give') ? 'give' : 'cover' };
       if (m.phase === 'gift') return { do: 'last', k: 'take' };
       const kick = e.find((o) => o.k === 'kick');
+      const climb = e.find((o) => o.k === 'climb');
+      if (!K.honest && !more.grounded && climb && climb.p > Math.max(0.4, kick.p - 0.1)) return { do: 'last', k: 'climb' };
       if (!K.honest && m.title && kick.p > (K.shoots ? 0.3 : 0.4)) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
       if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
       return { do: 'last', k: 'stay' };

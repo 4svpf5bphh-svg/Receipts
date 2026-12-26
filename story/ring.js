@@ -64,6 +64,9 @@ export const HIT = {
   clumsy: ['Chip drops you on your head. “My bad, champ,” says Chip.', 'Chip lands on you with his whole career.', 'Chip lets go too early. You find out how much too early.'],
   theyhurt: ['{X} doesn’t get up straight away. You did that.', '{X} holds up a hand, and it’s for the referee. That wasn’t part of it. You did that.'],
   caught: ['The referee saw it. The bell goes. You’re thrown out.', 'The referee’s looking straight at your hand. That’s the match.', 'You look round, and the referee’s right there. He points at the curtain.'],
+  chain: ['You take the chain in both hands, and pull. {X} comes with it. So does your neck.', 'You wrap a yard of it round your fist, and {X} finds out what for. It pulls you over as well.', 'You go backwards, and {X} goes forwards, and the chain decides where you both stop.'],
+  over: ['You’re up the wire before {he}’s up at all. One leg over. Then the other. You’re standing on the floor, and {X} isn’t.', '{X} gets hold of your boot. You leave {him} the boot. You come down the outside of the cage in one sock.'],
+  fell: ['You’ve got one hand on the top. {X} has got your foot. It’s a long way down, and {he} covers you when you get there. Three.', 'You look down, which is a mistake. {X} shakes the wire. You land on your knees, and then on your back. Three.'],
   bled: ['The tape comes off your finger. A moment later, they’re all standing up.', 'It’s a small thing, the razor. Then row one can see it, and then they all can.'],
   coins: ['You’ve got a roll of coins in your fist. You kick out swinging.', 'The coins are in your hand, and your hand’s in {X}’s face.'],
   hurt: ['Something goes in your {P}. You keep your face still.', 'That’s your {P}. You know straight away.', 'There’s a noise, and it’s your {P}. Nobody else heard it.', 'You try your {P}, very carefully. No.']
