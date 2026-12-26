@@ -71,13 +71,11 @@ export const T = {
   expect: 22, // and how fast it starts to want better matches out of you
   ready: 9, // how much harder it is to win a real fight, each time that you've started one this tour
   want: [0.24, 0.5, 0.53, 0.18], // how likely he is to want one anyway
-  hungry: [0, 8, 6, 30], // and how much more the others want it, as the year goes on
   bored: [0.07, 0.11, 0.12, 0.04], // how much likelier the booker is to want a new champion, each show, in each tour
   fade: { over: [40, 0.5], office: [45, 0.5], word: [40, 0.35] }, // what seven weeks off does: where it drifts to, and how far
   taste: 1.5,
   seen: [1, 0.7, 0.45],
   callout: 16,
-  newface: 7.5, // the booker likes somebody that nobody has seen yet
   rematch: 14,
   pinned: 18, // pinned the champion, on a night when it wasn't for the belt
   won: 5, // how far a win moves you up the line

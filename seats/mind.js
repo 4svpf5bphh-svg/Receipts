@@ -17,7 +17,7 @@ export function plan(S) {
 }
 function wantsToShoot(S, x, o, b) {
   const t = TEMPER[x], a = aim(S, x);
-  let p = 0.02 + t.shoot * 1.3 + (o === 'you' ? 0.11 : b.title ? 0.05 : 0);
+  let p = 0.02 + t.shoot * 1.3 + (b.title ? 0.05 : 0);
   if (b.title && S.champ === x) p += 0.22 + (a.k === 'hold' ? 0.12 : 0);
   else if (b.title) p += 0.08 + (a.k === 'belt' && !got(S, x) ? 0.2 : 0);
   if (a.k === 'steal' && !got(S, x)) p += 0.16;

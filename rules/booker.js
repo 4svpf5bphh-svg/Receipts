@@ -2,7 +2,6 @@
 import { chance, clamp, roll } from './dice.js';
 import { APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
-import { TEMPER } from '../seats/temper.js';
 
 // Nobody defends the belt in a tag match, so on tag night it isn't on the line, and that night doesn't count against anybody who's waiting for a shot.
 export const tagNight = (show) => SHOWS[show - 1].mine === 'tag';
@@ -12,8 +11,8 @@ export const claims = (S, id) => { const c = S.people[id].marks.pinned; return !
 const others = (S) => seats(S).filter((x) => x !== S.champ);
 export function standing(S, id) {
   const p = S.people[id];
-  let n = p.over * 0.55 + p.office * 0.45 + (id === 'you' ? (tourOf(S.show) === 1 ? T.newface : 0) : (TEMPER[id].push || 0) + T.hungry[tourOf(S.show) - 1]);
-  if (id === 'apollo' && S.show < firstOf(S.show) + 2) n -= APOLLO.wait;
+  let n = p.over * 0.55 + p.office * 0.45;
+  if (p.loan > S.show) n -= APOLLO.wait;
   const m = p.marks;
   if (S.called?.who === id && ago(S, S.called.show) <= 1) n += S.called.n || T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
@@ -39,7 +38,7 @@ export function reason(S, id) {
   if (m.stood || m.said) return 'asked';
   if (m.refused && S.show - m.refused <= 2) return 'refused';
   if (m.shot && S.show - m.shot <= 2) return 'had';
-  if (id === 'chip') return 'uncle';
+  if (p.loan > S.show) return 'loan';
   if (p.over < 45 && p.office < 45) return 'new';
   return p.over >= p.office + 8 ? 'crowd' : p.office >= p.over + 8 ? 'office' : 'steady';
 }

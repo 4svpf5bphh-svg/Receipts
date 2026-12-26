@@ -116,7 +116,7 @@ export function simulate(S, b) {
   if (!b.contract && lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
   else if (S.plans[L] === 'shoot' && roofless(S, b.title)) r = { winner: chance(S, climbOdds(S, L, W)) ? L : W, how: 'climb', shooter: L };
   else if (S.plans[L] === 'shoot') {
-    const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
+    const p = odds(power(S, L) + work(L) * 0.5 - (S.people[L].marks.times || 0) * T.ready + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
   } else if (b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
   if (S.show === YEAR && b.title && r.how === 'pin' && !r.gave && chance(S, EVE.leave)) r.how = 'count';

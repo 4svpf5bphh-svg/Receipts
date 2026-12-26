@@ -2,7 +2,7 @@
 import { grantOdds } from './apollo.js';
 import { BASICS, MOVES, SLOTS } from './moves.js';
 import { climbOdds, roofless, shut, weight } from './special.js';
-import { T, YEAR, tourOf } from './table.js';
+import { T, YEAR } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { dashOdds } from './rope.js';
 import { handOdds } from './tag.js';
@@ -13,7 +13,7 @@ const work = (id) => TEMPER[id].work;
 const edge = (S) => SLOTS.reduce((t, k) => t + Math.max(...(k === 'fin' ? [me(S).slots.fin] : [...me(S).moves, ...BASICS].filter((id) => MOVES[id].slot === k)).map((id) => MOVES[id].edge)), 0) * 0.55;
 export function fightOdds(S, extra = 0) {
   const x = S.match.x;
-  const p = odds(power(S, 'you') + edge(S) + extra - (me(S).marks.times || 0) * T.ready + (S.bribe === 'you' ? 10 : 0) + (S.match.hand || 0) + weight(S, 'you', x, S.match.title), power(S, x) + work(x) * 0.5 + T.hungry[tourOf(S.show) - 1] * 0.75 + (S.bribe === x ? 10 : 0));
+  const p = odds(power(S, 'you') + edge(S) + extra - (me(S).marks.times || 0) * T.ready + (S.bribe === 'you' ? 10 : 0) + (S.match.hand || 0) + weight(S, 'you', x, S.match.title), power(S, x) + work(x) * 0.5 - (S.people[x].marks.times || 0) * T.ready + (S.bribe === x ? 10 : 0));
   return x === 'apollo' && S.match.booked === 'lose' ? grantOdds(S.match, p) : p;
 }
 // How often each of them would see a chair.

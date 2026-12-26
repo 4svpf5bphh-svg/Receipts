@@ -3,6 +3,7 @@ import { boutOf, rival, tagNight } from './booker.js';
 
 export function mend(S) {
   const m = S.match;
+  if (S.people.apollo && !S.people.apollo.loan) S.people.apollo.loan = 15;
   if (m?.kind === 'tag' && m.phase === 'two') {
     const tag = m.log.findIndex(e => e.k === 'tag');
     if (tag >= 0 && m.log[tag + 1]?.k !== 'backin') m.log.splice(tag + 1, 0, { k: 'backin', about: m.mate });

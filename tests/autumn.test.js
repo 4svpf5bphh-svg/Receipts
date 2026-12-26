@@ -149,6 +149,10 @@ test('all three can pin, be pinned or save. One three ends it. An unpinned champ
 });
 test('a bargain can hold or fail, and the two of them have a say', () => {
   const S = start(23), b = boutOf(S, 'you'), x = b.third, y = b.a === 'you' ? b.b : b.a;
+  // Give the third wrestler a choice even in a year when the two became friends.
+  S.like[x].you = S.like[y].you = 0;
+  S.receipts = S.receipts.filter(r => r.on !== "you");
+  S.favours = S.favours.filter(f => f.to !== "you");
   S.like[x][y] = -3;
   const before = together(S, 'you', x, y);
   S.like[x][y] = 4;

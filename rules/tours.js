@@ -39,6 +39,7 @@ export function join(S, id) {
 export function nextTour(S) {
   S.show++;
   for (const id of JOINS[tourOf(S.show)] || []) join(S, id);
+  if (S.people.apollo) S.people.apollo.loan = S.show + 2;
   Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
   for (const id of seats(S)) {
     const p = S.people[id];
