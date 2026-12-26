@@ -139,13 +139,13 @@ export function book(S) {
     b.lose = b.win === b.a ? b.b : b.a;
   });
   S.nod = null;
-  S.card = { bouts, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!(show.cage || show.collar), collar: !!show.collar, mine: show.mine };
+  S.card = { bouts, falls: !!show.falls, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!(show.cage || show.collar), collar: !!show.collar, mine: show.mine };
   S.bribe = null;
   return S.card;
 }
 export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === id);
 // What sort of match somebody's in. If the belt's vacant, whoever's fighting for it does that one against one.
-export const kindOf = (S, id) => { const b = boutOf(S, id); return (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
+export const kindOf = (S, id) => { const b = boutOf(S, id); return b?.title && S.card.falls ? 'falls' : (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
 export const rival = (b, id) => (b.a === id ? b.b : b.a);
 export function flip(b) {
   if (b.contract) throw new Error('It’s in the contract');

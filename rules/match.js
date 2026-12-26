@@ -7,6 +7,7 @@ import { endings, fightOdds } from './endings.js';
 import { last } from './last.js';
 import { collared, shut } from './special.js';
 import { jacks, land, lean, putOut } from './jacks.js';
+import { fall, market, outside, score } from './falls.js';
 import { fourth, pull } from './rope.js';
 import { blind, corner, pair, pickMate, square } from './tag.js';
 import { COLLAR, ROPE, SHOWS, T, tourOf } from './table.js';
@@ -27,7 +28,7 @@ export function startMatch(S, id) {
   const x = rival(b, id);
   for (const who of [id, x]) wrestleHurt(S, who);
   const p = me(S);
-  const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: kindOf(S, id) });
+  const m = (S.match = { id, x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: kindOf(S, id) });
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
   m.meter += (memory(S, id)?.n || 0) + crowd(S, rival(b, x));
   m.clean = !!promised(S, x, id, 'clean') || !!promised(S, id, x, 'clean');
@@ -39,6 +40,10 @@ export function startMatch(S, id) {
   // If there's nobody to make up the four, it's an ordinary match.
   if (m.kind === 'tag' && !pair(S, id)) m.kind = null;
   if (m.kind !== 'tag') ring(S, id);
+  if (m.kind === 'falls') {
+    m.pins = [];
+    m.phase = 'firstFall';
+  }
 }
 export function ring(S, id) {
   const m = S.match, on = (r) => [r.a, r.b].includes(id) && [r.a, r.b].includes(m.x), was = S.results.findLast(on);
@@ -80,6 +85,7 @@ export function kit(S) {
 }
 // The second half, and what's in front of you.
 function opening(S, up) {
+  if (S.match.kind === 'anywhere') return market(S, S.match.id);
   if (S.match.kind === 'rope') return corners(S);
   add(S, 'open', { id: (S.match.open = nextOpening(S, up, caged(S))) });
   S.match.phase = 'two';
@@ -97,7 +103,7 @@ function middle(S) {
   add(S, m.phase, m.kind === 'tag' ? { about: m.mate } : {});
 }
 // And its own answers, which finish with whatever comes next.
-const OWN = { pick: pickMate, floor: land, corner, rope: pull };
+const OWN = { market: outside, firstFall: fall, secondFall: fall, pick: pickMate, floor: land, corner, rope: pull };
 export const second = opening;
 // Something that they do, and that you've got to answer. You won't see the same one twice until you've seen them all.
 function moment(S) {
@@ -118,13 +124,14 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
+export const noDQ = S => caged(S) || ['rope', 'anywhere', 'falls'].includes(S.match.kind);
 export const caged = (S) => shut(S, S.match.title);
 // The referee's looking, or he isn't.
 function caught(S, dq) {
   S.match.dirty = 1;
   if (me(S).side === 'face') change(S, 'you', 'over', -2);
   const eye = { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (dq - 0.05);
-  if (S.match.kind === 'rope' || caged(S) || S.bribe === 'you' || !chance(S, eye)) return false;
+  if (noDQ(S) || S.bribe === 'you' || !chance(S, eye)) return false;
   add(S, 'caught');
   return true;
 }
@@ -270,6 +277,8 @@ export function end(S, r) {
   const stars = Math.round(clamp(m.meter, 5, 100) / 10) / 2;
   if (m.kind === 'rope' && r.how !== 'stop') fourth(m, r.winner !== m.x);
   m.phase = 'over';
+  if (m.pins) score(S, r);
+  if (m.where) r.where = m.where;
   if (b.win === 'apollo') Object.assign(r, { hands: m.hands || [], absent: m.absent || [], against: m.against });
   m.res = settleBout(S, b, { ...r, stars, kind: m.kind || undefined });
   if (m.kind === 'tag') square(S, m.res);

@@ -25,10 +25,10 @@ export const SHOWS = [
   { town: 'halloway', date: 'Friday 30 March', style: 'power', ref: 'dot', scout: true, big: true, collar: true },
   { town: 'kettle', date: 'Friday 13 July', style: 'ground', ref: 'norris' },
   { town: 'fork', date: 'Saturday 14 July', style: 'power', ref: 'dot' },
-  { town: 'calder', date: 'Tuesday 17 July', style: 'dirty', ref: 'teddy', scout: true },
+  { town: 'calder', date: 'Tuesday 17 July', mine: 'anywhere', style: 'dirty', ref: 'teddy', scout: true },
   { town: 'lakes', date: 'Friday 20 July', style: 'air', ref: 'dot' },
   { town: 'fallow', date: 'Saturday 21 July', style: 'ground', ref: 'norris' },
-  { town: 'halloway', date: 'Friday 27 July', style: 'power', ref: 'norris', scout: true, big: true }
+  { town: 'halloway', date: 'Friday 27 July', falls: true, style: 'power', ref: 'norris', scout: true, big: true }
 ];
 export const YEAR = 24;
 export const TOUR = 6; // shows in each
@@ -115,3 +115,12 @@ export const APOLLO = {
   alone: 0.04, one: 0.3, two: 0.51, edge: 0.12, max: 2, tries: 3,
   yes: 0.62, like: 0.16, show: 0.84, loyal: 0.04, enemy: 0.32, wait: 46
 };
+
+// Noise, the cost to each of you and what a friend or an enemy can add to it.
+export const MARKET = {
+  scales: { pop: 22, body: -8, hit: 9 },
+  ice: { pop: 15, body: -3, hit: 12 },
+  hatch: { pop: 9, body: 7, hit: 2 },
+  hand: 5
+};
+export const FALLS = { press: -8, wait: 5, long: -6, wear: -10, loud: 9, quiet: 3, sweep: 0.27 };

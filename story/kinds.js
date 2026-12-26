@@ -1,4 +1,5 @@
 // The matches that aren't like the others: everybody round the ring, four of you in it, and a bull rope.
+import { FALL_HIT, SPOT } from './falls.js';
 import { counted, quiet } from '../rules/rope.js';
 import { sides } from '../rules/jacks.js';
 import { near } from '../rules/tag.js';
@@ -16,10 +17,10 @@ export function visitor(S, b) {
   if (S.show === 18 && S.champ === 'apollo') return 'Apollo’s last night. He’s giving up the belt in the ring.';
   return '';
 }
-export const KIND = { jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
-export const POSTED = { jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
+export const KIND = { anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
+export const POSTED = { anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
 // What it says across the top of the poster, and how you'd put it to somebody.
-const BILLED = { jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
+const BILLED = { anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
 export function billing(S, id) {
   const b = boutOf(S, id);
   return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : kindOf(S, id)] || ['', ''];
@@ -36,12 +37,15 @@ export function noBelt(S) {
 export function rules(S) {
   const b = boutOf(S, 'you'), k = kindOf(S, 'you');
   if (!b || !k) return '';
+  if (k === 'anywhere') return 'One pin, anywhere in the market. Teddy follows you. No count out and no disqualification.';
+  if (k === 'falls') return 'The first to two pins wins the belt. A minute between falls. No count out or disqualification. The booker’s only picked the winner.';
   if (k === 'jacks') return 'Yours is a lumberjack match. Everybody else is standing round the ring, and if you go out, they put you back. It matters who likes you.';
-  if (k === 'rope') return fill('You and {X} are on a bull rope tonight. Nobody has to be pinned. The first to touch all four corners in a row wins. Nobody’s disqualified.', { X: rival(b, 'you') });
+  if (k === 'rope') return fill('You and {X} are on a bull rope. The first to touch all four corners in a row wins. Stop a run and you both start again.', { X: rival(b, 'you') });
   const c = near(S, 'you');
   return c ? `It’s a tag match, and you get first pick of a partner: ${obj(c.a)} or ${obj(c.b)}.` : '';
 }
 export const KIND_HIT = {
+  ...FALL_HIT,
   floor: ['{X} throws you at the ropes, and you aren’t stopping. You’ve got about a second to pick a side.', 'You’re going over the top. You can see who’s waiting. You’ve just got time to choose.'],
   owed: ['You land at {X}’s feet. {He}’s been carrying that receipt around with {him}. You’re square now, and it hurts.', '{X} helps you up, by the hair. “That’s for before,” {he} says. Then {he} puts you back in.'],
   boots: ['You land by {X}. {He} looks to see where the referee is. Then {he} looks for somewhere soft.', '{X} rolls you back in, and it takes {him} three kicks. One would have done it.'],
@@ -144,6 +148,8 @@ export const ahead = (S) => {
 // And afterwards.
 export function kindResult(r) {
   const mine = r.winner === 'you';
+  if (r.pins) return `${N(r.winner)} beat ${obj(r.loser)} by two falls to ${r.pins.length === 2 ? 'none' : 'one'}.${r.shooter && !r.gave ? ' The last fall was a fight.' : ''}`;
+  if (r.where) return `${N(r.winner)} pinned ${obj(r.loser)} ${SPOT[r.where]}.`;
   if (r.kind === 'rope' && r.how !== 'stop' && r.how !== 'dq') {
     const did = `${N(r.winner)} touched all four corners before ${obj(r.loser)} did.`;
     return did + (!r.shooter || r.gave ? '' : r.quiet && r.shooter === r.winner ? ' It looked like an accident.' : r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} tried to get there first.`);
@@ -163,6 +169,8 @@ export function kindVerdict(r) {
   return '';
 }
 export const KIND_SAID = {
+  anywhere: ['The Courier has filed his report from the fish market. He’s enclosed a claim for shoes.'],
+  falls: ['The Courier stayed for every fall. He missed the last bus.'],
   corner: ['“I counted the corners twice,” says the Courier. “There are four, and somebody had them all.”', 'The Courier thinks that somebody touched something out of turn. He’s drawn a square.'],
   walk: ['“One of them left early,” says the Courier. “I assumed that there was a bus.”', 'The Courier has listed you under Arrivals and Departures.'],
   blind: ['“The wrong man had his arm held up,” says the Courier, “and he didn’t seem to mind.”'],

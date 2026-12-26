@@ -1,7 +1,7 @@
 // Somebody's underneath, and it's up to you. What each of the things that you could do about it comes to.
 import { chance } from './dice.js';
 import { fightOdds, SEES } from './endings.js';
-import { add, caged, end, hurtMe } from './match.js';
+import { add, noDQ, end, hurtMe } from './match.js';
 import { climbOdds } from './special.js';
 import { dash, ROPED } from './rope.js';
 import { handOver, trust, walkOut } from './tag.js';
@@ -104,7 +104,7 @@ export function last(S, k, id) {
   if (k === 'coins') {
     delete p.items.coins;
     add(S, 'coins');
-    if (!caged(S) && S.bribe !== id && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
+    if (!noDQ(S) && S.bribe !== id && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
       add(S, 'caught');
       return end(S, { winner: x, how: 'dq', shooter: id });
     }

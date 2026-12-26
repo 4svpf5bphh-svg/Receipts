@@ -7,7 +7,7 @@ import { replies } from '../rules/approach.js';
 import { news } from '../story/after.js';
 import { approachText } from '../story/office.js';
 import { cap, N, REFS, turn, WHO } from '../story/people.js';
-import { SLOTTED } from '../story/match.js';
+import { slot } from '../story/match.js';
 import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel } from '../story/debts.js';
 import { visitor, freeHand, billing, noBelt, rules } from '../story/kinds.js';
@@ -28,7 +28,7 @@ function poster(S) {
   const who = tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
     : `<div class="bout">${mug('you')}<div><b>${me}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div>`;
   const under = tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${under}</p></div>`;
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
 }
 stages.town = (S) => {
   home();
@@ -45,10 +45,11 @@ stages.town = (S) => {
     rules(S) && [rules(S)],
     noBelt(S) && [noBelt(S)],
     [STYLE[show.style].likes + '.'],
-    [REFS[S.card.ref].line + (kindOf(S, 'you') === 'rope' ? ' ' + freeHand + '.' : '')],
+    [REFS[S.card.ref].line + (['rope', 'anywhere', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
     past?.n && [remembers(past)],
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],
+    S.card.falls && !boutOf(S, 'you').title && ['The main event’s the best of three falls. Two pins for the belt.'],
     S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets away, so it’s whoever’s got more left.' : 'The main event’s in the cage. You can win it by climbing out.'],
     top.title && ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
     due && [`$${due} is due after tonight’s show.${p.terms?.warned && !p.terms.lost && S.bills.some((b) => b.who === 'burden' && b.due <= S.show) ? ' You’ve had your warning.' : ''}`, 1],

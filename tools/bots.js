@@ -17,6 +17,7 @@ import { ear, tellings } from '../rules/stir.js';
 import { TEMPER } from '../seats/temper.js';
 import { floorPop, floors } from '../rules/jacks.js';
 import { corners, trust } from '../rules/tag.js';
+import { choices, routes } from '../rules/falls.js';
 import { pulls } from '../rules/rope.js';
 import { royalChoices } from '../rules/royal.js';
 import { REST, restOff } from '../rules/tours.js';
@@ -138,6 +139,14 @@ export function play(seed, kind, more = {}) {
       if (m.phase === 'over') return { do: 'ok' };
       // Nights that aren't like the others. more.kinds says how to go about them.
       const how = more.kinds || {};
+      if (m.phase === 'market') {
+        const l = routes(S, 'you');
+        return { do: 'round', k: (random ? rnd(r, l) : l.sort((a, b) => b.pop + b.body + b.hit - a.pop - a.body - a.hit)[0]).k };
+      }
+      if (['firstFall', 'secondFall'].includes(m.phase)) {
+        const l = choices(S, 'you');
+        return { do: 'round', k: random ? rnd(r, l) : m.phase === 'firstFall' ? (p.body < 60 ? 'save' : 'press') : l[0] };
+      }
       if (m.phase === 'pick') return { do: 'round', k: random ? rnd(r, m.four) : m.four.slice().sort((a, b) => trust(S, b, 'you') - trust(S, a, 'you'))[how.foe ? 1 : 0] };
       if (m.phase === 'floor') return { do: 'round', k: (random ? rnd(r, floors(S, 'you')) : floors(S, 'you').sort((a, b) => (how.loud ? floorPop(b) - floorPop(a) : a.foes.length * 2 + a.owed.length - a.pals.length - b.foes.length * 2 - b.owed.length + b.pals.length))[0]).k };
       if (m.phase === 'corner') return { do: 'round', k: random ? rnd(r, corners(S, 'you')).k : how.corner || (trust(S, m.mate, 'you') > 0.55 ? 'tag' : 'fight') };

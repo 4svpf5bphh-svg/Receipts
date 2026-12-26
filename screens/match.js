@@ -1,10 +1,11 @@
 // The match. Two rounds of what to show them, and then somebody has to lie down.
+import { board, SPOT } from '../story/falls.js';
 import { MOVES, SLOTS } from '../rules/moves.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
 import { collared } from '../rules/special.js';
 import { COLLAR } from '../rules/table.js';
 import { receipt } from '../rules/state.js';
-import { askText, beat, chained, cost, endingText, entrance, inTen, ready, SLOTTED } from '../story/match.js';
+import { askText, beat, chained, cost, endingText, entrance, inTen, ready, slot } from '../story/match.js';
 import { ahead, freeHand, KIND } from '../story/kinds.js';
 import { MOMENT } from '../story/moments.js';
 import { MOVE, PART } from '../story/moves.js';
@@ -23,10 +24,10 @@ function bars(S) {
   const m = S.match, x = m.x, you = S.people.you, them = S.people[x];
   const bar = (n, c = '') => `<div class="meter ${c}"><i style="width:${Math.max(2, Math.min(100, n))}%"></i></div>`;
   return `<div class="bars">${mug('you')}<div><p class="small">The crowd <span class="stars">${starText(Math.round(Math.min(100, Math.max(5, m.meter)) / 10) / 2)}</span></p>${bar(m.meter)}</div>${mug(x)}</div>
-<div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>` + four(S) + (m.kind === 'rope' ? `<p class="small">${ahead(S)}</p>` : '');
+<div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>` + four(S) + (m.pins ? `<p class="small">${board(m)}</p>` : m.where ? `<p class="small">Teddy’s with you ${SPOT[m.where]}</p>` : '') + (m.kind === 'rope' ? `<p class="small">${ahead(S)}</p>` : '');
 }
 const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop / 7))));
-const seeing = (S) => S.match.kind === 'rope' ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
+const seeing = (S) => ['rope', 'anywhere', 'falls'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
 function answer(S) {
@@ -54,7 +55,7 @@ function moves(S) {
   // With everybody round the ring, you can put them out, and see who's waiting.
   if (m.kind === 'jacks' && m.phase === 'two') list[have.work === m.open ? 2 : 0] = outRow(S, loud);
   if (!m.gave && (receipt(S, 'you', x) || m.stiff)) list.push(row('m', fill('Give {him} one back', { X: x }), 'For real. The boys would understand', 'receipt', { hot: 1 }));
-  return `<div class="head later"><b>${m.phase === 'one' ? 'What do you show them first?' : 'And then?'}</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
+  return `<div class="head later"><b>${m.phase === 'one' ? m.pins ? 'How do you start this fall?' : 'What do you show them first?' : 'And then?'}</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
 }
 function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
@@ -66,7 +67,7 @@ function finish(S) {
 function walkOut(S) {
   place('curtain').then(() => film('curtain-opening'));
   warm(['ring', S.card.collar ? 'collar' : 'cage']);
-  draw(head(SLOTTED[S.match.pos], S.match.title ? 'For the belt' : KIND[S.match.kind] || '') + `<h2>${S.match.mate ? `You and ${obj(S.match.mate)}, against ${obj(S.match.x)} and ${obj(S.match.foe)}` : `You against ${obj(S.match.x)}`}</h2><p class="say">${entrance(S)}</p>` + btn('ring', 'Walk out'), {
+  draw(head(slot(S, S.card.bouts.find(b => [b.a, b.b].includes('you'))), S.match.title ? 'For the belt' : KIND[S.match.kind] || '') + `<h2>${S.match.mate ? `You and ${obj(S.match.mate)}, against ${obj(S.match.x)} and ${obj(S.match.foe)}` : `You against ${obj(S.match.x)}`}</h2><p class="say">${entrance(S)}</p>` + btn('ring', 'Walk out'), {
     ring: () => { view.out = S.show; return stages.match(S); }
   });
 }
@@ -76,7 +77,10 @@ const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' 
 async function act(S, a) {
   const from = S.match.log.length, before = bars(S), sure = ['stay', 'bleed', 'take', 'refuse', 'give'].includes(a.k);
   play(a);
-  if (G.S.match.phase !== 'over') return go();
+  if (G.S.match.phase !== 'over') {
+    if (G.S.match.pins?.length > S.match.pins?.length) await count(G.S, before, from, false);
+    return go();
+  }
   await count(G.S, before, from, sure);
   Object.assign(view, { from, seen: G.S.match.log.length });
   await go();
@@ -87,7 +91,7 @@ stages.match = (S) => {
   const m = S.match, over = m.phase === 'over';
   if (m.phase === 'pick') return pick(S);
   if (m.log.length === 1 && view.out !== S.show) return walkOut(S);
-  place(S.card.cage && m.title ? (S.card.collar ? 'collar' : 'cage') : 'ring');
+  place(m.where ? 'hall-harbour' : S.card.cage && m.title ? (S.card.collar ? 'collar' : 'cage') : 'ring');
   if (view.seen > m.log.length) view.seen = 0;
   const from = view.seen === m.log.length ? view.from || 0 : view.seen;
   const fresh = m.log.slice(from), again = view.seen === m.log.length;
@@ -102,7 +106,7 @@ stages.match = (S) => {
     } else if (fresh.some((e) => ['move', 'receipt', 'myfin', 'theirfin', 'crossfin', 'stiff', 'wrong', 'answer'].includes(e.k))) snd.hit(fresh.some((e) => e.v === 'liked') ? 'big' : 'count');
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
-  draw(bars(S) + beats + (over ? end : m.phase === 'answer' ? answer(S) : ['floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S)), {
+  draw(bars(S) + beats + (over ? end : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S)), {
     m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });
 };

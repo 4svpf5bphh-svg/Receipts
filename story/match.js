@@ -26,6 +26,7 @@ export function beat(S, e) {
   }[e.k];
   // The same thing twice in one match is never told the same way twice.
   const again = S.match.log.filter((o) => o.k === e.k && o.id === e.id), nth = (again[0]?.r || 0) + again.indexOf(e);
+  if (e.k === 'bell' && S.match.kind === 'falls') return f(KIND_HIT.firstFall[0]);
   if (e.k === 'move') {
     const hall = e.v === 'liked' ? LIKED[S.card.style] : e.v === 'seen' ? SEEN : null;
     return f(turn(MOVE[e.id].hit, nth)) + (hall ? ' ' + turn(hall, e.t || 0) : '');
@@ -52,6 +53,7 @@ export const chained = 'It’s a real fight, and it’s whoever has more left in
 export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
 
 export const SLOTTED = ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'];
+export const slot = (S, b) => b.pos === 3 && S.card.bouts.indexOf(b) === 4 ? 'Fifth match' : SLOTTED[b.pos];
 export function entrance(S) {
   const p = S.people.you;
   return turn(ENTRANCE[p.side][p.over < 35 ? 0 : p.over < 60 ? 1 : 2], S.show);

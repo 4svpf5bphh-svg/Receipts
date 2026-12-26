@@ -2,7 +2,7 @@
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
-import { CAGE, ROPE, seats, SHOWS, STIR, T } from './table.js';
+import { CAGE, FALLS, ROPE, seats, SHOWS, STIR, T } from './table.js';
 import { MOVES } from './moves.js';
 import { STRAIN, TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm, wrestleHurt } from './state.js';
@@ -109,7 +109,13 @@ export function simulate(S, b) {
   else if (S.plans[L] === 'shoot') {
     const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
-  } else if (b.title && !b.contract && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+  } else if (b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+  if (b.title && S.card.falls) {
+    const other = rival(b, r.winner);
+    r.kind = 'falls';
+    r.pins = chance(S, FALLS.sweep) ? [r.winner, r.winner] : [other, r.winner, r.winner];
+    for (const id of [W, L]) change(S, id, 'body', FALLS.long);
+  }
   const m = (work(W) * effort(S, W) + work(L)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);

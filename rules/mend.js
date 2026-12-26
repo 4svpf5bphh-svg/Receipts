@@ -3,6 +3,10 @@ import { boutOf, rival, tagNight } from './booker.js';
 
 export function mend(S) {
   const m = S.match;
+  if (m?.kind === 'tag' && m.phase === 'two') {
+    const tag = m.log.findIndex(e => e.k === 'tag');
+    if (tag >= 0 && m.log[tag + 1]?.k !== 'backin') m.log.splice(tag + 1, 0, { k: 'backin', about: m.mate });
+  }
   if (m?.kind === 'rope' && !m.run) {
     const done = ['cover', 'gift', 'under', 'over'].includes(m.phase);
     m.drag = m.sly || m.lead < 0 ? 1 : m.lead > 0 ? 0 : null;
