@@ -16,6 +16,7 @@ export function beat(S, e) {
   const scrap = scrapBeat(e);
   if (scrap) return scrap;
   if (S.match.kind === 'barn' && e.k === 'bled') return 'There’s blood on your forehead. Teddy checks your eyes.';
+  if (S.match.kind === 'barn' && e.k === 'myfin' && !S.fin && e.id === 'sleeper') return fill('You put the Sleeper on. As {X} goes slack, you let go and cover {him}.', { X: S.match.x });
   if (S.match.kind === 'barn' && e.k === 'myfin' && !S.fin && e.id === 'backslide') return fill('You hook both arms. Backslide. {X}’s shoulders are down.', { X: S.match.x });
   const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
   const f = (t) => fill(inKind(S, t, e.n).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());

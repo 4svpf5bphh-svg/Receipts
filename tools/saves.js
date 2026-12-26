@@ -61,9 +61,9 @@ for (let seed = 1; seed <= 14; seed++) {
   const resume = open(JSON.stringify(last));
   assert.equal(resume.champ, null);
   assert.equal(resume.returned, 18);
-  const finish = play(seed, kind, { resume, shows: 24 });
-  assert.equal(finish.show, 24);
-  assert.ok(finish.year.winner);
+  const finished = play(seed, kind, { resume, shows: 24 });
+  assert.equal(finished.show, 24);
+  assert.ok(finished.year.winner);
   vacant++;
 }
 console.log(total, 'saves and', vacant, 'handbacks finished');

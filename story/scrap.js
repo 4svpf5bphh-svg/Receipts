@@ -28,10 +28,10 @@ export const SCRAP = {
   stoodBy: ['{X} gives you the nod. Between you, you send {T} hard into the corner.'],
   doubleCross: ['{X} gives you the nod you agreed on. Then {he} holds your arms for {T}.'],
   double: ['They send you over backwards. You roll to the ropes.', 'They lift you between them. You land on your back. They’re already looking at each other.'],
-  loose: ['{X} catches {T} coming off the ropes. A slam. {He}’s going for the cover.', '{T} goes for a dropkick. {X} steps back. Now {he}’s reaching for a leg.', '{X} takes {T} over the hip. Norris drops to his knees beside them.'],
+  loose: ['{X} catches {T} coming off the ropes. A slam. The boards lift at the other end.', '{T} goes for a dropkick. {X} steps back. Now {he}’s reaching for a leg.', '{X} takes {T} over the hip. Norris drops to his knees beside them.'],
   snatch: ['You shoulder {X} aside.', 'You pull {X} away by the ankle and take {his} place.'],
   backUp: ['All three of you get up. Two heads knock together. Norris gets down on one knee.'],
-  sendOut: ['You pitch {X} through the ropes and take {T} over with a handful of tights.'],
+  sendOut: ['You pitch {X} through the ropes and roll {T} backwards over your knee.'],
   fallInThree: ['One. Two. Three. Norris calls for the bell.']
 };
 export function scrapBeat(e) {
