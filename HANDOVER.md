@@ -9,6 +9,8 @@
 - `screens/`: what you see and hear. `music.js` plays the theme and the loop in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night.
 - `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
 - `rules/tours.js`: the gap between tours, towns that remember, and turning. `rules/spring.js` and `story/spring.js`: the road in spring.
+- `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
+- `story/eve.js`: the last page of every night (the `eve` stage), the race, and what went on behind your back. The next show is booked before that page is shown, so that what it says is true.
 - `spec/1-rules.md`: the rules on one page.
 
 ## Running it
@@ -18,9 +20,9 @@
 - `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
 
 ## What the measurements say
-200 tours of each. In winter, somebody who goes for the belt gets a shot in 90% of tours and wins it in 69%, and holds it for 1.2 nights. Somebody who mostly presses what's lit up: 47%, 42% and 0.5. Somebody who does nothing: 9% and 1%.
+200 tours of each. In winter, somebody who goes for the belt gets a shot in 84% of tours and wins it in 66%, and holds it for 1.1 nights. Somebody who mostly presses what's lit up: 49%, 37% and 0.5. Somebody who does nothing: 7% and 2%.
 
-In spring, carrying on from the winter that they had: 98%, 90% and 3.6 nights; 93%, 84% and 2.2; 16%, 8% and 0.1. The belt changes hands two to four times. So by spring the race is about keeping it, not getting it. The first version of spring had good players holding it nearly every night, and the section of the rules called “What stops it running away with itself” is what fixed that. Summer will need checking for the same thing.
+In spring, carrying on from the winter that they had: 99%, 87% and 3.6 nights; 92%, 77% and 1.9; 25%, 11% and 0.1. The belt changes hands two to four times. Doing nothing but call the champion out gets a shot by show 4 in 4% of winters or fewer; it used to be 40%. So by spring the race is about keeping it, not getting it. The first version of spring had good players holding it nearly every night, and the section of the rules called “What stops it running away with itself” is what fixed that. Summer will need checking for the same thing.
 
 ## Adding to the matches
 What the others do in the middle of a match is in `rules/moments.js` (numbers) and `story/moments.js` (words), in the same order. A test checks that they match. More of those is the cheapest way to make matches less alike.

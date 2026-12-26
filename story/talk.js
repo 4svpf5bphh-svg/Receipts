@@ -18,10 +18,10 @@ export function label(S, x, o) {
     clean: ['Look after each other tonight', 'Less chance that anybody’s hurt. ' + o2],
     learn: [o.move && 'Learn ' + MOVE[o.move]?.the, o2],
     none: ['Nothing to talk about tonight', 'You’ve asked {him} already'],
-    shot: ['Ask for a shot at the belt', '{He} can pick who {he} faces. ' + o2],
+    shot: ['Ask for a shot at the belt', 'If {he} keeps it, you’re next. ' + o2],
     word: ['Get a word in with the booker', o2],
     rib: ['Play a rib on {him}', 'The boys like it. {X} might not'],
-    callout: ['Call {him} out', 'You’ll be booked against {him} next show'],
+    callout: ['Call {him} out', 'You’ll get {him}, as soon as the booker can spare {him}'],
     challenge: ['Challenge {him} for the belt', 'In front of everybody. It moves you up the line'],
     bury: ['Run {him} down to the booker', '{He}’ll drop down the line. {He} might hear about it'],
     repay: ['Pay {him} back $' + o.n, o.off ? 'You owe {him} $' + o.n + ', and you’re short' : 'You owe {him} $' + o.n],
@@ -44,7 +44,7 @@ export function regard(S, x) {
   const n = S.like[x].you;
   return n >= 4 ? 'Would walk through a wall for you' : n >= 2 ? 'Likes you' : n >= 1 ? 'Thinks you’re all right' : n > -1 ? 'Hasn’t made up {his} mind about you' : n > -3 ? 'Doesn’t trust you' : 'Can’t stand you';
 }
-const WHY = {
+export const WHY = {
   buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
   favour: 'you wouldn’t pay {him} back a favour', road: 'of what happened on the road', court: 'of what you said in court', told: 'you told on {him}', money: 'of money', turn: 'you turned on {him}, in front of everybody'
 };
@@ -87,7 +87,7 @@ export function outcome(S, s) {
     const then = {
       clean: 'You’ll look after each other tonight.', stay: '{He} has promised to stay down.', pledge: 'You’ve promised to stay down. If you do, {he}’ll owe you one.',
       lie: '{He}’s booked to win, and {he} has promised to lie down. You’ll owe {him} for it.', word: '{He} goes and finds the booker. You can hear your name through the door.',
-      shot: '{He} tells the booker that you’re next.', borrow: '${n}. You’ll have to give it back.'
+      shot: '{He} tells the booker that you’re next. It’s as good as done, for as long as {he}’s got the belt.', borrow: '${n}. You’ll have to give it back.'
     }[s.k];
     return [says(x, 'yes', r), f(then)];
   }

@@ -15,12 +15,12 @@ const none = '<p class="dim">There’s no time left before the bell.</p>';
 export function booker(S) {
   place('office');
   draw(back('Everybody', 'home') + face('office', `<h3>The booker</h3><p class="say">${turn(bookerHello, S.show)}</p>`) +
-    `<div class="list">${bookerOffers(S).map((o) => row('k', ...bookerLabel(o), o.k, { hot: o.hot, off: !S.time })).join('')}</div>` + (S.time ? '' : none), { home, k: (k) => did({ do: 'booker', k }) }, 'full');
+    `<div class="list">${bookerOffers(S).map((o) => row('k', ...bookerLabel(o), o.k, { hot: o.hot, off: !S.time || o.off })).join('')}</div>` + (S.time ? '' : none), { home, k: (k) => did({ do: 'booker', k }) }, 'full');
 }
 export function mic(S) {
   place('microphone');
   draw(back('Everybody', 'home') + `<h2>The microphone</h2>` + ps(['There’s a man with a tape recorder, and two hundred people looking for their seats. You’ve got a minute.'], 'say') +
-    `<div class="list">${micOffers(S).map((o) => row('k', ...micLabel(S, o), o.k, { hot: o.hot, off: !S.time })).join('')}</div>` + (S.time ? '' : none), { home, k: (k) => did({ do: 'mic', k }) });
+    `<div class="list">${micOffers(S).map((o) => row('k', ...micLabel(S, o), o.k, { hot: o.hot, off: !S.time || o.off })).join('')}</div>` + (!S.time ? none : S.did?.mic ? '<p class="dim">You’ve had your minute. He’s wound the tape back.</p>' : ''), { home, k: (k) => did({ do: 'mic', k }) });
 }
 export function ref(S) {
   place('locker');

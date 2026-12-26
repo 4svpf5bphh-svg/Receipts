@@ -5,9 +5,10 @@ import { MOMENTS } from './moments.js';
 import { SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
-  accuse, both, change, even, grudge, injure, isHurt, log, me, odds, oweFavour, power, promised, receipt, warm
+  accuse, both, careless, change, even, grudge, injure, isHurt, log, me, odds, oweFavour, power, promised, receipt, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
+import { callers } from './callers.js';
 import { settleBout } from './result.js';
 import { memory } from './tours.js';
 import { keeps } from '../seats/mind.js';
@@ -24,10 +25,10 @@ export function startMatch(S) {
   // Somebody with a receipt on you will use it, unless they gave their word.
   const angry = receipt(S, x, 'you') || S.like[x].you <= -3;
   m.stiffs = angry && !(promised(S, x, 'you', 'clean') && keeps(S, x)) && chance(S, 0.8);
-  m.reckless = TEMPER[x].reckless || 0;
+  m.reckless = careless(S, x);
   add(S, 'bell');
 }
-function add(S, k, more = {}) {
+export function add(S, k, more = {}) {
   S.match.log.push({ k, r: Math.floor(roll(S) * 1000), ...more });
 }
 // How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
@@ -79,12 +80,14 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
+// Only the main event's in the cage. Everybody else can still be thrown out.
+const caged = (S) => S.card.cage && S.match.title;
 // The referee's looking, or he isn't.
 function caught(S, dq) {
   S.match.dirty = 1;
   if (me(S).side === 'face') change(S, 'you', 'over', -2);
   const eye = { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (dq - 0.05);
-  if (S.card.cage || S.bribe === 'you' || !chance(S, eye)) return false;
+  if (caged(S) || S.bribe === 'you' || !chance(S, eye)) return false;
   add(S, 'caught');
   return true;
 }
@@ -111,7 +114,7 @@ function answer(S, k) {
   m.phase = 'two';
 }
 function tooHurt(S) {
-  if (S.card.ref !== 'dot' || S.card.cage || me(S).body >= 12) return false;
+  if (S.card.ref !== 'dot' || caged(S) || me(S).body >= 12) return false;
   add(S, 'stopped');
   return true;
 }
@@ -186,6 +189,7 @@ export function round(S, k) {
 function finish(S) {
   const m = S.match, b = boutOf(S, 'you');
   m.plan = S.plans[m.x];
+  if (!caged(S)) callers(S, b);
   if (m.booked === 'win') {
     m.phase = 'cover';
     const id = me(S).slots.fin, v = preview(S, id);
@@ -209,8 +213,10 @@ function finish(S) {
 const edge = (S) => SLOTS.reduce((t, k) => t + Math.max(...(k === 'fin' ? [me(S).slots.fin] : [...me(S).moves, ...BASICS].filter((id) => MOVES[id].slot === k)).map((id) => MOVES[id].edge)), 0) * 0.55;
 export function fightOdds(S, extra = 0) {
   const x = S.match.x;
-  return odds(power(S, 'you') + edge(S) + extra - (me(S).marks.times || 0) * T.ready + (S.bribe === 'you' ? 10 : 0), power(S, x) + work(x) * 0.5 + T.hungry[tourOf(S.show) - 1] * 0.75 + (S.bribe === x ? 10 : 0));
+  return odds(power(S, 'you') + edge(S) + extra - (me(S).marks.times || 0) * T.ready + (S.bribe === 'you' ? 10 : 0) + (S.match.hand || 0), power(S, x) + work(x) * 0.5 + T.hungry[tourOf(S.show) - 1] * 0.75 + (S.bribe === x ? 10 : 0));
 }
+// How often each of them would see a chair.
+const SEES = { norris: 1, dot: 0.8, teddy: 0.4 };
 // What you can do at the end. Each one says what it would mean, and the odds if it turns into a fight.
 export function endings(S) {
   const m = S.match, p = me(S), champ = m.title && S.champ === 'you';
@@ -220,7 +226,7 @@ export function endings(S) {
   const list = [{ k: 'stay' }, { k: 'kick', p: fightOdds(S) }];
   if (p.items.coins) list.push({ k: 'coins', p: fightOdds(S, 18) });
   if (p.items.razor) list.push({ k: 'bleed' });
-  if (champ && !S.card.cage) list.push({ k: 'dq' });
+  if (champ && !caged(S)) list.push({ k: 'dq', p: SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
   return list;
 }
 export function last(S, k) {
@@ -274,8 +280,7 @@ export function last(S, k) {
   }
   if (k === 'dq') {
     // He has to see it.
-    const sees = { norris: 1, dot: 0.75, teddy: 0.35 }[S.card.ref];
-    if (chance(S, sees)) {
+    if (chance(S, SEES[S.card.ref])) {
       add(S, 'thrown');
       m.meter -= 8;
       return end(S, { winner: x, how: 'dq', shooter: 'you' });
@@ -287,7 +292,7 @@ export function last(S, k) {
   if (k === 'coins') {
     delete p.items.coins;
     add(S, 'coins');
-    if (!S.card.cage && S.bribe !== 'you' && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
+    if (!caged(S) && S.bribe !== 'you' && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
       add(S, 'caught');
       return end(S, { winner: x, how: 'dq', shooter: 'you' });
     }

@@ -80,20 +80,29 @@ export function spend(S, from, to) {
 }
 // A receipt: `by` has it, and it's `on` somebody.
 export const receipt = (S, by, on) => S.receipts.find((r) => r.by === by && r.on === on);
-export function grudge(S, by, on, why) {
+export function grudge(S, by, on, why, n) {
   if (by === on) return;
   warm(S, by, on, -2);
-  if (!receipt(S, by, on)) S.receipts.push({ by, on, why, show: S.show });
+  if (!receipt(S, by, on)) S.receipts.push({ by, on, why, show: S.show, n });
 }
 export function even(S, by, on) {
   S.receipts = S.receipts.filter((r) => !(r.by === by && r.on === on));
 }
 export const promised = (S, by, to, k) => S.promises.find((p) => p.show === S.show && p.by === by && p.to === to && (!k || p.k === k));
-export const promise = (S, by, to, k) => { if (!promised(S, by, to, k)) S.promises.push({ show: S.show, by, to, k }); };
+// Saying that you'll lie down takes the place of anything else that the two of you had said about the finish. n is what it cost.
+export const promise = (S, by, to, k, n) => {
+  if (promised(S, by, to, k)) return;
+  if (k === 'lie') S.promises = S.promises.filter((p) => !(p.show === S.show && p.k === 'stay' && [p.by, p.to].includes(by) && [p.by, p.to].includes(to)));
+  S.promises.push({ show: S.show, by, to, k, n });
+};
 export const accuse = (S, who, k, by, weight) => { S.charges.push({ show: S.show, who, k, by, weight }); };
 
 export const fit = (S, id) => !S.people[id].out && (id === 'you' || S.people[id].body >= T.doctor);
 export const isHurt = (S, id, part) => (S.people[id].hurt[part] || 0) > 0;
+// Somebody who's booked to win tonight has said that they'll lie down. After that, there's nothing left to ask for.
+export const settled = (S, b) => !!promised(S, b.win, b.lose, 'lie');
+// Chip hurts people. He does it less if somebody has shown him how to fall.
+export const careless = (S, id) => (TEMPER[id]?.reckless || 0) * (S.people[id].taught ? 0.35 : 1);
 export function injure(S, id, part, n = 2) {
   const p = S.people[id];
   if (part === 'knees' && p.items.boots) n = 1;

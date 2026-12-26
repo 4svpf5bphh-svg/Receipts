@@ -38,10 +38,10 @@ export function join(S, id) {
 export function nextTour(S) {
   S.show++;
   for (const id of JOINS[tourOf(S.show)] || []) join(S, id);
-  Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
+  Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
   for (const id of seats(S)) {
     const p = S.people[id];
-    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, used: {}, marks: {}, out: 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
+    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
   // Seven weeks is a long time. Everybody goes back towards the middle, and the ones with a name go back towards the name.
   for (const id of seats(S).filter((x) => !TEMPER[x])) for (const [k, [to, by]] of Object.entries(T.fade)) S.people[id][k] = Math.round(S.people[id][k] + (to - S.people[id][k]) * by);

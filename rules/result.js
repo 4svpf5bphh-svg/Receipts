@@ -1,8 +1,8 @@
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
 import { chance, clamp, pick, roll } from './dice.js';
-import { SHOWS, T } from './table.js';
+import { seats, SHOWS, T } from './table.js';
 import { TEMPER } from '../seats/temper.js';
-import { accuse, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
+import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
 import { rival } from './booker.js';
 import { keeps } from '../seats/mind.js';
 import { memory } from './tours.js';
@@ -50,7 +50,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
   }
   if (promised(S, b.win, b.lose, 'lie') && winner === b.win) {
     // Gave their word that they'd lie down, and didn't.
-    grudge(S, b.lose, b.win, 'lie');
+    grudge(S, b.lose, b.win, 'lie', promised(S, b.win, b.lose, 'lie').n);
     accuse(S, b.win, 'word', b.lose, 2);
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
@@ -62,6 +62,8 @@ export function crown(S, id, from, how, vacant) {
   if (!vacant && how === 'pin') S.people[from].marks.rematch = S.show + 3;
   if (S.champ) delete S.people[S.champ].marks.stood;
   delete S.people[id].marks.stood;
+  // A shot that the old champion had promised went with the belt.
+  for (const x of seats(S)) delete S.people[x].marks.said;
   S.champ = id;
   S.run = 0;
   S.wonAt = S.show;
@@ -80,7 +82,7 @@ export function simulate(S, b) {
   const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);
-    if (TEMPER[id].reckless && chance(S, TEMPER[id].reckless)) {
+    if (careless(S, id) && chance(S, careless(S, id))) {
       injure(S, o, pick(S, ['back', 'knees', 'neck']));
       grudge(S, o, id, 'hurt');
       accuse(S, id, 'reckless', o, 2);

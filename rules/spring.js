@@ -31,7 +31,7 @@ export const SPRING = {
     { fx: { over: 1, cash: 6 } }
   ] },
   quiz: { tour: 2, where: ['bar'], choices: [
-    { odds: 0.55, win: { cash: 18, word: 3 }, lose: { cash: -5, burn: -3 } },
+    { need: 5, odds: 0.55, win: { cash: 18, word: 3 }, lose: { cash: -5, burn: -3 } },
     { fx: { burn: -7, word: 1 } }
   ] },
   wedding: { tour: 2, where: ['car'], choices: [

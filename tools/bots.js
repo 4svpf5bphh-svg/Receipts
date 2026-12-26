@@ -1,7 +1,8 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
 import { act, newGame, offers } from '../rules/flow.js';
 import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
-import { REPLIES } from '../rules/approach.js';
+import { replies } from '../rules/approach.js';
+import { road } from '../rules/later.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/night.js';
 import { SCENES } from '../rules/scenes.js';
@@ -18,8 +19,8 @@ function acts(S) {
   const list = [], p = me(S);
   if (S.time > 0) {
     for (const x of npcs(S)) for (const [g, l] of Object.entries(offers(S, x))) for (const o of l) if (!o.off && o.k !== 'callin') list.push({ do: 'talk', who: x, k: o.k, g, o });
-    for (const o of bookerOffers(S)) list.push({ do: 'booker', k: o.k, o });
-    for (const o of micOffers(S)) list.push({ do: 'mic', k: o.k, o });
+    for (const o of bookerOffers(S)) if (!o.off) list.push({ do: 'booker', k: o.k, o });
+    for (const o of micOffers(S)) if (!o.off) list.push({ do: 'mic', k: o.k, o });
     if (S.card.ref !== 'teddy' || p.cash >= 15) list.push({ do: 'ref' });
   }
   return list;
@@ -83,7 +84,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'aim') return { do: 'keep', i: random ? Math.floor(r() * 2) : 0 };
     if (S.stage === 'doctor') return p.cash >= T.pill.cost && r() < 0.5 ? { do: 'pill' } : r() < 0.7 ? { do: 'strap' } : { do: 'out' };
     if (S.stage === 'town') return { do: 'in' };
-    if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, REPLIES[S.asks.k]) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : REPLIES[S.asks.k][0] };
+    if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
       if (!random && kind !== 'idle') {
         for (const it of ['tape', 'robe', 'boots']) if (p.cash > GOODS[it].price + 45 && !p.items[it]) return { do: 'buy', item: it };
@@ -124,7 +125,7 @@ export function play(seed, kind, more = {}) {
       const n = S.night;
       if (n.step === 'where') return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= T.cost[k])) : p.cash < 25 ? 'car' : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
       if (n.step === 'ride') return { do: 'ride', who: random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
-      if (n.step === 'scene') return { do: 'scene', i: Math.floor(r() * SCENES[n.scene].choices.length) };
+      if (n.step === 'scene') return { do: 'scene', i: rnd(r, SCENES[n.scene].choices.map((_, i) => i).filter((i) => !road(S, SCENES[n.scene].choices[i]))) };
       return { do: 'ok' };
     }
     return { do: 'ok' };

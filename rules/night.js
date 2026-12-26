@@ -1,8 +1,9 @@
 // After the bell: getting paid, the people you owe, where you sleep, who you ride with, and what happens on the way.
 import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
 import { firstOf, npcs, SHOWS, T, tourOf } from './table.js';
+import { dueBack, fits, road, short } from './later.js';
 import {
-  accuse, both, change, grudge, injure, log, me, oweFavour, receipt
+  accuse, both, change, debt, even, grudge, injure, log, me, oweFavour, receipt, settle
 } from './state.js';
 import { overnight, whereTonight } from '../seats/mind.js';
 import { SCENES } from './scenes.js';
@@ -79,7 +80,7 @@ export function payBill(S, k) {
 }
 
 export function openNight(S) {
-  S.night = { ...whereTonight(S), step: 'where' };
+  S.night = { ...whereTonight(S), id: 'you', step: 'where' };
 }
 // How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
 export function wakeUp(S, k) {
@@ -102,18 +103,24 @@ export function sleep(S, k) {
   }
   // Three of them have room. Somebody from the bar offers first.
   const pool = shuffle(S, npcs(S).filter((x) => !S.people[x].out && !(receipt(S, x, 'you') && S.like[x].you < -1)));
-  const first = pool.filter((x) => n.with?.includes(x) || S.like[x].you >= 2);
+  const first = pool.filter((x) => n.with?.includes(x) || S.like[x].you >= 2 || dueBack(S, { ...n, mate: x }).length);
   n.rides = [...new Set([...first, ...pool])].slice(0, 3);
+  // And now and then the only seat left is next to somebody who can't stand you.
+  const foe = npcs(S).find((x) => !S.people[x].out && !pool.includes(x));
+  if (foe && chance(S, 0.5)) n.rides[Math.min(2, n.rides.length)] = foe;
   n.step = 'ride';
 }
 export const crossed = (S, x) => S.people[x].side !== me(S).side;
 export function ride(S, x) {
-  const n = S.night;
+  const n = S.night, id = (n.id ??= 'you');
   n.mate = x === 'alone' ? null : x;
-  change(S, 'you', 'cash', -(n.mate ? T.petrol : T.petrol * 2));
+  // No money for petrol means that somebody else pays, or that you push.
+  const broke = short(S, n.mate);
+  if (broke && !n.mate) change(S, id, 'body', -6);
+  change(S, id, 'cash', -(n.mate ? T.petrol : T.petrol * 2));
   if (n.mate) {
-    both(S, 'you', x, 1);
-    change(S, 'you', 'burn', -2);
+    if (!broke) both(S, id, x, 1);
+    change(S, id, 'burn', -2);
   }
   n.scene = choose(S);
   if (SCENES[n.scene].who && SCENES[n.scene].who !== 'mate') n.cast = SCENES[n.scene].who;
@@ -124,32 +131,26 @@ export function ride(S, x) {
 function choose(S) {
   const n = S.night, m = n.mate;
   const risky = (m && crossed(S, m)) || (n.where === 'bar' && n.with.some((x) => crossed(S, x)));
-  const fits = (k) => {
-    const s = SCENES[k];
-    if (s.tour && s.tour !== tourOf(S.show)) return false;
-    if (S.seen.includes(k) || (s.when && !s.when(S, n))) return false;
-    if (s.where && !s.where.includes(n.where)) return false;
-    if (s.mate && m !== s.mate) return false;
-    if (s.who && s.who !== 'mate' && (s.who === m) !== !!s.inCar) return false;
-    if (s.pair && !m) return false;
-    return true;
-  };
-  const seen = Object.keys(SCENES).filter((k) => SCENES[k].kayfabe && fits(k));
+  const all = Object.keys(SCENES).filter((k) => fits(S, n, k)), list = all.filter((k) => !SCENES[k].kayfabe);
+  const seen = all.filter((k) => SCENES[k].kayfabe);
   if (risky && seen.length && chance(S, 0.42)) return pick(S, seen);
-  const list = Object.keys(SCENES).filter((k) => !SCENES[k].kayfabe && fits(k));
-  // The ones about whoever is in the car come first, then the ones about where you slept.
-  const near = list.filter((k) => SCENES[k].mate || SCENES[k].where);
-  return near.length && chance(S, 0.7) ? pick(S, near) : list.length ? pick(S, list) : 'quiet';
+  // Something that you started comes back first. Then whatever's between you and whoever is in the car.
+  const back = dueBack(S, n), between = list.filter((k) => SCENES[k].between);
+  if (back.length && chance(S, 0.75)) return pick(S, back);
+  if (between.length && chance(S, 0.45)) return pick(S, between);
+  // Then the ones about them, and the ones about where you slept.
+  const rest = list.filter((k) => !SCENES[k].between), near = rest.filter((k) => SCENES[k].mate || SCENES[k].where);
+  return near.length && chance(S, 0.7) ? pick(S, near) : rest.length ? pick(S, rest) : 'quiet';
 }
 export function scene(S, i) {
   const n = S.night, s = SCENES[n.scene], c = s.choices[i];
+  if (road(S, c)) throw new Error('You can’t afford that');
   const lucky = c.odds === undefined ? null : chance(S, c.odds);
   const fx = { ...c.fx, ...(lucky === null ? {} : lucky ? c.win : c.lose) };
-  apply(S, fx, n.mate, n);
   n.answer = i;
   n.lucky = lucky;
-  n.step = 'told';
-  log(S, { k: 'scene', scene: n.scene, i });
+  log(S, { k: 'scene', scene: n.scene, i, lucky, mate: n.mate });
+  apply(S, fx, n.mate, n);
 }
 export function apply(S, fx, mate, n = {}) {
   const cast = (x) => (x === 'mate' ? mate : x === 'bar' ? n.with?.[0] : x);
@@ -158,6 +159,18 @@ export function apply(S, fx, mate, n = {}) {
   if (fx.owed && cast(fx.owed)) oweFavour(S, cast(fx.owed), 'you', 'road');
   if (fx.owe && cast(fx.owe)) oweFavour(S, 'you', cast(fx.owe), 'road');
   if (fx.receipt && cast(fx.receipt)) grudge(S, cast(fx.receipt), 'you', 'road');
+  if (fx.even) even(S, cast(fx.even), n.id);
+  // They pay you back what they've got, or you let them off.
+  if (fx.collect || fx.forgive) {
+    const x = cast(fx.collect || fx.forgive), owed = debt(S, x, n.id);
+    if (fx.collect) {
+      change(S, x, 'cash', -owed);
+      change(S, n.id, 'cash', owed);
+    }
+    settle(S, x, n.id);
+  }
+  if (fx.taught) S.people[fx.taught].taught = S.show;
+  if (fx.ask && mate) S.heardFrom = { by: mate, to: n.id };
   if (fx.pills) me(S).pills += fx.pills;
   if (fx.hurt) injure(S, 'you', fx.hurt, 2);
   if (fx.charge) accuse(S, 'you', fx.charge, mate === 'dutch' ? 'birdie' : 'dutch', 2);

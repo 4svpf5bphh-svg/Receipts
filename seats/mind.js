@@ -59,7 +59,10 @@ export function politics(S) {
       const o = pick(S, npcs(S).filter((o) => o !== x && S.like[x][o] >= 0));
       if (o) both(S, x, o, 1);
     }
-    if (act === 'ref' && SHOWS[S.show - 1].ref === 'teddy' && !S.bribe) S.bribe = x;
+    if (act === 'ref' && SHOWS[S.show - 1].ref === 'teddy' && !S.bribe) {
+      S.bribe = x;
+      log(S, { k: 'bent', by: x });
+    }
     if (act === 'bury') {
       const target = rivalOf(S, x, a);
       if (!target) continue;

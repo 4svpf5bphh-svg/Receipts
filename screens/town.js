@@ -2,7 +2,7 @@
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { memory, onTour } from '../rules/tours.js';
 import { boutOf, rival } from '../rules/booker.js';
-import { REPLIES } from '../rules/approach.js';
+import { replies } from '../rules/approach.js';
 import { news } from '../story/after.js';
 import { approachText } from '../story/office.js';
 import { cap, N, REFS, turn, WHO } from '../story/people.js';
@@ -29,7 +29,7 @@ stages.town = (S) => {
   const show = SHOWS[S.show - 1], t = TOWNS[show.town], p = S.people.you, past = memory(S, 'you');
   place(t.art);
   warm(['locker', 'ring']);
-  const due = S.bills.find((b) => b.due === S.show), top = S.card.bouts.at(-1);
+  const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
     [STYLE[show.style].likes + '.'],
     [REFS[S.card.ref].line],
@@ -37,7 +37,7 @@ stages.town = (S) => {
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets thrown out.' : 'The main event’s in the cage. Nobody can get thrown out of a cage.'],
     ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
-    due && [`$${due.n} is due after tonight’s show.`, 1],
+    due && [`$${due} is due after tonight’s show.`, 1],
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
     ...news(S).map((n) => [n])
   ].filter(Boolean).slice(0, 6);
@@ -65,7 +65,7 @@ stages.missed = (S) => {
 stages.approach = (S) => {
   const a = S.asks;
   place(a.who === 'office' ? 'office' : 'locker');
-  draw(`<p class="lab">Somebody wants a word</p>` + face(a.who, `<h3>${WHO[a.who].full}</h3><p class="say">${approachText(S, a, 't')}</p>`, look(S, a.who)) + `<div class="list">${REPLIES[a.k].map((k) => {
+  draw(`<p class="lab">Somebody wants a word</p>` + face(a.who, `<h3>${WHO[a.who].full}</h3><p class="say">${approachText(S, a, 't')}</p>`, look(S, a.who)) + `<div class="list">${replies(S, a).map((k) => {
     const [t, sub] = approachText(S, a, 'a', k);
     return row('r', t, sub, k);
   }).join('')}</div>`, { r: (v) => did({ do: 'reply', v }) });

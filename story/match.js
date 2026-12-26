@@ -1,7 +1,7 @@
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
 import { MOVE, PART } from './moves.js';
 import { MOMENT } from './moments.js';
-import { fill, turn } from './people.js';
+import { cap, fill, N, obj, turn, WHO } from './people.js';
 
 const bell = ['The bell goes. {X} wipes {his} boots, and so do you.', 'The bell goes. There’s a dog under the timekeeper’s table.', 'The bell goes. Somebody shouts your name. It sounds different out here.', 'The bell goes. Somebody’s grandad moves his chair back a foot.'];
 const theirs = {
@@ -38,6 +38,8 @@ export function beat(S, e) {
     three: ['One. Two. Three.', 'One. Two. Three. You hold {him} there for a moment longer than you need to.', 'One. Two. They all shout the last one. Three.'], mythree: ['One. Two. Three. You look at the lights.', 'One. Two. Three. You could have got up. Nobody’s meant to know that.', 'One. Two. Three. {X} pats your arm, where nobody can see it.'],
     ikick: ['One. Two. You get your shoulder up.'], theykick: ['One. Two. {X} kicks out. That wasn’t the plan.'],
     fight: ['It stops looking like a match. The crowd goes quiet, and then it doesn’t.', 'Nobody’s calling it now. The referee’s mouth is open.'],
+    friend: [`There’s somebody at the edge of the ring. It’s ${obj(e.by)}, looking at ${e.by ? WHO[e.by].his : ''} nails. If this goes wrong, you’ve got company.`],
+    collects: [`${N(e.by)}’s at the edge of the ring. ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out, quite neatly. “That’s us straight,” says ${obj(e.by)}.`],
     fightwon: ['You get {him} down, and you keep {him} there. Three.'], fightlost: ['You’ve nothing left. {X} has. Three.'],
     gave: ['You pull {him} on top of you, and stay there. {X} looks at you all the way to three.'],
     refused: ['You shake your head. {X} shrugs, and does it the booker’s way. Three.'],
@@ -58,7 +60,7 @@ export const ending = {
   give: ['Pull {him} on top', 'Let {him} win. The booker won’t like it'], take: ['Cover {him}', 'You win one that you were booked to lose'],
   refuse: ['Shake your head', 'Lose, the way it was booked'], stay: ['Stay down', 'As booked. The booker remembers it'],
   kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'They’ll help, if the referee doesn’t see'],
-  bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'You lose the match, and keep the belt']
+  bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
 export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
 

@@ -51,7 +51,7 @@ export function plead(S, a) {
     warm(S, who, 'you', a === 'guilty' ? 0 : 1);
     return;
   }
-  log(S, { k: 'court', who, by, what: c.k });
+  log(S, { k: 'court', who, by, what: c.k, said: a });
   const poll = (push) => {
     const yes = npcs(S).filter((x) => x !== c.judge && vote(S, x, who, by, push));
     const all = npcs(S).filter((x) => x !== c.judge && x !== who).length;

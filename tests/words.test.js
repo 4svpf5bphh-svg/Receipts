@@ -6,11 +6,15 @@ import { KINDS, play } from '../tools/bots.js';
 import { endings } from '../rules/match.js';
 import { offers } from '../rules/talk.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
-import { REPLIES } from '../rules/approach.js';
+import { replies } from '../rules/approach.js';
+import { behind, billed, raceSays, stake, tally, trouble, waitingThere, when } from '../story/eve.js';
+import { LETTER_MINE, LETTER_OWED, letter } from '../story/back.js';
+import { firstOf } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/night.js';
 import { reason } from '../rules/booker.js';
 import { SCENES } from '../rules/scenes.js';
+import { road } from '../rules/later.js';
 import { MOVES } from '../rules/moves.js';
 import { MOMENTS } from '../rules/moments.js';
 import { MOMENT } from '../story/moments.js';
@@ -48,10 +52,14 @@ function read(S) {
     if (m) ok(remembers(m), 'memory', 130);
   }
   if (S.stage === 'aim') S.aims.forEach((a) => aim(a).forEach((t) => ok(t, 'aim')));
-  if (S.stage === 'end') ok(copyText(S), 'copy', 1500);
+  if (S.stage === 'end') {
+    ok(copyText(S), 'copy', 1500);
+    all(behind(S, firstOf(S.show)).map(([, t]) => t), 'behind');
+  }
+  if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), ...waitingThere(S)], 'eve');
   if (S.stage === 'approach') {
     ok(approachText(S, S.asks, 't'), S.asks.k);
-    for (const k of REPLIES[S.asks.k]) all(approachText(S, S.asks, 'a', k), S.asks.k + '.' + k);
+    for (const k of replies(S, S.asks)) all(approachText(S, S.asks, 'a', k), S.asks.k + '.' + k);
   }
   if (S.stage === 'back') {
     for (const x of npcs(S)) {
@@ -77,7 +85,11 @@ function read(S) {
     if (S.match.res) ok(verdict(S.match.res), 'verdict');
   }
   if (S.stage === 'after') for (const e of S.log.filter((q) => q.k === 'turn')) ok(turned(e), 'turned');
-  if (S.stage === 'after') for (const r of S.results) all([result(S, r), review(r.stars)], 'result');
+  if (S.stage === 'after') {
+    all([tally(S), raceSays(S)], 'race');
+    for (const r of S.results) ok(result(S, r), 'result');
+    for (const r of S.results.filter((q) => [q.a, q.b].includes('you'))) ok(review(S, r), 'review');
+  }
   if (S.stage === 'court') {
     const c = charge(S, S.court);
     all([c.h, c.t], 'charge');
@@ -107,9 +119,13 @@ test('every road story has its answers, and every answer has what comes of it', 
     assert.equal(w.a.length, s.choices.length, k);
     assert.equal(w.o.length, s.choices.length, k);
     s.choices.forEach((c, i) => assert.equal(Array.isArray(w.o[i]), c.odds !== undefined, `${k} answer ${i}`));
-    ok(w.t.replace(/\{\w+\}/g, 'Colt'), k, 330);
+    for (const t of [].concat(w.t)) ok(t.replace(/\{\w+\}/g, 'Colt'), k, 330);
+    assert.ok(s.choices.some((c) => !road({ people: { you: { cash: 0 } } }, c)), k + ' leaves you something to do with no money');
   }
   for (const x of [...NPCS, 'matron']) assert.ok(DRIVE[x].length >= 3);
+});
+test('whatever comes in the post can be read out', () => {
+  for (const t of [...['lie', 'shoot', 'dq', 'hurt', 'turn', 'buried', 'favour', 'told', 'road'].map(letter), LETTER_MINE, LETTER_OWED]) for (const X of ['ox', 'matron']) ok(fill(t, { X }), 'post');
 });
 test('every move and town has a name', () => {
   for (const m in MOVES) assert.ok(MOVE[m].n && MOVE[m].hit.length);

@@ -3,6 +3,7 @@
 // who: it's about them, and they aren't in your car. inCar: they are. tour: only in that one.
 import { me } from './state.js';
 import { SPRING } from './spring.js';
+import { LATER } from './back.js';
 const heel = (S) => me(S).side === 'heel';
 const face = (S) => !heel(S);
 export const SCENES = {
@@ -14,7 +15,7 @@ export const SCENES = {
   police: { kayfabe: 1, pair: 1, choices: [
     { fx: { over: 3, mateBody: -6, body: -2 } },
     { fx: { over: 2, like: { mate: -1 }, office: 1 } },
-    { fx: { cash: -15, over: -3, like: { mate: 2 }, owed: 'mate', charge: 'kayfabe' } }
+    { fine: 1, fx: { cash: -15, over: -3, like: { mate: 2 }, owed: 'mate', charge: 'kayfabe' } }
   ] },
   snap: { kayfabe: 1, where: ['bar'], choices: [
     { fx: { cash: -10 } },
@@ -61,7 +62,7 @@ export const SCENES = {
     { fx: { word: 2, like: { silk: -1 } } }
   ] },
   cards: { where: ['motel', 'bar'], who: 'birdie', choices: [
-    { odds: 0.45, win: { cash: 22, burn: -4 }, lose: { cash: -12, like: { birdie: 1 } } },
+    { need: 12, odds: 0.45, win: { cash: 22, burn: -4 }, lose: { cash: -12, like: { birdie: 1 } } },
     { fx: { like: { colt: 2, birdie: -1 } } }
   ] },
   flask: { tour: 1, where: ['car'], choices: [
@@ -107,7 +108,7 @@ export const SCENES = {
   ] },
   uncle: { mate: 'chip', choices: [
     { fx: { like: { chip: 2 }, office: 4, word: -2 } },
-    { odds: 0.5, win: { like: { chip: 2 }, word: 3 }, lose: { like: { chip: -2 }, office: -6 } }
+    { odds: 0.5, win: { like: { chip: 2 }, word: 3, taught: 'chip' }, lose: { like: { chip: -2 }, office: -6 } }
   ] },
   ice: { tour: 1, who: 'birdie', choices: [
     { fx: { like: { birdie: 1, ox: 2 }, word: 5, burn: -8, body: -4 } },
@@ -160,5 +161,6 @@ export const SCENES = {
     { fx: { office: -5, body: 4 } }
   ] },
   quiet: { choices: [{ fx: { burn: -3 } }] },
-  ...SPRING
+  ...SPRING,
+  ...LATER
 };

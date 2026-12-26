@@ -5,8 +5,8 @@ import { fill, nth, obj, turn, WHO } from './people.js';
 export const bookerHello = ['The booker’s writing in his little black book. He holds up a finger, and finishes the word.', '“Shut the door,” says the booker. “Not from the inside.” Then he laughs, and you’re allowed in.', 'The booker keeps his hat on indoors. He says that it saves time.', '“I was just thinking about you,” says the booker. He’s got a list in front of him. He turns it over.'];
 const ODDS = { yes: 'He’d probably say yes', maybe: 'He might', doubt: 'You’d have to be lucky', no: 'Not a chance yet' };
 export const bookerLabel = (o) => ({
-  belt: ['Ask about the belt', `You’re ${nth(o.n)} in line. Find out what it would take`], finish: ['Ask to win tonight', 'You’re booked to lose. ' + ODDS[o.odds]],
-  cigars: ['Give him the cigars', 'He’ll think a lot more of you'], errand: ['Run an errand for him', 'He’ll like it. The boys won’t'], advance: ['Ask for an advance', `$${o.n} now. $65 back in two shows`]
+  belt: ['Ask about the belt', o.off ? 'You’ve asked him once tonight' : `You’re ${nth(o.n)} in line. Find out what it would take`], finish: ['Ask to win tonight', 'You’re booked to lose. ' + ODDS[o.odds]],
+  cigars: ['Give him the cigars', o.n ? 'He’s had some from you already. It won’t go as far' : 'He’ll think a lot more of you'], errand: ['Run an errand for him', o.off ? 'You’ve run one tonight' : 'He’ll like it. The boys won’t'], advance: ['Ask for an advance', `$${o.n} now. $65 back in two shows`]
 }[o.k]);
 const NEED = {
   next: ['“You’re next,” says the booker. “Don’t break anything.”'], soon: ['The booker looks at the list, and moves something with his pencil. “Soon,” he says. He might mean you.'],
@@ -47,7 +47,17 @@ export const GOOD = {
   coins: ['A roll of coins', 'In your fist, for when you won’t stay down. Works once', 'coins'], cigars: ['Cigars', 'For the booker, or anybody else that you need', 'cigars']
 };
 
+// What they've come about. It depends on what you did.
+const COLLECT = {
+  paid: '{X}’s leaning on your car. “Keep the ${n},” {he} says. “I’ll collect something else.”', lie: '{X}’s leaning on your car. “You gave me your word,” {he} says. “I’ve still got it. I don’t know what to do with it.”',
+  shoot: '{X}’s in your chair. “You were asked to lie down,” {he} says. “It’s not much to ask. My nan does it every afternoon.”', dq: '{X}’s got a chair with {him}. It’s a small one. “I brought this back,” {he} says. “You left it on my night.”',
+  turn: '{X}’s waiting where you’ve got to walk past {him}. “I’d have done it to you,” {he} says. “I’d have told you first.”', favour: '“You remember that you owed me one?” says {X}. “I do. I’ve been telling people.”',
+  told: '“You’ve been talking,” says {X}. {He} sits down next to you, a bit too close. “So I thought that we’d talk.”', hurt: '{X} shows you where it still hurts. {He} makes you press it. “That was you,” {he} says.',
+  buried: '“Worried about me, were you?” says {X}. “That’s what you told the booker. He told me. He does that.”'
+};
 export const APPROACH = {
+  collect: { t: '', a: { pay: ['Give {him} $20', 'It might not be about the money. It helps'], owe: ['“Name it.”', 'You’ll owe {him} a favour, and that’s the end of it'], no: ['“Get on with it, then.”', '{He} won’t say which night'] }, o: { pay: '{X} looks at it for a while before {he} takes it. “That’s for my trouble,” {he} says. “The rest was free.”', owe: '“I will,” says {X}. {He} writes it down, and lets you see {him} do it.', no: '“No,” says {X}. “You won’t see me coming.” {He} holds the door for you.' } },
+  square: { t: '“I still owe you one,” says {X}. “It’s been keeping me up. What do you want doing?”', a: { word: ['“Have a word with the booker.”', 'He’ll think more of you'], corner: ['“Be there at the finish tonight.”', 'If it turns into a real fight, {he}’ll help'], keep: ['“Not tonight.”', '{He}’ll still owe you'] }, o: { word: '{X} goes straight in. You can hear {him} through the wall. You sound marvellous.', corner: '“I’ll be behind the curtain,” says {X}. “Cough if you need me.” You both know that you won’t have time to cough.', keep: '“Right,” says {X}. “I’ll stay awake, then.”' } },
   letme: { t: '“Do us a favour,” says {X}. “Let me have it tonight. There’s ${n} in it.” {He}’s got it in {his} hand already.', a: { yes: ['Take the $25', 'You’ll have promised to lose'], no: ['“I’m booked to win.”', ''] }, o: { yes: '{He} folds your fingers round it. “Nobody needs to know,” says {X}. Everybody will.', no: '{X} puts the money away. {He} counts it first, in case you’d had some.' } },
   easy: { t: '“It’s my night,” says {X}. “You’ve seen the board. I’m not going to have any trouble with you, am I?”', a: { yes: ['“No trouble.”', 'You’ll have promised'], lie: ['“No trouble.” Cross your fingers', 'You’ll have promised, whatever you mean by it'], no: ['“We’ll see.”', ''] }, o: { yes: '{X} breathes out. “Good,” {he} says. “I’ve told my mum.”', lie: '{X} breathes out. “Good,” {he} says. {He} shakes your hand. It’s the other hand that you’ve got behind your back.', no: '{X} looks at you for a while. {He} goes away, and does some press-ups.' } },
   lastnight: { t: '“They want me to give you the belt tonight,” says {X}. “I’m not ready. There’s ${n} here. Let me keep it one more night.”', a: { yes: ['Take the $40', 'You’ll have promised to lose, and {he} keeps the belt'], no: ['“It’s my turn.”', ''] }, o: { yes: '{X} holds on to your arm for a moment. {He}’s still got the belt on, under {his} coat.', no: '“No,” says {X}. “No, I thought that you’d say that.” {He} rubs a mark off the plate with {his} sleeve.' } },
@@ -65,8 +75,8 @@ export const APPROACH = {
   nephew: { t: '“You’re booked to beat my nephew,” says the booker. “The owner’s nephew. Everybody’s nephew.” He takes his glasses off. “I’ve rubbed that out in my head. You see what I’m saying?”', a: { yes: ['“I’ll lie down for him.”', 'He’ll think more of you'], no: ['“It says that I win.”', 'He won’t like it'] }, o: { yes: '“I never asked,” says the booker. He’s delighted.', no: 'He puts his glasses back on. “So it does,” he says.' } }
 };
 export function approachText(S, a, part, key, good) {
-  const d = APPROACH[a.k], f = (t) => fill(t.replaceAll('{BIG}', BIG.short), { X: a.who, T: a.x, n: a.n }).replace(/\{t\}/g, a.x ? WHO[a.x].him : '').replace(/^./, (c) => c.toUpperCase());
-  if (part === 't') return f(d.t);
+  const d = APPROACH[a.k], f = (t) => fill(t.replaceAll('{BIG}', BIG.short), { X: a.who, T: a.x, n: a.k === 'collect' && part === 't' ? a.paid : a.n }).replace(/\{t\}/g, a.x ? WHO[a.x].him : '').replace(/^./, (c) => c.toUpperCase());
+  if (part === 't') return f(a.k === 'collect' ? COLLECT[a.why === 'lie' && a.paid ? 'paid' : a.why] || COLLECT.told : d.t);
   if (part === 'a') return d.a[key].map(f);
   const o = d.o[key];
   return f(Array.isArray(o) ? o[good ? 0 : 1] : o);

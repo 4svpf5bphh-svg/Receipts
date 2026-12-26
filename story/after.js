@@ -19,8 +19,31 @@ export function verdict(r) {
   if (r.winner === 'you') return r.booked === 'you' ? 'You win' : 'You stole it';
   return r.booked === 'you' ? 'You were meant to win' : 'You lose';
 }
-const STARS = [[4.5, '“I shall tell my grandchildren,” says the Courier. He’s twenty-six.'], [4, 'The Courier has given you half a page, and spelt it right.'], [3, '“A good, honest scrap,” says the Courier.'], [2, 'The Courier mentions you, and the raffle.'], [0, 'The Courier has reviewed the soup.']];
-export const review = (n) => STARS.find(([k]) => n >= k)[1];
+// The Courier. He has something to say about how it ended first, and then about how good it was. He tries not to say the same thing twice.
+const STARS = [
+  [4.5, ['“I shall tell my grandchildren,” says the Courier. He’s twenty-six.', 'The Courier has used the word “poetry”. The editor has left it in.', 'The Courier dropped his pencil at the finish, and has written the rest in his head.']],
+  [4, ['The Courier has given you half a page, and spelt it right.', '“I stood on my chair,” says the Courier. “It was not my chair.”', 'The Courier would like it known that he’s got something in his eye.', '“See it if you can,” says the Courier. It was last night.']],
+  [3, ['“A good, honest scrap,” says the Courier.', '“I forgot about my sandwich,” says the Courier.', 'The Courier liked the middle.', 'The Courier has you in the third paragraph, before the adverts.', '“Lively,” says the Courier. He said it about the council meeting as well.', 'The Courier’s mother enjoyed it. He’s put that in.', '“Nobody near me left early,” says the Courier.']],
+  [2, ['The Courier mentions you, and the raffle.', '“It passed the time,” says the Courier.', 'The Courier spent some of it looking at the roof. He says that it wants doing.', '“There was a match,” says the Courier. He leaves it there.']],
+  [0, ['The Courier has reviewed the soup.', 'The Courier has reviewed the car park. He found it easier to follow.', 'The Courier has left a gap.']]
+];
+const ENDED = {
+  chair: ['“The referee was struck with a chair,” says the Courier. “The chair is expected to recover.”', 'The Courier has written to somebody about the chair.'],
+  out: ['“Disgraceful,” says the Courier. He’s underlined it. He’s got tickets for the next one.', 'The Courier saw what you did with your hand. He’s drawn a diagram.'],
+  stole: ['“That was not what anybody expected,” says the Courier, “including, I think, the man underneath.”', 'The Courier has asked if that was supposed to happen. Nobody will tell him.', '“It stopped looking like wrestling,” says the Courier. “I moved back a row.”'],
+  tried: ['“For a minute, it all looked rather real,” says the Courier.', 'The Courier didn’t like the last minute. He says that somebody wasn’t acting.'],
+  crown: ['“A new champion,” says the Courier. He’s used up all his capital letters.', 'The Courier has your picture on the front. It’s where the weather usually goes.'],
+  again: ['“Them again,” says the Courier. He’s fond of you both.', 'The Courier has printed last time’s report, and changed the date.', '“They ought to get a room and settle it,” says the Courier. He means a hall.']
+};
+export function review(S, r) {
+  const mine = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes(r.a) && [q.a, q.b].includes(r.b)), near = mine.filter((q) => q.show >= r.show - 3).length;
+  const won = S.log.some((e) => e.k === 'crown' && e.show === r.show && [r.a, r.b].includes(e.who));
+  const k = r.how === 'dq' ? (r.shooter ? 'chair' : 'out') : won ? 'crown' : r.how === 'shoot' && !r.gave ? (r.winner === r.shooter ? 'stole' : 'tried') : near > 1 || (near && r.stars < 4) ? 'again' : null;
+  const band = STARS.find(([n]) => r.stars >= n)[1];
+  // How many times he's been here before with you, so that he moves on to the next thing.
+  const before = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes('you'));
+  return turn(k ? ENDED[k] : band, k ? before.length : before.filter((q) => STARS.find(([n]) => q.stars >= n)[1] === band).length);
+}
 
 export const BILLS = {
   burden: {
@@ -55,6 +78,10 @@ export function news(S) {
   if (S.lost && S.lost.show >= last) out.push(S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} couldn’t make it to the ring, so the belt’s vacant.`);
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
+  if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
+    const x = S.feud.a === 'you' ? S.feud.b : S.feud.a;
+    out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + ' for the belt' : 'the two of you elsewhere'} tonight.`);
+  }
   if (S.feud === null && S.log.some((e) => e.k === 'callout' && e.show === last && S.card.bouts.some((b) => [b.a, b.b].includes('you') && [b.a, b.b].includes(e.who)))) out.push('The booker has given you the match that you asked for.');
   const t = at('turn').filter((e) => e.who !== 'you').at(-1);
   if (t) out.push(`${N(t.who)} turned on ${obj(t.on)}, and ${WHO[t.who].he}’s a ${t.to === 'heel' ? 'heel' : 'babyface'} now.`);

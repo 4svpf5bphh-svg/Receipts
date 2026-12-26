@@ -3,19 +3,19 @@ import { chance, clamp, roll } from './dice.js';
 import { MOVES } from './moves.js';
 import { T } from './table.js';
 import { GOODS } from './shop.js';
-import { accuse, change, even, log, me, warm } from './state.js';
+import { accuse, change, even, log, me, settled, warm } from './state.js';
 import { boutOf, flip, place, rival } from './booker.js';
 import { plan } from '../seats/mind.js';
 
 const say = (S, who, kind, k, more = {}) => { S.said = { who, kind, k, r: Math.floor(roll(S) * 1000), ...more }; };
 
 export function bookerOffers(S) {
-  const p = me(S), b = boutOf(S, 'you');
+  const p = me(S), b = boutOf(S, 'you'), did = S.did || {};
   const list = [];
-  if (S.champ !== 'you') list.push({ k: 'belt', n: place(S, 'you'), hot: place(S, 'you') <= 3 ? 1 : 0 });
-  if (b.lose === 'you' && !b.asked) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
-  if (p.items.cigars) list.push({ k: 'cigars', hot: 1 });
-  list.push({ k: 'errand' });
+  if (S.champ !== 'you') list.push({ k: 'belt', n: place(S, 'you'), off: !!did.belt, hot: !did.belt && place(S, 'you') <= 3 ? 1 : 0 });
+  if (b.lose === 'you' && !b.asked && !settled(S, b)) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
+  if (p.items.cigars) list.push({ k: 'cigars', n: p.marks.smoked || 0, hot: p.marks.smoked ? 0 : 1 });
+  list.push({ k: 'errand', off: !!did.errand });
   if (!S.bills.some((x) => x.who === 'booker')) list.push({ k: 'advance', n: T.advance });
   return list.slice(0, 4);
 }
@@ -29,6 +29,8 @@ function finishChance(S, b) {
 }
 export function booker(S, k) {
   const p = me(S), b = boutOf(S, 'you');
+  if (bookerOffers(S).find((o) => o.k === k)?.off) throw new Error('He’s heard that once tonight');
+  (S.did ??= {})[k] = 1;
   if (k === 'belt') {
     const n = place(S, 'you');
     const need = n === 1 ? 'next' : p.over < 45 && p.over <= p.office ? 'crowd' : p.office < 50 ? 'trust' : 'wait';
@@ -43,6 +45,7 @@ export function booker(S, k) {
     b.asked = 1;
     if (chance(S, finishChance(S, b))) {
       flip(b);
+      S.promises = S.promises.filter((q) => q.show !== S.show || q.k === 'clean' || ![b.a, b.b].includes(q.by)); // it's all off
       p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
       // They had one plan, and now they've got to make another.
       const old = S.plans;
@@ -56,7 +59,9 @@ export function booker(S, k) {
   }
   if (k === 'cigars') {
     delete p.items.cigars;
-    change(S, 'you', 'office', 11);
+    // The first box is a present. After that, he knows what it's for.
+    change(S, 'you', 'office', [11, 6, 3][Math.min(2, p.marks.smoked || 0)]);
+    p.marks.smoked = (p.marks.smoked || 0) + 1;
     return say(S, 'office', 'booker', k);
   }
   if (k === 'errand') {
@@ -80,10 +85,13 @@ export function micOffers(S) {
   if (S.champ && S.champ !== 'you' && x !== S.champ && S.called?.who !== 'you') list.push({ k: 'call', who: S.champ, hot: place(S, 'you') <= 5 ? 1 : 0 });
   const r = S.receipts.filter((q) => q.by === 'you').at(-1);
   if (r) list.push({ k: 'truth', who: r.on, hot: 1 });
-  return list;
+  // You get one go with it each night.
+  return S.did?.mic ? list.map((o) => ({ ...o, off: true, hot: 0 })) : list;
 }
 export function mic(S, k) {
   const o = micOffers(S).find((q) => q.k === k), p = me(S);
+  if (!o || o.off) throw new Error('You’ve had your go');
+  (S.did ??= {}).mic = 1;
   const good = chance(S, 0.55 + p.over / 220 - (p.burn > 65 ? 0.2 : 0));
   log(S, { k: 'mic', by: 'you', who: o.who, how: k });
   if (k === 'sell') {
@@ -92,7 +100,7 @@ export function mic(S, k) {
   }
   if (k === 'call') {
     change(S, 'you', 'over', good ? 4 : 0);
-    if (good) S.called = { who: 'you', show: S.show };
+    if (good) callOut(S);
     else change(S, 'you', 'word', -2);
   }
   if (k === 'truth') {
@@ -106,10 +114,17 @@ export function mic(S, k) {
   }
   say(S, 'you', 'mic', k, { good: good || k === 'truth' ? 1 : 0, x: o.who, side: p.side });
 }
+// Asking for it in front of everybody works best the first time.
+export function callOut(S) {
+  const m = me(S).marks;
+  m.calls = (m.calls || 0) + 1;
+  S.called = { who: 'you', show: S.show, n: Math.round(T.callout / (0.5 + m.calls / 2)) };
+}
 export function referee(S) {
   const r = S.card.ref, p = me(S);
   if (r === 'teddy') {
     if (S.bribe && S.bribe !== 'you') return say(S, 'teddy', 'ref', 'taken');
+    if (p.cash < 15) throw new Error('He’s dearer than that');
     change(S, 'you', 'cash', -15);
     S.bribe = 'you';
     return say(S, 'teddy', 'ref', 'bought');

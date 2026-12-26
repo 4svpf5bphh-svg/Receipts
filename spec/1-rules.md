@@ -6,14 +6,22 @@ The year is four tours of six shows. **Winter and spring are built.** Whoever ha
 - The booker puts the top of the line in the main event. Your place comes from **Over** (the crowd), **Office** (the booker), calling the champion out, a return match, winning lately, and being new.
 - He also decides who is meant to win. Anybody booked to lose can kick out. From there it's a real fight, on body, toughness, moves and referee, and the odds are shown.
 - Going against the booker costs Office, Word and a receipt, and it ends in wrestlers' court.
+- If a champion promises you a shot, you get it at the next show, as long as they've still got the belt. Nobody gets a third title match in three shows.
 - A champion who can't make it to the ring is stripped, and the belt's vacant that night.
 
 ## A show
 1. **The town.** What the crowd likes, who's refereeing, and if you're booked to win.
 2. **Somebody wants a word.** At most one, and it's free.
-3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free.
+3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free. The microphone's once a night, and calling the same champion out works less well each time in a tour. The booker has one errand for you a night.
 4. **The match.** Show them something. The other one does something, and you’ve three ways to answer it. Show them something else. Then the finish.
-5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.**
+5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for.
+6. **Before you turn the light out.** Who you've got tomorrow, how it's booked, what's due, and who wants a word.
+
+## Nobody forgets
+- What you did on the road comes back some shows later, and so do lies, loans, favours and promises. One of them at a time.
+- You can't promise the same person two things that can't both happen.
+- Somebody with a receipt, or a favour to pay back, can turn up in the middle of your match.
+- What people hold against you carries over from one tour to the next. The end of a tour tells you what went on behind your back.
 
 ## The scores
 Over, Office and Word get you up the line, on the winning side, and out of trouble. Body under 22 means that the doctor stops you. Burnout over 65 makes you careless. Money pays for boots, beds and debts.

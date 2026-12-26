@@ -21,7 +21,7 @@ function bars(S) {
 <div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>`;
 }
 const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop / 7))));
-const seeing = (S) => (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage ? (S.card.collar ? 'Nobody’s thrown out tonight' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy won’t notice' : `If ${WHO[S.card.ref].n} sees, you’re out`);
+const seeing = (S) => (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
 function answer(S) {

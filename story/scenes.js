@@ -1,6 +1,7 @@
 // What happens on the road. The answers are in the same order as in rules/scenes.js. {X} is whoever's in your car.
 // [place, who's in the picture, what happens, [answer, hint], what comes of it (two if it can go either way)]
 import { DRIVE_MATRON, SPRING_WORDS } from './spring.js';
+import { BACK_WORDS } from './back.js';
 
 export const WORDS = {
   boy: { place: 'motel', who: 'mate', t: 'You’re sharing a bag of chips with {X} when a boy stops by the car. He’s got both of you on his wall. In his picture, you’re trying to kill each other.',
@@ -112,7 +113,8 @@ export const WORDS = {
     a: [['Go {his} way', ''], ['“My truck. My way.”', 'Somebody has to be in charge'], ['Leave it for the morning', 'The booker will notice']],
     o: ['It’s the wrong way. You go round the truck twice. By the second time, you’re both laughing too much to carry it.', 'It all goes in, and the doors shut. That hasn’t happened before. The driver gets out to look.', 'By the morning, the ring’s under a foot of snow. You find the last corner by standing on it. The booker’s watching, with a hot drink.'] },
   quiet: { place: 'drive', t: 'Nothing happens. You notice it at about the halfway point, and don’t say anything, in case it stops.', a: [['Go on', '']], o: ['You’re there by one. Somebody has left the light on.'] },
-  ...SPRING_WORDS
+  ...SPRING_WORDS,
+  ...BACK_WORDS
 };
 export const DRIVE = {
   matron: DRIVE_MATRON,

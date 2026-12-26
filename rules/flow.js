@@ -7,9 +7,10 @@ import { last, round, startMatch } from './match.js';
 import { simulate } from './result.js';
 import { offers, talk } from './talk.js';
 import { booker, buy, mic, pill, referee, swap } from './backstage.js';
-import { approach, reply } from './approach.js';
+import { approach, replies, reply } from './approach.js';
 import { plead, session } from './court.js';
 import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './tours.js';
+import { tip } from './later.js';
 import { dueNow, firstBills, morning, openNight, payBill, ride, scene, sleep, wages } from './night.js';
 
 export const newGame = (setup) => {
@@ -20,8 +21,8 @@ export const newGame = (setup) => {
 };
 // The start of a show: the booker makes the card, and everybody makes their minds up.
 function open(S) {
-  S.delta = null;
   S.kept = {};
+  S.did = {};
   S.heard = null;
   S.mic = null;
   S.promises = S.promises.filter((p) => p.show >= S.show);
@@ -30,6 +31,7 @@ function open(S) {
   book(S);
   plan(S);
   politics(S);
+  tip(S);
   const p = me(S);
   S.time = Math.max(1, T.things - (p.crew ? T.crew : 0));
   if (boutOf(S, 'you')) {
@@ -74,6 +76,13 @@ function bills(S) {
   S.stage = dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
   if (S.stage === 'night') openNight(S);
 }
+// The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
+function dawn(S) {
+  const { scene, mate, with: bar, answer, lucky } = S.night;
+  next(S);
+  S.eve = { scene, mate, with: bar, answer, lucky, to: S.stage };
+  S.stage = 'eve';
+}
 function next(S) {
   morning(S);
   S.show++;
@@ -113,12 +122,15 @@ export function act(S, a) {
       S.stage = 'missed';
       break;
     case 'missed.ok':
+      // One show's enough.
+      Object.assign(me(S), { out: 0, slept: 0 });
       others(S);
       break;
     case 'town.in':
       S.stage = S.asks ? 'approach' : 'back';
       break;
     case 'approach.reply':
+      if (!replies(S, S.asks).includes(a.v)) throw new Error('Not that answer');
       reply(S, 'you', a.v);
       break;
     case 'back.talk':
@@ -183,8 +195,13 @@ export function act(S, a) {
       break;
     case 'night.scene':
       scene(S, a.i);
+      dawn(S);
       break;
-    case 'night.ok':
+    case 'eve.ok':
+      S.stage = S.eve.to;
+      S.eve = null;
+      break;
+    case 'night.ok': // only for a year that was saved before there was an eve
       next(S);
       break;
     case 'end.on': {

@@ -9,7 +9,7 @@ export function standing(S, id) {
   const p = S.people[id];
   let n = p.over * 0.55 + p.office * 0.45 + (id === 'you' ? (tourOf(S.show) === 1 ? T.newface : 0) : (TEMPER[id].push || 0) + T.hungry[tourOf(S.show) - 1]);
   const m = p.marks;
-  if (S.called?.who === id && S.show - S.called.show <= 1) n += T.callout;
+  if (S.called?.who === id && S.show - S.called.show <= 1) n += S.called.n || T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
   if (m.shot && S.show - m.shot <= 1) n -= 18;
   else if (m.shot && S.show - m.shot === 2) n -= 6;
@@ -25,7 +25,7 @@ export function reason(S, id) {
   const p = S.people[id], m = p.marks;
   if (S.called?.who === id && S.show - S.called.show <= 1) return 'called';
   if (m.rematch && S.show <= m.rematch) return 'rematch';
-  if (m.stood) return 'asked';
+  if (m.stood || m.said) return 'asked';
   if (m.refused && S.show - m.refused <= 2) return 'refused';
   if (m.shot && S.show - m.shot <= 2) return 'had';
   if (id === 'chip') return 'uncle';
@@ -35,7 +35,8 @@ export function reason(S, id) {
 export const makeLine = (S) => others(S).filter((x) => S.people[x].out < 1).map((id) => ({ id, n: standing(S, id) })).sort((a, b) => b.n - a.n);
 export const place = (S, id) => S.line.findIndex((l) => l.id === id) + 1;
 
-const lately = (S, a, b) => S.results.some((r) => r.show >= S.show - 2 && [r.a, r.b].includes(a) && [r.a, r.b].includes(b));
+// How often two people have met in the last few shows. Nobody pays to see the same thing every night.
+export const met = (S, a, b, shows) => S.results.filter((r) => r.show >= S.show - shows && [r.a, r.b].includes(a) && [r.a, r.b].includes(b)).length;
 function winnerOf(S, a, b) {
   const lean = (id) => {
     const runs = S.results.filter((r) => r.a === id || r.b === id).slice(-2);
@@ -56,11 +57,15 @@ export function book(S) {
   const vacant = !free.includes(S.champ);
   if (vacant) top = [line[0].id, line[1].id];
   else {
-    const c = S.show === 1 ? 'silk' : line[0].id;
+    // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
+    const c = S.show === 1 ? 'silk' : (line.find((l) => S.people[l.id].marks.said === S.champ) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
   top.forEach(take);
-  for (const id of top) if (id !== S.champ) S.people[id].marks.shot = S.show;
+  for (const id of top) if (id !== S.champ) {
+    S.people[id].marks.shot = S.show;
+    delete S.people[id].marks.said;
+  }
   const [champ, rival] = top;
   let win = champ;
   if (vacant) win = winnerOf(S, champ, rival);
@@ -80,7 +85,7 @@ export function book(S) {
       return pairs.push([a, f]);
     }
     if (!free.length) return (S.off = a);
-    const best = free.map((x) => ({ x, n: Math.abs(standing(S, x) - standing(S, a)) + (S.people[x].side === S.people[a].side ? 9 : 0) + (lately(S, a, x) ? 14 : 0) + roll(S) * 12 })).sort((p, q) => p.n - q.n)[0].x;
+    const best = free.map((x) => ({ x, n: Math.abs(standing(S, x) - standing(S, a)) + (S.people[x].side === S.people[a].side ? 9 : 0) + met(S, a, x, 2) * 24 + met(S, a, x, S.show - firstOf(S.show)) * 8 + roll(S) * 12 })).sort((p, q) => p.n - q.n)[0].x;
     take(best);
     pairs.push([a, best]);
   };

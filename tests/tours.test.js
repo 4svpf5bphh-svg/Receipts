@@ -4,7 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { KINDS, play } from '../tools/bots.js';
 import { newGame, act } from '../rules/flow.js';
-import { wakeUp } from '../rules/night.js';
+import { billOffers, dueNow, wakeUp } from '../rules/night.js';
+import { pleas } from '../rules/court.js';
+import { road } from '../rules/later.js';
+import { SCENES } from '../rules/scenes.js';
+import { LATER } from '../rules/back.js';
 import { aims, closest, rest, turnNow } from '../rules/tours.js';
 import { MOMENTS } from '../rules/moments.js';
 import { twoAgendas } from '../rules/state.js';
@@ -85,6 +89,81 @@ test('what you’re told about sleeping somewhere is what happens', () => {
     } });
   }
   assert.ok(n > 100);
+});
+// The faults that a playtest found, on 26 December. None of them gets to come back.
+const until = (seed, stage, ready = () => true, kind = 'casual') => {
+  let got;
+  play(seed, kind, { shows: SHOWS.length, each: (S) => { if (!got && S.stage === stage && !S.said && ready(S)) got = structuredClone(S); } });
+  return got;
+};
+test('missing a show costs you one show', () => {
+  for (const [stage, before] of [['doctor', (S) => { S.stage = 'doctor'; act(S, { do: 'out' }); }], ['missed', (S) => { S.people.you.out = 1; S.stage = 'missed'; }]]) {
+    const S = until(3, 'town', (q) => q.show === 2);
+    before(S);
+    assert.equal(S.stage, 'missed', stage);
+    act(S, { do: 'ok' });
+    for (let i = 0; S.show === 2 && i < 20; i++) act(S, S.stage === 'court' && S.court.step !== 'done' ? { do: 'plead', k: pleas(S)[0] } : S.stage === 'bill' && !S.said ? { do: 'pay', k: billOffers(S, dueNow(S)).find((o) => !o.off).k } : S.stage === 'night' ? (S.night.step === 'where' ? { do: 'sleep', k: 'car' } : S.night.step === 'ride' ? { do: 'ride', who: 'alone' } : { do: 'scene', i: SCENES[S.night.scene].choices.findIndex((c) => !road(S, c)) }) : { do: 'ok' });
+    assert.equal(S.show, 3);
+    assert.ok(S.log.some((e) => e.k === 'cell' && e.show === 2) || S.eve.to !== 'missed', 'back at the next show');
+  }
+});
+test('you can’t buy anything with money that you haven’t got', () => {
+  const S = until(5, 'night', (q) => q.night.step === 'scene');
+  S.night.scene = 'breakdown';
+  S.people.you.cash = 0;
+  assert.throws(() => act(structuredClone(S), { do: 'scene', i: 1 }));
+  act(S, { do: 'scene', i: 0 });
+  assert.equal(S.stage, 'eve');
+});
+test('two people never promise each other to lose', () => {
+  for (let seed = 1; seed <= 40; seed++) play(seed, 'random', { shows: SHOWS.length, each: (S) => {
+    for (const p of S.promises.filter((q) => q.show === S.show && q.k === 'lie')) assert.ok(!S.promises.some((q) => q.show === S.show && q.k !== 'clean' && q.by === p.to && q.to === p.by));
+  } });
+});
+test('a champion who promises you a shot, and keeps the belt, gives you it', () => {
+  let n = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    let sworn = null;
+    play(seed, 'casual', { shows: SHOWS.length, each: (S) => {
+      const by = S.people.you.marks.said;
+      if (S.stage === 'back' && by) sworn = { by, show: S.show };
+      if (S.stage === 'town' && sworn?.show === S.show - 1) {
+        if (S.champ === sworn.by && S.results.at(-1).show === S.show - 1) {
+          assert.ok(S.card.bouts.at(-1).title && [S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you'));
+          n++;
+        }
+        sworn = null;
+      }
+    } });
+  }
+  assert.ok(n > 3, 'it came up ' + n + ' times');
+});
+test('only the main event is in the cage', () => {
+  const S = [1, 2, 3, 4, 5, 6].map((n) => until(n, 'match', (q) => q.show === 6 && !q.match.title && q.match.phase === 'one', 'idle')).find(Boolean);
+  assert.ok(S.card.cage);
+  let out = 0;
+  for (let i = 0; i < 200; i++) {
+    const c = structuredClone(S);
+    c.rng = i * 7919;
+    c.card.ref = 'norris';
+    act(c, { do: 'round', k: 'trick' });
+    out += c.match.res?.how === 'dq';
+  }
+  assert.ok(out > 0);
+});
+test('the microphone’s yours once a night, and the booker only wants one errand', () => {
+  const S = until(4, 'back', (q) => q.time === 3);
+  act(S, { do: 'mic', k: 'sell' });
+  act(S, { do: 'ok' });
+  assert.throws(() => act(structuredClone(S), { do: 'mic', k: 'sell' }));
+  act(S, { do: 'booker', k: 'errand' });
+  act(S, { do: 'ok' });
+  assert.throws(() => act(S, { do: 'booker', k: 'errand' }));
+});
+test('what you did comes back', () => {
+  const seen = {};
+  for (let seed = 1; seed <= 80; seed++) for (const kind of ['casual', 'random']) for (const k of play(seed, kind, { shows: SHOWS.length }).seen) seen[k] = (seen[k] || 0) + 1;
+  for (const k of Object.keys(LATER)) assert.ok(seen[k], k + ' never turns up');
 });
 test('nobody does the same thing to you twice in a tour', () => {
   for (let seed = 1; seed <= 40; seed++) {

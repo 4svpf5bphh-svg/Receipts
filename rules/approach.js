@@ -1,13 +1,14 @@
 // Somebody wants a word with you, before you've even got your coat off. At most one a night, and it's free.
 import { chance, pick, roll, shuffle, weighted } from './dice.js';
-import { npcs, T, tourOf } from './table.js';
+import { npcs, SHOWS, T, tourOf } from './table.js';
 import {
-  both, change, debt, grudge, log, owe, oweFavour, promise, receipt, spend, warm
+  both, change, debt, even, grudge, log, owe, oweFavour, promise, receipt, spend, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
 import { closest, onTour, wanted } from './tours.js';
 import { TEMPER } from '../seats/temper.js';
 
+const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried'];
 export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);
@@ -35,22 +36,40 @@ export function approach(S, id) {
   const plotter = shuffle(S, others.filter((o) => o !== S.champ && TEMPER[o].scheme >= 0.3 && like(o) >= -1))[0];
   const target = S.champ === id ? S.line.find((l) => l.id !== plotter)?.id : S.champ;
   if (plotter && target && target !== plotter) list.push([{ who: plotter, k: 'plot', x: target }, 2]);
+  // A bad enough wrong comes back, whoever you're wrestling. Sooner if it was last night, and it isn't forgotten if it wasn't.
+  for (const r of S.receipts.filter((q) => q.on === id && q.by !== x && !q.raised && WRONG.includes(q.why) && !(S.vows || []).some((v) => v.by === q.by)))
+    if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
+  // And so does a good turn.
+  for (const f of S.favours.filter((q) => q.to === id && q.from !== x && S.show - q.show >= 2 && like(q.from) >= 1))
+    if (!SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
   if (S.people.chip && x === 'chip' && b.win === id) list.push([{ who: 'office', k: 'nephew' }, 4]);
   list.push([null, 1.2]);
-  return weighted(S, list);
+  // Nobody comes to you with the same thing twice in a row, and you don't hear the same plot from three people.
+  const asked = (S.asked ??= []);
+  const stale = ([a, w]) => [a, !a ? w : asked.some((q) => q.k === a.k && q.show > S.show - 6 && (a.k === 'plot' ? q.x === a.x : q.who === a.who)) ? 0 : asked.some((q) => q.k === a.k && q.show > S.show - 3) ? w * 0.35 : w];
+  const got = weighted(S, list.map(stale).filter(([, w]) => w > 0));
+  if (got) {
+    asked.push({ show: S.show, k: got.k, who: got.who, x: got.x });
+    if (got.k === 'collect') receipt(S, got.who, id).raised = S.show;
+  }
+  return got;
 }
 // What you can say back. The first is yes.
 export const REPLIES = {
+  collect: ['pay', 'owe', 'no'], square: ['word', 'corner', 'keep'],
   letme: ['yes', 'no'], easy: ['yes', 'lie', 'no'], lastnight: ['yes', 'no'], warning: ['sorry', 'no'], told: ['thanks', 'back'],
   dueloss: ['yes', 'no'], duecash: ['yes', 'no'], dueword: ['yes', 'no'], loan: ['yes', 'no'], plot: ['yes', 'tell', 'no'], nephew: ['yes', 'no'],
   meet: ['let', 'take'], turnheel: ['yes', 'no'], turnface: ['yes', 'no'], card: ['keep', 'show', 'give']
 };
+// You can't give somebody money that you haven't got.
+const COSTS = { 'collect.pay': 1, 'loan.yes': 1, 'duecash.yes': 1 };
+export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k + '.' + a] || S.people.you.cash >= asks.n);
 export function reply(S, id, a) {
   const { who: x, k, n } = S.asks;
   const said = (good) => { S.said = { who: x, kind: 'approach', k: k + '.' + a, x: S.asks.x, r: Math.floor(roll(S) * 1000), good, n }; };
   if (k === 'letme' || k === 'dueloss') {
     if (a === 'yes') {
-      promise(S, id, x, 'lie');
+      promise(S, id, x, 'lie', k === 'letme' ? n : 0);
       if (k === 'letme') change(S, id, 'cash', n);
       else spend(S, id, x);
       warm(S, x, id, 1);
@@ -68,7 +87,7 @@ export function reply(S, id, a) {
   }
   if (k === 'lastnight') {
     if (a === 'yes') {
-      promise(S, id, x, 'lie');
+      promise(S, id, x, 'lie', n);
       change(S, id, 'cash', n);
     } else warm(S, x, id, -1);
   }
@@ -79,6 +98,22 @@ export function reply(S, id, a) {
       return said(1);
     }
     return said(0);
+  }
+  if (k === 'collect') {
+    if (a === 'pay') change(S, id, 'cash', -n);
+    if (a === 'owe') {
+      even(S, x, id);
+      oweFavour(S, id, x, 'collect');
+    }
+    if (a === 'pay') even(S, x, id);
+    // They don't say which night.
+    if (a === 'no') (S.vows ??= []).push({ by: x, on: id, show: S.show + Math.floor(roll(S) * 3) });
+    else warm(S, x, id, 1);
+  }
+  if (k === 'square' && a !== 'keep') {
+    spend(S, x, id);
+    if (a === 'word') change(S, id, 'office', 8);
+    else (S.vows ??= []).push({ by: x, on: id, show: S.show, help: 1 });
   }
   if (k === 'told') {
     if (a === 'back') {

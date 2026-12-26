@@ -3,9 +3,10 @@ import { chance, pick, roll } from './dice.js';
 import { MOVES, taughtBy } from './moves.js';
 import { npcs, T } from './table.js';
 import {
-  accuse, both, change, debt, even, favour, grudge, log, me, owe, oweFavour, promise, promised, receipt, settle, spend, warm
+  accuse, both, change, debt, even, favour, grudge, log, me, owe, oweFavour, promise, promised, receipt, settle, settled, spend, warm
 } from './state.js';
 import { boutOf, place, rival } from './booker.js';
+import { callOut } from './backstage.js';
 import { agrees, likely } from '../seats/mind.js';
 import { TEMPER } from '../seats/temper.js';
 
@@ -25,16 +26,18 @@ export function offers(S, x) {
   const talkable = (k) => ({ k, odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && ['lie', 'learn', 'word', 'shot'].includes(k) });
   const hang = [{ k: 'hang' }];
   const business = [];
-  if (mine) {
+  if (mine && !settled(S, b)) {
     if (b.lose === 'you') {
       if (!promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });
     } else if (!promised(S, x, 'you', 'stay')) business.push({ ...talkable('stay'), hot: 1 });
+  }
+  if (mine) {
     if (!promised(S, x, 'you', 'clean')) business.push({ ...talkable('clean'), hot: receipt(S, x, 'you') ? 1 : 0 });
   }
   const move = taughtBy(x);
   if (move && !p.moves.includes(move)) business.push({ ...talkable('learn'), move, hot: likely(S, x, cost(S, x, 'learn')) === 'yes' ? 1 : 0 });
-  if (S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.stood) business.push({ ...talkable('shot') });
+  if (S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said) business.push({ ...talkable('shot') });
   if (S.champ !== x || mine) business.push(talkable('word'));
   if (!business.length) business.push({ k: 'none', off: true });
   const stir = [{ k: 'rib' }];
@@ -90,6 +93,7 @@ export function rumour(S, x) {
   r = { ...r };
   if (r.k === 'agenda') r.agenda = { ...S.people[r.who].agenda };
   if (x === 'silk' && chance(S, 0.5)) {
+    log(S, { k: 'fib', by: x });
     if (r.k === 'shoot') r.k = 'straight';
     else if (r.k === 'straight') r.k = 'shoot';
     else if (['buried', 'bent'].includes(r.k)) r.who = pick(S, npcs(S).filter((o) => ![x, r.who].includes(o)));
@@ -148,7 +152,7 @@ export function talk(S, x, k) {
   }
   if (k === 'shot') {
     if (!ask(k)) return said('no');
-    p.marks.stood = 1;
+    p.marks.said = x; // for as long as it's theirs to promise
     return said('yes');
   }
   if (k === 'rib') {
@@ -184,7 +188,7 @@ export function talk(S, x, k) {
   }
   if (k === 'challenge') {
     if (p.word >= 38 || p.over >= 35) {
-      S.called = { who: 'you', show: S.show };
+      callOut(S);
       change(S, 'you', 'over', 2);
       warm(S, x, 'you', -1);
       log(S, { k: 'challenge', by: 'you', who: x });
