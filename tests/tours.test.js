@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { KINDS, play } from '../tools/bots.js';
 import { newGame, act } from '../rules/flow.js';
+import { book } from '../rules/booker.js';
+import { news } from '../story/after.js';
 import { billOffers, dueNow } from '../rules/debts.js';
 import { wakeUp } from '../rules/night.js';
 import { pleas } from '../rules/court.js';
@@ -203,6 +205,25 @@ test('everything that’s new works for whoever’s in the seat, person or not',
     assert.notEqual(S.people[id].side, was.side);
     assert.ok(S.receipts.some((r) => r.by === x && r.on === id));
   }
+});
+test('a belt that’s vacant is only vacant until somebody wins it, and a champion’s word outlives a bad back', () => {
+  let shots = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const S = play(seed, 'casual', { shows: 2, each: (q) => { if (q.stage === 'town') assert.ok(!news(q).some((t) => /vacant/.test(t)) || q.card.bouts.at(-1).vacant, 'seed ' + seed); } });
+    const old = S.champ;
+    if (!old || old === 'you' || S.people.you.out) continue;
+    // They promised you a shot, and then they couldn't get their boots on.
+    S.people.you.marks.said = old;
+    S.people[old].body = 5;
+    S.lost = { who: old, show: S.show };
+    S.champ = null;
+    S.card = null;
+    book(S);
+    const top = S.card.bouts.at(-1);
+    assert.ok(top.vacant && [top.a, top.b].includes('you'));
+    shots++;
+  }
+  assert.ok(shots > 10);
 });
 // Friends will sit in these seats one day. Every one of these is a place that would have to change first, so there can be fewer, and never more.
 test('the rules don’t lean on there being one player any more than they did', () => {

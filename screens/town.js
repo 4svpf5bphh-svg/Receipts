@@ -20,7 +20,7 @@ export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p><div class="bout">${mug('you', '', '')}<div><b>${esc(S.name === 'You' ? 'You' : S.name)}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div><p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3))}</p></div>`;
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p><div class="bout">${mug('you')}<div><b>${esc(S.name === 'You' ? 'You' : S.name)}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div><p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${SLOTTED[b.pos]}. ${belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3))}</p></div>`;
 }
 stages.town = (S) => {
   home();

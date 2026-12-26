@@ -3,7 +3,7 @@ import { G, play } from '../solo/game.js';
 import { STATS } from '../story/start.js';
 import { tourOf } from '../rules/table.js';
 import { season } from './art.js';
-import { $, snd } from './ui.js';
+import { $, crown, snd } from './ui.js';
 
 export const stages = {};
 export const view = { page: null, who: null, group: null, seen: 0 };
@@ -22,6 +22,7 @@ export function go() {
   const S = G.S;
   snd.tune('road');
   season(tourOf(S.show));
+  crown(S.champ);
   top(S);
   return S.said ? stages.said(S) : stages[S.stage](S);
 }

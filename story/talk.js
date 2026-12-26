@@ -37,7 +37,7 @@ export function label(S, x, o) {
   }[o.k];
   return why.map((s) => fill(s || '', { X: x }).replace(/^./, (c) => c.toUpperCase()));
 }
-export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', champ: 'Champion', teach: 'Would teach you', short: 'Is broke' };
+export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
 
 const says = (x, kind, r) => turn(bench[x][kind], r);
 export const hello = (S, x) => says(x, 'hello', (S.met[x] || 0) + S.show + x.length);

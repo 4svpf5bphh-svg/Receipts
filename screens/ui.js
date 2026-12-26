@@ -35,10 +35,14 @@ export const warm = (list) => list.forEach((k) => fetchPic(placeArt(k).src));
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const ps = (l, c = '') => l.filter(Boolean).map((t) => `<p${c && ` class="${c}"`}>${t}</p>`).join('');
-export const mug = (id, c = '', tag = '') => id === 'you'
-  ? `<i class="mug me ${c}">You${tag}</i>`
-  : `<i class="mug ${c}" style="background-image:url(${faceArt(id)})">${tag}</i>`;
-export const face = (id, html, look) => `<div class="who"><div class="face" role="img" aria-label="${WHO[id]?.full || ''}"><i style="background-image:url(${faceArt(id, look)})"></i></div><div>${html}</div></div>`;
+// Whoever's got the belt has it written on them, wherever they turn up. go() keeps this right.
+let champ = null;
+export const crown = (id) => { champ = id; };
+const belt = (id) => (id && id === champ ? '<u class="belt">Champion</u>' : '');
+export const mug = (id, c = '') => id === 'you'
+  ? `<i class="mug me ${c}">You${belt(id)}</i>`
+  : `<i class="mug ${c}" style="background-image:url(${faceArt(id)})">${belt(id)}</i>`;
+export const face = (id, html, look) => `<div class="who"><div class="face" role="img" aria-label="${WHO[id]?.full || ''}"><i style="background-image:url(${faceArt(id, look)})"></i>${belt(id)}</div><div>${html}</div></div>`;
 export const item = (k) => `<i class="item" style="background-image:url(${itemArt(k)})"></i>`;
 export const btn = (a, t, sub = '', c = '', v = '', off = false) => `<button class="tk ${c}" data-a="${a}" data-v="${esc(v)}"${off ? ' disabled' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button>`;
 export const row = (a, t, sub = '', v = '', { off, hot, end = '', pic = '' } = {}) => `<button class="row${hot ? ' hot' : ''}${pic ? ' pic' : ''}" data-a="${a}" data-v="${esc(v)}"${off ? ' disabled' : ''}>${pic}<b>${t}</b>${sub ? `<span>${sub}</span>` : ''}${end ? `<em>${end}</em>` : ''}</button>`;

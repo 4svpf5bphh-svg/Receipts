@@ -59,7 +59,11 @@ export function book(S) {
   const line = S.line.filter((l) => free.includes(l.id) && !(q && !forBelt && q.includes(l.id)));
   let top;
   const vacant = !free.includes(S.champ);
-  if (vacant) top = [line[0].id, line[1].id];
+  if (vacant) {
+    // If the last champion promised somebody a shot, and then couldn't get here, they still get one.
+    const word = S.lost?.show === S.show ? line.filter((l) => S.people[l.id].marks.said === S.lost.who) : [];
+    top = [...new Set([...word, ...line])].slice(0, 2).map((l) => l.id);
+  }
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
     const c = S.show === 1 ? 'silk' : (line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;

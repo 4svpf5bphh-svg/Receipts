@@ -68,7 +68,11 @@ export function crown(S, id, from, how, vacant) {
   if (S.champ) delete S.people[S.champ].marks.stood;
   delete S.people[id].marks.stood;
   // A shot that the old champion had promised went with the belt.
-  for (const x of seats(S)) delete S.people[x].marks.said;
+  for (const x of seats(S)) {
+    const m = S.people[x].marks;
+    if (m.said && x !== id) m.gone = { by: m.said, show: S.show };
+    delete m.said;
+  }
   S.champ = id;
   S.run = 0;
   S.wonAt = S.show;

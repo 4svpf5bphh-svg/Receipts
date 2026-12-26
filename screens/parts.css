@@ -16,10 +16,11 @@
 .four{display:grid;gap:8px}
 
 .who{display:flex;gap:16px;align-items:center}.who>div:last-child{display:grid;gap:6px;flex:1}
-.face{flex:none;align-self:start;width:96px;height:120px;padding:6px;transform:rotate(-1.6deg);background:linear-gradient(#e0d1a8,#cdbb8c);box-shadow:0 5px 14px #000a}
+.face{position:relative;flex:none;align-self:start;width:96px;height:120px;padding:6px;transform:rotate(-1.6deg);background:linear-gradient(#e0d1a8,#cdbb8c);box-shadow:0 5px 14px #000a}
 .face i{display:block;height:100%;background:#241c17 50% 22%/cover}
 .mug{display:grid;place-items:center;position:relative;width:46px;height:54px;background:#241c17 50% 20%/cover;border:3px solid #d8c79f;font:400 18px/1 var(--g);font-style:normal;flex:none}
 .mug.me{background:linear-gradient(#7c2620,#3a1613)}
+.belt{position:absolute;left:-5px;right:-5px;bottom:-5px;padding:2px 0 1px;background:linear-gradient(#f0cf76,#c08f2c);color:#1b1306;font:400 13px/1.05 var(--g);text-align:center;text-decoration:none;letter-spacing:.02em;box-shadow:0 1px 4px #000a}.face .belt{left:0;right:0;bottom:0;font-size:18px}.bout .belt{left:-2px;right:-2px;bottom:-2px;font-size:18px}.tiny .belt{font-size:0;padding:0;height:5px;left:-2px;right:-2px;bottom:-2px}
 .item{display:block;width:56px;height:56px;background:center/cover;mix-blend-mode:lighten}
 
 /* the poster */

@@ -69,7 +69,6 @@ export function flag(S, x, id = 'you') {
   if (receipt(S, x, 'you')) return 'receipt';
   if (known(S, id, x) && !S.did?.told) return 'tell';
   if (favour(S, x, 'you')) return 'favour';
-  if (S.champ === x) return 'champ';
   const mv = taughtBy(x);
   if (mv && !me(S).moves.includes(mv) && ['yes'].includes(likely(S, x, cost(S, x, 'learn')))) return 'teach';
   if (S.people[x].cash < 25) return 'short';

@@ -80,9 +80,11 @@ export function billSaid(S, s) {
 export function news(S) {
   const out = [], last = S.show - 1;
   const at = (k) => S.log.filter((e) => e.show >= last && e.k === k);
-  if (S.lost && S.lost.show >= last) out.push(S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} couldn’t make it to the ring, so the belt’s vacant.`);
+  if (S.lost?.show === S.show) out.push(S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} can’t wrestle tonight, so the belt’s vacant.`);
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
+  const g = S.people.you.marks.gone;
+  if (g?.show === last) out.push(`${N(g.by)} lost the belt last night, so the shot that ${WHO[g.by].he} promised you has gone with it.`);
   if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
     const x = S.feud.a === 'you' ? S.feud.b : S.feud.a;
     out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + ' for the belt' : 'the two of you elsewhere'} tonight.`);
