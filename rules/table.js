@@ -32,7 +32,7 @@ export const T = {
   crew: 1, // how many of them putting up the ring costs you
   pay: [14, 18, 24, 32, 42], // opener to main event
   noise: 3, // how loud it is before anybody does anything
-  loud: 0.73, // how much of what you do ends up in the stars
+  loud: 0.63, // how much of what you do ends up in the stars
   star: 3, // extra pay for each star
   champ: 20, // the champion's cut
   big: 1.5, // everything pays more on the last night

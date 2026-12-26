@@ -35,9 +35,11 @@ Neither takes any time.
 Over, Office and Word get you up the line, on the winning side, and out of trouble. Body under 22 means that the doctor stops you. Burnout over 65 makes you careless. Money pays for boots, beds and debts.
 
 ## Moves
-Four sorts: workhorse, crowd spot, dirty trick, finisher. You start with two of each of the first three, and learn more from the others. In the ring you’re shown whichever ones that town would like best, and not the one you’ve just done. You choose your own finisher. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
+Four sorts: workhorse, crowd spot, dirty trick, finisher. You start with four of each of the first three, and learn more from the others. In the ring you’re shown whichever ones that town would like best, and not the one you’ve just done. You choose your own finisher. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
 
 In the middle of the match, the other one does something of their own. There are 48: three for each wrestler, one for each town (two from spring), and some for the referees, the cage, the dog collars and the belt. You never get the same one twice until you’ve had them all.
+
+After that, there's something in front of you: they're outside, or caught in the ropes, or you're flat on your back. One of your three moves is only there because of it. There are 14, and which one you get depends on how the middle went.
 
 ## Babyfaces and heels
 You choose at the start. Be seen being friendly with the other side, and it costs you with the crowd, and maybe in court. Dirty tricks suit heels.

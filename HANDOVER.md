@@ -21,7 +21,7 @@
 - `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
 
 ## What the measurements say
-200 tours of each. In winter, somebody who goes for the belt gets a shot in 84% of tours and wins it in 66%, and holds it for 1.1 nights. Somebody who mostly presses what's lit up: 49%, 37% and 0.5. Somebody who does nothing: 7% and 2%.
+200 tours of each. In winter, somebody who goes for the belt gets a shot in 88% of tours and wins it in 70%, and holds it for 1.3 nights. Somebody who mostly presses what's lit up: 53%, 45% and 0.6. Somebody who does nothing: 16% and 5%.
 
 In spring, carrying on from the winter that they had: 99%, 87% and 3.6 nights; 92%, 77% and 1.9; 25%, 11% and 0.1. The belt changes hands two to four times. Doing nothing but call the champion out gets a shot by show 4 in 4% of winters or fewer; it used to be 40%. So by spring the race is about keeping it, not getting it. The first version of spring had good players holding it nearly every night, and the section of the rules called “What stops it running away with itself” is what fixed that. Summer will need checking for the same thing.
 
@@ -29,6 +29,10 @@ The shop, over 600 years each way: nothing in it is worth buying every time. Buy
 
 ## Adding to the matches
 What the others do in the middle of a match is in `rules/moments.js` (numbers) and `story/moments.js` (words), in the same order. A test checks that they match. More of those is the cheapest way to make matches less alike.
+
+What gets said is in `story/ring.js`. `told()` counts how often each kind of thing has happened this year, and the lists are read in order, so nothing comes back until the whole list has been used. Add to any list. Over two tours, about 1 line in 100 has been read before (it was 1 in 5 when they were picked at random).
+
+The second half starts with something in front of you, and one move that's only there because of it: `rules/openings.js` (numbers) and `story/openings.js` (words). Moves that everybody knows are only offered once a match. A test checks all of this.
 
 ## New pictures
 Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Clips go in `art/clips`, and are listed in `screens/film.js`. Sixteen of the places have a spring version, saved as `<name>-spring.jpg` and listed in `SPRING` in `screens/art.js`. The night drive has its own rain in spring, and every third time one flash of lightning.

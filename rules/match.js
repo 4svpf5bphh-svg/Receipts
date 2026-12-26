@@ -1,6 +1,7 @@
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
-import { chance, clamp, pick, roll, weighted } from './dice.js';
-import { BASICS, MOVES, SLOTS } from './moves.js';
+import { chance, clamp, pick, weighted } from './dice.js';
+import { BASICS, first, MOVES, SLOTS } from './moves.js';
+import { nextOpening, told } from './openings.js';
 import { MOMENTS } from './moments.js';
 import { SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
@@ -27,10 +28,11 @@ export function startMatch(S) {
   const angry = receipt(S, x, 'you') || S.like[x].you <= -3;
   m.stiffs = angry && !(promised(S, x, 'you', 'clean') && keeps(S, x)) && chance(S, 0.8);
   m.reckless = careless(S, x);
-  add(S, 'bell');
+  const last = S.results.findLast((r) => [b.a, b.b].includes(r.a) && [b.a, b.b].includes(r.b));
+  add(S, 'bell', { v: m.title ? 'belt' : !last ? 'new' : last.winner === x ? 'lost' : 'beat' });
 }
 export function add(S, k, more = {}) {
-  S.match.log.push({ k, r: Math.floor(roll(S) * 1000), ...more });
+  S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
 // How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
 function danger(S, mv) {
@@ -54,13 +56,19 @@ export function preview(S, id) {
 }
 // What you've got for tonight: out of everything you know, whatever this crowd would like best. Your finisher's always the one you chose.
 export function kit(S) {
-  const p = me(S), all = [...new Set([...p.moves, ...BASICS])], used = S.match?.used || [];
+  const p = me(S), all = [...new Set([...p.moves, ...BASICS])], used = [...(S.match?.used || []), ...(S.match?.offered || [])];
   const worth = (id) => preview(S, id).pop * (1 - preview(S, id).risk * 1.8);
   const best = (slot) => {
     const own = all.filter((id) => MOVES[id].slot === slot), fresh = own.filter((id) => !used.includes(id));
     return (fresh.length ? fresh : own).sort((a, b) => worth(b) - worth(a))[0];
   };
-  return { ...Object.fromEntries(SLOTS.slice(0, 3).map((k) => [k, best(k)])), fin: p.slots.fin };
+  const open = S.match?.phase === 'two' && S.match.open;
+  return { ...Object.fromEntries(SLOTS.slice(0, 3).map((k) => [k, best(k)])), ...(open ? { [MOVES[open].slot]: open } : {}), fin: p.slots.fin };
+}
+// The second half, and what's in front of you.
+function opening(S, up) {
+  add(S, 'open', { id: (S.match.open = nextOpening(S, up, caged(S))) });
+  S.match.phase = 'two';
 }
 // Something that they do, and that you've got to answer. You won't see the same one twice until you've seen them all.
 function moment(S) {
@@ -95,8 +103,8 @@ function caught(S, dq) {
 function answer(S, k) {
   const m = S.match, x = m.x, o = answers(S)[k];
   if (!o) throw new Error('No such answer');
-  const good = !o.p || chance(S, o.p);
-  if (chance(S, o.risk)) {
+  const good = !o.p || chance(S, o.p), slip = chance(S, o.risk);
+  if (slip) {
     add(S, 'wrong', { id: m.moment });
     m.meter += o.pop * known(S) * 0.3;
     hurtMe(S, o.part);
@@ -112,7 +120,7 @@ function answer(S, k) {
     if (o.style === 'dirty' && caught(S, 0.08)) return end(S, { winner: x, how: 'dq' });
   }
   if (tooHurt(S)) return end(S, { winner: x, how: 'stop' });
-  m.phase = 'two';
+  opening(S, good && !slip);
 }
 function tooHurt(S) {
   if (S.card.ref !== 'dot' || caged(S) || me(S).body >= 12) return false;
@@ -128,14 +136,13 @@ function theirTurn(S, n) {
     if (chance(S, 0.18)) hurtMe(S, 'neck');
     even(S, x, 'you');
     log(S, { k: 'stiff', by: x, on: 'you' });
-    m.phase = 'two';
-    return;
+    return opening(S, false);
   }
   if (m.reckless && !m.clean && chance(S, m.reckless)) {
     add(S, 'clumsy');
     hurtMe(S, pick(S, ['back', 'neck', 'knees']));
     m.meter -= 3;
-    if (n === 1) m.phase = 'two';
+    if (n === 1) opening(S, false);
     return;
   }
   m.meter += work(x) * 0.55;
@@ -157,7 +164,9 @@ export function round(S, k) {
     m.meter += 6;
     m.gave = 1;
   } else {
-    const id = kit(S)[k], mv = MOVES[id], v = preview(S, id);
+    const have = kit(S), id = have[k], mv = MOVES[id], v = preview(S, id);
+    // What everybody knows is only offered once a match. What you've been taught can wait for the second half.
+    if (m.phase === 'one') m.offered = Object.values(have).filter((o) => BASICS.includes(o) || Object.values(first).includes(o));
     m.used.push(id);
     if (chance(S, v.risk)) {
       add(S, 'wrong', { id });
@@ -165,7 +174,7 @@ export function round(S, k) {
       hurtMe(S, mv.part);
     } else {
       m.meter += v.pop * known(S);
-      add(S, 'move', { id, v: v.liked ? 'liked' : v.seen ? 'seen' : 'ok' });
+      add(S, 'move', { id, v: v.liked ? 'liked' : v.seen ? 'seen' : 'ok', ...(v.liked ? { t: told(S, 'hall ' + S.card.style) } : v.seen ? { t: told(S, 'hall') } : {}) });
       if (mv.rest) change(S, 'you', 'body', mv.rest);
       if (mv.office) change(S, 'you', 'office', mv.office);
       if (mv.hit) change(S, x, 'body', -mv.hit);

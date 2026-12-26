@@ -37,11 +37,11 @@ function moves(S) {
   const p = S.people.you, m = S.match, have = kit(S);
   const list = SLOTS.slice(0, 3).map((k) => {
     const id = have[k], v = preview(S, id);
-    const notes = [v.liked && !(k === 'trick' && p.side === 'face') && 'They like this here', v.seen && 'They’ve seen it', v.hurt && already(v.part),
+    const notes = [id === m.open && 'Only now', v.liked && !(k === 'trick' && p.side === 'face') && 'They like this here', v.seen && 'They’ve seen it', v.hurt && already(v.part),
       k === 'trick' ? seeing(S) : word(v),
       k === 'trick' && p.side === 'face' && 'You’ll lose some fans',
       MOVES[id].rest && 'Gets your breath back', MOVES[id].office && 'The booker likes it'].filter(Boolean);
-    return row('m', MOVE[id].n, notes.slice(0, 2).join('. '), k, { hot: v.liked, end: loud(v.pop) });
+    return row('m', MOVE[id].n, notes.slice(0, 2).join('. '), k, { hot: v.liked || id === m.open, end: loud(v.pop) });
   });
   const x = m.x;
   if (!m.gave && (receipt(S, 'you', x) || m.stiff)) list.push(row('m', fill('Give {him} one back', { X: x }), 'For real. The boys would understand', 'receipt', { hot: 1 }));
