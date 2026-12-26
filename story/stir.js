@@ -76,7 +76,7 @@ export function coming(S) {
   }
   if (e?.how === 'booker' && e.show === S.show - 1) {
     const n = place(S, e.on);
-    return S.champ === e.on ? f('{X} has had a word with the booker. He’s wondering if it’s time that somebody else had the belt off {T}.', e.who, e.on) : n > 1 ? f(`{X} has had a word with the booker. {T}’s ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'][n]} in line for the belt now.`, e.who, e.on) : '';
+    return S.champ === e.on ? f('{X} has had a word with the booker. He’s wondering if it’s time that somebody else had the belt off {T}.', e.who, e.on) : n > 1 ? f(`{X} has had a word with the booker. {T}’s ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][n]} in line for the belt now.`, e.who, e.on) : '';
   }
   return '';
 }

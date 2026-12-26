@@ -79,6 +79,7 @@ export function reply(S, id, a) {
   const { who: x, k, n } = S.asks;
   const said = (good) => { S.said = { who: x, kind: 'approach', k: k + '.' + a, x: S.asks.x, r: Math.floor(roll(S) * 1000), good, n }; };
   if (k === 'second') {
+    S.invited = S.show;
     askHelp(S, id, x, a === 'yes');
     if (a === 'yes') S.plans[x] = 'shoot';
   }

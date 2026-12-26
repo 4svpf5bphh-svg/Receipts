@@ -9,14 +9,25 @@ export const starText = (n) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '')
 const was = (x) => (x === 'you' ? 'were' : 'was');
 // Saves from before the results wrote it down: a lesson bought that night, or later, doesn't count.
 const before = (S, r) => (r.winner !== 'you' && S.log.some((e) => e.k === 'sold' && e.what === 'lesson' && e.who === r.winner && e.show >= r.show) ? null : undefined);
-const apolloSays = r => ` Apollo shakes hands all round. “It took ${r.hands.length === 2 ? 'three' : 'two'} of them,” he tells the hall.`;
+function apolloSays(S, r) {
+  const n = r.hands.length === 2 ? 'three' : 'two';
+  return turn([
+    ` Apollo shakes hands all round. “It took ${n} of them,” he tells the hall.`,
+    ` Apollo raises the winner’s hand. “Count them,” he says to the front row. “All ${n} of them.”`,
+    ` Apollo calls for a photograph. “I want all ${n} of them in it,” he says.`
+  ], S.results.filter(q => q.show < r.show && q.loser === 'apollo' && q.hands?.length).length);
+}
 export function result(S, r) {
+  const help = r.hands?.includes('you') ? ' You were there for ' + obj(r.a === 'apollo' ? r.b : r.a) + '.' : '';
+  return report(S, r) + help;
+}
+function report(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
-  if (kindResult(r)) return kindResult(r) + (r.loser === 'apollo' && r.hands?.length ? apolloSays(r) : '');
+  if (kindResult(r)) return kindResult(r) + (r.loser === 'apollo' && r.hands?.length ? apolloSays(S, r) : '');
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.${r.dethroned ? ` ${W} took the belt. ${N(r.loser)} ${was(r.loser)} promised a return match.` : ''}`;
   if (r.how === 'climb') return r.winner === r.shooter ? `${W} climbed out of the cage, and left ${l} in it.` : `${N(r.shooter)} tried to climb out of the cage, and fell. ${W} beat ${l}.`;
-  if (r.loser === 'apollo' && r.hands?.length) return `${W} pinned Apollo.${apolloSays(r)}`;
+  if (r.loser === 'apollo' && r.hands?.length) return `${W} pinned Apollo.${apolloSays(S, r)}`;
   const by = r.gave || r.how === 'shoot' && (r.a === 'you' || r.b === 'you') ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
   const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;

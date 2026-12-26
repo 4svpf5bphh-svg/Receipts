@@ -15,14 +15,22 @@ import { LATER } from '../rules/back.js';
 import { aims, closest, rest, turnNow } from '../rules/tours.js';
 import { MOMENTS } from '../rules/moments.js';
 import { twoAgendas } from '../rules/state.js';
-import { seats, npcs, SHOWS, T } from '../rules/table.js';
+import { scores, seats, npcs, SHOWS, T } from '../rules/table.js';
 
 for (const kind of Object.keys(KINDS)) {
   test(`${kind}: forty years, as far as they go, finish, and the numbers stay sensible`, () => {
     for (let seed = 1; seed <= 40; seed++) {
-      const S = play(seed, kind, { each: check, shows: SHOWS.length });
+      const held = {};
+      const S = play(seed, kind, { each(q) {
+        check(q);
+        if (q.stage === 'after' && q.champ) held[q.champ] = (held[q.champ] || 0) + 1;
+      }, shows: SHOWS.length });
       assert.equal(S.show, SHOWS.length);
-      const nights = seats(S).reduce((n, x) => n + S.people[x].nights, 0);
+      // A visitor leaves with every night still on the board.
+      const table = scores(S);
+      for (const id of new Set([...Object.keys(held), ...Object.keys(table)]))
+        assert.equal(table[id].nights, held[id] || 0, id);
+      const nights = Object.values(table).reduce((n, p) => n + p.nights, 0);
       assert.ok(nights <= SHOWS.length && nights >= SHOWS.length - 3, 'somebody is champion nearly every night: ' + nights);
     }
   });

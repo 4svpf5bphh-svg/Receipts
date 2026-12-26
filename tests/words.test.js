@@ -41,6 +41,8 @@ import { royalChoices } from '../rules/royal.js';
 import { ahead, cornerLabel, floorLabel, mateNote, outLabel, pullLabel, rules } from '../story/kinds.js';
 import { floors, outside as putTo } from '../rules/jacks.js';
 import { corners } from '../rules/tag.js';
+import { routes, choices } from '../rules/falls.js';
+import { board, fallLabel, routeLabel } from '../story/falls.js';
 import { pulls } from '../rules/rope.js';
 import { copyText } from '../story/copy.js';
 
@@ -106,7 +108,13 @@ function read(S) {
     for (const e of S.match.log) ok(beat(S, e), 'beat ' + e.k, 150);
     if (['cover', 'under', 'gift'].includes(S.match.phase)) for (const e of endings(S)) endingText(S, e.k).forEach((t) => ok(fill(t, { X: S.match.x }), 'ending'));
     if (['cover', 'under', 'gift'].includes(S.match.phase)) ok(fill(askText(S), { X: S.match.x }), 'ask');
-    const own = { pick: () => S.match.four.map((x) => [mateNote(S, x)]), floor: () => floors(S, 'you').map(floorLabel), corner: () => corners(S, 'you').map((o) => cornerLabel(S, o.k)), rope: () => [[ahead(S)], ...pulls(S, 'you').map((o) => pullLabel(S, o.k))] }[S.match.phase];
+    const summer = {
+      market: () => routes(S, 'you').map(routeLabel),
+      firstFall: () => choices(S, 'you').map(k => fallLabel(S.match, k)),
+      secondFall: () => choices(S, 'you').map(k => fallLabel(S.match, k))
+    };
+    if (S.match.pins) ok(board(S.match), 'score');
+    const own = { ...summer, pick: () => S.match.four.map((x) => [mateNote(S, x)]), floor: () => floors(S, 'you').map(floorLabel), corner: () => corners(S, 'you').map((o) => cornerLabel(S, o.k)), rope: () => [[ahead(S)], ...pulls(S, 'you').map((o) => pullLabel(S, o.k))] }[S.match.phase];
     if (own) for (const l of own()) l.forEach((t) => ok(t, S.match.phase, 75));
     if (S.match.kind === 'jacks') outLabel(S, putTo(S, 'you')).forEach((t) => ok(t, 'out', 75));
     if (S.match.res) ok(verdict(S.match.res), 'verdict');

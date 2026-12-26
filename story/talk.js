@@ -98,13 +98,13 @@ export function outcome(S, s) {
   if (s.kind === 'no') return [says(x, 'no', r)];
   if (s.kind === 'learnt') return [says(x, 'yes', r), MOVE[s.move].lesson];
   if (s.kind === 'hang') {
-    if (S.people.apollo && x !== 'apollo' && !s.rumour) return [turn([
+    const about = S.people.apollo && x !== 'apollo' && (s.rumour?.who === 'apollo' || !s.rumour?.k) ? turn([
       '“He knows my mother’s name. She thinks I’ve put him up to it.”',
       '“I saw Apollo lose once. I’d just left school.”',
       '“See that thread? My lad’s had it round his wrist since Apollo got here.”'
-    ], r)];
+    ], r) : '';
     const t = rumourText(S, x, s.rumour);
-    return [t ? '“' + turn(bench[x].lead, r) + '. ' + t + '.”' : says(x, 'quiet', r)];
+    return [about, t ? '“' + turn(bench[x].lead, r) + '. ' + t + '.”' : about ? '' : says(x, 'quiet', r)].filter(Boolean);
   }
   if (s.kind === 'rib') return [f(turn(rib[s.good ? 'good' : 'bad'], r))];
   if (s.kind === 'set') return setSays(s);

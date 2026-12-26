@@ -12,21 +12,32 @@ const fins = {
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
   const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
-  const f = (t) => fill(inKind(S, t).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
+  const f = (t) => fill(inKind(S, t).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
   const T = {
     ...HIT, ...KIND_HIT, bell: BELL[e.v] || BELL.new, theirs: THEIRS[x], open: [OPEN[e.id]?.t],
-    theirfin: S.people[x].fin ? HIT.theirfin : [...THEIR_FIN[x], HIT.theirfin[0], HIT.theirfin[2]],
+    theirfin: S.people[x]?.fin ? HIT.theirfin : [...THEIR_FIN[x], HIT.theirfin[0], HIT.theirfin[2]],
     myfin: S.fin || mine === 'elbow' ? HIT.myfin : [...MOVE[mine].hit, ...HIT.myfin],
     stopped: ['Dot looks at your eyes, and then she waves her arms. It’s over.'],
     friend: [`There’s somebody at the edge of the ring. It’s ${obj(e.by)}, looking at ${e.by ? WHO[e.by].his : ''} nails. If this goes wrong, you’ve got company.`],
     collects: [`${N(e.by)}’s at the edge of the ring. ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out, quite neatly. “That’s us straight,” says ${obj(e.by)}.`],
     thrown: ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
     unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],
-    moment: [MOMENT[e.id]?.t], answer: [MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]]
+    moment: [MOMENT[e.id]?.t], answer: [MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]],
+    ...(S.match.where ? {
+      myfin: [HIT.myfin[0]], theirfin: [HIT.theirfin[0]], ikick: KIND_HIT.marketkick, late: [HIT.late[0]],
+      fight: [HIT.fight[3]], three: KIND_HIT.marketwon, mythree: KIND_HIT.marketlost,
+      fightwon: KIND_HIT.marketwon, fightlost: KIND_HIT.marketlost,
+      second: ['{X} comes through the crowd to help you.'], friend: ['{X} has followed you out. You’ve got help.'],
+      collects: ['{X} takes your legs out from under you. “That’s us straight.”']
+    } : {})
   }[e.k];
   // The same thing twice in one match is never told the same way twice.
   const again = S.match.log.filter((o) => o.k === e.k && o.id === e.id), nth = (again[0]?.r || 0) + again.indexOf(e);
   if (e.k === 'bell' && S.match.kind === 'falls') return f(KIND_HIT.firstFall[0]);
+  if (S.match.kind === 'anywhere' && e.k === 'answer' && e.i === 0) {
+    if (e.id === 'calder') return f('You hit {X} with a mackerel. Teddy looks at the fish. It’s done for.');
+    if (e.id === 'teddy') return f('You rake {X}’s eyes. Teddy turns round. There’s nothing he can do about it tonight.');
+  }
   if (e.k === 'move') {
     const hall = e.v === 'liked' ? LIKED[S.card.style] : e.v === 'seen' ? SEEN : null;
     return f(turn(MOVE[e.id].hit, nth)) + (hall ? ' ' + turn(hall, e.t || 0) : '');

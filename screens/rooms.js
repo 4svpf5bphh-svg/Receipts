@@ -1,13 +1,12 @@
-import { freeHand } from '../story/kinds.js';
 // The booker's office, the microphone, the referee, the cupboard, and the board on the wall.
-import { firstOf, seats, SHOWS, TOUR } from '../rules/table.js';
+import { firstOf, scores, SHOWS, TOUR } from '../rules/table.js';
 import { kindOf, reason } from '../rules/booker.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
 import { GOODS, stock } from '../rules/shop.js';
 import { REASON } from '../story/after.js';
 import { cap, N, obj, REFS, turn, WHO } from '../story/people.js';
 import { bookerHello, bookerLabel, GOOD, micLabel, refLabel } from '../story/office.js';
-import { KIND, POSTED } from '../story/kinds.js';
+import { freeHand, KIND, POSTED } from '../story/kinds.js';
 import { TOWNS } from '../story/start.js';
 import { back, draw, face, head, item, place, ps, row, snd } from './ui.js';
 import { did, view, go } from './play.js';
@@ -44,8 +43,9 @@ export function cupboard(S) {
   }, 'full');
 }
 export function race(S) {
-  const list = seats(S).filter((x) => S.people[x].nights || x === 'you' || x === S.champ).sort((a, b) => S.people[b].nights - S.people[a].nights || (a === 'you' ? -1 : 0));
-  return `<div class="table">${list.map((x) => `<p class="${x === 'you' ? 'me' : ''}"><b>${S.people[x].nights}</b><span>${cap(N(x))}${x === S.champ ? ', champion now' : ''}</span><em></em></p>`).join('')}</div>`;
+  const table = scores(S);
+  const list = Object.keys(table).filter((x) => table[x].nights || x === 'you' || x === S.champ).sort((a, b) => table[b].nights - table[a].nights || (a === 'you' ? -1 : 0));
+  return `<div class="table">${list.map((x) => `<p class="${x === 'you' ? 'me' : ''}"><b>${table[x].nights}</b><span>${cap(N(x))}${x === S.champ ? ', champion now' : ''}</span><em></em></p>`).join('')}</div>`;
 }
 export function board(S) {
   place('board');

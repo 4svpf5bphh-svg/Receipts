@@ -131,7 +131,7 @@ export const MOMENT = {
     ['Use the mackerel', 'You hit {X} with a mackerel. It isn’t allowed, but nobody can find the rule.'],
     ['Slide', 'You take a run, slide twenty feet, and take {X}’s legs away. The dockers hold up numbers.', 'You take a run, and slide twenty feet, past {X}, and out through the door. They ask to see your ticket.'],
     ['Get back in the ring', 'You get back in, and get your breath back. It smells better in there. It doesn’t smell good.']] },
-  lakes: { t: 'The crowd’s stamping, and the ice is answering. The whole ring’s going up and down by about an inch.', a: [
+  lakes: { t: 'The crowd’s stamping, and the floorboards are answering. The whole ring’s going up and down by about an inch.', a: [
     ['Stamp as well', 'You stamp. {X} stamps. Something underneath goes crack. Everybody stops at once, and then they cheer.'],
     ['Jump while it’s going up', 'You go as the floor comes up. You’ve never been so high, and you’ve never had so long to think about it.'],
     ['Hold on to {X}', 'You hold on to {him}, and {he} holds on to you. It’s meant to be a hold.']] },

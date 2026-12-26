@@ -10,7 +10,7 @@ import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { slot } from '../story/match.js';
 import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel } from '../story/debts.js';
-import { visitor, freeHand, billing, noBelt, rules } from '../story/kinds.js';
+import { friends, visitor, freeHand, billing, noBelt, rules } from '../story/kinds.js';
 import { POSTER } from '../story/royal.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
@@ -42,6 +42,7 @@ stages.town = (S) => {
   const tags = [
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
+    boutOf(S, 'you').win === 'apollo' && [friends],
     rules(S) && [rules(S)],
     noBelt(S) && [noBelt(S)],
     [STYLE[show.style].likes + '.'],
@@ -57,7 +58,7 @@ stages.town = (S) => {
     p.terms && !p.terms.lost && S.burden === 'ex' && onTour(S) === 1 && ['Your solicitor has sent you his card. It’s in your bag.'],
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
     ...news(S).map((n) => [n])
-  ].filter(Boolean).slice(0, 7);
+  ].filter(Boolean);
   draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${tags.map(([l, r]) => `<p class="${r ? 'red' : ''}">${l}</p>`).join('')}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) });
 };
 stages.doctor = (S) => {

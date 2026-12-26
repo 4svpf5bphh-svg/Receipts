@@ -4,7 +4,7 @@ import { PLAYER, seats, SHOWS, T } from './table.js';
 import { change, fit, log, me, newYear } from './state.js';
 import { book, boutOf, makeLine, place, rival } from './booker.js';
 import { plan, politics } from '../seats/mind.js';
-import { last, round, startMatch } from './match.js';
+import { endings, last, round, startMatch } from './match.js';
 import { simulate } from './result.js';
 import { offers, talk } from './talk.js';
 import { booker, buy, mic, pill, referee, swap } from './backstage.js';
@@ -211,12 +211,15 @@ export function act(S, a, id = 'you') {
       bell(S, id);
       break;
     case 'match.round':
+      if (['over', 'under', 'cover', 'gift'].includes(S.match.phase)) throw new Error('No more moves');
       round(S, a.k, id);
       break;
     case 'match.last':
+      if (!['under', 'cover', 'gift'].includes(S.match.phase) || !endings(S, id).some(o => o.k === a.k)) throw new Error('No such finish');
       last(S, a.k, id);
       break;
     case 'match.ok':
+      if (S.match.phase !== 'over') throw new Error('It isn’t over');
       if (!royalTonight(S)) others(S);
       else {
         startRoyal(S, id);

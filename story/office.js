@@ -85,6 +85,7 @@ export const APPROACH = {
 };
 export function approachText(S, a, part, key, good) {
   const d = APPROACH[a.k], f = (t) => fill(t.replaceAll('{BIG}', BIG.short), { X: a.who, T: a.x, n: a.k === 'collect' && part === 't' ? a.paid : a.n }).replace(/\{t\}/g, a.x ? WHO[a.x].him : '').replace(/^./, (c) => c.toUpperCase());
+  if (a.k === 'second' && part === 't' && S.invited) return f('“He can’t watch both of us,” says {X}. “Will you come down when I’ve got Apollo?”');
   if (part === 't') return f(a.k === 'collect' ? COLLECT[a.why === 'lie' && a.paid ? 'paid' : a.why] || COLLECT.told : d.t);
   if (part === 'a') return d.a[key].map(f);
   const o = d.o[key];

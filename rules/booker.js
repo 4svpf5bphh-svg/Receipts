@@ -66,7 +66,7 @@ export function book(S) {
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);
   // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
-  const set = tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
+  const set = S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
   const line = S.line.filter((l) => free.includes(l.id) && !(q && !forBelt && q.includes(l.id)));
   let top;
   const vacant = !free.includes(S.champ), title = vacant || !tagNight(S.show);

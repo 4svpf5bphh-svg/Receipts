@@ -3,6 +3,7 @@ import { chance, clamp } from './dice.js';
 import { APOLLO, seats } from './table.js';
 import { favour, fond, grudge, log, oweFavour, receipt, spend, warm } from './state.js';
 import { boutOf, rival } from './booker.js';
+import { got } from './agendas.js';
 import { TEMPER } from '../seats/temper.js';
 
 const due = (S, id) => (S.vows || []).filter(v => v.help && v.on === id && v.show <= S.show);
@@ -30,7 +31,7 @@ export function recruit(S, player) {
   const id = b.lose;
   const list = seats(S).filter(x => x !== player && available(S, x, id))
     .sort((a, b) => fond(S, b, id) - fond(S, a, id));
-  const ask = available(S, player, id) && boutOf(S, player) && chance(S, willing(S, player, id));
+  const ask = S.invited !== S.show - 1 && available(S, player, id) && boutOf(S, player) && chance(S, willing(S, player, id));
   for (const x of list.slice(0, APOLLO.tries - Number(!!ask))) {
     if (due(S, id).length >= APOLLO.max - Number(!!ask)) break;
     askHelp(S, x, id);
@@ -69,7 +70,7 @@ export const grantOdds = ({ hands = [], against }, p) => {
 
 // A night at the end of the tour to settle up. Refusing a call earlier has already cost a receipt.
 export function leave(S) {
-  if (!S.people.apollo || S.people.apollo.left) return;
+  if (!S.people.apollo) return;
   for (const f of S.favours.slice()) if (f.why === 'help' && f.show < S.show) {
     if (TEMPER[f.from]) {
       spend(S, f.from, f.to);
@@ -97,5 +98,9 @@ export function leave(S) {
   delete S.met.apollo;
   S.line = S.line.filter(q => q.id !== 'apollo');
   // Keep his score and aim for the last page, like the results in the paper.
-  S.people.apollo.left = S.show;
+  const { nights, agenda, before } = S.people.apollo;
+  S.departed = { apollo: { nights, before, agenda, got: got(S, 'apollo'), show: S.show } };
+  delete S.people.apollo;
+  delete S.plans.apollo;
+  for (const k of ['mic', 'off', 'coach', 'wound', 'bribe', 'heard', 'nod']) if (S[k] === 'apollo') S[k] = null;
 }

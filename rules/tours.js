@@ -1,4 +1,4 @@
-// The gap between one tour and the next: who joins, what heals, what doesn't, and what somebody does with seven weeks off.
+// The gap between one tour and the next: who joins, what heals, what doesn't, and what somebody does with the time off.
 // Everything in here takes a seat, and never asks if there's a person in it.
 import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
@@ -16,7 +16,7 @@ export const REST = {
   school: { cash: -20, move: 'hook' },
   adverts: { over: 8, cash: 12, word: -5 }
 };
-// What seven weeks of it would do to somebody, before they choose.
+// What a break would do to somebody, before they choose.
 export function restPreview(S, id, k) {
   const copy = structuredClone(S);
   rest(copy, id, k);
@@ -37,10 +37,6 @@ export function join(S, id) {
 }
 // The belt, the money, the debts, the receipts, the favours and what everybody thinks of everybody all come with you.
 export function nextTour(S) {
-  if (S.people.apollo?.left) {
-    S.departed = { apollo: S.people.apollo.nights };
-    delete S.people.apollo;
-  }
   S.show++;
   for (const id of JOINS[tourOf(S.show)] || []) join(S, id);
   Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
@@ -48,7 +44,7 @@ export function nextTour(S) {
     const p = S.people[id];
     Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, worked: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
-  // Seven weeks is a long time. Everybody goes back towards the middle, and the ones with a name go back towards the name.
+  // Everybody goes back towards the middle, and the ones with a name go back towards the name.
   for (const id of seats(S).filter((x) => !TEMPER[x])) for (const [k, [to, by]] of Object.entries(T.fade)) S.people[id][k] = Math.round(S.people[id][k] + (to - S.people[id][k]) * by);
   for (const id of npcs(S)) {
     const p = S.people[id], t = TEMPER[id];

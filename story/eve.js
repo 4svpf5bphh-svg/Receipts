@@ -1,7 +1,7 @@
 // The last page of the night: who you've got next, what's between you, and what it does to the year.
 // It never says what they mean to do about it, unless somebody in the car told you.
 import { boutOf, met, place, reason, rival } from '../rules/booker.js';
-import { SHOWS, tourOf, YEAR } from '../rules/table.js';
+import { scores, SHOWS, tourOf, YEAR } from '../rules/table.js';
 import { cap, fill, N, num, obj, WHO } from './people.js';
 import { billing } from './kinds.js';
 import { TOWNS } from './start.js';
@@ -60,8 +60,9 @@ export function trouble(S) {
 }
 // Everybody's nights, most first, and what the next one could do.
 export function standings(S) {
-  const best = Object.keys(S.people).filter((x) => x !== 'you').sort((a, b) => S.people[b].nights - S.people[a].nights || (b === S.champ) - (a === S.champ))[0];
-  return { me: S.people.you.nights, best, top: S.people[best].nights };
+  const table = scores(S);
+  const best = Object.keys(table).filter((x) => x !== 'you').sort((a, b) => table[b].nights - table[a].nights || (b === S.champ) - (a === S.champ))[0];
+  return { me: table.you.nights, best, top: table[best].nights };
 }
 const nights = (n) => `${num(n)} night${n === 1 ? '' : 's'}`;
 export const tally = (S) => {
@@ -101,7 +102,7 @@ const LINE = {
   pinned: 'You’re {n} in line for the belt. You pinned the champion, and that’s helped.',
   called: 'You’re {n} in line for the belt. Calling out the champion has helped.', asked: 'You’re {n} in line for the belt. The champion’s asked for you, and that’s helped.'
 };
-const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'];
+const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 export function lineSays(S) {
   const b = boutOf(S, 'you'), n = place(S, 'you');
   if (!b || b.title || n < 1) return '';

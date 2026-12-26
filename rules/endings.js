@@ -23,7 +23,7 @@ export function endings(S, id = 'you') {
   const m = S.match, p = S.people[id], champ = m.title && S.champ === id;
   if (m.phase === 'gift') return [{ k: 'take' }, { k: 'refuse' }];
   if (m.phase === 'cover')
-    return [{ k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(!m.title || promised(S, id, m.x, 'lie') ? [{ k: 'give' }] : [])];
+    return [{ k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(m.x !== 'apollo' && (!m.title || promised(S, id, m.x, 'lie')) ? [{ k: 'give' }] : [])];
   if (m.kind === 'rope') return [{ k: 'stay' }, { k: 'kick', p: dashOdds(S, id) }];
   // Four's enough. Whoever has the coins in their hand would use them.
   if (m.kind === 'tag') return [{ k: 'stay' }, p.items.coins ? { k: 'coins', p: fightOdds(S, 18) } : { k: 'kick', p: fightOdds(S) }, { k: 'hand', p: handOdds(S, id) }, { k: 'walk' }];

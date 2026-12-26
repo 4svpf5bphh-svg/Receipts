@@ -24,6 +24,8 @@ export function last(S, k, id) {
     }
     if (!extra || starter !== id) add(S, starter === id ? 'ikick' : 'theykick');
     add(S, 'fight');
+    for (const about of m.hands || []) add(S, 'helping', { about });
+    if (m.against) add(S, 'blocked', { about: m.against });
     change(S, id, 'body', win ? -7 : -12);
     change(S, x, 'body', win ? -12 : -7);
     // Whoever's on top first isn't always whoever stays there, so that nobody knows until three.

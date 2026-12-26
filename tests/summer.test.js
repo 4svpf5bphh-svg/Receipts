@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, offers } from '../rules/flow.js';
 import { bookerOffers } from '../rules/backstage.js';
-import { boutOf } from '../rules/booker.js';
+import { book, boutOf } from '../rules/booker.js';
 import { grantOdds, leave, willing } from '../rules/apollo.js';
 import { SHOWS } from '../rules/table.js';
 import { play } from '../tools/bots.js';
@@ -45,10 +45,18 @@ test('the same six towns, with the snow gone', () => {
 });
 
 test('Apollo’s contract holds for both sides of the card. Help is a favour', () => {
-  let asked = 0, there = 0, away = 0, called = 0, booked = 0;
+  let refused = 0, asked = 0, there = 0, away = 0, called = 0, booked = 0;
   for (let seed = 1; seed <= 18; seed++) {
     const S = play(seed, 'climber', { shows: 18, each(q) {
       if (q.show < 13 || !q.card) return;
+      if (q.stage === 'approach' && !q.said && ['duecash', 'dueword'].includes(q.asks.k)) {
+        const c = structuredClone(q), x = c.asks.who;
+        if (c.favours.some(f => f.from === 'you' && f.to === x && f.why === 'help')) {
+          act(c, { do: 'reply', v: 'no' });
+          assert.ok(c.receipts.some(r => r.by === x && r.on === 'you'));
+          refused++;
+        }
+      }
       const b = boutOf(q, 'apollo');
       if (!b) return;
       if (q.stage === 'town') {
@@ -74,11 +82,13 @@ test('Apollo’s contract holds for both sides of the card. Help is a favour', (
     }
     assert.notEqual(S.champ, 'apollo');
     for (const k of ['favours', 'receipts', 'vows', 'money', 'promises']) assert.ok(!JSON.stringify(S[k]).includes('apollo'));
+    assert.ok(!S.people.apollo);
+    assert.equal(Object.values(S.people).reduce((n, p) => n + p.nights, S.departed.apollo.nights), 18);
     nextTour(S);
     assert.ok(!S.people.apollo);
     for (const r of S.results) assert.doesNotMatch(result(S, r), /undefined/);
   }
-  assert.ok(asked && away && there && called && booked > 80);
+  assert.ok(refused && asked && away && there && called && booked > 80);
 });
 
 test('friends and debts count. An enemy can take back the advantage', () => {
@@ -98,6 +108,12 @@ test('friends and debts count. An enemy can take back the advantage', () => {
   S.champ = 'apollo';
   leave(S);
   assert.equal(S.champ, null);
+  // Use a date already in the book for the first show after a handback.
+  S.show++;
+  S.sets = [{ a: 'vic', b: 'silk', show: S.show }];
+  const main = book(S).bouts.at(-1);
+  assert.ok(main.vacant && main.title);
+  assert.deepEqual([main.a, main.b], S.line.slice(0, 2).map(q => q.id));
 });
 
 test('the fair remembers your partner, the turn and a night with the belt', async () => {

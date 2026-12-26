@@ -2,7 +2,10 @@ import { N, obj } from './people.js';
 
 export const SPOT = { scales: 'by the scales', ice: 'on the ice', hatch: 'at the tea hatch' };
 export const FALL_HIT = {
-  market: ['You go through the ropes together. Teddy climbs out after you. Where do you take it?'],
+  marketkick: ['One. Two. Your shoulder comes off the floor. Teddy’s down there to see it.'],
+  marketwon: ['One. Two. Three. Teddy holds your hand up. The fish porter holds the door.'],
+  marketlost: ['One. Two. Three. There’s a draught down here. You stay for a bit.'],
+  market: ['Teddy follows you across the market floor. Where do you take it?'],
   scales: ['You tip the scales over. You both land on the iron plate. The needle goes round twice.'],
   ice: ['You sweep {X}’s legs on the wet floor. {He} lands in a box of ice. You land on the edge.'],
   hatch: ['You steer {X} into the tea hatch. You get your breath back against the counter.'],

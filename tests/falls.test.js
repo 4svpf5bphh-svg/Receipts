@@ -36,6 +36,7 @@ test('three places in the market, three different prices, a counted pin in each'
     assert.equal(q.people.you.body, 60 + price.body);
     assert.ok(q.match.log.some(e => e.k === 'tripme'));
     assert.ok(!endings(q).some(o => o.k === 'dq'));
+    assert.throws(() => act(structuredClone(q), { do: 'last', k: 'dq' }), /finish/);
     act(q, { do: 'last', k: endings(q)[0].k });
     assert.equal(counts(q), 1);
     assert.match(result(q, q.match.res), /scales|ice|tea hatch/);
@@ -45,6 +46,8 @@ test('three places in the market, three different prices, a counted pin in each'
 test('the last champion goes down in two or three. Only the second pin changes the belt', () => {
   const S = find('firstFall', s => s.champ === 'apollo');
   assert.equal(billing(S, 'you')[0], 'Best of three falls');
+  assert.throws(() => act(structuredClone(S), { do: 'last', k: 'cover' }), /finish/);
+  assert.throws(() => act(structuredClone(S), { do: 'ok' }), /over/);
   for (const [a, b, n] of [['press', 'straight', 2], ['press', 'split', 3], ['save', 'long', 3]]) {
     const q = structuredClone(S);
     round(q, a);

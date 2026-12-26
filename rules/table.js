@@ -3,13 +3,14 @@ export const PLAYER = 'you';
 export const SEATS = [PLAYER, 'vic', 'silk', 'colt', 'birdie', 'ox', 'presidente', 'rev', 'dutch', 'chip'];
 export const NPCS = SEATS.slice(1);
 // Who's in it tonight. People join as the year goes on, so go by the save, and not by the list that it started with.
+export const scores = S => ({ ...S.people, ...S.departed });
 export const seats = (S) => Object.keys(S.people);
 export const npcs = (S) => seats(S).filter((x) => x !== 'you');
 export const STATS = ['over', 'office', 'word', 'body', 'burn'];
 // style: what this town likes to see. big: the last night of a tour. scout: somebody's writing it down in the balcony.
 // royal: everybody but the champion's in the ring at the end, and the last one left gets the next shot.
-// mine: what sort of match it is, if it's yours. Everybody round the ring, four of you in it, or a bull rope.
-// cage, collar: how the belt's defended on the last night. Nobody's thrown out of either.
+// mine: what sort of match it is, if it's yours. Everybody round the ring, four of you in it, a bull rope or falls anywhere.
+// cage, collar, falls: how the belt’s defended on the last night. Nobody’s thrown out.
 export const SHOWS = [
   { town: 'fallow', date: 'Friday 6 January', style: 'ground', ref: 'norris' },
   { town: 'calder', date: 'Saturday 7 January', style: 'dirty', ref: 'teddy' },
@@ -63,7 +64,7 @@ export const T = {
   expect: 22, // and how fast it starts to want better matches out of you
   ready: 9, // how much harder it is to win a real fight, each time that you've started one this tour
   want: [0.24, 0.5, 0.53, 0.56], // how likely he is to want one anyway
-  hungry: [0, 8, 12, 15], // and how much more the others want it, as the year goes on
+  hungry: [0, 8, 6, 15], // and how much more the others want it, as the year goes on
   bored: [0.07, 0.11, 0.12, 0.13], // how much likelier the booker is to want a new champion, each show, in each tour
   fade: { over: [40, 0.5], office: [45, 0.5], word: [40, 0.35] }, // what seven weeks off does: where it drifts to, and how far
   taste: 1.5,
@@ -113,7 +114,7 @@ export const ROPE = { haul: 0.6, by: 140, tired: -3, sly: 0.75, dash: 0.33, lead
 
 export const APOLLO = {
   alone: 0.04, one: 0.3, two: 0.51, edge: 0.12, max: 2, tries: 3,
-  yes: 0.62, like: 0.16, show: 0.84, loyal: 0.04, enemy: 0.32, wait: 46
+  yes: 0.62, like: 0.16, show: 0.84, loyal: 0.04, enemy: 0.32, wait: 40
 };
 
 // Noise, the cost to each of you and what a friend or an enemy can add to it.
