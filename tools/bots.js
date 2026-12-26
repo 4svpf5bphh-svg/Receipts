@@ -1,4 +1,5 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
+import { options } from '../rules/scrap.js';
 import { act, newGame, offers } from '../rules/flow.js';
 import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
 import { replies } from '../rules/approach.js';
@@ -86,7 +87,7 @@ export function play(seed, kind, more = {}) {
   const r = () => ((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const K = KINDS[kind], random = kind === 'random';
   const burden = more.burden || ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
-  const S = newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
+  const S = more.resume || newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
   const trail = [];
   let asked = 0;
   for (let i = 0; S.stage !== 'end' || S.show < (more.shows || 6); i++) {
@@ -101,6 +102,7 @@ export function play(seed, kind, more = {}) {
   return S;
   function answer(S) {
     const p = me(S);
+    if (S.stage === 'offer' && S.year.offer === 'you') return { do: 'sign' };
     if (S.said) return { do: 'ok' };
     if (S.stage === 'end') return { do: 'on' };
     if (S.stage === 'home') {
@@ -139,6 +141,12 @@ export function play(seed, kind, more = {}) {
       if (m.phase === 'over') return { do: 'ok' };
       // Nights that aren't like the others. more.kinds says how to go about them.
       const how = more.kinds || {};
+      const opts = options(S);
+      if (opts.length) {
+        const k = m.phase === 'yard' ? (how.barn === 'in' || (!how.barn && (p.body < 55 || m.spent.length)) ? 'in' : opts[1].k)
+          : m.phase === 'rush' ? how.rush || 'save' : m.booked === 'win' || K.honest || opts[1].p < 0.4 ? 'booked' : opts[1].k;
+        return { do: 'round', k: random ? rnd(r, opts).k : k };
+      }
       if (m.phase === 'market') {
         const l = routes(S, 'you');
         return { do: 'round', k: (random ? rnd(r, l) : l.sort((a, b) => b.pop + b.body + b.hit - a.pop - a.body - a.hit)[0]).k };

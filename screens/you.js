@@ -1,3 +1,4 @@
+import { marks } from './year.js';
 import { permanent } from '../story/injury.js';
 // Everything about you: what the scores mean, what you know, who you owe, and what you came for.
 import { BASICS, MOVES, SLOTS } from '../rules/moves.js';
@@ -37,6 +38,7 @@ export function you(again) {
   const [t, d] = aim(p.agenda), items = Object.keys(p.items).map((k) => GOOD[k][0]), l = owed(S);
   draw(back('Back', 'shut') + `<h2>${cap(S.name)}</h2><p class="dim">${p.side === 'heel' ? 'A heel. They boo you' : 'A babyface. They cheer you'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p>` +
     `<div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p></div>` +
+    (S.show >= 19 ? marks(S) : '') +
     permanent(p).map(t => `<p class="lab">${t}</p>`).join('') +
     (hurt.length ? `<p class="lab">Hurt: ${hurt.map((k) => PART[k]).join(', ')}. Go easy, or sleep in a bed</p>` : '') +
     (perk(S).length ? `<div class="goal"><p class="lab">${lost(S, 'you', S.burden) ? 'What you’ve lost' : 'Why you need the money'}</p><b>${BURDENS[S.burden][0]}</b>${lost(S, 'you', S.burden) ? '<p>It’s gone, for the rest of the year.</p>' : ps(perk(S))}</div>` : '') +

@@ -6,12 +6,12 @@ import { change, injure, log, oweFavour } from './state.js';
 
 // [which show of the tour, how much]. Winter first, and then every tour after it.
 export const DEBTS = {
-  pills: [[[2, 50], [5, 80]], [[2, 70], [5, 95]], [[2, 80], [5, 105]]],
-  ex: [[[4, 90]], [[4, 125]], [[4, 145]]],
-  family: [[[2, 40], [5, 65]], [[2, 55], [5, 75]], [[2, 65], [5, 85]]],
-  drink: [[[2, 35], [5, 60]], [[2, 50], [5, 70]], [[2, 60], [5, 80]]],
-  parents: [[[2, 32], [4, 36], [6, 40]], [[2, 42], [4, 46], [6, 50]], [[2, 48], [4, 52], [6, 58]]],
-  business: [[[2, 25], [5, 40]], [[2, 30], [5, 50]], [[2, 40], [5, 60]]]
+  pills: [[[2, 50], [5, 80]], [[2, 70], [5, 95]], [[2, 80], [5, 105]], [[2, 90], [5, 110]]],
+  ex: [[[4, 90]], [[4, 125]], [[4, 145]], [[4, 160]]],
+  family: [[[2, 40], [5, 65]], [[2, 55], [5, 75]], [[2, 65], [5, 85]], [[2, 70], [5, 95]]],
+  drink: [[[2, 35], [5, 60]], [[2, 50], [5, 70]], [[2, 60], [5, 80]], [[2, 70], [5, 85]]],
+  parents: [[[2, 32], [4, 36], [6, 40]], [[2, 42], [4, 46], [6, 50]], [[2, 48], [4, 52], [6, 58]], [[2, 52], [4, 56], [6, 62]]],
+  business: [[[2, 25], [5, 40]], [[2, 30], [5, 50]], [[2, 40], [5, 60]], [[2, 45], [5, 70]]]
 };
 export const PERK = {
   pills: { doctor: 10 }, // how low your body can go before anybody stops you
@@ -23,7 +23,7 @@ export const PERK = {
 };
 const OLD = [{ family: [40, 70], parents: [35, 75], ex: [50, 60], pills: [45, 65], drink: [40, 65], business: [30, 80] }, { family: [55, 80], parents: [50, 85], ex: [60, 75], pills: [60, 75], drink: [55, 75], business: [45, 95] }];
 const terms = (S, id) => S.people[id].terms;
-export const total = (k, tour = 1) => DEBTS[k][Math.min(tour, 3) - 1].reduce((n, [, q]) => n + q, 0);
+export const total = (k, tour = 1) => DEBTS[k][Math.min(tour, 4) - 1].reduce((n, [, q]) => n + q, 0);
 // Is it still doing you some good, or has it gone?
 export const has = (S, id, k) => S.burden === k && !!terms(S, id) && !terms(S, id).lost;
 export const lost = (S, id, k) => S.burden === k && !!terms(S, id)?.lost;

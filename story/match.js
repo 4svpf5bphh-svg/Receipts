@@ -1,4 +1,6 @@
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { YEAR } from '../rules/table.js';
+import { SCRAP, scrapBeat } from './scrap.js';
 import { MOVE, PART } from './moves.js';
 import { MOMENT } from './moments.js';
 import { ASK, inKind, KIND_HIT, kindEnding } from './kinds.js';
@@ -11,16 +13,22 @@ const fins = {
 };
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
+  const scrap = scrapBeat(e);
+  if (scrap) return scrap;
+  if (S.match.kind === 'barn' && e.k === 'bled') return 'There’s blood on your forehead. Teddy checks your eyes.';
+  if (S.match.kind === 'barn' && e.k === 'myfin' && !S.fin && e.id === 'sleeper') return fill('You put the Sleeper on. As {X} goes slack, you let go and cover {him}.', { X: S.match.x });
+  if (S.match.kind === 'barn' && e.k === 'myfin' && !S.fin && e.id === 'backslide') return fill('You hook both arms. Backslide. {X}’s shoulders are down.', { X: S.match.x });
   const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
-  const f = (t) => fill(inKind(S, t).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
+  const f = (t) => fill(inKind(S, t, e.n).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
   const T = {
-    ...HIT, ...KIND_HIT, bell: BELL[e.v] || BELL.new, theirs: THEIRS[x], open: [OPEN[e.id]?.t],
+    ...HIT, ...KIND_HIT, ...SCRAP, bell: BELL[e.v] || BELL.new, theirs: THEIRS[x], open: [OPEN[e.id]?.t],
     theirfin: S.people[x]?.fin ? HIT.theirfin : [...THEIR_FIN[x], HIT.theirfin[0], HIT.theirfin[2]],
     myfin: S.fin || mine === 'elbow' ? HIT.myfin : [...MOVE[mine].hit, ...HIT.myfin],
     stopped: ['Dot looks at your eyes, and then she waves her arms. It’s over.'],
     friend: [`There’s somebody at the edge of the ring. It’s ${obj(e.by)}, looking at ${e.by ? WHO[e.by].his : ''} nails. If this goes wrong, you’ve got company.`],
     collects: [`${N(e.by)}’s at the edge of the ring. ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out, quite neatly. “That’s us straight,” says ${obj(e.by)}.`],
-    thrown: ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
+    ten: ['You slip out under the bottom rope. Norris gets to ten. He gives the match to {X}.'],
+    thrown: S.show === YEAR ? ['You hit Norris with a chair. He calls for the bell. You’ve lost the match and the belt.'] : ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
     unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],
     moment: [MOMENT[e.id]?.t], answer: [MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]],
     ...(S.match.where ? {
@@ -42,9 +50,9 @@ export function beat(S, e) {
     const hall = e.v === 'liked' ? LIKED[S.card.style] : e.v === 'seen' ? SEEN : null;
     return f(turn(MOVE[e.id].hit, nth)) + (hall ? ' ' + turn(hall, e.t || 0) : '');
   }
-  return f(turn(T, nth));
+  return f(turn(T, nth + (SCRAP[e.k] ? S.first >>> 0 : 0)));
 }
-export const cost = 'It’s a real fight from there. Win or lose, you’ll go back in the line for the belt';
+export const cost = 'It’s a real fight if you get out. Win or lose, you’ll go back in the line for the belt';
 export const ready = 'It’s a real fight, and they’ve all heard what you’re like. It’s harder than last time';
 export const ending = {
   cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],
@@ -55,7 +63,8 @@ export const ending = {
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
 // The words on the button, and what it says above them. Some matches have their own.
-export const endingText = (S, k) => kindEnding(S, k) || ending[k];
+export const endingText = (S, k) => k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
+  : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : kindEnding(S, k) || ending[k];
 export const askText = (S) => (ASK[S.match.kind] || ask)[S.match.phase];
 const ask = {
   cover: 'You’re booked to win. {He}’s on {his} back.', under: 'You’re booked to lose. {He}’s covering you.', gift: 'You’re booked to lose. {He}’s letting you win.'

@@ -24,12 +24,13 @@ export function result(S, r) {
 function report(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
   if (kindResult(r)) return kindResult(r) + (r.loser === 'apollo' && r.hands?.length ? apolloSays(S, r) : '');
+  if (r.how === 'count') return `${N(r.loser)} ${was(r.loser)} counted out. ${W} ${mine ? 'finish' : 'finishes'} the year with the belt.`;
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.${r.dethroned ? ` ${W} took the belt. ${N(r.loser)} ${was(r.loser)} promised a return match.` : ''}`;
   if (r.how === 'climb') return r.winner === r.shooter ? `${W} climbed out of the cage, and left ${l} in it.` : `${N(r.shooter)} tried to climb out of the cage, and fell. ${W} beat ${l}.`;
   if (r.loser === 'apollo' && r.hands?.length) return `${W} pinned Apollo.${apolloSays(S, r)}`;
   const by = r.gave || r.how === 'shoot' && (r.a === 'you' || r.b === 'you') ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
-  const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
+  const twist = r.late ? ' You got a shoulder up too late.' : r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;
 }
 // Somebody pinned the champion, on a night when it wasn't for the belt.
@@ -40,6 +41,7 @@ export function claimSays(S) {
 }
 export function verdict(r) {
   if (kindVerdict(r)) return kindVerdict(r);
+  if (r.how === 'count') return r.loser === 'you' ? 'Counted out' : 'You win on a count out';
   if (r.how === 'dq') return r.loser === 'you' ? 'Thrown out' : 'You win. They threw the other one out';
   if (r.how === 'stop') return r.dethroned ? `Dot stopped it. ${N(r.winner)} took the belt` : 'Stopped';
   if (r.winner === 'you') return r.booked === 'you' ? 'You win' : r.how === 'climb' ? 'You’re out, and they aren’t' : 'You stole it';
@@ -64,6 +66,9 @@ const ENDED = {
   again: ['“Them again,” says the Courier. He’s fond of you both.', 'The Courier has printed last time’s report, and changed the date.', 'The Courier says that you two know each other’s elbows by now.', '“They ought to get a room and settle it,” says the Courier. He means a hall.']
 };
 export function review(S, r) {
+  if (r.how === 'count') return 'The Courier counted along with Norris. They agreed.';
+  if (r.third) return ENDED.triple[0];
+  if (r.late) return 'The Courier says your shoulder came up at three and a bit.';
   if (r.dethroned) return '“The doctor agreed with Dot,” says the Courier. “That didn’t get the belt back.”';
   const mine = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes(r.a) && [q.a, q.b].includes(r.b)), near = mine.filter((q) => q.show >= r.show - 3).length;
   const won = S.log.some((e) => e.k === 'crown' && e.show === r.show && [r.a, r.b].includes(e.who));

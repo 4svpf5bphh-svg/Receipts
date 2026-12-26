@@ -1,6 +1,6 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
-import { APOLLO, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
+import { APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
 import { TEMPER } from '../seats/temper.js';
 
@@ -66,23 +66,25 @@ export function book(S) {
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);
   // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
-  const set = S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
+  const set = S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
   const line = S.line.filter((l) => free.includes(l.id) && !(q && !forBelt && q.includes(l.id)));
+  if (S.finalist) line.sort((a, b) => Number(b.id === S.finalist) - Number(a.id === S.finalist));
   let top;
   const vacant = !free.includes(S.champ), title = vacant || !tagNight(S.show);
   if (vacant) {
     // If the last champion promised somebody a shot, and then couldn't get here, they still get one.
-    const word = S.lost?.show === S.show ? line.filter((l) => S.people[l.id].marks.said === S.lost.who) : [];
+    const word = !S.finalist && S.lost?.show === S.show ? line.filter((l) => S.people[l.id].marks.said === S.lost.who) : [];
     top = [...new Set([...word, ...line])].slice(0, 2).map((l) => l.id);
   }
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
-    const c = S.show === 1 ? 'silk' : (line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
+    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
   top.forEach(take);
   if (title) for (const id of top) if (id !== S.champ) {
     S.people[id].marks.shot = S.show;
+    if (S.people[id].marks.said === S.champ && S.champ) S.log.push({ show: S.show, k: 'keptWord', by: S.champ, to: id });
     delete S.people[id].marks.said;
     delete S.people[id].marks.royal;
     delete S.people[id].marks.pinned;
@@ -138,14 +140,31 @@ export function book(S) {
     }
     b.lose = b.win === b.a ? b.b : b.a;
   });
+  if (show.mine === 'triple') {
+    const b = bouts.find(b => [b.a, b.b].includes(PLAYER));
+    if (b) {
+      if (!S.off) {
+        const spare = bouts.find(q => q !== b && !q.title);
+        if (spare) {
+          bouts.splice(bouts.indexOf(spare), 1);
+          S.off = spare.a;
+        }
+      }
+      if (S.off) {
+        b.third = S.off;
+        S.off = null;
+        if (b.title) S.people[b.third].marks.shot = S.show;
+      }
+    }
+  }
   S.nod = null;
   S.card = { bouts, falls: !!show.falls, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!(show.cage || show.collar), collar: !!show.collar, mine: show.mine };
   S.bribe = null;
   return S.card;
 }
-export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === id);
+export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === id || b.third === id);
 // What sort of match somebody's in. If the belt's vacant, whoever's fighting for it does that one against one.
-export const kindOf = (S, id) => { const b = boutOf(S, id); return b?.title && S.card.falls ? 'falls' : (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
+export const kindOf = (S, id) => { const b = boutOf(S, id); return S.card.mine === 'triple' ? (b?.third ? 'triple' : null) : b?.title && S.card.falls ? 'falls' : (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
 export const rival = (b, id) => (b.a === id ? b.b : b.a);
 export function flip(b) {
   if (b.contract) throw new Error('It’s in the contract');

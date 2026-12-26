@@ -29,7 +29,13 @@ export const SHOWS = [
   { town: 'calder', date: 'Tuesday 17 July', mine: 'anywhere', style: 'dirty', ref: 'teddy', scout: true },
   { town: 'lakes', date: 'Friday 20 July', style: 'air', ref: 'dot' },
   { town: 'fallow', date: 'Saturday 21 July', style: 'ground', ref: 'norris' },
-  { town: 'halloway', date: 'Friday 27 July', falls: true, style: 'power', ref: 'norris', scout: true, big: true }
+  { town: 'halloway', date: 'Friday 27 July', falls: true, style: 'power', ref: 'norris', scout: true, big: true },
+  { town: 'lakes', date: 'Friday 23 November', style: 'air', ref: 'dot' },
+  { town: 'fork', date: 'Saturday 24 November', style: 'power', ref: 'teddy', mine: 'barn' },
+  { town: 'calder', date: 'Tuesday 27 November', style: 'dirty', ref: 'teddy', scout: true },
+  { town: 'fallow', date: 'Friday 30 November', style: 'ground', ref: 'dot' },
+  { town: 'kettle', date: 'Saturday 1 December', style: 'ground', ref: 'norris', mine: 'triple', snow: true },
+  { town: 'halloway', date: 'Monday 31 December', style: 'power', ref: 'norris', big: true, scout: true, snow: true }
 ];
 export const YEAR = 24;
 export const TOUR = 6; // shows in each
@@ -38,6 +44,7 @@ export const tourOf = (show) => Math.ceil(show / TOUR);
 export const firstOf = (show) => (tourOf(show) - 1) * TOUR + 1;
 export const start = { over: 20, office: 34, word: 34, body: 88, burn: 25, cash: 45 };
 export const T = {
+  december: { from: 23, rest: 24 },
   lasting: { risk: 0.12, less: 0.7, pain: 6, slip: 0.16 },
   numb: 65, // however bad your body is, somebody who can't feel it fights as if it was this
   things: 3, // things you can do before the bell
@@ -63,9 +70,9 @@ export const T = {
   known: 110, // how fast a crowd that loves you gets harder to impress
   expect: 22, // and how fast it starts to want better matches out of you
   ready: 9, // how much harder it is to win a real fight, each time that you've started one this tour
-  want: [0.24, 0.5, 0.53, 0.56], // how likely he is to want one anyway
-  hungry: [0, 8, 6, 15], // and how much more the others want it, as the year goes on
-  bored: [0.07, 0.11, 0.12, 0.13], // how much likelier the booker is to want a new champion, each show, in each tour
+  want: [0.24, 0.5, 0.53, 0.18], // how likely he is to want one anyway
+  hungry: [0, 8, 6, 30], // and how much more the others want it, as the year goes on
+  bored: [0.07, 0.11, 0.12, 0.04], // how much likelier the booker is to want a new champion, each show, in each tour
   fade: { over: [40, 0.5], office: [45, 0.5], word: [40, 0.35] }, // what seven weeks off does: where it drifts to, and how far
   taste: 1.5,
   seen: [1, 0.7, 0.45],
@@ -125,3 +132,13 @@ export const MARKET = {
   hand: 5
 };
 export const FALLS = { press: -8, wait: 5, long: -6, wear: -10, loud: 9, quiet: 3, sweep: 0.27 };
+
+export const BARN = {
+  bucket: { cost: 2, hit: 8, pop: 9, first: 0.88 },
+  gate: { cost: 4, hit: 15, pop: 14, first: 0.72 },
+  bale: { cost: 6, hit: 21, pop: 19, first: 0.58 }
+};
+export const THREE = { body: 200, pair: 0.32, like: 0.07, deal: 0.7, save: 0.95, steal: 0.68, reach: 0.35,
+  break: 0.17, edge: 0.13, tired: 6, noise: 12, rush: 0.11 };
+export const SCOUT = { over: 82, stars: 5, need: 3 };
+export const EVE = { leave: 0.18, page: 4 };

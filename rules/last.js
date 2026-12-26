@@ -19,6 +19,7 @@ export function last(S, k, id) {
     // Sometimes you're just too late, and it's over before it's started.
     if (starter === id && !win && !extra && chance(S, COUNT.late)) {
       add(S, 'late');
+      m.late = true;
       change(S, id, 'body', -4);
       return end(S, { winner: x, how: 'shoot', shooter: id });
     }
@@ -91,6 +92,10 @@ export function last(S, k, id) {
     change(S, id, 'body', CAGE.fall);
     hurtMe(S, 'knees');
     return end(S, { winner: x, how: 'climb', shooter: id });
+  }
+  if (k === 'count') {
+    add(S, 'ten');
+    return end(S, { winner: x, how: 'count', shooter: id });
   }
   if (k === 'dq') {
     // He has to see it.

@@ -20,7 +20,7 @@ export const FALL_HIT = {
 };
 const PLACE = { scales: 'Over the scales', ice: 'Into the ice', hatch: 'To the tea hatch' };
 export function routeLabel(o) {
-  return [PLACE[o.k], `${N(o.who)} ${o.friend ? 'helps you' : o.enemy ? 'helps them' : 'watches'}. You ${o.body > 0 ? '+' : ''}${o.body}. Them −${o.hit}`];
+  return [PLACE[o.k], `${N(o.who)} ${o.friend ? 'helps you' : o.enemy ? 'helps them' : 'watches'}. You ${o.body > 0 ? '+' : '−'}${Math.abs(o.body)}. Them −${o.hit}`];
 }
 export function board(m) {
   const n = m.pins.filter(x => x === m.x).length;

@@ -55,8 +55,9 @@ export function nextTour(S) {
     p.agenda = deal(S, id, pick(S, t.agendas));
   }
 }
+const breakChoice = (S, k) => tourOf(S.show) === 4 && k === 'school' ? { ...REST.school, move: 'hammerlock' } : REST[k];
 export function rest(S, id, k) {
-  const r = REST[k], p = S.people[id];
+  const r = breakChoice(S, k), p = S.people[id];
   if (!r) throw new Error('No such rest: ' + k);
   for (const s of ['over', 'word', 'body', 'burn', 'cash']) if (r[s]) change(S, id, s, r[s]);
   if (r.move && !p.moves.includes(r.move)) p.moves.push(r.move);
@@ -64,11 +65,16 @@ export function rest(S, id, k) {
     // The joint still hurts. The exercises stop it giving way quite so often.
     p.treated = Object.keys(p.lasting)[0];
   }
+  if (k === 'home' && tourOf(S.show) === 4 && p.lasting) {
+    const part = Object.keys(p.lasting)[0];
+    delete p.lasting[part];
+    if (p.treated === part) delete p.treated;
+  }
   p.rested = k;
 }
 // Not if you can't afford it, or you've done it, or there's nobody there any more.
 export const restGone = (S, id, k) => (k === 'home' && lost(S, id, 'family')) || (k === 'school' && lost(S, id, 'business'));
-export const restOff = (S, id, k) => restGone(S, id, k) || (REST[k].cash < 0 && S.people[id].cash < -REST[k].cash) || (!!REST[k].move && S.people[id].moves.includes(REST[k].move));
+export const restOff = (S, id, k) => restGone(S, id, k) || (REST[k].cash < 0 && S.people[id].cash < -REST[k].cash) || (!!breakChoice(S, k).move && S.people[id].moves.includes(breakChoice(S, k).move));
 // Two reasons to come back, and neither of them's the one that you had before.
 export function aims(S, id) {
   const old = S.people[id].agenda?.k;

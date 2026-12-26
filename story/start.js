@@ -19,10 +19,20 @@ const JULY = {
   fallow: ['School’s out. The caretaker’s selling ice poles through the hatch.', 'The gym smells of hot varnish. The benches stick.'],
   halloway: ['They sold the last seat on Tuesday. Today they sold it again.', 'The fans in the ceiling turn very slowly. The ones downstairs are stamping.']
 };
-export const lines = (town, tour) => tour === 3 ? JULY[town] : (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
+const AUTUMN = {
+  lakes: ['The dance floor has a list to port. The band have put books under the piano.', 'The windows have steamed up. Someone’s written the prices backwards.'],
+  fork: ['They’ve put boards over the trough. The press sit there.', 'Mrs Pruitt has sold the loft as a balcony.'],
+  calder: ['The boats are in early. There’s a queue in oilskins.', 'They’ve hung the coats where the nets go.'],
+  fallow: ['The caretaker has put the clock back in its wire cage.', 'The school has lent the booker a whistle. He likes it.'],
+  kettle: ['There’s salt on the steps and a drift against the fire door.', 'The sentry has changed twice since the queue started.'],
+  halloway: ['The band have got till midnight to learn one tune.', 'The clock over the exit is five minutes fast. The booker knows.']
+};
+export const lines = (town, tour) => tour === 4 ? AUTUMN[town] : tour === 3 ? JULY[town] : (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
 // What they remember about the last time that you were here.
 export function remembers({ r, n, thrown }) {
   const when = 'in ' + SHOWS[r.show - 1].date.split(' ').at(-1), x = obj(r.a === 'you' ? r.b : r.a);
+  if (r.where) return `They still point out the spot where you and ${x} finished ${when}. They’ll start ${n > 0 ? 'loud' : 'quiet'}.`;
+  if (r.pins) return `They remember every fall against ${x} ${when}. They’ll start ${n > 0 ? 'loud' : 'quiet'}.`;
   if (thrown) return n > 0 ? `They threw you out of here ${when}, and they’ve been looking forward to booing you. It’ll be loud.` : `They saw you thrown out ${when}, and they haven’t forgiven you. It’ll start quietly.`;
   if (n >= 3) return `They’re still talking about you and ${x} ${when}. It’ll be loud before you start.`;
   return n > 0 ? `They remember you and ${x} ${when}. It’ll help a bit.` : `They remember you and ${x} ${when}. Somebody’s brought a book. It’ll start quietly.`;

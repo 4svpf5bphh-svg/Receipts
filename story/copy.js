@@ -10,7 +10,7 @@ import { mischief } from './stir.js';
 import { aim, BURDENS, TOWNS } from './start.js';
 
 export function level(S) {
-  const belt = nightsNow(S, 'you') > 0, aimed = got(S, 'you');
+  const belt = S.year ? S.year.winner === 'you' : nightsNow(S, 'you') > 0, aimed = got(S, 'you');
   return belt && aimed ? 'major' : belt ? 'victory' : aimed ? 'minor' : 'none';
 }
 export function copyText(S) {

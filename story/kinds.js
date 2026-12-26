@@ -7,7 +7,7 @@ import { fond, receipt } from '../rules/state.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { and, cap, fill, N, num, obj } from './people.js';
 
-export const freeHand = 'Neither of you can be disqualified';
+export const freeHand = 'Nobody can be disqualified';
 export function visitor(S, b) {
   if (!S.people.apollo) return '';
   if (S.show === 16) return 'The booker pins up Apollo’s contract. At Halloway he loses. If he’s champion, whoever faces him is booked to take the belt.';
@@ -17,10 +17,10 @@ export function visitor(S, b) {
   return '';
 }
 export const friends = 'Alone against Apollo you’ve a four per cent chance in a fight. Ask two friends under Talk Business. Each costs a favour.';
-export const KIND = { anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
-export const POSTED = { anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
+export const KIND = { barn: 'Barn fight', triple: 'Triple threat', anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
+export const POSTED = { barn: KIND.barn, triple: KIND.triple, anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
 // What it says across the top of the poster, and how you'd put it to somebody.
-const BILLED = { anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
+const BILLED = { barn: [KIND.barn, ', in a barn fight'], triple: [KIND.triple, ', in a triple threat'], anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
 export function billing(S, id) {
   const b = boutOf(S, id);
   return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : kindOf(S, id)] || ['', ''];
@@ -37,6 +37,8 @@ export function noBelt(S) {
 export function rules(S) {
   const b = boutOf(S, 'you'), k = kindOf(S, 'you');
   if (!b || !k) return '';
+  if (k === 'barn') return 'Come as you are. Fight anywhere. Pin in the ring only. No count out or disqualification.';
+  if (k === 'triple') return 'All three at once. First pin wins. Anyone can break it up. No count out or disqualification.';
   if (k === 'anywhere') return 'One pin, anywhere in the market. Teddy follows you. No count out and no disqualification.';
   if (k === 'falls') return 'The first to two pins wins the belt. A minute between falls. No count out or disqualification. The booker’s only picked the winner.';
   if (k === 'jacks') return 'Yours is a lumberjack match. Everybody else is standing round the ring, and if you go out, they put you back. It matters who likes you.';
@@ -72,8 +74,8 @@ export const KIND_HIT = {
   restart: ['You pull {X} down. That wipes the slate clean. You go round again. One corner, another, a third.'],
   reverse: ['{X} stops you. Back to the start. {He} hauls you round to the third.'],
   ropes: ['There’s a loop on your wrist, and a loop on {X}’s, and a cowbell in the middle. It’s four corners, and you can both see the first one.', 'The referee checks the knots. Then he gets well out of the way. The nearest corner’s behind {X}.'],
-  haul: ['You get the rope over your shoulder, and lean. {X} comes with you, on {his} back. You slap the corner.', 'You pull {X} along like a boat. It’s slow, and it’s uphill. That’s another corner.'],
-  haulno: ['You pull. {X} pulls. You find out who’s heavier, and {he} slaps the corner.', 'You get within an inch of it. The rope goes tight, and so does your arm. {X} touches {his}.'],
+  haul: ['You get the rope over your shoulder, and lean. {X} comes with you, on {his} back. You slap the corner.', 'You pull {X} along like a boat. It’s slow, and it’s uphill. That’s a corner.'],
+  haulno: ['You pull. {X} pulls. You find out who’s heavier, and {he} slaps the corner.', 'You get within an inch of it. The rope goes tight, and so does your arm. {X} gets a hand to it.'],
   follow: ['{X} drags you to the corner, and touches it. You go past it on your stomach, and you touch it as well. Nobody says anything.', 'You let {X} do the pulling. {He} gets the corner. So do you, with one finger, on the way by.'],
   followno: ['{X} drags you to the corner, and then {he} looks round. You put your hand back where it was.', 'You reach for it as you go past. {X} gives the rope a tug. That’s only one of you who’s touched it.'],
   cowbell: ['You swing the rope, and the cowbell gets to {X} first. It’s a lovely note. The cows look in.', 'You hit {X} with the cowbell. It rings. {He} doesn’t get up to answer it.'],
@@ -94,7 +96,8 @@ export const KIND_HIT = {
 };
 const f = (t, X, more) => fill(t, { X, ...more }).replace(/^./, (c) => c.toUpperCase());
 const none = (n) => (n ? num(n) : 'none');
-export const inKind = (S, t) => t.replace('{n}', none(counted(S)));
+// As it was when it was said. The count goes on after it.
+export const inKind = (S, t, n = counted(S)) => t.replace('{n}', none(n));
 // What's on the button, when it isn't what it would be on any other night.
 const ENDING = {
   jacks: {
@@ -112,7 +115,7 @@ const ENDING = {
   }
 };
 export function kindEnding(S, k) {
-  if (k === 'coins' && (S.card.cage && S.match.title || ['falls', 'anywhere'].includes(S.match.kind)))
+  if (k === 'coins' && (S.card.cage && S.match.title || ['falls', 'anywhere', 'barn'].includes(S.match.kind)))
     return ['Kick out, with the coins', 'No disqualification. It’s a fight from here'];
   const o = ENDING[S.match.kind]?.[k]?.(S);
   return o && o.map((t) => f(t, S.match.x, { T: S.match.mate }));
@@ -150,7 +153,8 @@ export const ahead = (S) => {
 // And afterwards.
 export function kindResult(r) {
   const mine = r.winner === 'you';
-  if (r.pins) return `${N(r.winner)} beat ${obj(r.loser)} by two falls to ${r.pins.length === 2 ? 'none' : 'one'}.${r.shooter && !r.gave ? ' The last fall was a fight.' : ''}`;
+  if (r.third) return `${N(r.winner)} pinned ${obj(r.loser)}.` + (r.claim ? ` ${N(r.claim)} went to the booker. “Nobody pinned me.” There’s a claim for a return match.` : !r.title ? ` ${N(r.winner)} ${mine ? 'get' : 'gets'} the champion at Halloway.` : '');
+  if (r.pins) return `${N(r.winner)} beat ${obj(r.loser)} by two falls to ${r.pins.length === 2 ? 'none' : 'one'}.${r.late ? ' You got a shoulder up too late.' : r.shooter && !r.gave ? ' The last fall was a fight.' : ''}`;
   if (r.where) return `${N(r.winner)} pinned ${obj(r.loser)} ${SPOT[r.where]}.`;
   if (r.kind === 'rope' && r.how !== 'stop' && r.how !== 'dq') {
     const did = `${N(r.winner)} touched all four corners before ${obj(r.loser)} did.`;
@@ -161,7 +165,7 @@ export function kindResult(r) {
   if (r.walk) return `${cap(them)} beat ${obj(r.mate)}. You’d gone.`;
   if (r.how === 'dq') return `You were thrown out, so ${them} beat ${mine ? '' : 'you and ' + obj(r.mate)}.`;
   const by = r.by || r.winner, on = r.on || r.loser, how = r.how === 'stop' ? ' Dot stopped it.' : ` ${N(by)} pinned ${obj(on)}.`;
-  const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : r.blind ? ' It was meant to be you.' : '';
+  const twist = r.late ? ' You were late getting out.' : r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : r.blind ? ' It was meant to be you.' : '';
   return (mine ? `${us} beat ${them}.` : `${cap(them)} beat you and ${obj(r.mate)}.`) + how + twist;
 }
 export function kindVerdict(r) {
@@ -171,6 +175,8 @@ export function kindVerdict(r) {
   return '';
 }
 export const KIND_SAID = {
+  barn: ['The Courier found straw between the pages of his notebook.'],
+  triple: ['The Courier’s drawn a little diagram to show whose leg it was.'],
   anywhere: ['The Courier has filed his report from the fish market. He’s enclosed a claim for shoes.'],
   falls: ['The Courier stayed for every fall. He missed the last bus.'],
   corner: ['“I counted the corners twice,” says the Courier. “There are four, and somebody had them all.”', 'The Courier thinks that somebody touched something out of turn. He’s drawn a square.'],

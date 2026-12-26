@@ -43,7 +43,7 @@ function check(S) {
   }
   for (const x of SEATS) assert.ok(S.people[x].cash >= 0 && Number.isInteger(S.people[x].cash));
   if (!S.card) return;
-  const ids = S.card.bouts.flatMap((b) => [b.a, b.b]);
+  const ids = S.card.bouts.flatMap((b) => b.third ? [b.a, b.b, b.third] : [b.a, b.b]);
   assert.equal(new Set(ids).size, ids.length, 'nobody wrestles twice');
   for (const b of S.card.bouts) assert.ok([b.a, b.b].includes(b.win) && b.win !== b.lose);
 }

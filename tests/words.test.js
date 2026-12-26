@@ -3,6 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { KINDS, play } from '../tools/bots.js';
+import { options } from '../rules/scrap.js';
+import { scrapLabel } from '../story/scrap.js';
+import { accounts } from '../rules/year.js';
+import { account, lines as report, offerLine, verdict as annual } from '../story/year.js';
 import { endings } from '../rules/match.js';
 import { offers } from '../rules/talk.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
@@ -104,6 +108,7 @@ function read(S) {
     for (const l of S.line) ok(REASON[reason(S, l.id)], 'reason');
   }
   if (S.stage === 'match') {
+    for (const o of options(S)) for (const t of scrapLabel(S, o)) ok(t, S.match.phase, 75);
     ok(entrance(S), 'entrance', 90);
     for (const e of S.match.log) ok(beat(S, e), 'beat ' + e.k, 150);
     if (['cover', 'under', 'gift'].includes(S.match.phase)) for (const e of endings(S)) endingText(S, e.k).forEach((t) => ok(fill(t, { X: S.match.x }), 'ending'));
@@ -124,6 +129,10 @@ function read(S) {
     all([tally(S), raceSays(S)], 'race');
     for (const r of S.results) ok(result(S, r), 'result');
     for (const r of S.results.filter((q) => [q.a, q.b].includes('you'))) ok(review(S, r), 'review');
+  }
+  if (S.stage === 'year') {
+    all([annual(S), offerLine(S), ...report(S).text], 'the year');
+    for (const e of accounts(S, 'you')) ok(account(e), e.k);
   }
   if (S.stage === 'royal') {
     royalBeats(S).forEach((t) => ok(t, 'royal', 220));

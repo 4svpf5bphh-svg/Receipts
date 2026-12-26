@@ -1,6 +1,7 @@
 // One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
+import { close, turnPage } from './year.js';
 import { leave, recruit } from './apollo.js';
-import { PLAYER, seats, SHOWS, T } from './table.js';
+import { PLAYER, seats, SHOWS, T, YEAR } from './table.js';
 import { change, fit, log, me, newYear } from './state.js';
 import { book, boutOf, makeLine, place, rival } from './booker.js';
 import { plan, politics } from '../seats/mind.js';
@@ -94,7 +95,8 @@ function afterwards(S) {
 }
 function bills(S) {
   S.stage = me(S).terms?.funeral ? 'funeral' : dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
-  if (S.stage === 'end') leave(S);
+  if (S.stage === 'end' && S.show === YEAR) close(S);
+  else if (S.stage === 'end') leave(S);
   if (S.stage === 'night') openNight(S);
 }
 // The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
@@ -106,6 +108,8 @@ function dawn(S) {
 }
 function next(S) {
   morning(S);
+  // A month between Kettle Point and Halloway. Everyone gets the same rest.
+  if (S.show === T.december.from) for (const x of seats(S)) change(S, x, 'body', T.december.rest);
   walkies(S);
   S.show++;
   S.night = null;
@@ -123,6 +127,7 @@ export function sitOut(S) {
     S.did = {};
     recruit(S, PLAYER);
   }
+  S.log = S.log.filter(e => e.k !== 'keptWord' || e.show !== S.show || e.to !== PLAYER);
   S.asks = null;
 }
 
@@ -137,6 +142,7 @@ export function act(S, a, id = 'you') {
     return S;
   }
   S.said = null;
+  if (S.year) { turnPage(S, a, id); return S; }
   switch (S.stage + '.' + a.do) {
     case 'doctor.pill':
       pill(S);

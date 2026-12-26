@@ -1,6 +1,7 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
+import { booked, pact, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
-import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { YEAR, SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { memory, onTour } from '../rules/tours.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { replies } from '../rules/approach.js';
@@ -13,7 +14,7 @@ import { AWAY, missedLabel } from '../story/debts.js';
 import { friends, visitor, freeHand, billing, noBelt, rules } from '../story/kinds.js';
 import { POSTER } from '../story/royal.js';
 import { BIG, HERE } from '../story/company.js';
-import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
+import { $, btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
 import { ready } from './film.js';
 import { did, home, stages, view } from './play.js';
 
@@ -25,10 +26,10 @@ function poster(S) {
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
   const me = esc(S.name), kind = billing(S, 'you')[0], tag = kindOf(S, 'you') === 'tag';
   // Nobody's picked yet, so each side has a gap in it.
-  const who = tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
+  const who = b.third ? `<div class="trio">${[['you', me], [x, N(x)], [b.third, N(b.third)]].map(([id, name]) => `<div>${mug(id)}<b>${name}</b></div>`).join('')}</div>` : tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
     : `<div class="bout">${mug('you')}<div><b>${me}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div>`;
-  const under = tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
+  const under = b.third ? prize(b) : tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
 }
 stages.town = (S) => {
   home();
@@ -40,14 +41,16 @@ stages.town = (S) => {
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
+    S.show === YEAR && ['One fall for the belt. Tonight it can change hands on a count out or disqualification too.'],
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
     boutOf(S, 'you').win === 'apollo' && [friends],
     rules(S) && [rules(S)],
+    boutOf(S, 'you').third && [pact(S, boutOf(S, 'you'))],
     noBelt(S) && [noBelt(S)],
-    [STYLE[show.style].likes + '.'],
-    [REFS[S.card.ref].line + (['rope', 'anywhere', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
-    past?.n && [remembers(past)],
+
+    [REFS[S.card.ref].line + (['rope', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
+
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],
     S.card.falls && !boutOf(S, 'you').title && ['The main event’s the best of three falls. Two pins for the belt.'],
@@ -57,9 +60,19 @@ stages.town = (S) => {
     p.terms?.late === S.show && ['You got here late, and you don’t feel well. You’ve only time for one thing.', 1],
     p.terms && !p.terms.lost && S.burden === 'ex' && onTour(S) === 1 && ['Your solicitor has sent you his card. It’s in your bag.'],
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
-    ...news(S).map((n) => [n])
-  ].filter(Boolean);
-  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${tags.map(([l, r]) => `<p class="${r ? 'red' : ''}">${l}</p>`).join('')}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) });
+    ...news(S).map((n) => [n]),
+    [STYLE[show.style].likes + '.'],
+    past?.n && [remembers(past)]
+  ].filter(Boolean).sort((a, b) => (b[1] || 0) - (a[1] || 0));
+  const list = tags.map(([l, red]) => `<p class="${red ? 'red' : ''}">${l}</p>`).join('');
+  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${list}<details hidden><summary>And the rest</summary></details></div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, 'town');
+  // Save room for both buttons, even when somebody's hurt.
+  const pane = $('#pane'), rest = $('.tags details');
+  while (rest.previousElementSibling && (rest.parentElement.childElementCount > 8 || pane.scrollHeight > pane.clientHeight)) {
+    rest.hidden = false;
+    rest.firstElementChild.after(rest.previousElementSibling);
+  }
+  rest.ontoggle = () => pane.dispatchEvent(new Event('scroll'));
 };
 stages.doctor = (S) => {
   home();
