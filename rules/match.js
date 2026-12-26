@@ -277,6 +277,7 @@ export function end(S, r) {
   const stars = Math.round(clamp(m.meter, 5, 100) / 10) / 2;
   if (m.kind === 'rope' && r.how !== 'stop') fourth(m, r.winner !== m.x);
   m.phase = 'over';
+  if (m.late) r.late = true;
   if (m.pins) score(S, r);
   if (m.where) r.where = m.where;
   if (b.win === 'apollo') Object.assign(r, { hands: m.hands || [], absent: m.absent || [], against: m.against });

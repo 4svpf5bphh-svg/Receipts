@@ -13,7 +13,7 @@ import { AWAY, missedLabel } from '../story/debts.js';
 import { friends, visitor, freeHand, billing, noBelt, rules } from '../story/kinds.js';
 import { POSTER } from '../story/royal.js';
 import { BIG, HERE } from '../story/company.js';
-import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
+import { $, btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
 import { ready } from './film.js';
 import { did, home, stages, view } from './play.js';
 
@@ -45,9 +45,9 @@ stages.town = (S) => {
     boutOf(S, 'you').win === 'apollo' && [friends],
     rules(S) && [rules(S)],
     noBelt(S) && [noBelt(S)],
-    [STYLE[show.style].likes + '.'],
+
     [REFS[S.card.ref].line + (['rope', 'anywhere', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
-    past?.n && [remembers(past)],
+
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],
     S.card.falls && !boutOf(S, 'you').title && ['The main event’s the best of three falls. Two pins for the belt.'],
@@ -57,9 +57,19 @@ stages.town = (S) => {
     p.terms?.late === S.show && ['You got here late, and you don’t feel well. You’ve only time for one thing.', 1],
     p.terms && !p.terms.lost && S.burden === 'ex' && onTour(S) === 1 && ['Your solicitor has sent you his card. It’s in your bag.'],
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
-    ...news(S).map((n) => [n])
-  ].filter(Boolean);
-  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${tags.map(([l, r]) => `<p class="${r ? 'red' : ''}">${l}</p>`).join('')}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) });
+    ...news(S).map((n) => [n]),
+    [STYLE[show.style].likes + '.'],
+    past?.n && [remembers(past)]
+  ].filter(Boolean).sort((a, b) => (b[1] || 0) - (a[1] || 0));
+  const list = tags.map(([l, red]) => `<p class="${red ? 'red' : ''}">${l}</p>`).join('');
+  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${list}<details hidden><summary>And the rest</summary></details></div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, 'town');
+  // Save room for both buttons, even when somebody's hurt.
+  const pane = $('#pane'), rest = $('.tags details');
+  while (rest.previousElementSibling && (rest.parentElement.childElementCount > 8 || pane.scrollHeight > pane.clientHeight)) {
+    rest.hidden = false;
+    rest.firstElementChild.after(rest.previousElementSibling);
+  }
+  rest.ontoggle = () => pane.dispatchEvent(new Event('scroll'));
 };
 stages.doctor = (S) => {
   home();

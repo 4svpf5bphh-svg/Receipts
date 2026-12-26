@@ -84,3 +84,8 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .lot{grid-template-columns:auto 1fr;gap:12px;align-items:start}.lot>div{display:grid;gap:4px}.lot .item{width:72px;height:72px}
 .bid{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;gap:6px;align-items:center;text-align:center}.bid button{border:1px solid var(--line);background:#0d0a08b3;text-align:center;font:25px/1 var(--g);min-height:52px}.bid b{font:44px/1 var(--g);font-weight:400;color:var(--lamp)}
 .royal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}.royal span{display:grid;justify-items:center;gap:3px;text-align:center}.royal b{font:15px/1 var(--g);font-weight:400}.royal .out{opacity:.28;filter:grayscale(1)}.royal .pal .mug{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}
+
+#pane.town{gap:9px;padding-top:30px}
+.town .tags{gap:4px}
+.tags summary{cursor:pointer;color:var(--lamp);line-height:44px}
+.tags details p{margin-bottom:5px}

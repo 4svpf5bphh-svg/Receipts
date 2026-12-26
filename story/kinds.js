@@ -151,7 +151,7 @@ export const ahead = (S) => {
 // And afterwards.
 export function kindResult(r) {
   const mine = r.winner === 'you';
-  if (r.pins) return `${N(r.winner)} beat ${obj(r.loser)} by two falls to ${r.pins.length === 2 ? 'none' : 'one'}.${r.shooter && !r.gave ? ' The last fall was a fight.' : ''}`;
+  if (r.pins) return `${N(r.winner)} beat ${obj(r.loser)} by two falls to ${r.pins.length === 2 ? 'none' : 'one'}.${r.late ? ' You got a shoulder up too late.' : r.shooter && !r.gave ? ' The last fall was a fight.' : ''}`;
   if (r.where) return `${N(r.winner)} pinned ${obj(r.loser)} ${SPOT[r.where]}.`;
   if (r.kind === 'rope' && r.how !== 'stop' && r.how !== 'dq') {
     const did = `${N(r.winner)} touched all four corners before ${obj(r.loser)} did.`;
@@ -162,7 +162,7 @@ export function kindResult(r) {
   if (r.walk) return `${cap(them)} beat ${obj(r.mate)}. You’d gone.`;
   if (r.how === 'dq') return `You were thrown out, so ${them} beat ${mine ? '' : 'you and ' + obj(r.mate)}.`;
   const by = r.by || r.winner, on = r.on || r.loser, how = r.how === 'stop' ? ' Dot stopped it.' : ` ${N(by)} pinned ${obj(on)}.`;
-  const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : r.blind ? ' It was meant to be you.' : '';
+  const twist = r.late ? ' You were late getting out.' : r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : r.blind ? ' It was meant to be you.' : '';
   return (mine ? `${us} beat ${them}.` : `${cap(them)} beat you and ${obj(r.mate)}.`) + how + twist;
 }
 export function kindVerdict(r) {

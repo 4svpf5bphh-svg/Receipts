@@ -51,6 +51,7 @@ export function trouble(S) {
   if (owed) return f('{He} owes you ${n}.', { n: owed });
   if (S.favours.some((q) => q.from === x && q.to === 'you')) return f('{He} owes you one.');
   const last = S.results.findLast((q) => [q.a, q.b].includes('you') && [q.a, q.b].includes(x));
+  if (last?.late) return f('You were late getting a shoulder up last time. {He} got the pin.');
   if (last?.shooter && !last.gave && !['climb', 'corner'].includes(last.how)) return f(last.winner === 'you' ? 'You beat {him} last time. It turned into a real fight.' : '{He} beat you last time. It turned into a real fight.');
   const n = S.like[x].you;
   if (n >= 3) return f(Object.keys(S.people).some((o) => o !== x && S.like[o].you > n) ? '{He} likes you. One of you still has to lie down.' : '{He}’s the best friend that you’ve got here.');
