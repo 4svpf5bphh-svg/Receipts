@@ -3,7 +3,7 @@ import { SHOWS } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/night.js';
 import { billLabel, billText, billWho, result, review, starText, turned } from '../story/after.js';
-import { bench, charge, PLEA, ruling } from '../story/court.js';
+import { bench, charge, plea, ruling } from '../story/court.js';
 import { fill, N } from '../story/people.js';
 import { scout } from '../story/end.js';
 import { raceSays, tally } from '../story/eve.js';
@@ -39,7 +39,7 @@ stages.court = (S) => {
   if (c.step === 'done') return draw(top + `<p class="wide">${c.guilty ? 'Guilty' : 'Let off'}</p>` + ps(ruling(S, c), 'say') + btn('ok', 'Go on'), { ok: () => did({ do: 'ok' }) });
   const who = c.who === 'you' ? mug('you') : '';
   draw(top + (who ? `<div class="who">${who}<div><h2>${ch.h}</h2></div></div><p class="say">${ch.t}</p>` : face(c.who, `<h3>${ch.h}</h3><p class="say">${ch.t}</p>`, look(S, c.who))) + ps([c.silly ? '' : bench(c.judge)], 'dim') +
-    `<div class="list">${pleas(S).map((k) => row('k', f(PLEA[k][0]), f(PLEA[k][1]), k)).join('')}</div>`, { k: (k) => did({ do: 'plead', k }) });
+    `<div class="list">${pleas(S).map((k) => row('k', ...plea(c, k).map(f), k)).join('')}</div>`, { k: (k) => did({ do: 'plead', k }) });
 };
 stages.bill = (S) => {
   const b = dueNow(S);

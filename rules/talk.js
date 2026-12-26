@@ -52,7 +52,7 @@ export function offers(S, x) {
   if (owesMe) money.push({ k: 'collect', n: owesMe, hot: 1 });
   if (receipt(S, x, 'you')) money.push({ k: 'sorry', n: T.fine, hot: iOwe ? 0 : 1, off: p.cash < T.fine });
   if (favour(S, x, 'you')) money.push({ k: 'callin', hot: 1 });
-  if (S.people[x].cash < 25 && !owesMe) money.push({ k: 'lend', n: T.borrow, off: p.cash < T.borrow, hot: 1 });
+  if (S.people[x].cash < 25 && !owesMe && !iOwe) money.push({ k: 'lend', n: T.borrow, off: p.cash < T.borrow, hot: 1 });
   if (!iOwe) money.push({ ...talkable('borrow'), n: T.borrow });
   if (p.items.photo && !shown(S, x)) money.unshift({ k: 'photo', hot: 1 });
   if (p.items.cigars) money.push({ k: 'gift' });
@@ -175,13 +175,14 @@ export function talk(S, x, k) {
   if (k === 'bury') {
     change(S, x, 'office', -9);
     change(S, 'you', 'office', chance(S, 0.5) ? 2 : -1);
-    log(S, { k: 'buried', by: 'you', who: x });
+    const e = { k: 'buried', by: 'you', who: x }, n = S.log.filter((q) => q.k === e.k && q.by === e.by).length;
+    log(S, e);
     if (chance(S, 0.4)) {
       grudge(S, x, 'you', 'buried');
       change(S, 'you', 'word', -4);
-      return said('bury', { heard: 1 });
+      return said('bury', { heard: 1, n });
     }
-    return said('bury', { heard: 0 });
+    return said('bury', { heard: 0, n });
   }
   if (k === 'callout') {
     S.feud = { a: 'you', b: x };

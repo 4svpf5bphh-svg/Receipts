@@ -31,7 +31,7 @@ export function approach(S, id) {
     else if (S.people[id].cash >= 20) list.push([{ who: o, k: 'duecash', n: 20 }, 3]);
     else list.push([{ who: o, k: 'dueword' }, 3]);
   }
-  const poor = others.filter((o) => S.people[o].cash < 22 && !debt(S, o, id) && like(o) >= 0);
+  const poor = others.filter((o) => S.people[o].cash < 22 && !debt(S, o, id) && !debt(S, id, o) && like(o) >= 0);
   if (poor.length && S.people[id].cash >= 30) list.push([{ who: pick(S, poor), k: 'loan', n: T.borrow }, 1.6]);
   const plotter = shuffle(S, others.filter((o) => o !== S.champ && TEMPER[o].scheme >= 0.3 && like(o) >= -1))[0];
   const target = S.champ === id ? S.line.find((l) => l.id !== plotter)?.id : S.champ;

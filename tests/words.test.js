@@ -23,7 +23,7 @@ import { memory, REST } from '../rules/tours.js';
 import { between, FLAGS, hello, label, outcome, regard } from '../story/talk.js';
 import { approachText, bookerLabel, bookerSays, micLabel, micSays, pillSays, refSays } from '../story/office.js';
 import { billLabel, billSaid, billText, billWho, news, REASON, result, review, turned, verdict } from '../story/after.js';
-import { charge, PLEA, ruling } from '../story/court.js';
+import { charge, plea, ruling } from '../story/court.js';
 import { beat, ending, entrance } from '../story/match.js';
 import { MOVE } from '../story/moves.js';
 import { fill } from '../story/people.js';
@@ -98,7 +98,7 @@ function read(S) {
     const c = charge(S, S.court);
     all([c.h, c.t], 'charge');
     if (S.court.step === 'done') all(ruling(S, S.court), 'ruling');
-    else for (const k of pleas(S)) PLEA[k].forEach((t) => ok(fill(t, { X: S.court.who, T: S.court.by }), 'plea'));
+    else for (const k of pleas(S)) plea(S.court, k).forEach((t) => ok(fill(t, { X: S.court.who, T: S.court.by }), 'plea'));
   }
   if (S.stage === 'bill') {
     const b = dueNow(S);

@@ -23,12 +23,17 @@ export function charge(S, c) {
 }
 const youIs = (t) => t.replace(/\byou was\b/g, 'you were').replace(/\byou has\b/g, 'you have').replace(/^you/, 'You').replace(/\. you/g, '. You');
 export const bench = (j) => (j === 'you' ? 'You’ve got the most Word tonight, so you’re the judge. They hand you a boot to bang.' : `${N(j)} is sitting in judgement. ${{ rev: 'He has brought a hymn book, and a hammer.', birdie: 'She has brought her book.', ox: 'He’s on the crate. The crate’s doing its best.', vic: 'He’d rather not. He says so twice.' }[j] || 'There’s a crate, and a hammer.'}`);
-export const PLEA = {
+const PLEA = {
   card: ['Hand over your solicitor’s card', 'It’s thrown out, and {T} pays you for your time'],
   own: ['Own up', '$15, and they’ll think better of you'], deny: ['Say that it wasn’t like that', 'They vote. If you lose, it’s $30, and you put the ring up'], drinks: ['“The drinks are on me.”', '$25, and it’s over'], favour: ['Look at the judge', 'The judge owes you one'],
   fine: ['Fine {him} $15', ''], crew: ['$30, and {he} puts the ring up', '{X} won’t forget it'], let: ['Let {him} go', '{X} won’t forget that either'],
   against: ['Speak against {him}', '{T} will like it. {X} won’t'], for: ['Stick up for {him}', '{X} will like it. {T} won’t'], quiet: ['Say nothing', 'It isn’t your court'], guilty: ['“Guilty!”', ''], not: ['“Leave {him} alone!”', '']
 };
+// When the complaint's yours, there's nobody else to please.
+const MINE = {
+  against: ['Speak against {him}', 'It’s your complaint. {X} won’t like it'], for: ['Stick up for {him}', '{X} will like it, and it was your complaint'], quiet: ['Say nothing', 'You’ve made your complaint. The room can decide']
+};
+export const plea = (c, k) => (c.by === 'you' && MINE[k]) || PLEA[k];
 const verdict = {
   guilty: ['Hands go up. The hammer comes down. Somebody has to pick the crate up.', '“Guilty,” says the room. Nobody had practised it.'], not: ['The hands stay down. “Case dismissed,” and somebody boos, for the look of it.', 'Not enough hands. The chair’s folded up, and that’s that.']
 };

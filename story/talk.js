@@ -81,6 +81,12 @@ const rib = {
   good: ['You swap {X}’s boots for a pair two sizes smaller. {He} wrestles in them. Nobody can look at anybody.', 'You ring {X}’s room at four, for {his} wake-up call, and again at ten past to see if {he} had it.', 'You put a fish in {X}’s bag. By the weekend, people are changing cars.', 'You tell a waitress that it’s {X}’s birthday. They sing. {He} blows the candle out. It’s easier.', 'You have {X} paged at the bus station under the name of a cheese. {He} goes to the desk.'],
   bad: ['You nail {X}’s boots to the floor. They’re yours. The boys enjoy it, but not in the way that you’d hoped.', 'You put pepper in {X}’s tea. {He} gives it to Rev, to be kind.', 'You hide {X}’s bag in a cupboard. The cupboard gets collected.']
 };
+// They take turns, so nobody tells the booker the same thing twice running.
+const worried = [
+  'You tell the booker that you’re worried about {X}. You use the word “worried”.', '“I like {X},” you tell the booker, and then you tell him the rest.', 'You ask the booker if {X} is all right. He hadn’t known there was anything wrong. He does now.',
+  'You tell the booker that it isn’t your place to say. Then you say it. It takes ten minutes.', 'You tell the booker that people have been talking about {X}. He asks which people. “People,” you say.', 'The booker asks how everybody’s getting on. “Fine,” you say. “Nearly everybody.”'
+];
+const heard = ['{He}’s standing in the corridor when you come out.', 'The door was open. {X} was on the other side of it, tying a boot.', '{X} knows by the time you’ve hung your coat up. The walls here are hardboard.'];
 // Lines for whatever just happened: a picture of somebody, and what they said.
 export function outcome(S, s) {
   const x = s.who, f = (t) => fill(t, { X: x, n: s.n }), r = s.r;
@@ -99,7 +105,7 @@ export function outcome(S, s) {
     return [t ? '“' + turn(bench[x].lead, r) + '. ' + t + '.”' : says(x, 'quiet', r)];
   }
   if (s.kind === 'rib') return [f(turn(rib[s.good ? 'good' : 'bad'], r))];
-  if (s.kind === 'bury') return s.heard ? ['You tell the booker that you’re worried about {X}. You use the word “worried”.', '{He}’s standing in the corridor when you come out.'].map(f) : ['You tell the booker that you’re worried about {X}. You use the word “worried”. He writes it down.'].map(f);
+  if (s.kind === 'bury') return [turn(worried, s.n ?? r), s.heard ? turn(heard, s.n ?? r) : ''].filter(Boolean).map(f);
   if (s.kind === 'callout') return ['“You and me,” you tell {X}, loud enough for the whole room. Somebody stops chewing. The booker’s already rubbing something off the board.'].map(f);
   if (s.kind === 'challenge') return s.good ? ['You tell {X} that you want the belt, in front of everybody. Nobody laughs. That’s new.'].map(f) : ['You tell {X} that you want the belt, in front of everybody. Dutch asks if you want a biscuit as well.'].map(f);
   if (s.kind === 'repay') return [says(x, 'kept', r), f('That’s you straight.')];
