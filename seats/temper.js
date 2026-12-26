@@ -3,6 +3,7 @@
 // loyal: how often they keep their word. shoot: how often they'd refuse a finish for no reason at all.
 // scheme: how much they talk to the booker about other people. temper: how fast a wrong becomes a receipt.
 // way: what they do when they're told that somebody has done them wrong. Always the same thing, so that you can learn it.
+export const STRAIN = { colt: 'knees', chip: 'knees', ox: 'back', dutch: 'knees', presidente: 'back' };
 export const TEMPER = {
   vic: { over: 62, office: 68, word: 70, body: 64, cash: 60, side: 'face', work: 17, tough: 14, loyal: 0.85, shoot: 0.02, scheme: 0.15, temper: 0.4, way: 'ask', wears: 1.25, bar: 0.5, agendas: ['hold', 'shepherd'] },
   silk: { over: 62, office: 48, word: 32, body: 84, cash: 25, side: 'heel', work: 15, tough: 10, loyal: 0.45, shoot: 0.12, scheme: 0.75, temper: 0.6, way: 'booker', wears: 0.9, bar: 0.6, agendas: ['belt', 'draw', 'scout'] },

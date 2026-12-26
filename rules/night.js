@@ -3,7 +3,7 @@ import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
 import { npcs, SHOWS, T } from './table.js';
 import { dueBack, fits, road, short } from './later.js';
 import {
-  accuse, both, change, debt, even, grudge, injure, log, me, oweFavour, receipt, settle
+  accuse, both, change, heal, debt, even, grudge, injure, log, me, oweFavour, receipt, settle
 } from './state.js';
 import { overnight, whereTonight } from '../seats/mind.js';
 import { SCENES } from './scenes.js';
@@ -151,6 +151,6 @@ export function morning(S) {
       log(S, { k: 'slept', who: 'you' });
     }
   }
-  for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - (S.night?.where === 'motel' ? 1 : S.show % 2));
+  heal(p, S.night?.where === 'motel' ? 1 : S.show % 2);
   if (p.crew) p.crew--;
 }

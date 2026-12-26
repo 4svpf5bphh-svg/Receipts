@@ -12,11 +12,11 @@ import { blind, corner, pair, pickMate, square } from './tag.js';
 import { COLLAR, ROPE, SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
-  accuse, careless, change, even, grudge, injure, isHurt, log, me, numb, promised, receipt, warm
+  accuse, careless, change, even, grudge, injure, isHurt, log, me, numb, promised, receipt, warm, wrestleHurt
 } from './state.js';
 import { boutOf, kindOf, rival } from './booker.js';
 import { callers } from './callers.js';
-import { settleBout } from './result.js';
+import { effort, settleBout } from './result.js';
 import { memory } from './tours.js';
 import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
@@ -25,6 +25,7 @@ const work = (id) => TEMPER[id].work;
 export function startMatch(S, id) {
   const b = boutOf(S, id);
   const x = rival(b, id);
+  for (const who of [id, x]) wrestleHurt(S, who);
   const p = me(S);
   const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: kindOf(S, id) });
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
@@ -50,7 +51,7 @@ export function add(S, k, more = {}) {
 function danger(S, mv) {
   const id = 'you', p = S.people[id], hurt = !!mv.part && isHurt(S, id, mv.part);
   const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
-  return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + 0.12) : risk, less: hurt && !p.pilled && !numb(S, id) ? 0.7 : 1 };
+  return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + T.lasting.risk * (p.treated === mv.part ? 0.5 : 1)) : risk, less: hurt && (p.lasting?.[mv.part] || !p.pilled && !numb(S, id)) ? T.lasting.less : 1 };
 }
 // The better a crowd knows you, the more it takes to get them on their feet.
 export const known = (S) => T.loud * (1 - Math.max(0, me(S).over - 45) / T.known);
@@ -242,6 +243,10 @@ export function finish(S) {
   } else if (m.booked === 'win') {
     m.phase = 'cover';
     const id = me(S).slots.fin, v = preview(S, id);
+    if (me(S).lasting?.[v.part] && chance(S, v.risk)) {
+      hurtMe(S, v.part);
+      if (tooHurt(S)) return end(S, { winner: m.x, how: 'stop' });
+    }
     m.fin = v.pop;
     m.used.push(id);
     m.meter += v.pop * known(S);
@@ -253,7 +258,7 @@ export function finish(S) {
     add(S, rope ? 'ropegift' : 'gift');
   } else {
     m.phase = 'under';
-    m.meter += 7 + work(m.x) * 0.55;
+    m.meter += (7 + work(m.x) * 0.55) * effort(S, m.x);
     if (promised(S, m.x, 'you', 'lie')) m.crossed = 1;
     add(S, rope ? (m.crossed ? 'ropecross' : 'ropetheirs') : m.crossed ? 'crossfin' : 'theirfin');
   }

@@ -1,4 +1,5 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
+import { warning, sit } from '../story/injury.js';
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { memory, onTour } from '../rules/tours.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
@@ -39,6 +40,7 @@ stages.town = (S) => {
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
+    warning(p) && [warning(p), 1],
     rules(S) && [rules(S)],
     noBelt(S) && [noBelt(S)],
     [STYLE[show.style].likes + '.'],
@@ -54,7 +56,7 @@ stages.town = (S) => {
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
     ...news(S).map((n) => [n])
   ].filter(Boolean).slice(0, 7);
-  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${tags.map(([l, r]) => `<p class="${r ? 'red' : ''}">${l}</p>`).join('')}</div>` + btn('in', 'Go in'), { in: () => did({ do: 'in' }) });
+  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${tags.map(([l, r]) => `<p class="${r ? 'red' : ''}">${l}</p>`).join('')}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) });
 };
 stages.doctor = (S) => {
   home();

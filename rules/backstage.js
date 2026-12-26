@@ -4,7 +4,7 @@ import { MOVES } from './moves.js';
 import { T } from './table.js';
 import { GOODS, stock } from './shop.js';
 import { take } from './lots.js';
-import { accuse, change, even, log, me, settled, warm } from './state.js';
+import { accuse, change, heal, even, log, me, settled, warm } from './state.js';
 import { boutOf, flip, place, rival } from './booker.js';
 import { plan } from '../seats/mind.js';
 
@@ -148,7 +148,7 @@ export function buy(S, item) {
   if (!g || p.cash < g.price || p.items[item] || p[item] || !stock(S).includes(item)) return false;
   change(S, 'you', 'cash', -g.price);
   if (item === 'strap') {
-    for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - 1);
+    heal(p, 1);
     change(S, 'you', 'body', 6);
     p.strapped = S.show;
   } else if (item === 'dog') p.dog = S.show;

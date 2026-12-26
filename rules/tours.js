@@ -42,7 +42,7 @@ export function nextTour(S) {
   Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
   for (const id of seats(S)) {
     const p = S.people[id];
-    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
+    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, worked: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
   // Seven weeks is a long time. Everybody goes back towards the middle, and the ones with a name go back towards the name.
   for (const id of seats(S).filter((x) => !TEMPER[x])) for (const [k, [to, by]] of Object.entries(T.fade)) S.people[id][k] = Math.round(S.people[id][k] + (to - S.people[id][k]) * by);
@@ -60,6 +60,10 @@ export function rest(S, id, k) {
   if (!r) throw new Error('No such rest: ' + k);
   for (const s of ['over', 'word', 'body', 'burn', 'cash']) if (r[s]) change(S, id, s, r[s]);
   if (r.move && !p.moves.includes(r.move)) p.moves.push(r.move);
+  if (k === 'home' && tourOf(S.show) === 3 && p.lasting) {
+    // The joint still hurts. The exercises stop it giving way quite so often.
+    p.treated = Object.keys(p.lasting)[0];
+  }
   p.rested = k;
 }
 // Not if you can't afford it, or you've done it, or there's nobody there any more.

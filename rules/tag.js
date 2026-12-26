@@ -2,7 +2,7 @@
 // It's still your match against whoever you were booked with. But somebody else can win it, or lose it.
 // The champion can be in one, and the belt's never on the line. Pin the champion, and you're nearer a shot at it.
 import { chance, clamp } from './dice.js';
-import { accuse, change, fond, grudge, oweFavour, warm } from './state.js';
+import { accuse, change, fond, grudge, oweFavour, warm, wrestleHurt } from './state.js';
 import { TAG } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { boutOf } from './booker.js';
@@ -23,6 +23,7 @@ export function pair(S, id) {
 export function pickMate(S, k, id) {
   const m = S.match;
   if (!m.four.includes(k)) throw new Error('Not one of those two');
+  for (const who of m.four) wrestleHurt(S, who);
   m.mate = k;
   m.foe = m.four.find((o) => o !== k);
   m.meter += (TEMPER[m.mate].work + TEMPER[m.foe].work) * 0.1;

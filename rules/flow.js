@@ -138,6 +138,7 @@ export function act(S, a, id = 'you') {
       me(S).word = Math.min(100, me(S).word + 2);
       S.stage = 'town';
       break;
+    case 'town.out':
     case 'doctor.out':
       sitOut(S);
       S.stage = 'missed';

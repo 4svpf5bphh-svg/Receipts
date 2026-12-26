@@ -2,14 +2,21 @@
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
 import { CAGE, ROPE, seats, SHOWS, STIR, T } from './table.js';
-import { TEMPER } from '../seats/temper.js';
-import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
+import { MOVES } from './moves.js';
+import { STRAIN, TEMPER } from '../seats/temper.js';
+import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm, wrestleHurt } from './state.js';
 import { rival } from './booker.js';
 import { keeps } from '../seats/mind.js';
 import { memory } from './tours.js';
 import { COACH } from './shop.js';
 import { pair } from './stir.js';
 
+export function effort(S, id) {
+  const p = S.people[id], part = p.fin ? MOVES[p.fin].part : STRAIN[id];
+  if (!p.lasting?.[part]) return 1;
+  if (chance(S, T.lasting.slip)) injure(S, id, part);
+  return T.lasting.less;
+}
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
 export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more }) {
@@ -92,6 +99,7 @@ export function crown(S, id, from, how, vacant) {
 }
 export function simulate(S, b) {
   const L = b.lose, W = b.win, pa = S.people[b.a], pb = S.people[b.b];
+  for (const id of [W, L]) wrestleHurt(S, id);
   let r = { winner: W, how: 'pin' };
   const lay = promised(S, W, L, 'lie');
   if (lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
@@ -100,7 +108,7 @@ export function simulate(S, b) {
     const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, p) ? L : W, how: 'shoot', shooter: L };
   } else if (b.title && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
-  const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
+  const m = (work(W) * effort(S, W) + work(L)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);
     if (pair(S, id, o)) change(S, id, 'body', -STIR.hurt);

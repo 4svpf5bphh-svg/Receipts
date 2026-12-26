@@ -30,6 +30,7 @@ export const tourOf = (show) => Math.ceil(show / TOUR);
 export const firstOf = (show) => (tourOf(show) - 1) * TOUR + 1;
 export const start = { over: 20, office: 34, word: 34, body: 88, burn: 25, cash: 45 };
 export const T = {
+  lasting: { risk: 0.12, less: 0.7, pain: 6, slip: 0.16 },
   numb: 65, // however bad your body is, somebody who can't feel it fights as if it was this
   things: 3, // things you can do before the bell
   crew: 1, // how many of them putting up the ring costs you

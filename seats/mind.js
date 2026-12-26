@@ -1,7 +1,7 @@
 // How the nine decide. They only go by what somebody in their boots would know.
 import { chance, clamp, pick, roll, weighted } from '../rules/dice.js';
 import { npcs, SHOWS, STIR } from '../rules/table.js';
-import { both, change, grudge, log, odds, power, receipt, tonight, warm } from '../rules/state.js';
+import { both, change, heal, grudge, log, odds, power, receipt, tonight, warm } from '../rules/state.js';
 import { got } from '../rules/agendas.js';
 import { TEMPER } from './temper.js';
 
@@ -103,7 +103,7 @@ export function overnight(S) {
     change(S, x, 'body', (bar ? 9 : 14) - (S.champ === x ? 2 : 0));
     change(S, x, 'burn', bar ? -16 : -5);
     p.cash = clamp(p.cash + Math.floor(roll(S) * 16) - 5, 0, 160);
-    for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - 1);
+    heal(p, 1);
     if (p.out) p.out--;
   }
   for (const a of npcs(S)) for (const b of npcs(S)) if (a !== b && receipt(S, a, b) && S.show - receipt(S, a, b).show > 3) warm(S, a, b, 1);
