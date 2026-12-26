@@ -1,4 +1,5 @@
 // Backstage. Everybody’s face, five places to go, and three things that you've time for.
+import { sheet } from '../story/guest.js';
 import { npcs, SHOWS, T } from '../rules/table.js';
 import { boutOf, place as inLine } from '../rules/booker.js';
 import { flag, offers } from '../rules/talk.js';
@@ -48,9 +49,9 @@ function person(S) {
     const sub = g === 'money' ? (list.every((q) => q.off) && o.k === 'owe' ? why : o.k === 'borrow' || o.k === 'gift' ? t : why) : g === 'hang' ? why : t;
     return row('g', BUTTONS[g].replace('&', '&amp;'), sub, g, { end: more ? `${more + 1} choices` : '', hot: o.hot && !o.off, off: (!S.time && !(g === 'stir' && list.some((q) => q.k === 'set' && !q.off))) || (list.length === 1 && o.off) });
   }).join('');
-  const notes = between(S, x);
+  const notes = [...(S.card.guest?.ref === x ? sheet(S) : []), ...between(S, x)];
   draw(back('Everybody', 'home') + face(x, `<h3>${WHO[x].full}</h3><p class="small">${ABOUT[x].line}</p><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
-    `<p class="say">${hello(S, x)}</p>` + (notes.length ? `<div class="rem">${ps(notes.slice(0, 4))}</div>` : '') +
+    `<p class="say">${hello(S, x)}</p>` + (notes.length ? `<div class="rem">${ps(notes)}</div>` : '') +
     `<div class="four">${buttons}</div>` + (S.time ? '' : '<p class="dim">There’s only time to tell {him} something.</p>'.replace('{him}', WHO[x].him)), {
     home: () => open(null), g: (g) => (g === 'hang' ? did({ do: 'talk', who: x, k: 'hang' }) : open('group', { group: g }))
   }, 'full');

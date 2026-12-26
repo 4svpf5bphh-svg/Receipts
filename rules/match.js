@@ -1,4 +1,5 @@
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
+import { eye, intervene } from './guest.js';
 import { quit } from './quit.js';
 import { collect } from './chase.js';
 import { scramble, scrap } from './scrap.js';
@@ -128,7 +129,7 @@ function moment(S) {
   const m = S.match, seen = (S.moments ??= []), show = SHOWS[S.show - 1];
   const fits = (k) => {
     const w = MOMENTS[k];
-    return (!w.who || w.who === m.x) && (!w.town || w.town === show.town) && (!w.ref || w.ref === S.card.ref) && (!w.cage || (S.card.cage && !S.card.collar && m.title)) && (!w.collar || (S.card.collar && m.title)) && (!w.tour || w.tour <= tourOf(S.show)) && (!w.title || m.title);
+    return (!w.who || w.who === m.x) && (!w.town || w.town === show.town) && (!w.ref || !(m.title && S.card.guest) && w.ref === S.card.ref) && (!w.cage || (S.card.cage && !S.card.collar && m.title)) && (!w.collar || (S.card.collar && m.title)) && (!w.tour || w.tour <= tourOf(S.show)) && (!w.title || m.title);
   };
   const list = Object.keys(MOMENTS).filter(fits), fresh = list.filter((k) => !seen.includes(k));
   m.moment = weighted(S, (fresh.length ? fresh : list).map((k) => [k, MOMENTS[k].often || 1]));
@@ -148,8 +149,8 @@ export const caged = (S) => shut(S, S.match.title);
 function caught(S, dq) {
   S.match.dirty = 1;
   if (me(S).side === 'face') change(S, 'you', 'over', -2);
-  const eye = { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (dq - 0.05);
-  if (noDQ(S) || S.bribe === 'you' || !chance(S, eye)) return false;
+  const seen = S.card.guest && S.match.title ? eye(S) : { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (dq - 0.05);
+  if (noDQ(S) || S.bribe === 'you' || !chance(S, seen)) return false;
   add(S, 'caught');
   return true;
 }
@@ -209,6 +210,7 @@ export function hurtMe(S, part) {
 export function round(S, k, id) {
   const m = S.match, x = m.x;
   if (m.kind === 'quit') return quit(S, k);
+  if (['one', 'two'].includes(m.phase)) intervene(S, m, m.phase === 'one');
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
   if (m.phase === 'answer') return answer(S, k);
   if (k === 'receipt') {

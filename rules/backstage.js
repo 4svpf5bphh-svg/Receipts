@@ -1,7 +1,7 @@
 // Everything before the bell that isn't talking to a wrestler: the booker, the microphone, the referee, the cupboard and the fire door.
 import { chance, clamp, roll } from './dice.js';
 import { MOVES } from './moves.js';
-import { T } from './table.js';
+import { PLAYER, T } from './table.js';
 import { GOODS, stock } from './shop.js';
 import { take } from './lots.js';
 import { accuse, change, heal, even, log, me, settled, warm } from './state.js';
@@ -127,6 +127,7 @@ export function callOut(S) {
 }
 export function referee(S) {
   const r = S.card.ref, p = me(S);
+  if (S.card.guest && boutOf(S, PLAYER)?.title) throw new Error('Wrong referee');
   if (r === 'teddy') {
     if (S.bribe && S.bribe !== 'you') return say(S, 'teddy', 'ref', 'taken');
     if (p.cash < 15) throw new Error('He’s dearer than that');

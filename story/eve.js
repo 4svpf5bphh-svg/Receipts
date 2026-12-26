@@ -25,6 +25,7 @@ export function billed(S) {
   return `${met(S, 'you', x, 2) ? 'It’s ' + X + ' again' : 'You’ve got ' + X}${how}. You’re booked to ${win ? 'win' : 'lose'}.`;
 }
 const RECEIPT = {
+  count: 'You were in the striped shirt. {He} hasn’t forgotten your count.', quit: 'You made {him} say “I quit”.',
   lie: 'You gave {him} your word, and you broke it. {He} hasn’t mentioned it.', shoot: 'The last time {he} was meant to beat you, you wouldn’t stay down. {He}’s watched it back in {his} head since.',
   dq: 'You got yourself thrown out to spite {him}. {He}’s asked for it to be done properly this time.', hurt: 'You hurt {him}. It’s still strapped up.',
   buried: 'Somebody has told {him} what you said to the booker.', favour: 'You owed {him} one, and you wouldn’t pay.', told: 'You told on {him}. {He} found out who it was.',
@@ -117,6 +118,7 @@ export function lineSays(S) {
 }
 // Somebody wants a word when you get there. It says who, and it doesn't quite say why.
 const WORD = {
+  shirt: 'The booker’s looking for somebody to referee the main event.',
   second: '{X} wants a second against Apollo.', collect: '{X}’s been asking which car’s yours.', square: '{X} wants to do something for you. {He} hasn’t said what.', letme: '{X} wants a word before the bell. {He}’s been to the bank.', easy: '{X} wants a word before the bell. {He} hasn’t slept.',
   lastnight: '{X} wants a word before the bell. {He}’s still got the belt on.', warning: '{X} wants a word before the bell. {He} isn’t smiling.', told: '{X} has heard something. It’s about you.',
   dueloss: '{X} says that it’s about that favour.', duecash: '{X} says that it’s about that favour.', dueword: '{X} says that it’s about that favour.', loan: '{X}’s been asking if you’ve been paid yet.',

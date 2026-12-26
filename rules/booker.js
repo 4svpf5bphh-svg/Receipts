@@ -1,5 +1,6 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
+import { stripes } from './guest.js';
 import { enemy } from './quit.js';
 import { field } from './chase.js';
 import { CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
@@ -173,6 +174,7 @@ export function book(S) {
   }
   S.nod = null;
   S.card = { bouts, falls: !!show.falls, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!(show.cage || show.collar), collar: !!show.collar, mine: show.mine };
+  if (show.guest) stripes(S);
   S.bribe = null;
   return S.card;
 }

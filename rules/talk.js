@@ -1,3 +1,4 @@
+import { askCount } from './guest.js';
 import { due, chasing, complain } from './chase.js';
 import { askHelp, available, willing } from './apollo.js';
 // The four buttons. Every one of them says why you'd press it tonight, and the most pressing reason comes first.
@@ -32,6 +33,7 @@ export function offers(S, x, id = 'you') {
   const talkable = (k) => ({ k, blocked: blocked && BIG.includes(k), odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && BIG.includes(k) });
   const hang = [{ k: 'hang' }];
   const business = [];
+  if (b?.title && S.card.guest?.ref === x && !S.did.count) business.push({ k: 'count', hot: 1 });
   if (b?.third && (mine || b.third === x) && !S.did.pair) business.push({ k: 'pair', hot: 1 });
   if (available(S, x, id)) {
     const n = willing(S, x, id);
@@ -134,6 +136,10 @@ export function talk(S, x, k, id = 'you') {
     log(S, { k: yes ? 'deal' : 'refused', a: 'you', b: x, what: key });
     return yes;
   };
+  if (k === 'count' && offers(S, x, id).business.some(o => o.k === k)) {
+    S.did.count = true;
+    return said('count', { good: askCount(S, id) });
+  }
   if (k === 'settle' && offers(S, x, id).stir.some(o => o.k === k)) {
     S.did.collect = x;
     return said('settle');
@@ -153,6 +159,7 @@ export function talk(S, x, k, id = 'you') {
     both(S, 'you', x, 1);
     change(S, 'you', 'burn', -4);
     const r = rumour(S, x);
+    if (r?.k === 'agenda' && !r.fib) (S.inside ??= {})[r.who] = S.show;
     if (r) learn(S, id, r, x, !r.fib);
     return said('hang', { rumour: r });
   }

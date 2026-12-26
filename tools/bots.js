@@ -35,7 +35,7 @@ function acts(S) {
     }
     for (const o of bookerOffers(S)) if (!o.off) list.push({ do: 'booker', k: o.k, o });
     for (const o of micOffers(S)) if (!o.off) list.push({ do: 'mic', k: o.k, o });
-    if (S.card.ref !== 'teddy' || p.cash >= 15) list.push({ do: 'ref' });
+    if ((!S.card.guest || ![S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you')) && (S.card.ref !== 'teddy' || p.cash >= 15)) list.push({ do: 'ref' });
   }
   return list;
 }
@@ -115,6 +115,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'doctor') return p.cash >= T.pill.cost && r() < 0.5 ? { do: 'pill' } : r() < 0.7 ? { do: 'strap' } : { do: 'out' };
     if (S.stage === 'missed') return { do: 'pass', k: random ? rnd(r, ['who', 'ring', 'rest']) : 'rest' };
     if (S.stage === 'funeral') return { do: random ? rnd(r, ['go', 'stay']) : S.champ === 'you' ? 'stay' : 'go' };
+    if (S.stage === 'shirt') return { do: 'count', k: random ? rnd(r, ['straight', 'fast', 'slow']) : 'straight' };
     if (S.stage === 'town') return { do: 'in' };
     if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {

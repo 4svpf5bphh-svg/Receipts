@@ -1,3 +1,4 @@
+import { stripes } from './guest.js';
 import { chasing } from './chase.js';
 // Somebody wants a word with you, before you've even got your coat off. At most one a night, and it's free.
 import { askHelp } from './apollo.js';
@@ -16,6 +17,7 @@ export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);
   if (!b || b.third || S.show === 1) return null;
+  if (S.card.guest?.offer) return { who: 'office', k: 'shirt' };
   const p = S.people[id], day = onTour(S);
   // Somebody who heard what you said can't wait to tell you.
   const h = S.hush;
@@ -69,6 +71,7 @@ export function approach(S, id) {
 }
 // What you can say back. The first is yes.
 export const REPLIES = {
+  shirt: ['yes', 'no'],
   second: ['yes', 'no'], collect: ['pay', 'owe', 'no'], square: ['word', 'corner', 'keep'],
   letme: ['yes', 'no'], easy: ['yes', 'lie', 'no'], lastnight: ['yes', 'no'], warning: ['sorry', 'no'], told: ['thanks', 'back'],
   dueloss: ['yes', 'no'], duecash: ['yes', 'no'], dueword: ['yes', 'no'], loan: ['yes', 'no'], plot: ['yes', 'tell', 'no'], nephew: ['yes', 'no'], hush: ['pay', 'owe', 'no'],
@@ -80,6 +83,10 @@ export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k 
 export function reply(S, id, a) {
   const { who: x, k, n } = S.asks;
   const said = (good) => { S.said = { who: x, kind: 'approach', k: k + '.' + a, x: S.asks.x, r: Math.floor(roll(S) * 1000), good, n }; };
+  if (k === 'shirt') {
+    if (a === 'no') stripes(S, true);
+    else S.card.guest.offer = false;
+  }
   if (k === 'second') {
     S.invited = S.show;
     askHelp(S, id, x, a === 'yes');

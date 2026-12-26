@@ -1,4 +1,5 @@
 // One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
+import { calls, pickSide } from './guest.js';
 import { stale } from './chase.js';
 import { close, turnPage } from './year.js';
 import { leave, recruit } from './apollo.js';
@@ -65,6 +66,13 @@ export function strip(S) {
   if (was === 'you') change(S, 'you', 'office', -8);
 }
 function bell(S, id) {
+  if (S.card.guest && boutOf(S, id).title) {
+    for (const b of S.card.bouts.slice(0, -1)) {
+      simulate(S, b);
+      b.done = true;
+    }
+    pickSide(S);
+  }
   startMatch(S, id);
   S.stage = 'match';
 }
@@ -228,11 +236,17 @@ export function act(S, a, id = 'you') {
       break;
     case 'match.ok':
       if (S.match.phase !== 'over') throw new Error('It isn’t over');
-      if (!royalTonight(S)) others(S);
+      if (S.card.guest?.ref === id) S.stage = 'shirt';
+      else if (!royalTonight(S)) others(S);
       else {
         startRoyal(S, id);
         S.stage = 'royal';
       }
+      break;
+    case 'shirt.count':
+      if (!calls(S).includes(a.k)) throw new Error('No such count');
+      S.card.guest.call = a.k;
+      others(S);
       break;
     case 'royal.do':
       royal(S, id, a.k);

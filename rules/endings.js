@@ -32,7 +32,7 @@ export function endings(S, id = 'you') {
   if (roofless(S, m.title)) list.push({ k: 'climb', p: climbOdds(S, id, m.x) });
   if (p.items.coins) list.push({ k: 'coins', p: fightOdds(S, 18) });
   if (p.items.razor) list.push({ k: 'bleed' });
-  if (champ && !shut(S, m.title) && !['jacks', 'anywhere', 'falls', 'barn', 'triple'].includes(m.kind)) list.push({ k: 'dq', p: SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
+  if (champ && !shut(S, m.title) && !['jacks', 'anywhere', 'falls', 'barn', 'triple'].includes(m.kind)) list.push({ k: 'dq', p: S.card.guest ? 0 : SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
   if (m.title && S.show === YEAR) list.push({ k: 'count' });
   return list;
 }

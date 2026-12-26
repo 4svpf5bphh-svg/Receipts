@@ -1,4 +1,5 @@
 // What the paper says, who has come for their money, and what you missed.
+import { ruling } from './guest.js';
 import { N, WHO, fill, obj, turn } from './people.js';
 import { finOf } from './match.js';
 import { KIND_SAID, kindResult, kindVerdict } from './kinds.js';
@@ -19,7 +20,7 @@ function apolloSays(S, r) {
 }
 export function result(S, r) {
   const help = r.hands?.includes('you') ? ' You were there for ' + obj(r.a === 'apollo' ? r.b : r.a) + '.' : '';
-  return report(S, r) + help;
+  return report(S, r) + help + (ruling(r) ? ' ' + ruling(r) : '');
 }
 function report(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
@@ -30,6 +31,7 @@ function report(S, r) {
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.${r.dethroned ? ` ${W} took the belt. ${N(r.loser)} ${was(r.loser)} promised a return match.` : ''}`;
   if (r.how === 'climb') return r.winner === r.shooter ? `${W} climbed out of the cage, and left ${l} in it.` : `${N(r.shooter)} tried to climb out of the cage, and fell. ${W} beat ${l}.`;
   if (r.loser === 'apollo' && r.hands?.length) return `${W} pinned Apollo.${apolloSays(S, r)}`;
+  if (r.ref) return `${W} pinned ${l}. ${N(r.ref)} counted.`;
   const by = r.gave || r.how === 'shoot' && (r.a === 'you' || r.b === 'you') ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
   const twist = r.late ? ' You got a shoulder up too late.' : r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;

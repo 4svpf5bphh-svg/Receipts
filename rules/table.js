@@ -32,7 +32,7 @@ export const SHOWS = [
   { town: 'halloway', date: 'Friday 27 July', falls: true, style: 'power', ref: 'norris', scout: true, big: true },
   { town: 'lakes', date: 'Friday 23 November', style: 'air', ref: 'norris' },
   { town: 'fork', date: 'Saturday 24 November', style: 'power', ref: 'dot', mine: 'quit', scout: true },
-  { town: 'calder', date: 'Tuesday 27 November', style: 'dirty', ref: 'teddy', scout: true },
+  { town: 'calder', date: 'Tuesday 27 November', style: 'dirty', ref: 'norris', guest: true, scout: true },
   { town: 'fallow', date: 'Friday 30 November', style: 'ground', ref: 'dot' },
   { town: 'kettle', date: 'Saturday 1 December', style: 'ground', ref: 'norris', mine: 'triple', snow: true },
   { town: 'halloway', date: 'Monday 31 December', style: 'power', ref: 'norris', big: true, scout: true, snow: true }
@@ -149,4 +149,8 @@ export const CHASE = {
 export const QUIT = {
   endure: { body: -12, over: 4, noise: 23 }, turn: { body: -6, over: 1, noise: 16 }, crawl: { body: 2, over: -3, noise: 8 },
   say: -19, word: 8, cost: -28, lasting: 0.45, hurt: -21, flat: 20, refuse: 0.65, hate: 0.4, fight: -10, office: 6
+};
+export const GUEST = {
+  stake: 6, aim: 4, friend: 0.08, ask: 0.6, tell: 0.6, help: 0.68, reach: 0.8,
+  speed: 0.75, office: -14, word: -6, hearing: 0.7, pull: 6, eye: 0.8, neutral: 0.3
 };

@@ -1,4 +1,5 @@
 // The booker's office, the microphone, the referee, the cupboard, and the board on the wall.
+import { sheet } from '../story/guest.js';
 import { raceCard } from '../story/chase.js';
 import { firstOf, scores, SHOWS, TOUR } from '../rules/table.js';
 import { kindOf, reason } from '../rules/booker.js';
@@ -26,6 +27,10 @@ export function mic(S) {
 }
 export function ref(S) {
   place('locker');
+  if (S.card.guest && [S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you')) {
+    const x = S.card.guest.ref;
+    return draw(back('Everybody', 'home') + face(x, ps(sheet(S)), S.like[x].you > 0 ? 'friendly' : S.like[x].you < 0 ? 'guarded' : '') + '<p>Talk Business to ask for a count.</p>', { home });
+  }
   const r = S.card.ref, poor = r === 'teddy' && S.people.you.cash < 15;
   draw(back('Everybody', 'home') + face(r, `<h3>${WHO[r].full}</h3><p>${REFS[r].line}</p><p class="dim small">${['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? freeHand : REFS[r].eye}</p>`) +
     (S.bribe === 'you' ? '<p class="say">Teddy winks at you. He uses both eyes.</p>' : `<div class="list">${row('k', ...refLabel[r], '', { off: !S.time || poor })}</div>`) + (S.time ? '' : none), { home, k: () => did({ do: 'ref' }) });

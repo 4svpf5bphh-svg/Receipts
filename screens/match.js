@@ -31,7 +31,7 @@ function bars(S) {
 <div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>` + four(S) + (m.third ? `<p class="small">${N(m.third)}’s body${bar(S.people[m.third].body, 'body')}</p>` : '') + (m.pins ? `<p class="small">${board(m)}</p>` : m.where ? `<p class="small">Teddy’s with you ${SPOT[m.where]}</p>` : '') + (m.kind === 'rope' ? `<p class="small">${ahead(S)}</p>` : '');
 }
 const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop / 7))));
-const seeing = (S) => ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
+const seeing = (S) => S.card.guest && S.match.title ? N(S.card.guest.ref) + ' can throw you out' : ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
 function answer(S) {
@@ -86,7 +86,7 @@ async function act(S, a) {
     if (G.S.match.phase === 'refused' || S.match.phase === 'rush' || G.S.match.pins?.length > S.match.pins?.length) await count(G.S, before, from, false);
     return go();
   }
-  await count(G.S, before, from, sure);
+  await count(G.S, before, from, sure && !S.card.guest);
   Object.assign(view, { from, seen: G.S.match.log.length });
   await go();
   const c = cry(G.S), r = G.S.match.res;

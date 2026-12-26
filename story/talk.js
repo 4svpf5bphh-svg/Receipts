@@ -1,3 +1,4 @@
+import { keepsCount } from '../rules/guest.js';
 import { remember } from './autumn.js';
 // The four buttons, what they say tonight, and what comes of it. {X} is whoever you're talking to.
 import { MOVE } from './moves.js';
@@ -15,6 +16,7 @@ export function label(S, x, o) {
   const o2 = o.odds && fill(ODDS[o.odds], { X: x }) + (o.fav ? '. {He} owes you one' : '');
   const why = {
     hang: ['Sit with {him} for a bit', '{He}’ll like you more, and tell you something'],
+    count: ['Ask for a fast count', 'If {he} agrees, ' + (o.k === 'count' ? Math.round(keepsCount(S, 'you') * 100) : '') + '% to keep it'],
     pair: ['Work together to start with', 'Until one of you goes for a pin. You can only ask one'],
     help: ['Come out against Apollo', o2 + '. A favour if {he} comes'],
     lie: ['Ask {him} to lie down for you', '{He}’s booked to beat you. ' + o2],
@@ -57,7 +59,7 @@ export function regard(S, x) {
   return n >= 4 ? 'Would walk through a wall for you' : n >= 2 ? 'Likes you' : n >= 1 ? 'Thinks you’re all right' : n > -1 ? 'Hasn’t made up {his} mind about you' : n > -3 ? 'Doesn’t trust you' : 'Can’t stand you';
 }
 export const WHY = {
-  quit: 'you made {him} say “I quit”', buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
+  count: 'you cheated {him} in the striped shirt', quit: 'you made {him} say “I quit”', buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
   favour: 'you wouldn’t pay {him} back a favour', road: 'of what happened on the road', court: 'of what you said in court', told: 'you told on {him}', money: 'of money', tale: 'you told {him} something that wasn’t true', tales: 'of what you’ve been saying about {him}', turn: 'you turned on {him}, in front of everybody', royal: 'you did {him} out of the battle royal', walk: 'you walked out on {him}'
 };
 export function between(S, x) {
@@ -84,7 +86,7 @@ export function rumourText(S, x, r) {
   if (!r) return null;
   return {
     shoot: `${W} isn’t lying down for anybody tonight`, straight: `${W}’s going to do as ${WHO[w].he}’s told tonight`,
-    quit: 'you made {him} say “I quit”', buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
+    count: 'you cheated {him} in the striped shirt', quit: 'you made {him} say “I quit”', buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
     hurt: `${W}’s hiding a bad ${part[r.part]}`, agenda: r.agenda && aimSeen(w, r.agenda)
   }[r.k];
 }
@@ -118,6 +120,7 @@ export function outcome(S, s) {
   }
   if (s.kind === 'rib') return [f(turn(rib[s.good ? 'good' : 'bad'], r))];
   if (s.kind === 'set') return setSays(s);
+  if (s.kind === 'count') return s.good ? ['“Get both shoulders down,” says {X}. “I’ll do the rest.”', `${Math.round(keepsCount(S, 'you') * 100)}% to keep that promise.`].map(f) : ['“I’ve only just got the shirt.”'];
   if (s.kind === 'settle') return ['You find out which way {X} goes to the ring.'].map(f);
   if (s.kind === 'press') return ['You tell the booker how often he’s put {X} on last. He gets his diary out.'].map(f);
   if (s.kind === 'callout') return ['“You and me,” you tell {X}, loud enough for the whole room. Somebody stops chewing. The booker’s already rubbing something off the board.'].map(f);

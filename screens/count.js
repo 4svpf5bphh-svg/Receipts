@@ -11,12 +11,12 @@ addEventListener('keydown', () => next?.());
 const pause = (ms) => new Promise((r) => { const t = setTimeout(() => next?.(), ms); next = () => { clearTimeout(t); next = null; r(); }; });
 
 // sure: you've already said that you'll stay down, or they have, so there's nothing to wait for.
-export async function count(S, top, from, sure) {
+export async function count(S, top, from, sure, log = S.match.log) {
   call('');
   draw(top + '<div class="beats still"></div>');
   const box = $('#pane .beats');
   await pause(450);
-  for (const e of S.match.log.slice(from)) {
+  for (const e of log.slice(from)) {
     const p = box.appendChild(document.createElement('p')), bits = beat(S, e).split(COUNT);
     let last = '';
     for (let i = 0; i < bits.length; i++) {

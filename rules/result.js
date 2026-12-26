@@ -1,4 +1,5 @@
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
+import { officiate } from './guest.js';
 import { collect } from './chase.js';
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
@@ -21,7 +22,9 @@ export function effort(S, id) {
 }
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
-export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more }) {
+export function settleBout(S, b, result) {
+  officiate(S, b, result);
+  const { winner, how, stars, shooter, gave, ...more } = result;
   const loser = b.third ? more.on : winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
   const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout, ...more };
   if (b.third) {
@@ -120,7 +123,7 @@ export function simulate(S, b) {
   else if (S.plans[L] === 'shoot') {
     const p = odds(power(S, L) + work(L) * 0.5 - (S.people[L].marks.times || 0) * T.ready + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
-  } else if (b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+  } else if (!S.card.guest && b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
   if (S.show === YEAR && b.title && r.how === 'pin' && !r.gave && chance(S, EVE.leave)) r.how = 'count';
   if (b.title && S.card.falls) {
     const other = rival(b, r.winner);

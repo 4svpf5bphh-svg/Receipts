@@ -1,4 +1,5 @@
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { guestBeat } from './guest.js';
 import { quitBeat } from './quit.js';
 import { YEAR } from '../rules/table.js';
 import { SCRAP, scrapBeat } from './scrap.js';
@@ -14,6 +15,8 @@ const fins = {
 };
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
+  if (e.ref || ['hair', 'foul'].includes(e.k)) return guestBeat(S, e);
+  if (S.card.guest && S.match.title && e.k === 'caught') return N(S.card.guest.ref) + ' calls for the bell. You’re out.';
   if (S.match.kind === 'quit' && e.k !== 'paidBack') return quitBeat(S, e);
   if (e.k === 'paidBack') return `${N(e.by)} put a knee into ${obj(e.on)}. That’s the receipt settled.`;
   const scrap = scrapBeat(e);

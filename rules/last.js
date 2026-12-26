@@ -1,4 +1,5 @@
 // Somebody's underneath, and it's up to you. What each of the things that you could do about it comes to.
+import { eye } from './guest.js';
 import { chance } from './dice.js';
 import { fightOdds, SEES } from './endings.js';
 import { add, noDQ, end, hurtMe } from './match.js';
@@ -99,7 +100,7 @@ export function last(S, k, id) {
   }
   if (k === 'dq') {
     // He has to see it.
-    if (chance(S, SEES[S.card.ref])) {
+    if (chance(S, m.title && S.card.guest ? eye(S) : SEES[S.card.ref])) {
       add(S, 'thrown');
       m.meter -= 8;
       return end(S, { winner: x, how: 'dq', shooter: id });
@@ -111,7 +112,7 @@ export function last(S, k, id) {
   if (k === 'coins') {
     delete p.items.coins;
     add(S, 'coins');
-    if (!noDQ(S) && S.bribe !== id && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
+    if (!noDQ(S) && S.bribe !== id && chance(S, m.title && S.card.guest ? eye(S) : { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
       add(S, 'caught');
       return end(S, { winner: x, how: 'dq', shooter: id });
     }
