@@ -9,7 +9,7 @@ export const RULE = 'Put your money in an envelope. She opens them all after the
 export const ENOUGH = ['“You’ve got enough,” says Mrs Lamb. She means the belt. She shuts the tin.', 'The champion doesn’t get an envelope. It’s her rule. Nobody has ever asked what the others are.'];
 const what = {
   watch: ['A gold watch', 'The booker’s always wanted one. Give it to him on a night when you’re booked to lose, and you’ll be booked to win. No questions', 'case'],
-  photo: ['An embarrassing photograph', 'It’s dark, and it’s blurred, and everybody thinks it’s them. Show it to one wrestler, and they’ll say yes to the next big thing that you ask. They’ll stick to it, too', 'camera'],
+  photo: ['An embarrassing photograph', 'Two people, one motel room and no faces. Everybody thinks it’s them. Show it to one wrestler, and they’ll say yes to the next big thing that you ask. They’ll stick to it, too', 'camera'],
   coach: ['A coachload of fans', 'Fifty-three of them, and a driver. Use it on any night: you go up 6 Over, and they’re shouting for you before you’ve done anything', 'case']
 };
 // [what it is, what it does, its picture]
@@ -23,7 +23,7 @@ export function lotText(S, l) {
 }
 export const looked = (l) => (l.eyes.length ? `${names(l.eyes)} ${l.eyes.length > 1 ? 'have' : 'has'} been to look at it.` : 'Nobody else has been to look at it.');
 const YOURS = {
-  watch: 'It ticks so loudly that you have to keep it in a sock.', photo: 'You hold it up to the light. It could be anybody. You start to think that it might be you.',
+  watch: 'It ticks so loudly that you have to keep it in a sock.', photo: 'You hold it up to the light. It could be any two people, in any motel. You start to wonder if you’ve stayed there.',
   bill: '{T} owes you ${n} now. Nobody’s told {t}.', coach: 'The driver wants to know what time. You tell him that you’ll let him know.'
 };
 const THEIRS = {
@@ -37,7 +37,7 @@ export function opened(S) {
   if (!s) return null;
   if (!s.to) return { bids: '', h: `Nobody wanted ${SHORT[s.k]}`, t: 'Mrs Lamb puts it back in her bag. It’ll turn up somewhere.' };
   const f = (t) => fill(t.replaceAll('{t}', s.who || s.on ? WHO[s.who || s.on].him : ''), { X: s.to, T: s.who || s.on, n: s.n }).replace(/^./, (c) => c.toUpperCase());
-  const won = s.to === 'you', t = won ? (s.k === 'lesson' ? MOVE[s.move].lesson : f(YOURS[s.k])) : s.on === 'you' ? f('{He} shows it to you. It’s dark, and it’s blurred. It could be you. You owe {him} one.') : s.who === s.to ? f('{He} has bought {his} own bar bill.') : f(THEIRS[s.k]);
+  const won = s.to === 'you', t = won ? (s.k === 'lesson' ? MOVE[s.move].lesson : f(YOURS[s.k])) : s.on === 'you' ? f('{He} shows it to you. It’s a motel room, and there are no faces. It could be you. You owe {him} one.') : s.who === s.to ? f('{He} has bought {his} own bar bill.') : f(THEIRS[s.k]);
   return { bids: `${and(s.bids.map(([x, n], i) => `${i ? obj(x) : N(x)} $${n}`))}.`, h: `${won ? 'You’ve' : N(s.to) + '’s'} got ${SHORT[s.k]}`, t: t + (mine && !won ? ' You’ve had your envelope back.' : '') };
 }
 export function tinSays(S, s) {

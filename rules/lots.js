@@ -73,7 +73,7 @@ function hand(S, x) {
     show(S, x, l.on);
   } else keep(p, l.k);
 }
-// It's dark, and it's blurred. Whoever you show it to owes you one, and they won't go back on it.
+// No faces. Whoever you show it to owes you one, and they won't go back on it.
 export function show(S, id, x) {
   S.favours = S.favours.filter((f) => !(f.from === x && f.to === id));
   S.favours.push({ from: x, to: id, why: 'photo', show: S.show });
