@@ -1,0 +1,86 @@
+diff --git a/rules/match.js b/rules/match.js
+index 2169982..e1b4755 100644
+--- a/rules/match.js
++++ b/rules/match.js
+@@ -246,7 +246,7 @@ export function finish(S) {
+   if (rope && m.booked === 'win') {
+     m.phase = 'cover';
+     m.meter += ROPE.end * known(S);
+-    add(S, 'ropemine');
++    add(S, 'ropemine', { n: m.run[1] });
+   } else if (m.booked === 'win') {
+     m.phase = 'cover';
+     const id = me(S).slots.fin, v = preview(S, id);
+@@ -267,7 +267,7 @@ export function finish(S) {
+     m.phase = 'under';
+     m.meter += (7 + work(m.x) * 0.55) * effort(S, m.x);
+     if (promised(S, m.x, 'you', 'lie')) m.crossed = 1;
+-    add(S, rope ? (m.crossed ? 'ropecross' : 'ropetheirs') : m.crossed ? 'crossfin' : 'theirfin');
++    add(S, rope ? (m.crossed ? 'ropecross' : 'ropetheirs') : m.crossed ? 'crossfin' : 'theirfin', rope ? { n: m.run[0] } : {});
+   }
+   m.b = b.pos;
+ }
+diff --git a/rules/rope.js b/rules/rope.js
+index c5b3921..0a83568 100644
+--- a/rules/rope.js
++++ b/rules/rope.js
+@@ -46,7 +46,7 @@ export function pull(S, k, id) {
+   if (m.go++ === 1) return;
+   const booked = m.booked === 'win' ? 0 : 1;
+   if (side !== booked) {
+-    if (side !== null) add(S, 'broken');
++    add(S, booked ? 'reverse' : 'restart');
+     m.run = [0, 0];
+     m.sly = 0;
+   }
+diff --git a/story/falls.js b/story/falls.js
+index 5a05c02..ca5af4e 100644
+--- a/story/falls.js
++++ b/story/falls.js
+@@ -20,7 +20,7 @@ export const FALL_HIT = {
+ };
+ const PLACE = { scales: 'Over the scales', ice: 'Into the ice', hatch: 'To the tea hatch' };
+ export function routeLabel(o) {
+-  return [PLACE[o.k], `${N(o.who)} ${o.friend ? 'helps you' : o.enemy ? 'helps them' : 'watches'}. You ${o.body > 0 ? '+' : ''}${o.body}. Them −${o.hit}`];
++  return [PLACE[o.k], `${N(o.who)} ${o.friend ? 'helps you' : o.enemy ? 'helps them' : 'watches'}. You ${o.body > 0 ? '+' : '−'}${Math.abs(o.body)}. Them −${o.hit}`];
+ }
+ export function board(m) {
+   const n = m.pins.filter(x => x === m.x).length;
+diff --git a/story/kinds.js b/story/kinds.js
+index 592156b..34cb2ec 100644
+--- a/story/kinds.js
++++ b/story/kinds.js
+@@ -72,8 +72,8 @@ export const KIND_HIT = {
+   restart: ['You pull {X} down. That wipes the slate clean. You go round again. One corner, another, a third.'],
+   reverse: ['{X} stops you. Back to the start. {He} hauls you round to the third.'],
+   ropes: ['There’s a loop on your wrist, and a loop on {X}’s, and a cowbell in the middle. It’s four corners, and you can both see the first one.', 'The referee checks the knots. Then he gets well out of the way. The nearest corner’s behind {X}.'],
+-  haul: ['You get the rope over your shoulder, and lean. {X} comes with you, on {his} back. You slap the corner.', 'You pull {X} along like a boat. It’s slow, and it’s uphill. That’s another corner.'],
+-  haulno: ['You pull. {X} pulls. You find out who’s heavier, and {he} slaps the corner.', 'You get within an inch of it. The rope goes tight, and so does your arm. {X} touches {his}.'],
++  haul: ['You get the rope over your shoulder, and lean. {X} comes with you, on {his} back. You slap the corner.', 'You pull {X} along like a boat. It’s slow, and it’s uphill. That’s a corner.'],
++  haulno: ['You pull. {X} pulls. You find out who’s heavier, and {he} slaps the corner.', 'You get within an inch of it. The rope goes tight, and so does your arm. {X} gets a hand to it.'],
+   follow: ['{X} drags you to the corner, and touches it. You go past it on your stomach, and you touch it as well. Nobody says anything.', 'You let {X} do the pulling. {He} gets the corner. So do you, with one finger, on the way by.'],
+   followno: ['{X} drags you to the corner, and then {he} looks round. You put your hand back where it was.', 'You reach for it as you go past. {X} gives the rope a tug. That’s only one of you who’s touched it.'],
+   cowbell: ['You swing the rope, and the cowbell gets to {X} first. It’s a lovely note. The cows look in.', 'You hit {X} with the cowbell. It rings. {He} doesn’t get up to answer it.'],
+@@ -94,7 +94,8 @@ export const KIND_HIT = {
+ };
+ const f = (t, X, more) => fill(t, { X, ...more }).replace(/^./, (c) => c.toUpperCase());
+ const none = (n) => (n ? num(n) : 'none');
+-export const inKind = (S, t) => t.replace('{n}', none(counted(S)));
++// As it was when it was said. The count goes on after it.
++export const inKind = (S, t, n = counted(S)) => t.replace('{n}', none(n));
+ // What's on the button, when it isn't what it would be on any other night.
+ const ENDING = {
+   jacks: {
+diff --git a/story/match.js b/story/match.js
+index a9fdea5..986a248 100644
+--- a/story/match.js
++++ b/story/match.js
+@@ -12,7 +12,7 @@ const fins = {
+ export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
+ export function beat(S, e) {
+   const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
+-  const f = (t) => fill(inKind(S, t).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
++  const f = (t) => fill(inKind(S, t, e.n).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
+   const T = {
+     ...HIT, ...KIND_HIT, bell: BELL[e.v] || BELL.new, theirs: THEIRS[x], open: [OPEN[e.id]?.t],
+     theirfin: S.people[x]?.fin ? HIT.theirfin : [...THEIR_FIN[x], HIT.theirfin[0], HIT.theirfin[2]],
