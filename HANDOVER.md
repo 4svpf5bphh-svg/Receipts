@@ -2,6 +2,8 @@
 
 **State, 26 December 2026.** The winter and spring tours, twelve shows of the year’s twenty-four, are playable from start to finish, and a year saved at the end of the first version of winter carries on. It's a fresh start: the older versions are in pull requests 1 to 4, unmerged, and this doesn't change them.
 
+**What to build next is in `spec/2-next.md`:** four fixes, and then summer. Start from the branch `claude/project-thread-zoc9u0`, not from `main`, which doesn't have this game on it yet.
+
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
 - `seats/`: how the computer wrestlers decide, and what each one is like.
@@ -12,7 +14,7 @@
 - `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
 - `rules/shop.js`: what's on sale, and the prices. `rules/lots.js`: Mrs Lamb's tin (sealed bids) and what everything does, with its words in `story/shop.js` and its page in `screens/tin.js`. The others' bids are only worked out when she opens the tin, so there's nothing in the save to look at. For friends, a bid is one more sealed choice.
 - `story/eve.js`: the last page of every night (the `eve` stage), the race, and what went on behind your back. The next show is booked before that page is shown, so that what it says is true.
-- `spec/1-rules.md`: the rules on one page.
+- `spec/1-rules.md`: the rules on one page. `spec/2-next.md`: what's to be built next.
 
 ## Running it
 - `node tools/serve.js`, then http://localhost:8000
@@ -71,5 +73,5 @@ Over 150 half-years each, somebody going for the belt has about 5.4 nights howev
 ## Next
 1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
 2. Triple threats are for autumn, once, as something the booker’s made up.
-3. Summer, with Apollo Grant, and then autumn and the end of the year.
+3. The four fixes and summer, in `spec/2-next.md`. Then autumn and the end of the year.
 4. Friends.
