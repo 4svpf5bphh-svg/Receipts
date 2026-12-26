@@ -106,6 +106,8 @@ function dawn(S) {
 }
 function next(S) {
   morning(S);
+  // A month between Kettle Point and Halloway. Everyone gets the same rest.
+  if (S.show === T.december.from) for (const x of seats(S)) change(S, x, 'body', T.december.rest);
   walkies(S);
   S.show++;
   S.night = null;

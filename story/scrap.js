@@ -1,0 +1,55 @@
+import { N, obj, v } from './people.js';
+import { together, trust } from '../rules/scrap.js';
+import { rival } from '../rules/booker.js';
+
+const per = p => Math.round(p * 100) + '%';
+export const booked = b => `${N(b.win)} ${v(b.win, 'pins', 'pin')} ${obj(b.lose)}`;
+export const prize = b => b.title ? 'For the belt. The champion needn’t be pinned.' : 'Winner gets the champion at Halloway. The booker’s given his word.';
+export function pact(S, b) {
+  const x = rival(b, 'you'), y = b.third;
+  const likes = (a, c) => S.like[a][c] > 0 ? 'likes' : S.like[a][c] < 0 ? 'dislikes' : 'has no quarrel with';
+  const deal = S.did.pair;
+  return `${N(x)} ${likes(x, y)} ${obj(y)}. ${N(y)} ${likes(y, x)} ${obj(x)}. ` +
+    (deal ? `${per(trust(S, deal, 'you'))} that ${obj(deal)} keeps the deal.` : `${per(together(S, 'you', x, y))} they’ll work together against you. Try Talk Business.`);
+}
+export const SCRAP = {
+  barnBell: ['You’re in your jeans. {X} still has a coat on. Teddy rings the bell.'],
+  tripleBell: ['“I’ve never seen one,” says the booker. “I thought of it.” “All at once?” says Norris. The booker beams.'],
+  bales: ['{X} takes you through the ropes. You land together in the straw. Teddy stays in the ring.'],
+  drag: ['You haul {X} up by the belt and roll {him} under the rope. You follow.'],
+  dragged: ['{X} gets you by the collar and rolls you in. {He} climbs in after you.'],
+  inside: ['You catch {X} coming up and shove {him} under the bottom rope. You slide in beside {him}.'],
+  bucketMine: ['You catch {X} across the ribs with the bucket. The handle comes off in your hand.'],
+  bucketTheirs: ['{X} gets there first. The bucket folds round your ribs.'],
+  gateMine: ['You swing the gate into {X}. The bottom hinge goes. Both of you sit down.'],
+  gateTheirs: ['{X} shoves you into the gate. It comes off the post and you go with it.'],
+  baleMine: ['You climb the steps and tip the bale off the loft. It bursts across {X}’s back.'],
+  baleTheirs: ['{X}’s up the steps ahead of you. The bale knocks you flat. The string gives way.'],
+  stoodBy: ['{X} gives you the nod. Between you, you send {T} hard into the corner.'],
+  doubleCross: ['{X} gives you the nod you agreed on. Then {he} holds your arms for {T}.'],
+  double: ['They send you over backwards. You roll to the ropes.'],
+  loose: ['{X} catches {T} coming off the ropes. A slam. {He}’s going for the cover.'],
+  snatch: ['You shoulder {X} aside.'],
+  backUp: ['All three of you get up. Two heads knock together. Norris gets down on one knee.'],
+  sendOut: ['You pitch {X} through the ropes and take {T} over with a handful of tights.'],
+  fallInThree: ['One. Two. Three. Norris calls for the bell.']
+};
+export function scrapBeat(e) {
+  const { k, by, on } = e;
+  const pin = () => `${N(by)} ${v(by, 'covers', 'cover')} ${obj(on)}.`;
+  if (k === 'onTop') return pin();
+  if (k === 'kickFree') return pin() + ` One. Two. ${N(on)} gets a shoulder up.`;
+  if (k === 'leg') return `One. Two. A hand on the leg. ${N(by)} ${v(by, 'pulls', 'pull')} them apart.`;
+}
+const props = { bucket: 'Swing the feed bucket', gate: 'Use the gate', bale: 'Go up for the bale' };
+export const heading = m => m.phase === 'yard' ? 'Back in the ring?' : m.phase === 'rush' ? 'Can you get there?' : 'Who takes the fall?';
+export function scrapLabel(S, o) {
+  const m = S.match, { k, p } = o;
+  if (k === 'in') return [m.down === 'you' ? 'Let yourself be dragged in' : 'Get both of you in', 'Only a pin in the ring counts'];
+  if (props[k]) return [props[k], `${per(o.first)} you get there first. Lose ${o.cost} Body, or ${o.hit} if beaten to it. The other way round for ${obj(m.x)}`];
+  if (k === 'steal') return ['Steal the pin', `${per(p)} to win. You’ll answer for it if you cross the booker`];
+  if (k === 'save') return ['Break it up', `${per(p)} you get there. It’ll hurt`];
+  if (k === 'wait') return ['Catch your breath', `${per(p)} that ${obj(m.third)} gets out alone`];
+  if (k === 'booked') return ['As booked', booked(m) + '. Somebody could still get a hand in'];
+  return [`Throw ${obj(k === m.x ? m.third : m.x)} out`, `${per(p)} to pin ${obj(k)}. The booker wants a particular fall`];
+}

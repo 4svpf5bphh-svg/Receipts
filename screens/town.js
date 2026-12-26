@@ -1,4 +1,5 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
+import { booked, pact, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { memory, onTour } from '../rules/tours.js';
@@ -25,10 +26,10 @@ function poster(S) {
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
   const me = esc(S.name), kind = billing(S, 'you')[0], tag = kindOf(S, 'you') === 'tag';
   // Nobody's picked yet, so each side has a gap in it.
-  const who = tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
+  const who = b.third ? `<div class="trio">${[['you', me], [x, N(x)], [b.third, N(b.third)]].map(([id, name]) => `<div>${mug(id)}<b>${name}</b></div>`).join('')}</div>` : tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
     : `<div class="bout">${mug('you')}<div><b>${me}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div>`;
-  const under = tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">You’re booked to ${win ? 'win' : 'lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
+  const under = b.third ? prize(b) : tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
 }
 stages.town = (S) => {
   home();
@@ -44,9 +45,10 @@ stages.town = (S) => {
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
     boutOf(S, 'you').win === 'apollo' && [friends],
     rules(S) && [rules(S)],
+    boutOf(S, 'you').third && [pact(S, boutOf(S, 'you'))],
     noBelt(S) && [noBelt(S)],
 
-    [REFS[S.card.ref].line + (['rope', 'anywhere', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
+    [REFS[S.card.ref].line + (['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
 
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],

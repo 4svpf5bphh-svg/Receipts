@@ -30,22 +30,23 @@ export function offers(S, x, id = 'you') {
   const talkable = (k) => ({ k, odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && BIG.includes(k) });
   const hang = [{ k: 'hang' }];
   const business = [];
+  if (b?.third && (mine || b.third === x) && !S.did.pair) business.push({ k: 'pair', hot: 1 });
   if (available(S, x, id)) {
     const n = willing(S, x, id);
     business.push({ k: 'help', odds: n >= 0.75 ? 'yes' : n >= 0.45 ? 'maybe' : n ? 'doubt' : 'no', hot: n >= 0.45 });
   }
-  if (mine && !settled(S, b)) {
+  if (mine && !b.third && !settled(S, b)) {
     if (b.lose === 'you') {
       if (!b.contract && !promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });
     } else if (!promised(S, x, 'you', 'stay')) business.push({ ...talkable('stay'), hot: 1 });
   }
-  if (mine) {
+  if (mine && !b.third) {
     if (!promised(S, x, 'you', 'clean')) business.push({ ...talkable('clean'), hot: receipt(S, x, 'you') ? 1 : 0 });
   }
   const move = taughtBy(x);
   if (move && !p.moves.includes(move)) business.push({ ...talkable('learn'), move, hot: likely(S, x, cost(S, x, 'learn')) === 'yes' ? 1 : 0 });
-  if (S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !SHOWS[S.show - 1].royal) business.push({ ...talkable('shot') });
+  if (S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !b.third && S.show < SHOWS.length && !SHOWS[S.show - 1].royal) business.push({ ...talkable('shot') });
   if (S.champ !== x || mine) business.push(talkable('word'));
   if (!business.length) business.push({ k: 'none', off: true });
   const stir = [{ k: 'rib' }];
@@ -70,7 +71,7 @@ export function flag(S, x, id = 'you') {
   const b = boutOf(S, 'you');
   if (debt(S, 'you', x)) return 'owed';
   if (debt(S, x, 'you')) return 'owes';
-  if (b && rival(b, 'you') === x) return 'match';
+  if (b && (b.third === x || rival(b, 'you') === x)) return 'match';
   if (receipt(S, x, 'you')) return 'receipt';
   if (known(S, id, x) && !S.did?.told) return 'tell';
   if (favour(S, x, 'you')) return 'favour';
@@ -125,6 +126,11 @@ export function talk(S, x, k, id = 'you') {
     log(S, { k: yes ? 'deal' : 'refused', a: 'you', b: x, what: key });
     return yes;
   };
+  if (k === 'pair') {
+    if (!offers(S, x, id).business.some(o => o.k === k)) throw new Error('No deal');
+    S.did.pair = x;
+    return said('yes');
+  }
   if (k === 'help') return said(askHelp(S, x, id) ? 'yes' : 'no');
   if (k === 'hang') {
     both(S, 'you', x, 1);

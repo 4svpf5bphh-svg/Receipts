@@ -19,7 +19,15 @@ const JULY = {
   fallow: ['School’s out. The caretaker’s selling ice poles through the hatch.', 'The gym smells of hot varnish. The benches stick.'],
   halloway: ['They sold the last seat on Tuesday. Today they sold it again.', 'The fans in the ceiling turn very slowly. The ones downstairs are stamping.']
 };
-export const lines = (town, tour) => tour === 3 ? JULY[town] : (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
+const AUTUMN = {
+  lakes: ['The dance floor has a list to port. The band have put books under the piano.', 'The windows have steamed up. Someone’s written the prices backwards.'],
+  fork: ['They’ve put boards over the trough. The press sit there.', 'Mrs Pruitt has sold the loft as a balcony.'],
+  calder: ['The boats are in early. There’s a queue in oilskins.', 'They’ve hung the coats where the nets go.'],
+  fallow: ['The caretaker has put the clock back in its wire cage.', 'The school has lent the booker a whistle. He likes it.'],
+  kettle: ['There’s salt on the steps and a drift against the fire door.', 'The sentry has changed twice since the queue started.'],
+  halloway: ['The band have got till midnight to learn one tune.', 'The clock over the exit is five minutes fast. The booker knows.']
+};
+export const lines = (town, tour) => tour === 4 ? AUTUMN[town] : tour === 3 ? JULY[town] : (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
 // What they remember about the last time that you were here.
 export function remembers({ r, n, thrown }) {
   const when = 'in ' + SHOWS[r.show - 1].date.split(' ').at(-1), x = obj(r.a === 'you' ? r.b : r.a);

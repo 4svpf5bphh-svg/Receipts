@@ -17,10 +17,10 @@ export function visitor(S, b) {
   return '';
 }
 export const friends = 'Alone against Apollo you’ve a four per cent chance in a fight. Ask two friends under Talk Business. Each costs a favour.';
-export const KIND = { anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
-export const POSTED = { anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
+export const KIND = { barn: 'Barn fight', triple: 'Triple threat', anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
+export const POSTED = { barn: KIND.barn, triple: KIND.triple, anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
 // What it says across the top of the poster, and how you'd put it to somebody.
-const BILLED = { anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
+const BILLED = { barn: [KIND.barn, ', in a barn fight'], triple: [KIND.triple, ', in a triple threat'], anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
 export function billing(S, id) {
   const b = boutOf(S, id);
   return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : kindOf(S, id)] || ['', ''];
@@ -37,6 +37,8 @@ export function noBelt(S) {
 export function rules(S) {
   const b = boutOf(S, 'you'), k = kindOf(S, 'you');
   if (!b || !k) return '';
+  if (k === 'barn') return 'Come as you are. Fight anywhere. Pin in the ring only. No count out or disqualification.';
+  if (k === 'triple') return 'All three at once. First pin wins. Anyone can break it up. No count out or disqualification.';
   if (k === 'anywhere') return 'One pin, anywhere in the market. Teddy follows you. No count out and no disqualification.';
   if (k === 'falls') return 'The first to two pins wins the belt. A minute between falls. No count out or disqualification. The booker’s only picked the winner.';
   if (k === 'jacks') return 'Yours is a lumberjack match. Everybody else is standing round the ring, and if you go out, they put you back. It matters who likes you.';
@@ -151,6 +153,7 @@ export const ahead = (S) => {
 // And afterwards.
 export function kindResult(r) {
   const mine = r.winner === 'you';
+  if (r.third) return `${N(r.winner)} pinned ${obj(r.loser)}.` + (r.claim ? ` ${N(r.claim)} went to the booker. “Nobody pinned me.” There’s a claim for a return match.` : !r.title ? ` ${N(r.winner)} ${mine ? 'get' : 'gets'} the champion at Halloway.` : '');
   if (r.pins) return `${N(r.winner)} beat ${obj(r.loser)} by two falls to ${r.pins.length === 2 ? 'none' : 'one'}.${r.late ? ' You got a shoulder up too late.' : r.shooter && !r.gave ? ' The last fall was a fight.' : ''}`;
   if (r.where) return `${N(r.winner)} pinned ${obj(r.loser)} ${SPOT[r.where]}.`;
   if (r.kind === 'rope' && r.how !== 'stop' && r.how !== 'dq') {
@@ -172,6 +175,8 @@ export function kindVerdict(r) {
   return '';
 }
 export const KIND_SAID = {
+  barn: ['The Courier found straw between the pages of his notebook.'],
+  triple: ['The Courier’s drawn a little diagram to show whose leg it was.'],
   anywhere: ['The Courier has filed his report from the fish market. He’s enclosed a claim for shoes.'],
   falls: ['The Courier stayed for every fall. He missed the last bus.'],
   corner: ['“I counted the corners twice,” says the Courier. “There are four, and somebody had them all.”', 'The Courier thinks that somebody touched something out of turn. He’s drawn a square.'],

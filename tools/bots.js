@@ -1,4 +1,5 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
+import { options } from '../rules/scrap.js';
 import { act, newGame, offers } from '../rules/flow.js';
 import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
 import { replies } from '../rules/approach.js';
@@ -139,6 +140,12 @@ export function play(seed, kind, more = {}) {
       if (m.phase === 'over') return { do: 'ok' };
       // Nights that aren't like the others. more.kinds says how to go about them.
       const how = more.kinds || {};
+      const opts = options(S);
+      if (opts.length) {
+        const k = m.phase === 'yard' ? (how.barn === 'in' || (!how.barn && (p.body < 55 || m.spent.length)) ? 'in' : opts[1].k)
+          : m.phase === 'rush' ? how.rush || 'save' : m.booked === 'win' || K.honest || opts[1].p < 0.4 ? 'booked' : opts[1].k;
+        return { do: 'round', k: random ? rnd(r, opts).k : k };
+      }
       if (m.phase === 'market') {
         const l = routes(S, 'you');
         return { do: 'round', k: (random ? rnd(r, l) : l.sort((a, b) => b.pop + b.body + b.hit - a.pop - a.body - a.hit)[0]).k };

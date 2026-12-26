@@ -14,7 +14,7 @@ const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried',
 export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);
-  if (!b || S.show === 1) return null;
+  if (!b || b.third || S.show === 1) return null;
   const p = S.people[id], day = onTour(S);
   // Somebody who heard what you said can't wait to tell you.
   const h = S.hush;

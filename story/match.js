@@ -1,4 +1,5 @@
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { SCRAP, scrapBeat } from './scrap.js';
 import { MOVE, PART } from './moves.js';
 import { MOMENT } from './moments.js';
 import { ASK, inKind, KIND_HIT, kindEnding } from './kinds.js';
@@ -11,10 +12,11 @@ const fins = {
 };
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
+  if (scrapBeat(e)) return scrapBeat(e);
   const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
   const f = (t) => fill(inKind(S, t, e.n).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
   const T = {
-    ...HIT, ...KIND_HIT, bell: BELL[e.v] || BELL.new, theirs: THEIRS[x], open: [OPEN[e.id]?.t],
+    ...HIT, ...KIND_HIT, ...SCRAP, bell: BELL[e.v] || BELL.new, theirs: THEIRS[x], open: [OPEN[e.id]?.t],
     theirfin: S.people[x]?.fin ? HIT.theirfin : [...THEIR_FIN[x], HIT.theirfin[0], HIT.theirfin[2]],
     myfin: S.fin || mine === 'elbow' ? HIT.myfin : [...MOVE[mine].hit, ...HIT.myfin],
     stopped: ['Dot looks at your eyes, and then she waves her arms. It’s over.'],
@@ -44,7 +46,7 @@ export function beat(S, e) {
   }
   return f(turn(T, nth));
 }
-export const cost = 'It’s a real fight from there. Win or lose, you’ll go back in the line for the belt';
+export const cost = 'It’s a real fight if you get out. Win or lose, you’ll go back in the line for the belt';
 export const ready = 'It’s a real fight, and they’ve all heard what you’re like. It’s harder than last time';
 export const ending = {
   cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],

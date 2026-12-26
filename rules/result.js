@@ -21,12 +21,20 @@ export function effort(S, id) {
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
 export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more }) {
-  const loser = winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
+  const loser = more.on || (winner === b.a ? b.b : b.a), big = SHOWS[S.show - 1].big ? 1.5 : 1;
   const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout, ...more };
+  if (b.third) {
+    res.third = b.third;
+    if (b.title && S.champ && ![winner, loser].includes(S.champ)) {
+      res.claim = S.champ;
+      S.people[S.champ].marks.rematch = S.show + 3;
+      log(S, { k: 'claim', who: S.champ, by: winner });
+    }
+  }
   // As it was tonight. They might have learnt a new finisher by the time anybody reads this, or lost the belt.
   res.fin = S.people[winner].slots?.fin || S.people[winner].fin || null;
   if (how === 'dq' && b.title && loser === S.champ) res.held = 1;
-  for (const id of [b.a, b.b]) {
+  for (const id of [b.a, b.b, b.third].filter(Boolean)) {
     const mine = id === 'you', p = S.people[id];
     let over = ((stars - 2.4 - (mine ? Math.max(0, p.over - 45) / T.expect : 0)) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
     if (!mine) over = over * 0.5 + (TEMPER[id].over - p.over) * 0.08;
@@ -39,7 +47,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
     if (!mine) change(S, id, 'office', (TEMPER[id].office - p.office) * 0.1);
   }
   if (shooter) {
-    const other = shooter === b.a ? b.b : b.a;
+    const other = b.third ? (shooter === b.win ? b.lose : b.win) : shooter === b.a ? b.b : b.a;
     if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
     else {
       const soft = ['dq', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
@@ -72,7 +80,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
   if (b.title && how === 'stop' && S.champ === loser) res.dethroned = true;
-  if (b.title && ['pin', 'shoot', 'climb', 'corner', 'stop'].includes(how) && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
+  if (b.title && ['pin', 'shoot', 'climb', 'corner', 'stop'].includes(how) && winner !== S.champ) crown(S, winner, S.champ || loser, how, b.vacant);
   // The champion's shoulders were down, and it wasn't for the belt. With four of them in it, it might not be the two who were booked.
   const [by, on] = how === 'tag' ? [more.by, more.on] : ['pin', 'shoot'].includes(how) ? [winner, loser] : [];
   if (!b.title && on && on === S.champ) {

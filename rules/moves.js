@@ -5,6 +5,7 @@ import { OPENINGS } from './openings.js';
 export const MOVES = {
   headlock: { slot: 'work', style: 'ground', pop: 8, risk: 0, edge: 2 },
   grind: { slot: 'work', style: 'ground', pop: 16, risk: 0, edge: 8, rest: 5, from: 'vic' },
+  hammerlock: { slot: 'work', style: 'ground', pop: 17, risk: 0, edge: 13, rest: 4, from: 'school' },
   hook: { slot: 'work', style: 'ground', pop: 14, risk: 0, edge: 16, from: 'school' },
   biceps: { slot: 'work', style: 'none', pop: 3, risk: 0, edge: 0, office: 4, from: 'chip' },
   strength: { slot: 'work', style: 'power', pop: 9, risk: 0, edge: 2, basic: 1 },

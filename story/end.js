@@ -31,10 +31,10 @@ export const HOME3 = {
   drink: { paid: 'You ring from the hall. You tell them you got through July. You arrange to go in on Monday.', late: 'You tell them about the debt at the meeting. You stay afterwards and help with the chairs.' },
   business: { paid: 'The school has a new roof. When it rains you can hear the old man count.', late: 'The girl at the school asks if she can have your locker. They’ve told her it’s free.' }
 };
-export const ON = { 2: ['On to summer', 'Fifteen weeks off. Six shows in July'], 1: ['On to spring', 'Seven weeks off, and then six more shows'] };
+export const ON = { 3: ['On to autumn', 'Seventeen weeks off. Six shows left'],  2: ['On to summer', 'Fifteen weeks off. Six shows in July'], 1: ['On to spring', 'Seven weeks off, and then six more shows'] };
 // Between tours: what you could do with seven weeks, and how it went.
 export const OFF = {
-  t: { 3: ['Fifteen weeks off', 'The booker sends the dates on a postcard. He’s put Apollo Grant’s name across the top. There wasn’t room for the address.'], 2: ['Seven weeks off', 'Nobody books a hall in February. The ring’s in a barn, under a sheet, and the booker’s in Spain. You don’t get paid, and seven weeks is long enough for most people to half forget you.'] },
+  t: { 4: ['Seventeen weeks off', 'The last date on the sheet is in red. Somebody’s written midnight under it and drawn a line.'], 3: ['Fifteen weeks off', 'The booker sends the dates on a postcard. He’s put Apollo Grant’s name across the top. There wasn’t room for the address.'], 2: ['Seven weeks off', 'Nobody books a hall in February. The ring’s in a barn, under a sheet, and the booker’s in Spain. You don’t get paid, and seven weeks is long enough for most people to half forget you.'] },
   home: ['Go home', 'It’s your own bed. The money goes, and the crowd forgets you a little', 'You were home for seven weeks. For the last two of them, you stopped waking up at every car.'],
   docks: ['Work on the docks', 'It’s hard on your back, and it pays. The boys respect it', 'Seven weeks of sacks and crates. Nobody clapped. Nobody asked who was meant to win, either.'],
   school: ['Go back to the ring school', 'Learn the Toe Hold. It’s a good one for when it turns into a real fight', 'For seven weeks, an old man did things to your ankle, and then watched you do them to him. You’ve learnt the Toe Hold.'],
@@ -47,4 +47,10 @@ const JULY = {
   school: ['Go back to the ring school', 'Learn the Toe Hold', 'You spend April on the floor. In May you get to do it to him. You’ve learnt the Toe Hold.'],
   adverts: ['Advertise a paddling pool', 'They’ll know you everywhere. So will the boys', 'They film it in April. You spend the rest of the break explaining the blue lips.']
 };
-export const offWords = tour => tour === 3 ? JULY : OFF;
+const AUTUMN = {
+  home: ['Stay home till November', 'Time for one lasting injury to heal', 'At first you count the steps up to bed. In October you start taking them in twos.'],
+  docks: ['Work in the cold store', 'Good money. Hard on your back', 'By November you can tell what’s in a box of fish by the way it slides.'],
+  school: ['Go back to the ring school', 'Learn the Hammerlock. Get your breath back while it’s on', 'The old man puts your hand between your shoulder blades. “There,” he says. “Now try to clap.”'],
+  adverts: ['Sell storm windows on the telly', 'It gets your face known. The boys will see it too', 'They throw rain at you for a week. Your part is to stand inside and read the paper.']
+};
+export const offWords = tour => tour === 4 ? AUTUMN : tour === 3 ? JULY : OFF;

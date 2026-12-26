@@ -89,3 +89,5 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .town .tags{gap:4px}
 .tags summary{cursor:pointer;color:var(--lamp);line-height:44px}
 .tags details p{margin-bottom:5px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:5px}
+.trio b{display:block;font:700 16px/1.05 var(--n);overflow-wrap:anywhere;margin-top:5px}

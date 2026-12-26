@@ -1,3 +1,4 @@
+import { remember } from './autumn.js';
 // The four buttons, what they say tonight, and what comes of it. {X} is whoever you're talking to.
 import { MOVE } from './moves.js';
 import { aimSeen } from './start.js';
@@ -14,6 +15,7 @@ export function label(S, x, o) {
   const o2 = o.odds && fill(ODDS[o.odds], { X: x }) + (o.fav ? '. {He} owes you one' : '');
   const why = {
     hang: ['Sit with {him} for a bit', '{He}’ll like you more, and tell you something'],
+    pair: ['Work together to start with', 'Until one of you goes for a pin. You can only ask one'],
     help: ['Come out against Apollo', o2 + '. A favour if {he} comes'],
     lie: ['Ask {him} to lie down for you', '{He}’s booked to beat you. ' + o2],
     pledge: ['Promise you’ll lie down', 'You’re booked to lose. Keep to it, and {he}’ll owe you one'],
@@ -41,7 +43,7 @@ export function label(S, x, o) {
 export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
 
 const says = (x, kind, r) => turn(bench[x][kind], r);
-export const hello = (S, x) => says(x, 'hello', (S.met[x] || 0) + S.show + x.length);
+export const hello = (S, x) => remember(S, x) || says(x, 'hello', (S.met[x] || 0) + S.show + x.length);
 // How they feel about you, in words. The number's never shown.
 export function regard(S, x) {
   const n = S.like[x].you;
@@ -89,6 +91,7 @@ export function outcome(S, s) {
   if (s.kind === 'yes') {
     const then = {
       clean: 'You’ll look after each other tonight.', stay: '{He} has promised to stay down.', pledge: 'You’ve promised to stay down. If you do, {he}’ll owe you one.',
+      pair: '“Until the first cover,” says {X}. “Then you’re on your own.”',
       help: '{He} says {he}’ll be there for the finish. You’ll know when you look round.',
       lie: '{He}’s booked to win, and {he} has promised to lie down. You’ll owe {him} for it.', word: '{He} goes and finds the booker. You can hear your name through the door.',
       shot: '{He} tells the booker that you’re next. It’s as good as done, for as long as {he}’s got the belt.', borrow: '${n}. You’ll have to give it back.'
