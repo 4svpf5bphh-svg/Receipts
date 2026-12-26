@@ -16,7 +16,7 @@ export function copyText(S) {
   return [`RECEIPTS: the race for the belt. ${HERE.full}, ${TOURS[tour - 1]} tour`, `${S.name}, ${p.side === 'heel' ? 'a heel' : 'a babyface'}. ${BURDENS[S.burden][0]}.`, `${LEVELS[level(S)][0]}. ${n} night${n === 1 ? '' : 's'} as champion${tour > 1 ? `, and ${p.nights} this year` : ''}. ${t}: ${d} ${got(S, 'you') ? 'Yes.' : 'No.'}`, '',
     ...SHOWS.slice(from - 1, from - 1 + TOUR).map((s, i) => {
       const r = S.results.find((q) => q.show === from + i && [q.a, q.b].includes('you'));
-      return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${result(S, r)} ${starText(r.stars)}` : 'Missed it.'}`;
+      return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}` : 'Missed it.'}`;
     }), '', 'Nights as champion this year: ' + ['you', ...npcs(S)].filter((x) => S.people[x].nights).map((x) => `${N(x)} ${S.people[x].nights}`).join(', '),
     `Over ${p.over}, Office ${p.office}, Word ${p.word}, Body ${p.body}, Burnout ${p.burn}, $${p.cash}`, `Game number ${S.first}`].join('\n');
 }

@@ -1,6 +1,6 @@
 // The last page of the night: who you've got next, what's between you, and what it does to the year.
 // It never says what they mean to do about it, unless somebody in the car told you.
-import { boutOf, met, rival } from '../rules/booker.js';
+import { boutOf, met, place, reason, rival } from '../rules/booker.js';
 import { SHOWS, tourOf, YEAR } from '../rules/table.js';
 import { cap, fill, N, num, obj, WHO } from './people.js';
 import { TOWNS } from './start.js';
@@ -85,6 +85,17 @@ export function stake(S) {
   if (S.champ === best && gap === 1) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s level with you.`;
   if (S.champ === best && gap === 0 && me) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s in front.`;
   return '';
+}
+// Where you are in the line for the belt, and the reason, if it's something that you did. Nobody should have to wonder why it wasn't them.
+const LINE = {
+  refused: 'You’re {n} in line for the belt. You wouldn’t do as you were told, and it’s put you back.', had: 'You’re {n} in line for the belt. You’ve just had a go.',
+  called: 'You’re {n} in line for the belt. Calling out the champion has helped.', asked: 'You’re {n} in line for the belt. The champion’s asked for you, and that’s helped.'
+};
+const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'];
+export function lineSays(S) {
+  const b = boutOf(S, 'you'), n = place(S, 'you');
+  if (!b || b.title || n < 1) return '';
+  return (LINE[reason(S, 'you')] || (n < 4 ? 'You’re {n} in line for the belt. Win this, and you’ll be nearer.' : 'You’re {n} in line for the belt.')).replace('{n}', n === S.line.length ? 'last' : PLACES[n]);
 }
 // Somebody wants a word when you get there. It says who, and it doesn't quite say why.
 const WORD = {

@@ -2,7 +2,7 @@
 import { MOVES, SLOTS } from '../rules/moves.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
 import { receipt } from '../rules/state.js';
-import { beat, ending, entrance, inTen, ready, SLOTTED } from '../story/match.js';
+import { beat, cost, ending, entrance, inTen, ready, SLOTTED } from '../story/match.js';
 import { MOMENT } from '../story/moments.js';
 import { MOVE, PART } from '../story/moves.js';
 import { fill, N, WHO } from '../story/people.js';
@@ -53,7 +53,7 @@ const ask = {
 function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
-  return `<div class="later"><h3>${f(ask[S.match.phase])}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(ending[o.k][0]), o.k === 'kick' && S.people.you.marks.times ? ready : f(ending[o.k][1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  return `<div class="later"><h3>${f(ask[S.match.phase])}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(ending[o.k][0]), o.k === 'kick' && S.people.you.marks.times ? ready : o.k === 'kick' && !S.match.title ? cost : f(ending[o.k][1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {

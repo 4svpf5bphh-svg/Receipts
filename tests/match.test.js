@@ -9,6 +9,7 @@ import { beat } from '../story/match.js';
 import { MOVE } from '../story/moves.js';
 import { OPEN } from '../story/openings.js';
 import { BELL, HIT, LIKED, SEEN, THEIR_FIN, THEIRS } from '../story/ring.js';
+import { standing } from '../rules/booker.js';
 import { NPCS } from '../rules/table.js';
 
 test('Two tours of matches hardly ever say the same line twice', () => {
@@ -52,4 +53,20 @@ test('Every move and every wrestler has enough to say', () => {
   for (const k of [...BASICS, ...Object.values(first)].filter((k) => MOVES[k].slot !== 'fin')) assert.ok(MOVE[k].hit.length >= 4, k);
   for (const x of [...NPCS, 'matron']) assert.ok(THEIRS[x].length >= 5 && THEIR_FIN[x].length >= 2, x);
   for (const l of [...Object.values(BELL), ...Object.values(LIKED), SEEN, HIT.three, HIT.mythree]) assert.ok(l.length >= 5 && new Set(l).size === l.length);
+});
+test('Holding the belt in one tour doesn’t count against anybody in the next', () => {
+  let done = 0;
+  for (let seed = 1; seed <= 12; seed++) play(seed, 'casual', { shows: 9, each: (S) => {
+    if (S.show !== 9 || S.stage !== 'back' || S.champ === 'you') return;
+    const p = S.people.you, now = standing(S, 'you');
+    if (p.marks.shot || p.nights !== p.before) return;
+    p.nights += 2;
+    p.before += 2;
+    assert.equal(standing(S, 'you'), now);
+    p.before -= 2;
+    assert.ok(standing(S, 'you') < now, 'having had it this tour does');
+    p.nights -= 2;
+    done++;
+  } });
+  assert.ok(done > 3);
 });

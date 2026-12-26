@@ -7,7 +7,7 @@ import { endings } from '../rules/match.js';
 import { offers } from '../rules/talk.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
 import { replies } from '../rules/approach.js';
-import { behind, billed, raceSays, stake, tally, trouble, waitingThere, when } from '../story/eve.js';
+import { behind, billed, lineSays, raceSays, stake, tally, trouble, waitingThere, when } from '../story/eve.js';
 import { LETTER_MINE, LETTER_OWED, letter } from '../story/back.js';
 import { firstOf } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
@@ -58,7 +58,7 @@ function read(S) {
     ok(copyText(S), 'copy', 1500);
     all(behind(S, firstOf(S.show)).map(([, t]) => t), 'behind');
   }
-  if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), bailed(S), ...waitingThere(S)], 'eve');
+  if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), lineSays(S), bailed(S), ...waitingThere(S)], 'eve');
   if (S.stage === 'approach') {
     ok(approachText(S, S.asks, 't'), S.asks.k);
     for (const k of replies(S, S.asks)) all(approachText(S, S.asks, 'a', k), S.asks.k + '.' + k);

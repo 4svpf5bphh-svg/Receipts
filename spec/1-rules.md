@@ -3,7 +3,7 @@
 The year is four tours of six shows. **Winter and spring are built.** Whoever has been champion for the most nights by New Year wins. It's total nights, not the longest run.
 
 ## Getting the belt
-- The booker puts the top of the line in the main event. Your place comes from **Over** (the crowd), **Office** (the booker), calling the champion out, a return match, winning lately, and being new.
+- The booker puts the top of the line in the main event. Your place comes from **Over** (the crowd), **Office** (the booker), calling the champion out, a return match, winning lately, and not having had a turn yet this tour. Refusing to lose puts you back for two shows. The last page of every night says where you are, and why.
 - He also decides who is meant to win. Anybody booked to lose can kick out. From there it's a real fight, on body, toughness, moves and referee, and the odds are shown.
 - Going against the booker costs Office, Word and a receipt, and it ends in wrestlers' court.
 - If a champion promises you a shot, you get it at the next show, as long as they've still got the belt. Nobody gets a third title match in three shows.

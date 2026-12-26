@@ -31,6 +31,7 @@ export function beat(S, e) {
   }
   return f(turn(T, nth));
 }
+export const cost = 'It’s a real fight from there. Win or lose, you’ll go back in the line for the belt';
 export const ready = 'It’s a real fight, and they’ve all heard what you’re like. It’s harder than last time';
 export const ending = {
   cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],

@@ -13,11 +13,11 @@ export function standing(S, id) {
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
   if (m.shot && S.show - m.shot <= 1) n -= 18;
   else if (m.shot && S.show - m.shot === 2) n -= 6;
-  if (m.refused && S.show - m.refused <= 2) n -= 14;
+  if (m.refused && S.show - m.refused <= 2) n -= S.show - m.refused < 2 ? 14 : 7;
   if (m.stood) n += 10; // the champion asked for them
-  // Winning lately counts, however you did it. So does never having had a turn.
+  // Winning lately counts, however you did it. So does not having had a turn this tour. January’s belt doesn’t count against anybody in March.
   for (const r of S.results.filter((q) => q.a === id || q.b === id).slice(-2)) n += r.winner === id ? T.won : -T.won / 2;
-  if (!m.shot && !S.people[id].nights) n += (S.show - firstOf(S.show) + 1) * T.fresh;
+  if (!m.shot && p.nights === (p.before || 0)) n += (S.show - firstOf(S.show) + 1) * T.fresh;
   return n;
 }
 // Why somebody is as high as they are, for the board.
