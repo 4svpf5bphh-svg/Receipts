@@ -3,12 +3,16 @@ import { chance, clamp, pick, weighted } from './dice.js';
 import { BASICS, first, MOVES, SLOTS } from './moves.js';
 import { nextOpening, told } from './openings.js';
 import { MOMENTS } from './moments.js';
-import { endings, fightOdds, SEES } from './endings.js';
-import { climbOdds, collared, shut } from './special.js';
-import { CAGE, COLLAR, SHOWS, T, tourOf } from './table.js';
+import { endings, fightOdds } from './endings.js';
+import { last } from './last.js';
+import { collared, shut } from './special.js';
+import { jacks, land, lean, putOut } from './jacks.js';
+import { pull } from './rope.js';
+import { blind, corner, pair, pickMate, square } from './tag.js';
+import { COLLAR, ROPE, SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
-  accuse, both, careless, change, even, grudge, injure, isHurt, log, me, numb, oweFavour, promised, receipt, warm
+  accuse, careless, change, even, grudge, injure, isHurt, log, me, numb, promised, receipt, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
 import { callers } from './callers.js';
@@ -18,20 +22,26 @@ import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
 
 const work = (id) => TEMPER[id].work;
-export function startMatch(S) {
-  const b = boutOf(S, 'you');
-  const x = rival(b, 'you');
+export function startMatch(S, id) {
+  const b = boutOf(S, id);
+  const x = rival(b, id);
   const p = me(S);
-  const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === 'you' ? 'win' : 'lose', title: !!b.title, pos: b.pos });
+  const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: S.card.mine || null });
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
-  m.meter += (memory(S, 'you')?.n || 0) + crowd(S, rival(b, x));
-  m.clean = !!promised(S, x, 'you', 'clean') || !!promised(S, 'you', x, 'clean');
+  m.meter += (memory(S, id)?.n || 0) + crowd(S, rival(b, x));
+  m.clean = !!promised(S, x, id, 'clean') || !!promised(S, id, x, 'clean');
   // Somebody with a receipt on you will use it, unless they gave their word.
-  const angry = receipt(S, x, 'you') || S.like[x].you <= -3;
-  m.stiffs = angry && !(promised(S, x, 'you', 'clean') && keeps(S, x)) && chance(S, 0.8);
+  const angry = receipt(S, x, id) || S.like[x].you <= -3;
+  m.stiffs = angry && !(promised(S, x, id, 'clean') && keeps(S, x)) && chance(S, 0.8);
   m.reckless = careless(S, x);
-  const last = S.results.findLast((r) => [b.a, b.b].includes(r.a) && [b.a, b.b].includes(r.b));
-  add(S, 'bell', { v: m.title ? 'belt' : !last ? 'new' : last.winner === x ? 'lost' : 'beat' });
+  if (m.kind === 'jacks') jacks(S, id);
+  // If there's nobody to make up the four, it's an ordinary match.
+  if (m.kind === 'tag' && !pair(S, id)) m.kind = null;
+  if (m.kind !== 'tag') ring(S, id);
+}
+export function ring(S, id) {
+  const m = S.match, on = (r) => [r.a, r.b].includes(id) && [r.a, r.b].includes(m.x), was = S.results.findLast(on);
+  add(S, 'bell', { v: m.title ? 'belt' : !was ? 'new' : was.winner === m.x ? 'lost' : 'beat' });
 }
 export function add(S, k, more = {}) {
   S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (/^their/.test(k) ? S.match.x : '')}`), ...more });
@@ -43,7 +53,7 @@ function danger(S, mv) {
   return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + 0.12) : risk, less: hurt && !p.pilled && !numb(S, id) ? 0.7 : 1 };
 }
 // The better a crowd knows you, the more it takes to get them on their feet.
-const known = (S) => T.loud * (1 - Math.max(0, me(S).over - 45) / T.known);
+export const known = (S) => T.loud * (1 - Math.max(0, me(S).over - 45) / T.known);
 const dirt = (S, pop, liked) => pop * (me(S).side === 'heel' ? 1.3 : liked ? 0.8 : 0.4);
 // What a move would do for you tonight, before you choose it. The screen shows all of this.
 export function preview(S, id) {
@@ -69,9 +79,25 @@ export function kit(S) {
 }
 // The second half, and what's in front of you.
 function opening(S, up) {
+  if (S.match.kind === 'rope') return corners(S);
   add(S, 'open', { id: (S.match.open = nextOpening(S, up, caged(S))) });
   S.match.phase = 'two';
 }
+// On a rope, the second half's a walk round the corners.
+function corners(S) {
+  Object.assign(S.match, { phase: 'rope', go: 1, lead: 0, sly: 0 });
+  add(S, 'ropes');
+}
+// In the middle, the other one does something that you've got to answer. Tonight's sort of match might have its own idea of what.
+function middle(S) {
+  const m = S.match;
+  if (m.kind !== 'jacks' && m.kind !== 'tag') return moment(S);
+  m.phase = m.kind === 'jacks' ? 'floor' : 'corner';
+  add(S, m.phase, m.kind === 'tag' ? { about: m.mate } : {});
+}
+// And its own answers, which finish with whatever comes next.
+const OWN = { pick: pickMate, floor: land, corner, rope: pull };
+export const second = opening;
 // Something that they do, and that you've got to answer. You won't see the same one twice until you've seen them all.
 function moment(S) {
   const m = S.match, seen = (S.moments ??= []), show = SHOWS[S.show - 1];
@@ -91,7 +117,7 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
-const caged = (S) => shut(S, S.match.title);
+export const caged = (S) => shut(S, S.match.title);
 // The referee's looking, or he isn't.
 function caught(S, dq) {
   S.match.dirty = 1;
@@ -147,47 +173,49 @@ function theirTurn(S, n) {
     return;
   }
   m.meter += work(x) * 0.55;
-  if (n === 1) return moment(S);
+  if (n === 1) return middle(S);
   add(S, 'theirs', { n });
 }
-function hurtMe(S, part) {
+export function hurtMe(S, part) {
   injure(S, 'you', part, chance(S, 0.3) ? 3 : 2);
   add(S, 'hurt', { part });
 }
-export function round(S, k) {
+export function round(S, k, id) {
   const m = S.match, x = m.x;
+  if (OWN[m.phase]) return OWN[m.phase](S, k, id);
   if (m.phase === 'answer') return answer(S, k);
   if (k === 'receipt') {
     add(S, 'receipt');
     change(S, x, 'body', -12);
-    warm(S, x, 'you', -1);
-    even(S, 'you', x);
+    warm(S, x, id, -1);
+    even(S, id, x);
     m.meter += 6;
     m.gave = 1;
   } else if (k === 'chain' && collared(S, m.title)) {
     add(S, 'chain');
     change(S, x, 'body', -COLLAR.pull);
-    change(S, 'you', 'body', -COLLAR.back);
+    change(S, id, 'body', -COLLAR.back);
     m.meter += COLLAR.pop * known(S);
-  } else {
-    const have = kit(S), id = have[k], mv = MOVES[id], v = preview(S, id);
+  } else if (k === 'out' && m.kind === 'jacks' && m.phase === 'two') putOut(S, id);
+  else {
+    const have = kit(S), move = have[k], mv = MOVES[move], v = preview(S, move);
     // What everybody knows is only offered once a match. What you've been taught can wait for the second half.
     if (m.phase === 'one') m.offered = Object.values(have).filter((o) => BASICS.includes(o) || Object.values(first).includes(o));
-    m.used.push(id);
+    m.used.push(move);
     if (chance(S, v.risk)) {
-      add(S, 'wrong', { id });
+      add(S, 'wrong', { id: move });
       m.meter += v.pop * known(S) * 0.3;
       hurtMe(S, mv.part);
     } else {
       m.meter += v.pop * known(S);
-      add(S, 'move', { id, v: v.liked ? 'liked' : v.seen ? 'seen' : 'ok', ...(v.liked ? { t: told(S, 'hall ' + S.card.style) } : v.seen ? { t: told(S, 'hall') } : {}) });
-      if (mv.rest) change(S, 'you', 'body', mv.rest);
-      if (mv.office) change(S, 'you', 'office', mv.office);
+      add(S, 'move', { id: move, v: v.liked ? 'liked' : v.seen ? 'seen' : 'ok', ...(v.liked ? { t: told(S, 'hall ' + S.card.style) } : v.seen ? { t: told(S, 'hall') } : {}) });
+      if (mv.rest) change(S, id, 'body', mv.rest);
+      if (mv.office) change(S, id, 'office', mv.office);
       if (mv.hit) change(S, x, 'body', -mv.hit);
       if (mv.bad && !m.clean && chance(S, mv.bad)) {
         injure(S, x, mv.part || 'back');
-        grudge(S, x, 'you', 'hurt');
-        accuse(S, 'you', 'reckless', x, 2);
+        grudge(S, x, id, 'hurt');
+        accuse(S, id, 'reckless', x, 2);
         add(S, 'theyhurt');
       }
       if (mv.style === 'dirty' && caught(S, mv.dq)) return end(S, { winner: x, how: 'dq' });
@@ -202,115 +230,42 @@ export function round(S, k) {
   }
 }
 // Somebody hits their finish, and then it's up to whoever is underneath.
-function finish(S) {
-  const m = S.match, b = boutOf(S, 'you');
+export function finish(S) {
+  const m = S.match, b = boutOf(S, 'you'), rope = m.kind === 'rope';
   m.plan = S.plans[m.x];
-  if (!caged(S)) callers(S, b);
-  if (m.booked === 'win') {
+  if (m.kind === 'jacks') lean(S, 'you');
+  else if (!caged(S)) callers(S, b);
+  if (rope && m.booked === 'win') {
+    m.phase = 'cover';
+    m.meter += ROPE.end * known(S);
+    add(S, 'ropemine');
+  } else if (m.booked === 'win') {
     m.phase = 'cover';
     const id = me(S).slots.fin, v = preview(S, id);
     m.fin = v.pop;
     m.used.push(id);
     m.meter += v.pop * known(S);
     add(S, 'myfin', { id });
+    if (m.kind === 'tag') blind(S, 'you');
   } else if (promised(S, m.x, 'you', 'lie') && keeps(S, m.x)) {
     m.phase = 'gift';
     m.meter += 8;
-    add(S, 'gift');
+    add(S, rope ? 'ropegift' : 'gift');
   } else {
     m.phase = 'under';
     m.meter += 7 + work(m.x) * 0.55;
     if (promised(S, m.x, 'you', 'lie')) m.crossed = 1;
-    add(S, m.crossed ? 'crossfin' : 'theirfin');
+    add(S, rope ? (m.crossed ? 'ropecross' : 'ropetheirs') : m.crossed ? 'crossfin' : 'theirfin');
   }
   m.b = b.pos;
 }
-export { endings, fightOdds };
-export function last(S, k, id) {
-  const m = S.match, x = m.x, p = S.people[id];
-  const fightIt = (starter, extra = 0) => {
-    const win = chance(S, fightOdds(S, extra));
-    m.meter += 6;
-    add(S, starter === id ? 'ikick' : 'theykick');
-    add(S, 'fight');
-    change(S, id, 'body', win ? -7 : -12);
-    change(S, x, 'body', win ? -12 : -7);
-    add(S, win ? 'fightwon' : 'fightlost');
-    return end(S, { winner: win ? id : x, how: 'shoot', shooter: starter });
-  };
-  if (k === 'cover' || k === 'hold') {
-    if (k === 'hold') {
-      m.meter -= 4;
-      warm(S, x, id, -1);
-    }
-    if (m.plan === 'shoot') return fightIt(x, k === 'hold' ? 12 : 0);
-    add(S, 'three');
-    return end(S, { winner: id, how: 'pin' });
-  }
-  if (k === 'give') {
-    add(S, 'gave');
-    both(S, id, x, 2);
-    if (!promised(S, id, x, 'lie')) oweFavour(S, x, id, 'gave');
-    return end(S, { winner: x, how: 'shoot', shooter: id, gave: 1 });
-  }
-  if (k === 'take') {
-    add(S, 'three');
-    m.lay = 1;
-    oweFavour(S, id, x, 'lie');
-    log(S, { k: 'lay', by: x, to: id });
-    return end(S, { winner: id, how: 'shoot', shooter: x, gave: 1 });
-  }
-  if (k === 'refuse') {
-    add(S, 'refused');
-    warm(S, x, id, 1);
-    return end(S, { winner: x, how: 'pin' });
-  }
-  if (k === 'stay' || k === 'bleed') {
-    if (k === 'bleed') {
-      add(S, 'bled');
-      m.meter += 13;
-      change(S, id, 'body', -8);
-      if (--p.items.razor < 1) delete p.items.razor;
-    }
-    add(S, 'mythree');
-    return end(S, { winner: x, how: 'pin' });
-  }
-  if (k === 'climb') {
-    const over = chance(S, climbOdds(S, id, x));
-    add(S, over ? 'over' : 'fell');
-    m.meter += over ? 8 : 3;
-    if (over) return end(S, { winner: id, how: 'climb', shooter: id });
-    change(S, id, 'body', CAGE.fall);
-    hurtMe(S, 'knees');
-    return end(S, { winner: x, how: 'climb', shooter: id });
-  }
-  if (k === 'dq') {
-    // He has to see it.
-    if (chance(S, SEES[S.card.ref])) {
-      add(S, 'thrown');
-      m.meter -= 8;
-      return end(S, { winner: x, how: 'dq', shooter: id });
-    }
-    add(S, 'unseen');
-    add(S, 'mythree');
-    return end(S, { winner: x, how: 'pin' });
-  }
-  if (k === 'coins') {
-    delete p.items.coins;
-    add(S, 'coins');
-    if (!caged(S) && S.bribe !== id && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
-      add(S, 'caught');
-      return end(S, { winner: x, how: 'dq', shooter: id });
-    }
-    return fightIt(id, 18);
-  }
-  return fightIt(id);
-}
-function end(S, r) {
+export { endings, fightOdds, last };
+export function end(S, r) {
   const m = S.match, b = boutOf(S, 'you');
   const stars = Math.round(clamp(m.meter, 5, 100) / 10) / 2;
   m.phase = 'over';
-  m.res = settleBout(S, b, { ...r, stars });
+  m.res = settleBout(S, b, { ...r, stars, kind: m.kind || undefined });
+  if (m.kind === 'tag') square(S, m.res);
   const p = me(S);
   // The crowd remembers what it saw last time.
   for (const k in p.used) if (!m.used.includes(k)) p.used[k] = Math.max(0, p.used[k] - 1);

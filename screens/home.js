@@ -15,9 +15,9 @@ function changes(S, k) {
   return ['over', 'word', 'body', 'burn', 'cash'].filter((s) => now[s] !== was[s]).map((s) => (s === 'cash' ? `$${was.cash} to $${now.cash}` : `${STATS[s][0]} ${was[s]} to ${now[s]}`)).join('. ');
 }
 // One thing that hasn't been settled comes in the post. It'll still be there in the spring.
-const HEAVY = ['turn', 'lie', 'shoot', 'hurt', 'dq', 'favour', 'told', 'buried', 'tale', 'tales', 'royal'];
+const HEAVY = ['turn', 'lie', 'shoot', 'hurt', 'dq', 'favour', 'told', 'buried', 'tale', 'tales', 'royal', 'walk'];
 export function post(S) {
-  const on = S.receipts.filter((r) => r.on === 'you').sort((a, b) => (HEAVY.indexOf(a.why) + 12) % 12 - (HEAVY.indexOf(b.why) + 12) % 12)[0];
+  const on = S.receipts.filter((r) => r.on === 'you').sort((a, b) => (HEAVY.indexOf(a.why) + 13) % 13 - (HEAVY.indexOf(b.why) + 13) % 13)[0];
   const mine = S.receipts.find((r) => r.by === 'you'), owed = S.favours.find((f) => f.to === 'you');
   const [t, x] = on ? [letter(on.why), on.by] : mine ? [LETTER_MINE, mine.on] : owed ? [LETTER_OWED, owed.from] : [];
   return t && fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());

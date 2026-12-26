@@ -7,6 +7,7 @@ export const npcs = (S) => seats(S).filter((x) => x !== 'you');
 export const STATS = ['over', 'office', 'word', 'body', 'burn'];
 // style: what this town likes to see. big: the last night of a tour. scout: somebody's writing it down in the balcony.
 // royal: everybody but the champion's in the ring at the end, and the last one left gets the next shot.
+// mine: what sort of match it is, if it's yours. Everybody round the ring, four of you in it, or a bull rope.
 // cage, collar: how the belt's defended on the last night. Nobody's thrown out of either.
 export const SHOWS = [
   { town: 'fallow', date: 'Friday 6 January', style: 'ground', ref: 'norris' },
@@ -17,9 +18,9 @@ export const SHOWS = [
   { town: 'halloway', date: 'Friday 20 January', style: 'power', ref: 'dot', scout: true, big: true, cage: true },
   { town: 'lakes', date: 'Friday 16 March', style: 'air', ref: 'dot', royal: true },
   { town: 'fallow', date: 'Saturday 17 March', style: 'ground', ref: 'norris' },
-  { town: 'calder', date: 'Tuesday 20 March', style: 'dirty', ref: 'teddy', scout: true },
-  { town: 'kettle', date: 'Friday 23 March', style: 'ground', ref: 'norris' },
-  { town: 'fork', date: 'Saturday 24 March', style: 'power', ref: 'teddy' },
+  { town: 'calder', date: 'Tuesday 20 March', style: 'dirty', ref: 'teddy', scout: true, mine: 'jacks' },
+  { town: 'kettle', date: 'Friday 23 March', style: 'ground', ref: 'norris', mine: 'tag' },
+  { town: 'fork', date: 'Saturday 24 March', style: 'power', ref: 'teddy', mine: 'rope' },
   { town: 'halloway', date: 'Friday 30 March', style: 'power', ref: 'dot', scout: true, big: true, collar: true }
 ];
 export const YEAR = 24;
@@ -92,3 +93,9 @@ export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7 };
 export const COLLAR = { pull: 13, back: 5, pop: 7, counts: 0.3, most: 12 };
 // The battle royal. want: who the booker has in mind, from the top of the line. left: how many are still in after each go.
 export const ROYAL = { want: [4, 3, 2, 1], left: [7, 4], shove: 0.2, two: 0.22, turn: 0.85, trip: 0.65, help: 0.6, last: -0.12, hid: -0.09, threw: 0.05, risk: 0.09, foe: 0.16, cross: 0.4, asBooked: 0.75, over: 4, meddle: -4, against: -9 };
+// Everybody round the ring. What a friend's worth when you land on them, what the others do to you, how much the hall likes it, and what each of them's worth at the end.
+export const JACKS = { friend: 3, boot: 5, owed: 9, pop: 9, more: 6, out: 3, hit: 5, each: 3, most: 12 };
+// Tag. trust: how likely your partner is to take it, and how much that goes by what they think of you. last: how much less, if they'd be the one who loses.
+export const TAG = { trust: 0.6, fond: 0.07, last: 0.2, rest: 9, let: 5, fight: 0.5, hold: -8, steal: 0.14, belt: 0.28, office: -5, belted: -9, walk: { office: -9, word: -7, over: -4 } };
+// The bull rope. by: how much being worn out counts. lead: what each corner's worth at the end. sly: and each one that nobody noticed.
+export const ROPE = { haul: 0.6, by: 140, tired: -3, sly: 0.75, dash: 0.33, lead: 0.15, touched: 0.06, bell: 9, end: 17, quiet: -3 };

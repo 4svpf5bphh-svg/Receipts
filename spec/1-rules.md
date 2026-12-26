@@ -76,6 +76,12 @@ On the first night of spring, after the matches, everybody but the champion is i
 - With four left, go over as booked, or hold on and take it. That costs you with the booker, and it’s a receipt.
 - If you’re the champion, you’re watching. You can trip whoever’s meant to win, help a friend, or keep out of it.
 
+## Three nights in spring when your match isn’t like the others
+It’s your own match, whatever it is, and whoever it’s against. The numbers are `JACKS`, `TAG` and `ROPE` in `rules/table.js`.
+- **Port Calder: a lumberjack match.** Everybody else is round the ring. You get thrown out, and pick which side to land on. Friends give you a rest, and people who can’t stand you put the boot in, which the hall enjoys more. A receipt gets used, and that settles it. In the second half, you can put the other one out next to people who can’t stand them. If it turns into a real fight, everybody helps whoever they like better. The champion can’t get thrown out of it.
+- **Kettle Point: a tag match.** The next match on the card joins yours. You choose a partner from those two, and the other one goes against you. Your partner might not take a tag from somebody they don’t like, and might take the win for themselves. If you’re booked to win, you can let them have it. If you’re booked to lose, you can tag them in to lose it, or walk out on them, which is a receipt, a night in court, and a lot of Word. If the belt’s on the line, it only goes if the champion’s the one who’s pinned, and it goes to whoever did it, even if that’s your partner.
+- **Dry Fork: a bull rope match.** You’re tied together, and the first to touch all four corners wins. Drag them round, which goes by who has more left in their body; or let them drag you, and touch each corner on the way past; or use the cowbell. If you’re booked to lose, you can go for the last corner. If you’ve been touching them on the way past, it looks like an accident, and the booker hardly minds. Nobody’s been beaten, so there’s no receipt.
+
 ## The last night of each tour
 Only the main event is ever one of these, and nobody can be thrown out of it.
 - **Winter: the cage.** If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.
@@ -107,4 +113,4 @@ Major victory: the belt and your own secret aim. Victory: the belt. Minor: the a
 These are true all year. The more the crowd loves you, the better the match has to be. Each time that you refuse to lose in a tour, the next real fight’s harder. The booker gets less likely to change a finish for you each time he does it.
 
 ## Not built yet
-Summer and autumn tours; Apollo Grant; tag matches; friends.
+Summer and autumn tours; Apollo Grant; a triple threat; Loser Leaves Town; friends.

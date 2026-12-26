@@ -21,7 +21,7 @@ stages.after = (S) => {
   const crown = S.log.find((e) => e.k === 'crown' && e.show === S.show), title = all.find((r) => r.title);
   place(crown?.who === 'you' ? 'belt-up' : mine?.scout ? 'balcony' : 'curtain');
   const head1 = crown ? `${crown.who === 'you' ? 'You’re' : N(crown.who) + ' is'} the new champion` : S.champ === 'you' ? 'You’re still the champion' : S.champ ? `${N(S.champ)} keeps the belt` : 'Nobody has the belt';
-  const others = all.filter((r) => r !== mine).sort((a, b) => b.pos - a.pos);
+  const others = all.filter((r) => r !== mine && !r.tagged).sort((a, b) => b.pos - a.pos);
   const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['The booker’s kept half back', p.dock], ['The solicitor’s half', p.half]].filter(([, n]) => n);
   const tin = opened(S), came = cameText(S);
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +

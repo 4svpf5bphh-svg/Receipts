@@ -27,7 +27,7 @@ const RECEIPT = {
   buried: 'Somebody has told {him} what you said to the booker.', favour: 'You owed {him} one, and you wouldn’t pay.', told: 'You told on {him}. {He} found out who it was.',
   turn: 'You turned on {him}, in front of everybody. They’ll all have come to see this.', court: '{He} remembers what you said in court.', road: '{He} hasn’t forgotten what happened on the road.', money: 'It’s about the money.',
   tale: 'You told {him} something, and it wasn’t true. {He} fought somebody over it.', tales: '{He} knows what you’ve been saying about {him}. {He} never said any of it.',
-  royal: 'You did {him} out of the battle royal. {He} landed on a photographer.'
+  royal: 'You did {him} out of the battle royal. {He} landed on a photographer.', walk: 'You walked out on {him}, with a hand out and two of them coming.'
 };
 // What's between the two of you, worst first.
 export function trouble(S) {
@@ -50,7 +50,7 @@ export function trouble(S) {
   if (owed) return f('{He} owes you ${n}.', { n: owed });
   if (S.favours.some((q) => q.from === x && q.to === 'you')) return f('{He} owes you one.');
   const last = S.results.findLast((q) => [q.a, q.b].includes('you') && [q.a, q.b].includes(x));
-  if (last?.shooter && !last.gave && last.how !== 'climb') return f(last.winner === 'you' ? 'You beat {him} last time. It turned into a real fight.' : '{He} beat you last time. It turned into a real fight.');
+  if (last?.shooter && !last.gave && !['climb', 'corner'].includes(last.how)) return f(last.winner === 'you' ? 'You beat {him} last time. It turned into a real fight.' : '{He} beat you last time. It turned into a real fight.');
   const n = S.like[x].you;
   if (n >= 3) return f(Object.keys(S.people).some((o) => o !== x && S.like[o].you > n) ? '{He} likes you. One of you still has to lie down.' : '{He}’s the best friend that you’ve got here.');
   if (n <= -2) return f('{He} can’t stand you.');

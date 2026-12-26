@@ -1,6 +1,7 @@
 // What the paper says, who has come for their money, and what you missed.
 import { N, WHO, fill, obj, turn } from './people.js';
 import { finOf } from './match.js';
+import { KIND_SAID, kindResult, kindVerdict } from './kinds.js';
 import { BURDENS } from './start.js';
 import { cannot, threatSays } from './debts.js';
 
@@ -10,6 +11,7 @@ const was = (x) => (x === 'you' ? 'were' : 'was');
 const before = (S, r) => (r.winner !== 'you' && S.log.some((e) => e.k === 'sold' && e.what === 'lesson' && e.who === r.winner && e.show >= r.show) ? null : undefined);
 export function result(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
+  if (kindResult(r)) return kindResult(r);
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.`;
   if (r.how === 'climb') return r.winner === r.shooter ? `${W} climbed out of the cage, and left ${l} in it.` : `${N(r.shooter)} tried to climb out of the cage, and fell. ${W} beat ${l}.`;
@@ -18,6 +20,7 @@ export function result(S, r) {
   return `${W} beat ${l}${by}.${twist}`;
 }
 export function verdict(r) {
+  if (kindVerdict(r)) return kindVerdict(r);
   if (r.how === 'dq') return r.loser === 'you' ? 'Thrown out' : 'You win. They threw the other one out';
   if (r.how === 'stop') return 'Stopped';
   if (r.winner === 'you') return r.booked === 'you' ? 'You win' : r.how === 'climb' ? 'You’re out, and they aren’t' : 'You stole it';
@@ -32,6 +35,7 @@ const STARS = [
   [0, ['The Courier has reviewed the soup.', 'The Courier has reviewed the car park. He found it easier to follow.', 'The Courier has left a gap.']]
 ];
 const ENDED = {
+  ...KIND_SAID,
   chair: ['“The referee was struck with a chair,” says the Courier. “The chair is expected to recover.”', 'The Courier has written to somebody about the chair.'],
   out: ['“Disgraceful,” says the Courier. He’s underlined it. He’s got tickets for the next one.', 'The Courier saw what you did with your hand. He’s drawn a diagram.'],
   stole: ['“That was not what anybody expected,” says the Courier, “including, I think, the man underneath.”', 'The Courier has asked if that was supposed to happen. Nobody will tell him.', '“I’ve checked the poster,” says the Courier. “It doesn’t say who was supposed to win.”', '“It stopped looking like wrestling,” says the Courier. “I moved back a row.”'],
@@ -43,7 +47,7 @@ const ENDED = {
 export function review(S, r) {
   const mine = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes(r.a) && [q.a, q.b].includes(r.b)), near = mine.filter((q) => q.show >= r.show - 3).length;
   const won = S.log.some((e) => e.k === 'crown' && e.show === r.show && [r.a, r.b].includes(e.who));
-  const k = r.how === 'dq' ? (r.shooter ? 'chair' : 'out') : won ? 'crown' : r.how === 'climb' ? 'climb' : r.how === 'shoot' && !r.gave ? (r.winner === r.shooter ? 'stole' : 'tried') : near > 1 || (near && r.stars < 4) ? 'again' : null;
+  const k = r.how === 'dq' ? (r.shooter ? 'chair' : 'out') : won ? 'crown' : r.walk ? 'walk' : r.blind ? 'blind' : ['climb', 'corner'].includes(r.how) ? r.how : r.how === 'shoot' && !r.gave ? (r.winner === r.shooter ? 'stole' : 'tried') : r.kind ? r.kind : near > 1 || (near && r.stars < 4) ? 'again' : null;
   const band = STARS.find(([n]) => r.stars >= n)[1];
   // How many times he's been here before with you, so that he moves on to the next thing.
   const before = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes('you'));

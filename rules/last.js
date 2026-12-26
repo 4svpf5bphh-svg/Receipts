@@ -1,0 +1,93 @@
+// Somebody's underneath, and it's up to you. What each of the things that you could do about it comes to.
+import { chance } from './dice.js';
+import { fightOdds, SEES } from './endings.js';
+import { add, caged, end, hurtMe } from './match.js';
+import { climbOdds } from './special.js';
+import { dash, ROPED } from './rope.js';
+import { handOver, walkOut } from './tag.js';
+import { CAGE } from './table.js';
+import { both, change, log, oweFavour, promised, warm } from './state.js';
+
+export function last(S, k, id) {
+  const m = S.match, x = m.x, p = S.people[id], say = (e) => add(S, (m.kind === 'rope' && ROPED[e]) || e);
+  if (k === 'hand') return handOver(S, id);
+  if (k === 'walk') return walkOut(S, id);
+  const fightIt = (starter, extra = 0) => {
+    if (m.kind === 'rope') return dash(S, id, starter);
+    const win = chance(S, fightOdds(S, extra));
+    m.meter += 6;
+    add(S, starter === id ? 'ikick' : 'theykick');
+    add(S, 'fight');
+    change(S, id, 'body', win ? -7 : -12);
+    change(S, x, 'body', win ? -12 : -7);
+    add(S, win ? 'fightwon' : 'fightlost');
+    return end(S, { winner: win ? id : x, how: 'shoot', shooter: starter });
+  };
+  if (k === 'cover' || k === 'hold') {
+    if (k === 'hold') {
+      m.meter -= 4;
+      warm(S, x, id, -1);
+    }
+    if (m.plan === 'shoot') return fightIt(x, k === 'hold' ? 12 : 0);
+    say('three');
+    return end(S, { winner: id, how: 'pin' });
+  }
+  if (k === 'give') {
+    say('gave');
+    both(S, id, x, 2);
+    if (!promised(S, id, x, 'lie')) oweFavour(S, x, id, 'gave');
+    return end(S, { winner: x, how: 'shoot', shooter: id, gave: 1 });
+  }
+  if (k === 'take') {
+    say('three');
+    m.lay = 1;
+    oweFavour(S, id, x, 'lie');
+    log(S, { k: 'lay', by: x, to: id });
+    return end(S, { winner: id, how: 'shoot', shooter: x, gave: 1 });
+  }
+  if (k === 'refuse') {
+    say('refused');
+    warm(S, x, id, 1);
+    return end(S, { winner: x, how: 'pin' });
+  }
+  if (k === 'stay' || k === 'bleed') {
+    if (k === 'bleed') {
+      add(S, 'bled');
+      m.meter += 13;
+      change(S, id, 'body', -8);
+      if (--p.items.razor < 1) delete p.items.razor;
+    }
+    say('mythree');
+    return end(S, { winner: x, how: 'pin' });
+  }
+  if (k === 'climb') {
+    const over = chance(S, climbOdds(S, id, x));
+    add(S, over ? 'over' : 'fell');
+    m.meter += over ? 8 : 3;
+    if (over) return end(S, { winner: id, how: 'climb', shooter: id });
+    change(S, id, 'body', CAGE.fall);
+    hurtMe(S, 'knees');
+    return end(S, { winner: x, how: 'climb', shooter: id });
+  }
+  if (k === 'dq') {
+    // He has to see it.
+    if (chance(S, SEES[S.card.ref])) {
+      add(S, 'thrown');
+      m.meter -= 8;
+      return end(S, { winner: x, how: 'dq', shooter: id });
+    }
+    add(S, 'unseen');
+    say('mythree');
+    return end(S, { winner: x, how: 'pin' });
+  }
+  if (k === 'coins') {
+    delete p.items.coins;
+    add(S, 'coins');
+    if (!caged(S) && S.bribe !== id && chance(S, { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
+      add(S, 'caught');
+      return end(S, { winner: x, how: 'dq', shooter: id });
+    }
+    return fightIt(id, 18);
+  }
+  return fightIt(id);
+}

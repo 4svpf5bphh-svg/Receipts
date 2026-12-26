@@ -3,7 +3,7 @@ import { N, fill, he, names, obj, turn } from './people.js';
 
 const CHARGE = {
   shoot: ['going into business for {himself}', '{X} was told to lose to {T}, and wouldn’t lie down.'], word: ['a broken word', '{X} promised {T} something, and did the other thing.'], reckless: ['hurting somebody', '{T} got hurt, and {X} was the one who was meant to be careful.'],
-  kayfabe: ['being seen', '{X} was seen being friendly with the wrong side. In public. By a child.'], truth: ['telling the truth', '{X} told the paying public something true about {T}, through a microphone.'], tales: ['telling tales', '{X} told people what {T} had said. {T} hadn’t said it.'], rib: ['a rib', 'It was funny, and it went too far. {T} has brought the boots.']
+  kayfabe: ['being seen', '{X} was seen being friendly with the wrong side. In public. By a child.'], truth: ['telling the truth', '{X} told the paying public something true about {T}, through a microphone.'], tales: ['telling tales', '{X} told people what {T} had said. {T} hadn’t said it.'], walk: ['walking out', '{T} put a hand out for a tag, and {X} had gone home. The other two hadn’t.'], rib: ['a rib', 'It was funny, and it went too far. {T} has brought the boots.']
 };
 const SILLY = [
   ['one toasted sandwich', 'It was {X}’s turn to pay, and {he} ate it in front of the man who’d paid. There are crumbs. The crumbs are here.'], ['the last of the hot water', 'Forty minutes, says the charge. {X} says it was thirty. Somebody has drawn a graph.'],

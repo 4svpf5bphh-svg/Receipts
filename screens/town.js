@@ -9,6 +9,7 @@ import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { SLOTTED } from '../story/match.js';
 import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel } from '../story/debts.js';
+import { rules } from '../story/kinds.js';
 import { POSTER } from '../story/royal.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
@@ -33,6 +34,7 @@ stages.town = (S) => {
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
+    rules(S) && [rules(S)],
     [STYLE[show.style].likes + '.'],
     [REFS[S.card.ref].line],
     past?.n && [remembers(past)],

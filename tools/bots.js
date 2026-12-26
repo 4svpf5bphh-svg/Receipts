@@ -15,6 +15,9 @@ import { twoAgendas, me, promised } from '../rules/state.js';
 import { place } from '../rules/booker.js';
 import { ear, tellings } from '../rules/stir.js';
 import { TEMPER } from '../seats/temper.js';
+import { floorPop, floors } from '../rules/jacks.js';
+import { corners, trust } from '../rules/tag.js';
+import { pulls } from '../rules/rope.js';
 import { royalChoices } from '../rules/royal.js';
 import { REST, restOff } from '../rules/tours.js';
 
@@ -132,6 +135,13 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'match') {
       const m = S.match;
       if (m.phase === 'over') return { do: 'ok' };
+      // Nights that aren't like the others. more.kinds says how to go about them.
+      const how = more.kinds || {};
+      if (m.phase === 'pick') return { do: 'round', k: random ? rnd(r, m.four) : m.four.slice().sort((a, b) => trust(S, b, 'you') - trust(S, a, 'you'))[how.foe ? 1 : 0] };
+      if (m.phase === 'floor') return { do: 'round', k: (random ? rnd(r, floors(S, 'you')) : floors(S, 'you').sort((a, b) => (how.loud ? floorPop(b) - floorPop(a) : a.foes.length * 2 + a.owed.length - a.pals.length - b.foes.length * 2 - b.owed.length + b.pals.length))[0]).k };
+      if (m.phase === 'corner') return { do: 'round', k: random ? rnd(r, corners(S, 'you')).k : how.corner || (trust(S, m.mate, 'you') > 0.55 ? 'tag' : 'fight') };
+      if (m.phase === 'rope') return { do: 'round', k: random ? rnd(r, pulls(S, 'you')).k : how.rope || (m.booked === 'lose' ? 'follow' : 'haul') };
+      if (m.kind === 'jacks' && m.phase === 'two' && (random ? r() < 0.3 : how.out)) return { do: 'round', k: 'out' };
       if (m.phase === 'answer') {
         const l = answers(S);
         return { do: 'round', k: random ? Math.floor(r() * l.length) : l.map((o, i) => [i, o.pop * (o.p ? 0.35 + 0.65 * o.p : 1) * (1 - o.risk * 1.8) + (o.body || 0) + (o.like || 0) * 2 + (o.office || 0) * 2]).sort((a, b) => b[1] - a[1])[0][0] };
@@ -149,6 +159,10 @@ export function play(seed, kind, more = {}) {
       const kick = e.find((o) => o.k === 'kick');
       const climb = e.find((o) => o.k === 'climb');
       if (!K.honest && !more.grounded && climb && climb.p > Math.max(0.4, kick.p - 0.1)) return { do: 'last', k: 'climb' };
+      const hand = e.find((o) => o.k === 'hand');
+      if (hand && how.end) return { do: 'last', k: how.end };
+      if (!K.honest && hand && S.champ === 'you' && hand.p > (kick?.p || 0)) return { do: 'last', k: 'hand' };
+      if (!kick) return { do: 'last', k: 'coins' };
       if (!K.honest && m.title && kick.p > (K.shoots ? 0.3 : 0.4)) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
       if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
       return { do: 'last', k: 'stay' };

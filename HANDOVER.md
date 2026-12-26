@@ -56,6 +56,13 @@ The royal is `rules/royal.js`, `story/royal.js` and `screens/royal.js`; the numb
 
 `rules/special.js` has what's different about the cage and the collars; the numbers are `CAGE` and `COLLAR` in `rules/table.js`, and the endings are in `rules/endings.js`. Over 300 winters, somebody who climbs whenever it looks better than a real fight does about as well as somebody who never climbs, so it's a choice and not the answer. Pulling the chain wins 6% to 11% more spring main events, and the crowd likes it less.
 
+## Nights when your match isn't like the others
+`mine` on a show in `SHOWS` says what your own match is that night: `jacks` (`rules/jacks.js`), `tag` (`rules/tag.js`) or `rope` (`rules/rope.js`). Put it on any show. The words are all in `story/kinds.js`, and the extra bits of screen in `screens/kinds.js`. `rules/match.js` hands over to them where a match would be different, and `rules/last.js` is what happens at the end of any match.
+
+In a tag match, the two others come from the nearest match on the card. That match is still on it, but it's marked `done` when yours is over, and its result has `tagged`, so that nobody's told about it twice.
+
+Over 150 half-years each, somebody going for the belt has about 5.4 nights however they go about any of the three, and it was 5.3 before there were any. Picking the partner who doesn't like you means that they take the win off you on about one night in eight.
+
 ## Next
 1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
 2. More sorts of match: tag, bull rope and lumberjack. Triple threats are for autumn, once, as something the booker’s made up.

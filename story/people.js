@@ -32,7 +32,7 @@ export const num = (n) => words[n] || String(n);
 export const nth = (n) => ['', '1st', '2nd', '3rd'][n] || n + 'th';
 export function fill(text, { X, T, n } = {}) {
   const x = WHO[X] || {};
-  return text.replace(/\{(\w+)\}/g, (all, k) => ({ n, X: x.n, T: WHO[T]?.n, He: x.he && cap(x.he), His: x.his && cap(x.his) })[k] ?? x[k] ?? all).replace(/(^["“]?|[.?!]["”]? ["“]?)(el |the booker|the Matron)/g, (_, a, b) => a + cap(b));
+  return text.replace(/\{(\w+)\}/g, (all, k) => ({ n, X: x.n, T: WHO[T]?.n, He: x.he && cap(x.he), His: x.his && cap(x.his), himself: x.he === 'she' ? 'herself' : 'himself' })[k] ?? x[k] ?? all).replace(/(^["“]?|[.?!]["”]? ["“]?)(el |the booker|the Matron)/g, (_, a, b) => a + cap(b));
 }
 export const turn = (lines, n) => lines[((n % lines.length) + lines.length) % lines.length];
 // How they come across, for their page.

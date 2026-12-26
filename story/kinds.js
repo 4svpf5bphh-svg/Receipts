@@ -1,0 +1,138 @@
+// The matches that aren't like the others: everybody round the ring, four of you in it, and a bull rope.
+import { counted, quiet } from '../rules/rope.js';
+import { sides } from '../rules/jacks.js';
+import { near } from '../rules/tag.js';
+import { fond, receipt } from '../rules/state.js';
+import { boutOf, rival } from '../rules/booker.js';
+import { and, cap, fill, N, num, obj } from './people.js';
+
+export const KIND = { jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
+export const POSTED = { jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
+// What it means, for the poster, before you've got your coat off.
+export function rules(S) {
+  const b = boutOf(S, 'you'), k = S.card.mine;
+  if (!b || !k) return '';
+  if (k === 'jacks') return 'Yours is a lumberjack match. Everybody else is standing round the ring, and if you go out, they put you back. It matters who likes you.';
+  if (k === 'rope') return fill('You and {X} are on a bull rope tonight. Nobody has to be pinned. The first to touch all four corners wins.', { X: rival(b, 'you') });
+  const c = near(S, 'you');
+  return c ? `It’s a tag match, and you get first pick of a partner: ${obj(c.a)} or ${obj(c.b)}.${b.title ? ' Whoever pins the champion gets the belt.' : ''}` : '';
+}
+export const KIND_HIT = {
+  floor: ['{X} throws you at the ropes, and you aren’t stopping. You’ve got about a second to pick a side.', 'You’re going over the top. You can see who’s waiting. You’ve just got time to choose.'],
+  owed: ['You land at {X}’s feet. {He}’s been carrying that receipt around with {him}. You’re square now, and it hurts.', '{X} helps you up, by the hair. “That’s for before,” {he} says. Then {he} puts you back in.'],
+  boots: ['You land by {X}. {He} looks to see where the referee is. Then {he} looks for somewhere soft.', '{X} rolls you back in, and it takes {him} three kicks. One would have done it.'],
+  caught: ['{X} breaks your fall. “Take your time,” {he} says. {He} stands in front of you while you do.', 'You land on {X}. {He} fusses with your boot until you’ve got your breath back.'],
+  putback: ['{X} picks you up, and puts you back. {He} does it as if you were a parcel.', '{X} rolls you in under the bottom rope. {He} hasn’t got anything against you. {He} hasn’t got anything for you, either.'],
+  outto: ['You put {X} out on {T}’s side. It’s a while before {he} comes back. It’s mostly boots.', '{X} goes over the top, and lands next to {T}. Everybody’s been looking forward to that.'],
+  outno: ['You put {X} out by {T}. {He}’s back in before you’ve finished waving.', '{X} goes out, and {T} rolls {him} back in. It’s all very polite.'],
+  corner: ['They’ve got you in the wrong corner. {X}’s in the right one, with a hand out. It’s fifteen feet, and there are two of them in it.', 'You’re on your knees in the wrong half of the ring. {X}’s leaning over the top rope, with one arm out.'],
+  tag: ['You fall over, and your hand lands in {X}’s. {He} comes in like a brick through a window. You lie on the apron, and breathe.', '{X} stretches, and you stretch, and it’s a tag. {He} goes straight through {T}. The noise is enormous.'],
+  tagno: ['You get there. You put your hand up. {X} has found something wrong with {his} boot.', 'You reach for {X}. {He} looks at your hand, and gets down off the apron. The whole hall sees it.'],
+  fight: ['You come up swinging. {X} goes back, and back again, and over the bottom rope.', 'You hit {X}, and then you hit whoever’s next to {him}. You walk to your own corner. You don’t run.'],
+  fightno: ['You come up swinging. They’ve both seen that before. You’re back in the corner, a bit lower down.'],
+  hold: ['You stay where you are, and take it. The longer you do, the louder they shout for you to get out.', 'You crawl for it, and get pulled back. You crawl again. A woman in row one is trying to climb in and help.'],
+  blind: ['Somebody slaps your back. It’s {X}, on {his} way past. {He} covers {T}, and it’s {his} arm that gets held up.', '{X} tags {himself} in, off your shoulder. You did the work. {He}’s the one lying on {T}. Three.'],
+  handed: ['You put your hand out. “Go on,” you tell {X}. {He} looks at {T}, and looks at you, and covers {him2}. Three.'],
+  handlost: ['You get a hand to {X}, and roll out of the way. {He} comes in, and it lands on {him} instead. Three.', '{X} takes the tag. {He} works out why you wanted it at about the count of two.'],
+  handno: ['You put a hand out. {X} looks at it, and then at {T}. “No, thank you,” {he} says. Three.'],
+  walk: ['You drop off the apron, and walk. {X} has a hand out. There’s nobody on the end of it. You don’t look round at three.', 'You leave {X} in there with the two of them. The aisle’s longer than you remember, and nobody’s cheering.'],
+  ropes: ['There’s a loop on your wrist, and a loop on {X}’s, and a cowbell in the middle. It’s four corners, and you can both see the first one.', 'The referee checks the knots. Then he gets well out of the way. The nearest corner’s behind {X}.'],
+  haul: ['You get the rope over your shoulder, and lean. {X} comes with you, on {his} back. You slap the corner.', 'You pull {X} along like a boat. It’s slow, and it’s uphill. That’s another corner.'],
+  haulno: ['You pull. {X} pulls. You find out who’s heavier, and {he} slaps the corner.', 'You get within an inch of it. The rope goes tight, and so does your arm. {X} touches {his}.'],
+  follow: ['{X} drags you to the corner, and touches it. You go past it on your stomach, and you touch it as well. Nobody says anything.', 'You let {X} do the pulling. {He} gets the corner. So do you, with one finger, on the way by.'],
+  followno: ['{X} drags you to the corner, and then {he} looks round. You put your hand back where it was.', 'You reach for it as you go past. {X} gives the rope a tug. That’s only one of you who’s touched it.'],
+  cowbell: ['You swing the rope, and the cowbell gets to {X} first. It’s a lovely note. The cows look in.', 'You hit {X} with the cowbell. It rings. {He} doesn’t get up to answer it.'],
+  ropemine: ['You’ve got three corners. {X}’s got {n}, and {he}’s on the floor. The last one’s right there.'],
+  ropetheirs: ['{X}’s got three corners, and {he}’s reaching for the last one. You’ve got {n}.'],
+  ropecross: ['{X} looks at you, and drags you to {his} third corner. {He} promised. {He}’s reaching for the last one, and you’ve got {n}.'],
+  ropegift: ['{X}’s got three. {He} stops, with one hand out, and lets the rope go slack. “Go on,” {he} says. You’ve been given it.'],
+  ropethree: ['You put your hand on it. That’s all four. You both lie there, still tied together, for a bit.', 'You touch the last one. The bell goes, and so does the other bell.'],
+  ropelost: ['You let the rope out, a foot at a time. {X} puts {his} hand on the last one.', '{X} gets there. You make it look as if you were trying to stop {him}.'],
+  ropegave: ['You let go of the rope. {X} looks at the end of it, and at you, and touches the last corner.'],
+  roperefused: ['You shake your head, and give the rope a tug. {X} shrugs, and touches the last one, the way it says on the sheet.'],
+  slydash: ['{X} reaches for the last one, and you’re nearer. You’ve been touching them all along. The referee counts on his fingers, and points at you.'],
+  dash: ['You go past {X} with the rope burning your hand, and you’ve got the corner before {he} has. Nobody’s acting now.', 'You pull, for real, and {X} comes off {his} feet. You touch it. The booker’s hat comes off.'],
+  dashno: ['You go for it. The rope goes tight, a foot short. {X} looks at you, and puts {his} hand on the corner.'],
+  held: ['{X} wasn’t meant to get up. {He} does, and pulls. You hang on to the rope with everything, and get one hand on it.'],
+  robbed: ['You reach for it, and the rope goes the other way. {X} wasn’t meant to do that. {He}’s got the last corner. You’ve got the rope.']
+};
+const f = (t, X, more) => fill(t, { X, ...more }).replace(/^./, (c) => c.toUpperCase());
+const none = (n) => (n ? num(n) : 'none');
+export const inKind = (S, t) => t.replace('{n}', none(counted(S)));
+// What's on the button, when it isn't what it would be on any other night.
+const ENDING = {
+  jacks: {
+    kick: (S) => { const n = sides(S, 'you'); return ['Kick out', `It’s a real fight. ${n.mine ? cap(num(n.mine)) : 'None'} of them would help you, and ${none(n.theirs)} would help {him}`]; }
+  },
+  tag: {
+    hand: (S) => (S.match.phase === 'cover' ? ['Let {T} finish it', S.match.title && S.champ !== 'you' ? 'You’d win, and {T} would have the belt' : '{T} gets the win. That’s a favour']
+      : ['Tag {T} in, to lose it', S.match.title && S.champ === 'you' ? 'You’d keep the belt. The booker won’t like it, and nor will {T}' : 'You wouldn’t be the one who’s beaten. You’d owe {T} one']),
+    walk: () => ['Walk out on {T}', '{T} gets beaten, and has a receipt for you. The boys won’t forget it']
+  },
+  rope: {
+    cover: () => ['Touch the last one', 'As booked. If {he} does {his} part, you win'], give: () => ['Let go of the rope', 'Let {him} win. The booker won’t like it'],
+    take: () => ['Touch the last one', 'You win one that you were booked to lose'], stay: () => ['Let {him} touch it', 'As booked. The booker remembers it'],
+    kick: (S) => ['Get there first', quiet(S) ? 'It’ll look like an accident. The booker won’t mind it as much' : 'You’d be going against the booker, and it’ll show']
+  }
+};
+export function kindEnding(S, k) {
+  const o = ENDING[S.match.kind]?.[k]?.(S);
+  return o && o.map((t) => f(t, S.match.x, { T: S.match.mate }));
+}
+export const ASK = {
+  rope: { cover: 'You’re booked to win. The last corner’s in front of you.', under: 'You’re booked to lose. {He}’s got one hand out.', gift: 'You’re booked to lose. {He}’s letting you win.' }
+};
+// How much of a friend somebody would be tonight.
+export function mateNote(S, x) {
+  if (receipt(S, x, 'you')) return f('{He}’s got a receipt for you', x);
+  const n = fond(S, x, 'you');
+  return f(n >= 4 ? '{He}’d do anything for you' : n >= 1 ? '{He} likes you' : n >= 0 ? '{He} might be there when you need {him}' : '{He} doesn’t like you, and might want it for {himself}', x);
+}
+export function floorLabel(o) {
+  const { foes, pals, owed, who } = o, rest = who.length - foes.length - pals.length;
+  const bits = [owed.length && `${N(owed[0])}’s got a receipt for you`, foes.length > owed.length && !owed.length && (foes.length === 1 ? `${N(foes[0])} can’t stand you` : `${cap(num(foes.length))} of them can’t stand you`), pals.length && (pals.length === 1 ? `${N(pals[0])} will look after you` : `${cap(num(pals.length))} of them will look after you`), !foes.length && !pals.length && rest && 'They’ll just put you back in'];
+  return [cap(and(who.map(obj))), bits.filter(Boolean).join('. ')];
+}
+export const outLabel = (S, o) => {
+  const who = o.foes.length ? o.foes : o.who.slice(0, 1);
+  return [f('Put {him} out, by ', S.match.x) + and(who.slice(0, 2).map(obj)), o.foes.length ? f(`${who.length > 1 ? 'They' : cap(obj(who[0]))} can’t stand {him}`, S.match.x) : f('Nobody there has anything against {him}', S.match.x)];
+};
+const CORNER = {
+  tag: ['Reach for {X}', '{He} has to take it. Gets your breath back'], fight: ['Fight your way out', 'If it doesn’t work, you’ll feel it'], hold: ['Take a bit more of it', 'They’ll go mad when you get out. It’ll hurt']
+};
+export const cornerLabel = (S, k) => CORNER[k].map((t) => f(t, S.match.mate));
+const PULL = {
+  haul: ['Drag {him} to it', 'A corner for you. Or it’s one for {him}. It’s hard work'], follow: ['Let {him} drag you, and touch it too', '{He} gets one. So do you, if {he} doesn’t look round'], cowbell: ['Hit {him} with the cowbell', 'It takes a lot out of {him}. Nobody gets a corner']
+};
+export const pullLabel = (S, k) => PULL[k].map((t) => f(t, S.match.x));
+export const ahead = (S) => { const n = S.match.lead; return n > 0 ? `You’re ${num(n)} ahead` : n < 0 ? f(`{He}’s ${num(-n)} ahead`, S.match.x) : 'You’re level'; };
+
+// And afterwards.
+export function kindResult(r) {
+  const mine = r.winner === 'you';
+  if (r.kind === 'rope' && r.how !== 'stop' && r.how !== 'dq') {
+    const did = `${N(r.winner)} touched all four corners before ${obj(r.loser)} did.`;
+    return did + (!r.shooter || r.gave ? '' : r.quiet && r.shooter === r.winner ? ' It looked like an accident.' : r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} tried to get there first.`);
+  }
+  if (r.kind !== 'tag' || !r.mate) return '';
+  const us = `You and ${obj(r.mate)}`, them = `${obj(r.a === 'you' ? r.b : r.a)} and ${obj(r.foe)}`;
+  if (r.walk) return `${cap(them)} beat ${obj(r.mate)}. You’d gone.`;
+  if (r.how === 'dq') return `You were thrown out, so ${them} beat ${mine ? '' : 'you and ' + obj(r.mate)}.`;
+  const by = r.by || r.winner, on = r.on || r.loser, how = r.how === 'stop' ? ' Dot stopped it.' : ` ${N(by)} pinned ${obj(on)}.`;
+  const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : r.blind ? ' It was meant to be you.' : '';
+  return (mine ? `${us} beat ${them}.` : `${cap(them)} beat you and ${obj(r.mate)}.`) + how + twist;
+}
+export function kindVerdict(r) {
+  if (r.walk) return 'You weren’t there';
+  if (r.how === 'tag') return r.blind ? 'Your side wins. You didn’t' : r.winner === 'you' ? 'Your side wins' : 'Your side loses';
+  if (r.how === 'corner') return r.winner === 'you' ? (r.booked === 'you' ? 'You win' : 'You got there first') : r.booked === 'you' ? 'You were meant to win' : 'You lose';
+  return '';
+}
+export const KIND_SAID = {
+  corner: ['“I counted the corners twice,” says the Courier. “There are four, and somebody had them all.”', 'The Courier thinks that somebody touched something out of turn. He’s drawn a square.'],
+  walk: ['“One of them left early,” says the Courier. “I assumed that there was a bus.”', 'The Courier has listed you under Arrivals and Departures.'],
+  blind: ['“The wrong man had his arm held up,” says the Courier, “and he didn’t seem to mind.”'],
+  jacks: ['“I have never seen so many people help somebody back to work,” says the Courier.'],
+  tag: ['“There were four of them,” says the Courier. “I had to buy a second pencil.”'],
+  rope: ['The Courier has reviewed the cowbell. He thought that it came in a little late.']
+};

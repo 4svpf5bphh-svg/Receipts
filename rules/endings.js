@@ -3,6 +3,8 @@ import { BASICS, MOVES, SLOTS } from './moves.js';
 import { climbOdds, roofless, shut, weight } from './special.js';
 import { T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
+import { dashOdds } from './rope.js';
+import { handOdds } from './tag.js';
 import { me, odds, power, promised } from './state.js';
 
 const work = (id) => TEMPER[id].work;
@@ -15,15 +17,18 @@ export function fightOdds(S, extra = 0) {
 // How often each of them would see a chair.
 export const SEES = { norris: 1, dot: 0.8, teddy: 0.4 };
 // What you can do at the end. Each one says what it would mean, and the odds if it turns into a fight.
-export function endings(S) {
-  const m = S.match, p = me(S), champ = m.title && S.champ === 'you';
+export function endings(S, id = 'you') {
+  const m = S.match, p = S.people[id], champ = m.title && S.champ === id;
   if (m.phase === 'gift') return [{ k: 'take' }, { k: 'refuse' }];
   if (m.phase === 'cover')
-    return [{ k: 'cover' }, { k: 'hold' }, ...(!m.title || promised(S, 'you', m.x, 'lie') ? [{ k: 'give' }] : [])];
+    return [{ k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(!m.title || promised(S, id, m.x, 'lie') ? [{ k: 'give' }] : [])];
+  if (m.kind === 'rope') return [{ k: 'stay' }, { k: 'kick', p: dashOdds(S, id) }];
+  // Four's enough. Whoever has the coins in their hand would use them.
+  if (m.kind === 'tag') return [{ k: 'stay' }, p.items.coins ? { k: 'coins', p: fightOdds(S, 18) } : { k: 'kick', p: fightOdds(S) }, { k: 'hand', p: handOdds(S, id) }, { k: 'walk' }];
   const list = [{ k: 'stay' }, { k: 'kick', p: fightOdds(S) }];
-  if (roofless(S, m.title)) list.push({ k: 'climb', p: climbOdds(S, 'you', m.x) });
+  if (roofless(S, m.title)) list.push({ k: 'climb', p: climbOdds(S, id, m.x) });
   if (p.items.coins) list.push({ k: 'coins', p: fightOdds(S, 18) });
   if (p.items.razor) list.push({ k: 'bleed' });
-  if (champ && !shut(S, m.title)) list.push({ k: 'dq', p: SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
+  if (champ && !shut(S, m.title) && m.kind !== 'jacks') list.push({ k: 'dq', p: SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
   return list;
 }

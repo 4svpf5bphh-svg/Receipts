@@ -21,7 +21,7 @@ export function wages(S) {
     w.pictures = Math.max(3, Math.round(p.over / 5));
     if (--p.items.pictures < 1) delete p.items.pictures;
   }
-  if (r.shooter === 'you' && !r.gave) w.dock = -Math.round(w.base / 2);
+  if (r.shooter === 'you' && !r.gave && !r.quiet) w.dock = -Math.round(w.base / 2);
   w.total = w.base + w.stars + w.champ + w.pictures + w.dock;
   if (lost(S, 'you', 'ex')) w.total += w.half = -Math.round(w.total * PERK.ex.half);
   change(S, 'you', 'cash', w.total);

@@ -58,6 +58,7 @@ const COLLECT = {
   turn: '{X}’s waiting where you’ve got to walk past {him}. “I’d have done it to you,” {he} says. “I’d have told you first.”', favour: '“You remember that you owed me one?” says {X}. “I do. I’ve been telling people.”',
   told: '“You’ve been talking,” says {X}. {He} sits down next to you, a bit too close. “So I thought that we’d talk.”', hurt: '{X} shows you where it still hurts. {He} makes you press it. “That was you,” {he} says.',
   tale: '“That thing that you told me,” says {X}. “I went and hit somebody over it. Now I’ve got one left over.”', tales: '“I hear that I’ve been saying things,” says {X}. “I thought that I’d come and say one.”',
+  walk: '“I had my hand out,” says {X}. “I was holding it out for quite a while. They’ve got a photograph.”',
   royal: '“It’s eight feet from the top rope to the floor,” says {X}. “I had time to work out whose hands they were.”',
   buried: '“Worried about me, were you?” says {X}. “That’s what you told the booker. He told me. He does that.”'
 };

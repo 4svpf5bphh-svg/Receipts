@@ -1,7 +1,7 @@
 // The battle royal: everybody in the ring at once, except for the champion, and the last one left gets the next shot at the belt.
 // The booker has somebody in mind. Who comes for you, and who doesn't, is down to what you've done to them all year.
 import { chance, clamp, roll, shuffle, weighted } from './dice.js';
-import { change, even, favour, fit, grudge, log, odds, oweFavour, power, receipt, spend } from './state.js';
+import { change, even, fit, fond, grudge, log, odds, oweFavour, power, receipt, spend } from './state.js';
 import { TEMPER } from '../seats/temper.js';
 import { ROYAL, seats, SHOWS } from './table.js';
 import { standing } from './booker.js';
@@ -16,7 +16,6 @@ export function startRoyal(S, id) {
   add(S, 'bell', { n: list.length });
 }
 const shove = (S, a, b, more = 0) => clamp(ROYAL.shove + odds(power(S, a), power(S, b)) * 0.5 + more, 0.1, 0.92);
-const fond = (S, x, id) => S.like[x][id] + (favour(S, x, id) ? 2 : 0) - (receipt(S, x, id) ? 5 : 0);
 const friend = (S, id, not) => S.royal.in.filter((x) => x !== id && x !== not && fond(S, x, id) >= 1).sort((a, b) => fond(S, b, id) - fond(S, a, id))[0];
 // Whoever you'd most like to see go: somebody with a receipt for you, or whoever it's meant to be.
 const target = (S, id) => {

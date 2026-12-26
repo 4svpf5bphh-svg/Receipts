@@ -126,7 +126,7 @@ export function book(S) {
     b.lose = b.win === b.a ? b.b : b.a;
   });
   S.nod = null;
-  S.card = { bouts, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!(show.cage || show.collar), collar: !!show.collar };
+  S.card = { bouts, ref: show.ref, style: show.style, scout: !!show.scout, big: !!show.big, cage: !!(show.cage || show.collar), collar: !!show.collar, mine: show.mine };
   S.bribe = null;
   return S.card;
 }

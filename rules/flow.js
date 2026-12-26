@@ -58,13 +58,13 @@ export function strip(S) {
   S.run = 0;
   if (was === 'you') change(S, 'you', 'office', -8);
 }
-function bell(S) {
-  startMatch(S);
+function bell(S, id) {
+  startMatch(S, id);
   S.stage = 'match';
 }
 // Everybody else's matches happen while you're getting changed.
 function others(S, me = 'you') {
-  for (const b of S.card.bouts) if (b.a !== me && b.b !== me) simulate(S, b);
+  for (const b of S.card.bouts) if (b.a !== me && b.b !== me && !b.done) simulate(S, b);
   if (royalTonight(S)) silentRoyal(S, me);
   cameOf(S);
   somebodyTurns(S);
@@ -198,10 +198,10 @@ export function act(S, a, id = 'you') {
       pill(S);
       break;
     case 'back.bell':
-      bell(S);
+      bell(S, id);
       break;
     case 'match.round':
-      round(S, a.k);
+      round(S, a.k, id);
       break;
     case 'match.last':
       last(S, a.k, id);

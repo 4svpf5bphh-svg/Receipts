@@ -92,6 +92,8 @@ export function grudge(S, by, on, why, n) {
 export function even(S, by, on) {
   S.receipts = S.receipts.filter((r) => !(r.by === by && r.on === on));
 }
+// How far somebody would go for somebody else, once the bell's gone.
+export const fond = (S, x, id) => S.like[x][id] + (favour(S, x, id) ? 2 : 0) - (receipt(S, x, id) ? 5 : 0);
 export const promised = (S, by, to, k) => S.promises.find((p) => p.show === S.show && p.by === by && p.to === to && (!k || p.k === k));
 // Saying that you'll lie down takes the place of anything else that the two of you had said about the finish. n is what it cost.
 export const promise = (S, by, to, k, n) => {

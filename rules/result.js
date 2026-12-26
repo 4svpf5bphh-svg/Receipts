@@ -1,7 +1,7 @@
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
-import { CAGE, seats, SHOWS, STIR, T } from './table.js';
+import { CAGE, ROPE, seats, SHOWS, STIR, T } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
 import { rival } from './booker.js';
@@ -12,9 +12,9 @@ import { pair } from './stir.js';
 
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
-export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
+export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more }) {
   const loser = winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
-  const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout };
+  const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout, ...more };
   // As it was tonight. They might have learnt a new finisher by the time anybody reads this, or lost the belt.
   res.fin = S.people[winner].slots?.fin || S.people[winner].fin || null;
   if (how === 'dq' && b.title && loser === S.champ) res.held = 1;
@@ -34,13 +34,15 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
     const other = shooter === b.a ? b.b : b.a;
     if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
     else {
-      const soft = how === 'dq' || how === 'climb'; // nobody was made to look at the lights
-      change(S, shooter, 'office', how === 'climb' ? CAGE.cross : soft ? -7 : -11);
-      change(S, shooter, 'word', soft ? -3 : -6);
-      S.people[shooter].marks.refused = S.show;
-      S.people[shooter].marks.times = (S.people[shooter].marks.times || 0) + 1;
+      const soft = ['dq', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
+      change(S, shooter, 'office', more.quiet ? ROPE.quiet : how === 'climb' || how === 'corner' ? CAGE.cross : soft ? -7 : -11);
+      if (!more.quiet) {
+        change(S, shooter, 'word', soft ? -3 : -6);
+        S.people[shooter].marks.refused = S.show;
+        S.people[shooter].marks.times = (S.people[shooter].marks.times || 0) + 1;
+      }
       if (!soft) accuse(S, shooter, 'shoot', other, 3);
-      if (how !== 'climb') grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
+      if (how !== 'climb' && how !== 'corner') grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
       if (promised(S, shooter, other, 'stay')) {
         res.lied = 1;
         change(S, shooter, 'word', -6);
@@ -55,13 +57,18 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
       res.kept = 1;
     }
   }
-  if (promised(S, b.win, b.lose, 'lie') && winner === b.win) {
+  if (promised(S, b.win, b.lose, 'lie') && winner === b.win && how !== 'tag') {
     // Gave their word that they'd lie down, and didn't.
     grudge(S, b.lose, b.win, 'lie', promised(S, b.win, b.lose, 'lie').n);
     accuse(S, b.win, 'word', b.lose, 2);
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
-  if (b.title && ['pin', 'shoot', 'climb'].includes(how) && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
+  if (b.title && ['pin', 'shoot', 'climb', 'corner'].includes(how) && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
+  // With four of them in it, the belt goes with whoever did the pinning, and only if it was the champion who got pinned.
+  if (b.title && how === 'tag') {
+    if ((b.vacant || more.on === S.champ) && more.by !== S.champ) crown(S, more.by, more.on, how, b.vacant);
+    else res.held = 1;
+  }
   S.results.push(res);
   return res;
 }

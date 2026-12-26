@@ -1,0 +1,106 @@
+// The three nights in spring when your match isn't like the others. Each has to ask you something that no other match does.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { play } from '../tools/bots.js';
+import { act } from '../rules/flow.js';
+import { endings } from '../rules/match.js';
+import { floors, sides } from '../rules/jacks.js';
+import { corners, handOdds, near } from '../rules/tag.js';
+import { dashOdds, pulls } from '../rules/rope.js';
+import { result, verdict } from '../story/after.js';
+
+const until = (show, phase, ok = () => true) => {
+  for (let seed = 1; seed < 500; seed++) {
+    let got;
+    play(seed, 'climber', { shows: 12, each: (S) => { if (!got && S.show === show && S.stage === 'match' && S.match.phase === phase && ok(S)) got = structuredClone({ ...S, trail: null }); } });
+    if (got) return got;
+  }
+  throw new Error('Never happened');
+};
+// The same moment, over and over, with different luck.
+const tries = (S, a, n = 40) => Array.from({ length: n }, (_, i) => { const c = structuredClone(S); c.rng = (c.rng + i * 7919) | 0; act(c, a); return c; });
+const said = (S) => { for (const t of [result(S, S.match.res), verdict(S.match.res)]) assert.ok(t && !/undefined|[{}]/.test(t), t); };
+
+test('with everybody round the ring, it matters which side you land on', () => {
+  const S = until(9, 'floor'), side = floors(S, 'you')[0], x = side.who[0];
+  assert.equal(S.match.sides.flat().length, new Set(S.match.sides.flat()).size);
+  assert.ok(!S.match.sides.flat().some((o) => o === 'you' || o === S.match.x));
+  const land = (like, owed) => {
+    const c = structuredClone(S);
+    c.receipts = owed ? [{ by: x, on: 'you', why: 'hurt', show: 8 }] : [];
+    c.favours = [];
+    for (const o of side.who) c.like[o].you = 0;
+    c.like[x].you = like;
+    const was = c.people.you.body, loud = c.match.meter;
+    act(c, { do: 'round', k: 0 });
+    return { body: c.people.you.body - was, loud: c.match.meter - loud, owed: c.receipts.length };
+  };
+  const friend = land(4), foe = land(-4), owed = land(0, true);
+  assert.ok(friend.body > 0 && foe.body < 0 && owed.body < foe.body);
+  assert.ok(foe.loud > friend.loud, 'the hall likes it better when they don’t like you');
+  assert.equal(owed.owed, 0, 'that was the receipt');
+});
+test('and at the end, they help whoever they like', () => {
+  const S = until(9, 'under'), k = (c) => endings(c).find((o) => o.k === 'kick').p;
+  assert.ok(!endings(S).some((o) => o.k === 'dq'), 'there’s no way out of it');
+  const c = structuredClone(until(9, 'two', (q) => q.match.booked === 'lose'));
+  c.vows = [];
+  const ending = (n) => { const d = structuredClone(c); for (const o of d.match.sides.flat()) { d.like[o].you = n; d.like[o][d.match.x] = -n; } d.receipts = []; act(d, { do: 'round', k: 'spot' }); return d; };
+  const loved = ending(5), hated = ending(-5);
+  assert.ok(sides(loved, 'you').mine > 6 && sides(hated, 'you').theirs > 6);
+  assert.ok(k(loved) > k(hated));
+});
+test('you choose a partner from another match, and the other one goes against you', () => {
+  const S = until(10, 'pick'), c = near(S, 'you');
+  assert.deepEqual(S.match.four, [c.a, c.b]);
+  act(S, { do: 'round', k: c.b });
+  assert.deepEqual([S.match.mate, S.match.foe, S.match.phase], [c.b, c.a, 'one']);
+});
+test('a partner who can’t stand you won’t take the tag', () => {
+  const S = until(10, 'corner'), p = (n) => { S.like[S.match.mate].you = n; S.receipts = []; S.favours = []; return corners(S, 'you')[0].p; };
+  assert.ok(p(5) > 0.9 && p(-5) < 0.3);
+});
+test('you can hand it over, or walk out, and it isn’t you that gets beaten', () => {
+  const S = until(10, 'under'), m = S.match.mate;
+  assert.ok(endings(S).length <= 4);
+  let handed = 0;
+  for (const c of tries(S, { do: 'last', k: 'hand' })) {
+    said(c);
+    const r = c.match.res;
+    assert.equal(r.winner, S.match.x);
+    if (r.how === 'tag') { handed++; assert.equal(r.on, m); assert.ok(c.favours.some((f) => f.from === 'you' && f.to === m) || S.favours.some((f) => f.to === 'you' && f.from === m)); }
+  }
+  assert.ok(handed && handed < 40 && handOdds(S, 'you') < 1);
+  const [c] = tries(S, { do: 'last', k: 'walk' }, 1);
+  said(c);
+  assert.ok(c.receipts.some((r) => r.by === m && r.on === 'you'));
+  assert.ok(c.charges.some((q) => q.k === 'walk'));
+  // The other two aren't given a second match.
+  act(c, { do: 'ok' });
+  assert.equal(c.results.filter((r) => r.show === 10 && [r.a, r.b].includes(m)).length, 1);
+});
+test('the belt only goes if it’s the champion who’s pinned, and it goes to whoever did it', () => {
+  const S = until(10, 'under', (q) => q.match.title && q.champ === 'you'), m = S.match.mate;
+  const [walked] = tries(S, { do: 'last', k: 'walk' }, 1), [lay] = tries(S, { do: 'last', k: 'stay' }, 1);
+  assert.equal(walked.champ, 'you');
+  assert.equal(lay.champ, S.match.x);
+  const T = until(10, 'cover', (q) => q.match.title && q.champ === q.match.x), n = T.match.mate;
+  const [gave] = tries(T, { do: 'last', k: 'hand' }, 1);
+  assert.equal(gave.champ, n);
+  assert.ok(gave.people[T.match.x].marks.rematch, 'and the old champion’s owed another go');
+  said(gave);
+  assert.ok(m);
+});
+test('on a rope, you can get ahead by force, or without anybody noticing', () => {
+  const S = until(11, 'rope', (q) => q.match.booked === 'lose' && q.match.go === 1), before = structuredClone(S);
+  assert.deepEqual(pulls(S, 'you').map((o) => o.k), ['haul', 'follow', 'cowbell']);
+  before.match.lead = 0;
+  const p = (lead, sly) => dashOdds({ ...before, match: { ...before.match, lead, sly } }, 'you');
+  assert.ok(p(2, 0) > p(0, 2) && p(0, 2) > p(0, 0) && p(0, 0) > p(-2, 0));
+  const run = (k) => { const c = structuredClone(S); act(c, { do: 'round', k }); act(c, { do: 'round', k }); return c; };
+  const U = until(11, 'under'), at = (sly) => ({ ...structuredClone(U), match: { ...structuredClone(U.match), sly, lead: 0 } });
+  const cost = (sly) => tries(at(sly), { do: 'last', k: 'kick' }).filter((c) => { said(c); return c.match.res.winner === 'you'; }).map((c) => c.people.you.marks.refused);
+  assert.ok(cost(2).length && cost(0).length);
+  assert.ok(cost(2).every((x) => x !== 11) && cost(0).every((x) => x === 11), 'it only counts as refusing if it showed');
+  assert.equal(run('follow').match.phase, run('haul').match.phase);
+});

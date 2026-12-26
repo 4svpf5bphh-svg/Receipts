@@ -26,7 +26,7 @@ import { billLabel, billSaid, billText, billWho, news, REASON, result, review, t
 import { charge, plea, ruling } from '../story/court.js';
 import { ear, tellings } from '../rules/stir.js';
 import { cameText, coming, earText, mischief, setSays, tellLabel, wayText } from '../story/stir.js';
-import { beat, ending, entrance } from '../story/match.js';
+import { askText, beat, endingText, entrance } from '../story/match.js';
 import { MOVE } from '../story/moves.js';
 import { fill } from '../story/people.js';
 import { HOME, HOME2, LEVELS, OFF, ON } from '../story/end.js';
@@ -38,6 +38,10 @@ import { hello as lamb, looked, lotText, opened, tinSays } from '../story/shop.j
 import { bedside, funeralSays, missedLabel, missedSays, outside, perk } from '../story/debts.js';
 import { royalBeats, royalLabel, royalSays } from '../story/royal.js';
 import { royalChoices } from '../rules/royal.js';
+import { ahead, cornerLabel, floorLabel, mateNote, outLabel, pullLabel, rules } from '../story/kinds.js';
+import { floors, outside as putTo } from '../rules/jacks.js';
+import { corners } from '../rules/tag.js';
+import { pulls } from '../rules/rope.js';
 import { copyText } from '../story/copy.js';
 
 const bad = /[{}]|undefined|NaN|\bnull\b|\[object|\byou (is|was|has|does|wants)\b|\bfor he\b/;
@@ -56,6 +60,7 @@ function read(S) {
   all([bedside(S), outside(S), ...perk(S)].filter(Boolean), 'debts');
   if (S.stage === 'missed') for (const k of ['who', 'ring', 'rest']) missedLabel(S, k).forEach((t) => ok(t, 'missed', 75));
   if (S.stage === 'town') {
+    if (rules(S)) ok(rules(S), 'rules', 160);
     news(S).forEach((t) => ok(t, 'news'));
     const m = memory(S, 'you');
     if (m) ok(remembers(m), 'memory', 130);
@@ -99,7 +104,11 @@ function read(S) {
   if (S.stage === 'match') {
     ok(entrance(S), 'entrance', 90);
     for (const e of S.match.log) ok(beat(S, e), 'beat ' + e.k, 150);
-    if (['cover', 'under', 'gift'].includes(S.match.phase)) for (const e of endings(S)) ending[e.k].forEach((t) => ok(fill(t, { X: S.match.x }), 'ending'));
+    if (['cover', 'under', 'gift'].includes(S.match.phase)) for (const e of endings(S)) endingText(S, e.k).forEach((t) => ok(fill(t, { X: S.match.x }), 'ending'));
+    if (['cover', 'under', 'gift'].includes(S.match.phase)) ok(fill(askText(S), { X: S.match.x }), 'ask');
+    const own = { pick: () => S.match.four.map((x) => [mateNote(S, x)]), floor: () => floors(S, 'you').map(floorLabel), corner: () => corners(S, 'you').map((o) => cornerLabel(S, o.k)), rope: () => [[ahead(S)], ...pulls(S, 'you').map((o) => pullLabel(S, o.k))] }[S.match.phase];
+    if (own) for (const l of own()) l.forEach((t) => ok(t, S.match.phase, 75));
+    if (S.match.kind === 'jacks') outLabel(S, putTo(S, 'you')).forEach((t) => ok(t, 'out', 75));
     if (S.match.res) ok(verdict(S.match.res), 'verdict');
   }
   if (S.stage === 'after') for (const e of S.log.filter((q) => q.k === 'turn')) ok(turned(e), 'turned');
