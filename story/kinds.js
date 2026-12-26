@@ -115,7 +115,7 @@ const ENDING = {
   }
 };
 export function kindEnding(S, k) {
-  if (k === 'coins' && (S.card.cage && S.match.title || ['falls', 'anywhere'].includes(S.match.kind)))
+  if (k === 'coins' && (S.card.cage && S.match.title || ['falls', 'anywhere', 'barn'].includes(S.match.kind)))
     return ['Kick out, with the coins', 'No disqualification. It’s a fight from here'];
   const o = ENDING[S.match.kind]?.[k]?.(S);
   return o && o.map((t) => f(t, S.match.x, { T: S.match.mate }));

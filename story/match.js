@@ -1,4 +1,5 @@
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { YEAR } from '../rules/table.js';
 import { SCRAP, scrapBeat } from './scrap.js';
 import { MOVE, PART } from './moves.js';
 import { MOMENT } from './moments.js';
@@ -22,7 +23,8 @@ export function beat(S, e) {
     stopped: ['Dot looks at your eyes, and then she waves her arms. It’s over.'],
     friend: [`There’s somebody at the edge of the ring. It’s ${obj(e.by)}, looking at ${e.by ? WHO[e.by].his : ''} nails. If this goes wrong, you’ve got company.`],
     collects: [`${N(e.by)}’s at the edge of the ring. ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out, quite neatly. “That’s us straight,” says ${obj(e.by)}.`],
-    thrown: ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
+    ten: ['You slip out under the bottom rope. Norris gets to ten. He gives the match to {X}.'],
+    thrown: S.show === YEAR ? ['You hit Norris with a chair. He calls for the bell. You’ve lost the match and the belt.'] : ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
     unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],
     moment: [MOMENT[e.id]?.t], answer: [MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]],
     ...(S.match.where ? {
@@ -57,7 +59,8 @@ export const ending = {
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
 // The words on the button, and what it says above them. Some matches have their own.
-export const endingText = (S, k) => kindEnding(S, k) || ending[k];
+export const endingText = (S, k) => k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
+  : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : kindEnding(S, k) || ending[k];
 export const askText = (S) => (ASK[S.match.kind] || ask)[S.match.phase];
 const ask = {
   cover: 'You’re booked to win. {He}’s on {his} back.', under: 'You’re booked to lose. {He}’s covering you.', gift: 'You’re booked to lose. {He}’s letting you win.'

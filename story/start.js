@@ -31,6 +31,8 @@ export const lines = (town, tour) => tour === 4 ? AUTUMN[town] : tour === 3 ? JU
 // What they remember about the last time that you were here.
 export function remembers({ r, n, thrown }) {
   const when = 'in ' + SHOWS[r.show - 1].date.split(' ').at(-1), x = obj(r.a === 'you' ? r.b : r.a);
+  if (r.where) return `They still point out the spot where you and ${x} finished ${when}. They’ll start ${n > 0 ? 'loud' : 'quiet'}.`;
+  if (r.pins) return `They remember every fall against ${x} ${when}. They’ll start ${n > 0 ? 'loud' : 'quiet'}.`;
   if (thrown) return n > 0 ? `They threw you out of here ${when}, and they’ve been looking forward to booing you. It’ll be loud.` : `They saw you thrown out ${when}, and they haven’t forgiven you. It’ll start quietly.`;
   if (n >= 3) return `They’re still talking about you and ${x} ${when}. It’ll be loud before you start.`;
   return n > 0 ? `They remember you and ${x} ${when}. It’ll help a bit.` : `They remember you and ${x} ${when}. Somebody’s brought a book. It’ll start quietly.`;

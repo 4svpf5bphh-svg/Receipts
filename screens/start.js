@@ -39,7 +39,7 @@ function how() {
     '<b>Keeping it.</b> Being champion wears you out. If you can’t make it to the ring, they take the belt off you.'
   ])}</div>` + btn('back', 'Right'), { back: title }, 'full');
 }
-function begin() {
+export function begin() {
   c = { seed: newSeed(), side: null, burden: null, agenda: null };
   side();
 }

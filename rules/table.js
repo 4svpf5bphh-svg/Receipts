@@ -70,9 +70,9 @@ export const T = {
   known: 110, // how fast a crowd that loves you gets harder to impress
   expect: 22, // and how fast it starts to want better matches out of you
   ready: 9, // how much harder it is to win a real fight, each time that you've started one this tour
-  want: [0.24, 0.5, 0.53, 0.32], // how likely he is to want one anyway
-  hungry: [0, 8, 6, 27], // and how much more the others want it, as the year goes on
-  bored: [0.07, 0.11, 0.12, 0.13], // how much likelier the booker is to want a new champion, each show, in each tour
+  want: [0.24, 0.5, 0.53, 0.18], // how likely he is to want one anyway
+  hungry: [0, 8, 6, 30], // and how much more the others want it, as the year goes on
+  bored: [0.07, 0.11, 0.12, 0.04], // how much likelier the booker is to want a new champion, each show, in each tour
   fade: { over: [40, 0.5], office: [45, 0.5], word: [40, 0.35] }, // what seven weeks off does: where it drifts to, and how far
   taste: 1.5,
   seen: [1, 0.7, 0.45],
@@ -140,3 +140,5 @@ export const BARN = {
 };
 export const THREE = { pair: 0.32, like: 0.07, deal: 0.7, save: 0.95, steal: 0.68, reach: 0.35,
   break: 0.17, edge: 0.13, tired: 6, noise: 12, rush: 0.11 };
+export const SCOUT = { over: 82, stars: 5, need: 3 };
+export const EVE = { leave: 0.18, page: 4 };

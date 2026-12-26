@@ -2,7 +2,7 @@
 import { grantOdds } from './apollo.js';
 import { BASICS, MOVES, SLOTS } from './moves.js';
 import { climbOdds, roofless, shut, weight } from './special.js';
-import { T, tourOf } from './table.js';
+import { T, YEAR, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { dashOdds } from './rope.js';
 import { handOdds } from './tag.js';
@@ -32,5 +32,6 @@ export function endings(S, id = 'you') {
   if (p.items.coins) list.push({ k: 'coins', p: fightOdds(S, 18) });
   if (p.items.razor) list.push({ k: 'bleed' });
   if (champ && !shut(S, m.title) && !['jacks', 'anywhere', 'falls', 'barn', 'triple'].includes(m.kind)) list.push({ k: 'dq', p: SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
+  if (m.title && S.show === YEAR) list.push({ k: 'count' });
   return list;
 }

@@ -75,7 +75,7 @@ function walkOut(S) {
   });
 }
 // What gets shouted when it's over.
-const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!'; };
+const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'count' ? 'Ten!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!'; };
 // If that was the end of it, nobody's told how it came out until it's been counted.
 async function act(S, a) {
   const from = S.match.log.length, before = bars(S), sure = ['stay', 'bleed', 'take', 'refuse', 'give'].includes(a.k);

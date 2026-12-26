@@ -93,6 +93,10 @@ export function last(S, k, id) {
     hurtMe(S, 'knees');
     return end(S, { winner: x, how: 'climb', shooter: id });
   }
+  if (k === 'count') {
+    add(S, 'ten');
+    return end(S, { winner: x, how: 'count', shooter: id });
+  }
   if (k === 'dq') {
     // He has to see it.
     if (chance(S, SEES[S.card.ref])) {

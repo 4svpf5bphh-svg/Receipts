@@ -51,5 +51,5 @@ export function scrapLabel(S, o) {
   if (k === 'save') return ['Break it up', `${per(p)} you get there. It’ll hurt`];
   if (k === 'wait') return ['Catch your breath', `${per(p)} that ${obj(m.third)} gets out alone`];
   if (k === 'booked') return ['As booked', booked(m) + '. Somebody could still get a hand in'];
-  return [`Throw ${obj(k === m.x ? m.third : m.x)} out`, `${per(p)} to pin ${obj(k)}. The booker wants a particular fall`];
+  return [`Throw ${obj(k === m.x ? m.third : m.x)} out`, `${per(p)} to pin ${obj(k)}. Change the finish and you’ll answer for it`];
 }

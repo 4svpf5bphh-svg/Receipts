@@ -47,7 +47,8 @@ const LOST = {
 };
 export function threatSays(S, s) {
   const [t, after] = (s.what === 'warn' ? WARN : LOST)[S.burden];
-  return [t, s.big && s.what === 'lost' && S.burden === 'pills' ? 'Seven weeks won’t be long enough. You’ll miss the first show of the next tour. You still owe him half of it.' : after];
+  if (S.show === SHOWS.length && s.what === 'lost' && S.burden === 'pills') return [t, 'You still owe him half of it.'];
+  return [t, s.big && s.what === 'lost' && S.burden === 'pills' ? 'The break won’t be long enough. You’ll miss the first show of the next tour. You still owe him half of it.' : after];
 }
 export const FUNERAL = {
   h: 'It’s on the same night as the show', t: 'They’ve asked you to help carry him. It’s at two o’clock, and it’s four hours each way.',

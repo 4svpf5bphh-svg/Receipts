@@ -84,6 +84,7 @@ export function book(S) {
   top.forEach(take);
   if (title) for (const id of top) if (id !== S.champ) {
     S.people[id].marks.shot = S.show;
+    if (S.people[id].marks.said === S.champ && S.champ) S.log.push({ show: S.show, k: 'keptWord', by: S.champ, to: id });
     delete S.people[id].marks.said;
     delete S.people[id].marks.royal;
     delete S.people[id].marks.pinned;

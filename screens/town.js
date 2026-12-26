@@ -1,7 +1,7 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
 import { booked, pact, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
-import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { YEAR, SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { memory, onTour } from '../rules/tours.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { replies } from '../rules/approach.js';
@@ -41,6 +41,7 @@ stages.town = (S) => {
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
+    S.show === YEAR && ['One fall for the belt. Tonight it changes hands on a count out or a disqualification too.'],
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
     boutOf(S, 'you').win === 'apollo' && [friends],

@@ -1,5 +1,6 @@
 // The last page of the night: who you've got next, what's between you, and what it does to the year.
 // It never says what they mean to do about it, unless somebody in the car told you.
+import { clinched, order } from '../rules/year.js';
 import { boutOf, met, place, reason, rival } from '../rules/booker.js';
 import { scores, SHOWS, tourOf, YEAR } from '../rules/table.js';
 import { cap, fill, N, num, obj, WHO } from './people.js';
@@ -75,6 +76,9 @@ export const tally = (S) => {
 // For the envelope, after every show. Nobody has to go and look at the board.
 export function raceSays(S) {
   const { me, best, top } = standings(S), gap = me - top, left = YEAR - S.show;
+  if (!left) return order(S)[0] === 'you' ? 'You’ve won the year.' : N(order(S)[0]) + ' has won the year.';
+  const safe = clinched(S, left);
+  if (safe) return safe === 'you' ? 'The year’s yours. Nobody can catch you. There’s still the belt at midnight, your aim and the man in the balcony.' : `${N(safe)} has won the year. Nobody can catch ${WHO[safe].him}.`;
   if (S.champ === 'you') return gap > 0 ? `You’re leading the year by ${nights(gap)}.` : gap === 0 ? 'You’re level. Keep the belt one more night, and you’re in front.' : `You’re ${nights(-gap)} behind. Keep the belt for ${num(1 - gap)} more, and you’re in front.`;
   if (gap > 0) return `You’re leading the year by ${nights(gap)}, and you haven’t got the belt.${S.champ === best ? ` ${cap(WHO[best].he)}’s got it, and ${WHO[best].he}’s catching you up.` : ''}`;
   if (gap === 0) return me ? `You’re level${S.champ === best ? `, and ${WHO[best].he}’s got the belt` : S.champ ? ', and somebody else has got the belt' : ', and the belt’s vacant'}.` : 'Nobody’s in front yet.';
@@ -108,7 +112,7 @@ const LINE = {
 const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 export function lineSays(S) {
   const b = boutOf(S, 'you'), n = place(S, 'you');
-  if (!b || b.title || n < 1) return '';
+  if (!b || b.title || b.third || S.show === YEAR || n < 1) return '';
   return (LINE[reason(S, 'you')] || (n < 4 ? 'You’re {n} in line for the belt. Win this, and you’ll be nearer.' : 'You’re {n} in line for the belt.')).replace('{n}', n === S.line.length ? 'last' : PLACES[n]);
 }
 // Somebody wants a word when you get there. It says who, and it doesn't quite say why.

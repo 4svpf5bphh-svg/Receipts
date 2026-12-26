@@ -2,7 +2,7 @@
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
-import { CAGE, FALLS, ROPE, seats, SHOWS, STIR, T } from './table.js';
+import { YEAR, EVE, CAGE, FALLS, ROPE, seats, SHOWS, STIR, T } from './table.js';
 import { MOVES } from './moves.js';
 import { STRAIN, TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm, wrestleHurt } from './state.js';
@@ -33,7 +33,8 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
   }
   // As it was tonight. They might have learnt a new finisher by the time anybody reads this, or lost the belt.
   res.fin = S.people[winner].slots?.fin || S.people[winner].fin || null;
-  if (how === 'dq' && b.title && loser === S.champ) res.held = 1;
+  const penalty = ['dq', 'count'].includes(how);
+  if (penalty && S.show !== YEAR && b.title && loser === S.champ) res.held = 1;
   for (const id of [b.a, b.b, b.third].filter(Boolean)) {
     const mine = id === 'you', p = S.people[id];
     let over = ((stars - 2.4 - (mine ? Math.max(0, p.over - 45) / T.expect : 0)) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
@@ -50,15 +51,15 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
     const other = b.third ? (shooter === b.win ? b.lose : b.win) : shooter === b.a ? b.b : b.a;
     if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
     else {
-      const soft = ['dq', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
+      const soft = ['dq', 'count', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
       change(S, shooter, 'office', more.quiet ? ROPE.quiet : how === 'climb' || how === 'corner' ? CAGE.cross : soft ? -7 : -11);
       if (!more.quiet) {
         change(S, shooter, 'word', soft ? -3 : -6);
         S.people[shooter].marks.refused = S.show;
         S.people[shooter].marks.times = (S.people[shooter].marks.times || 0) + 1;
       }
-      if (!soft) accuse(S, shooter, 'shoot', other, 3);
-      if (!(other === 'apollo' && winner === shooter && more.hands?.length) && how !== 'climb' && how !== 'corner') grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
+      if (!soft) accuse(S, shooter, b.third ? 'wrongFall' : 'shoot', other, 3);
+      if (!(other === 'apollo' && winner === shooter && more.hands?.length) && how !== 'climb' && how !== 'corner') grudge(S, other, shooter, penalty ? 'dq' : 'shoot');
       if (promised(S, shooter, other, 'stay')) {
         res.lied = 1;
         change(S, shooter, 'word', -6);
@@ -80,7 +81,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
   if (b.title && how === 'stop' && S.champ === loser) res.dethroned = true;
-  if (b.title && ['pin', 'shoot', 'climb', 'corner', 'stop'].includes(how) && winner !== S.champ) crown(S, winner, S.champ || loser, how, b.vacant);
+  if (b.title && (!penalty || S.show === YEAR) && winner !== S.champ) crown(S, winner, S.champ || loser, how, b.vacant);
   // The champion's shoulders were down, and it wasn't for the belt. With four of them in it, it might not be the two who were booked.
   const [by, on] = how === 'tag' ? [more.by, more.on] : ['pin', 'shoot'].includes(how) ? [winner, loser] : [];
   if (!b.title && on && on === S.champ) {
@@ -118,6 +119,7 @@ export function simulate(S, b) {
     const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
   } else if (b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+  if (S.show === YEAR && b.title && r.how === 'pin' && !r.gave && chance(S, EVE.leave)) r.how = 'count';
   if (b.title && S.card.falls) {
     const other = rival(b, r.winner);
     r.kind = 'falls';

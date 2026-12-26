@@ -8,4 +8,4 @@ export function warning(p) {
 }
 export const sit = S => ['Sit this one out', S.champ === 'you' ? 'You’ll lose the belt and tonight’s pay' : 'No pay. The crowd forgets you a little'];
 export const permanent = p => Object.keys(p.lasting || {}).map(k =>
-  `Your ${PART[k]} will hurt all year. Moves that use ${k === 'knees' ? 'them' : 'it'} get less noise and can go wrong.${p.treated === k ? ' The exercises help.' : ''}`);
+  `Your ${PART[k]} still hurt${k === 'knees' ? '' : 's'}. Moves that use ${k === 'knees' ? 'them' : 'it'} get less noise and can go wrong.${p.treated === k ? ' The exercises help.' : ''}`);

@@ -102,6 +102,7 @@ export function play(seed, kind, more = {}) {
   return S;
   function answer(S) {
     const p = me(S);
+    if (S.stage === 'offer' && S.year.offer === 'you') return { do: 'sign' };
     if (S.said) return { do: 'ok' };
     if (S.stage === 'end') return { do: 'on' };
     if (S.stage === 'home') {
