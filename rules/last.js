@@ -6,8 +6,8 @@ import { add, noDQ, end, hurtMe } from './match.js';
 import { climbOdds } from './special.js';
 import { dash, ROPED } from './rope.js';
 import { handOver, trust, walkOut } from './tag.js';
-import { CAGE, COUNT } from './table.js';
-import { both, change, log, oweFavour, promised, warm } from './state.js';
+import { DIRT, CAGE, COUNT } from './table.js';
+import { accuse, both, change, log, oweFavour, promised, warm } from './state.js';
 
 export function last(S, k, id) {
   const m = S.match, x = m.x, p = S.people[id], say = (e) => add(S, (m.kind === 'rope' && ROPED[e]) || e);
@@ -112,7 +112,8 @@ export function last(S, k, id) {
   if (k === 'coins') {
     delete p.items.coins;
     add(S, 'coins');
-    if (!noDQ(S) && S.bribe !== id && chance(S, m.title && S.card.guest ? eye(S) : { norris: 0.45, dot: 0.2, teddy: 0.05 }[S.card.ref])) {
+    if (!noDQ(S) && S.bribe !== id && chance(S, m.title && S.card.guest ? eye(S) : DIRT.coins[S.card.ref])) {
+      accuse(S, id, 'coins', x, 2);
       add(S, 'caught');
       return end(S, { winner: x, how: 'dq', shooter: id });
     }

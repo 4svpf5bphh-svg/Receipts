@@ -1,10 +1,11 @@
 // Everything before the bell that isn't talking to a wrestler: the booker, the microphone, the referee, the cupboard and the fire door.
-import { chance, clamp, roll } from './dice.js';
+import { chanceOfFinish } from './dirt.js';
+import { chance, roll } from './dice.js';
 import { MOVES } from './moves.js';
 import { PLAYER, T } from './table.js';
 import { GOODS, stock } from './shop.js';
 import { take } from './lots.js';
-import { accuse, change, heal, even, log, me, settled, warm } from './state.js';
+import { accuse, change, even, log, me, settled, warm } from './state.js';
 import { boutOf, flip, place, rival } from './booker.js';
 import { plan } from '../seats/mind.js';
 
@@ -15,7 +16,7 @@ export function bookerOffers(S) {
   const list = [];
   if (S.champ !== 'you') list.push({ k: 'belt', n: place(S, 'you'), off: !!did.belt, hot: !did.belt && place(S, 'you') <= 3 ? 1 : 0 });
   if (!b.contract && b.lose === 'you' && !settled(S, b)) {
-    if (p.items.watch) list.push({ k: 'watch', hot: 1 });
+    if (p.items.watch) list.push({ k: 'watch', hot: 1, p: chanceOfFinish(S, b, PLAYER, true) });
     else if (!b.asked) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
   }
   if (p.items.cigars) list.push({ k: 'cigars', n: p.marks.smoked || 0, hot: p.marks.smoked ? 0 : 1 });
@@ -27,10 +28,7 @@ function finishOdds(S, b) {
   const p = finishChance(S, b);
   return p > 0.6 ? 'yes' : p > 0.35 ? 'maybe' : p > 0.15 ? 'doubt' : 'no';
 }
-function finishChance(S, b) {
-  const p = me(S), o = S.people[rival(b, 'you')];
-  return clamp(0.32 + (p.office - 45) / 70 + (p.over - o.over) / 90 - (b.title ? 0.22 : 0) - (p.marks.given || 0) * 0.3, 0.03, 0.85);
-}
+const finishChance = (S, b) => chanceOfFinish(S, b, PLAYER);
 export function booker(S, k) {
   const p = me(S), b = boutOf(S, 'you');
   if (bookerOffers(S).find((o) => o.k === k)?.off) throw new Error('He’s heard that once tonight');
@@ -48,10 +46,10 @@ export function booker(S, k) {
   if (k === 'finish' || k === 'watch') {
     b.asked = 1;
     if (k === 'watch') take(p, 'watch');
-    if (k === 'watch' || chance(S, finishChance(S, b))) {
+    if (chance(S, chanceOfFinish(S, b, PLAYER, k === 'watch'))) {
       flip(b);
       S.promises = S.promises.filter((q) => q.show !== S.show || q.k === 'clean' || ![b.a, b.b].includes(q.by)); // it's all off
-      if (k === 'finish') p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
+      p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
       // They had one plan, and now they've got to make another.
       const old = S.plans;
       plan(S);
@@ -146,10 +144,9 @@ export function referee(S) {
 }
 export function buy(S, item) {
   const p = me(S), g = GOODS[item];
-  if (!g || p.cash < g.price || p.items[item] || p[item] || !stock(S).includes(item)) return false;
+  if (!g || item === 'strap' && p.strapped === S.show || p.cash < g.price || p.items[item] || p[item] || !stock(S).includes(item)) return false;
   change(S, 'you', 'cash', -g.price);
   if (item === 'strap') {
-    heal(p, 1);
     change(S, 'you', 'body', 6);
     p.strapped = S.show;
   } else if (item === 'dog') p.dog = S.show;

@@ -154,3 +154,7 @@ export const GUEST = {
   stake: 6, aim: 4, friend: 0.08, ask: 0.6, tell: 0.6, help: 0.68, reach: 0.8,
   speed: 0.75, office: -14, word: -6, hearing: 0.7, pull: 6, eye: 0.8, neutral: 0.3
 };
+export const DIRT = {
+  report: 14, letter: 24, watch: 0.4, strap: 12, room: 0.4, write: 0.32, runaway: 0.8, near: 2,
+  price: [1, 1.2, 1.8, 2], coins: { norris: 0.45, dot: 0.2, teddy: 0.05 }
+};

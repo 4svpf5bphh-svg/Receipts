@@ -2,6 +2,7 @@
 import { N, fill, he, names, obj, turn } from './people.js';
 
 const CHARGE = {
+  coins: ['a loaded fist', 'The referee found the coins. {T} wants the room to know.'],
   count: ['a crooked referee', '{T} says {X} took sides in the main event.'],
   wrongFall: ['changing the finish', '{X} took a pin the booker hadn’t asked for. {T} saw it.'],
   shoot: ['going into business for {himself}', '{X} was told to lose to {T}, and wouldn’t lie down.'], word: ['a broken word', '{X} promised {T} something, and did the other thing.'], reckless: ['hurting somebody', '{T} got hurt, and {X} was the one who was meant to be careful.'],

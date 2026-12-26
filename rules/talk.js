@@ -1,3 +1,4 @@
+import { advantage, file, usePaper } from './dirt.js';
 import { askCount } from './guest.js';
 import { due, chasing, complain } from './chase.js';
 import { askHelp, available, willing } from './apollo.js';
@@ -69,7 +70,9 @@ export function offers(S, x, id = 'you') {
   if (favour(S, x, 'you')) money.push({ k: 'callin', hot: 1 });
   if (S.people[x].cash < 25 && !owesMe && !iOwe) money.push({ k: 'lend', n: T.borrow, off: p.cash < T.borrow, hot: 1 });
   if (!iOwe) money.push({ ...talkable('borrow'), n: T.borrow });
-  if (p.items.photo && !shown(S, x)) money.unshift({ k: 'photo', hot: 1 });
+  if (advantage(S, id, x)) money.unshift({ k: 'report' });
+  if (file(S, id, x, 'letter')) money.unshift({ k: 'letter' }, { k: 'tell' });
+  if ((p.items.photo || file(S, id, x, 'photo')) && !shown(S, x)) money.unshift({ k: 'photo', hot: 1 });
   if (p.items.cigars) money.push({ k: 'gift' });
   if (!money.length) money.push({ k: 'owe', off: true });
   return { hang, business: business.slice(0, 3).map(o => o.blocked ? { ...o, off: true, odds: 'no' } : o), stir: stir.slice(0, 3), money: money.slice(0, 3) };
@@ -136,6 +139,10 @@ export function talk(S, x, k, id = 'you') {
     log(S, { k: yes ? 'deal' : 'refused', a: 'you', b: x, what: key });
     return yes;
   };
+  if (['letter', 'report', 'tell'].includes(k)) {
+    usePaper(S, id, x, k);
+    return said('paper');
+  }
   if (k === 'count' && offers(S, x, id).business.some(o => o.k === k)) {
     S.did.count = true;
     return said('count', { good: askCount(S, id) });

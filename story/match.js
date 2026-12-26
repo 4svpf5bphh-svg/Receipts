@@ -64,7 +64,7 @@ export const ending = {
   cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],
   give: ['Pull {him} on top', 'Let {him} win. The booker won’t like it'], take: ['Cover {him}', 'You win one that you were booked to lose'],
   refuse: ['Shake your head', 'Lose, the way it was booked'], stay: ['Stay down', 'As booked. The booker remembers it'],
-  kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'They’ll help, if the referee doesn’t see'],
+  kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'Norris finds them nearly half the time. Teddy hardly ever. Risk court'],
   climb: ['Get up, and climb out', 'You’d win without beating {him}. Fall, and it’s your knees'],
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'If it’s seen, you lose the match and keep the belt']
 };

@@ -73,7 +73,7 @@ export function add(S, k, more = {}) {
 }
 // How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
 function danger(S, mv) {
-  const id = 'you', p = S.people[id], hurt = !!mv.part && isHurt(S, id, mv.part);
+  const id = 'you', p = S.people[id], hurt = p.strapped !== S.show && !!mv.part && isHurt(S, id, mv.part);
   const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
   return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + T.lasting.risk * (p.treated === mv.part ? 0.5 : 1)) : risk, less: hurt && (p.lasting?.[mv.part] || !p.pilled && !numb(S, id)) ? T.lasting.less : 1 };
 }

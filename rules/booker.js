@@ -1,5 +1,6 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
+import { barred } from './dirt.js';
 import { stripes } from './guest.js';
 import { enemy } from './quit.js';
 import { field } from './chase.js';
@@ -34,6 +35,7 @@ export function standing(S, id) {
 // Why somebody is as high as they are, for the board.
 export function reason(S, id) {
   const p = S.people[id], m = p.marks;
+  if (barred(S, id)) return 'report';
   if (hasRoyal(S, id)) return 'royal';
   if (m.refused && S.show - m.refused <= 2) return 'refused';
   if (S.race?.hot.includes(id)) return 'chase';
@@ -72,7 +74,7 @@ export function book(S) {
   const take = (x) => free.splice(free.indexOf(x), 1);
   // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
   const set = S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
-  const line = S.line.filter((l) => free.includes(l.id) && !(q && !forBelt && q.includes(l.id)));
+  const line = S.line.filter((l) => free.includes(l.id) && !barred(S, l.id) && !(q && !forBelt && q.includes(l.id)));
   if (S.finalist) line.sort((a, b) => Number(b.id === S.finalist) - Number(a.id === S.finalist));
   let top;
   const vacant = !free.includes(S.champ), title = vacant || !tagNight(S.show);

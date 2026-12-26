@@ -1,4 +1,5 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
+import { interested, price } from '../rules/dirt.js';
 import { holds } from '../rules/quit.js';
 import { fightOdds } from '../rules/endings.js';
 import { options } from '../rules/scrap.js';
@@ -127,10 +128,10 @@ export function play(seed, kind, more = {}) {
         if (p.cash >= GOODS[it].price && !p.items[it] && !p[it]) return { do: 'buy', item: it };
       }
       // An envelope for Mrs Lamb, once a night. Everybody but the one who does nothing.
-      if (S.lot && S.champ !== 'you' && kind !== 'idle' && !more.skint && !(more.not || []).includes(S.lot.k) && asked !== S.show) {
+      if (S.lot && interested(S, 'you', S.lot.who) && kind !== 'idle' && !more.skint && !(more.not || []).includes(S.lot.k) && asked !== S.show) {
         asked = S.show;
         const due = S.bills.filter((b) => b.due <= S.show + 1).reduce((n, b) => n + b.n, 0), max = random ? most(S, 'you') : most(S, 'you') - due / 2 - 10;
-        const n = Math.min(Math.round(random ? S.lot.min + r() * 40 : LOTS[S.lot.k].worth * (more.keen || 1) * (0.85 + r() * 0.6)), Math.floor(max));
+        const n = Math.min(Math.round(random ? S.lot.min + r() * 40 : LOTS[S.lot.k].worth * price(S) * (more.keen || 1) * (0.85 + r() * 0.6)), Math.floor(max));
         if (n >= S.lot.min && (!random || r() < 0.6)) return { do: 'bid', n };
       }
       if (p.items.coach && !S.coach && (random ? r() < 0.2 : S.card.bouts.at(-1).a === 'you' || S.card.bouts.at(-1).b === 'you' || S.card.scout)) return { do: 'coach' };

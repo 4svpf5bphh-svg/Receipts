@@ -1,19 +1,28 @@
 // Mrs Lamb's tin: what she's got, what she says about it, and who went home with it. {X} is whoever won it, and {T} is whoever it happened to.
+import { BIG } from './company.js';
+import { poss } from './people.js';
 import { MOVES } from '../rules/moves.js';
 import { and, fill, N, names, obj, turn, WHO } from './people.js';
 import { MOVE, PART } from './moves.js';
 import { STYLE } from './start.js';
 
-export const LAMB = ['Mrs Lamb runs the raffle. This isn’t the raffle.', '“I don’t know where it came from,” says Mrs Lamb. “And nor do you.”', 'Mrs Lamb’s knitting. The tin’s on her knee, underneath it.', '“I never look,” says Mrs Lamb. She has a look round, to see who heard.', 'Mrs Lamb has saved you a chair. She’s saved everybody the same chair.'];
+export const LAMB = ['Mrs Lamb’s sewn their gear for thirty years. She keeps the offcuts. And the letters.', '“I don’t know where it came from,” says Mrs Lamb. “And nor do you.”', 'Mrs Lamb’s knitting. The tin’s on her knee, underneath it.', '“I never look,” says Mrs Lamb. She has a look round, to see who heard.', 'Mrs Lamb has saved you a chair. She’s saved everybody the same chair.'];
 export const RULE = 'This is only here tonight. Put your money in an envelope. She opens them all after the last match, and the most gets it. If it isn’t you, you get your money back.';
-export const ENOUGH = ['“You’ve got enough,” says Mrs Lamb. She means the belt. She shuts the tin.', 'The champion doesn’t get an envelope. It’s her rule. Nobody has ever asked what the others are.'];
+export const ENOUGH = ['“You’re due outside,” says Mrs Lamb. “Hands to shake. Pictures with the belt.”', 'The champion only gets an envelope when it’s about them.'];
 const what = {
-  watch: ['A gold watch', 'The booker’s always wanted one. Give it to him on a night when you’re booked to lose, and you’ll be booked to win. No questions', 'watch'],
+  watch: ['A gold watch', 'The booker’s always wanted one. It improves your chance of changing the finish. He still goes by what he thinks of you', 'watch'],
   photo: ['An embarrassing photograph', 'Two people, one motel room and no faces. Everybody thinks it’s them. Show it to one wrestler, and they’ll say yes to the next big thing that you ask, and mean it', 'photo'],
   coach: ['A coachload of fans', 'Fifty-three of them, and a driver. Use it on any night: you go up 6 Over, and they’re shouting for you before you’ve done anything', 'coach']
 };
 // [what it is, what it does, its picture]
 export function lotText(S, l) {
+  const whose = poss(l.who || 'you').replace(/^./, c => c.toUpperCase());
+  const bury = l.who === 'you' ? 'It’s about you. Buy it and it goes in the stove' : '';
+  if (l.k === 'report') return [whose + ' doctor’s report', bury || `The ${PART[l.part] || 'back'}. Better odds in a fight. Or show the booker. No main event till it heals`, 'letter'];
+  if (l.k === 'letter') return [whose + ' letter to ' + BIG.short, bury || 'Looking for a job. Show the booker to cost them Office or tell them for a favour', 'letter'];
+  if (l.k === 'page') return [whose + ' own words', bury || `What went to the booker about ${obj(l.on)}. Take it to ${obj(l.on)} under Stir It Up`, 'receipt'];
+  if (l.k === 'photo' && l.who) return ['A photograph of ' + obj(l.who), bury || 'Leaving the wrong motel room. One big thing. That person alone will agree and stick to it', 'photo'];
+  if (l.k === 'bill' && bury) return ['Your bar bill', bury, 'receipt'];
   if (l.k === 'bill') return [`${N(l.who)}’s bar bill`, fill('Pay it off, and {he} owes you ${n} instead. {He} might even pay it', { X: l.who, n: l.n }), 'receipt'];
   if (l.k === 'lesson') {
     const m = MOVES[l.move];
@@ -30,13 +39,25 @@ const THEIRS = {
   watch: '{He} hasn’t got a use for it until {he}’s booked to lose.', photo: '{He} has shown it to {T}. {T} owes {him} one now.', bill: '{T} owes {him} ${n} now.',
   coach: 'There’ll be a lot of people shouting for {him} next time.', lesson: 'You’ve missed your chance to learn it.'
 };
-const SHORT = { watch: 'the gold watch', photo: 'the photograph', bill: 'the bill', coach: 'the coach', lesson: 'the lesson' };
+const SHORT = { page: 'the page', report: 'the report', letter: 'the letter', watch: 'the gold watch', photo: 'the photograph', bill: 'the bill', coach: 'the coach', lesson: 'the lesson' };
 // After the last match. Everybody's envelope gets read out, and that's how you find out what it was worth to them.
 export function opened(S) {
   const s = S.sold, mine = s?.bids.find(([x]) => x === 'you');
   if (!s) return null;
   if (!s.to) return { bids: '', h: `Nobody wanted ${SHORT[s.k]}`, t: 'Mrs Lamb puts it back in her bag. It’ll turn up somewhere.' };
   const f = (t) => fill(t.replaceAll('{t}', s.who || s.on ? WHO[s.who || s.on].him : ''), { X: s.to, T: s.who || s.on, n: s.n }).replace(/^./, (c) => c.toUpperCase());
+  if (s.who) {
+    const mineWon = s.to === 'you', about = obj(s.who);
+    const what = {
+      photo: mineWon ? 'Show it to ' + about + ' under Money & Favours.' : N(s.to) + ' showed the photograph to ' + about + '. One favour due.',
+      letter: mineWon ? 'See ' + about + ' under Money & Favours.' : 'The booker has read it. Office down for ' + about + '.',
+      bill: N(s.who) + (s.who === 'you' ? ' owe ' : ' owes ') + obj(s.to) + ' $' + s.n + '.',
+      report: mineWon ? 'You know where it hurts. See ' + about + ' to show the booker.' : N(s.to) + ' knows where it hurts.',
+      page: mineWon && s.on !== 'you' ? 'Tell ' + obj(s.on) + ' under Stir It Up.' : 'Word has reached ' + obj(s.on) + '.'
+    };
+    return { bids: and(s.bids.map(([x, n]) => N(x) + ' $' + n)) + '.', h: N(s.to) + ' bought ' + SHORT[s.k],
+      t: (s.to === s.who ? 'Mrs Lamb puts it in the stove.' : what[s.k]) + (mine && !mineWon ? ' You’ve had your envelope back.' : '') };
+  }
   const won = s.to === 'you', t = won ? (s.k === 'lesson' ? MOVE[s.move].lesson : f(YOURS[s.k])) : s.on === 'you' ? f('{He} shows it to you. It’s a motel room, and there are no faces. It could be you. You owe {him} one.') : s.who === s.to ? f('{He} has bought {his} own bar bill.') : f(THEIRS[s.k]);
   return { bids: `${and(s.bids.map(([x, n], i) => `${i ? obj(x) : N(x)} $${n}`))}.`, h: `${won ? 'You’ve' : N(s.to) + '’s'} got ${SHORT[s.k]}`, t: t + (mine && !won ? ' You’ve had your envelope back.' : '') };
 }

@@ -1,3 +1,4 @@
+import { lotText } from '../story/shop.js';
 import { marks } from './year.js';
 import { permanent } from '../story/injury.js';
 // Everything about you: what the scores mean, what you know, who you owe, and what you came for.
@@ -36,6 +37,7 @@ export function you(again) {
     return `<div><p class="lab">${SLOT[s]}</p><div class="list">${own.map((m) => row('swap', MOVE[m].n, [STYLE[MOVES[m].style].word, p.lasting?.[MOVES[m].part] ? 'Hard on your injured ' + PART[MOVES[m].part] : risk(MOVES[m])].filter(Boolean).join('. '), m, { hot: choose && p.slots[s] === m, off: !can || !choose || p.slots[s] === m, end: choose && p.slots[s] === m ? 'Using' : '' })).join('')}</div></div>`;
   }).join('');
   const [t, d] = aim(p.agenda), items = Object.keys(p.items).map((k) => GOOD[k][0]), l = owed(S);
+  for (const q of p.papers || []) items.push(lotText(S, q)[0]);
   draw(back('Back', 'shut') + `<h2>${cap(S.name)}</h2><p class="dim">${p.side === 'heel' ? 'A heel. They boo you' : 'A babyface. They cheer you'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p>` +
     `<div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p></div>` +
     (S.show >= 19 ? marks(S) : '') +

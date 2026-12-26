@@ -1,4 +1,6 @@
 // After the bell: getting paid, the people you owe, where you sleep, who you ride with, and what happens on the way.
+import { papers } from './dirt.js';
+import { DIRT } from './table.js';
 import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
 import { npcs, SHOWS, T } from './table.js';
 import { dueBack, fits, road, short } from './later.js';
@@ -33,7 +35,7 @@ export function openNight(S) {
 // How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
 export function wakeUp(S, k) {
   const p = me(S), pill = p.pilled ? T.pill.after - p.pills * 5 : 0, c = (n) => clamp(n, 0, 100), more = bedtime(p, k);
-  return { body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill), burn: c(c(c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
+  return { body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill - (p.strapped === S.show ? DIRT.strap : 0)), burn: c(c(c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
 }
 // A night at the bar is less of a rest when you can't have what everybody else is having.
 const easeOf = (S, k) => (k === 'bar' && S.burden === 'drink' && !lost(S, 'you', 'drink') ? T.sober : T.ease[k]);
@@ -45,6 +47,7 @@ export function sleep(S, k) {
   const more = bedtime(p, k), extra = nightly(S, 'you');
   change(S, 'you', 'body', T.heal[k] + more.heal + extra.body);
   change(S, 'you', 'burn', easeOf(S, k) + more.ease + extra.burn);
+  if (p.strapped === S.show) change(S, n.id, 'body', -DIRT.strap);
   if (more.own === 'blanket') take(p, 'blanket');
   n.snug = more.own;
   p.hung = 0;
@@ -139,6 +142,7 @@ export function apply(S, fx, mate, n = {}) {
 }
 export function morning(S) {
   const p = me(S);
+  papers(S);
   overnight(S);
   if (p.pilled) {
     p.pilled = 0;

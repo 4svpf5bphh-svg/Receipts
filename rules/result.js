@@ -1,3 +1,4 @@
+import { advantage } from './dirt.js';
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
 import { officiate } from './guest.js';
 import { collect } from './chase.js';
@@ -85,7 +86,7 @@ export function settleBout(S, b, result) {
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
   if (b.title && how === 'stop' && S.champ === loser) res.dethroned = true;
-  if (b.title && (!penalty || S.show === YEAR) && winner !== S.champ) crown(S, winner, S.champ || loser, how, b.vacant);
+  if (b.title && (!penalty || b.vacant || S.show === YEAR) && winner !== S.champ) crown(S, winner, S.champ || loser, how, b.vacant);
   // The champion's shoulders were down, and it wasn't for the belt. With four of them in it, it might not be the two who were booked.
   const [by, on] = how === 'tag' ? [more.by, more.on] : ['pin', 'shoot'].includes(how) ? [winner, loser] : [];
   if (!b.title && on && on === S.champ) {
@@ -121,7 +122,7 @@ export function simulate(S, b) {
   if (!b.contract && lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
   else if (S.plans[L] === 'shoot' && roofless(S, b.title)) r = { winner: chance(S, climbOdds(S, L, W)) ? L : W, how: 'climb', shooter: L };
   else if (S.plans[L] === 'shoot') {
-    const p = odds(power(S, L) + work(L) * 0.5 - (S.people[L].marks.times || 0) * T.ready + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
+    const p = odds(power(S, L) + advantage(S, L, W) + work(L) * 0.5 - (S.people[L].marks.times || 0) * T.ready + (S.bribe === L ? 10 : 0), power(S, W) + advantage(S, W, L) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
   } else if (!S.card.guest && b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
   if (S.show === YEAR && b.title && r.how === 'pin' && !r.gave && chance(S, EVE.leave)) r.how = 'count';

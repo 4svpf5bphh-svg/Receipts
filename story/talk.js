@@ -16,6 +16,9 @@ export function label(S, x, o) {
   const o2 = o.odds && fill(ODDS[o.odds], { X: x }) + (o.fav ? '. {He} owes you one' : '');
   const why = {
     hang: ['Sit with {him} for a bit', '{He}’ll like you more, and tell you something'],
+    letter: ['Give the letter to the booker', 'Office down 24 for {X}'],
+    tell: ['Mention the letter', '{He}’ll owe you one'],
+    report: ['Show the booker the report', 'No main event till it heals. Give up your edge in a fight'],
     count: ['Ask for a fast count', 'If {he} agrees, ' + (o.k === 'count' ? Math.round(keepsCount(S, 'you') * 100) : '') + '% to keep it'],
     pair: ['Work together to start with', 'Until one of you goes for a pin. You can only ask one'],
     help: ['Come out against Apollo', o2 + '. A favour if {he} comes'],
@@ -65,6 +68,8 @@ export const WHY = {
 export function between(S, x) {
   const f = (t, n) => fill(t, { X: x, n });
   const out = [], m = S.money;
+  for (const q of S.people.you.papers || []) if (q.who === x)
+    out.push(q.k === 'report' ? 'You’ve got the doctor’s report. The ' + part[q.part] + '.' : q.k === 'photo' ? 'You have the photograph.' : 'You’ve got the letter.');
   const d = m.find((q) => q.from === 'you' && q.to === x), e = m.find((q) => q.from === x && q.to === 'you');
   if (d) out.push(f('You owe {him} ${n}.', d.n));
   if (e) out.push(f('{He} owes you ${n}.', e.n));
@@ -120,6 +125,7 @@ export function outcome(S, s) {
   }
   if (s.kind === 'rib') return [f(turn(rib[s.good ? 'good' : 'bad'], r))];
   if (s.kind === 'set') return setSays(s);
+  if (s.kind === 'paper') return [s.k === 'tell' ? '“Keep it to yourself,” says {X}. “I owe you one.”' : s.k === 'report' ? 'The booker reads the report. “When it’s mended,” he says. “Not before.”' : 'The booker reads the letter. “There’s always the first match.”'].map(f);
   if (s.kind === 'count') return s.good ? ['“Get both shoulders down,” says {X}. “I’ll do the rest.”', `${Math.round(keepsCount(S, 'you') * 100)}% to keep that promise.`].map(f) : ['“I’ve only just got the shirt.”'];
   if (s.kind === 'settle') return ['You find out which way {X} goes to the ring.'].map(f);
   if (s.kind === 'press') return ['You tell the booker how often he’s put {X} on last. He gets his diary out.'].map(f);
