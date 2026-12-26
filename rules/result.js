@@ -13,6 +13,9 @@ const work = (id) => TEMPER[id].work;
 export function settleBout(S, b, { winner, how, stars, shooter, gave }) {
   const loser = winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
   const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout };
+  // As it was tonight. They might have learnt a new finisher by the time anybody reads this, or lost the belt.
+  res.fin = S.people[winner].slots?.fin || S.people[winner].fin || null;
+  if (how === 'dq' && b.title && loser === S.champ) res.held = 1;
   for (const id of [b.a, b.b]) {
     const mine = id === 'you', p = S.people[id];
     let over = ((stars - 2.4 - (mine ? Math.max(0, p.over - 45) / T.expect : 0)) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;

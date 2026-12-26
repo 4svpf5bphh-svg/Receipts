@@ -19,7 +19,7 @@ const theirs = {
 const fins = {
   vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business', matron: 'Lights Out'
 };
-export const finOf = (S, id) => (id === 'you' ? S.fin || MOVE[S.people.you.slots.fin].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : S.people[id].fin ? MOVE[S.people[id].fin].the : fins[id]);
+export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id].fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const T = {

@@ -5,11 +5,13 @@ import { BURDENS } from './start.js';
 
 export const starText = (n) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '') || '½';
 const was = (x) => (x === 'you' ? 'were' : 'was');
+// Saves from before the results wrote it down: a lesson bought that night, or later, doesn't count.
+const before = (S, r) => (r.winner !== 'you' && S.log.some((e) => e.k === 'sold' && e.what === 'lesson' && e.who === r.winner && e.show >= r.show) ? null : undefined);
 export function result(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
-  if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${r.title && S.champ === r.loser ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
+  if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.`;
-  const by = r.gave ? '' : ` with ${finOf(S, r.winner)}`;
+  const by = r.gave ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
   const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;
 }

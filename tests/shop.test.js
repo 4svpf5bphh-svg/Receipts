@@ -13,6 +13,8 @@ import { boutOf, rival } from '../rules/booker.js';
 import { apply, wakeUp } from '../rules/night.js';
 import { GOOD } from '../story/office.js';
 import { lotText } from '../story/shop.js';
+import { result } from '../story/after.js';
+import { MOVE } from '../story/moves.js';
 import { existsSync } from 'node:fs';
 
 const money = (S) => seats(S).reduce((n, x) => n + S.people[x].cash, 0);
@@ -204,4 +206,23 @@ test('everything on sale has words and a picture, or knows that it hasn’t', ()
   }
   take(Object.assign(S.people.you, { items: { watch: 2 } }), 'watch');
   assert.equal(S.people.you.items.watch, 1);
+});
+
+test('A result says the finisher that was used, and not one that was learnt afterwards', () => {
+  let n = 0;
+  for (let seed = 1; seed < 400 && n < 5; seed++) {
+    const said = {};
+    const S = play(seed, 'casual', { shows: 6, not: ['lesson'], each: (S) => { if (S.stage === 'match' || S.stage === 'after') for (const r of S.results) said[`${r.show} ${r.a} ${r.b}`] ??= result(S, r); } });
+    const s = S.log.find((e) => e.k === 'sold' && e.what === 'lesson');
+    if (!s || !S.results.some((r) => r.winner === s.who && r.show <= s.show && r.how === 'pin')) continue;
+    n++;
+    const the = MOVE[S.people[s.who].fin].the;
+    for (const r of S.results) {
+      assert.equal(result(S, r), said[`${r.show} ${r.a} ${r.b}`]);
+      if (r.show <= s.show) assert.ok(!result(S, r).includes(the), result(S, r));
+      const { fin, ...old } = r;
+      if (r.show <= s.show && r.winner === s.who) assert.ok(!result(S, old).includes(the), 'an old save');
+    }
+  }
+  assert.equal(n, 5);
 });
