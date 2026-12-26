@@ -30,7 +30,8 @@ He joins at show 13 (`JOINS` in `rules/tours.js`). His id is `apollo`, and his t
 - In a real fight, on your own, your chance is next to nothing: 5% or less, and the button says so.
 - **Help is what beats him.** Anybody who'll be there for you at the end makes a big difference, and two of them give you about an even chance. `vows` with `help`, and `rules/callers.js`, already do this for one person who offers. Let the player ask: one more thing that Talk Business can be about, when you're facing him, and never a fifth button. Whether they say yes goes by what they think of you, by favours owed, and by receipts. It costs a favour. They might not turn up, and somebody who can't stand you might turn up for him.
 - If it's done with help, he takes it well, and he tells everybody that it took three of you. If you did it with somebody's help and then don't pay the favour back, they remember.
-- **If he's still got the belt when summer ends, he takes it with him,** and autumn starts with it vacant. Everybody has to know that's coming by the fourth show. It gives everybody else a reason to help, including people who don't like you.
+- **He never leaves with the belt.** On his way out, a star loses to somebody who's staying. So if he's champion on the last night, he's booked to lose it, and he does as he's told. That makes everybody want to be the one who faces him, and everybody should know it by the fourth show. If he's somehow still got it at the end, he hands it back to the booker, and autumn opens with the belt vacant and the top two in the line wrestling for it at the first show. Nobody waits longer than that for a champion.
+- He's gone when summer's over. Anything between him and anybody else is settled or dropped, and nothing in a saved year may break because he isn't there.
 - The computer wrestlers live by the same rules. They can ask each other, and ask you, and then you've got to decide.
 - He needs all that the others have: a temper, likes, aims, a move that he'll teach, a finisher, voices, things that he does in the middle of a match, two or three things on the road, and what the others say about him. Look at everywhere `matron` appears.
 
@@ -54,7 +55,13 @@ Put each of them in the rules the way the others are (`mine` for your own match,
 - **Being champion mustn't run away with itself.** Somebody who goes for the belt should have it for about two or three of the six nights, somebody muddling through for one or two, and somebody who does nothing almost never. `npm run tours` and `play()` in `tools/bots.js` measure it. The bots have to learn to ask for help.
 
 ### Leave alone
-Autumn, a triple threat (that's once, in autumn), Loser Leaves Town, playing with friends, and anything on the branch `antigravity/post-office`.
+All of this is wanted, but it's for autumn, so don't start it. Don't build anything in summer that would get in its way.
+- **A barn fight,** at Dry Fork.
+- **A triple threat,** once, as something the booker's made up.
+- **A record of past years,** kept on the phone: who was champion the longest, and how you did.
+- **Crews that vote together in court.** Only if it doesn't break the game, so it gets measured before it stays.
+
+Not wanted for now: Loser Leaves Town. Also leave alone playing with friends, and anything on the branch `antigravity/post-office`.
 
 ## When it's done
 - `npm test`, and `node tools/ui.js 1,4` and `node tools/ui.js 3,6 "" 375 667` if there's a browser to run it in. If there isn't, say so.

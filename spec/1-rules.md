@@ -116,4 +116,4 @@ Major victory: the belt and your own secret aim. Victory: the belt. Minor: the a
 These are true all year. The more the crowd loves you, the better the match has to be. Each time that you refuse to lose in a tour, the next real fight’s harder. The booker gets less likely to change a finish for you each time he does it.
 
 ## Not built yet
-The summer tour, with Apollo Grant, which is written up in `spec/2-next.md`; the autumn tour; a triple threat; Loser Leaves Town; friends.
+The summer tour, with Apollo Grant, which is written up in `spec/2-next.md`; the autumn tour; a barn fight; a triple threat; a record of past years; crews in court; friends.
