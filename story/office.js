@@ -46,8 +46,8 @@ export const GOOD = {
   boots: ['Boots', 'Your knees will thank you. Injuries to them heal faster', 'boots'], strap: ['Strapping', 'For tonight. Eases whatever’s hurt', 'strapping'], tape: ['Entrance music', 'Up 5 Over, and a better start to every match', 'tape-fast'],
   robe: ['A robe', 'Up 4 Over, and they’re cheering before you’ve done anything', 'robe'], pictures: ['Pictures to sign', 'You sell some after each of your next three shows', 'pictures'], razor: ['A razor and tape', 'For when you’re losing anyway. Works twice', 'razor'],
   coins: ['A roll of coins', 'In your fist, for when you won’t stay down. Works once', 'coins'], cigars: ['Cigars', 'For the booker, or anybody else that you need', 'cigars'],
-  blanket: ['A flask and a blanket', 'For one night in the car. Better than the car, and not as good as the motel', 'coat'], card: ['A solicitor’s card', 'Gets you off in court, and whoever took you pays you $15. Or it gets you out of a cell. Works once', 'letter'],
-  dog: ['A dog', 'Takes 9 off your burnout every night, and he’s warm in the car. $2 a night to feed, and motels won’t have him', ''],
+  blanket: ['A flask and a blanket', 'For one night in the car. Better than the car, and not as good as the motel', 'blanket'], card: ['A solicitor’s card', 'Gets you off in court, and whoever took you pays you $15. Or it gets you out of a cell. Works once', 'card'],
+  dog: ['A dog', 'Takes 9 off your burnout every night, and he’s warm in the car. $2 a night to feed, and motels won’t have him', 'dog'],
   watch: ['A gold watch'], photo: ['A photograph'], coach: ['A coachload of fans, paid for']
 };
 

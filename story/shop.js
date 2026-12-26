@@ -5,19 +5,19 @@ import { MOVE, PART } from './moves.js';
 import { STYLE } from './start.js';
 
 export const LAMB = ['Mrs Lamb runs the raffle. This isn’t the raffle.', '“I don’t know where it came from,” says Mrs Lamb. “And nor do you.”', 'Mrs Lamb’s knitting. The tin’s on her knee, underneath it.', '“I never look,” says Mrs Lamb. She has a look round, to see who heard.', 'Mrs Lamb has saved you a chair. She’s saved everybody the same chair.'];
-export const RULE = 'Put your money in an envelope. She opens them all after the last match, and the most gets it. If it isn’t you, you get your money back.';
+export const RULE = 'This is only here tonight. Put your money in an envelope. She opens them all after the last match, and the most gets it. If it isn’t you, you get your money back.';
 export const ENOUGH = ['“You’ve got enough,” says Mrs Lamb. She means the belt. She shuts the tin.', 'The champion doesn’t get an envelope. It’s her rule. Nobody has ever asked what the others are.'];
 const what = {
-  watch: ['A gold watch', 'The booker’s always wanted one. Give it to him on a night when you’re booked to lose, and you’ll be booked to win. No questions', 'case'],
-  photo: ['An embarrassing photograph', 'Two people, one motel room and no faces. Everybody thinks it’s them. Show it to one wrestler, and they’ll say yes to the next big thing that you ask. They’ll stick to it, too', 'camera'],
-  coach: ['A coachload of fans', 'Fifty-three of them, and a driver. Use it on any night: you go up 6 Over, and they’re shouting for you before you’ve done anything', 'case']
+  watch: ['A gold watch', 'The booker’s always wanted one. Give it to him on a night when you’re booked to lose, and you’ll be booked to win. No questions', 'watch'],
+  photo: ['An embarrassing photograph', 'Two people, one motel room and no faces. Everybody thinks it’s them. Show it to one wrestler, and they’ll say yes to the next big thing that you ask, and mean it', 'photo'],
+  coach: ['A coachload of fans', 'Fifty-three of them, and a driver. Use it on any night: you go up 6 Over, and they’re shouting for you before you’ve done anything', 'coach']
 };
 // [what it is, what it does, its picture]
 export function lotText(S, l) {
   if (l.k === 'bill') return [`${N(l.who)}’s bar bill`, fill('Pay it off, and {he} owes you ${n} instead. {He} might even pay it', { X: l.who, n: l.n }), 'receipt'];
   if (l.k === 'lesson') {
     const m = MOVES[l.move];
-    return ['A lesson from a retired champion', `You’d learn ${MOVE[l.move].the}. It’s a finisher, and nobody else will ever be taught it. ${STYLE[m.style].word}. ${m.risk ? `Easy on everything but your ${PART[m.part]}` : 'Safe'}`, 'case'];
+    return ['A lesson from a retired champion', `You’d learn ${MOVE[l.move].the}. It’s a finisher, and nobody else will ever be taught it. ${STYLE[m.style].word}. ${m.risk ? `Easy on everything but your ${PART[m.part]}` : 'Safe'}`, 'lesson'];
   }
   return what[l.k];
 }
