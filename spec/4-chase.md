@@ -104,6 +104,7 @@ She stays, and so do the envelopes. She’s sewn everybody’s gear for thirty y
 4. **Say what things do,** in How it works and where you’d tap: what Burnout over 65 does; what being a babyface or a heel changes from day to day; how noise turns into stars; what goes into the odds of a real fight; and what moves you up the line.
 5. **Roll out and stay out,** on New Year’s Eve: if you’re booked to lose, it loses you the match and the belt, and it’s still treated as crossing the booker. Give it a real reason, or take it out.
 6. “0% they’ll work together against you” should be a sentence that somebody would say.
+7. **The first three shows of July** shouldn’t feel like waiting for Apollo. They aren’t: he’s hardly ever champion before show 16, and nobody needs a favour in the bank, because anybody who likes you might come out for you, and you’d owe them afterwards. But nothing tells you so until the night that you face him. From show 13, Apollo’s page says who’d stand with you, how likely each of them is, and what would change it. The last page of shows 13 to 15 says how close he is to the belt, and to you.
 
 ## Check before you say it’s done
 - `npm test`, `node tools/ui.js 3`, and `node tools/ui.js 2 "" 375 667`. A test for each real rule of the two matches, one that nothing before a wait gives away the answer, and one that the line gives nobody points for being you or not being you.
