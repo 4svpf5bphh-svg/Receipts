@@ -68,6 +68,9 @@ In the middle of the match, the other one does something of their own. There are
 
 After that, there's something in front of you: they're outside, or caught in the ropes, or you're flat on your back. One of your three moves is only there because of it. There are 14, and which one you get depends on how the middle went.
 
+## The count
+Every pin is counted: one, two, and then you wait. The words and the result come after it, and what you’re shown up to two is the same whether they stay down or not. Go against the booker, and you’ve got to win it properly. Either you don’t get your shoulder up in time, and that’s that, or you do, and it’s a real fight. Then somebody gets covered, and it might be you. In three title matches out of five, whoever’s covered first gets out at two. None of this changes the odds on the button: they’re your odds of winning. Tap to hurry the referee up.
+
 ## The battle royal
 On the first night of spring, after the matches, everybody but the champion is in the ring at once. The last one left gets the champion at the next show, ahead of everybody else in the line.
 - The booker has somebody in mind, and tells you who. If they go out early, he picks somebody else, and it might be you.

@@ -21,7 +21,7 @@ for (const seed of seeds.split(',').map(Number)) {
   await page.evaluate((s) => { Math.random = () => s; }, (seed * 0.137) % 1);
   await page.click('[data-a=in]');
   await page.waitForSelector('[data-a=new]');
-  let last = '';
+  let last = '', idle = 0;
   for (let i = 0; i < 2400; i++) {
     const at = await page.evaluate(() => {
       const pane = document.querySelector('#pane'), S = JSON.parse(localStorage.getItem('receipts-belt-1') || 'null'), out = [];
@@ -34,6 +34,9 @@ for (const seed of seeds.split(',').map(Number)) {
       const kind = pane.querySelector('h1') ? 'title' : S && !pane.querySelector('[data-a=side],[data-a=b],#nm') ? S.stage + '-' + (S.said ? 'said-' + S.said.kind + (S.said.kind === 'pill' ? '' : '') : S.stage === 'night' ? S.night.step : S.stage === 'match' ? (pane.querySelector('[data-a=ring]') ? 'curtain' : S.match.phase) : pane.querySelector('h2,h3')?.innerText.slice(0, 14)) : 'start-' + pane.querySelector('h2')?.innerText.slice(0, 12);
       return { out, kind, long: Math.round((pane.scrollHeight - pane.clientHeight)), words: t, stage: S?.stage, time: S?.time, buttons: [...pane.querySelectorAll('button:not(:disabled)')].map((b) => [b.dataset.a, b.dataset.v]) };
     });
+    // While the referee's counting, there's nothing to press. A tap hurries him up.
+    if (!at.buttons.some(([a]) => a !== 'you')) { await page.evaluate(() => dispatchEvent(new Event('pointerdown'))); i--; if (++idle > 400) { note('stuck with nothing to press', seed + ' ' + at.kind); break; } continue; }
+    idle = 0;
     at.out.forEach((f) => note(f, seed + ' ' + at.kind));
     if (!shots.has(at.kind)) {
       shots.set(at.kind, at.long);

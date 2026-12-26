@@ -23,7 +23,7 @@ export function land(S, k, id) {
     even(S, o, id); // that was the receipt
   }
   S.match.meter += floorPop(f) * known(S);
-  const [x, l] = f.owed.length ? [f.owed[0], 'owed'] : f.foes.length ? [f.foes[0], 'boots'] : f.pals.length ? [f.pals[0], 'caught'] : [f.who[0], 'putback'];
+  const [x, l] = f.owed.length ? [f.owed[0], 'owed'] : f.foes.length ? [f.foes[0], 'boots'] : f.pals.length ? [f.pals[0], 'catch'] : [f.who[0], 'putback'];
   add(S, l, { about: x });
   second(S, f.pals.length >= f.foes.length);
 }

@@ -5,7 +5,7 @@ import { add, caged, end, hurtMe } from './match.js';
 import { climbOdds } from './special.js';
 import { dash, ROPED } from './rope.js';
 import { handOver, walkOut } from './tag.js';
-import { CAGE } from './table.js';
+import { CAGE, COUNT } from './table.js';
 import { both, change, log, oweFavour, promised, warm } from './state.js';
 
 export function last(S, k, id) {
@@ -16,10 +16,22 @@ export function last(S, k, id) {
     if (m.kind === 'rope') return dash(S, id, starter);
     const win = chance(S, fightOdds(S, extra));
     m.meter += 6;
-    add(S, starter === id ? 'ikick' : 'theykick');
+    // Sometimes you're just too late, and it's over before it's started.
+    if (starter === id && !win && !extra && chance(S, COUNT.late)) {
+      add(S, 'late');
+      change(S, id, 'body', -4);
+      return end(S, { winner: x, how: 'shoot', shooter: id });
+    }
+    if (!extra || starter !== id) add(S, starter === id ? 'ikick' : 'theykick');
     add(S, 'fight');
     change(S, id, 'body', win ? -7 : -12);
     change(S, x, 'body', win ? -12 : -7);
+    // Whoever's on top first isn't always whoever stays there, so that nobody knows until three.
+    if (chance(S, m.title ? COUNT.belt : COUNT.near)) {
+      add(S, win ? 'theirpin' : 'mypin');
+      add(S, win ? 'myout' : 'theirout');
+    }
+    add(S, win ? 'mypin' : 'theirpin');
     add(S, win ? 'fightwon' : 'fightlost');
     return end(S, { winner: win ? id : x, how: 'shoot', shooter: starter });
   };
@@ -28,6 +40,7 @@ export function last(S, k, id) {
       m.meter -= 4;
       warm(S, x, id, -1);
     }
+    if (m.kind === 'rope') add(S, 'reach');
     if (m.plan === 'shoot') return fightIt(x, k === 'hold' ? 12 : 0);
     say('three');
     return end(S, { winner: id, how: 'pin' });
@@ -62,6 +75,7 @@ export function last(S, k, id) {
   }
   if (k === 'climb') {
     const over = chance(S, climbOdds(S, id, x));
+    add(S, 'climb');
     add(S, over ? 'over' : 'fell');
     m.meter += over ? 8 : 3;
     if (over) return end(S, { winner: id, how: 'climb', shooter: id });

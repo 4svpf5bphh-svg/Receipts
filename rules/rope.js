@@ -43,6 +43,7 @@ export const quiet = (S) => S.match.sly > 0;
 export function dash(S, id, starter) {
   const m = S.match, mine = starter === id, win = chance(S, mine ? dashOdds(S, id) : keepOdds(S, id));
   m.meter += 7;
+  if (mine) add(S, 'reach');
   add(S, mine ? (win ? (quiet(S) ? 'slydash' : 'dash') : 'dashno') : win ? 'held' : 'robbed');
   return end(S, { winner: win ? id : m.x, how: 'corner', shooter: starter, quiet: mine && quiet(S) ? 1 : 0 });
 }

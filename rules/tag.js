@@ -41,7 +41,7 @@ export function corner(S, k, id) {
   if (!o) throw new Error('Not in a corner');
   const good = !o.p || chance(S, o.p);
   m.meter += o.pop * known(S) * (good ? 1 : 0.5);
-  add(S, k + (good ? '' : 'no'), { about: k === 'tag' ? m.mate : m.x, and: k === 'tag' ? m.x : m.mate });
+  add(S, (k === 'fight' ? 'swing' : k) + (good ? '' : 'no'), { about: k === 'tag' ? m.mate : m.x, and: k === 'tag' ? m.x : m.mate });
   if (k === 'hold') change(S, id, 'body', TAG.hold);
   if (k === 'fight') change(S, good ? m.x : id, 'body', -6);
   if (k === 'tag' && good) {
@@ -70,7 +70,9 @@ export function handOver(S, id) {
     change(S, id, 'over', -2);
     return end(S, { winner: id, how: 'tag', by: m.mate, on: m.x });
   }
-  if (!chance(S, handOdds(S, id))) {
+  const taken = chance(S, handOdds(S, id));
+  add(S, 'offer', { about: m.mate, and: m.x });
+  if (!taken) {
     add(S, 'handno', { about: m.mate, and: m.x });
     return end(S, { winner: m.x, how: 'pin' });
   }

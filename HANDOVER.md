@@ -56,6 +56,9 @@ The royal is `rules/royal.js`, `story/royal.js` and `screens/royal.js`; the numb
 
 `rules/special.js` has what's different about the cage and the collars; the numbers are `CAGE` and `COLLAR` in `rules/table.js`, and the endings are in `rules/endings.js`. Over 300 winters, somebody who climbs whenever it looks better than a real fight does about as well as somebody who never climbs, so it's a choice and not the answer. Pulling the chain wins 6% to 11% more spring main events, and the crowd likes it less.
 
+## The count
+`screens/count.js` plays the end of a match a bit at a time. It goes by the words: any `One.`, `Two.` or `Three.` in a line gets shouted and waited for, and what follows `Two.` without a `Three.` is a kick-out. So a line with a three in it needs all of them, and there's a test. If two outcomes could follow the same choice, start them with the same words, or it's given away. The wait after two is random, and never goes by what's coming. What happens is `fightIt` in `rules/last.js`, with the numbers in `COUNT`.
+
 ## Nights when your match isn't like the others
 `mine` on a show in `SHOWS` says what your own match is that night: `jacks` (`rules/jacks.js`), `tag` (`rules/tag.js`) or `rope` (`rules/rope.js`). Put it on any show. The words are all in `story/kinds.js`, and the extra bits of screen in `screens/kinds.js`. `rules/match.js` hands over to them where a match would be different, and `rules/last.js` is what happens at the end of any match.
 

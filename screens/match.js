@@ -13,8 +13,9 @@ import { starText, verdict } from '../story/after.js';
 import { btn, call, draw, head, mug, place, row, snd, warm } from './ui.js';
 import { four, outRow, own, pick } from './kinds.js';
 import { film } from './film.js';
-import { G } from '../solo/game.js';
-import { did, stages, view } from './play.js';
+import { count } from './count.js';
+import { G, play } from '../solo/game.js';
+import { did, go, stages, view } from './play.js';
 
 const ticks = (n) => `<span class="ticks" aria-label="Noise ${n} out of 5">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 const word = (p) => (p.risk <= 0 ? 'Safe' : p.risk < 0.09 ? `A small risk to your ${PART[p.part]}` : p.risk < 0.25 ? `Could hurt your ${PART[p.part]}` : `Likely to hurt your ${PART[p.part]}`);
@@ -69,6 +70,19 @@ function walkOut(S) {
     ring: () => { view.out = S.show; return stages.match(S); }
   });
 }
+// What gets shouted when it's over.
+const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!'; };
+// If that was the end of it, nobody's told how it came out until it's been counted.
+async function act(S, a) {
+  const from = S.match.log.length, before = bars(S), sure = ['stay', 'bleed', 'take', 'refuse', 'give'].includes(a.k);
+  play(a);
+  if (G.S.match.phase !== 'over') return go();
+  await count(G.S, before, from, sure);
+  Object.assign(view, { from, seen: G.S.match.log.length });
+  await go();
+  const c = cry(G.S), r = G.S.match.res;
+  if (c !== 'Three!') call(c, r.winner === 'you' || r.stars >= 4 ? 'big' : 'count');
+}
 stages.match = (S) => {
   const m = S.match, over = m.phase === 'over';
   if (m.phase === 'pick') return pick(S);
@@ -84,11 +98,11 @@ stages.match = (S) => {
     call('');
     if (over) {
       const r = m.res;
-      setTimeout(() => G.S === S && call(r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!', r.winner === 'you' || r.stars >= 4 ? 'big' : 'count'), 300);
+      setTimeout(() => G.S === S && call(cry(S), r.winner === 'you' || r.stars >= 4 ? 'big' : 'count'), 300);
     } else if (fresh.some((e) => ['move', 'receipt', 'myfin', 'theirfin', 'crossfin', 'stiff', 'wrong', 'answer'].includes(e.k))) snd.hit(fresh.some((e) => e.v === 'liked') ? 'big' : 'count');
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
   draw(bars(S) + beats + (over ? end : m.phase === 'answer' ? answer(S) : ['floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S)), {
-    m: (k) => did({ do: 'round', k }), l: (k) => did({ do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
+    m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });
 };

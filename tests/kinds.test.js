@@ -45,6 +45,7 @@ test('and at the end, they help whoever they like', () => {
   assert.ok(!endings(S).some((o) => o.k === 'dq'), 'there’s no way out of it');
   const c = structuredClone(until(9, 'two', (q) => q.match.booked === 'lose'));
   c.vows = [];
+  c.promises = [];
   const ending = (n) => { const d = structuredClone(c); for (const o of d.match.sides.flat()) { d.like[o].you = n; d.like[o][d.match.x] = -n; } d.receipts = []; act(d, { do: 'round', k: 'spot' }); return d; };
   const loved = ending(5), hated = ending(-5);
   assert.ok(sides(loved, 'you').mine > 6 && sides(hated, 'you').theirs > 6);

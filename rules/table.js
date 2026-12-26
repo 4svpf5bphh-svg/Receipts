@@ -89,6 +89,8 @@ export const STIR = {
 };
 // The cage: how likely somebody is to get over the top of it, and what it costs them if they don't.
 export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7 };
+// The count. late: how often you lose a real fight by not getting your shoulder up at all. near, belt: how often somebody gets out at two before it's settled.
+export const COUNT = { late: 0.4, near: 0.3, belt: 0.6 };
 // The dog collars: what pulling the chain takes out of each of you, and how much being worn out counts at the end.
 export const COLLAR = { pull: 13, back: 5, pop: 7, counts: 0.3, most: 12 };
 // The battle royal. want: who the booker has in mind, from the top of the line. left: how many are still in after each go.
