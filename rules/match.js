@@ -1,4 +1,5 @@
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
+import { collect } from './chase.js';
 import { scramble, scrap } from './scrap.js';
 import { chance, clamp, pick, weighted } from './dice.js';
 import { BASICS, first, MOVES, SLOTS } from './moves.js';
@@ -46,6 +47,12 @@ export function startMatch(S, id) {
   }
   if (b.third || m.kind === 'barn') add(S, m.kind + 'Bell');
   else if (m.kind !== 'tag') ring(S, id);
+  const paid = collect(S, b);
+  if (paid) {
+    m.gave = true;
+    m.stiffs = false;
+    add(S, 'paidBack', { by: paid.by, on: paid.on });
+  }
   if (m.kind === 'falls') {
     m.pins = [];
     m.phase = 'firstFall';
@@ -199,6 +206,8 @@ export function round(S, k, id) {
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
   if (m.phase === 'answer') return answer(S, k);
   if (k === 'receipt') {
+    if (m.gave || !m.stiff && !receipt(S, id, x)) throw new Error('No receipt');
+    m.stiffs = false;
     add(S, 'receipt');
     change(S, x, 'body', -12);
     warm(S, x, id, -1);

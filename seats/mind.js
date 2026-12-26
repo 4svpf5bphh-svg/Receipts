@@ -1,6 +1,7 @@
 // How the nine decide. They only go by what somebody in their boots would know.
 import { chance, clamp, pick, roll, weighted } from '../rules/dice.js';
-import { npcs, SHOWS, STIR } from '../rules/table.js';
+import { chasing, complain } from '../rules/chase.js';
+import { CHASE, npcs, SHOWS, STIR } from '../rules/table.js';
 import { both, change, heal, grudge, log, odds, power, receipt, tonight, warm } from '../rules/state.js';
 import { got } from '../rules/agendas.js';
 import { TEMPER } from './temper.js';
@@ -50,6 +51,10 @@ export function politics(S) {
   for (const x of npcs(S)) {
     const p = S.people[x], t = TEMPER[x], a = aim(S, x);
     if (p.out) continue;
+    if (chasing(S, x, S.race.leader) && chance(S, CHASE.press)) {
+      complain(S, x, S.race.leader);
+      continue;
+    }
     const act = weighted(S, [['lobby', 0.3 + t.scheme * 0.4], ['bury', t.scheme * 0.8], ['mic', 0.25], ['pals', 0.45], ['rest', 0.5], ['ref', t.loyal < 0.75 ? 0.15 : 0]]);
     if (act === 'lobby') change(S, x, 'office', 3);
     if (act === 'mic') {

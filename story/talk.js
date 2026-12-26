@@ -25,6 +25,8 @@ export function label(S, x, o) {
     none: ['Nothing to talk about tonight', 'You’ve asked {him} already'],
     shot: ['Ask for a shot at the belt', 'If {he} keeps it, you’re next. ' + o2],
     word: ['Get a word in with the booker', o2],
+    settle: ['Collect your receipt', 'Go out in {his} match if nobody gets there first'],
+    press: ['Go to the booker about {him}', 'You can catch {him}. Cost {him} nine Office'],
     rib: ['Play a rib on {him}', 'The boys like it. {X} might not'],
     callout: ['Call {him} out', 'You’ll get {him}, as soon as the booker can spare {him}'],
     challenge: ['Challenge {him} for the belt', 'In front of everybody. It moves you up the line'],
@@ -38,6 +40,7 @@ export function label(S, x, o) {
     gift: ['Give {him} the cigars', '{He}’ll owe you one'],
     owe: ['Nothing doing', 'You’re straight with each other']
   }[o.k];
+  if (o.blocked) why[1] = 'You’re in front. {He} can still catch you. No favours.';
   return why.map((s) => fill(s || '', { X: x }).replace(/^./, (c) => c.toUpperCase()));
 }
 export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
@@ -111,6 +114,8 @@ export function outcome(S, s) {
   }
   if (s.kind === 'rib') return [f(turn(rib[s.good ? 'good' : 'bad'], r))];
   if (s.kind === 'set') return setSays(s);
+  if (s.kind === 'settle') return ['You find out which way {X} goes to the ring.'].map(f);
+  if (s.kind === 'press') return ['You tell the booker how often he’s put {X} on last. He gets his diary out.'].map(f);
   if (s.kind === 'callout') return ['“You and me,” you tell {X}, loud enough for the whole room. Somebody stops chewing. The booker’s already rubbing something off the board.'].map(f);
   if (s.kind === 'challenge') return s.good ? ['You tell {X} that you want the belt, in front of everybody. Nobody laughs. That’s new.'].map(f) : ['You tell {X} that you want the belt, in front of everybody. Dutch asks if you want a biscuit as well.'].map(f);
   if (s.kind === 'repay') return [says(x, 'kept', r), f('That’s you straight.')];

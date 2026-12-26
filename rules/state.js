@@ -135,7 +135,7 @@ export function injure(S, id, part, n = 2) {
 export const numb = (S, id) => S.burden === 'pills' && !!S.people[id].terms;
 export function power(S, id) {
   const p = S.people[id], pain = !numb(S, id);
-  const tough = id === 'you' ? 12 + (p.moves.length - 4) * 2 : TEMPER[id].tough;
+  const tough = TEMPER[id]?.tough ?? T.tough;
   return Math.max(p.body, pain ? 0 : T.numb) * 0.45 + tough * 1.3 - Object.keys({ ...p.hurt, ...p.lasting }).filter(k => p.lasting?.[k] || (pain && p.hurt[k])).length * T.lasting.pain + (p.pilled ? 6 : 0);
 }
 export const odds = (a, b) => clamp(1 / (1 + Math.exp((b - a) / 11)), 0.05, 0.95);

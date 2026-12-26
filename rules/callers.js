@@ -14,7 +14,7 @@ export function callers(S, b) {
     return;
   }
   const m = S.match, on = [b.a, b.b], v = (S.vows || []).find((q) => q.show <= S.show && on.includes(q.on) && !on.includes(q.by) && !S.people[q.by].out && (q.help || receipt(S, q.by, q.on)));
-  if (!v) return;
+  if (!v || !v.help && (b.paid || m.stiff || m.gave)) return;
   S.vows = S.vows.filter((q) => q !== v);
   m.hand = v.help ? 12 : -10;
   m.meter += 5;

@@ -168,7 +168,8 @@ export function play(seed, kind, more = {}) {
         const chain = S.card.collar && m.title;
         if (random) return { do: 'round', k: rnd(r, [chain ? 'chain' : 'work', 'spot', 'trick']) };
         if (chain && (more.chain ?? (m.booked === 'lose' && K.shoots))) return { do: 'round', k: 'chain' };
-        return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, kit(S)[k]).pop * (1 - preview(S, kit(S)[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
+        const moves = kit(S);
+        return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, moves[k]).pop * (1 - preview(S, moves[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
       }
       const e = endings(S);
       if (random) return { do: 'last', k: rnd(r, e).k };

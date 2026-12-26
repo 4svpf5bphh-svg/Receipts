@@ -1,4 +1,5 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
+import { due as receipts, raceCard } from '../story/chase.js';
 import { booked, pact, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
 import { YEAR, SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
@@ -41,6 +42,8 @@ stages.town = (S) => {
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
+    S.show === 19 && [receipts],
+    ...raceCard(S).map(t => [t]),
     S.show === YEAR && ['One fall for the belt. Tonight it can change hands on a count out or disqualification too.'],
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],

@@ -10,7 +10,7 @@ import { me, odds, power, promised } from './state.js';
 
 const work = (id) => TEMPER[id].work;
 // The best that you know of each sort. It all comes back to you when it's real.
-const edge = (S) => SLOTS.reduce((t, k) => t + Math.max(...(k === 'fin' ? [me(S).slots.fin] : [...me(S).moves, ...BASICS].filter((id) => MOVES[id].slot === k)).map((id) => MOVES[id].edge)), 0) * 0.55;
+const edge = (S) => SLOTS.reduce((t, k) => t + Math.max(...(k === 'fin' ? [me(S).slots.fin] : [...me(S).moves, ...BASICS].filter((id) => MOVES[id].slot === k)).map((id) => MOVES[id].edge)), 0) * T.edge;
 export function fightOdds(S, extra = 0) {
   const x = S.match.x;
   const p = odds(power(S, 'you') + edge(S) + extra - (me(S).marks.times || 0) * T.ready + (S.bribe === 'you' ? 10 : 0) + (S.match.hand || 0) + weight(S, 'you', x, S.match.title), power(S, x) + work(x) * 0.5 - (S.people[x].marks.times || 0) * T.ready + (S.bribe === x ? 10 : 0));

@@ -1,3 +1,4 @@
+import { chasing } from './chase.js';
 // Somebody wants a word with you, before you've even got your coat off. At most one a night, and it's free.
 import { askHelp } from './apollo.js';
 import { chance, pick, roll, shuffle, weighted } from './dice.js';
@@ -52,7 +53,7 @@ export function approach(S, id) {
     if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
   // And so does a good turn.
   for (const f of S.favours.filter((q) => q.to === id && q.from !== x && S.show - q.show >= 2 && like(q.from) >= 1))
-    if (!SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
+    if (!chasing(S, f.from, id) && !SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
   if (S.people.chip && x === 'chip' && b.win === id) list.push([{ who: 'office', k: 'nephew' }, 4]);
   list.push([null, 1.2]);
   // Nobody comes to you with the same thing twice in a row, and you don't hear the same plot from three people.

@@ -1,4 +1,5 @@
 // The paper, court, and whoever's waiting for their money.
+import { pressure } from '../story/chase.js';
 import { SHOWS } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/debts.js';
@@ -36,7 +37,7 @@ stages.after = (S) => {
     (sum.length ? `<div class="sum">${sum.map(([t, n]) => `<p><span>${t}</span><b>${n < 0 ? '−' : ''}$${Math.abs(n)}</b></p>`).join('')}<p class="tot"><span>In your envelope</span><b>$${p.total}</b></p></div>` : '<p class="dim">There’s no envelope for you tonight.</p>') +
     (S.paid || []).map((b) => `<div class="goal"><p class="lab">${billWho(S, b)}</p><b>$${b.n}, out of your envelope</b>${ps(billText(S, b))}</div>`).join('') +
     (tin ? `<div class="goal${S.sold.to === 'you' ? ' yes' : ''}"><p class="lab">Mrs Lamb opens the tin</p><b>${tin.h}</b>${ps([tin.bids, tin.t])}</div>` : '') +
-    `<div class="goal"><p class="lab">Nights as champion this year</p><b>${tally(S)}</b><p>${raceSays(S)}</p></div>` +
+    `<div class="goal"><p class="lab">Nights as champion this year</p><b>${tally(S)}</b><p>${raceSays(S)}</p>${ps(pressure(S))}</div>` +
     btn('ok', sum.length ? 'Take the envelope' : 'Go on'), { ok: () => did({ do: 'ok' }) });
 };
 stages.court = (S) => {

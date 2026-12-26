@@ -1,3 +1,4 @@
+import { due, chasing, complain } from './chase.js';
 import { askHelp, available, willing } from './apollo.js';
 // The four buttons. Every one of them says why you'd press it tonight, and the most pressing reason comes first.
 import { chance, pick, roll } from './dice.js';
@@ -27,7 +28,8 @@ const shown = (S, x) => favour(S, x, 'you')?.why === 'photo';
 const cost = (S, x, k) => price[k](S, x) - (favour(S, x, 'you') ? (BIG.includes(k) && shown(S, x) ? 200 : 30) : 0); // or two hundred, if there's a photograph
 export function offers(S, x, id = 'you') {
   const p = me(S), b = boutOf(S, 'you'), mine = b && rival(b, 'you') === x;
-  const talkable = (k) => ({ k, odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && BIG.includes(k) });
+  const blocked = chasing(S, x, id) && !shown(S, x);
+  const talkable = (k) => ({ k, blocked: blocked && BIG.includes(k), odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && BIG.includes(k) });
   const hang = [{ k: 'hang' }];
   const business = [];
   if (b?.third && (mine || b.third === x) && !S.did.pair) business.push({ k: 'pair', hot: 1 });
@@ -46,13 +48,17 @@ export function offers(S, x, id = 'you') {
   }
   const move = taughtBy(x);
   if (move && !p.moves.includes(move)) business.push({ ...talkable('learn'), move, hot: likely(S, x, cost(S, x, 'learn')) === 'yes' ? 1 : 0 });
-  if (S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !b.third && S.show < SHOWS.length && !SHOWS[S.show - 1].royal) business.push({ ...talkable('shot') });
+  if (!S.finalist && S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !b.third && S.show < SHOWS.length && !SHOWS[S.show - 1].royal) business.push({ ...talkable('shot') });
   if (S.champ !== x || mine) business.push(talkable('word'));
   if (!business.length) business.push({ k: 'none', off: true });
   const stir = [{ k: 'rib' }];
   if (S.champ === x && !mine && S.called?.who !== 'you') stir.unshift({ k: 'challenge', hot: place(S, 'you') <= 4 ? 1 : 0 });
   else if (!mine && !S.feud) stir.unshift({ k: 'callout', hot: receipt(S, 'you', x) || (p.agenda.k === 'receipt' && p.agenda.who === x) ? 1 : 0 });
   stir.push({ k: 'set', y: about(S, id, x), hot: known(S, id, x) ? 1 : 0, off: !!S.did?.told });
+  if (chasing(S, id, x) && !S.did.press) stir.splice(1, 1, { k: 'press' });
+  const claim = receipt(S, id, x);
+  if (claim && due(S, claim) && !S.did.collect && !mine && boutOf(S, x) && !boutOf(S, x).contract)
+    stir.splice(0, stir.length - 1, { k: 'settle' }, ...stir.filter(o => o.k === 'press'));
   const money = [];
   const iOwe = debt(S, 'you', x), owesMe = debt(S, x, 'you');
   if (iOwe) money.push({ k: 'repay', n: iOwe, hot: 1, off: p.cash < iOwe });
@@ -64,7 +70,7 @@ export function offers(S, x, id = 'you') {
   if (p.items.photo && !shown(S, x)) money.unshift({ k: 'photo', hot: 1 });
   if (p.items.cigars) money.push({ k: 'gift' });
   if (!money.length) money.push({ k: 'owe', off: true });
-  return { hang, business: business.slice(0, 3), stir: stir.slice(0, 3), money: money.slice(0, 3) };
+  return { hang, business: business.slice(0, 3).map(o => o.blocked ? { ...o, off: true, odds: 'no' } : o), stir: stir.slice(0, 3), money: money.slice(0, 3) };
 }
 // The one thing about them that's worth a label on their face tonight.
 export function flag(S, x, id = 'you') {
@@ -121,12 +127,22 @@ export function talk(S, x, k, id = 'you') {
   S.met[x] = (S.met[x] || 0) + 1;
   const said = (kind, more = {}) => { S.said = { who: x, kind, k, r: Math.floor(roll(S) * 1000), ...more }; };
   const ask = (key) => {
+    if (chasing(S, x, id) && BIG.includes(key) && !shown(S, x)) return false;
     const yes = agrees(S, x, cost(S, x, key));
     if (yes && BIG.includes(key) && shown(S, x)) (S.kept ??= {})[x + S.show] = true; // and they stick to it
     if (yes && key !== 'clean' && key !== 'stay' && key !== 'borrow') spend(S, x, 'you');
     log(S, { k: yes ? 'deal' : 'refused', a: 'you', b: x, what: key });
     return yes;
   };
+  if (k === 'settle' && offers(S, x, id).stir.some(o => o.k === k)) {
+    S.did.collect = x;
+    return said('settle');
+  }
+  if (k === 'press' && !S.did.press) {
+    complain(S, id, x);
+    S.did.press = true;
+    return said('press');
+  }
   if (k === 'pair') {
     if (!offers(S, x, id).business.some(o => o.k === k)) throw new Error('No deal');
     S.did.pair = x;

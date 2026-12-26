@@ -1,6 +1,7 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
-import { APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
+import { field } from './chase.js';
+import { CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
 
 // Nobody defends the belt in a tag match, so on tag night it isn't on the line, and that night doesn't count against anybody who's waiting for a shot.
@@ -13,13 +14,14 @@ export function standing(S, id) {
   const p = S.people[id];
   let n = p.over * 0.55 + p.office * 0.45;
   if (p.loan > S.show) n -= APOLLO.wait;
+  if (S.race?.hot.includes(id)) n += S.race.hot[0] === id ? CHASE.shot : CHASE.second;
   const m = p.marks;
   if (S.called?.who === id && ago(S, S.called.show) <= 1) n += S.called.n || T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
   if (claims(S, id)) n += T.pinned;
   if (m.shot && S.show - m.shot <= 1) n -= 18;
   else if (m.shot && S.show - m.shot === 2) n -= 6;
-  if (m.refused && S.show - m.refused <= 2) n -= S.show - m.refused < 2 ? 14 : 7;
+  if (m.refused && S.show - m.refused <= 2) n -= S.show - m.refused < 2 ? CHASE.refused : CHASE.refused / 2;
   if (m.talked === S.show) n -= STIR.talked;
   if (m.stood) n += 10; // the champion asked for them
   // Winning lately counts, however you did it. So does not having had a turn this tour. January’s belt doesn’t count against anybody in March.
@@ -31,12 +33,13 @@ export function standing(S, id) {
 export function reason(S, id) {
   const p = S.people[id], m = p.marks;
   if (hasRoyal(S, id)) return 'royal';
+  if (m.refused && S.show - m.refused <= 2) return 'refused';
+  if (S.race?.hot.includes(id)) return 'chase';
   if (claims(S, id)) return 'pinned';
   if (S.called?.who === id && ago(S, S.called.show) <= 1) return 'called';
   if (m.rematch && S.show <= m.rematch) return 'rematch';
   if (m.talked === S.show) return 'talked';
   if (m.stood || m.said) return 'asked';
-  if (m.refused && S.show - m.refused <= 2) return 'refused';
   if (m.shot && S.show - m.shot <= 2) return 'had';
   if (p.loan > S.show) return 'loan';
   if (p.over < 45 && p.office < 45) return 'new';
@@ -60,6 +63,7 @@ function winnerOf(S, a, b) {
 }
 export function book(S) {
   const show = SHOWS[S.show - 1];
+  field(S);
   S.line = makeLine(S);
   const free = seats(S).filter((x) => fit(S, x));
   const bouts = [];
@@ -77,7 +81,7 @@ export function book(S) {
   }
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
-    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
+    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
   top.forEach(take);
@@ -93,11 +97,15 @@ export function book(S) {
   if (vacant) win = winnerOf(S, champ, rival);
   else if (S.show > 1) {
     const gap = standing(S, rival) - (S.people[champ].over * 0.55 + S.people[champ].office * 0.45);
-    const p = T.want[tourOf(S.show) - 1] + gap / 70 + S.run * T.bored[tourOf(S.show) - 1] + (S.people[champ].body < 45 ? 0.12 : 0) + (show.big ? 0.12 : 0) + (S.nod === rival ? 0.4 : 0) + (S.sour?.who === champ && S.sour.show === S.show ? STIR.sour : 0);
-    if (chance(S, clamp(p, 0.08, 0.85))) win = rival;
+    const chase = S.race.leader === champ ? CHASE.catch : S.race.leader === rival ? -CHASE.catch : 0;
+    const selling = S.race.leader && S.race.leader !== champ && S.race.live.includes(champ)
+      && S.race.gap > 1 && S.people[champ].nights >= S.people[rival].nights;
+    const p = chase - (selling ? CHASE.hold : 0) + T.want[tourOf(S.show) - 1] + gap / 70 + S.run * T.bored[tourOf(S.show) - 1] + (S.people[champ].body < 45 ? 0.12 : 0) + (show.big ? 0.12 : 0) + (S.nod === rival ? 0.4 : 0) + (S.sour?.who === champ && S.sour.show === S.show ? STIR.sour : 0);
+    if (chance(S, clamp(p, 0.05, 0.96))) win = rival;
   }
   // You, and then everybody else. Somebody who has called you out gets you.
   const pairs = [];
+  const points = Object.fromEntries(free.map(x => [x, standing(S, x)]));
   const pairUp = (a) => {
     take(a);
     const f = S.feud && [S.feud.a, S.feud.b].includes(a) ? (S.feud.a === a ? S.feud.b : S.feud.a) : null;
@@ -107,7 +115,7 @@ export function book(S) {
       return pairs.push([a, f]);
     }
     if (!free.length) return (S.off = a);
-    const best = free.map((x) => ({ x, n: Math.abs(standing(S, x) - standing(S, a)) + (S.people[x].side === S.people[a].side ? 9 : 0) + met(S, a, x, 2) * 24 + met(S, a, x, S.show - firstOf(S.show)) * 8 + roll(S) * 12 })).sort((p, q) => p.n - q.n)[0].x;
+    const best = free.map((x) => ({ x, n: Math.abs(points[x] - points[a]) + (S.people[x].side === S.people[a].side ? 9 : 0) + met(S, a, x, 2) * 24 + met(S, a, x, S.show - firstOf(S.show)) * 8 + roll(S) * 12 })).sort((p, q) => p.n - q.n)[0].x;
     take(best);
     pairs.push([a, best]);
   };
@@ -127,8 +135,8 @@ export function book(S) {
     if (a) pairUp(a);
   }
   if (free.includes('you')) pairUp('you');
-  while (free.length) pairUp(free.slice().sort((a, b) => standing(S, b) - standing(S, a))[0]);
-  pairs.sort((p, q) => standing(S, p[0]) + standing(S, p[1]) - standing(S, q[0]) - standing(S, q[1]));
+  while (free.length) pairUp(free.slice().sort((a, b) => points[b] - points[a])[0]);
+  pairs.sort((p, q) => points[p[0]] + points[p[1]] - points[q[0]] - points[q[1]]);
   for (const [a, b] of pairs) bouts.push({ a, b, win: S.show === 1 && a === 'you' ? b : winnerOf(S, a, b) });
   bouts.push({ a: champ, b: rival, win, title, vacant });
   bouts.forEach((b, i) => {

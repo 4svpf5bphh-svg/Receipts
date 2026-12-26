@@ -1,4 +1,5 @@
 // One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
+import { stale } from './chase.js';
 import { close, turnPage } from './year.js';
 import { leave, recruit } from './apollo.js';
 import { PLAYER, seats, SHOWS, T, YEAR } from './table.js';
@@ -37,6 +38,7 @@ function open(S) {
   S.promises = S.promises.filter((p) => p.show >= S.show);
   // A champion who can't get there, or can't stand up, isn't the champion.
   if (S.champ && !fit(S, S.champ)) strip(S);
+  if (S.champ && S.run) change(S, S.champ, 'office', -stale(S));
   book(S);
   spendThings(S);
   plan(S);

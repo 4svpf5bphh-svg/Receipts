@@ -1,4 +1,5 @@
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
+import { collect } from './chase.js';
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
@@ -110,6 +111,7 @@ export function crown(S, id, from, how, vacant) {
 export function simulate(S, b) {
   const L = b.lose, W = b.win, pa = S.people[b.a], pb = S.people[b.b];
   for (const id of [W, L]) wrestleHurt(S, id);
+  collect(S, b);
   let r = { winner: W, how: 'pin' };
   const help = W === 'apollo' ? arrive(S, b) : null;
   const lay = promised(S, W, L, 'lie');
@@ -134,7 +136,8 @@ export function simulate(S, b) {
       injure(S, o, pick(S, ['back', 'knees', 'neck']));
       grudge(S, o, id, 'hurt');
       accuse(S, id, 'reckless', o, 2);
-    } else if (receipt(S, id, o)) {
+    } else if (!b.paid && receipt(S, id, o)) {
+      b.paid = receipt(S, id, o);
       change(S, o, 'body', -9);
       even(S, id, o);
     }
