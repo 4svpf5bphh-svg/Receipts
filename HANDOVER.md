@@ -16,6 +16,7 @@
 
 ## Running it
 - `node tools/serve.js`, then http://localhost:8000
+- `node tools/text.js`: the same game in a terminal, for anybody without a browser. The top of the file says how
 - `npm test`: about fifteen seconds
 - `npm run tours`: plays hundreds of tours and prints what happened. `node tools/tours.js 200 12` reports on spring
 - `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
