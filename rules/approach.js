@@ -1,19 +1,26 @@
 // Somebody wants a word with you, before you've even got your coat off. At most one a night, and it's free.
 import { chance, pick, roll, shuffle, weighted } from './dice.js';
-import { npcs, SHOWS, T, tourOf } from './table.js';
+import { npcs, SHOWS, STIR, T, tourOf } from './table.js';
 import {
   both, change, debt, even, grudge, log, owe, oweFavour, promise, receipt, spend, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
 import { closest, onTour, wanted } from './tours.js';
+import { hushed, learn } from './stir.js';
 import { TEMPER } from '../seats/temper.js';
 
-const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried'];
+const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried', 'tale', 'tales'];
 export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);
   if (!b || S.show === 1) return null;
   const p = S.people[id], day = onTour(S);
+  // Somebody who heard what you said can't wait to tell you.
+  const h = S.hush;
+  if (h && h.to === id && h.show <= S.show) {
+    if (!S.people[h.by].out) return { who: h.by, k: 'hush', x: h.on, n: STIR.hush };
+    S.hush = null;
+  }
   // Things that only ever happen once.
   if (day === 1 && S.people.matron && !S.people.matron.before && tourOf(S.show) === 2) return { who: 'matron', k: 'meet' };
   if (day >= 3 && tourOf(S.show) > 1 && !p.turnAsked && !p.turned && closest(S, id) && chance(S, 0.6)) return { who: 'office', k: p.side === 'heel' ? 'turnface' : 'turnheel', x: closest(S, id) };
@@ -35,7 +42,7 @@ export function approach(S, id) {
   if (poor.length && S.people[id].cash >= 30) list.push([{ who: pick(S, poor), k: 'loan', n: T.borrow }, 1.6]);
   const plotter = shuffle(S, others.filter((o) => o !== S.champ && TEMPER[o].scheme >= 0.3 && like(o) >= -1))[0];
   const target = S.champ === id ? S.line.find((l) => l.id !== plotter)?.id : S.champ;
-  if (plotter && target && target !== plotter) list.push([{ who: plotter, k: 'plot', x: target }, 2]);
+  if (plotter && target && target !== plotter) list.push([{ who: plotter, k: 'plot', x: target }, 1.2]);
   // A bad enough wrong comes back, whoever you're wrestling. Sooner if it was last night, and it isn't forgotten if it wasn't.
   for (const r of S.receipts.filter((q) => q.on === id && q.by !== x && !q.raised && WRONG.includes(q.why) && !(S.vows || []).some((v) => v.by === q.by)))
     if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
@@ -58,11 +65,11 @@ export function approach(S, id) {
 export const REPLIES = {
   collect: ['pay', 'owe', 'no'], square: ['word', 'corner', 'keep'],
   letme: ['yes', 'no'], easy: ['yes', 'lie', 'no'], lastnight: ['yes', 'no'], warning: ['sorry', 'no'], told: ['thanks', 'back'],
-  dueloss: ['yes', 'no'], duecash: ['yes', 'no'], dueword: ['yes', 'no'], loan: ['yes', 'no'], plot: ['yes', 'tell', 'no'], nephew: ['yes', 'no'],
+  dueloss: ['yes', 'no'], duecash: ['yes', 'no'], dueword: ['yes', 'no'], loan: ['yes', 'no'], plot: ['yes', 'tell', 'no'], nephew: ['yes', 'no'], hush: ['pay', 'owe', 'no'],
   meet: ['let', 'take'], turnheel: ['yes', 'no'], turnface: ['yes', 'no'], card: ['keep', 'show', 'give']
 };
 // You can't give somebody money that you haven't got.
-const COSTS = { 'collect.pay': 1, 'loan.yes': 1, 'duecash.yes': 1 };
+const COSTS = { 'collect.pay': 1, 'loan.yes': 1, 'duecash.yes': 1, 'hush.pay': 1 };
 export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k + '.' + a] || S.people.you.cash >= asks.n);
 export function reply(S, id, a) {
   const { who: x, k, n } = S.asks;
@@ -163,8 +170,9 @@ export function reply(S, id, a) {
       oweFavour(S, t, id, 'told');
       grudge(S, x, id, 'told');
       grudge(S, t, x, 'buried');
-    }
+    } else learn(S, id, { k: 'dig', who: x, on: t }, x);
   }
+  if (k === 'hush') hushed(S, id, a);
   if (k === 'nephew') {
     if (a === 'yes') {
       promise(S, id, 'chip', 'lie');

@@ -66,3 +66,21 @@ export const T = {
   fine: 15,
   drinks: 25
 };
+// Setting one of them on another.
+export const STIR = {
+  believe: 0.6, // how likely somebody is to believe a lie from a stranger
+  truth: 0.3, // and how much the truth helps
+  wolf: 0.05, // how much less they believe you, for each lie that you've told this tour
+  checks: 0.35, // if they don't believe it, how often they mention it
+  talk: 0.25, // how often the two of them compare notes after they've fought about a lie
+  word: 6,
+  honest: 3, // the boys think better of you for passing on the truth
+  fuss: 9, // the booker doesn't like whoever it was that started it
+  alone: 4, // out of ten, how often there's nobody near enough to hear
+  hush: 20, // what it costs to have heard nothing
+  office: 14, // what it does to somebody when it's the booker who's told
+  talked: 16, // and how far that puts them down the line, for one show
+  sour: 0.22, // if it's the champion, how much likelier he is to want a new one
+  hurt: 8, // what a match like that does to the pair of them, on top
+  angry: 0.25 // how much likelier the one that you told is to refuse to lose it
+};

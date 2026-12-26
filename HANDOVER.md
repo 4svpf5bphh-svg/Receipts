@@ -28,6 +28,8 @@ In spring, carrying on from the winter that they had: 99%, 87% and 3.6 nights; 9
 
 The shop, over 600 years each way: nothing in it is worth buying every time. Buying the dog, the card or the blanket whenever it's there changes the year by less than 0.3 of a night. Bidding a fair amount wins about one time in three, at about $24. Winning nearly everything at the lowest price, which can't happen in a real game, is worth 0.7 of a night. If you add something, check it the same way: `play()` in `tools/bots.js` takes `buys`, `not`, `keen` and `skint`.
 
+Telling them things about each other (`rules/stir.js`, `story/stir.js`; the numbers are `STIR` in `rules/table.js`), over 300 to 500 half-years each: it makes next to no difference to your own nights as champion, and lying every night without looking costs you more than half a night. What it's for is your aim. Somebody trying to get another wrestler the belt manages it in 25% of winters, against 6% without it. Somebody trying to keep the belt off one of them: 85%, against 68%. They always meet at the next show, because the first version didn't make them, and then you never saw what you'd done.
+
 ## Adding to the matches
 What the others do in the middle of a match is in `rules/moments.js` (numbers) and `story/moments.js` (words), in the same order. A test checks that they match. More of those is the cheapest way to make matches less alike.
 
@@ -48,6 +50,7 @@ Add its shows to `SHOWS` in `rules/table.js`, whoever joins to `JOINS` in `rules
 The same acts on the same number always give the same year, and there’s a test for that, so a friend’s phone could check it. `rules/tours.js` and `rules/approach.js` take any seat. The rest of `rules/` still says `'you'` about 280 times. A test counts them, file by file, and fails if there are ever more: new rules take a seat’s id. When a file’s count comes down, lower its number in the test. Two people in a match will both have to seal their choices beforehand.
 
 ## Next
-1. Spring wants playing by a person.
-2. Summer, with Apollo Grant, and then autumn and the end of the year.
-3. Friends.
+1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
+2. What happens when you can’t pay: a debt, a perk and a threat for each of the six reasons.
+3. Summer, with Apollo Grant, and then autumn and the end of the year.
+4. Friends.

@@ -55,6 +55,9 @@ export function warm(S, a, b, d) {
 export const both = (S, a, b, d) => { warm(S, a, b, d); warm(S, b, a, d); };
 export const log = (S, e) => { S.log.push({ show: S.show, ...e }); };
 
+// Two that somebody has set on each other, for tonight. The next pair might already be waiting behind them.
+export const tonight = (S) => (S.sets || []).find((q) => q.show === S.show);
+
 // Money between two of them. n is what `from` owes `to`.
 export function owe(S, from, to, n) {
   const d = S.money.find((m) => m.from === from && m.to === to);

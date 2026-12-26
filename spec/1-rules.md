@@ -14,7 +14,7 @@ The year is four tours of six shows. **Winter and spring are built.** Whoever ha
 2. **Somebody wants a word.** At most one, and it's free.
 3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free. The microphone's once a night, and calling the same champion out works less well each time in a tour. The booker has one errand for you a night.
 4. **The match.** Show them something. The other one does something, and you’ve three ways to answer it. Show them something else. Then the finish.
-5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for.
+5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for. If you’ve got the money, a bill comes out of your envelope.
 6. **Before you turn the light out.** Who you've got tomorrow, how it's booked, what's due, and who wants a word.
 
 ## Nobody forgets
@@ -22,6 +22,15 @@ The year is four tours of six shows. **Winter and spring are built.** Whoever ha
 - You can't promise the same person two things that can't both happen.
 - Somebody with a receipt, or a favour to pay back, can turn up in the middle of your match.
 - What people hold against you carries over from one tour to the next. The end of a tour tells you what went on behind your back.
+
+## Setting them on each other
+Under Stir It Up, once a night. It doesn't take any time.
+- There's one name at a time: something you know that they don't, or whoever's most in your way.
+- **The truth** has to be found first. The others tell you things when you hang out with them. It's easier to believe, and they'll owe you one. Silk's right about half the time, so what you had from Silk might not be true.
+- **A lie** is always there. If the two of them talk to each other, you've got a receipt from both, and you might be in court.
+- **Everybody has one way of dealing with it, and it never changes.** Birdie, Ox, Dutch and the Matron want a match at the very next show, for the belt if one of them's the champion. Silk, El Presidente and Chip go to the booker. Vic, Colt and Rev ask them to their face.
+- **You're told who's near enough to hear.** A friend of theirs goes and tells them. Somebody else might want twenty dollars.
+- The page after the show says what came of it, and the end of the tour lists all of it, with names.
 
 ## The cupboard, and Mrs Lamb's tin
 Neither takes any time.

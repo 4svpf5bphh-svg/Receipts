@@ -1,7 +1,7 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
-import { firstOf, seats, SHOWS, T, tourOf } from './table.js';
-import { fit } from './state.js';
+import { firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
+import { fit, tonight } from './state.js';
 import { TEMPER } from '../seats/temper.js';
 
 const others = (S) => seats(S).filter((x) => x !== S.champ);
@@ -14,6 +14,7 @@ export function standing(S, id) {
   if (m.shot && S.show - m.shot <= 1) n -= 18;
   else if (m.shot && S.show - m.shot === 2) n -= 6;
   if (m.refused && S.show - m.refused <= 2) n -= S.show - m.refused < 2 ? 14 : 7;
+  if (m.talked === S.show) n -= STIR.talked;
   if (m.stood) n += 10; // the champion asked for them
   // Winning lately counts, however you did it. So does not having had a turn this tour. January’s belt doesn’t count against anybody in March.
   for (const r of S.results.filter((q) => q.a === id || q.b === id).slice(-2)) n += r.winner === id ? T.won : -T.won / 2;
@@ -25,6 +26,7 @@ export function reason(S, id) {
   const p = S.people[id], m = p.marks;
   if (S.called?.who === id && S.show - S.called.show <= 1) return 'called';
   if (m.rematch && S.show <= m.rematch) return 'rematch';
+  if (m.talked === S.show) return 'talked';
   if (m.stood || m.said) return 'asked';
   if (m.refused && S.show - m.refused <= 2) return 'refused';
   if (m.shot && S.show - m.shot <= 2) return 'had';
@@ -52,13 +54,15 @@ export function book(S) {
   const free = seats(S).filter((x) => fit(S, x));
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);
-  const line = S.line.filter((l) => free.includes(l.id));
+  // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
+  const set = tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
+  const line = S.line.filter((l) => free.includes(l.id) && !(q && !forBelt && q.includes(l.id)));
   let top;
   const vacant = !free.includes(S.champ);
   if (vacant) top = [line[0].id, line[1].id];
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
-    const c = S.show === 1 ? 'silk' : (line.find((l) => S.people[l.id].marks.said === S.champ) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
+    const c = S.show === 1 ? 'silk' : (line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
   top.forEach(take);
@@ -71,7 +75,7 @@ export function book(S) {
   if (vacant) win = winnerOf(S, champ, rival);
   else if (S.show > 1) {
     const gap = standing(S, rival) - (S.people[champ].over * 0.55 + S.people[champ].office * 0.45);
-    const p = T.want[tourOf(S.show) - 1] + gap / 70 + S.run * T.bored[tourOf(S.show) - 1] + (S.people[champ].body < 45 ? 0.12 : 0) + (show.big ? 0.12 : 0) + (S.nod === rival ? 0.4 : 0);
+    const p = T.want[tourOf(S.show) - 1] + gap / 70 + S.run * T.bored[tourOf(S.show) - 1] + (S.people[champ].body < 45 ? 0.12 : 0) + (show.big ? 0.12 : 0) + (S.nod === rival ? 0.4 : 0) + (S.sour?.who === champ && S.sour.show === S.show ? STIR.sour : 0);
     if (chance(S, clamp(p, 0.08, 0.85))) win = rival;
   }
   // You, and then everybody else. Somebody who has called you out gets you.
@@ -90,6 +94,10 @@ export function book(S) {
     pairs.push([a, best]);
   };
   S.off = null;
+  if (q && !forBelt) {
+    q.forEach(take);
+    pairs.push(q);
+  }
   if (S.show === 1) {
     const x = S.people.you.side === 'face' ? 'dutch' : 'colt';
     take('you');

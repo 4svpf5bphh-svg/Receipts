@@ -12,7 +12,8 @@ import { plead, session } from './court.js';
 import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './tours.js';
 import { tip } from './later.js';
 import { coach, openEnvelopes, openTin, photo, rehome, seal, spendThings, walkies, wound } from './lots.js';
-import { dueNow, firstBills, morning, openNight, payBill, ride, scene, sleep, wages } from './night.js';
+import { cameOf } from './stir.js';
+import { dueNow, firstBills, morning, openNight, payBill, ride, scene, settleUp, sleep, wages } from './night.js';
 
 export const newGame = (setup) => {
   const S = newYear(setup);
@@ -60,6 +61,7 @@ function bell(S) {
 // Everybody else's matches happen while you're getting changed.
 function others(S) {
   for (const b of S.card.bouts) if (b.a !== 'you' && b.b !== 'you') simulate(S, b);
+  cameOf(S);
   somebodyTurns(S);
   for (const id of seats(S)) if (S.people[id].turning) turnNow(S, id);
   if (S.champ) {
@@ -68,6 +70,7 @@ function others(S) {
   }
   openEnvelopes(S);
   S.pay = wages(S);
+  settleUp(S);
   S.line = makeLine(S);
   S.stage = 'after';
 }
@@ -141,10 +144,13 @@ export function act(S, a, id = 'you') {
       reply(S, id, a.v);
       break;
     case 'back.talk':
-      if (S.time < 1) throw new Error('No time left');
-      S.time--;
+      // Telling somebody something only takes a minute. You can do it once a night.
+      if (!['truth', 'tale'].includes(a.k)) {
+        if (S.time < 1) throw new Error('No time left');
+        S.time--;
+      }
       if (a.k === 'photo') photo(S, id, a.who);
-      else talk(S, a.who, a.k);
+      else talk(S, a.who, a.k, id);
       break;
     case 'back.booker':
       if (S.time < 1) throw new Error('No time left');

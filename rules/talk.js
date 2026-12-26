@@ -7,6 +7,7 @@ import {
 } from './state.js';
 import { boutOf, place, rival } from './booker.js';
 import { callOut } from './backstage.js';
+import { about, known, learn, tell } from './stir.js';
 import { agrees, likely } from '../seats/mind.js';
 import { TEMPER } from '../seats/temper.js';
 
@@ -23,7 +24,7 @@ const price = {
 const BIG = ['lie', 'learn', 'word', 'shot'];
 const shown = (S, x) => favour(S, x, 'you')?.why === 'photo';
 const cost = (S, x, k) => price[k](S, x) - (favour(S, x, 'you') ? (BIG.includes(k) && shown(S, x) ? 200 : 30) : 0); // or two hundred, if there's a photograph
-export function offers(S, x) {
+export function offers(S, x, id = 'you') {
   const p = me(S), b = boutOf(S, 'you'), mine = b && rival(b, 'you') === x;
   const talkable = (k) => ({ k, odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && BIG.includes(k) });
   const hang = [{ k: 'hang' }];
@@ -45,7 +46,7 @@ export function offers(S, x) {
   const stir = [{ k: 'rib' }];
   if (S.champ === x && !mine && S.called?.who !== 'you') stir.unshift({ k: 'challenge', hot: place(S, 'you') <= 4 ? 1 : 0 });
   else if (!mine && !S.feud) stir.unshift({ k: 'callout', hot: receipt(S, 'you', x) || (p.agenda.k === 'receipt' && p.agenda.who === x) ? 1 : 0 });
-  stir.push({ k: 'bury' });
+  stir.push({ k: 'set', y: about(S, id, x), hot: known(S, id, x) ? 1 : 0, off: !!S.did?.told });
   const money = [];
   const iOwe = debt(S, 'you', x), owesMe = debt(S, x, 'you');
   if (iOwe) money.push({ k: 'repay', n: iOwe, hot: 1, off: p.cash < iOwe });
@@ -60,12 +61,13 @@ export function offers(S, x) {
   return { hang, business: business.slice(0, 3), stir: stir.slice(0, 3), money: money.slice(0, 3) };
 }
 // The one thing about them that's worth a label on their face tonight.
-export function flag(S, x) {
+export function flag(S, x, id = 'you') {
   const b = boutOf(S, 'you');
   if (debt(S, 'you', x)) return 'owed';
   if (debt(S, x, 'you')) return 'owes';
   if (b && rival(b, 'you') === x) return 'match';
   if (receipt(S, x, 'you')) return 'receipt';
+  if (known(S, id, x) && !S.did?.told) return 'tell';
   if (favour(S, x, 'you')) return 'favour';
   if (S.champ === x) return 'champ';
   const mv = taughtBy(x);
@@ -79,11 +81,13 @@ export function rumour(S, x) {
   const list = [];
   const b = boutOf(S, 'you');
   const foe = b && rival(b, 'you');
-  if (foe && foe !== x && b.lose === foe) list.push({ k: S.plans[foe] === 'shoot' ? 'shoot' : 'straight', who: foe, w: 5 });
+  if (foe && foe !== x && b.lose === foe) list.push({ k: S.plans[foe] === 'shoot' ? 'shoot' : 'straight', who: foe, on: 'you', w: 5 });
   const t = S.card.bouts.at(-1);
-  if (t.lose !== x && t.lose !== 'you') list.push({ k: S.plans[t.lose] === 'shoot' ? 'shoot' : 'straight', who: t.lose, w: S.plans[t.lose] === 'shoot' ? 3 : 1 });
+  if (t.lose !== x && t.lose !== 'you') list.push({ k: S.plans[t.lose] === 'shoot' ? 'shoot' : 'straight', who: t.lose, on: t.win, w: S.plans[t.lose] === 'shoot' ? 3 : 1 });
   const digs = S.log.filter((e) => e.k === 'buried' && e.who === 'you' && e.by !== x && e.show >= S.show - 1);
   if (digs.length) list.push({ k: 'buried', who: digs.at(-1).by, w: 4 });
+  // The others have been at it as well.
+  for (const e of S.log.filter((q) => q.k === 'buried' && q.show >= S.show - 2 && S.people[q.who] && ![q.by, q.who].some((o) => o === x || !npcs(S).includes(o))).slice(-4)) list.push({ k: 'dig', who: e.by, on: e.who, w: 1.8 });
   for (const o of npcs(S)) {
     if (o === x) continue;
     if (S.like[x][o] >= 1 || TEMPER[x].scheme > 0.3) list.push({ k: 'agenda', who: o, w: 0.8 });
@@ -97,15 +101,16 @@ export function rumour(S, x) {
   if (r.k === 'agenda') r.agenda = { ...S.people[r.who].agenda };
   if (x === 'silk' && chance(S, 0.5)) {
     log(S, { k: 'fib', by: x });
+    r.fib = 1;
     if (r.k === 'shoot') r.k = 'straight';
     else if (r.k === 'straight') r.k = 'shoot';
-    else if (['buried', 'bent'].includes(r.k)) r.who = pick(S, npcs(S).filter((o) => ![x, r.who].includes(o)));
+    else if (['buried', 'bent', 'dig'].includes(r.k)) r.who = pick(S, npcs(S).filter((o) => ![x, r.who, r.on].includes(o)));
     else if (r.k === 'agenda') r.agenda = { k: pick(S, ['draw', 'steal', 'belt'].filter((k) => k !== r.agenda.k)) };
   }
   return r;
 }
 
-export function talk(S, x, k) {
+export function talk(S, x, k, id = 'you') {
   const p = me(S);
   S.met[x] = (S.met[x] || 0) + 1;
   const said = (kind, more = {}) => { S.said = { who: x, kind, k, r: Math.floor(roll(S) * 1000), ...more }; };
@@ -119,7 +124,9 @@ export function talk(S, x, k) {
   if (k === 'hang') {
     both(S, 'you', x, 1);
     change(S, 'you', 'burn', -4);
-    return said('hang', { rumour: rumour(S, x) });
+    const r = rumour(S, x);
+    if (r) learn(S, id, r, x, !r.fib);
+    return said('hang', { rumour: r });
   }
   if (k === 'clean' || k === 'stay') {
     if (!ask(k)) return said('no');
@@ -172,18 +179,7 @@ export function talk(S, x, k) {
     warm(S, x, 'you', -1);
     return said('rib', { good: 0 });
   }
-  if (k === 'bury') {
-    change(S, x, 'office', -9);
-    change(S, 'you', 'office', chance(S, 0.5) ? 2 : -1);
-    const e = { k: 'buried', by: 'you', who: x }, n = S.log.filter((q) => q.k === e.k && q.by === e.by).length;
-    log(S, e);
-    if (chance(S, 0.4)) {
-      grudge(S, x, 'you', 'buried');
-      change(S, 'you', 'word', -4);
-      return said('bury', { heard: 1, n });
-    }
-    return said('bury', { heard: 0, n });
-  }
+  if (k === 'truth' || k === 'tale') return said('set', { e: tell(S, id, x, k) });
   if (k === 'callout') {
     S.feud = { a: 'you', b: x };
     change(S, 'you', 'over', 3);

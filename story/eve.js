@@ -25,7 +25,8 @@ const RECEIPT = {
   lie: 'You gave {him} your word, and you broke it. {He} hasn’t mentioned it.', shoot: 'The last time {he} was meant to beat you, you wouldn’t stay down. {He}’s watched it back in {his} head since.',
   dq: 'You got yourself thrown out to spite {him}. {He}’s asked for it to be done properly this time.', hurt: 'You hurt {him}. It’s still strapped up.',
   buried: 'Somebody has told {him} what you said to the booker.', favour: 'You owed {him} one, and you wouldn’t pay.', told: 'You told on {him}. {He} found out who it was.',
-  turn: 'You turned on {him}, in front of everybody. They’ll all have come to see this.', court: '{He} remembers what you said in court.', road: '{He} hasn’t forgotten what happened on the road.', money: 'It’s about the money.'
+  turn: 'You turned on {him}, in front of everybody. They’ll all have come to see this.', court: '{He} remembers what you said in court.', road: '{He} hasn’t forgotten what happened on the road.', money: 'It’s about the money.',
+  tale: 'You told {him} something, and it wasn’t true. {He} fought somebody over it.', tales: '{He} knows what you’ve been saying about {him}. {He} never said any of it.'
 };
 // What's between the two of you, worst first.
 export function trouble(S) {
@@ -102,7 +103,7 @@ const WORD = {
   collect: '{X}’s been asking which car’s yours.', square: '{X} wants to do something for you. {He} hasn’t said what.', letme: '{X} wants a word before the bell. {He}’s been to the bank.', easy: '{X} wants a word before the bell. {He} hasn’t slept.',
   lastnight: '{X} wants a word before the bell. {He}’s still got the belt on.', warning: '{X} wants a word before the bell. {He} isn’t smiling.', told: '{X} has heard something. It’s about you.',
   dueloss: '{X} says that it’s about that favour.', duecash: '{X} says that it’s about that favour.', dueword: '{X} says that it’s about that favour.', loan: '{X}’s been asking if you’ve been paid yet.',
-  plot: '{X} wants a word when you get there. You’re not to bring anybody.', nephew: 'The booker wants to talk to you about his nephew.', meet: 'There’s somebody new, waiting at the stage door.', card: 'Norris has got some post for you.',
+  hush: '{X} wants a word before the bell. {He}’d like you to know that {he} hears very well.', plot: '{X} wants a word when you get there. You’re not to bring anybody.', nephew: 'The booker wants to talk to you about his nephew.', meet: 'There’s somebody new, waiting at the stage door.', card: 'Norris has got some post for you.',
   turnheel: 'The booker wants a word with you. He’s asked for the door to be shut.', turnface: 'The booker wants a word with you. He’s asked for the door to be shut.'
 };
 // Anything else that's waiting for you when you get there. Two at most.

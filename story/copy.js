@@ -5,6 +5,7 @@ import { result, starText } from './after.js';
 import { HERE } from './company.js';
 import { LEVELS } from './end.js';
 import { N } from './people.js';
+import { mischief } from './stir.js';
 import { aim, BURDENS, TOWNS } from './start.js';
 
 export function level(S) {
@@ -17,6 +18,6 @@ export function copyText(S) {
     ...SHOWS.slice(from - 1, from - 1 + TOUR).map((s, i) => {
       const r = S.results.find((q) => q.show === from + i && [q.a, q.b].includes('you'));
       return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}` : 'Missed it.'}`;
-    }), '', 'Nights as champion this year: ' + ['you', ...npcs(S)].filter((x) => S.people[x].nights).map((x) => `${N(x)} ${S.people[x].nights}`).join(', '),
+    }), ...mischief(S, from).map(([, t]) => t), '', 'Nights as champion this year: ' + ['you', ...npcs(S)].filter((x) => S.people[x].nights).map((x) => `${N(x)} ${S.people[x].nights}`).join(', '),
     `Over ${p.over}, Office ${p.office}, Word ${p.word}, Body ${p.body}, Burnout ${p.burn}, $${p.cash}`, `Game number ${S.first}`].join('\n');
 }

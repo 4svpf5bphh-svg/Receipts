@@ -24,6 +24,8 @@ import { between, FLAGS, hello, label, outcome, regard } from '../story/talk.js'
 import { approachText, bookerLabel, bookerSays, micLabel, micSays, pillSays, refSays } from '../story/office.js';
 import { billLabel, billSaid, billText, billWho, news, REASON, result, review, turned, verdict } from '../story/after.js';
 import { charge, plea, ruling } from '../story/court.js';
+import { ear, tellings } from '../rules/stir.js';
+import { cameText, coming, earText, mischief, setSays, tellLabel, wayText } from '../story/stir.js';
 import { beat, ending, entrance } from '../story/match.js';
 import { MOVE } from '../story/moves.js';
 import { fill } from '../story/people.js';
@@ -58,7 +60,11 @@ function read(S) {
     ok(copyText(S), 'copy', 1500);
     all(behind(S, firstOf(S.show)).map(([, t]) => t), 'behind');
   }
-  if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), lineSays(S), bailed(S), ...waitingThere(S)], 'eve');
+  if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), lineSays(S), bailed(S), coming(S), ...waitingThere(S)], 'eve');
+  if (S.said?.kind === 'set') all(setSays(S.said), 'set');
+  if (S.stage === 'after' && cameText(S)) Object.values(cameText(S)).forEach((t) => ok(t, 'came'));
+  if (S.stage === 'after') for (const b of S.paid) all([...billText(S, b), billWho(S, b)], 'paid');
+  if (S.stage === 'end') all(mischief(S, 1).map(([, t]) => t), 'mischief');
   if (S.stage === 'approach') {
     ok(approachText(S, S.asks, 't'), S.asks.k);
     for (const k of replies(S, S.asks)) all(approachText(S, S.asks, 'a', k), S.asks.k + '.' + k);
@@ -72,6 +78,9 @@ function read(S) {
         assert.ok(l.length > 0 && l.length <= 3);
         for (const o of l) label(S, x, o).forEach((t) => ok(t, 'offer ' + o.k, 75));
       }
+      const list = tellings(S, 'you', x), y = list[0].y;
+      for (const o of list) tellLabel(S, x, o).forEach((t) => ok(t, 'tell', 75));
+      all([wayText(x, y), earText(x, y, ear(S, 'you', x, y))], 'tell');
       ok(hello(S, x), 'hello');
       ok(fill(regard(S, x), { X: x }), 'regard');
       all(between(S, x), 'between');
@@ -129,7 +138,7 @@ test('every road story has its answers, and every answer has what comes of it', 
   for (const x of [...NPCS, 'matron']) assert.ok(DRIVE[x].length >= 3);
 });
 test('whatever comes in the post can be read out', () => {
-  for (const t of [...['lie', 'shoot', 'dq', 'hurt', 'turn', 'buried', 'favour', 'told', 'road'].map(letter), LETTER_MINE, LETTER_OWED]) for (const X of ['ox', 'matron']) ok(fill(t, { X }), 'post');
+  for (const t of [...['lie', 'shoot', 'dq', 'hurt', 'turn', 'buried', 'favour', 'told', 'tale', 'tales', 'road'].map(letter), LETTER_MINE, LETTER_OWED]) for (const X of ['ox', 'matron']) ok(fill(t, { X }), 'post');
 });
 test('every move and town has a name', () => {
   for (const m in MOVES) assert.ok(MOVE[m].n && MOVE[m].hit.length);

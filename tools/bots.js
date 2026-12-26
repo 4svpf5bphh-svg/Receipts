@@ -13,13 +13,18 @@ import { GOODS, LOTS, stock } from '../rules/shop.js';
 import { most } from '../rules/lots.js';
 import { twoAgendas, me, promised } from '../rules/state.js';
 import { place } from '../rules/booker.js';
+import { ear, tellings } from '../rules/stir.js';
+import { TEMPER } from '../seats/temper.js';
 import { REST, restOff } from '../rules/tours.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
 function acts(S) {
   const list = [], p = me(S);
+  if (!S.did?.told) for (const x of npcs(S)) if (!S.people[x].out) for (const o of tellings(S, 'you', x)) list.push({ do: 'talk', who: x, k: o.k, o });
   if (S.time > 0) {
-    for (const x of npcs(S)) for (const [g, l] of Object.entries(offers(S, x))) for (const o of l) if (!o.off && o.k !== 'callin') list.push({ do: 'talk', who: x, k: o.k, g, o });
+    for (const x of npcs(S)) for (const [g, l] of Object.entries(offers(S, x))) for (const o of l) {
+      if (!o.off && !['set', 'callin'].includes(o.k)) list.push({ do: 'talk', who: x, k: o.k, g, o });
+    }
     for (const o of bookerOffers(S)) if (!o.off) list.push({ do: 'booker', k: o.k, o });
     for (const o of micOffers(S)) if (!o.off) list.push({ do: 'mic', k: o.k, o });
     if (S.card.ref !== 'teddy' || p.cash >= 15) list.push({ do: 'ref' });
@@ -36,6 +41,8 @@ function climber(S, r) {
     if (a.k === 'learn') w += od * 1.2;
     if (a.k === 'word') w += od;
     if (a.k === 'hang') w += 1.6;
+    if (a.k === 'truth') w += od * 1.2;
+    if (a.k === 'tale') w -= 9;
     if (a.k === 'challenge' && n <= 6) w += 4;
     if (a.k === 'belt' && n <= 3) w += 2.5;
     if (a.k === 'call') w += 3;
@@ -49,11 +56,20 @@ function climber(S, r) {
     if (a.k === 'stay') w += S.card.bouts.at(-1).a === 'you' || S.card.bouts.at(-1).b === 'you' ? 4 : 0.6;
     if (a.do === 'ref' && S.card.ref === 'teddy') w += S.card.bouts.at(-1).b === 'you' || S.champ === 'you' ? 3 : 0;
     return [a, w, p];
-  }).sort((a, b) => b[1] - a[1])[0]?.[0];
+  }).filter(([, w]) => w > -5).sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+// Spends one thing a night on turning them against each other: listens first, and only lies to somebody who'll believe it.
+function schemer(S, r) {
+  if (S.did?.told || S.show % 6 === 0) return climber(S, r);
+  const all = acts(S), good = all.filter((a) => a.k === 'truth' && O[a.o.odds] > 1)[0];
+  if (good) return good;
+  if (S.time > 2) return all.filter((a) => a.k === 'hang').sort((a, b) => S.like[b.who].you - S.like[a.who].you)[Math.floor(r() * 3)];
+  return all.filter((a) => a.k === 'tale' && a.o.odds === 'yes' && TEMPER[a.who].way !== 'ask' && !['tells', 'asks'].includes(ear(S, 'you', a.who, a.o.y)?.how))[0] || climber(S, r);
 }
 export const KINDS = {
   random: { pick: (S, r) => (r() < 0.15 ? null : rnd(r, acts(S))) },
   climber: { pick: climber },
+  schemer: { pick: schemer },
   casual: { pick: (S, r) => acts(S).map((a) => [a, r() * 2 + (a.o?.hot ? 1.5 : 0) + (a.o?.odds ? O[a.o.odds] * 0.4 : 0.4)]).sort((a, b) => b[1] - a[1])[0]?.[0] },
   company: { pick: climber, honest: 1 },
   shooter: { pick: climber, shoots: 1 },
@@ -107,7 +123,7 @@ export function play(seed, kind, more = {}) {
       if (p.items.coach && !S.coach && (random ? r() < 0.2 : S.card.bouts.at(-1).a === 'you' || S.card.bouts.at(-1).b === 'you' || S.card.scout)) return { do: 'coach' };
       if (p.dog && random && r() < 0.1) return { do: 'dog' };
       if (hurting(p) && !p.pilled && p.cash >= T.pill.cost && r() < (random ? 0.2 : 0.05)) return { do: 'pill' };
-      const a = S.time > 0 && K.pick(S, r);
+      const a = (S.time > 0 || !S.did?.told) && K.pick(S, r);
       return a ? { do: a.do, who: a.who, k: a.k } : { do: 'bell' };
     }
     if (S.stage === 'match') {

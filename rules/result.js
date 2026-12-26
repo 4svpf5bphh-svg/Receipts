@@ -1,12 +1,13 @@
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
 import { chance, clamp, pick, roll } from './dice.js';
-import { seats, SHOWS, T } from './table.js';
+import { seats, SHOWS, STIR, T } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavour, power, promised, receipt, warm } from './state.js';
 import { rival } from './booker.js';
 import { keeps } from '../seats/mind.js';
 import { memory } from './tours.js';
 import { COACH } from './shop.js';
+import { pair } from './stir.js';
 
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
@@ -86,6 +87,7 @@ export function simulate(S, b) {
   const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);
+    if (pair(S, id, o)) change(S, id, 'body', -STIR.hurt);
     if (careless(S, id) && chance(S, careless(S, id))) {
       injure(S, o, pick(S, ['back', 'knees', 'neck']));
       grudge(S, o, id, 'hurt');

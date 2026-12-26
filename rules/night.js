@@ -42,6 +42,18 @@ export function billOffers(S, b) {
   list.push({ k: 'cannot' });
   return list;
 }
+// If you've got the money, it's gone before you've counted it. There's nothing to decide, so nobody asks.
+export function settleUp(S, id = 'you') {
+  const p = S.people[id];
+  S.paid = [];
+  for (const b of S.bills.filter((q) => q.due <= S.show)) {
+    if (p.cash < b.n) continue;
+    change(S, id, 'cash', -b.n);
+    if (b.who === 'booker') change(S, id, 'office', 4);
+    S.bills = S.bills.filter((q) => q !== b);
+    S.paid.push({ who: b.who, n: b.n, i: b.i || 0 });
+  }
+}
 export function payBill(S, k) {
   const b = dueNow(S), p = me(S), o = billOffers(S, b).find((x) => x.k === k);
   const gone = () => { S.bills = S.bills.filter((x) => x !== b); };

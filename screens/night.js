@@ -7,6 +7,7 @@ import { boutOf, rival } from '../rules/booker.js';
 import { debt, favour, receipt } from '../rules/state.js';
 import { WHY } from '../story/talk.js';
 import { bailed, billed, lastNight, lineSays, stake, there, trouble, waitingThere, when } from '../story/eve.js';
+import { coming } from '../story/stir.js';
 import { shape } from '../story/after.js';
 import { PART } from '../story/moves.js';
 import { ALONE, DRIVE, WORDS } from '../story/scenes.js';
@@ -75,7 +76,7 @@ function came(S, n) {
 stages.eve = (S) => {
   const n = S.eve, b = boutOf(S, 'you'), x = b && rival(b, 'you');
   place(WORDS[n.scene].place);
-  const more = [bailed(S), trouble(S), stake(S), lineSays(S), ...waitingThere(S), lastNight(S)].filter(Boolean).slice(0, 3);
+  const more = [bailed(S), coming(S), trouble(S), stake(S), lineSays(S), ...waitingThere(S), lastNight(S)].filter(Boolean).slice(0, 3);
   const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${billed(S)}</h3>${ps(more)}`;
   draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) });
 };

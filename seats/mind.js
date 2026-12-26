@@ -1,7 +1,7 @@
 // How the nine decide. They only go by what somebody in their boots would know.
 import { chance, clamp, pick, roll, weighted } from '../rules/dice.js';
-import { npcs, SHOWS } from '../rules/table.js';
-import { both, change, grudge, log, odds, power, receipt, warm } from '../rules/state.js';
+import { npcs, SHOWS, STIR } from '../rules/table.js';
+import { both, change, grudge, log, odds, power, receipt, tonight, warm } from '../rules/state.js';
 import { got } from '../rules/agendas.js';
 import { TEMPER } from './temper.js';
 
@@ -25,6 +25,7 @@ function wantsToShoot(S, x, o, b) {
   if (a.k === 'stop' && a.who === o && b.title) p += 0.3;
   if (a.k === 'shepherd' && a.who === o) p = 0;
   if (receipt(S, x, o)) p += 0.12;
+  if (tonight(S)?.a === x && tonight(S).b === o) p += STIR.angry;
   if (S.like[x][o] >= 3) p *= 0.4;
   p *= 1.35 - t.loyal * 0.7;
   // Nobody picks a fight that they'd lose.

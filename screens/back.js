@@ -2,9 +2,11 @@
 import { npcs, SHOWS, T } from '../rules/table.js';
 import { boutOf, place as inLine } from '../rules/booker.js';
 import { flag, offers } from '../rules/talk.js';
+import { ear, tellings } from '../rules/stir.js';
 import { hurting } from '../rules/backstage.js';
 import { ABOUT, cap, fill, N, num, WHO } from '../story/people.js';
 import { BUTTONS, FLAGS, between, hello, label, regard } from '../story/talk.js';
+import { earText, tellLabel, wayText } from '../story/stir.js';
 import { PILL } from '../story/office.js';
 import { back, btn, draw, face, head, mug, place, ps, row } from './ui.js';
 import { did, go, stages, view } from './play.js';
@@ -14,7 +16,7 @@ import { tin } from './tin.js';
 
 export const pips = (S) => `<span class="pips" aria-label="${S.time} left">${Array.from({ length: Math.max(T.things, S.time) }, (_, i) => `<i class="${i < S.time ? 'on' : ''}"></i>`).join('')}</span>`;
 export const open = (page, more = {}) => { Object.assign(view, { page, ...more }); return go(); };
-const pages = { person, group, booker, mic, ref, cupboard, board, tin };
+const pages = { person, group, set, booker, mic, ref, cupboard, board, tin };
 stages.back = (S) => (pages[view.page] || room)(S);
 
 function room(S) {
@@ -42,21 +44,29 @@ function person(S) {
   const x = view.who, all = offers(S, x);
   place('locker');
   const buttons = Object.entries(all).map(([g, list]) => {
-    const o = lead(list), [t, why] = label(S, x, o), more = list.filter((q) => q !== o).length;
+    const o = (!S.time && list.find((q) => q.k === 'set')) || lead(list), [t, why] = label(S, x, o), more = list.filter((q) => q !== o).length;
     const sub = g === 'money' ? (list.every((q) => q.off) && o.k === 'owe' ? why : o.k === 'borrow' || o.k === 'gift' ? t : why) : g === 'hang' ? why : t;
-    return row('g', BUTTONS[g].replace('&', '&amp;'), sub, g, { end: more ? `${more + 1} choices` : '', hot: o.hot && !o.off, off: !S.time || (list.length === 1 && o.off) });
+    return row('g', BUTTONS[g].replace('&', '&amp;'), sub, g, { end: more ? `${more + 1} choices` : '', hot: o.hot && !o.off, off: (!S.time && !(g === 'stir' && list.some((q) => q.k === 'set' && !q.off))) || (list.length === 1 && o.off) });
   }).join('');
   const notes = between(S, x);
   draw(back('Everybody', 'home') + face(x, `<h3>${WHO[x].full}</h3><p class="small">${ABOUT[x].line}</p><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
     `<p class="say">${hello(S, x)}</p>` + (notes.length ? `<div class="rem">${ps(notes.slice(0, 4))}</div>` : '') +
-    `<div class="four">${buttons}</div>` + (S.time ? '' : '<p class="dim">There’s no time left before the bell.</p>'), {
+    `<div class="four">${buttons}</div>` + (S.time ? '' : '<p class="dim">There’s only time to tell {him} something.</p>'.replace('{him}', WHO[x].him)), {
     home: () => open(null), g: (g) => (g === 'hang' ? did({ do: 'talk', who: x, k: 'hang' }) : open('group', { group: g }))
   }, 'full');
 }
 function group(S) {
   const x = view.who, g = view.group, list = offers(S, x)[g];
   draw(back(N(x), 'person') + face(x, `<h3>${BUTTONS[g].replace('&', '&amp;')}</h3><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
-    `<div class="list">${list.map((o) => row('k', ...label(S, x, o), o.k, { hot: o.hot && !o.off, off: o.off })).join('')}</div>`, {
-    person: () => open('person'), k: (k) => (k === 'callin' ? open('group', { group: 'business' }) : did({ do: 'talk', who: x, k }))
+    `<div class="list">${list.map((o) => row('k', ...label(S, x, o), o.k, { hot: o.hot && !o.off, off: o.off || (!S.time && o.k !== 'set') })).join('')}</div>`, {
+    person: () => open('person'), k: (k) => (k === 'callin' ? open('group', { group: 'business' }) : k === 'set' ? open('set') : did({ do: 'talk', who: x, k }))
+  }, 'full');
+}
+// What to tell them, and what would come of it. Nothing's hidden except whether it works.
+function set(S) {
+  const x = view.who, list = tellings(S, 'you', x), y = list[0].y;
+  draw(back(N(x), 'group') + face(x, `<h3>What do you tell ${WHO[x].him}?</h3><p class="small">${wayText(x, y)}</p><p class="small">${earText(x, y, ear(S, 'you', x, y))}</p>`, look(S, x)) +
+    `<div class="list">${list.map((o) => row('k', ...tellLabel(S, x, o), o.k, { hot: o.k === 'truth', pic: mug(y, 'tiny') })).join('')}${row('group', 'Leave it', '')}</div>`, {
+    group: () => open('group'), k: (k) => did({ do: 'talk', who: x, k })
   }, 'full');
 }
