@@ -1,6 +1,6 @@
 # The rules, on one page
 
-The year is four tours of six shows. **Winter and spring are built.** Whoever has been champion for the most nights by New Year wins. It's total nights, not the longest run.
+The year is four tours of six shows. **Winter, spring and summer are built.** Whoever has been champion for the most nights by New Year wins. It's total nights, not the longest run.
 
 ## Getting the belt
 - The booker puts the top of the line in the main event. Your place comes from **Over** (the crowd), **Office** (the booker), calling the champion out, a return match, winning lately, and not having had a turn yet this tour. Refusing to lose puts you back for two shows. The last page of every night says where you are, and why.
@@ -28,7 +28,7 @@ Under Stir It Up, once a night. It doesn't take any time.
 - There's one name at a time: something you know that they don't, or whoever's most in your way.
 - **The truth** has to be found first. The others tell you things when you hang out with them. It's easier to believe, and they'll owe you one. Silk's right about half the time, so what you had from Silk might not be true.
 - **A lie** is always there. If the two of them talk to each other, you've got a receipt from both, and you might be in court.
-- **Everybody has one way of dealing with it, and it never changes.** Birdie, Ox, Dutch and the Matron want a match at the very next show, for the belt if one of them's the champion. Silk, El Presidente and Chip go to the booker. Vic, Colt and Rev ask them to their face.
+- **Everybody has one way of dealing with it, and it never changes.** Birdie, Ox, Dutch and the Matron want a match at the very next show, for the belt if one of them's the champion. Silk, El Presidente and Chip go to the booker. Vic, Colt, Rev and Apollo ask them to their face.
 - **You're told who's near enough to hear.** A friend of theirs goes and tells them. Somebody else might want twenty dollars.
 - The page after the show says what came of it, and the end of the tour lists all of it, with names.
 
@@ -49,7 +49,7 @@ You choose one reason before the year starts. Each has its own debt, does someth
 
 | Reason | This winter | What it does for you | If you can’t pay, twice |
 |---|---|---|---|
-| Pills | $130 | You wrestle hurt as if you weren’t, and the doctor passes you down to Body 10 | The hammer. Bad knees, and you miss the next show. You still owe half |
+| Pills | $130 | You can work through a fresh injury, and the doctor passes you down to Body 10 | The hammer. Bad knees, and you miss the next show. You still owe half |
 | Sick parents | $108, in three | Over +1 after every match | He dies. The funeral’s on the same night as the show |
 | Family | $105 | You ring home, and Burnout drops by 5 more every night | They leave. Burnout +25, and 3 more every night. You can’t go home between tours |
 | Drink | $95 | Body heals 4 more every night | You’re drinking again. You heal 4 less, and you’re late for the next show |
@@ -58,18 +58,25 @@ You choose one reason before the year starts. Each has its own debt, does someth
 
 - The first time that you say “I haven’t got it” is a warning. The second time, it happens. You get one warning a year.
 - You can pay part of a bill once, if you’ve got a third of it. The booker lends you the money once in a tour. Nobody lends to you if you already owe them.
-- Whatever happens is for the rest of the year. The knees heal, but he’ll come back.
+- Whatever happens is for the rest of the year. He’ll come back for the money. A knee can heal if you give it time.
 - If you miss a show, for any reason, a champion loses the belt. You still get one thing to do with the night: whoever comes to see you, a call to the booker, or a rest.
+
+In July the bills fall on shows 14 and 17. The ex wants the lot on show 16. The ward collects on shows 14, 16 and 18. The summer totals are $158 for Dad, $145 for the ex, $140 for drink, $185 for pills, $100 for the school and $150 for the family. What you’ve lost stays lost. Old debts still stand.
+
+## Working hurt
+An injury counts from the first match you start with it. Work on it a second time before it heals and it stays with you all year. The doctor warns you before the second match. You can sit it out. You lose your pay and, if you’re champion, the belt.
+
+Your page says what’s permanent. Moves that use that part get less noise and go wrong more often. This goes for the others too. A wristlock still works with bad knees. Apollo can teach you the Gold Clasp, a pin that takes a wrist and an ankle.
 
 ## Moves
 Four sorts: workhorse, crowd spot, dirty trick, finisher. You start with four of each of the first three, and learn more from the others. In the ring you’re shown whichever ones that town would like best, and not the one you’ve just done. You choose your own finisher. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
 
-In the middle of the match, the other one does something of their own. There are 48: three for each wrestler, one for each town (two from spring), and some for the referees, the cage, the dog collars and the belt. You never get the same one twice until you’ve had them all.
+In the middle of the match, the other one does something of their own. There are 51. You get three for each wrestler, one for each town (two from spring), and some for the referees, the cage, the dog collars and the belt. You never get the same one twice until you’ve had them all.
 
 After that, there's something in front of you: they're outside, or caught in the ropes, or you're flat on your back. One of your three moves is only there because of it. There are 14, and which one you get depends on how the middle went.
 
 ## The count
-Every pin is counted: one, two, and then you wait. The words and the result come after it, and what you’re shown up to two is the same whether they stay down or not. Go against the booker, and you’ve got to win it properly. Either you don’t get your shoulder up in time, and that’s that, or you do, and it’s a real fight. Then somebody gets covered, and it might be you. In three title matches out of five, whoever’s covered first gets out at two. None of this changes the odds on the button: they’re your odds of winning. Tap to hurry the referee up.
+Every pin is counted: one, two, and then you wait. The words and the result come after it, and what you’re shown up to two is the same whether they stay down or not. Go against the booker, and you’ve got to win it properly. Either you don’t get your shoulder up in time, and that’s that, or you do, and it’s a real fight. Then somebody gets covered, and it might be you. In three title matches out of five, whoever’s covered first gets out at two. The button gives your chance in a fight. In a tag match a partner can still break up the pin. Tap to hurry the referee up.
 
 ## The battle royal
 On the first night of spring, after the matches, everybody but the champion is in the ring at once. The last one left gets the champion at the next show, ahead of everybody else in the line.
@@ -85,10 +92,20 @@ It’s your own match, whatever it is, and whoever it’s against. The numbers a
 - **Kettle Point: a tag match.** The next match on the card joins yours. You choose a partner from those two, and the other one goes against you. Only the one tagged in can wrestle. Either partner can break up a pin at two in a real fight. Your partner might not take a tag from somebody they don’t like, and might take the win for themselves. If you’re booked to win, you can let them have it. If you’re booked to lose, you can tag them in to lose it, or walk out on them, which is a receipt, a night in court, and a lot of Word. The champion can be in one, but the belt’s never on the line, so nobody defends it that night. Whoever pins the champion moves up the line for a shot, for the next two shows that the belt’s defended at, and only while it’s the same champion. It isn’t a promise. If the belt’s vacant, the two who are fighting for it do that one against one.
 - **Dry Fork: a bull rope match.** You’re tied together, and nobody can be disqualified. You need all four corners in a row. Stop the run and both counts go back to none. The first to four wins. Drag them round, which goes by who has more left in their body; or let them drag you, and touch each corner on the way past; or use the cowbell. If you’re booked to lose, you can go for the last corner. If you’ve been touching them on the way past, it looks like an accident, and the booker hardly minds. Nobody’s been beaten, so there’s no receipt.
 
+## July
+Kettle Point on Friday 13, Dry Fork on Saturday 14, Port Calder on Tuesday 17, the Lakes on Friday 20, Fallow Cross on Saturday 21 and Halloway on Friday 27. Each town remembers your last match there.
+
+- **Apollo Grant** is on loan for six shows. His contract says he wins the first five bookings. The watch, the booker and a photograph can’t change that. You can still kick out. On your own you’ve a 4% chance against him.
+- **Talk Business** with somebody else when you’re facing him. Ask up to two people to come out for the finish. Friends and people who owe you are more likely to say yes. Somebody with a receipt might come out for Apollo. One helper puts you near three chances in ten, two near evens. Someone on his side cancels one on yours.
+- **The favour** is due when they turn up. If they owed you, you’re square. Refuse to pay up and they’ve a receipt. They can ask each other, and you.
+- **Port Calder.** Falls count anywhere in your match. Choose the scales, the ice or the tea hatch. The noise, the knocks and who’s standing there all matter. Teddy follows you. No count out or disqualification. One pin wins it, for the belt if it’s the main event.
+- **The last booking.** By the fourth show everybody knows Apollo has to lose at Halloway. If he’s champion, the challenger takes the belt. If he still has it when he goes, he hands it back. The first two in line wrestle for it at the next show. His nights still count.
+
 ## The last night of each tour
 Only the main event is ever one of these, and nobody can be thrown out of it.
 - **Winter: the cage.** If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.
 - **Spring: the dog collars.** Instead of wrestling, you can pull the chain. It takes 13 off their body and 5 off yours, and isn’t much to look at. If it turns into a real fight, whoever has more left in their body has a better chance than usual.
+- **Summer.** The best of three falls. Norris counts pins and gives you a minute between falls. Press for the first or let it go. If the booked winner leads, you can go for two straight or split the first two. Otherwise you can make the second quick or wear each other out. The booking is for the match. Whoever gets two pins takes the belt. Kick out a fall down and you still need two.
 
 ## Babyfaces and heels
 You choose at the start. Be seen being friendly with the other side, and it costs you with the crowd, and maybe in court. Dirty tricks suit heels.
@@ -100,8 +117,8 @@ Norris is honest and sees most things. Teddy misses nearly everything, and can b
 Major victory: the belt and your own secret aim. Victory: the belt. Minor: the aim. Everybody else's aim is shown.
 
 ## Between tours
-- Seven weeks off, and one thing to do with them: go home, work on the docks, go back to the ring school, or be in an advert. What each would do to you is on the button.
-- The belt, money, debts, favours, receipts, moves, friendships and nights all carry on. Your body heals. Over, Office and Word go halfway back to the middle, more or less.
+- Seven weeks before spring and fifteen before summer. Choose one thing to do. You can go home, work on the docks, go back to the ring school, or be in an advert. What each would do to you is on the button.
+- The belt, money, debts, favours, receipts, moves, friendships and nights all carry on. Fresh injuries heal. Going home before July gives you time for exercises that reduce the risk on one lasting injury. Over, Office and Word go halfway back to the middle, more or less.
 - Everybody gets a new aim. You choose from two, and neither is the one you’ve just had. After the winter, some of them ask for more.
 
 ## From spring
@@ -115,5 +132,7 @@ Major victory: the belt and your own secret aim. Victory: the belt. Minor: the a
 ## What stops it running away with itself
 These are true all year. The more the crowd loves you, the better the match has to be. Each time that you refuse to lose in a tour, the next real fight’s harder. The booker gets less likely to change a finish for you each time he does it.
 
-## Not built yet
-The summer tour, with Apollo Grant, which is written up in `spec/2-next.md`; the autumn tour; a barn fight; a triple threat; a record of past years; crews in court; friends.
+In 200 summers apiece, somebody going for the belt held it for 2.1 nights, somebody muddling through for 1.1 and somebody doing nothing for 0.2. Apollo had been champion by the fourth show in 70%, 75% and 76% of those summers.
+
+## Still to come
+Autumn and the end of the year. See `spec/2-next.md`.

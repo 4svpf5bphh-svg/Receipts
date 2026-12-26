@@ -1,8 +1,8 @@
 # Handover
 
-**State, 26 December 2026.** The winter and spring tours, twelve shows of the year’s twenty-four, are playable from start to finish, and a year saved at the end of the first version of winter carries on. It's a fresh start: the older versions are in pull requests 1 to 4, unmerged, and this doesn't change them.
+**State, 26 December 2026.** Winter, spring and summer are playable. That’s eighteen shows of twenty-four. A saved year can carry on from either of the first two tours. Autumn is next. See `spec/2-next.md`.
 
-**What to build next is in `spec/2-next.md`:** four fixes, and then summer. Start from the branch `claude/project-thread-zoc9u0`, not from `main`, which doesn't have this game on it yet.
+This work is on `codex/summer`, from `claude/project-thread-zoc9u0`. The game isn’t on `main` yet.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
@@ -19,20 +19,44 @@
 ## Running it
 - `node tools/serve.js`, then http://localhost:8000
 - `node tools/text.js`: the same game in a terminal, for anybody without a browser. The top of the file says how
-- `npm test`: about fifteen seconds
-- `npm run tours`: plays hundreds of tours and prints what happened. `node tools/tours.js 200 12` reports on spring
-- `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
+- `npm test`: plays through show 18 and checks the words as well as the rules
+- `npm run tours`: plays hundreds of tours and prints what happened. `node tools/tours.js 200 12` reports on spring. `npm run tours -- 200 18` reports on summer
+- `node tools/ui.js 1,4`: plays in a real browser at phone size, and complains about anything that doesn’t fit. Use `node tools/ui.js 3,6 "" 375 667` for the smaller screen
 
 ## What the measurements say
-200 tours of each. In winter, somebody who goes for the belt gets a shot in 88% of tours and wins it in 70%, and holds it for 1.3 nights. Somebody who mostly presses what's lit up: 53%, 45% and 0.6. Somebody who does nothing: 16% and 5%.
+Each row follows the same sort of player from January. The numbers are the share who wrestled for the belt, the share who held it for at least one night, and the mean number of nights they held it that tour. Somebody can start the tour as champion.
 
-In spring, carrying on from the winter that they had: 99%, 87% and 3.6 nights; 92%, 77% and 1.9; 25%, 11% and 0.1. The belt changes hands two to four times. Doing nothing but call the champion out gets a shot by show 4 in 4% of winters or fewer; it used to be 40%. So by spring the race is about keeping it, not getting it. The first version of spring had good players holding it nearly every night, and the section of the rules called “What stops it running away with itself” is what fixed that. Summer will need checking for the same thing.
+| Tour | Years per style | Goes for it | Muddles through | Does nothing |
+|---|---:|---|---|---|
+| Winter | 300 | 89%, 72%, 1.3 | 57%, 50%, 0.7 | 14%, 5%, 0.1 |
+| Spring | 200 | 98%, 93%, 3.8 | 80%, 66%, 1.8 | 18%, 12%, 0.1 |
+| Summer | 200 | 100%, 88%, 2.1 | 79%, 57%, 1.1 | 31%, 17%, 0.2 |
 
+Percentages are rounded. The three players in `tools/bots.js` are `climber`, `casual` and `idle`. Apollo had held the belt by show 16 in 70%, 75% and 76% of their summers. Nobody needed a handback in 1,400 summers across the seven styles. There’s a separate test for one.
+
+The first pass left the casual player with 0.8 nights. July now gives the regulars six extra points in the line. Apollo has a place at once and his full advantage from show 15. Keep an eye on both figures when the card changes.
+
+### Earlier checks on the first two tours
 The shop, over 600 years each way: nothing in it is worth buying every time. Buying the dog, the card or the blanket whenever it's there changes the year by less than 0.3 of a night. Bidding a fair amount wins about one time in three, at about $24. Winning nearly everything at the lowest price, which can't happen in a real game, is worth 0.7 of a night. If you add something, check it the same way: `play()` in `tools/bots.js` takes `buys`, `not`, `keen` and `skint`.
 
 The six reasons (`rules/debts.js`, `story/debts.js`), over 200 half-years each. Nights as champion for somebody going for the belt run from 4.8 to 5.4, and for somebody muddling through from 1.9 to 2.4, so none of them is the one to pick. Your dad's began at +2 Over a match, and was miles ahead. Most people find the money from somewhere: about one in five who choose pills and play casually get the warning. Somebody who always says “I haven't got it”, with pills, gets the hammer in 22% of half-years. A year that was started before any of this has no `terms` on the player, and keeps the old bills and the old beating.
 
 Telling them things about each other (`rules/stir.js`, `story/stir.js`; the numbers are `STIR` in `rules/table.js`), over 300 to 500 half-years each: it makes next to no difference to your own nights as champion, and lying every night without looking costs you more than half a night. What it's for is your aim. Somebody trying to get another wrestler the belt manages it in 25% of winters, against 6% without it. Somebody trying to keep the belt off one of them: 85%, against 68%. They always meet at the next show, because the first version didn't make them, and then you never saw what you'd done.
+
+## July
+- The break lasts fifteen weeks. `rules/tours.js` handles it. Home exercises halve the extra risk on the first lasting injury. The six bills are in `rules/debts.js` and the six endings in `HOME3`. A loss still takes precedence.
+- `rules/summer.js` and `story/summer.js` have thirteen road stories. Five depend on the year so far. Keep the tag result, the turn, the card given to Colt and the count of nights before July.
+- `rules/apollo.js` handles both corners. Two promises at most. A helper who comes earns a favour or clears one. A refusal to settle earns a receipt. A missing helper earns nothing. The others can ask each other or ask you.
+- A bout marked `contract` can’t be bought. Apollo takes the booking at Halloway. `leave()` clears his business and takes him out of `S.people`. His score and aim stay in `S.departed`. Use `scores(S)` for the race and `seats(S)` for tonight’s card. The paper still has his name.
+- If he hands back the belt, `S.returned` records the date. The next card gives the vacant belt to the first two in line to settle, ahead of a quarrel. There’s no autumn date yet.
+- `rules/state.js` counts matches started hurt in `worked`. Once is a warning. Twice puts the part in `lasting`. Healing clears the warning. It can’t clear a lasting injury. `STRAIN` in `seats/temper.js` says what the others’ usual finishes cost them.
+
+### Saves and checks
+The key is still `receipts-belt-1` and `VERSION` is still 1. An old injury starts with no matches counted. `rules/mend.js` restores a run of corners from the old lead and quiet touches. It puts a tag back in the log if the partner had already taken over.
+
+Loaded 774 snapshots made with the starting branch, including Kettle Point and the last page of spring. Tried the next choice and checked that a second repair changed nothing. These were test years. The owner’s phone wasn’t used.
+
+Chromium finished seeds 1 and 4 at 390 × 844 and 3 and 6 at 375 × 667. A separate small screen run counted all three pins against Apollo. The terminal now lets the referee finish counting. Read more than twenty matches and the whole July tour there.
 
 ## Adding to the matches
 What the others do in the middle of a match is in `rules/moments.js` (numbers) and `story/moments.js` (words), in the same order. A test checks that they match. More of those is the cheapest way to make matches less alike.
@@ -43,6 +67,13 @@ The second half starts with something in front of you, and one move that's only 
 
 ## New pictures
 Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Clips go in `art/clips`, and are listed in `screens/film.js`. Sixteen of the places have a spring version, saved as `<name>-spring.jpg` and listed in `SPRING` in `screens/art.js`. The night drive has its own rain in spring, and every third time one flash of lightning.
+
+### Places for a summer picture
+July uses the spring versions and the calm night rain. No new pictures. Start with the market floor at Port Calder, the open barn and the boats under the ballroom. The fair and the holiday camp still borrow other places.
+
+- Halls — `hall-harbour`, `hall-barn`, `hall-ballroom`, `hall-armoury`, `hall-gym`, `hall-big`.
+- The road — `driveday`, `drive`, `carnight`, `breakdown`, `roadblock`, `truck`.
+- In town — `town`, `diner`, `alley`, `stagedoor`.
 
 ## Sound on an iPhone
 Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
@@ -62,7 +93,7 @@ The royal is `rules/royal.js`, `story/royal.js` and `screens/royal.js`; the numb
 `screens/count.js` plays the end of a match a bit at a time. It goes by the words: any `One.`, `Two.` or `Three.` in a line gets shouted and waited for, and what follows `Two.` without a `Three.` is a kick-out. So a line with a three in it needs all of them, and there's a test. If two outcomes could follow the same choice, start them with the same words, or it's given away. The wait after two is random, and never goes by what's coming. What happens is `fightIt` in `rules/last.js`, with the numbers in `COUNT`.
 
 ## Nights when your match isn't like the others
-`mine` on a show in `SHOWS` says what your own match is that night: `jacks` (`rules/jacks.js`), `tag` (`rules/tag.js`) or `rope` (`rules/rope.js`). Put it on any show. The words are all in `story/kinds.js`, and the extra bits of screen in `screens/kinds.js`. `rules/match.js` hands over to them where a match would be different, and `rules/last.js` is what happens at the end of any match.
+`mine` on a show in `SHOWS` says what your own match is that night: `jacks` (`rules/jacks.js`), `tag` (`rules/tag.js`) `rope` (`rules/rope.js`) or `anywhere` (`rules/falls.js`). Put it on any show. The words are all in `story/kinds.js`, and the extra bits of screen in `screens/kinds.js`. `rules/match.js` hands over to them where a match would be different, and `rules/last.js` is what happens at the end of any match.
 
 In a tag match, the two others come from the nearest match on the card. That match is still on it, but it's marked `done` when yours is over, and its result has `tagged`, so that nobody's told about it twice.
 
@@ -70,8 +101,12 @@ The belt's never on the line in a tag match, so on tag night (`tagNight` in `rul
 
 Over 150 half-years each, somebody going for the belt has about 5.4 nights however they go about any of the three, and it was 5.3 before there were any. Picking the partner who doesn't like you means that they take the win off you on about one night in eight.
 
+Either partner can save a pin at two. A tag back comes before the next move. In a bull rope match nobody’s thrown out and a broken run clears both counts. In a singles title match Dot can stop the champion. The challenger takes the belt and the old champion gets a return match.
+
+At Port Calder, Teddy follows you to one of three places and counts there. At Halloway, `falls: true` is for the main event alone. Norris counts pins only, with a minute between falls. `rules/falls.js` records each pin. The first two choices go through the same count as the finish. Only the deciding fall settles the match.
+
 ## Next
 1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
 2. Triple threats are for autumn, once, as something the booker’s made up.
-3. The four fixes and summer, in `spec/2-next.md`. Then autumn and the end of the year.
+3. Autumn and the end of the year, in `spec/2-next.md`.
 4. Friends.
