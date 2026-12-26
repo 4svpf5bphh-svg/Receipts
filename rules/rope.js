@@ -46,7 +46,7 @@ export function pull(S, k, id) {
   if (m.go++ === 1) return;
   const booked = m.booked === 'win' ? 0 : 1;
   if (side !== booked) {
-    if (side !== null) add(S, 'broken');
+    add(S, booked ? 'reverse' : 'restart');
     m.run = [0, 0];
     m.sly = 0;
   }

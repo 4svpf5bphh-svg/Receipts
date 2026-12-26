@@ -72,8 +72,8 @@ export const KIND_HIT = {
   restart: ['You pull {X} down. That wipes the slate clean. You go round again. One corner, another, a third.'],
   reverse: ['{X} stops you. Back to the start. {He} hauls you round to the third.'],
   ropes: ['There’s a loop on your wrist, and a loop on {X}’s, and a cowbell in the middle. It’s four corners, and you can both see the first one.', 'The referee checks the knots. Then he gets well out of the way. The nearest corner’s behind {X}.'],
-  haul: ['You get the rope over your shoulder, and lean. {X} comes with you, on {his} back. You slap the corner.', 'You pull {X} along like a boat. It’s slow, and it’s uphill. That’s another corner.'],
-  haulno: ['You pull. {X} pulls. You find out who’s heavier, and {he} slaps the corner.', 'You get within an inch of it. The rope goes tight, and so does your arm. {X} touches {his}.'],
+  haul: ['You get the rope over your shoulder, and lean. {X} comes with you, on {his} back. You slap the corner.', 'You pull {X} along like a boat. It’s slow, and it’s uphill. That’s a corner.'],
+  haulno: ['You pull. {X} pulls. You find out who’s heavier, and {he} slaps the corner.', 'You get within an inch of it. The rope goes tight, and so does your arm. {X} gets a hand to it.'],
   follow: ['{X} drags you to the corner, and touches it. You go past it on your stomach, and you touch it as well. Nobody says anything.', 'You let {X} do the pulling. {He} gets the corner. So do you, with one finger, on the way by.'],
   followno: ['{X} drags you to the corner, and then {he} looks round. You put your hand back where it was.', 'You reach for it as you go past. {X} gives the rope a tug. That’s only one of you who’s touched it.'],
   cowbell: ['You swing the rope, and the cowbell gets to {X} first. It’s a lovely note. The cows look in.', 'You hit {X} with the cowbell. It rings. {He} doesn’t get up to answer it.'],
@@ -94,7 +94,8 @@ export const KIND_HIT = {
 };
 const f = (t, X, more) => fill(t, { X, ...more }).replace(/^./, (c) => c.toUpperCase());
 const none = (n) => (n ? num(n) : 'none');
-export const inKind = (S, t) => t.replace('{n}', none(counted(S)));
+// As it was when it was said. The count goes on after it.
+export const inKind = (S, t, n = counted(S)) => t.replace('{n}', none(n));
 // What's on the button, when it isn't what it would be on any other night.
 const ENDING = {
   jacks: {

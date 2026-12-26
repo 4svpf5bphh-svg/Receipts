@@ -246,7 +246,7 @@ export function finish(S) {
   if (rope && m.booked === 'win') {
     m.phase = 'cover';
     m.meter += ROPE.end * known(S);
-    add(S, 'ropemine');
+    add(S, 'ropemine', { n: m.run[1] });
   } else if (m.booked === 'win') {
     m.phase = 'cover';
     const id = me(S).slots.fin, v = preview(S, id);
@@ -267,7 +267,7 @@ export function finish(S) {
     m.phase = 'under';
     m.meter += (7 + work(m.x) * 0.55) * effort(S, m.x);
     if (promised(S, m.x, 'you', 'lie')) m.crossed = 1;
-    add(S, rope ? (m.crossed ? 'ropecross' : 'ropetheirs') : m.crossed ? 'crossfin' : 'theirfin');
+    add(S, rope ? (m.crossed ? 'ropecross' : 'ropetheirs') : m.crossed ? 'crossfin' : 'theirfin', rope ? { n: m.run[0] } : {});
   }
   m.b = b.pos;
 }
