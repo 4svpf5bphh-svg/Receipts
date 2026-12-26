@@ -1,5 +1,5 @@
 // The pieces that every screen is made of.
-import { cancelFilm, film, LOOPS, stopFilm } from './film.js';
+import { cancelFilm, film, loopFor, stopFilm } from './film.js';
 import * as snd from './sound.js';
 import { WHO } from '../story/people.js';
 import { faceArt, itemArt, placeArt } from './art.js';
@@ -28,8 +28,8 @@ export async function place(k) {
   $('#back').style.backgroundImage = `url(${src})`;
   document.body.dataset.s = HUM[base] || 'locker';
   snd.amb(HUM[base] || 'locker');
-  // The night drive has snow in it, so it only goes over the winter picture.
-  if (LOOPS[base] && !again) film(LOOPS[base], true);
+  const clip = loopFor(base, again);
+  if (clip) film(clip, true);
 }
 export const warm = (list) => list.forEach((k) => fetchPic(placeArt(k).src));
 
