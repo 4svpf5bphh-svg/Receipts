@@ -26,7 +26,8 @@ const RECEIPT = {
   dq: 'You got yourself thrown out to spite {him}. {He}’s asked for it to be done properly this time.', hurt: 'You hurt {him}. It’s still strapped up.',
   buried: 'Somebody has told {him} what you said to the booker.', favour: 'You owed {him} one, and you wouldn’t pay.', told: 'You told on {him}. {He} found out who it was.',
   turn: 'You turned on {him}, in front of everybody. They’ll all have come to see this.', court: '{He} remembers what you said in court.', road: '{He} hasn’t forgotten what happened on the road.', money: 'It’s about the money.',
-  tale: 'You told {him} something, and it wasn’t true. {He} fought somebody over it.', tales: '{He} knows what you’ve been saying about {him}. {He} never said any of it.'
+  tale: 'You told {him} something, and it wasn’t true. {He} fought somebody over it.', tales: '{He} knows what you’ve been saying about {him}. {He} never said any of it.',
+  royal: 'You did {him} out of the battle royal. {He} landed on a photographer.'
 };
 // What's between the two of you, worst first.
 export function trouble(S) {
@@ -111,8 +112,8 @@ export function waitingThere(S) {
   const p = S.people.you, b = boutOf(S, 'you'), x = b && rival(b, 'you'), out = [];
   if (!b) return out;
   if (S.tip) out.push(`${S.tip.who === x ? '' : `${N(S.tip.who)}’s booked to lose to ${obj(S.plans && rival(boutOf(S, S.tip.who), S.tip.who))}. `}“${cap(S.tip.who === x ? WHO[x].he : obj(S.tip.who))}${S.tip.shoot ? ' isn’t lying down for anybody' : '’ll do as ' + (WHO[S.tip.who].he) + '’s told'},” says ${obj(S.tip.by)}.`);
-  const swore = S.log.findLast((e) => e.k === 'deal' && e.a === 'you' && e.what === 'shot' && e.show === S.show - 1);
-  if (swore && swore.b !== S.champ) out.push(said('{X} promised you a shot. It isn’t {his} belt now.', swore.b));
+  const gone = S.people.you.marks.gone;
+  if (gone?.show === S.show - 1) out.push(said('{X} lost the belt, so the shot that {he} promised you went with it.', gone.by));
   if (S.eve?.to === 'doctor') out.push('You can hardly stand. The doctor will want a look at you first.');
   const v = (S.vows || []).find((q) => q.on === 'you' && !q.help && q.by !== x);
   if (v) out.push(said('{X} still hasn’t collected.', v.by));

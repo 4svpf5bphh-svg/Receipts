@@ -14,6 +14,7 @@ import { tip } from './later.js';
 import { coach, openEnvelopes, openTin, photo, rehome, seal, spendThings, walkies, wound } from './lots.js';
 import { cameOf } from './stir.js';
 import { doctorAt, dueNow, firstBills, funeral, payBill, settleUp } from './debts.js';
+import { royal, royalTonight, silentRoyal, startRoyal } from './royal.js';
 import { missed } from './missed.js';
 import { morning, openNight, ride, scene, sleep, wages } from './night.js';
 
@@ -25,6 +26,7 @@ export const newGame = (setup) => {
 };
 // The start of a show: the booker makes the card, and everybody makes their minds up.
 function open(S) {
+  S.royal = null;
   S.kept = {};
   S.did = {};
   S.heard = null;
@@ -61,8 +63,9 @@ function bell(S) {
   S.stage = 'match';
 }
 // Everybody else's matches happen while you're getting changed.
-function others(S) {
-  for (const b of S.card.bouts) if (b.a !== 'you' && b.b !== 'you') simulate(S, b);
+function others(S, me = 'you') {
+  for (const b of S.card.bouts) if (b.a !== me && b.b !== me) simulate(S, b);
+  if (royalTonight(S)) silentRoyal(S, me);
   cameOf(S);
   somebodyTurns(S);
   for (const id of seats(S)) if (S.people[id].turning) turnNow(S, id);
@@ -72,7 +75,7 @@ function others(S) {
   }
   openEnvelopes(S);
   S.pay = wages(S);
-  settleUp(S, 'you');
+  settleUp(S, me);
   S.line = makeLine(S);
   S.stage = 'after';
 }
@@ -204,6 +207,17 @@ export function act(S, a, id = 'you') {
       last(S, a.k, id);
       break;
     case 'match.ok':
+      if (!royalTonight(S)) others(S);
+      else {
+        startRoyal(S, id);
+        S.stage = 'royal';
+      }
+      break;
+    case 'royal.do':
+      royal(S, id, a.k);
+      break;
+    case 'royal.ok':
+      if (!S.royal.done) throw new Error('It isn’t over');
       others(S);
       break;
     case 'after.ok':

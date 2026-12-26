@@ -1,7 +1,7 @@
 // The four buttons. Every one of them says why you'd press it tonight, and the most pressing reason comes first.
 import { chance, pick, roll } from './dice.js';
 import { MOVES, taughtBy } from './moves.js';
-import { npcs, T } from './table.js';
+import { npcs, SHOWS, T } from './table.js';
 import {
   accuse, both, change, debt, even, favour, grudge, log, me, owe, oweFavour, promise, promised, receipt, settle, settled, spend, warm
 } from './state.js';
@@ -40,7 +40,7 @@ export function offers(S, x, id = 'you') {
   }
   const move = taughtBy(x);
   if (move && !p.moves.includes(move)) business.push({ ...talkable('learn'), move, hot: likely(S, x, cost(S, x, 'learn')) === 'yes' ? 1 : 0 });
-  if (S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said) business.push({ ...talkable('shot') });
+  if (S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !SHOWS[S.show - 1].royal) business.push({ ...talkable('shot') });
   if (S.champ !== x || mine) business.push(talkable('word'));
   if (!business.length) business.push({ k: 'none', off: true });
   const stir = [{ k: 'rib' }];

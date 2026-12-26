@@ -1,7 +1,7 @@
 // Telling one of them something about another. What they do about it, who else heard, and what comes back to you.
 // Everything in here takes a seat, and never asks if there's a person in it.
 import { chance, clamp, roll } from './dice.js';
-import { npcs, STIR, tourOf } from './table.js';
+import { npcs, SHOWS, STIR, tourOf } from './table.js';
 import { accuse, change, grudge, log, oweFavour, receipt, tonight, warm } from './state.js';
 import { met } from './booker.js';
 import { TEMPER } from '../seats/temper.js';
@@ -63,7 +63,7 @@ export function tell(S, id, x, said) {
   (S.did ??= {}).told = 1;
   const real = !!q?.fact, yes = chance(S, belief(S, id, x, y, said));
   // The booker won't put the same two on for the belt three times running, or take it away from somebody that the champion's promised.
-  const again = [x, y].includes(S.champ) && (met(S, x, y, 2) > 1 || npcs(S).concat(id).some((o) => S.people[o].marks.said === S.champ));
+  const again = [x, y].includes(S.champ) && (met(S, x, y, 2) > 1 || npcs(S).concat(id).some((o) => S.people[o].marks.said === S.champ) || SHOWS[S.show - 1].royal);
   const way = !yes ? 'no' : TEMPER[x].way === 'ask' ? (real ? 'ring' : 'ask') : again ? 'booker' : TEMPER[x].way;
   const e = { k: 'set', by: id, who: x, on: y, said, what: q?.k, how: way === 'ring' && again ? 'booker' : way, lie: !real, r: Math.floor(roll(S) * 1000) };
   log(S, e);

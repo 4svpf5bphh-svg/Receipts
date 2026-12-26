@@ -85,8 +85,6 @@ export function news(S) {
   if (S.lost?.show === S.show) out.push(S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} can’t wrestle tonight, so the belt’s vacant.`);
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
-  const g = S.people.you.marks.gone;
-  if (g?.show === last) out.push(`${N(g.by)} lost the belt last night, so the shot that ${WHO[g.by].he} promised you went with it.`);
   if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
     const x = S.feud.a === 'you' ? S.feud.b : S.feud.a;
     out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + ' for the belt' : 'the two of you elsewhere'} tonight.`);
@@ -110,6 +108,6 @@ export const turned = (e) => {
   return e.to === 'heel' ? `${W} turned on ${x} after the bell. A boy in row two took ${mine ? 'your' : WHO[e.who].his} badge off. ${mine ? 'You’re' : W + '’s'} a heel now.`
     : `${W} stopped ${x} from hurting a young lad after the bell. It took the crowd a moment to work out that they were cheering. ${mine ? 'You’re' : W + '’s'} a babyface now.`;
 };
-export const REASON = { called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
+export const REASON = { royal: 'Won the battle royal', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
 // How you look in the motel mirror.
 export const shape = (n) => (n >= 75 ? 'Your body’s in good shape.' : n >= 55 ? 'You’re sore, but you’ll do.' : n >= 38 ? 'You’re in a bad way.' : 'You can hardly get your coat on.');

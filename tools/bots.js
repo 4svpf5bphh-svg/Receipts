@@ -15,6 +15,7 @@ import { twoAgendas, me, promised } from '../rules/state.js';
 import { place } from '../rules/booker.js';
 import { ear, tellings } from '../rules/stir.js';
 import { TEMPER } from '../seats/temper.js';
+import { royalChoices } from '../rules/royal.js';
 import { REST, restOff } from '../rules/tours.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
@@ -151,6 +152,13 @@ export function play(seed, kind, more = {}) {
       if (!K.honest && m.title && kick.p > (K.shoots ? 0.3 : 0.4)) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
       if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
       return { do: 'last', k: 'stay' };
+    }
+    if (S.stage === 'royal') {
+      if (S.royal.done) return { do: 'ok' };
+      const l = royalChoices(S, 'you'), has = (k) => l.some((o) => o.k === k), p = (k) => l.find((o) => o.k === k)?.p || 0;
+      if (random) return { do: 'do', k: rnd(r, l).k };
+      if (more.royal) return { do: 'do', k: more.royal.find(has) || l[0].k };
+      return { do: 'do', k: ['win', 'ally', 'both'].find(has) || (!K.honest && p('hold') > 0.35 ? 'hold' : l.at(-1).k === 'hold' ? 'go' : p('hunt') > 0.55 ? 'hunt' : has('hide') ? 'hide' : l.at(-1).k) };
     }
     if (S.stage === 'court') return S.court.step === 'done' ? { do: 'ok' } : { do: 'plead', k: random ? rnd(r, pleas(S)) : pleas(S).includes('card') && S.court.weight > 1 ? 'card' : pleas(S)[S.court.who === 'you' ? 0 : 1] };
     if (S.stage === 'bill') {

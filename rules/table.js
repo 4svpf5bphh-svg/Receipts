@@ -6,6 +6,7 @@ export const seats = (S) => Object.keys(S.people);
 export const npcs = (S) => seats(S).filter((x) => x !== 'you');
 export const STATS = ['over', 'office', 'word', 'body', 'burn'];
 // style: what this town likes to see. big: the last night of a tour. scout: somebody's writing it down in the balcony.
+// royal: everybody but the champion's in the ring at the end, and the last one left gets the next shot.
 // cage, collar: how the belt's defended on the last night. Nobody's thrown out of either.
 export const SHOWS = [
   { town: 'fallow', date: 'Friday 6 January', style: 'ground', ref: 'norris' },
@@ -14,7 +15,7 @@ export const SHOWS = [
   { town: 'fork', date: 'Friday 13 January', style: 'power', ref: 'teddy', scout: true },
   { town: 'kettle', date: 'Saturday 14 January', style: 'ground', ref: 'norris' },
   { town: 'halloway', date: 'Friday 20 January', style: 'power', ref: 'dot', scout: true, big: true, cage: true },
-  { town: 'lakes', date: 'Friday 16 March', style: 'air', ref: 'dot' },
+  { town: 'lakes', date: 'Friday 16 March', style: 'air', ref: 'dot', royal: true },
   { town: 'fallow', date: 'Saturday 17 March', style: 'ground', ref: 'norris' },
   { town: 'calder', date: 'Tuesday 20 March', style: 'dirty', ref: 'teddy', scout: true },
   { town: 'kettle', date: 'Friday 23 March', style: 'ground', ref: 'norris' },
@@ -89,3 +90,5 @@ export const STIR = {
 export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7 };
 // The dog collars: what pulling the chain takes out of each of you, and how much being worn out counts at the end.
 export const COLLAR = { pull: 13, back: 5, pop: 7, counts: 0.3, most: 12 };
+// The battle royal. want: who the booker has in mind, from the top of the line. left: how many are still in after each go.
+export const ROYAL = { want: [4, 3, 2, 1], left: [7, 4], shove: 0.2, two: 0.22, turn: 0.85, trip: 0.65, help: 0.6, last: -0.12, hid: -0.09, threw: 0.05, risk: 0.09, foe: 0.16, cross: 0.4, asBooked: 0.75, over: 4, meddle: -4, against: -9 };

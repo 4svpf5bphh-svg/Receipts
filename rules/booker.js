@@ -24,6 +24,7 @@ export function standing(S, id) {
 // Why somebody is as high as they are, for the board.
 export function reason(S, id) {
   const p = S.people[id], m = p.marks;
+  if (hasRoyal(S, id)) return 'royal';
   if (S.called?.who === id && S.show - S.called.show <= 1) return 'called';
   if (m.rematch && S.show <= m.rematch) return 'rematch';
   if (m.talked === S.show) return 'talked';
@@ -34,7 +35,9 @@ export function reason(S, id) {
   if (p.over < 45 && p.office < 45) return 'new';
   return p.over >= p.office + 8 ? 'crowd' : p.office >= p.over + 8 ? 'office' : 'steady';
 }
-export const makeLine = (S) => others(S).filter((x) => S.people[x].out < 1).map((id) => ({ id, n: standing(S, id) })).sort((a, b) => b.n - a.n);
+// Won it at the last show, so it's theirs, whatever anybody thinks of them.
+export const hasRoyal = (S, id) => !!S.people[id].marks.royal && S.show - S.people[id].marks.royal <= 2;
+export const makeLine = (S) => others(S).filter((x) => S.people[x].out < 1).map((id) => ({ id, n: standing(S, id) + (hasRoyal(S, id) ? 100 : 0) })).sort((a, b) => b.n - a.n);
 export const place = (S, id) => S.line.findIndex((l) => l.id === id) + 1;
 
 // How often two people have met in the last few shows. Nobody pays to see the same thing every night.
@@ -66,13 +69,14 @@ export function book(S) {
   }
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
-    const c = S.show === 1 ? 'silk' : (line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
+    const c = S.show === 1 ? 'silk' : (line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
   top.forEach(take);
   for (const id of top) if (id !== S.champ) {
     S.people[id].marks.shot = S.show;
     delete S.people[id].marks.said;
+    delete S.people[id].marks.royal;
   }
   const [champ, rival] = top;
   let win = champ;

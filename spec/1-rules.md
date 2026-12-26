@@ -68,6 +68,14 @@ In the middle of the match, the other one does something of their own. There are
 
 After that, there's something in front of you: they're outside, or caught in the ropes, or you're flat on your back. One of your three moves is only there because of it. There are 14, and which one you get depends on how the middle went.
 
+## The battle royal
+On the first night of spring, after the matches, everybody but the champion is in the ring at once. The last one left gets the champion at the next show, ahead of everybody else in the line.
+- The booker has somebody in mind, and tells you who. If they go out early, he picks somebody else, and it might be you.
+- You get three goes. Stand with a friend, throw somebody out, or hold on to the bottom rope, which is safer until the end. Once you’ve got a partner, you can go for somebody together, or throw your partner out.
+- Anybody with a receipt for you makes it more dangerous, and so does anybody who can’t stand you. Being thrown out by somebody with a receipt settles it. Your partner might turn on you.
+- With four left, go over as booked, or hold on and take it. That costs you with the booker, and it’s a receipt.
+- If you’re the champion, you’re watching. You can trip whoever’s meant to win, help a friend, or keep out of it.
+
 ## The last night of each tour
 Only the main event is ever one of these, and nobody can be thrown out of it.
 - **Winter: the cage.** If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.

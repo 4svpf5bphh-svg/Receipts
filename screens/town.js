@@ -9,6 +9,7 @@ import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { SLOTTED } from '../story/match.js';
 import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel } from '../story/debts.js';
+import { POSTER } from '../story/royal.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
 import { ready } from './film.js';
@@ -36,6 +37,7 @@ stages.town = (S) => {
     [REFS[S.card.ref].line],
     past?.n && [remembers(past)],
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
+    show.royal && [POSTER],
     S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets away, so it’s whoever’s got more left.' : 'The main event’s in the cage. You can win it by climbing out.'],
     ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
     due && [`$${due} is due after tonight’s show.${p.terms?.warned && !p.terms.lost && S.bills.some((b) => b.who === 'burden' && b.due <= S.show) ? ' You’ve had your warning.' : ''}`, 1],

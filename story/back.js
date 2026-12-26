@@ -40,6 +40,7 @@ const LETTER = {
   dq: 'There’s a postcard from {X}. It’s of a chair.', hurt: '{X} has sent you {his} doctor’s bill. {He} doesn’t want you to pay it. {He} wants you to read it.',
   turn: 'There’s a photograph from {X}, of the two of you, from before. {He} has written the date on the back, and nothing else.', buried: '{X} has sent you a card with a shovel on it. It’s a gardening card. There’s no message.',
   favour: 'There’s a letter from {X}. “Dear friend,” it says, and then the rest of the page is blank.', tale: 'There’s a letter from {X}. It’s everything that you told {him}, copied out neatly, and marked. You got nothing out of ten.', tales: 'There’s a letter from {X}. “I hear that I’ve been saying things,” it says. “Here’s another one.” You read it twice, and burn it.', told: 'There’s a letter from {X}. It’s been opened, and stuck down again. “Thought that you’d want everybody to know,” it says.',
+  royal: '{X} has sent you a length of rope. It’s the top one.',
   any: 'There’s a Christmas card from {X}, two months late. {He} hasn’t signed it. {He}’s written “soon”.'
 };
 export const letter = (why) => LETTER[why] || LETTER.any;

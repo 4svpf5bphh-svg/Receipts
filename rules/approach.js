@@ -9,7 +9,7 @@ import { closest, onTour, wanted } from './tours.js';
 import { hushed, learn } from './stir.js';
 import { TEMPER } from '../seats/temper.js';
 
-const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried', 'tale', 'tales'];
+const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried', 'tale', 'tales', 'royal'];
 export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);

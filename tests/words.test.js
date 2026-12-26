@@ -36,6 +36,8 @@ import { flag } from '../rules/talk.js';
 import { bailed } from '../story/eve.js';
 import { hello as lamb, looked, lotText, opened, tinSays } from '../story/shop.js';
 import { bedside, funeralSays, missedLabel, missedSays, outside, perk } from '../story/debts.js';
+import { royalBeats, royalLabel, royalSays } from '../story/royal.js';
+import { royalChoices } from '../rules/royal.js';
 import { copyText } from '../story/copy.js';
 
 const bad = /[{}]|undefined|NaN|\bnull\b|\[object|\byou (is|was|has|does|wants)\b|\bfor he\b/;
@@ -106,6 +108,13 @@ function read(S) {
     for (const r of S.results) ok(result(S, r), 'result');
     for (const r of S.results.filter((q) => [q.a, q.b].includes('you'))) ok(review(S, r), 'review');
   }
+  if (S.stage === 'royal') {
+    royalBeats(S).forEach((t) => ok(t, 'royal', 220));
+    if (!S.royal.done) {
+      ok(royalSays(S), 'royal');
+      for (const o of royalChoices(S, 'you')) royalLabel(S, o).forEach((t) => ok(t, 'royal ' + o.k, 75));
+    }
+  }
   if (S.stage === 'court') {
     const c = charge(S, S.court);
     all([c.h, c.t], 'charge');
@@ -141,7 +150,7 @@ test('every road story has its answers, and every answer has what comes of it', 
   for (const x of [...NPCS, 'matron']) assert.ok(DRIVE[x].length >= 3);
 });
 test('whatever comes in the post can be read out', () => {
-  for (const t of [...['lie', 'shoot', 'dq', 'hurt', 'turn', 'buried', 'favour', 'told', 'tale', 'tales', 'road'].map(letter), LETTER_MINE, LETTER_OWED]) for (const X of ['ox', 'matron']) ok(fill(t, { X }), 'post');
+  for (const t of [...['lie', 'shoot', 'dq', 'hurt', 'turn', 'buried', 'favour', 'told', 'tale', 'tales', 'royal', 'road'].map(letter), LETTER_MINE, LETTER_OWED]) for (const X of ['ox', 'matron']) ok(fill(t, { X }), 'post');
 });
 test('every move and town has a name', () => {
   for (const m in MOVES) assert.ok(MOVE[m].n && MOVE[m].hit.length);

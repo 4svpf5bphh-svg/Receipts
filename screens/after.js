@@ -8,6 +8,7 @@ import { fill, N } from '../story/people.js';
 import { scout } from '../story/end.js';
 import { raceSays, tally } from '../story/eve.js';
 import { billPlace, FUNERAL, outside } from '../story/debts.js';
+import { royalResult } from '../story/royal.js';
 import { opened } from '../story/shop.js';
 import { cameText } from '../story/stir.js';
 import { TOWNS } from '../story/start.js';
@@ -26,6 +27,7 @@ stages.after = (S) => {
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +
     (mine ? `<p><b>${result(S, mine)}</b> <span class="stars">${starText(mine.stars)}</span></p><p>${review(S, mine)}</p>` : `<p>You weren’t on. ${title && !crown ? 'Nobody asked where you were.' : 'The crowd noticed, for a minute or two.'}</p>`) +
     S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
+    (royalResult(S) ? `<p><b>${royalResult(S)}</b></p>` : '') +
     others.map((r) => `<p>${result(S, r)} <span class="stars">${starText(r.stars)}</span></p>`).join('') + '</div>' +
     (mine && outside(S) ? `<p class="dim">${outside(S)}</p>` : '') +
     (came ? `<div class="goal"><p class="lab">What you started</p><b>${came.h}</b>${ps([came.t, came.out])}</div>` : '') +
