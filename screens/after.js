@@ -1,12 +1,13 @@
 // The paper, court, and whoever's waiting for their money.
 import { SHOWS } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
-import { billOffers, dueNow } from '../rules/night.js';
+import { billOffers, dueNow } from '../rules/debts.js';
 import { billLabel, billText, billWho, result, review, starText, turned } from '../story/after.js';
 import { bench, charge, plea, ruling } from '../story/court.js';
 import { fill, N } from '../story/people.js';
 import { scout } from '../story/end.js';
 import { raceSays, tally } from '../story/eve.js';
+import { billPlace, FUNERAL, outside } from '../story/debts.js';
 import { opened } from '../story/shop.js';
 import { cameText } from '../story/stir.js';
 import { TOWNS } from '../story/start.js';
@@ -20,12 +21,13 @@ stages.after = (S) => {
   place(crown?.who === 'you' ? 'belt-up' : mine?.scout ? 'balcony' : 'curtain');
   const head1 = crown ? `${crown.who === 'you' ? 'You’re' : N(crown.who) + ' is'} the new champion` : S.champ === 'you' ? 'You’re still the champion' : S.champ ? `${N(S.champ)} keeps the belt` : 'Nobody has the belt';
   const others = all.filter((r) => r !== mine).sort((a, b) => b.pos - a.pos);
-  const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['The booker’s kept half back', p.dock]].filter(([, n]) => n);
+  const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['The booker’s kept half back', p.dock], ['The solicitor’s half', p.half]].filter(([, n]) => n);
   const tin = opened(S), came = cameText(S);
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +
     (mine ? `<p><b>${result(S, mine)}</b> <span class="stars">${starText(mine.stars)}</span></p><p>${review(S, mine)}</p>` : `<p>You weren’t on. ${title && !crown ? 'Nobody asked where you were.' : 'The crowd noticed, for a minute or two.'}</p>`) +
     S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
     others.map((r) => `<p>${result(S, r)} <span class="stars">${starText(r.stars)}</span></p>`).join('') + '</div>' +
+    (mine && outside(S) ? `<p class="dim">${outside(S)}</p>` : '') +
     (came ? `<div class="goal"><p class="lab">What you started</p><b>${came.h}</b>${ps([came.t, came.out])}</div>` : '') +
     (mine && mine.scout ? `<p class="say">${scout(mine.stars)}</p>` : '') +
     (sum.length ? `<div class="sum">${sum.map(([t, n]) => `<p><span>${t}</span><b>${n < 0 ? '−' : ''}$${Math.abs(n)}</b></p>`).join('')}<p class="tot"><span>In your envelope</span><b>$${p.total}</b></p></div>` : '<p class="dim">There’s no envelope for you tonight.</p>') +
@@ -44,10 +46,15 @@ stages.court = (S) => {
   draw(top + (who ? `<div class="who">${who}<div><h2>${ch.h}</h2></div></div><p class="say">${ch.t}</p>` : face(c.who, `<h3>${ch.h}</h3><p class="say">${ch.t}</p>`, look(S, c.who))) + ps([c.silly ? '' : bench(c.judge)], 'dim') +
     `<div class="list">${pleas(S).map((k) => row('k', ...plea(c, k).map(f), k)).join('')}</div>`, { k: (k) => did({ do: 'plead', k }) });
 };
+stages.funeral = (S) => {
+  place('phonebox');
+  const lose = S.champ === 'you' ? ', and they’ll take the belt off you' : '';
+  draw(`<h2>${FUNERAL.h}</h2>` + ps([FUNERAL.t], 'say') + `<div class="list">${row('go', FUNERAL.go[0], FUNERAL.go[1] + lose)}${row('stay', ...FUNERAL.stay)}</div>`, { go: () => did({ do: 'go' }), stay: () => did({ do: 'stay' }) });
+};
 stages.bill = (S) => {
   const b = dueNow(S);
-  place('collector');
+  place(billPlace(S, b.who));
   draw(head(billWho(S, b), `$${b.n}${b.late ? ', and it’s late' : ''}`) + ps([billText(S, b)[0]], 'say') +
-    `<div class="list">${billOffers(S, b).map((o) => row('k', ...billLabel(o), o.k, { off: o.off })).join('')}</div><p class="dim">You’ve got $${S.people.you.cash}.</p>`, { k: (k) => did({ do: 'pay', k }) });
+    `<div class="list">${billOffers(S, b, 'you').map((o) => row('k', ...billLabel(S, o), o.k, { off: o.off })).join('')}</div><p class="dim">You’ve got $${S.people.you.cash}.</p>`, { k: (k) => did({ do: 'pay', k }) });
 };
 export const nextTown = (S) => TOWNS[SHOWS[S.show]?.town]?.n;

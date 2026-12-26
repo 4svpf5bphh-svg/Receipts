@@ -13,11 +13,13 @@ import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './t
 import { tip } from './later.js';
 import { coach, openEnvelopes, openTin, photo, rehome, seal, spendThings, walkies, wound } from './lots.js';
 import { cameOf } from './stir.js';
-import { dueNow, firstBills, morning, openNight, payBill, ride, scene, settleUp, sleep, wages } from './night.js';
+import { doctorAt, dueNow, firstBills, funeral, payBill, settleUp } from './debts.js';
+import { missed } from './missed.js';
+import { morning, openNight, ride, scene, sleep, wages } from './night.js';
 
 export const newGame = (setup) => {
   const S = newYear(setup);
-  firstBills(S);
+  firstBills(S, 'you');
   open(S);
   return S;
 };
@@ -37,10 +39,10 @@ function open(S) {
   tip(S);
   openTin(S);
   const p = me(S);
-  S.time = Math.max(1, T.things - (p.crew ? T.crew : 0));
+  S.time = p.terms?.late === S.show ? 1 : Math.max(1, T.things - (p.crew ? T.crew : 0));
   if (boutOf(S, 'you')) {
     S.asks = approach(S, 'you');
-    S.stage = p.body < T.doctor ? 'doctor' : 'town';
+    S.stage = p.body < doctorAt(S, 'you') ? 'doctor' : 'town';
   } else {
     S.asks = null;
     S.stage = 'missed';
@@ -70,9 +72,14 @@ function others(S) {
   }
   openEnvelopes(S);
   S.pay = wages(S);
-  settleUp(S);
+  settleUp(S, 'you');
   S.line = makeLine(S);
   S.stage = 'after';
+}
+// One show's enough.
+function back(S) {
+  Object.assign(me(S), { out: 0, slept: 0, away: null });
+  others(S);
 }
 function afterwards(S) {
   S.court = session(S);
@@ -80,7 +87,7 @@ function afterwards(S) {
   if (!S.court) bills(S);
 }
 function bills(S) {
-  S.stage = dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
+  S.stage = me(S).terms?.funeral ? 'funeral' : dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
   if (S.stage === 'night') openNight(S);
 }
 // The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
@@ -112,7 +119,8 @@ export function act(S, a, id = 'you') {
   S.delta = null;
   if (a.do === 'ok' && S.said) {
     S.said = null;
-    if (S.stage === 'bill') bills(S);
+    if (S.stage === 'bill' || S.stage === 'funeral') bills(S);
+    if (S.stage === 'missed') back(S);
     if (S.stage === 'approach') S.stage = 'back';
     return S;
   }
@@ -132,9 +140,10 @@ export function act(S, a, id = 'you') {
       S.stage = 'missed';
       break;
     case 'missed.ok':
-      // One show's enough.
-      Object.assign(me(S), { out: 0, slept: 0 });
-      others(S);
+      back(S);
+      break;
+    case 'missed.pass':
+      missed(S, id, a.k);
       break;
     case 'town.in':
       S.stage = S.asks ? 'approach' : 'back';
@@ -208,7 +217,11 @@ export function act(S, a, id = 'you') {
       bills(S);
       break;
     case 'bill.pay':
-      payBill(S, a.k);
+      payBill(S, a.k, id);
+      break;
+    case 'funeral.go':
+    case 'funeral.stay':
+      funeral(S, id, a.do === 'go');
       break;
     case 'night.sleep':
       sleep(S, a.k);
@@ -232,7 +245,7 @@ export function act(S, a, id = 'you') {
       const was = { ...me(S) };
       nextTour(S);
       S.delta = Object.fromEntries(['over', 'office', 'word', 'body', 'burn'].map((k) => [k, me(S)[k] - was[k]]).filter(([, d]) => d));
-      firstBills(S);
+      firstBills(S, id);
       S.stage = 'home';
       break;
     }

@@ -1,6 +1,6 @@
 // After the bell: getting paid, the people you owe, where you sleep, who you ride with, and what happens on the way.
 import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
-import { firstOf, npcs, SHOWS, T, tourOf } from './table.js';
+import { npcs, SHOWS, T } from './table.js';
 import { dueBack, fits, road, short } from './later.js';
 import {
   accuse, both, change, debt, even, grudge, injure, log, me, oweFavour, receipt, settle
@@ -9,10 +9,12 @@ import { overnight, whereTonight } from '../seats/mind.js';
 import { SCENES } from './scenes.js';
 import { bedtime, take } from './lots.js';
 import { GOODS } from './shop.js';
+import { has, lost, nightly, PERK } from './debts.js';
 
 export function wages(S) {
   const r = S.results.find((q) => q.show === S.show && (q.a === 'you' || q.b === 'you'));
   if (!r) return { total: 0 };
+  if (has(S, 'you', 'parents')) change(S, 'you', 'over', PERK.parents.over);
   const big = SHOWS[S.show - 1].big ? T.big : 1, p = me(S);
   const w = { base: Math.round(T.pay[r.pos] * big), stars: Math.round(r.stars * T.star * big), champ: S.champ === 'you' ? T.champ : 0, pictures: 0, dock: 0 };
   if (p.items.pictures) {
@@ -21,96 +23,28 @@ export function wages(S) {
   }
   if (r.shooter === 'you' && !r.gave) w.dock = -Math.round(w.base / 2);
   w.total = w.base + w.stars + w.champ + w.pictures + w.dock;
+  if (lost(S, 'you', 'ex')) w.total += w.half = -Math.round(w.total * PERK.ex.half);
   change(S, 'you', 'cash', w.total);
   return w;
 }
-// The first bill's small, and the second isn't. Who's asking depends on why you do this for a living.
-const DUE = { family: [40, 70], parents: [35, 75], ex: [50, 60], pills: [45, 65], drink: [40, 65], business: [30, 80] };
-const LATER = { family: [55, 80], parents: [50, 85], ex: [60, 75], pills: [60, 75], drink: [55, 75], business: [45, 95] };
-export function firstBills(S) {
-  const from = firstOf(S.show), [a, b] = (from === 1 ? DUE : LATER)[S.burden];
-  S.bills.push({ who: 'burden', n: a, due: from + 1, i: 0 }, { who: 'burden', n: b, due: from + 4, i: 1 });
-}
-export const dueNow = (S) => S.bills.find((b) => b.due <= S.show);
-export function billOffers(S, b) {
-  const p = me(S), list = [{ k: 'pay', n: b.n, off: p.cash < b.n }];
-  if (p.cash >= b.n) return list;
-  if (p.cash >= 10) list.push({ k: 'part', n: p.cash });
-  if (b.who !== 'booker' && !S.bills.some((x) => x.who === 'booker')) list.push({ k: 'booker', n: T.owed });
-  const mate = npcs(S).filter((x) => S.like[x].you >= 2 && S.people[x].cash >= b.n - p.cash).sort((x, y) => S.like[y].you - S.like[x].you)[0];
-  if (mate) list.push({ k: 'mate', who: mate, n: b.n - p.cash });
-  list.push({ k: 'cannot' });
-  return list;
-}
-// If you've got the money, it's gone before you've counted it. There's nothing to decide, so nobody asks.
-export function settleUp(S, id = 'you') {
-  const p = S.people[id];
-  S.paid = [];
-  for (const b of S.bills.filter((q) => q.due <= S.show)) {
-    if (p.cash < b.n) continue;
-    change(S, id, 'cash', -b.n);
-    if (b.who === 'booker') change(S, id, 'office', 4);
-    S.bills = S.bills.filter((q) => q !== b);
-    S.paid.push({ who: b.who, n: b.n, i: b.i || 0 });
-  }
-}
-export function payBill(S, k) {
-  const b = dueNow(S), p = me(S), o = billOffers(S, b).find((x) => x.k === k);
-  const gone = () => { S.bills = S.bills.filter((x) => x !== b); };
-  if (k === 'pay') {
-    change(S, 'you', 'cash', -b.n);
-    if (b.who === 'booker') change(S, 'you', 'office', 4);
-    gone();
-  }
-  if (k === 'part') {
-    b.n = Math.round((b.n - p.cash) * 1.2);
-    b.due = S.show + 1;
-    b.late = 1;
-    change(S, 'you', 'cash', -p.cash);
-  }
-  if (k === 'booker') {
-    change(S, 'you', 'office', -5);
-    S.bills.push({ who: 'booker', n: T.owed, due: S.show + 2 });
-    gone();
-  }
-  if (k === 'mate') {
-    change(S, 'you', 'cash', -p.cash);
-    change(S, o.who, 'cash', -o.n);
-    S.money.push({ from: 'you', to: o.who, n: o.n, since: S.show });
-    oweFavour(S, 'you', o.who, 'bill');
-    gone();
-  }
-  if (k === 'cannot') {
-    if (b.who === 'booker') change(S, 'you', 'office', -14);
-    else {
-      change(S, 'you', 'body', -16);
-      change(S, 'you', 'burn', 10);
-    }
-    b.n = Math.round(b.n * 1.15);
-    b.due = S.show + 2;
-    b.late = 1;
-  }
-  S.said = { who: b.who, kind: 'bill', k, x: o.who, n: o.n, i: b.i || 0, r: Math.floor(roll(S) * 1000) };
-}
-
 export function openNight(S) {
   S.night = { ...whereTonight(S), id: 'you', step: 'where' };
 }
 // How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
 export function wakeUp(S, k) {
   const p = me(S), pill = p.pilled ? T.pill.after - p.pills * 5 : 0, c = (n) => clamp(n, 0, 100), more = bedtime(p, k);
-  return { body: c(c(p.body + T.heal[k] + more.heal) + pill), burn: c(c(c(p.burn + easeOf(S, k) + more.ease) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
+  return { body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill), burn: c(c(c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
 }
 // A night at the bar is less of a rest when you can't have what everybody else is having.
-const easeOf = (S, k) => (k === 'bar' && S.burden === 'drink' ? T.sober : T.ease[k]);
+const easeOf = (S, k) => (k === 'bar' && S.burden === 'drink' && !lost(S, 'you', 'drink') ? T.sober : T.ease[k]);
 export function sleep(S, k) {
   const p = me(S), n = S.night;
   if (p.dog && k === 'motel') throw new Error('Not with a dog');
   n.where = k;
   change(S, 'you', 'cash', -T.cost[k]);
-  const more = bedtime(p, k);
-  change(S, 'you', 'body', T.heal[k] + more.heal);
-  change(S, 'you', 'burn', easeOf(S, k) + more.ease);
+  const more = bedtime(p, k), extra = nightly(S, 'you');
+  change(S, 'you', 'body', T.heal[k] + more.heal + extra.body);
+  change(S, 'you', 'burn', easeOf(S, k) + more.ease + extra.burn);
   if (more.own === 'blanket') take(p, 'blanket');
   n.snug = more.own;
   p.hung = 0;

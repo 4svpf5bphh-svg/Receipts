@@ -3,7 +3,9 @@ import { BASICS, MOVES, SLOTS } from '../rules/moves.js';
 import { firstOf, TOUR } from '../rules/table.js';
 import { G, play } from '../solo/game.js';
 import { MOVE, PART, SLOT } from '../story/moves.js';
-import { aim, STATS, STYLE } from '../story/start.js';
+import { aim, BURDENS, STATS, STYLE } from '../story/start.js';
+import { perk } from '../story/debts.js';
+import { lost } from '../rules/debts.js';
 import { billWho } from '../story/after.js';
 import { GOOD } from '../story/office.js';
 import { cap, N, obj } from '../story/people.js';
@@ -35,6 +37,7 @@ export function you(again) {
   draw(back('Back', 'shut') + `<h2>${cap(S.name)}</h2><p class="dim">${p.side === 'heel' ? 'A heel. They boo you' : 'A babyface. They cheer you'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p>` +
     `<div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p></div>` +
     (hurt.length ? `<p class="lab">Hurt: ${hurt.map((k) => PART[k]).join(', ')}. Go easy, or sleep in a bed</p>` : '') +
+    (perk(S).length ? `<div class="goal"><p class="lab">${lost(S, 'you', S.burden) ? 'What you’ve lost' : 'Why you need the money'}</p><b>${BURDENS[S.burden][0]}</b>${lost(S, 'you', S.burden) ? '<p>It’s gone, for the rest of the year.</p>' : ps(perk(S))}</div>` : '') +
     (l.length ? `<div><p class="lab">Who owes who</p>${ps(l, 'small')}</div>` : '') +
     `<div class="table">${Object.entries(STATS).map(([k, [n, s]]) => `<p><b>${p[k]}</b><span><strong>${n}</strong>. ${s}</span><em></em></p>`).join('')}</div>` +
     head('Your moves', '') + '<p class="dim small">In the ring you’re shown whichever ones that town would like best. You choose your finisher here, before the bell.</p>' + moves +

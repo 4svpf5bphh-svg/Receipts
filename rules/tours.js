@@ -4,6 +4,7 @@ import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
 import { npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
 import { change, grudge, log, warm } from './state.js';
+import { lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 
 // Who turns up at the start of which tour.
@@ -41,7 +42,7 @@ export function nextTour(S) {
   Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
   for (const id of seats(S)) {
     const p = S.people[id];
-    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
+    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
   // Seven weeks is a long time. Everybody goes back towards the middle, and the ones with a name go back towards the name.
   for (const id of seats(S).filter((x) => !TEMPER[x])) for (const [k, [to, by]] of Object.entries(T.fade)) S.people[id][k] = Math.round(S.people[id][k] + (to - S.people[id][k]) * by);
@@ -61,7 +62,9 @@ export function rest(S, id, k) {
   if (r.move && !p.moves.includes(r.move)) p.moves.push(r.move);
   p.rested = k;
 }
-export const restOff = (S, id, k) => (REST[k].cash < 0 && S.people[id].cash < -REST[k].cash) || (!!REST[k].move && S.people[id].moves.includes(REST[k].move));
+// Not if you can't afford it, or you've done it, or there's nobody there any more.
+export const restGone = (S, id, k) => (k === 'home' && lost(S, id, 'family')) || (k === 'school' && lost(S, id, 'business'));
+export const restOff = (S, id, k) => restGone(S, id, k) || (REST[k].cash < 0 && S.people[id].cash < -REST[k].cash) || (!!REST[k].move && S.people[id].moves.includes(REST[k].move));
 // Two reasons to come back, and neither of them's the one that you had before.
 export function aims(S, id) {
   const old = S.people[id].agenda?.k;

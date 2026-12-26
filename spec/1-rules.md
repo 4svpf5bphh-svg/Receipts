@@ -43,6 +43,24 @@ Neither takes any time.
 ## The scores
 Over, Office and Word get you up the line, on the winning side, and out of trouble. Body under 22 means that the doctor stops you. Burnout over 65 makes you careless. Money pays for boots, beds and debts.
 
+## Why you need the money
+
+You choose one reason before the year starts. Each has its own debt, does something for you, and has its own threat.
+
+| Reason | This winter | What it does for you | If you can’t pay, twice |
+|---|---|---|---|
+| Pills | $130 | You wrestle hurt as if you weren’t, and the doctor passes you down to Body 10 | The hammer. Bad knees, and you miss the next show. You still owe half |
+| Sick parents | $108, in three | Over +1 after every match | He dies. The funeral’s on the same night as the show |
+| Family | $105 | You ring home, and Burnout drops by 5 more every night | They leave. Burnout +25, and 3 more every night. You can’t go home between tours |
+| Drink | $95 | Body heals 4 more every night | You’re drinking again. You heal 4 less, and you’re late for the next show |
+| The ex | $90, all at once | A solicitor’s card at the start of each tour | Half of every wage |
+| In love with the business | $65 | Nothing | Word and Office down by 12, and the ring school won’t have you |
+
+- The first time that you say “I haven’t got it” is a warning. The second time, it happens. You get one warning a year.
+- You can pay part of a bill once, if you’ve got a third of it. The booker lends you the money once in a tour. Nobody lends to you if you already owe them.
+- Whatever happens is for the rest of the year. The knees heal, but he’ll come back.
+- If you miss a show, for any reason, a champion loses the belt. You still get one thing to do with the night: whoever comes to see you, a call to the booker, or a rest.
+
 ## Moves
 Four sorts: workhorse, crowd spot, dirty trick, finisher. You start with four of each of the first three, and learn more from the others. In the ring you’re shown whichever ones that town would like best, and not the one you’ve just done. You choose your own finisher. Each has a style that some towns like, and a part of you that it's hard on. Repeating a move wears it out, and using a hurt part is a bad idea.
 

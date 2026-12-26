@@ -146,7 +146,7 @@ export const SCENES = {
     { fx: { body: -6, word: 2 } },
     { fx: { cash: -11 } }
   ] },
-  home: { choices: [
+  home: { when: (S) => !S.people.you.terms?.lost || !['family', 'parents'].includes(S.burden), choices: [
     { fx: { cash: -8, burn: -12 } },
     { fx: { burn: 6 } }
   ] },

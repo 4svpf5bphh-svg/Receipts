@@ -4,7 +4,7 @@ import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
 import { replies } from '../rules/approach.js';
 import { road } from '../rules/later.js';
 import { pleas } from '../rules/court.js';
-import { billOffers, dueNow } from '../rules/night.js';
+import { billOffers, dueNow } from '../rules/debts.js';
 import { SCENES } from '../rules/scenes.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
 import { npcs, T } from '../rules/table.js';
@@ -79,7 +79,7 @@ export function play(seed, kind, more = {}) {
   let q = seed * 7919 + 13;
   const r = () => ((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const K = KINDS[kind], random = kind === 'random';
-  const burden = ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
+  const burden = more.burden || ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
   const S = newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
   const trail = [];
   let asked = 0;
@@ -103,6 +103,8 @@ export function play(seed, kind, more = {}) {
     }
     if (S.stage === 'aim') return { do: 'keep', i: random ? Math.floor(r() * 2) : 0 };
     if (S.stage === 'doctor') return p.cash >= T.pill.cost && r() < 0.5 ? { do: 'pill' } : r() < 0.7 ? { do: 'strap' } : { do: 'out' };
+    if (S.stage === 'missed') return { do: 'pass', k: random ? rnd(r, ['who', 'ring', 'rest']) : 'rest' };
+    if (S.stage === 'funeral') return { do: random ? rnd(r, ['go', 'stay']) : S.champ === 'you' ? 'stay' : 'go' };
     if (S.stage === 'town') return { do: 'in' };
     if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
@@ -148,8 +150,8 @@ export function play(seed, kind, more = {}) {
     }
     if (S.stage === 'court') return S.court.step === 'done' ? { do: 'ok' } : { do: 'plead', k: random ? rnd(r, pleas(S)) : pleas(S).includes('card') && S.court.weight > 1 ? 'card' : pleas(S)[S.court.who === 'you' ? 0 : 1] };
     if (S.stage === 'bill') {
-      const o = billOffers(S, dueNow(S)).filter((x) => !x.off);
-      return { do: 'pay', k: random ? rnd(r, o).k : o[0].k };
+      const o = billOffers(S, dueNow(S), 'you').filter((x) => !x.off);
+      return { do: 'pay', k: more.wont ? o.at(-1).k : random ? rnd(r, o).k : o[0].k };
     }
     if (S.stage === 'night') {
       const n = S.night;

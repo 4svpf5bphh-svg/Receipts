@@ -2,6 +2,7 @@
 import { N, WHO, fill, obj, turn } from './people.js';
 import { finOf } from './match.js';
 import { BURDENS } from './start.js';
+import { cannot, threatSays } from './debts.js';
 
 export const starText = (n) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '') || '½';
 const was = (x) => (x === 'you' ? 'were' : 'was');
@@ -62,10 +63,12 @@ export const BILLS = {
 };
 export const billText = (S, b) => (b.who === 'burden' ? BILLS.burden[S.burden] : BILLS[b.who]);
 export const billWho = (S, b) => (b.who === 'burden' ? BURDENS[S.burden][3] : { booker: 'The booker', bar: 'The landlord', bail: 'The sergeant', ditch: 'The tow truck', doctor: 'The doctor' }[b.who]);
-export function billLabel(o) {
-  return { pay: [`Pay the $${o.n}`, o.off ? 'You’re short' : ''], part: [`Give what you’ve got, $${o.n}`, 'The rest goes up, and it’s due next show'], booker: ['Ask the booker for it', `He’ll pay it. You’ll owe him $${o.n}`], mate: [`Ask ${obj(o.who)} for $${o.n}`, 'You’ll owe the money, and a favour'], cannot: ['“I haven’t got it.”', 'They won’t like it'] }[o.k];
+export function billLabel(S, o) {
+  return { pay: [`Pay the $${o.n}`, o.off ? 'You’re short' : ''], part: [`Give what you’ve got, $${o.n}`, 'The rest goes up, and it’s due next show'], booker: ['Ask the booker for it', `He’ll pay it. You’ll owe him $${o.n}`], mate: [`Ask ${obj(o.who)} for $${o.n}`, 'You’ll owe the money, and a favour'], cannot: ['“I haven’t got it.”', cannot(S, o)] }[o.k];
 }
 export function billSaid(S, s) {
+  if (s.what) return threatSays(S, s);
+  if (s.k === 'cannot' && s.who !== 'booker' && S.people.you.terms) return ['They ring the booker about it, while you stand there. He writes it down. He asks them how it’s spelt.', 'It’s gone up. They’ll be back in two shows.'];
   if (s.k === 'pay') return [billText(S, { who: s.who })[1]];
   if (s.k === 'part') return ['You turn your pockets out on to the roof of the car. It gets counted. It gets counted again.', 'There’s more to come next show.'];
   if (s.k === 'booker') return ['The booker pays it out of his own pocket, in front of everybody. That’s how you’ll know that he did.'];

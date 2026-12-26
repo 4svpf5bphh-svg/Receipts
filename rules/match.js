@@ -6,7 +6,7 @@ import { MOMENTS } from './moments.js';
 import { SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
-  accuse, both, careless, change, even, grudge, injure, isHurt, log, me, odds, oweFavour, power, promised, receipt, warm
+  accuse, both, careless, change, even, grudge, injure, isHurt, log, me, numb, odds, oweFavour, power, promised, receipt, warm
 } from './state.js';
 import { boutOf, rival } from './booker.js';
 import { callers } from './callers.js';
@@ -36,9 +36,9 @@ export function add(S, k, more = {}) {
 }
 // How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
 function danger(S, mv) {
-  const p = me(S), hurt = !!mv.part && isHurt(S, 'you', mv.part);
+  const id = 'you', p = S.people[id], hurt = !!mv.part && isHurt(S, id, mv.part);
   const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
-  return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + 0.12) : risk, less: hurt && !p.pilled ? 0.7 : 1 };
+  return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + 0.12) : risk, less: hurt && !p.pilled && !numb(S, id) ? 0.7 : 1 };
 }
 // The better a crowd knows you, the more it takes to get them on their feet.
 const known = (S) => T.loud * (1 - Math.max(0, me(S).over - 45) / T.known);

@@ -8,6 +8,7 @@ import { approachText } from '../story/office.js';
 import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { SLOTTED } from '../story/match.js';
 import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
+import { AWAY, missedLabel } from '../story/debts.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
 import { ready } from './film.js';
@@ -37,7 +38,9 @@ stages.town = (S) => {
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets thrown out.' : 'The main event’s in the cage. Nobody can get thrown out of a cage.'],
     ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
-    due && [`$${due} is due after tonight’s show.`, 1],
+    due && [`$${due} is due after tonight’s show.${p.terms?.warned && !p.terms.lost && S.bills.some((b) => b.who === 'burden' && b.due <= S.show) ? ' You’ve had your warning.' : ''}`, 1],
+    p.terms?.late === S.show && ['You got here late, and you don’t feel well. You’ve only time for one thing.', 1],
+    p.terms && !p.terms.lost && S.burden === 'ex' && onTour(S) === 1 && ['Your solicitor has sent you his card. It’s in your bag.'],
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
     ...news(S).map((n) => [n])
   ].filter(Boolean).slice(0, 7);
@@ -57,10 +60,10 @@ stages.doctor = (S) => {
 stages.missed = (S) => {
   home();
   const p = S.people.you, cell = S.log.some((e) => e.k === 'cell' && e.show === S.show - 1);
-  place(p.slept ? 'motelroom' : cell ? 'police' : 'hospital');
-  const why = p.slept ? ['You didn’t wake up', 'The curtains are open, and it’s dark outside. It was dark when you shut your eyes, too. The show started an hour ago.'] : cell ? ['You’re in a cell', 'They’ve taken your laces. The sergeant’s got the wrestling results on the wireless. He turns it up for you.'] : ['You’re not on tonight', 'You sit in the back with your coat on, and listen to it through the wall.'];
+  place(AWAY[p.away] ? AWAY[p.away][2] : p.slept ? 'motelroom' : cell ? 'police' : 'hospital');
+  const why = AWAY[p.away] || (p.slept ? ['You didn’t wake up', 'The curtains are open, and it’s dark outside. It was dark when you shut your eyes, too. The show started an hour ago.'] : cell ? ['You’re in a cell', 'They’ve taken your laces. The sergeant’s got the wrestling results on the wireless. He turns it up for you.'] : ['You’re not on tonight', 'You sit in the back with your coat on, and listen to it through the wall.']);
   const lost = S.lost?.who === 'you' && S.lost.show === S.show ? 'They’ve taken the belt off you. There’ll be a new champion tonight, and it won’t be you.' : '';
-  draw(showHead(S) + `<h2>${why[0]}</h2>` + ps([why[1], lost], 'say') + btn('ok', 'See what happened'), { ok: () => did({ do: 'ok' }) });
+  draw(showHead(S) + `<h2>${why[0]}</h2>` + ps([why[1], lost], 'say') + `<h3>What do you do with the night?</h3><div class="list">${['who', 'ring', 'rest'].map((k) => row('k', ...missedLabel(S, k), k)).join('')}</div>`, { k: (k) => did({ do: 'pass', k }) });
 };
 stages.approach = (S) => {
   const a = S.asks;

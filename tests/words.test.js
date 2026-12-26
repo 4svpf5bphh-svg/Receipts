@@ -11,7 +11,7 @@ import { behind, billed, lineSays, raceSays, stake, tally, trouble, waitingThere
 import { LETTER_MINE, LETTER_OWED, letter } from '../story/back.js';
 import { firstOf } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
-import { billOffers, dueNow } from '../rules/night.js';
+import { billOffers, dueNow } from '../rules/debts.js';
 import { reason } from '../rules/booker.js';
 import { SCENES } from '../rules/scenes.js';
 import { road } from '../rules/later.js';
@@ -35,6 +35,7 @@ import { DRIVE, WORDS } from '../story/scenes.js';
 import { flag } from '../rules/talk.js';
 import { bailed } from '../story/eve.js';
 import { hello as lamb, looked, lotText, opened, tinSays } from '../story/shop.js';
+import { bedside, funeralSays, missedLabel, missedSays, outside, perk } from '../story/debts.js';
 import { copyText } from '../story/copy.js';
 
 const bad = /[{}]|undefined|NaN|\bnull\b|\[object|\byou (is|was|has|does|wants)\b|\bfor he\b/;
@@ -46,10 +47,12 @@ const ok = (t, where, max = 260) => {
 function read(S) {
   const s = S.said, all = (l, w) => l.forEach((t) => ok(t, w));
   if (s) {
-    const lines = s.kind === 'approach' ? [approachText(S, S.asks, 'o', s.k.split('.')[1], s.good)] : { booker: bookerSays, mic: micSays, bill: billSaid }[s.kind]?.(S, s) ?? (s.kind === 'tin' ? tinSays(S, s) : s.kind === 'ref' ? refSays(s) : s.kind === 'pill' ? pillSays(s.n) : outcome(S, s));
+    const lines = s.kind === 'approach' ? [approachText(S, S.asks, 'o', s.k.split('.')[1], s.good)] : { booker: bookerSays, mic: micSays, bill: billSaid }[s.kind]?.(S, s) ?? (s.kind === 'tin' ? tinSays(S, s) : s.kind === 'missed' ? missedSays(S, s) : s.kind === 'funeral' ? funeralSays(s.k) : s.kind === 'ref' ? refSays(s) : s.kind === 'pill' ? pillSays(s.n) : outcome(S, s));
     assert.ok(lines.length, 'nothing said for ' + s.kind + '.' + s.k);
     return all(lines, s.kind + '.' + s.k);
   }
+  all([bedside(S), outside(S), ...perk(S)].filter(Boolean), 'debts');
+  if (S.stage === 'missed') for (const k of ['who', 'ring', 'rest']) missedLabel(S, k).forEach((t) => ok(t, 'missed', 75));
   if (S.stage === 'town') {
     news(S).forEach((t) => ok(t, 'news'));
     const m = memory(S, 'you');
@@ -112,7 +115,7 @@ function read(S) {
   if (S.stage === 'bill') {
     const b = dueNow(S);
     all([...billText(S, b), billWho(S, b)], 'bill');
-    for (const o of billOffers(S, b)) all(billLabel(o), 'bill');
+    for (const o of billOffers(S, b, 'you')) all(billLabel(S, o), 'bill');
   }
 }
 for (const kind of Object.keys(KINDS)) {

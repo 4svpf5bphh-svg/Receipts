@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { KINDS, play } from '../tools/bots.js';
 import { newGame, act } from '../rules/flow.js';
-import { billOffers, dueNow, wakeUp } from '../rules/night.js';
+import { billOffers, dueNow } from '../rules/debts.js';
+import { wakeUp } from '../rules/night.js';
 import { pleas } from '../rules/court.js';
 import { road } from '../rules/later.js';
 import { SCENES } from '../rules/scenes.js';
@@ -102,7 +103,7 @@ test('missing a show costs you one show', () => {
     before(S);
     assert.equal(S.stage, 'missed', stage);
     act(S, { do: 'ok' });
-    for (let i = 0; S.show === 2 && i < 20; i++) act(S, S.stage === 'court' && S.court.step !== 'done' ? { do: 'plead', k: pleas(S)[0] } : S.stage === 'bill' && !S.said ? { do: 'pay', k: billOffers(S, dueNow(S)).find((o) => !o.off).k } : S.stage === 'night' ? (S.night.step === 'where' ? { do: 'sleep', k: 'car' } : S.night.step === 'ride' ? { do: 'ride', who: 'alone' } : { do: 'scene', i: SCENES[S.night.scene].choices.findIndex((c) => !road(S, c)) }) : { do: 'ok' });
+    for (let i = 0; S.show === 2 && i < 20; i++) act(S, S.stage === 'court' && S.court.step !== 'done' ? { do: 'plead', k: pleas(S)[0] } : S.stage === 'bill' && !S.said ? { do: 'pay', k: billOffers(S, dueNow(S), 'you').find((o) => !o.off).k } : S.stage === 'night' ? (S.night.step === 'where' ? { do: 'sleep', k: 'car' } : S.night.step === 'ride' ? { do: 'ride', who: 'alone' } : { do: 'scene', i: SCENES[S.night.scene].choices.findIndex((c) => !road(S, c)) }) : { do: 'ok' });
     assert.equal(S.show, 3);
     assert.ok(S.log.some((e) => e.k === 'cell' && e.show === 2) || S.eve.to !== 'missed', 'back at the next show');
   }
@@ -178,6 +179,8 @@ test('spring starts with what you ended winter with, apart from what heals', () 
     act(S, { do: 'on' });
     assert.equal(S.stage, 'home');
     assert.equal(S.champ, was.champ);
+    if (S.burden === 'ex') assert.equal(p.items.card, 1, 'the solicitor’s card');
+    if (S.burden === 'ex') was.people.you.items.card = 1;
     for (const k of ['cash', 'nights', 'moves', 'items']) assert.deepEqual(p[k], was.people.you[k], k);
     assert.deepEqual([S.money, S.favours, S.receipts], [was.money, was.favours, was.receipts]);
     for (const [k, [to]] of Object.entries(T.fade)) assert.ok(Math.abs(p[k] - to) <= Math.abs(was.people.you[k] - to), k + ' drifts back');

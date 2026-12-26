@@ -1,11 +1,13 @@
 // The title, and the four things that you choose before the year starts.
 import { load, newSeed, start } from '../solo/game.js';
 import { NPCS, SHOWS, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { total } from '../rules/debts.js';
 import { TEMPER } from '../seats/temper.js';
 import { and, cap, N } from '../story/people.js';
 import { onTour } from '../rules/tours.js';
 import { twoAgendas } from '../rules/state.js';
 import { HERE, BIG } from '../story/company.js';
+import { plan, PLAN_TOP } from '../story/debts.js';
 import { BURDENS, TOWNS, aim } from '../story/start.js';
 import { $, back, btn, call, draw, esc, head, place, ps, row, snd } from './ui.js';
 import { go, home, top } from './play.js';
@@ -49,7 +51,7 @@ function side() {
 <p class="dim small">Babyfaces: ${team('face')}. Heels: ${team('heel')}. Be careful who sees you with the other side.</p>`, { back: title, side: (v) => { c.side = v; burden(); } });
 }
 function burden() {
-  draw(back() + '<h2>Why do you need the money?</h2>' + `<div class="list">${Object.entries(BURDENS).map(([k, [t, s]]) => row('b', t, s, k)).join('')}</div>`, { back: side, b: (v) => { c.burden = v; agenda(); } }, 'full');
+  draw(back() + `<h2>Why do you need the money?</h2><p class="dim">${PLAN_TOP}</p>` + `<div class="list">${Object.entries(BURDENS).map(([k, [t]]) => row('b', t, plan(k).join('<br>'), k, { end: '$' + total(k) })).join('')}</div>`, { back: side, b: (v) => { c.burden = v; agenda(); } }, 'full');
 }
 function agenda() {
   place('locker');

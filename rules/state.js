@@ -24,6 +24,7 @@ export function newYear({ seed, name = 'You', side = 'face', burden = 'family', 
     for (const x of SEATS) S.like[id][x] = LIKES[id]?.[x] || 0;
   }
   S.people.you.burn = start.burn;
+  S.people.you.terms = { warned: 0, lost: 0 };
   for (const id of NPCS) S.people[id].agenda = deal(S, id, pick(S, TEMPER[id].agendas));
   S.people.you.agenda = agenda || deal(S, 'you', 'steal');
   return S;
@@ -114,10 +115,12 @@ export function injure(S, id, part, n = 2) {
   log(S, { k: 'hurt', who: id, part });
 }
 // How it would go if both of them meant it. Nobody ever sees the number, only the odds.
+// It doesn't stop them being hurt. It only stops them feeling it until afterwards.
+export const numb = (S, id) => S.burden === 'pills' && !!S.people[id].terms;
 export function power(S, id) {
-  const p = S.people[id];
+  const p = S.people[id], pain = !numb(S, id);
   const tough = id === 'you' ? 12 + (p.moves.length - 4) * 2 : TEMPER[id].tough;
-  return p.body * 0.45 + tough * 1.3 - Object.values(p.hurt).filter(Boolean).length * 6 + (p.pilled ? 6 : 0);
+  return Math.max(p.body, pain ? 0 : T.numb) * 0.45 + tough * 1.3 - Object.values(p.hurt).filter(Boolean).length * (pain ? 6 : 0) + (p.pilled ? 6 : 0);
 }
 export const odds = (a, b) => clamp(1 / (1 + Math.exp((b - a) / 11)), 0.05, 0.95);
 export { roll };
