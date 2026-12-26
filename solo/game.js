@@ -1,3 +1,4 @@
+import { record } from './years.js';
 // The year in progress, kept on this phone and nowhere else. A game with friends would swap this file for one that sends the same acts to them.
 import { act, newGame } from '../rules/flow.js';
 import { mend } from '../rules/mend.js';
@@ -29,6 +30,7 @@ export function play(a) {
   // If something goes wrong halfway through, nothing has happened.
   const next = act(JSON.parse(JSON.stringify(G.S)), a);
   G.S = next;
+  record(next);
   save();
   return next;
 }
