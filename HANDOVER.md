@@ -110,3 +110,17 @@ At Port Calder, Teddy follows you to one of three places and counts there. At Ha
 2. Triple threats are for autumn, once, as something the booker’s made up.
 3. Autumn and the end of the year, in `spec/2-next.md`.
 4. Friends.
+
+## Court, with and without crews
+
+Crews came out. Each trial used the same 200 years per style. Friends paired off in order of mutual liking. A third had to be friends with both. The court page named them and showed the dues before the plea. A crew backed its own, then went by the member with most Word. The judge sat apart. The first trial needed +1 both ways and cost each member $2 a hearing. The second needed +2 and cost $1.
+
+Each entry gives the share of your cases lost and your mean nights as champion. These are real charges, including admissions and dismissals. The room’s jokes have no fine and no poll. The usual players admit their own charges unless they use the solicitor’s card.
+
+| Player | Alone | First trial | Second trial |
+|---|---|---|---|
+| Goes for it | 89.9%, 8.54 | 88.9%, 8.19 | 89.2%, 8.51 |
+| Muddles through | 89.5%, 4.40 | 90.4%, 4.12 | 90.5%, 4.49 |
+| Does nothing | 80.6%, 0.45 | 83.3%, 0.31 | 81.8%, 0.49 |
+
+Both trials passed the ten point and half night limits. Both failed the limit on how often one person can be found guilty. In the idle years the player lost 60 of 72 cases against 37.0% of all cases in the first trial, then 54 of 66 against 36.8%. Both are more than twice the average. It already happened without crews, 54 of 67 against 38.4%. Pooling all three styles would hide it. Run `node tools/years.js 200` for the figures without crews. Each pair under `cases` gives convictions and hearings.
