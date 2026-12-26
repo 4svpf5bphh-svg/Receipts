@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { act, offers } from '../rules/flow.js';
+import { bookerOffers } from '../rules/backstage.js';
+import { boutOf } from '../rules/booker.js';
+import { grantOdds, leave, willing } from '../rules/apollo.js';
+import { SHOWS } from '../rules/table.js';
+import { play } from '../tools/bots.js';
+import { nextTour } from '../rules/tours.js';
+import { result } from '../story/after.js';
+import { G, load } from '../solo/game.js';
+import { season, placeArt } from '../screens/art.js';
+
+test('a saved spring can carry on to July. Each page still loads', () => {
+  const seen = new Set();
+  globalThis.localStorage = { getItem(key) {
+    assert.equal(key, 'receipts-belt-1');
+    return this.value;
+  } };
+  for (let seed = 1; seed <= 5; seed++) play(seed, 'random', { shows: 18, each(S) {
+    if (S.show > 12) return;
+    const mark = [S.show, S.stage, S.said?.kind, S.match?.phase, S.night?.step].join();
+    if (seen.has(mark)) return;
+    seen.add(mark);
+    localStorage.value = JSON.stringify(S);
+    G.S = null;
+    const fresh = load();
+    assert.equal(fresh.v, 1);
+    assert.equal(fresh.stage, S.stage);
+    if (S.show === 12 && S.stage === 'end') {
+      act(fresh, { do: 'on' });
+      assert.equal(fresh.show, 13);
+      assert.equal(fresh.stage, 'home');
+      assert.ok(fresh.people.apollo);
+    }
+  } });
+  assert.ok([...seen].some(k => k.startsWith('10,match,,pick')));
+  assert.ok([...seen].some(k => k.startsWith('12,end')));
+});
+
+test('the same six towns, with the snow gone', () => {
+  assert.deepEqual(new Set(SHOWS.slice(12, 18).map(s => s.town)), new Set(SHOWS.slice(6, 12).map(s => s.town)));
+  season(3);
+  assert.match(placeArt('drive').src, /spring/);
+});
+
+test('Apollo’s contract holds for both sides of the card. Help is a favour', () => {
+  let asked = 0, there = 0, away = 0, called = 0, booked = 0;
+  for (let seed = 1; seed <= 18; seed++) {
+    const S = play(seed, 'climber', { shows: 18, each(q) {
+      if (q.show < 13 || !q.card) return;
+      const b = boutOf(q, 'apollo');
+      if (!b) return;
+      if (q.stage === 'town') {
+        assert.equal(q.show === 18 ? b.lose : b.win, 'apollo');
+        if (q.show === 18) assert.equal(q.plans.apollo, 'job');
+        booked++;
+      }
+      if (q.stage === 'approach' && q.asks.k === 'second' && !q.said) {
+        const c = structuredClone(q);
+        act(c, { do: 'reply', v: 'no' });
+        assert.ok(!c.vows?.some(v => v.by === 'you' && v.asked));
+        called++;
+      }
+      if (q.stage !== 'back' || b.lose !== 'you') return;
+      assert.ok(!bookerOffers(q).some(o => ['watch', 'finish'].includes(o.k)));
+      assert.ok(!offers(q, 'apollo').business.some(o => o.k === 'lie'));
+      if (q.said?.k === 'help') asked++;
+    } });
+    for (const r of S.results.filter(r => r.booked === 'apollo')) {
+      there += r.hands.length;
+      away += r.absent.length;
+      if (r.loser === 'apollo' && r.hands.length === 2) assert.match(result(S, r), /three of them/);
+    }
+    assert.notEqual(S.champ, 'apollo');
+    for (const k of ['favours', 'receipts', 'vows', 'money', 'promises']) assert.ok(!JSON.stringify(S[k]).includes('apollo'));
+    nextTour(S);
+    assert.ok(!S.people.apollo);
+    for (const r of S.results) assert.doesNotMatch(result(S, r), /undefined/);
+  }
+  assert.ok(asked && away && there && called && booked > 80);
+});
+
+test('friends and debts count. An enemy can take back the advantage', () => {
+  const S = play(2, 'climber', { shows: 12 });
+  S.favours = S.receipts = [];
+  S.like.vic.you = 0;
+  const n = willing(S, 'vic', 'you');
+  S.favours = [{ from: 'vic', to: 'you' }];
+  assert.ok(willing(S, 'vic', 'you') > n);
+  S.receipts = [{ by: 'vic', on: 'you' }];
+  assert.ok(willing(S, 'vic', 'you') < n);
+  const hands = ['vic', 'birdie'];
+  assert.ok(grantOdds({}, 1) <= 0.05);
+  assert.ok(grantOdds({ hands }, 0.5) > 0.45 && grantOdds({ hands }, 0.5) < 0.55);
+  assert.ok(grantOdds({ hands, against: 'chip' }, 0.5) < grantOdds({ hands }, 0.5));
+  act(S, { do: 'on' });
+  S.champ = 'apollo';
+  leave(S);
+  assert.equal(S.champ, null);
+});

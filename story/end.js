@@ -23,12 +23,28 @@ export const HOME2 = {
 };
 export const scout = (best) => best >= 4 ? `The man from ${BIG.short} wrote for a long time, and underlined something.` : best >= 3 ? `The man from ${BIG.short} wrote your name down. He didn’t underline it.` : best > 0 ? `The man from ${BIG.short} had left his pencil in his coat.` : '';
 export const NEXT = 'There’s more of the year to come, and it isn’t built yet. Yours is saved here for when it is.';
-export const ON = { 1: ['On to spring', 'Seven weeks off, and then six more shows'] };
+export const HOME3 = {
+  family: { paid: 'Nell has put a deckchair by the front door. “You can come in,” she says. “I was waiting.”', late: 'Frankie has put the bank letters in your case. You’ll see them when you unpack.' },
+  parents: { paid: 'You take your dad out in the chair. He asks for the long way back. There’s a poster of you at the bus stop.', late: 'The office has sent the bill up to the ward. Your dad asks if there’s anything he can sell.' },
+  ex: { paid: 'The deputy gives you your receipt through the car window. He’s on his way to the beach.', late: 'The tall deputy has brought a folding chair. He can wait.' },
+  pills: { paid: 'Your page is out of his book. You can still read the number on the page underneath.', late: 'He knows where you’ll be in September. You haven’t had the dates yet.' },
+  drink: { paid: 'You ring from the hall. You tell them you got through July. You arrange to go in on Monday.', late: 'You tell them about the debt at the meeting. You stay afterwards and help with the chairs.' },
+  business: { paid: 'The school has a new roof. When it rains you can hear the old man count.', late: 'The girl at the school asks if she can have your locker. They’ve told her it’s free.' }
+};
+export const ON = { 2: ['On to summer', 'Fifteen weeks off. Six shows in July'], 1: ['On to spring', 'Seven weeks off, and then six more shows'] };
 // Between tours: what you could do with seven weeks, and how it went.
 export const OFF = {
-  t: { 2: ['Seven weeks off', 'Nobody books a hall in February. The ring’s in a barn, under a sheet, and the booker’s in Spain. You don’t get paid, and seven weeks is long enough for most people to half forget you.'] },
+  t: { 3: ['Fifteen weeks off', 'The booker sends the dates on a postcard. He’s put Apollo Grant’s name across the top. There wasn’t room for the address.'], 2: ['Seven weeks off', 'Nobody books a hall in February. The ring’s in a barn, under a sheet, and the booker’s in Spain. You don’t get paid, and seven weeks is long enough for most people to half forget you.'] },
   home: ['Go home', 'It’s your own bed. The money goes, and the crowd forgets you a little', 'You were home for seven weeks. For the last two of them, you stopped waking up at every car.'],
   docks: ['Work on the docks', 'It’s hard on your back, and it pays. The boys respect it', 'Seven weeks of sacks and crates. Nobody clapped. Nobody asked who was meant to win, either.'],
   school: ['Go back to the ring school', 'Learn the Toe Hold. It’s a good one for when it turns into a real fight', 'For seven weeks, an old man did things to your ankle, and then watched you do them to him. You’ve learnt the Toe Hold.'],
   adverts: ['Be in an advert for carpets', 'Everybody will know your face. The boys will never let you forget it', 'You had to lie down on a carpet, and say “Soft, but tough”. People shout it at you in petrol stations.']
 };
+
+const JULY = {
+  home: ['Go home', 'Rest and do the exercises. They help with one lasting injury', 'You spend the mornings on the floor doing the exercises. By July you can get up without the chair.'],
+  docks: ['Unload the fruit boats', 'Good wages. Hard on your back', 'Fifteen weeks on the quay. You can smell a bad orange through the side of a crate.'],
+  school: ['Go back to the ring school', 'Learn the Toe Hold', 'You spend April on the floor. In May you get to do it to him. You’ve learnt the Toe Hold.'],
+  adverts: ['Advertise a paddling pool', 'They’ll know you everywhere. So will the boys', 'They film it in April. You spend the rest of the break explaining the blue lips.']
+};
+export const offWords = tour => tour === 3 ? JULY : OFF;

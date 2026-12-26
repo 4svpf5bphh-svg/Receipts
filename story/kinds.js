@@ -7,6 +7,15 @@ import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { and, cap, fill, N, num, obj } from './people.js';
 
 export const freeHand = 'Neither of you can be disqualified';
+export function visitor(S, b) {
+  if (!S.people.apollo) return '';
+  if (S.show === 16) return 'The booker pins up Apollo’s contract. At Halloway he loses. If he’s champion, whoever faces him is booked to take the belt.';
+  if (b?.win === 'apollo') return 'Apollo’s contract says he wins. Alone you’ve a four per cent chance in a fight. Ask two friends under Talk Business.';
+  if (S.show === 13) return 'Apollo Grant’s here on loan for the summer. Vic says he’s been a star everywhere. Nobody’s booked to beat him before Halloway.';
+  if (S.show === 17) return '“I’ve asked for Apollo at Halloway,” says Vic. So has everybody else.';
+  if (S.show === 18 && S.champ === 'apollo') return 'Apollo’s last night. He’s giving up the belt in the ring.';
+  return '';
+}
 export const KIND = { jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
 export const POSTED = { jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
 // What it says across the top of the poster, and how you'd put it to somebody.

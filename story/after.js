@@ -15,6 +15,7 @@ export function result(S, r) {
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.${r.dethroned ? ` ${W} took the belt. ${N(r.loser)} ${was(r.loser)} promised a return match.` : ''}`;
   if (r.how === 'climb') return r.winner === r.shooter ? `${W} climbed out of the cage, and left ${l} in it.` : `${N(r.shooter)} tried to climb out of the cage, and fell. ${W} beat ${l}.`;
+  if (r.loser === 'apollo' && r.hands?.length) return `${W} pinned Apollo. He shook hands all round. “It took ${r.hands.length === 2 ? 'three' : 'two'} of them,” he told the hall.`;
   const by = r.gave ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
   const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;
@@ -51,7 +52,7 @@ const ENDED = {
   again: ['“Them again,” says the Courier. He’s fond of you both.', 'The Courier has printed last time’s report, and changed the date.', 'The Courier says that you two know each other’s elbows by now.', '“They ought to get a room and settle it,” says the Courier. He means a hall.']
 };
 export function review(S, r) {
-  if (r.dethroned) return result(S, r);
+  if (r.dethroned) return '“The doctor agreed with Dot,” says the Courier. “That didn’t get the belt back.”';
   const mine = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes(r.a) && [q.a, q.b].includes(r.b)), near = mine.filter((q) => q.show >= r.show - 3).length;
   const won = S.log.some((e) => e.k === 'crown' && e.show === r.show && [r.a, r.b].includes(e.who));
   const k = r.how === 'dq' ? (r.shooter ? 'chair' : 'out') : won ? 'crown' : r.walk ? 'walk' : r.blind ? 'blind' : ['climb', 'corner'].includes(r.how) ? r.how : r.how === 'shoot' && !r.gave ? (r.winner === r.shooter ? 'stole' : 'tried') : r.kind ? r.kind : near > 1 || (near && r.stars < 4) ? 'again' : null;

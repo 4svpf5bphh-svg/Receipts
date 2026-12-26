@@ -8,7 +8,7 @@ import { lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 
 // Who turns up at the start of which tour.
-const JOINS = { 2: ['matron'] };
+const JOINS = { 2: ['matron'], 3: ['apollo'] };
 const TURNERS = ['silk', 'colt', 'presidente', 'rev', 'dutch'];
 export const REST = {
   home: { burn: -28, cash: -12, over: -2 },
@@ -37,6 +37,10 @@ export function join(S, id) {
 }
 // The belt, the money, the debts, the receipts, the favours and what everybody thinks of everybody all come with you.
 export function nextTour(S) {
+  if (S.people.apollo?.left) {
+    S.departed = { apollo: S.people.apollo.nights };
+    delete S.people.apollo;
+  }
   S.show++;
   for (const id of JOINS[tourOf(S.show)] || []) join(S, id);
   Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });

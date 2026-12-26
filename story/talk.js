@@ -14,6 +14,7 @@ export function label(S, x, o) {
   const o2 = o.odds && fill(ODDS[o.odds], { X: x }) + (o.fav ? '. {He} owes you one' : '');
   const why = {
     hang: ['Sit with {him} for a bit', '{He}’ll like you more, and tell you something'],
+    help: ['Come out against Apollo', o2 + '. A favour if {he} comes'],
     lie: ['Ask {him} to lie down for you', '{He}’s booked to beat you. ' + o2],
     pledge: ['Promise you’ll lie down', 'You’re booked to lose. Keep to it, and {he}’ll owe you one'],
     stay: ['Ask {him} to promise to lose', '{He}’s booked to lose tonight. ' + o2],
@@ -88,6 +89,7 @@ export function outcome(S, s) {
   if (s.kind === 'yes') {
     const then = {
       clean: 'You’ll look after each other tonight.', stay: '{He} has promised to stay down.', pledge: 'You’ve promised to stay down. If you do, {he}’ll owe you one.',
+      help: '{He} says {he}’ll be there for the finish. You’ll know when you look round.',
       lie: '{He}’s booked to win, and {he} has promised to lie down. You’ll owe {him} for it.', word: '{He} goes and finds the booker. You can hear your name through the door.',
       shot: '{He} tells the booker that you’re next. It’s as good as done, for as long as {he}’s got the belt.', borrow: '${n}. You’ll have to give it back.'
     }[s.k];
@@ -96,6 +98,11 @@ export function outcome(S, s) {
   if (s.kind === 'no') return [says(x, 'no', r)];
   if (s.kind === 'learnt') return [says(x, 'yes', r), MOVE[s.move].lesson];
   if (s.kind === 'hang') {
+    if (S.people.apollo && x !== 'apollo' && !s.rumour) return [turn([
+      '“He knows my mother’s name. She thinks I’ve put him up to it.”',
+      '“I saw Apollo lose once. I’d just left school.”',
+      '“See that thread? My lad’s had it round his wrist since Apollo got here.”'
+    ], r)];
     const t = rumourText(S, x, s.rumour);
     return [t ? '“' + turn(bench[x].lead, r) + '. ' + t + '.”' : says(x, 'quiet', r)];
   }

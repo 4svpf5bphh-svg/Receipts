@@ -7,9 +7,9 @@ import { OPEN } from './openings.js';
 import { BELL, ENTRANCE, HIT, LIKED, SEEN, THEIR_FIN, THEIRS } from './ring.js';
 
 const fins = {
-  vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business', matron: 'Lights Out'
+  apollo: 'the Gold Clasp', vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business', matron: 'Lights Out'
 };
-export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id].fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
+export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
   const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
   const f = (t) => fill(inKind(S, t).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());

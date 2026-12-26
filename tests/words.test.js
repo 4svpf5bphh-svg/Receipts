@@ -156,7 +156,7 @@ test('every road story has its answers, and every answer has what comes of it', 
     for (const t of [].concat(w.t)) ok(t.replace(/\{\w+\}/g, 'Colt'), k, 330);
     assert.ok(s.choices.some((c) => !road({ people: { you: { cash: 0 } } }, c)), k + ' leaves you something to do with no money');
   }
-  for (const x of [...NPCS, 'matron']) assert.ok(DRIVE[x].length >= 3);
+  for (const x of [...NPCS, 'matron', 'apollo']) assert.ok(DRIVE[x].length >= 3);
 });
 test('whatever comes in the post can be read out', () => {
   for (const t of [...['lie', 'shoot', 'dq', 'hurt', 'turn', 'buried', 'favour', 'told', 'tale', 'tales', 'royal', 'road'].map(letter), LETTER_MINE, LETTER_OWED]) for (const X of ['ox', 'matron']) ok(fill(t, { X }), 'post');

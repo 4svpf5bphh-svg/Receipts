@@ -1,3 +1,4 @@
+import { askHelp, available, willing } from './apollo.js';
 // The four buttons. Every one of them says why you'd press it tonight, and the most pressing reason comes first.
 import { chance, pick, roll } from './dice.js';
 import { MOVES, taughtBy } from './moves.js';
@@ -29,9 +30,13 @@ export function offers(S, x, id = 'you') {
   const talkable = (k) => ({ k, odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && BIG.includes(k) });
   const hang = [{ k: 'hang' }];
   const business = [];
+  if (available(S, x, id)) {
+    const n = willing(S, x, id);
+    business.push({ k: 'help', odds: n >= 0.75 ? 'yes' : n >= 0.45 ? 'maybe' : n ? 'doubt' : 'no', hot: n >= 0.45 });
+  }
   if (mine && !settled(S, b)) {
     if (b.lose === 'you') {
-      if (!promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
+      if (!b.contract && !promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });
     } else if (!promised(S, x, 'you', 'stay')) business.push({ ...talkable('stay'), hot: 1 });
   }
@@ -120,6 +125,7 @@ export function talk(S, x, k, id = 'you') {
     log(S, { k: yes ? 'deal' : 'refused', a: 'you', b: x, what: key });
     return yes;
   };
+  if (k === 'help') return said(askHelp(S, x, id) ? 'yes' : 'no');
   if (k === 'hang') {
     both(S, 'you', x, 1);
     change(S, 'you', 'burn', -4);
@@ -141,6 +147,7 @@ export function talk(S, x, k, id = 'you') {
     return said('yes');
   }
   if (k === 'lie') {
+    if (x === 'apollo') throw new Error('It’s in the contract');
     if (!ask(k)) return said('no');
     promise(S, x, 'you', 'lie');
     return said('yes');

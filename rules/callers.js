@@ -1,9 +1,18 @@
 // Somebody else at the end of your match.
+import { arrive } from './apollo.js';
 import { change, even, log, receipt } from './state.js';
 import { add } from './match.js';
 
 // Somebody who said that they'd be there. A friend holds a leg, and somebody with a receipt collects it.
 export function callers(S, b) {
+  if (b.win === 'apollo') {
+    const m = S.match;
+    Object.assign(m, arrive(S, b));
+    for (const by of m.absent) add(S, 'missing', { about: by });
+    for (const by of m.hands) add(S, 'second', { about: by });
+    if (m.against) add(S, 'against', { about: m.against });
+    return;
+  }
   const m = S.match, on = [b.a, b.b], v = (S.vows || []).find((q) => q.show <= S.show && on.includes(q.on) && !on.includes(q.by) && !S.people[q.by].out && (q.help || receipt(S, q.by, q.on)));
   if (!v) return;
   S.vows = S.vows.filter((q) => q !== v);

@@ -60,7 +60,7 @@ function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const special = ['jacks', 'rope'].includes(S.match.kind);
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
-  return `<div class="later"><h3>${f(askText(S))}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  return `<div class="later"><h3>${f(askText(S))}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {

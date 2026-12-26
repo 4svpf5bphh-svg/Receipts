@@ -109,7 +109,7 @@ export function lineSays(S) {
 }
 // Somebody wants a word when you get there. It says who, and it doesn't quite say why.
 const WORD = {
-  collect: '{X}’s been asking which car’s yours.', square: '{X} wants to do something for you. {He} hasn’t said what.', letme: '{X} wants a word before the bell. {He}’s been to the bank.', easy: '{X} wants a word before the bell. {He} hasn’t slept.',
+  second: '{X} wants a second against Apollo.', collect: '{X}’s been asking which car’s yours.', square: '{X} wants to do something for you. {He} hasn’t said what.', letme: '{X} wants a word before the bell. {He}’s been to the bank.', easy: '{X} wants a word before the bell. {He} hasn’t slept.',
   lastnight: '{X} wants a word before the bell. {He}’s still got the belt on.', warning: '{X} wants a word before the bell. {He} isn’t smiling.', told: '{X} has heard something. It’s about you.',
   dueloss: '{X} says that it’s about that favour.', duecash: '{X} says that it’s about that favour.', dueword: '{X} says that it’s about that favour.', loan: '{X}’s been asking if you’ve been paid yet.',
   hush: '{X} wants a word before the bell. {He}’d like you to know that {he} hears very well.', plot: '{X} wants a word when you get there. You’re not to bring anybody.', nephew: 'The booker wants to talk to you about his nephew.', meet: 'There’s somebody new, waiting at the stage door.', card: 'Norris has got some post for you.',

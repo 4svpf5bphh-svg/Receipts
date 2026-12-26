@@ -3,6 +3,18 @@
 import { MOMENT_SPRING } from './spring-ring.js';
 
 export const MOMENT = {
+  gold: { t: 'Apollo offers you his wrist. “Here,” he says. “See if you can get out of it this time.”', a: [
+    ['Take him at his word', 'You take it. He turns it. You turn it back. He nods.'],
+    ['Go under his arm', 'You duck through and take him over by the elbow. He laughs.', 'He goes under yours first. You sit down hard.'],
+    ['Stamp on his instep', 'He looks down at his boot. You’ve left a lovely print.']] },
+  handshake: { t: 'Clean break. Apollo holds his hand out. The whole front row holds a hand out with him.', a: [
+    ['Shake it', 'You shake. It takes a while for the front row to let go.'],
+    ['Take the arm', 'You turn it into an arm drag. He slides as far as the ropes.'],
+    ['Ask for a moment', 'He waits. One of the seconds fans you with the poster.']] },
+  balance: { t: 'Apollo has you up across his shoulders. He’s walking you round to show everybody.', a: [
+    ['Wave', 'They wave back. Then the floor comes up.'],
+    ['Slip down behind him', 'You land on your feet and take him off his.', 'He catches a leg and sits down. You get there first.'],
+    ['Hold on', 'He has to put you down to get his breath. You get yours as well.']] },
   vicArm: { t: 'Vic has your arm, and he’s in no hurry. He’ll stay there until spring if you let him.', a: [
     ['Howl', 'You howl. Row two starts to wince. Vic gives your wrist a small, grateful squeeze.'],
     ['Turn it round', 'You turn it round, and now it’s his arm. Vic raises one eyebrow. It’s the most that he’s done all week.', 'You try to turn it round. He turns it back. You’re exactly where you were, but lower.'],

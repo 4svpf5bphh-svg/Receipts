@@ -1,5 +1,6 @@
 // One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
-import { seats, SHOWS, T } from './table.js';
+import { leave, recruit } from './apollo.js';
+import { PLAYER, seats, SHOWS, T } from './table.js';
 import { change, fit, log, me, newYear } from './state.js';
 import { book, boutOf, makeLine, place, rival } from './booker.js';
 import { plan, politics } from '../seats/mind.js';
@@ -27,6 +28,7 @@ export const newGame = (setup) => {
 // The start of a show: the booker makes the card, and everybody makes their minds up.
 function open(S) {
   S.royal = null;
+  if (S.vows) S.vows = S.vows.filter(v => !v.asked || v.show >= S.show);
   S.kept = {};
   S.did = {};
   S.heard = null;
@@ -38,6 +40,7 @@ function open(S) {
   spendThings(S);
   plan(S);
   politics(S);
+  recruit(S, PLAYER);
   tip(S);
   openTin(S);
   const p = me(S);
@@ -91,6 +94,7 @@ function afterwards(S) {
 }
 function bills(S) {
   S.stage = me(S).terms?.funeral ? 'funeral' : dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
+  if (S.stage === 'end') leave(S);
   if (S.stage === 'night') openNight(S);
 }
 // The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
@@ -114,6 +118,11 @@ export function sitOut(S) {
   book(S);
   wound(S);
   plan(S);
+  if (S.people.apollo) {
+    S.vows = (S.vows || []).filter(v => !v.asked);
+    S.did = {};
+    recruit(S, PLAYER);
+  }
   S.asks = null;
 }
 

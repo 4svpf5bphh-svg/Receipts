@@ -1,4 +1,5 @@
 // Moving pictures. Each one is silent, starts on the still that it's laid over, and is no loss if it won't play.
+import { summer } from './art.js';
 import { $ } from './ui.js';
 
 // The place that each clip belongs to. The loops play whenever you're there. The curtain opens once, and stays open.
@@ -27,7 +28,7 @@ export function stopFilm() {
   }
 }
 export async function film(k, loop = false) {
-  return play(loop && STORM[k] && ++drives % 3 === 0 ? STORM[k] : k, loop);
+  return play(loop && !summer() && STORM[k] && ++drives % 3 === 0 ? STORM[k] : k, loop);
 }
 async function play(k, loop) {
   if (CLIPS[k] !== document.body.dataset.place || still()) return;

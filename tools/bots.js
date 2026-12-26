@@ -42,6 +42,7 @@ function climber(S, r) {
   return acts(S).map((a) => {
     let w = r() * 0.8;
     const od = a.o?.odds ? O[a.o.odds] : 2;
+    if (a.k === 'help') w += 8 + od;
     if (a.k === 'learn') w += od * 1.2;
     if (a.k === 'word') w += od;
     if (a.k === 'hang') w += 1.6;
@@ -163,7 +164,7 @@ export function play(seed, kind, more = {}) {
       if (hand && how.end) return { do: 'last', k: how.end };
       if (!K.honest && hand && S.champ === 'you' && hand.p > (kick?.p || 0)) return { do: 'last', k: 'hand' };
       if (!kick) return { do: 'last', k: 'coins' };
-      if (!K.honest && m.title && kick.p > (K.shoots ? 0.3 : 0.4)) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
+      if (!K.honest && m.title && (m.hands?.length || kick.p > (K.shoots ? 0.3 : 0.4))) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
       if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
       return { do: 'last', k: 'stay' };
     }

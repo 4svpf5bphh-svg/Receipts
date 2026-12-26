@@ -117,6 +117,7 @@ export const WORDS = {
   ...BACK_WORDS
 };
 export const DRIVE = {
+  apollo: ['Apollo knows the name of every petrol pump attendant on this road. One asks after his mother.', 'Apollo reads the map by the light of the passing cars. You miss the turn in the dark.', 'He sleeps with his jacket across his knees. There’s gold thread on the seat when he gets out.'],
   matron: DRIVE_MATRON,
   presidente: ['El Presidente waves at every car that you pass. Some of them wave back.', 'He makes a short speech to the man at the petrol pump. The man claps. You get the stamps.', 'El Presidente’s naming the towns after himself as you go through them.'],
   vic: ['Vic moves the mirror, so that he can see you when he talks. He talks all the way to the lights.', '“Your hands are blue,” says Vic. He takes his gloves off. “She knitted them. There’s a finger too many on the left.”', 'Vic holds his gloves to the heater. The fingers come up one at a time.'],

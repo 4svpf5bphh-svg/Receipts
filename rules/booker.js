@@ -1,6 +1,6 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
-import { firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
+import { APOLLO, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
 import { TEMPER } from '../seats/temper.js';
 
@@ -13,6 +13,7 @@ const others = (S) => seats(S).filter((x) => x !== S.champ);
 export function standing(S, id) {
   const p = S.people[id];
   let n = p.over * 0.55 + p.office * 0.45 + (id === 'you' ? (tourOf(S.show) === 1 ? T.newface : 0) : (TEMPER[id].push || 0) + T.hungry[tourOf(S.show) - 1]);
+  if (id === 'apollo' && S.show < firstOf(S.show) + 2) n -= APOLLO.wait;
   const m = p.marks;
   if (S.called?.who === id && ago(S, S.called.show) <= 1) n += S.called.n || T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
@@ -130,7 +131,11 @@ export function book(S) {
   for (const [a, b] of pairs) bouts.push({ a, b, win: S.show === 1 && a === 'you' ? b : winnerOf(S, a, b) });
   bouts.push({ a: champ, b: rival, win, title, vacant });
   bouts.forEach((b, i) => {
-    b.pos = i === bouts.length - 1 ? 4 : i;
+    b.pos = i === bouts.length - 1 ? 4 : Math.min(i, 3);
+    if ([b.a, b.b].includes('apollo')) {
+      b.contract = true;
+      b.win = show.big ? (b.a === 'apollo' ? b.b : b.a) : 'apollo';
+    }
     b.lose = b.win === b.a ? b.b : b.a;
   });
   S.nod = null;
@@ -143,5 +148,6 @@ export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === 
 export const kindOf = (S, id) => { const b = boutOf(S, id); return (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
 export const rival = (b, id) => (b.a === id ? b.b : b.a);
 export function flip(b) {
+  if (b.contract) throw new Error('It’s in the contract');
   [b.win, b.lose] = [b.lose, b.win];
 }

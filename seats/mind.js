@@ -12,7 +12,7 @@ export function plan(S) {
   for (const b of S.card.bouts) {
     const x = b.lose, o = b.win;
     if (x === 'you') continue;
-    S.plans[x] = chance(S, wantsToShoot(S, x, o, b)) ? 'shoot' : 'job';
+    S.plans[x] = x !== 'apollo' && chance(S, wantsToShoot(S, x, o, b)) ? 'shoot' : 'job';
   }
 }
 function wantsToShoot(S, x, o, b) {

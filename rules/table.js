@@ -1,5 +1,6 @@
 // Every number in the game that isn't about one person, one move or one scene.
-export const SEATS = ['you', 'vic', 'silk', 'colt', 'birdie', 'ox', 'presidente', 'rev', 'dutch', 'chip'];
+export const PLAYER = 'you';
+export const SEATS = [PLAYER, 'vic', 'silk', 'colt', 'birdie', 'ox', 'presidente', 'rev', 'dutch', 'chip'];
 export const NPCS = SEATS.slice(1);
 // Who's in it tonight. People join as the year goes on, so go by the save, and not by the list that it started with.
 export const seats = (S) => Object.keys(S.people);
@@ -21,7 +22,13 @@ export const SHOWS = [
   { town: 'calder', date: 'Tuesday 20 March', style: 'dirty', ref: 'teddy', scout: true, mine: 'jacks' },
   { town: 'kettle', date: 'Friday 23 March', style: 'ground', ref: 'norris', mine: 'tag' },
   { town: 'fork', date: 'Saturday 24 March', style: 'power', ref: 'teddy', mine: 'rope' },
-  { town: 'halloway', date: 'Friday 30 March', style: 'power', ref: 'dot', scout: true, big: true, collar: true }
+  { town: 'halloway', date: 'Friday 30 March', style: 'power', ref: 'dot', scout: true, big: true, collar: true },
+  { town: 'kettle', date: 'Friday 13 July', style: 'ground', ref: 'norris' },
+  { town: 'fork', date: 'Saturday 14 July', style: 'power', ref: 'dot' },
+  { town: 'calder', date: 'Tuesday 17 July', style: 'dirty', ref: 'teddy', scout: true },
+  { town: 'lakes', date: 'Friday 20 July', style: 'air', ref: 'dot' },
+  { town: 'fallow', date: 'Saturday 21 July', style: 'ground', ref: 'norris' },
+  { town: 'halloway', date: 'Friday 27 July', style: 'power', ref: 'norris', scout: true, big: true }
 ];
 export const YEAR = 24;
 export const TOUR = 6; // shows in each
@@ -103,3 +110,8 @@ export const JACKS = { friend: 3, boot: 5, owed: 9, pop: 9, more: 6, out: 3, hit
 export const TAG = { trust: 0.6, fond: 0.07, last: 0.2, rest: 9, let: 5, fight: 0.5, hold: -8, steal: 0.14, champ: 0.28, office: -5, walk: { office: -9, word: -7, over: -4 } };
 // The bull rope. by: how much being worn out counts. lead: what each corner's worth at the end. sly: and each one that nobody noticed.
 export const ROPE = { haul: 0.6, by: 140, tired: -3, sly: 0.75, dash: 0.33, lead: 0.15, touched: 0.06, bell: 9, end: 17, quiet: -3 };
+
+export const APOLLO = {
+  alone: 0.04, one: 0.3, two: 0.51, edge: 0.12, max: 2, tries: 3,
+  yes: 0.62, like: 0.16, show: 0.84, loyal: 0.04, enemy: 0.32, wait: 46
+};

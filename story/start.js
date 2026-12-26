@@ -11,7 +11,15 @@ export const TOWNS = {
   kettle: { n: 'Kettle Point', hall: 'The armoury', art: 'hall-armoury', line: ['Everybody has to sign in. Under Occupation, Colt has put “Yes”.', 'The echo comes back a second late. It sounds like a bigger crowd than it is.'], spring: ['The heating’s been turned off for spring. It isn’t spring in here.', 'They’ve painted the armoury. They’ve painted the windows as well.'] },
   halloway: { n: 'Halloway', hall: 'The Auditorium', art: 'hall-big', line: ['Two thousand seats, and somebody in all of them. The cage came on its own lorry.', 'Your name’s outside, in lights. One of the bulbs has gone, so it’s nearly your name.'], spring: ['Two thousand seats. There are two dog collars on a hook by the curtain, and eight feet of chain.', 'Your name’s outside, in lights. They’ve mended the bulb.'] }
 };
-export const lines = (town, tour) => (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
+const JULY = {
+  kettle: ['All the windows are open. The queue goes round the armoury twice.', 'They’ve taken the doors off to let the air in.'],
+  fork: ['The ring’s in the shade. The cheap seats are in the sun.', 'They’ve brought the seats over from the fair. Half of them still go round.'],
+  calder: ['Ice melts under the fish stalls. Watch your feet.', 'They’ve cleared a space for the ring. The scales are still up.'],
+  lakes: ['A boat ties up under the dance floor. Six more for the front.', 'There’s sand on the boards and a queue in bathing suits.'],
+  fallow: ['School’s out. The caretaker’s selling ice poles through the hatch.', 'The gym smells of hot varnish. The benches stick.'],
+  halloway: ['They sold the last seat on Tuesday. Today they sold it again.', 'The fans in the ceiling turn very slowly. The ones downstairs are stamping.']
+};
+export const lines = (town, tour) => tour === 3 ? JULY[town] : (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
 // What they remember about the last time that you were here.
 export function remembers({ r, n, thrown }) {
   const when = 'in ' + SHOWS[r.show - 1].date.split(' ').at(-1), x = obj(r.a === 'you' ? r.b : r.a);

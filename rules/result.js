@@ -1,4 +1,5 @@
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
+import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
 import { CAGE, ROPE, seats, SHOWS, STIR, T } from './table.js';
@@ -49,7 +50,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
         S.people[shooter].marks.times = (S.people[shooter].marks.times || 0) + 1;
       }
       if (!soft) accuse(S, shooter, 'shoot', other, 3);
-      if (how !== 'climb' && how !== 'corner') grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
+      if (!(other === 'apollo' && winner === shooter && more.hands?.length) && how !== 'climb' && how !== 'corner') grudge(S, other, shooter, how === 'dq' ? 'dq' : 'shoot');
       if (promised(S, shooter, other, 'stay')) {
         res.lied = 1;
         change(S, shooter, 'word', -6);
@@ -101,13 +102,14 @@ export function simulate(S, b) {
   const L = b.lose, W = b.win, pa = S.people[b.a], pb = S.people[b.b];
   for (const id of [W, L]) wrestleHurt(S, id);
   let r = { winner: W, how: 'pin' };
+  const help = W === 'apollo' ? arrive(S, b) : null;
   const lay = promised(S, W, L, 'lie');
-  if (lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
+  if (!b.contract && lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
   else if (S.plans[L] === 'shoot' && roofless(S, b.title)) r = { winner: chance(S, climbOdds(S, L, W)) ? L : W, how: 'climb', shooter: L };
   else if (S.plans[L] === 'shoot') {
     const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
-    r = { winner: chance(S, p) ? L : W, how: 'shoot', shooter: L };
-  } else if (b.title && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+    r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
+  } else if (b.title && !b.contract && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
   const m = (work(W) * effort(S, W) + work(L)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);
@@ -121,5 +123,5 @@ export function simulate(S, b) {
       even(S, id, o);
     }
   }
-  return settleBout(S, b, { ...r, stars: Math.round(clamp(m, 8, 98) / 10) / 2 });
+  return settleBout(S, b, { ...r, ...help, stars: Math.round(clamp(m, 8, 98) / 10) / 2 });
 }

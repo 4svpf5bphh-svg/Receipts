@@ -20,6 +20,7 @@ export const BELL = {
   ]
 };
 export const THEIRS = {
+  apollo: ['Apollo offers you a wrist. A moment later he’s got both of yours.', 'You go for his legs. He sits on your shoulders.', 'Apollo steps round you. He was in front of you when you started that punch.', 'Apollo takes the rope under his arm and lets it go. You do most of the travelling.', 'You get him in a headlock. “Bit tighter,” says Apollo. The back row can see daylight.', 'Apollo catches you coming off the ropes. His powerslam shakes the boards.'],
   vic: ['Vic takes your wrist as if he’s asking you to dance. Then you’re on the floor.', 'Vic does one hip toss. He does it so well that they clap the walk back.', 'Vic holds you there, and looks at the clock. He’s got it down to the minute.', 'Vic slams you, and puts a hand on his back, where only you can see it.', 'Vic lets you think that you’ve got him. He’s been letting people think that since 1961.'],
   silk: ['Silk drops you with an arm drag, and bows. You wait for him to finish.', 'Silk holds you upside down for a photograph. Somebody takes it.', 'Silk slaps you, and then looks at his hand to see if it’s all right.', 'Silk trips you, and steps over you as if you were a puddle.', 'Silk throws you out of his way. He was on his way to a mirror.'],
   colt: ['Colt hits a dropkick, half a step early. You meet it on the way.', 'Colt goes off the ropes. He looks as surprised as you do when it works.', 'Colt runs you into the corner. He says “Coming!” first, out of habit.', 'Colt jumps over you, and then he jumps over you again. He’s forgotten to stop.', 'Colt gets it exactly right. He looks round, to see if anybody he knows is in.'],
@@ -33,6 +34,7 @@ export const THEIRS = {
 };
 // Each of them, with what they've always done. If they've learnt something else, it's one of the ones underneath.
 export const THEIR_FIN = {
+  apollo: ['He traps a wrist and hooks an ankle. The Gold Clasp. You can see the clock upside down.', 'You turn into the Gold Clasp. Apollo folds you up and holds you quite still.', 'You feel him take your wrist. The whole hall knows what comes next. The Gold Clasp.'],
   vic: ['Vic puts the Long Goodnight on you. It’s a sleeper. He does it as if he’s sorry. Then he covers you.', 'The Long Goodnight. You can hear Vic breathing, and then you can’t hear much. He covers you.'],
   silk: ['It’s the Silk Tie. You’re upside down, and he’s smiling at somebody else. He covers you with one hand.', 'Silk ties you up in the Silk Tie, and it’s a very good knot. He lies on you, and crosses his ankles.'],
   colt: ['The Bronco Kick. You see one boot, and then both. Colt falls on you.', 'Colt winds up for the Bronco Kick. The whole hall winds up with him. He covers you, and says sorry.'],
@@ -45,6 +47,9 @@ export const THEIR_FIN = {
   matron: ['Lights Out. The Matron’s hand comes down over your eyes, and the rest of her comes after it.', 'The Matron says “Lights Out”, quite kindly. She covers you, and tucks your arm in.']
 };
 export const HIT = {
+  missing: ['You look for {X}. No sign of {him}.', 'There’s a gap by the steps where {X} should be.'],
+  second: ['{X} comes down the aisle and stands by your corner.', 'There’s {X}. {He} catches your eye.'],
+  against: ['{X} comes out too. {He} goes straight to Apollo’s corner.'],
   theirfin: ['{X} hits you with {F}. {He} covers you.', 'You see {F} coming from a long way off. It gets there. {X} covers you.', '{X} hits {F}. The lights go round once. {He}’s got your leg.', 'You’ve never been hit with {F} before. Now you have. {X} covers you.'],
   crossfin: ['{X} looks at you. Then {he} hits you with {F}, and covers you. {He} promised.', '“It’ll be fine,” {X} told you. It’s {F}. {He} covers you, and doesn’t look at you.'],
   myfin: ['You hit {X} with {F}. You’re on top.', 'They can see it coming, and so can {X}. You hit {F} anyway.', 'The whole row gets up to see. You hit {F}, and {X} stays where {he} lands.', 'You hit {F}. It’s never felt so good, and {X}’s never looked so flat.', 'You look round at them all. They know what’s next. It’s {F}.', 'You hit {F}. Somewhere at the back, a tray goes over.', '{X} turns round at the wrong moment. You hit {F}, and there isn’t a right one after that.', 'You hit {F}. {X} goes down as if somebody had cut the string.', 'A boy in row two shouts it before you do it. You hit {F}. He was right.', 'Everything hurts, and you’ve got one left. It’s {F}. {X} doesn’t move.'],

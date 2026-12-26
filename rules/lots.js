@@ -101,7 +101,7 @@ export function spendThings(S) {
     const p = S.people[x], b = boutOf(S, x);
     if (!b || p.out) continue;
     if (p.items.coach && !S.coach) coach(S, x);
-    if (p.items.watch && !S.wound && b.lose === x && (b.title || b.pos >= 2)) {
+    if (!b.contract && p.items.watch && !S.wound && b.lose === x && (b.title || b.pos >= 2)) {
       take(p, 'watch');
       S.wound = x;
       flip(b);
@@ -111,7 +111,7 @@ export function spendThings(S) {
 // If the card has to be made again, he's still wearing the watch.
 export function wound(S) {
   const b = S.wound && boutOf(S, S.wound);
-  if (b && b.lose === S.wound) flip(b);
+  if (b && !b.contract && b.lose === S.wound) flip(b);
 }
 // What a coach does to the noise. It's no help to whoever's in with them.
 export const crowd = (S, id) => {
