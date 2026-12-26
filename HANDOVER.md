@@ -1,8 +1,6 @@
 # Handover
 
-**State, 26 December 2026.** Winter, spring and summer are playable. That’s eighteen shows of twenty-four. A saved year can carry on from either of the first two tours. Autumn is next. See `spec/2-next.md`.
-
-This work is on `codex/summer`, from `claude/project-thread-zoc9u0`. The game isn’t on `main` yet.
+**State, 26 December 2026.** All four tours and the end of the year are playable. The work is on `codex/autumn`, from `codex/summer`, with the brief from `claude/project-thread-zoc9u0`. Start with `spec/1-rules.md`.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
@@ -14,14 +12,20 @@ This work is on `codex/summer`, from `claude/project-thread-zoc9u0`. The game is
 - `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
 - `rules/shop.js`: what's on sale, and the prices. `rules/lots.js`: Mrs Lamb's tin (sealed bids) and what everything does, with its words in `story/shop.js` and its page in `screens/tin.js`. The others' bids are only worked out when she opens the tin, so there's nothing in the save to look at. For friends, a bid is one more sealed choice.
 - `story/eve.js`: the last page of every night (the `eve` stage), the race, and what went on behind your back. The next show is booked before that page is shown, so that what it says is true.
-- `spec/1-rules.md`: the rules on one page. `spec/2-next.md`: what's to be built next.
+- `rules/scrap.js` and `story/scrap.js` handle the barn and the three at Kettle Point. The numbers are in `BARN` and `THREE`.
+- `rules/year.js` settles the year and the contract and turns the last pages. The words are in `story/year.js` and `story/home.js`. The screens are in `screens/year.js`.
+- `solo/years.js` keeps the last thirty finished years by starting seed under `receipts-belt-years`. `screens/years.js` reads them. The rules never see them.
+- What’s left to try is in `spec/2-next.md` and `spec/3-autumn.md`.
 
 ## Running it
 - `node tools/serve.js`, then http://localhost:8000
 - `node tools/text.js`: the same game in a terminal, for anybody without a browser. The top of the file says how
-- `npm test`: plays through show 18 and checks the words as well as the rules
+- `npm test`: plays through show 24 and checks the words as well as the rules
 - `npm run tours`: plays hundreds of tours and prints what happened. `node tools/tours.js 200 12` reports on spring. `npm run tours -- 200 18` reports on summer
 - `node tools/ui.js 1,4`: plays in a real browser at phone size, and complains about anything that doesn’t fit. Use `node tools/ui.js 3,6 "" 375 667` for the smaller screen
+
+- `node tools/years.js 200` plays the full year for each of three players. `node tools/barn.js 200` tries both ways at Dry Fork.
+- `node tools/saves.js path-to-summer` makes years with a separate copy of the summer branch, loads them through the phone’s reader and carries them to New Year. The copy needs `package.json`, `rules`, `seats`, `story`, `tools` and `solo`.
 
 ## What the measurements say
 Each row follows the same sort of player from January. The numbers are the share who wrestled for the belt, the share who held it for at least one night, and the mean number of nights they held it that tour. Somebody can start the tour as champion.
@@ -48,10 +52,10 @@ Telling them things about each other (`rules/stir.js`, `story/stir.js`; the numb
 - `rules/summer.js` and `story/summer.js` have thirteen road stories. Five depend on the year so far. Keep the tag result, the turn, the card given to Colt and the count of nights before July.
 - `rules/apollo.js` handles both corners. Two promises at most. A helper who comes earns a favour or clears one. A refusal to settle earns a receipt. A missing helper earns nothing. The others can ask each other or ask you.
 - A bout marked `contract` can’t be bought. Apollo takes the booking at Halloway. `leave()` clears his business and takes him out of `S.people`. His score and aim stay in `S.departed`. Use `scores(S)` for the race and `seats(S)` for tonight’s card. The paper still has his name.
-- If he hands back the belt, `S.returned` records the date. The next card gives the vacant belt to the first two in line to settle, ahead of a quarrel. There’s no autumn date yet.
-- `rules/state.js` counts matches started hurt in `worked`. Once is a warning. Twice puts the part in `lasting`. Healing clears the warning. It can’t clear a lasting injury. `STRAIN` in `seats/temper.js` says what the others’ usual finishes cost them.
+- If he hands back the belt, `S.returned` records the date. The next card gives the vacant belt to the first two in line to settle, ahead of a quarrel. That’s the Lakes on 23 November.
+- `rules/state.js` counts matches started hurt in `worked`. Once is a warning. Twice puts the part in `lasting`. Healing clears the warning. One lasting injury can heal at home before November. `STRAIN` in `seats/temper.js` says what the others’ usual finishes cost them.
 
-### Saves and checks
+### Checks made in July
 The key is still `receipts-belt-1` and `VERSION` is still 1. An old injury starts with no matches counted. `rules/mend.js` restores a run of corners from the old lead and quiet touches. It puts a tag back in the log if the partner had already taken over.
 
 Loaded 774 snapshots made with the starting branch, including Kettle Point and the last page of spring. Tried the next choice and checked that a second repair changed nothing. These were test years. The owner’s phone wasn’t used.
@@ -78,8 +82,8 @@ July uses the spring versions and the calm night rain. No new pictures. Start wi
 ## Sound on an iPhone
 Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
 
-## Another tour
-Add its shows to `SHOWS` in `rules/table.js`, whoever joins to `JOINS` in `rules/tours.js`, and its words: `ON` and `OFF.t` in `story/end.js`, its towns in `story/start.js`, and its bills in `DEBTS` in `rules/debts.js`. The lists of numbers in `T` that go up through the year already have four entries. Go by `seats(S)` and `npcs(S)`, never by `SEATS`, because people join.
+### Places for an autumn picture
+November borrows the spring places. December borrows winter. No new pictures. Start with the feed gate and loft at Dry Fork, the frosted windscreen on the road, the armoury with three in the ring, and the Halloway clock and the closed piano.
 
 ## Friends, later
 The same acts on the same number always give the same year, and there’s a test for that, so a friend’s phone could check it. `rules/tours.js` and `rules/approach.js` take any seat. The rest of `rules/` still says `'you'` about 280 times. A test counts them, file by file, and fails if there are ever more: new rules take a seat’s id. When a file’s count comes down, lower its number in the test. Two people in a match will both have to seal their choices beforehand.
@@ -103,13 +107,35 @@ Over 150 half-years each, somebody going for the belt has about 5.4 nights howev
 
 Either partner can save a pin at two. A tag back comes before the next move. In a bull rope match nobody’s thrown out and a broken run clears both counts. In a singles title match Dot can stop the champion. The challenger takes the belt and the old champion gets a return match.
 
-At Port Calder, Teddy follows you to one of three places and counts there. At Halloway, `falls: true` is for the main event alone. Norris counts pins only, with a minute between falls. `rules/falls.js` records each pin. The first two choices go through the same count as the finish. Only the deciding fall settles the match.
+At Port Calder in July, Teddy follows you to one of three places and counts there. At Halloway, `falls: true` is for the main event alone. Norris counts pins only, with a minute between falls. `rules/falls.js` records each pin. The first two choices go through the same count as the finish. Only the deciding fall settles the match.
 
-## Next
-1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
-2. Triple threats are for autumn, once, as something the booker’s made up.
-3. Autumn and the end of the year, in `spec/2-next.md`.
-4. Friends.
+## November and December
+
+- Seventeen weeks off. A visit home clears the first lasting injury. School teaches the Hammerlock. Nobody joins. The thirteen stories in `rules/autumn.js` include seven that need something from earlier in the year. Keep their names distinct from earlier stories. Two keys the same can change the order of an earlier draw.
+- The poster gives priority to warnings, tonight’s rules and bills. `screens/town.js` measures the space left after the buttons. It moves lines into “And the rest” until at most seven are left and they fit.
+- At Dry Fork, `spent` belongs to both wrestlers. Work outside can change the noise, Body and the odds. The finish only starts once both are back inside.
+- At Kettle Point the third name is `b.third`. The booking still has a winner and a loser. The result says who was actually pinned. A cover and the count are separate entries. Norris gets to two before anybody knows if a hand is coming. An unpinned champion gets a claim in the log and a return match counts in the line.
+- A qualifier sets `S.finalist`. That comes before quarrels and the usual order of challengers. The thirty days between the last two dates give everybody 24 Body, enough to get a worn out finalist past the doctor. No extra nights.
+- At Halloway the belt can go on a count out or disqualification. The holder at midnight wins a tie for most nights. Failing that, the last holder among those tied wins. `scores(S)` includes Apollo. The contract goes to somebody still here. Three ticks qualify. A fourth beats three. You get a tie. The numbers in `SCOUT` are 82 Over and five stars in front of the scout.
+- The four grades take the full year’s winner and the aim chosen for autumn. The last pages only give dates and names the save can prove. Older lies have no subject in the log. Later ones do. The answers to the contract don’t change anybody’s nights.
+
+## A whole year
+These are the same 200 starts for each sort of player, after checking that the spring road stories still come in their old order. The bills rotate through the six reasons. Nights are means.
+
+| Player | Nights | Won the year | Offered the contract |
+|---|---:|---:|---:|
+| Goes for it | 8.445 | 147 of 200 (73.5%) | 75 (37.5%) |
+| Muddles through | 4.390 | 68 of 200 (34%) | 30 (15%) |
+| Does nothing | 0.415 | 1 of 200 (0.5%) | 1 (0.5%) |
+
+The middle figure is four points above the range. The others already get 30 points in the line in autumn. The booker starts at 18% for a change and adds four points a night. Pushing the challengers further back makes it harder for anybody to catch an early leader. We left the same rules for all three players. The one offer in the last row stands. Somebody who meets the tests gets the same chance as everybody else.
+
+At Dry Fork, over 200 of the same starts going for the belt, going straight in won 110, left 76.45 Body on average and drew 2.58 stars. Using all three things won 112, left 54.24 Body and drew 3.67 stars. Of the 63 who started in the yard below 85 Body, 38 won either way. Ten finished below 22 Body if they stayed outside and none if they went straight in. Among the other 137, staying out won 74 instead of 72. The real difference is the noise and what it costs you.
+
+## Checks on autumn
+The live key is `receipts-belt-1` and `VERSION` is 1. With the rules from `codex/summer` at `92c1308`, 552 saved pages played through to the last page of the year. Those included a promised fall in each tour, the doctor, a missed show, the funeral, the royal and the last page of July. Fourteen more finished from a forced handback in July. Each save was made for the test. No phone was read.
+
+All 115 tests passed. Chromium finished seeds 1 and 3 at 390 × 844 and seed 2 at 375 × 667. A separate pass at 390 × 844 checked the words, controls and sizes of 458 page states, including 294 posters. The posters fitted with no more than seven lines in view. Both answers to the offer fitted. Read twenty barn fights and twenty triple threats all the way through. The checks used the browser’s page text and dimensions. No new pictures and no physical phone.
 
 ## Court, with and without crews
 
@@ -119,8 +145,8 @@ Each entry gives the share of your cases lost and your mean nights as champion. 
 
 | Player | Alone | First trial | Second trial |
 |---|---|---|---|
-| Goes for it | 89.9%, 8.54 | 88.9%, 8.19 | 89.2%, 8.51 |
-| Muddles through | 89.5%, 4.40 | 90.4%, 4.12 | 90.5%, 4.49 |
-| Does nothing | 80.6%, 0.45 | 83.3%, 0.31 | 81.8%, 0.49 |
+| Goes for it | 89.9%, 8.445 | 89.0%, 8.145 | 89.4%, 8.535 |
+| Muddles through | 89.5%, 4.390 | 89.9%, 4.090 | 90.5%, 4.435 |
+| Does nothing | 80.3%, 0.415 | 82.2%, 0.270 | 81.0%, 0.505 |
 
-Both trials passed the ten point and half night limits. Both failed the limit on how often one person can be found guilty. In the idle years the player lost 60 of 72 cases against 37.0% of all cases in the first trial, then 54 of 66 against 36.8%. Both are more than twice the average. It already happened without crews, 54 of 67 against 38.4%. Pooling all three styles would hide it. Run `node tools/years.js 200` for the figures without crews. Each pair under `cases` gives convictions and hearings.
+Both trials passed the ten point and half night limits. Both failed the limit on how often one person can be found guilty. In the idle years the player lost 60 of 73 cases against 36.8% of all cases in the first trial, then 51 of 63 against 36.7%. Both are more than twice the average. It already happened without crews, 53 of 66 against 39.0%. Pooling all three styles would hide it. Run `node tools/years.js 200` for the figures without crews. Each pair under `cases` gives convictions and hearings.
