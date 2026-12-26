@@ -20,10 +20,12 @@ const price = {
   borrow: (S, x) => (S.people[x].cash < T.borrow ? 99 : 13)
 };
 // A favour that they owe you gets you most things. It's worth thirty.
-const cost = (S, x, k) => price[k](S, x) - (favour(S, x, 'you') ? 30 : 0);
+const BIG = ['lie', 'learn', 'word', 'shot'];
+const shown = (S, x) => favour(S, x, 'you')?.why === 'photo';
+const cost = (S, x, k) => price[k](S, x) - (favour(S, x, 'you') ? (BIG.includes(k) && shown(S, x) ? 200 : 30) : 0); // or two hundred, if there's a photograph
 export function offers(S, x) {
   const p = me(S), b = boutOf(S, 'you'), mine = b && rival(b, 'you') === x;
-  const talkable = (k) => ({ k, odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && ['lie', 'learn', 'word', 'shot'].includes(k) });
+  const talkable = (k) => ({ k, odds: likely(S, x, cost(S, x, k)), fav: !!favour(S, x, 'you') && BIG.includes(k) });
   const hang = [{ k: 'hang' }];
   const business = [];
   if (mine && !settled(S, b)) {
@@ -52,6 +54,7 @@ export function offers(S, x) {
   if (favour(S, x, 'you')) money.push({ k: 'callin', hot: 1 });
   if (S.people[x].cash < 25 && !owesMe) money.push({ k: 'lend', n: T.borrow, off: p.cash < T.borrow, hot: 1 });
   if (!iOwe) money.push({ ...talkable('borrow'), n: T.borrow });
+  if (p.items.photo && !shown(S, x)) money.unshift({ k: 'photo', hot: 1 });
   if (p.items.cigars) money.push({ k: 'gift' });
   if (!money.length) money.push({ k: 'owe', off: true });
   return { hang, business: business.slice(0, 3), stir: stir.slice(0, 3), money: money.slice(0, 3) };
@@ -108,6 +111,7 @@ export function talk(S, x, k) {
   const said = (kind, more = {}) => { S.said = { who: x, kind, k, r: Math.floor(roll(S) * 1000), ...more }; };
   const ask = (key) => {
     const yes = agrees(S, x, cost(S, x, key));
+    if (yes && BIG.includes(key) && shown(S, x)) (S.kept ??= {})[x + S.show] = true; // and they stick to it
     if (yes && key !== 'clean' && key !== 'stay' && key !== 'borrow') spend(S, x, 'you');
     log(S, { k: yes ? 'deal' : 'refused', a: 'you', b: x, what: key });
     return yes;

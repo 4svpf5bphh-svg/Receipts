@@ -10,12 +10,13 @@
 - `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
 - `rules/tours.js`: the gap between tours, towns that remember, and turning. `rules/spring.js` and `story/spring.js`: the road in spring.
 - `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
+- `rules/shop.js`: what's on sale, and the prices. `rules/lots.js`: Mrs Lamb's tin (sealed bids) and what everything does, with its words in `story/shop.js` and its page in `screens/tin.js`. The others' bids are only worked out when she opens the tin, so there's nothing in the save to look at. For friends, a bid is one more sealed choice.
 - `story/eve.js`: the last page of every night (the `eve` stage), the race, and what went on behind your back. The next show is booked before that page is shown, so that what it says is true.
 - `spec/1-rules.md`: the rules on one page.
 
 ## Running it
 - `node tools/serve.js`, then http://localhost:8000
-- `npm test`: about ten seconds
+- `npm test`: about fifteen seconds
 - `npm run tours`: plays hundreds of tours and prints what happened. `node tools/tours.js 200 12` reports on spring
 - `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
 
@@ -23,6 +24,8 @@
 200 tours of each. In winter, somebody who goes for the belt gets a shot in 84% of tours and wins it in 66%, and holds it for 1.1 nights. Somebody who mostly presses what's lit up: 49%, 37% and 0.5. Somebody who does nothing: 7% and 2%.
 
 In spring, carrying on from the winter that they had: 99%, 87% and 3.6 nights; 92%, 77% and 1.9; 25%, 11% and 0.1. The belt changes hands two to four times. Doing nothing but call the champion out gets a shot by show 4 in 4% of winters or fewer; it used to be 40%. So by spring the race is about keeping it, not getting it. The first version of spring had good players holding it nearly every night, and the section of the rules called “What stops it running away with itself” is what fixed that. Summer will need checking for the same thing.
+
+The shop, over 600 years each way: nothing in it is worth buying every time. Buying the dog, the card or the blanket whenever it's there changes the year by less than 0.3 of a night. Bidding a fair amount wins about one time in three, at about $24. Winning nearly everything at the lowest price, which can't happen in a real game, is worth 0.7 of a night. If you add something, check it the same way: `play()` in `tools/bots.js` takes `buys`, `not`, `keen` and `skint`.
 
 ## Adding to the matches
 What the others do in the middle of a match is in `rules/moments.js` (numbers) and `story/moments.js` (words), in the same order. A test checks that they match. More of those is the cheapest way to make matches less alike.

@@ -6,6 +6,7 @@ import { accuse, careless, change, even, grudge, injure, log, me, odds, oweFavou
 import { rival } from './booker.js';
 import { keeps } from '../seats/mind.js';
 import { memory } from './tours.js';
+import { COACH } from './shop.js';
 
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
@@ -79,7 +80,7 @@ export function simulate(S, b) {
     const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, p) ? L : W, how: 'shoot', shooter: L };
   } else if (b.title && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
-  const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
+  const m = (work(b.a) + work(b.b)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);
     if (careless(S, id) && chance(S, careless(S, id))) {

@@ -7,6 +7,8 @@ import {
 } from './state.js';
 import { overnight, whereTonight } from '../seats/mind.js';
 import { SCENES } from './scenes.js';
+import { bedtime, take } from './lots.js';
+import { GOODS } from './shop.js';
 
 export function wages(S) {
   const r = S.results.find((q) => q.show === S.show && (q.a === 'you' || q.b === 'you'));
@@ -84,17 +86,21 @@ export function openNight(S) {
 }
 // How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
 export function wakeUp(S, k) {
-  const p = me(S), pill = p.pilled ? T.pill.after - p.pills * 5 : 0, c = (n) => clamp(n, 0, 100);
-  return { body: c(c(p.body + T.heal[k]) + pill), burn: c(c(p.burn + easeOf(S, k)) + (p.pilled ? 8 : 0)) };
+  const p = me(S), pill = p.pilled ? T.pill.after - p.pills * 5 : 0, c = (n) => clamp(n, 0, 100), more = bedtime(p, k);
+  return { body: c(c(p.body + T.heal[k] + more.heal) + pill), burn: c(c(c(p.burn + easeOf(S, k) + more.ease) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
 }
 // A night at the bar is less of a rest when you can't have what everybody else is having.
 const easeOf = (S, k) => (k === 'bar' && S.burden === 'drink' ? T.sober : T.ease[k]);
 export function sleep(S, k) {
   const p = me(S), n = S.night;
+  if (p.dog && k === 'motel') throw new Error('Not with a dog');
   n.where = k;
   change(S, 'you', 'cash', -T.cost[k]);
-  change(S, 'you', 'body', T.heal[k]);
-  change(S, 'you', 'burn', easeOf(S, k));
+  const more = bedtime(p, k);
+  change(S, 'you', 'body', T.heal[k] + more.heal);
+  change(S, 'you', 'burn', easeOf(S, k) + more.ease);
+  if (more.own === 'blanket') take(p, 'blanket');
+  n.snug = more.own;
   p.hung = 0;
   if (k === 'bar') {
     p.hung = 1;
@@ -175,7 +181,10 @@ export function apply(S, fx, mate, n = {}) {
   if (fx.hurt) injure(S, 'you', fx.hurt, 2);
   if (fx.charge) accuse(S, 'you', fx.charge, mate === 'dutch' ? 'birdie' : 'dutch', 2);
   if (fx.bill) S.bills.push({ who: fx.bill, n: between(S, 22, 34), due: S.show + 2, i: 0 });
-  if (fx.out) {
+  if (fx.out && me(S).items.card) {
+    take(me(S), 'card');
+    log(S, { k: 'bailed', who: n.id });
+  } else if (fx.out) {
     me(S).out = 1;
     log(S, { k: 'cell', who: 'you' });
   }

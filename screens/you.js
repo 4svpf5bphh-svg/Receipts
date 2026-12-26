@@ -38,7 +38,7 @@ export function you(again) {
     (l.length ? `<div><p class="lab">Who owes who</p>${ps(l, 'small')}</div>` : '') +
     `<div class="table">${Object.entries(STATS).map(([k, [n, s]]) => `<p><b>${p[k]}</b><span><strong>${n}</strong>. ${s}</span><em></em></p>`).join('')}</div>` +
     head('Your moves', '') + '<p class="dim small">In the ring you’re shown whichever ones that town would like best. You choose your finisher here, before the bell.</p>' + moves +
-    (items.length ? `<p><span class="lab">In your bag</span> ${items.join(', ')}</p>` : '') +
+    (items.length ? `<p><span class="lab">In your bag</span> ${items.join(', ')}</p>` : '') + (p.dog ? '<p><span class="lab">On a lead</span> A dog</p>' : '') +
     `<div class="two"><button class="link" data-a="sound">Sound: ${snd.state.mode}</button><button class="link" data-a="leave" style="text-align:right">Title page</button></div>`, {
     shut: go, sound: () => { snd.toggle(); you(1); }, leave: title, swap: (m) => { play({ do: 'swap', move: m }); you(1); }
   }, 'full');

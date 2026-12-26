@@ -2,7 +2,7 @@
 import { firstOf, seats, SHOWS, TOUR } from '../rules/table.js';
 import { reason } from '../rules/booker.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
-import { GOODS } from '../rules/shop.js';
+import { GOODS, stock } from '../rules/shop.js';
 import { REASON } from '../story/after.js';
 import { cap, N, obj, REFS, turn, WHO } from '../story/people.js';
 import { bookerHello, bookerLabel, GOOD, micLabel, refLabel } from '../story/office.js';
@@ -30,12 +30,16 @@ export function ref(S) {
 }
 export function cupboard(S) {
   place('cupboard');
-  const p = S.people.you;
-  draw(back('Everybody', 'home') + head('The cupboard', `You’ve got $${p.cash}`) + '<p class="dim">Buying something doesn’t take any time.</p>' +
-    `<div class="list">${Object.entries(GOODS).map(([k, g]) => {
-      const got = p.items[k] || (k === 'strap' && p.strapped === S.show);
-      return row('buy', GOOD[k][0], GOOD[k][1], k, { pic: item(GOOD[k][2]), off: got || p.cash < g.price, end: got ? 'Got it' : '$' + g.price });
-    }).join('')}</div>`, { home, buy: (k) => { snd.signal('coin'); return did({ do: 'buy', item: k }); } }, 'full');
+  const p = S.people.you, list = stock(S);
+  draw(back('Everybody', 'home') + head('The cupboard', `You’ve got $${p.cash}`) + '<p class="dim">Buying something doesn’t take any time. It isn’t always the same things.</p>' +
+    `<div class="list">${list.map((k) => {
+      const got = p.items[k] || (k === 'dog' && p.dog) || (k === 'strap' && p.strapped === S.show), g = GOODS[k];
+      return row('buy', GOOD[k][0], GOOD[k][1], k, { pic: GOOD[k][2] && item(GOOD[k][2]), off: got || p.cash < g.price, end: got ? 'Got it' : '$' + g.price });
+    }).join('')}</div>` + (p.items.coach || p.dog ? '<p class="lab">What you’ve got</p><div class="list">' +
+      (p.items.coach ? row('coach', 'Send for the coach', S.coach ? 'There’s one outside already. There isn’t room for two' : 'Tonight. You go up 6 Over, and they’ll be shouting for you from the start', '', { off: !!S.coach }) : '') +
+      (p.dog ? row('dog', 'Find the dog a home', 'Dot might have him. You could sleep in a bed again') : '') + '</div>' : ''), {
+    home, buy: (k) => { snd.signal('coin'); return did({ do: 'buy', item: k }); }, coach: () => did({ do: 'coach' }), dog: () => did({ do: 'dog' })
+  }, 'full');
 }
 export function race(S) {
   const list = seats(S).filter((x) => S.people[x].nights || x === 'you' || x === S.champ).sort((a, b) => S.people[b].nights - S.people[a].nights || (a === 'you' ? -1 : 0));

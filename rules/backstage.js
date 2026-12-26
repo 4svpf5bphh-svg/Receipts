@@ -2,7 +2,8 @@
 import { chance, clamp, roll } from './dice.js';
 import { MOVES } from './moves.js';
 import { T } from './table.js';
-import { GOODS } from './shop.js';
+import { GOODS, stock } from './shop.js';
+import { take } from './lots.js';
 import { accuse, change, even, log, me, settled, warm } from './state.js';
 import { boutOf, flip, place, rival } from './booker.js';
 import { plan } from '../seats/mind.js';
@@ -13,7 +14,10 @@ export function bookerOffers(S) {
   const p = me(S), b = boutOf(S, 'you'), did = S.did || {};
   const list = [];
   if (S.champ !== 'you') list.push({ k: 'belt', n: place(S, 'you'), off: !!did.belt, hot: !did.belt && place(S, 'you') <= 3 ? 1 : 0 });
-  if (b.lose === 'you' && !b.asked && !settled(S, b)) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
+  if (b.lose === 'you' && !settled(S, b)) {
+    if (p.items.watch) list.push({ k: 'watch', hot: 1 });
+    else if (!b.asked) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
+  }
   if (p.items.cigars) list.push({ k: 'cigars', n: p.marks.smoked || 0, hot: p.marks.smoked ? 0 : 1 });
   list.push({ k: 'errand', off: !!did.errand });
   if (!S.bills.some((x) => x.who === 'booker')) list.push({ k: 'advance', n: T.advance });
@@ -41,12 +45,13 @@ export function booker(S, k) {
     }
     return say(S, 'office', 'booker', k, { n, need });
   }
-  if (k === 'finish') {
+  if (k === 'finish' || k === 'watch') {
     b.asked = 1;
-    if (chance(S, finishChance(S, b))) {
+    if (k === 'watch') take(p, 'watch');
+    if (k === 'watch' || chance(S, finishChance(S, b))) {
       flip(b);
       S.promises = S.promises.filter((q) => q.show !== S.show || q.k === 'clean' || ![b.a, b.b].includes(q.by)); // it's all off
-      p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
+      if (k === 'finish') p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
       // They had one plan, and now they've got to make another.
       const old = S.plans;
       plan(S);
@@ -140,13 +145,14 @@ export function referee(S) {
 }
 export function buy(S, item) {
   const p = me(S), g = GOODS[item];
-  if (!g || p.cash < g.price || p.items[item]) return false;
+  if (!g || p.cash < g.price || p.items[item] || p[item] || !stock(S).includes(item)) return false;
   change(S, 'you', 'cash', -g.price);
   if (item === 'strap') {
     for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - 1);
     change(S, 'you', 'body', 6);
     p.strapped = S.show;
-  } else p.items[item] = g.uses || 1;
+  } else if (item === 'dog') p.dog = S.show;
+  else p.items[item] = g.uses || 1;
   if (item === 'tape') change(S, 'you', 'over', 5);
   if (item === 'robe') change(S, 'you', 'over', 4);
   return true;

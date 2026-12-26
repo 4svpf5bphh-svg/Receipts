@@ -83,6 +83,8 @@ export function news(S) {
     out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + ' for the belt' : 'the two of you elsewhere'} tonight.`);
   }
   if (S.feud === null && S.log.some((e) => e.k === 'callout' && e.show === last && S.card.bouts.some((b) => [b.a, b.b].includes('you') && [b.a, b.b].includes(e.who)))) out.push('The booker has given you the match that you asked for.');
+  if (S.wound && S.card.bouts.some((b) => b.win === S.wound)) out.push(`The booker’s got a new watch. ${N(S.wound)}’s booked to win tonight.`);
+  if (S.coach && S.coach !== 'you') out.push(`There’s a coach outside. Everybody on it has come to see ${obj(S.coach)}.`);
   const t = at('turn').filter((e) => e.who !== 'you').at(-1);
   if (t) out.push(`${N(t.who)} turned on ${obj(t.on)}, and ${WHO[t.who].he}’s a ${t.to === 'heel' ? 'heel' : 'babyface'} now.`);
   const cell = at('cell').at(-1);

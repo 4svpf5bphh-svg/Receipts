@@ -2,6 +2,7 @@
 import { chance, clamp, pick, roll } from './dice.js';
 import { npcs, seats, T } from './table.js';
 import { change, favour, grudge, log, me, spend, warm } from './state.js';
+import { dismissed } from './lots.js';
 import { vote } from '../seats/mind.js';
 
 export const judgeOf = (S, who, not) => seats(S).filter((x) => x !== who && x !== not).sort((a, b) => S.people[b].word - S.people[a].word)[0];
@@ -25,7 +26,7 @@ export function session(S) {
 export function pleas(S) {
   const c = S.court;
   if (c.silly) return ['guilty', 'not'];
-  if (c.who === 'you') return ['own', 'deny', me(S).cash >= T.drinks ? 'drinks' : null, favour(S, c.judge, 'you') ? 'favour' : null].filter(Boolean).slice(0, 4);
+  if (c.who === 'you') return ['own', 'deny', me(S).items.card ? 'card' : null, me(S).cash >= T.drinks ? 'drinks' : null, favour(S, c.judge, 'you') ? 'favour' : null].filter(Boolean).slice(0, 4);
   if (c.judge === 'you') return ['fine', 'crew', 'let'];
   return ['against', 'for', 'quiet'];
 }
@@ -69,6 +70,9 @@ export function plead(S, a) {
       change(S, 'you', 'word', 3);
       change(S, 'you', 'burn', -8);
       for (const x of npcs(S)) if (chance(S, 0.4)) warm(S, x, 'you', 1);
+    } else if (a === 'card') {
+      c.guilty = false;
+      dismissed(S, who, by);
     } else if (a === 'favour') {
       spend(S, c.judge, 'you');
       c.guilty = false;

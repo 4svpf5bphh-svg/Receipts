@@ -6,7 +6,7 @@ export const bookerHello = ['The booker’s writing in his little black book. He
 const ODDS = { yes: 'He’d probably say yes', maybe: 'He might', doubt: 'You’d have to be lucky', no: 'Not a chance yet' };
 export const bookerLabel = (o) => ({
   belt: ['Ask about the belt', o.off ? 'You’ve asked him once tonight' : `You’re ${nth(o.n)} in line. Find out what it would take`], finish: ['Ask to win tonight', 'You’re booked to lose. ' + ODDS[o.odds]],
-  cigars: ['Give him the cigars', o.n ? 'He’s had some from you already. It won’t go as far' : 'He’ll think a lot more of you'], errand: ['Run an errand for him', o.off ? 'You’ve run one tonight' : 'He’ll like it. The boys won’t'], advance: ['Ask for an advance', `$${o.n} now. $65 back in two shows`]
+  watch: ['Give him the gold watch', 'You’re booked to lose. He’ll change it, and he won’t ask why'], cigars: ['Give him the cigars', o.n ? 'He’s had some from you already. It won’t go as far' : 'He’ll think a lot more of you'], errand: ['Run an errand for him', o.off ? 'You’ve run one tonight' : 'He’ll like it. The boys won’t'], advance: ['Ask for an advance', `$${o.n} now. $65 back in two shows`]
 }[o.k]);
 const NEED = {
   next: ['“You’re next,” says the booker. “Don’t break anything.”'], soon: ['The booker looks at the list, and moves something with his pencil. “Soon,” he says. He might mean you.'],
@@ -15,6 +15,7 @@ const NEED = {
 };
 export function bookerSays(S, s) {
   if (s.k === 'belt') return [turn(NEED[s.need], s.r), `You’re ${nth(s.n)} in line.`];
+  if (s.k === 'watch') return ['He puts it on, and holds his arm out to look at it. Then he looks at the board, and rubs out one name.', 'You’re booked to win.'];
   if (s.k === 'finish') return s.good ? ['He looks at you, and then at the board. He rubs out one name, and writes it in again on the other side of the line.', 'You’re booked to win.'] : ['“No,” says the booker. He says it kindly. He writes down that you asked.'];
   if (s.k === 'cigars') return ['He puts them in his drawer without looking at them. Then he opens the drawer, and looks at them.'];
   if (s.k === 'errand') return turn([['You pick up Chip’s luggage from the station. There are five of them. One’s just shampoo.'], ['You wash the booker’s car. He watches from the window, and points at a bit.'], ['You drive to the printer’s and back. He’s spelt “wrestling” two ways on the same poster.']], s.r);
@@ -44,7 +45,10 @@ export const PILL = ['The man by the fire door', '$20. You could work tonight. I
 export const GOOD = {
   boots: ['Boots', 'Your knees will thank you. Injuries to them heal faster', 'boots'], strap: ['Strapping', 'For tonight. Eases whatever’s hurt', 'strapping'], tape: ['Entrance music', 'Up 5 Over, and a better start to every match', 'tape-fast'],
   robe: ['A robe', 'Up 4 Over, and they’re cheering before you’ve done anything', 'robe'], pictures: ['Pictures to sign', 'You sell some after each of your next three shows', 'pictures'], razor: ['A razor and tape', 'For when you’re losing anyway. Works twice', 'razor'],
-  coins: ['A roll of coins', 'In your fist, for when you won’t stay down. Works once', 'coins'], cigars: ['Cigars', 'For the booker, or anybody else that you need', 'cigars']
+  coins: ['A roll of coins', 'In your fist, for when you won’t stay down. Works once', 'coins'], cigars: ['Cigars', 'For the booker, or anybody else that you need', 'cigars'],
+  blanket: ['A flask and a blanket', 'For one night in the car. Better than the car, and not as good as the motel', 'coat'], card: ['A solicitor’s card', 'Gets you off in court, and whoever took you pays you $15. Or it gets you out of a cell. Works once', 'letter'],
+  dog: ['A dog', 'Takes 9 off your burnout every night, and he’s warm in the car. $2 a night to feed, and motels won’t have him', ''],
+  watch: ['A gold watch'], photo: ['A photograph'], coach: ['A coachload of fans, paid for']
 };
 
 // What they've come about. It depends on what you did.

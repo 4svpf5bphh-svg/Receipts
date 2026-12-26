@@ -6,7 +6,7 @@ import { SCENES } from '../rules/scenes.js';
 import { boutOf, rival } from '../rules/booker.js';
 import { debt, favour, receipt } from '../rules/state.js';
 import { WHY } from '../story/talk.js';
-import { billed, lastNight, stake, there, trouble, waitingThere, when } from '../story/eve.js';
+import { bailed, billed, lastNight, stake, there, trouble, waitingThere, when } from '../story/eve.js';
 import { shape } from '../story/after.js';
 import { PART } from '../story/moves.js';
 import { ALONE, DRIVE, WORDS } from '../story/scenes.js';
@@ -24,18 +24,18 @@ function where(S) {
   place('motel');
   const opt = (k, t, sub) => {
     const w = wakeUp(S, k), low = w.body < T.doctor;
-    return row('k', t, `${sub}<strong class="${low ? 'bad' : ''}">Body ${p.body} to ${w.body}. Burnout ${p.burn} to ${w.burn}</strong>`, k, { off: p.cash < T.cost[k], end: T.cost[k] ? '$' + T.cost[k] : 'Free' });
+    return row('k', t, `${sub}<strong class="${low ? 'bad' : ''}">Body ${p.body} to ${w.body}. Burnout ${p.burn} to ${w.burn}</strong>`, k, { off: p.cash < T.cost[k] || (p.dog && k === 'motel'), end: T.cost[k] ? '$' + T.cost[k] : 'Free' });
   };
   const hurt = Object.keys(p.hurt).filter((k) => p.hurt[k]).map((k) => PART[k]);
   draw(head('After the show', `You’ve got $${p.cash}`) + `<h2>Where are you sleeping?</h2><div class="shape"><p class="small">${shape(p.body)}${hurt.length ? ` Your ${and(hurt)} ${hurt.length > 1 || hurt[0] === 'knees' ? 'are' : 'is'} hurt.` : ''}${p.pilled ? ' The pill wears off by the morning.' : ''}</p><div class="meter body"><i style="width:${Math.max(2, p.body)}%"></i></div><p class="small dim">A match takes 10 to 20 off your body. Under ${T.doctor}, the doctor stops you.</p></div><div class="list">` +
     opt('bar', 'You aren’t. The bar’s open', `${n.bar.length ? names(n.bar.slice(0, 4)) + ` ${n.bar.length > 1 ? 'are' : 'is'} going. ` : ''}${S.burden === 'drink' ? 'You’d be on lemonade, and it’s a long night. Good for your friendships' : 'Good for your head and your friendships, and bad for your body'}`) +
-    opt('motel', 'The motel', 'A bed. It’s the best thing for your body, and for anything that’s hurt') +
-    opt('car', 'The car', 'It saves the money. You’ll feel it') + '</div>', { k: (k) => did({ do: 'sleep', k }) });
+    opt('motel', 'The motel', p.dog ? 'They don’t take dogs' : 'A bed. It’s the best thing for your body, and for anything that’s hurt') +
+    opt('car', 'The car', p.dog ? 'He’s warm, and he snores' : p.items.blanket ? 'You’ve got a flask and a blanket. They’ll do for one night' : 'It saves the money. You’ll feel it') + '</div>', { k: (k) => did({ do: 'sleep', k }) });
 }
 function ride(S) {
-  const n = S.night;
+  const n = S.night, p = S.people.you;
   place(n.where === 'bar' ? 'bar' : 'drive');
-  const lines = { bar: `${names(n.with || [])} ${n.with?.length > 1 ? 'were' : 'was'} there until they put the chairs up.`, motel: 'You slept. It was like being switched off.', car: 'You slept with the gear stick in your ribs.' }[n.where];
+  const lines = { bar: `${names(n.with || [])} ${n.with?.length > 1 ? 'were' : 'was'} there until they put the chairs up.`, motel: 'You slept. It was like being switched off.', car: n.snug === 'blanket' ? 'You slept under the blanket. The soup was still warm at four.' : p.dog ? 'You slept in the back, and the dog had the front.' : 'You slept with the gear stick in your ribs.' }[n.where];
   draw(head('The road', `Next: ${nextTown(S)}`) + `<p class="say">${lines}</p><h2>Who are you riding with?</h2><div class="list">` +
     n.rides.map((x) => row('r', N(x), seat(S, x), x, { pic: mug(x), end: short(S, x) ? '' : '$' + T.petrol })).join('') +
     row('r', 'On your own', short(S) ? 'You can’t pay for the petrol. You’ll be pushing it the last few miles' : 'Nobody to talk to, and all the petrol to pay for', 'alone', { end: short(S) ? '' : '$' + T.petrol * 2 }) + '</div>', { r: (who) => did({ do: 'ride', who }) });
@@ -75,7 +75,7 @@ function came(S, n) {
 stages.eve = (S) => {
   const n = S.eve, b = boutOf(S, 'you'), x = b && rival(b, 'you');
   place(WORDS[n.scene].place);
-  const more = [trouble(S), stake(S), ...waitingThere(S), lastNight(S)].filter(Boolean).slice(0, 3);
+  const more = [bailed(S), trouble(S), stake(S), ...waitingThere(S), lastNight(S)].filter(Boolean).slice(0, 3);
   const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${billed(S)}</h3>${ps(more)}`;
   draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) });
 };

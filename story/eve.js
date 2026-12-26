@@ -110,6 +110,7 @@ export function waitingThere(S) {
   return out.slice(0, 2);
 }
 export const there = (S) => TOWNS[SHOWS[S.show - 1].town].n;
+export const bailed = (S) => (S.log.some((e) => e.k === 'bailed' && e.show === S.show - 1) ? 'You gave the sergeant your solicitor’s card. He read both sides of it, and let you go at breakfast.' : '');
 export const lastNight = (S) => SHOWS[S.show - 1].big ? `It’s the last night of the ${['winter', 'spring', 'summer', 'autumn'][tourOf(S.show) - 1]} tour.` : '';
 
 // What went on behind your back this tour. All of it's true, and this is the only place that you're told.

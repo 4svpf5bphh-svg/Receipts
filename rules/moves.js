@@ -18,7 +18,11 @@ export const MOVES = {
   backslide: { slot: 'fin', style: 'ground', pop: 15, risk: 0, edge: 13, from: 'rev' },
   powerslam: { slot: 'fin', style: 'power', pop: 20, risk: 0.06, part: 'back', edge: 6, from: 'ox' },
   sleeper: { slot: 'fin', style: 'dirty', pop: 18, risk: 0, edge: 14, from: 'matron', trust: 2 },
-  splash: { slot: 'fin', style: 'air', pop: 24, risk: 0.08, part: 'knees', bad: 0.12, edge: 4, from: 'dutch' }
+  splash: { slot: 'fin', style: 'air', pop: 24, risk: 0.08, part: 'knees', bad: 0.12, edge: 4, from: 'dutch' },
+  lastbus: { slot: 'fin', style: 'power', pop: 22, risk: 0.03, part: 'back', edge: 11, from: 'raffle' },
+  cradle: { slot: 'fin', style: 'ground', pop: 20, risk: 0, edge: 17, from: 'raffle' },
+  weathercock: { slot: 'fin', style: 'air', pop: 29, risk: 0.05, part: 'knees', edge: 7, from: 'raffle' },
+  quietword: { slot: 'fin', style: 'dirty', pop: 22, risk: 0, edge: 19, from: 'raffle' }
 };
 export const SLOTS = ['work', 'spot', 'trick', 'fin'];
 export const first = { work: 'headlock', spot: 'slam', trick: 'rake', fin: 'elbow' };

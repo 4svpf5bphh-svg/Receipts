@@ -31,6 +31,8 @@ import { HOME, HOME2, LEVELS, OFF, ON } from '../story/end.js';
 import { aim, aimSeen, lines, remembers, TOWNS } from '../story/start.js';
 import { DRIVE, WORDS } from '../story/scenes.js';
 import { flag } from '../rules/talk.js';
+import { bailed } from '../story/eve.js';
+import { hello as lamb, looked, lotText, opened, tinSays } from '../story/shop.js';
 import { copyText } from '../story/copy.js';
 
 const bad = /[{}]|undefined|NaN|\bnull\b|\[object|\byou (is|was|has|does|wants)\b|\bfor he\b/;
@@ -42,7 +44,7 @@ const ok = (t, where, max = 260) => {
 function read(S) {
   const s = S.said, all = (l, w) => l.forEach((t) => ok(t, w));
   if (s) {
-    const lines = s.kind === 'approach' ? [approachText(S, S.asks, 'o', s.k.split('.')[1], s.good)] : { booker: bookerSays, mic: micSays, bill: billSaid }[s.kind]?.(S, s) ?? (s.kind === 'ref' ? refSays(s) : s.kind === 'pill' ? pillSays(s.n) : outcome(S, s));
+    const lines = s.kind === 'approach' ? [approachText(S, S.asks, 'o', s.k.split('.')[1], s.good)] : { booker: bookerSays, mic: micSays, bill: billSaid }[s.kind]?.(S, s) ?? (s.kind === 'tin' ? tinSays(S, s) : s.kind === 'ref' ? refSays(s) : s.kind === 'pill' ? pillSays(s.n) : outcome(S, s));
     assert.ok(lines.length, 'nothing said for ' + s.kind + '.' + s.k);
     return all(lines, s.kind + '.' + s.k);
   }
@@ -56,12 +58,14 @@ function read(S) {
     ok(copyText(S), 'copy', 1500);
     all(behind(S, firstOf(S.show)).map(([, t]) => t), 'behind');
   }
-  if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), ...waitingThere(S)], 'eve');
+  if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), bailed(S), ...waitingThere(S)], 'eve');
   if (S.stage === 'approach') {
     ok(approachText(S, S.asks, 't'), S.asks.k);
     for (const k of replies(S, S.asks)) all(approachText(S, S.asks, 'a', k), S.asks.k + '.' + k);
   }
+  if (S.stage === 'after' && S.sold) Object.values(opened(S)).forEach((t) => ok(t, 'opened'));
   if (S.stage === 'back') {
+    if (S.lot) all([lamb(S), looked(S.lot), ...lotText(S, S.lot)], 'tin');
     for (const x of npcs(S)) {
       const groups = offers(S, x);
       for (const l of Object.values(groups)) {

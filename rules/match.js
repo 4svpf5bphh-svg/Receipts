@@ -11,6 +11,7 @@ import { boutOf, rival } from './booker.js';
 import { callers } from './callers.js';
 import { settleBout } from './result.js';
 import { memory } from './tours.js';
+import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
 
 const work = (id) => TEMPER[id].work;
@@ -20,7 +21,7 @@ export function startMatch(S) {
   const p = me(S);
   const m = (S.match = { x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === 'you' ? 'win' : 'lose', title: !!b.title, pos: b.pos });
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
-  m.meter += memory(S, 'you')?.n || 0;
+  m.meter += (memory(S, 'you')?.n || 0) + crowd(S, rival(b, x));
   m.clean = !!promised(S, x, 'you', 'clean') || !!promised(S, 'you', x, 'clean');
   // Somebody with a receipt on you will use it, unless they gave their word.
   const angry = receipt(S, x, 'you') || S.like[x].you <= -3;

@@ -122,7 +122,7 @@ test('two people never promise each other to lose', () => {
 });
 test('a champion who promises you a shot, and keeps the belt, gives you it', () => {
   let n = 0;
-  for (let seed = 1; seed <= 60; seed++) {
+  for (let seed = 1; seed <= 200; seed++) {
     let sworn = null;
     play(seed, 'casual', { shows: SHOWS.length, each: (S) => {
       const by = S.people.you.marks.said;
@@ -162,7 +162,7 @@ test('the microphone’s yours once a night, and the booker only wants one erran
 });
 test('what you did comes back', () => {
   const seen = {};
-  for (let seed = 1; seed <= 80; seed++) for (const kind of ['casual', 'random']) for (const k of play(seed, kind, { shows: SHOWS.length }).seen) seen[k] = (seen[k] || 0) + 1;
+  for (let seed = 1; seed <= 140; seed++) for (const kind of ['casual', 'random']) for (const k of play(seed, kind, { shows: SHOWS.length }).seen) seen[k] = (seen[k] || 0) + 1;
   for (const k of Object.keys(LATER)) assert.ok(seen[k], k + ' never turns up');
 });
 test('nobody does the same thing to you twice in a tour', () => {

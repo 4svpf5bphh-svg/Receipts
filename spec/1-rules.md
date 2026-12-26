@@ -23,6 +23,14 @@ The year is four tours of six shows. **Winter and spring are built.** Whoever ha
 - Somebody with a receipt, or a favour to pay back, can turn up in the middle of your match.
 - What people hold against you carries over from one tour to the next. The end of a tour tells you what went on behind your back.
 
+## The cupboard, and Mrs Lamb's tin
+Neither takes any time.
+- **The cupboard** always has strapping, and four other things that change every show. Nothing in it lasts for good and takes a choice away. The blanket is one night, and worse than a motel. The solicitor's card works once, in court or in a cell. The dog takes 9 off your burnout every night, but he costs $2 a night, and you can't use motels.
+- **Mrs Lamb** has one thing a show, from the second show of the year: all five in every tour, in an order that nobody knows. You put money in an envelope, and so do the others. She says who's been to look, and not how much they'll put in. She opens them after the last match, the most wins it, and everybody else gets their money back.
+- The champion can't bid. They earn $20 a night more than anybody else, and they'd win the lot.
+- **A gold watch** changes one finish. **A photograph** makes one wrestler say yes to one big thing, and stick to it. **Somebody's bar bill** means that they owe you. **A coachload of fans** makes one night louder. **A lesson** is a finisher that nobody else will ever be taught.
+- The others use what they win: they'll buy a finish, bring a coach, or show a photograph to you.
+
 ## The scores
 Over, Office and Word get you up the line, on the winning side, and out of trouble. Body under 22 means that the doctor stops you. Burnout over 65 makes you careless. Money pays for boots, beds and debts.
 

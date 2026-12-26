@@ -24,6 +24,7 @@ export function charge(S, c) {
 const youIs = (t) => t.replace(/\byou was\b/g, 'you were').replace(/\byou has\b/g, 'you have').replace(/^you/, 'You').replace(/\. you/g, '. You');
 export const bench = (j) => (j === 'you' ? 'You’ve got the most Word tonight, so you’re the judge. They hand you a boot to bang.' : `${N(j)} is sitting in judgement. ${{ rev: 'He has brought a hymn book, and a hammer.', birdie: 'She has brought her book.', ox: 'He’s on the crate. The crate’s doing its best.', vic: 'He’d rather not. He says so twice.' }[j] || 'There’s a crate, and a hammer.'}`);
 export const PLEA = {
+  card: ['Hand over your solicitor’s card', 'It’s thrown out, and {T} pays you for your time'],
   own: ['Own up', '$15, and they’ll think better of you'], deny: ['Say that it wasn’t like that', 'They vote. If you lose, it’s $30, and you put the ring up'], drinks: ['“The drinks are on me.”', '$25, and it’s over'], favour: ['Look at the judge', 'The judge owes you one'],
   fine: ['Fine {him} $15', ''], crew: ['$30, and {he} puts the ring up', '{X} won’t forget it'], let: ['Let {him} go', '{X} won’t forget that either'],
   against: ['Speak against {him}', '{T} will like it. {X} won’t'], for: ['Stick up for {him}', '{X} will like it. {T} won’t'], quiet: ['Say nothing', 'It isn’t your court'], guilty: ['“Guilty!”', ''], not: ['“Leave {him} alone!”', '']
@@ -36,6 +37,7 @@ export function ruling(S, c) {
   if (c.silly) return [c.guilty ? `Guilty. ${X} has to carry everybody’s bags to the cars, singing. It isn’t clear if that’s a punishment.` : `You make a speech. It’s a good one. ${X}’s let off, and has to buy the tea.`];
   if (x === 'you') return {
     own: ['“I did it,” you say. It takes the fun out of it. Rev nearly smiles. That’s fifteen dollars.'], drinks: ['Nobody has ever been found so innocent, so quickly, by so many people holding a glass.'],
+    card: [`${N(c.judge)} reads the card, and then the back of the card. Nobody here wants a letter. “Dismissed,” says ${obj(c.judge)}. ${N(c.by)} pays up, and doesn’t look at you.`],
     favour: [`${N(c.judge)} looks at you, and then at the ceiling. “Insufficient evidence,” says ${obj(c.judge)}. That’s you straight.`],
     deny: c.guilty ? ['You explain. You can hear yourself doing it. Seven hands go up, and one of them’s holding a sandwich.', 'Thirty dollars. You’re putting the ring up at the next two shows.'] : ['You explain. It’s quiet. Then somebody at the back says “Fair enough”, and that’s all it takes.']
   }[c.answer];

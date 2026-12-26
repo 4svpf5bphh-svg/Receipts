@@ -30,6 +30,7 @@ export function label(S, x, o) {
     callin: ['Call in the favour', '{He} owes you one'],
     lend: ['Lend {him} $' + o.n, o.off ? '{He}’s broke. So are you' : '{He}’s broke, and trying to hide it'],
     borrow: ['Borrow $' + o.n, o2],
+    photo: ['Show {him} the photograph', '{He}’ll say yes to the next big thing that you ask, and mean it'],
     gift: ['Give {him} the cigars', '{He}’ll owe you one'],
     owe: ['Nothing doing', 'You’re straight with each other']
   }[o.k];

@@ -1,0 +1,207 @@
+// Mrs Lamb's tin and the cupboard: nobody sees a bid early, nobody bids what they haven't got, and everything does what it says.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { play } from '../tools/bots.js';
+import { act, newGame } from '../rules/flow.js';
+import { seats, SHOWS } from '../rules/table.js';
+import { GOODS, lotKind, LOTS, stock } from '../rules/shop.js';
+import { bedtime, openEnvelopes, seal, spendThings, take, walkies, worth } from '../rules/lots.js';
+import { bookerOffers } from '../rules/backstage.js';
+import { offers } from '../rules/talk.js';
+import { pleas } from '../rules/court.js';
+import { boutOf, rival } from '../rules/booker.js';
+import { apply, wakeUp } from '../rules/night.js';
+import { GOOD } from '../story/office.js';
+import { lotText } from '../story/shop.js';
+import { existsSync } from 'node:fs';
+
+const money = (S) => seats(S).reduce((n, x) => n + S.people[x].cash, 0);
+// The first time that somebody's backstage and it's true.
+function until(ok, kind = 'casual', from = 1, shows = SHOWS.length) {
+  for (let seed = from; seed < from + 80; seed++) {
+    let got = null;
+    play(seed, kind, { shows, each: (S) => { if (!got && S.stage === 'back' && !S.said && ok(S)) got = structuredClone(S); } });
+    if (got) return got;
+  }
+  throw new Error('It never came up');
+}
+const lot = (k) => (S) => S.lot?.k === k && S.champ !== 'you' && !S.lot.bids.you;
+
+test('one thing a show from the second, all five in every tour, and the same for everybody', () => {
+  for (let first = 1; first <= 40; first++) {
+    const at = (show) => lotKind({ first, show });
+    assert.equal(at(1), null);
+    for (const from of [2, 8]) assert.deepEqual([0, 1, 2, 3, 4].map((i) => at(from + i)).sort(), Object.keys(LOTS).sort());
+    for (let show = 1; show <= 12; show++) {
+      const s = stock({ first, show });
+      assert.equal(new Set(s).size, 5);
+      assert.ok(s.includes('strap'));
+    }
+    // Everything in the cupboard turns up at some point in a tour.
+    assert.equal(new Set([1, 2, 3, 4, 5, 6].flatMap((show) => stock({ first, show }))).size, Object.keys(GOODS).length);
+  }
+});
+test('your money goes in the envelope, comes back if you lose, and you can change your mind', () => {
+  const S = until(lot('watch')), had = (S.people.you.cash = 60);
+  act(S, { do: 'bid', n: 20 });
+  assert.equal(S.people.you.cash, had - 20);
+  act(S, { do: 'bid', n: 60 });
+  assert.equal(S.people.you.cash, 0);
+  assert.throws(() => act(S, { do: 'bid', n: 61 }));
+  assert.throws(() => act(S, { do: 'bid', n: 1 }));
+  assert.throws(() => act(S, { do: 'bid', n: 20.5 }));
+  assert.throws(() => act(S, { do: 'bid', n: -20 }));
+  act(S, { do: 'bid', n: 0 });
+  assert.equal(S.people.you.cash, had);
+  act(S, { do: 'bid', n: 15 });
+  S.lot.eyes = ['ox'];
+  S.people.ox.cash = 160;
+  let lost = 0, won = 0;
+  for (let i = 0; i < 40; i++) {
+    const c = structuredClone(S), all = money(c);
+    c.rng = i * 7919;
+    openEnvelopes(c);
+    const [who, n] = c.sold.bids[0];
+    assert.equal(c.sold.to, who);
+    assert.ok(c.sold.bids.every(([, m]) => m <= n));
+    assert.equal(c.people.you.cash, who === 'you' ? had - 15 : had);
+    assert.equal(money(c), all + 15 - n, 'only the winner pays');
+    who === 'you' ? won++ : lost++;
+  }
+  assert.ok(lost);
+});
+test('nobody’s bid is written down before the tin’s opened, and the champion doesn’t get an envelope', () => {
+  const S = until((q) => lot('photo')(q) && q.lot.eyes.length);
+  assert.deepEqual(S.lot.bids, {});
+  S.champ = 'you';
+  assert.throws(() => act(S, { do: 'bid', n: 20 }));
+  for (let seed = 1; seed <= 20; seed++) play(seed, 'casual', { shows: SHOWS.length, each: (q) => {
+    if (q.lot) assert.ok(!q.lot.eyes.includes(q.lot.who) && Object.keys(q.lot.bids).every((x) => x === 'you'));
+    if (q.stage === 'town' && q.lot) assert.ok(!q.lot.eyes.includes(q.champ));
+  } });
+});
+test('any seat can bid, not only yours', () => {
+  const S = until(lot('coach'));
+  S.lot.eyes = [];
+  const x = seats(S).find((o) => o !== 'you' && o !== S.champ);
+  S.people[x].cash = 50;
+  seal(S, x, 30);
+  openEnvelopes(S);
+  assert.equal(S.sold.to, x);
+  assert.equal(S.people[x].items.coach, 1);
+});
+test('the watch changes the finish, for you or for anybody else', () => {
+  const S = until((q) => boutOf(q, 'you').lose === 'you' && q.time);
+  S.people.you.items.watch = 1;
+  S.promises = [];
+  assert.ok(bookerOffers(S).some((o) => o.k === 'watch'));
+  act(S, { do: 'booker', k: 'watch' });
+  assert.equal(boutOf(S, 'you').win, 'you');
+  assert.ok(!S.people.you.items.watch && !bookerOffers(S).some((o) => o.k === 'watch'));
+  const T = until((q) => q.card.bouts.at(-1).lose !== 'you'), x = T.card.bouts.at(-1).lose;
+  T.people[x].items.watch = 1;
+  spendThings(T);
+  assert.equal(T.card.bouts.at(-1).win, x);
+  assert.equal(T.wound, x);
+});
+test('somebody who’s seen the photograph says yes, and sticks to it', () => {
+  for (let i = 0; i < 25; i++) {
+    const S = until((q) => boutOf(q, 'you').lose === 'you' && q.time > 1, 'casual', 1 + i * 3), x = rival(boutOf(S, 'you'), 'you');
+    S.people.you.items.photo = 1;
+    S.promises = [];
+    S.like[x].you = -5;
+    act(S, { do: 'talk', who: x, k: 'photo' });
+    act(S, { do: 'ok' });
+    assert.equal(offers(S, x).business.find((o) => o.k === 'lie').odds, 'yes');
+    act(S, { do: 'talk', who: x, k: 'lie' });
+    assert.equal(S.said.kind, 'yes');
+    assert.equal(S.kept[x + S.show], true);
+    assert.ok(!S.favours.some((f) => f.from === x && f.to === 'you'), 'and that’s it used');
+  }
+});
+test('a bill, a lesson and a coach do what she says', () => {
+  const win = (k) => {
+    const S = until(lot(k));
+    S.lot.eyes = [];
+    S.people.you.cash = 60;
+    const l = structuredClone(S.lot);
+    act(S, { do: 'bid', n: 30 });
+    openEnvelopes(S);
+    return [S, l];
+  };
+  const [B, b] = win('bill');
+  assert.ok(B.money.find((m) => m.from === b.who && m.to === 'you').n >= b.n);
+  const [L, l] = win('lesson');
+  assert.ok(L.people.you.moves.includes(l.move) && L.people.you.slots.fin === l.move);
+  const [C] = win('coach'), was = C.people.you.over;
+  act(C, { do: 'coach' });
+  assert.equal(C.coach, 'you');
+  assert.ok(C.people.you.over >= was);
+  act(C, { do: 'ok' });
+  assert.throws(() => act(C, { do: 'coach' }));
+});
+test('the solicitor’s card works once, in court or in a cell', () => {
+  const S = until((q) => q.show > 2);
+  S.people.you.items.card = 1;
+  S.stage = 'court';
+  S.court = { who: 'you', by: 'rev', k: 'shoot', weight: 3, judge: 'vic', step: 'charge' };
+  S.people.rev.cash = 40;
+  const had = S.people.you.cash;
+  assert.ok(pleas(S).includes('card'));
+  act(S, { do: 'plead', k: 'card' });
+  assert.equal(S.court.guilty, false);
+  assert.equal(S.people.you.cash, had + GOODS.card.costs);
+  assert.ok(!S.people.you.items.card);
+  S.people.you.items.card = 1;
+  apply(S, { out: 1 }, null, { id: 'you' });
+  assert.ok(!S.people.you.out && !S.people.you.items.card);
+  apply(S, { out: 1 }, null, { id: 'you' });
+  assert.equal(S.people.you.out, 1);
+});
+test('the blanket does one night, the dog does every night, and neither beats a motel for your body', () => {
+  const S = until((q) => q.people.you.body < 60 && !q.people.you.pilled), p = S.people.you;
+  S.night = { id: 'you' };
+  p.dog = 0;
+  p.items = {};
+  const car = wakeUp(S, 'car').body, motel = wakeUp(S, 'motel').body;
+  p.items.blanket = 1;
+  assert.ok(wakeUp(S, 'car').body > car && wakeUp(S, 'car').body < motel);
+  p.dog = 1;
+  assert.equal(bedtime(p, 'car').own, 'dog');
+  assert.ok(wakeUp(S, 'car').body < motel);
+  p.cash = GOODS.dog.food;
+  p.burn = 50;
+  walkies(S);
+  assert.deepEqual([p.cash, p.burn], [0, 50 + GOODS.dog.ease]);
+  act(S, { do: 'dog' });
+  assert.equal(p.dog, 0);
+});
+test('how you’d wake up is how you wake up, whatever you’ve brought with you', () => {
+  for (const buys of [['dog'], ['blanket']]) for (let seed = 1; seed <= 20; seed++) {
+    let due = null;
+    play(seed, 'casual', { buys, shows: 12, each: (S) => {
+      if (S.stage === 'night' && S.night.step === 'where') due = { car: wakeUp(S, 'car'), bar: wakeUp(S, 'bar'), motel: wakeUp(S, 'motel') };
+      if (S.stage === 'night' && S.night.step === 'ride' && due) {
+        const p = S.people.you, want = due[S.night.where];
+        assert.equal(p.burn + (p.pilled ? 8 : 0) + (p.dog ? GOODS.dog.ease : 0) > 0 && !p.pilled ? p.burn + (p.dog ? GOODS.dog.ease : 0) : want.burn, want.burn);
+        if (!p.pilled) assert.equal(p.body, want.body);
+        due = null;
+      }
+    } });
+  }
+});
+test('everything on sale has words and a picture, or knows that it hasn’t', () => {
+  const S = until(lot('lesson'));
+  for (const k of Object.keys(GOODS)) {
+    assert.ok(GOOD[k][0] && GOOD[k][1], k);
+    if (GOOD[k][2]) assert.ok(existsSync(`art/items/${GOOD[k][2]}.jpg`), k);
+  }
+  for (const k of Object.keys(LOTS)) {
+    const t = lotText(S, { k, who: 'matron', n: 45, move: S.lot.move });
+    assert.ok(t.length === 3 && !/[{}]|undefined/.test(t.join()), k);
+    assert.ok(existsSync(`art/items/${t[2]}.jpg`), k);
+    assert.ok(worth({ ...S, lot: { k, n: 45 } }, 'ox') >= LOTS[k].min, k);
+  }
+  take(Object.assign(S.people.you, { items: { watch: 2 } }), 'watch');
+  assert.equal(S.people.you.items.watch, 1);
+});

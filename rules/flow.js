@@ -11,6 +11,7 @@ import { approach, replies, reply } from './approach.js';
 import { plead, session } from './court.js';
 import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './tours.js';
 import { tip } from './later.js';
+import { coach, openEnvelopes, openTin, photo, rehome, seal, spendThings, walkies, wound } from './lots.js';
 import { dueNow, firstBills, morning, openNight, payBill, ride, scene, sleep, wages } from './night.js';
 
 export const newGame = (setup) => {
@@ -29,9 +30,11 @@ function open(S) {
   // A champion who can't get there, or can't stand up, isn't the champion.
   if (S.champ && !fit(S, S.champ)) strip(S);
   book(S);
+  spendThings(S);
   plan(S);
   politics(S);
   tip(S);
+  openTin(S);
   const p = me(S);
   S.time = Math.max(1, T.things - (p.crew ? T.crew : 0));
   if (boutOf(S, 'you')) {
@@ -63,6 +66,7 @@ function others(S) {
     S.people[S.champ].nights++;
     S.run++;
   }
+  openEnvelopes(S);
   S.pay = wages(S);
   S.line = makeLine(S);
   S.stage = 'after';
@@ -85,6 +89,7 @@ function dawn(S) {
 }
 function next(S) {
   morning(S);
+  walkies(S);
   S.show++;
   S.night = null;
   open(S);
@@ -94,11 +99,13 @@ export function sitOut(S) {
   if (S.champ === 'you') strip(S);
   change(S, 'you', 'over', -4);
   book(S);
+  wound(S);
   plan(S);
   S.asks = null;
 }
 
-export function act(S, a) {
+// `id` is the seat that's acting.
+export function act(S, a, id = 'you') {
   S.delta = null;
   if (a.do === 'ok' && S.said) {
     S.said = null;
@@ -131,12 +138,13 @@ export function act(S, a) {
       break;
     case 'approach.reply':
       if (!replies(S, S.asks).includes(a.v)) throw new Error('Not that answer');
-      reply(S, 'you', a.v);
+      reply(S, id, a.v);
       break;
     case 'back.talk':
       if (S.time < 1) throw new Error('No time left');
       S.time--;
-      talk(S, a.who, a.k);
+      if (a.k === 'photo') photo(S, id, a.who);
+      else talk(S, a.who, a.k);
       break;
     case 'back.booker':
       if (S.time < 1) throw new Error('No time left');
@@ -155,6 +163,15 @@ export function act(S, a) {
       break;
     case 'back.buy':
       buy(S, a.item);
+      break;
+    case 'back.bid':
+      seal(S, id, a.n);
+      break;
+    case 'back.coach':
+      coach(S, id);
+      break;
+    case 'back.dog':
+      rehome(S, id);
       break;
     case 'back.swap':
       swap(S, a.move);
@@ -214,9 +231,9 @@ export function act(S, a) {
       break;
     }
     case 'home.rest':
-      if (restOff(S, 'you', a.k)) throw new Error('Not that one');
-      rest(S, 'you', a.k);
-      S.aims = aims(S, 'you');
+      if (restOff(S, id, a.k)) throw new Error('Not that one');
+      rest(S, id, a.k);
+      S.aims = aims(S, id);
       S.stage = 'aim';
       break;
     case 'aim.keep':
