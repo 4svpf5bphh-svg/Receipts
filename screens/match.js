@@ -5,7 +5,7 @@ import { collared } from '../rules/special.js';
 import { COLLAR } from '../rules/table.js';
 import { receipt } from '../rules/state.js';
 import { askText, beat, chained, cost, endingText, entrance, inTen, ready, SLOTTED } from '../story/match.js';
-import { KIND } from '../story/kinds.js';
+import { ahead, freeHand, KIND } from '../story/kinds.js';
 import { MOMENT } from '../story/moments.js';
 import { MOVE, PART } from '../story/moves.js';
 import { fill, N, obj, WHO } from '../story/people.js';
@@ -23,10 +23,10 @@ function bars(S) {
   const m = S.match, x = m.x, you = S.people.you, them = S.people[x];
   const bar = (n, c = '') => `<div class="meter ${c}"><i style="width:${Math.max(2, Math.min(100, n))}%"></i></div>`;
   return `<div class="bars">${mug('you')}<div><p class="small">The crowd <span class="stars">${starText(Math.round(Math.min(100, Math.max(5, m.meter)) / 10) / 2)}</span></p>${bar(m.meter)}</div>${mug(x)}</div>
-<div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>` + four(S);
+<div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>` + four(S) + (m.kind === 'rope' ? `<p class="small">${ahead(S)}</p>` : '');
 }
 const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop / 7))));
-const seeing = (S) => (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
+const seeing = (S) => S.match.kind === 'rope' ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
 function answer(S) {

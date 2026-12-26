@@ -4,7 +4,7 @@ import { fightOdds, SEES } from './endings.js';
 import { add, caged, end, hurtMe } from './match.js';
 import { climbOdds } from './special.js';
 import { dash, ROPED } from './rope.js';
-import { handOver, walkOut } from './tag.js';
+import { handOver, trust, walkOut } from './tag.js';
 import { CAGE, COUNT } from './table.js';
 import { both, change, log, oweFavour, promised, warm } from './state.js';
 
@@ -14,7 +14,7 @@ export function last(S, k, id) {
   if (k === 'walk') return walkOut(S, id);
   const fightIt = (starter, extra = 0) => {
     if (m.kind === 'rope') return dash(S, id, starter);
-    const win = chance(S, fightOdds(S, extra));
+    let win = chance(S, fightOdds(S, extra));
     m.meter += 6;
     // Sometimes you're just too late, and it's over before it's started.
     if (starter === id && !win && !extra && chance(S, COUNT.late)) {
@@ -27,7 +27,12 @@ export function last(S, k, id) {
     change(S, id, 'body', win ? -7 : -12);
     change(S, x, 'body', win ? -12 : -7);
     // Whoever's on top first isn't always whoever stays there, so that nobody knows until three.
-    if (chance(S, m.title ? COUNT.belt : COUNT.near)) {
+    const partner = win ? m.foe : m.mate;
+    if (m.kind === 'tag' && chance(S, trust(S, partner, win ? x : id))) {
+      add(S, win ? 'mypin' : 'theirpin');
+      add(S, 'savepin', { about: partner });
+      win = chance(S, fightOdds(S, extra));
+    } else if (chance(S, m.title ? COUNT.belt : COUNT.near)) {
       add(S, win ? 'theirpin' : 'mypin');
       add(S, win ? 'myout' : 'theirout');
     }
@@ -46,12 +51,14 @@ export function last(S, k, id) {
     return end(S, { winner: id, how: 'pin' });
   }
   if (k === 'give') {
+    if (m.kind === 'rope') add(S, 'reverse');
     say('gave');
     both(S, id, x, 2);
     if (!promised(S, id, x, 'lie')) oweFavour(S, x, id, 'gave');
     return end(S, { winner: x, how: 'shoot', shooter: id, gave: 1 });
   }
   if (k === 'take') {
+    if (m.kind === 'rope' && !m.sly) add(S, 'restart');
     say('three');
     m.lay = 1;
     oweFavour(S, id, x, 'lie');

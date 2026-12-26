@@ -46,6 +46,7 @@ export function corner(S, k, id) {
   if (k === 'hold') change(S, id, 'body', TAG.hold);
   if (k === 'fight') change(S, good ? m.x : id, 'body', -6);
   if (k === 'tag' && good) {
+    add(S, 'backin', { about: m.mate });
     change(S, id, 'body', TAG.rest);
     change(S, m.x, 'body', -6);
   } else if (k === 'tag') {
@@ -97,7 +98,7 @@ export function walkOut(S, id) {
 export function square(S, r) {
   const m = S.match, c = S.card.bouts.find((b) => b.a !== r.a && [b.a, b.b].includes(m.mate)), mine = r.winner !== m.x;
   c.done = 1;
-  const last = r.how === 'tag' ? { by: r.by, on: r.on } : { by: r.winner, on: r.loser };
+  const last = ['stop', 'dq'].includes(r.how) ? {} : r.how === 'tag' ? { by: r.by, on: r.on } : { by: r.winner, on: r.loser };
   Object.assign(r, { mate: m.mate, foe: m.foe });
   settleBout(S, c, { winner: mine ? m.mate : m.foe, how: 'tag', stars: r.stars, ...last, tagged: 1 });
 }

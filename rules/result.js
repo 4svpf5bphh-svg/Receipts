@@ -63,7 +63,8 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
     accuse(S, b.win, 'word', b.lose, 2);
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
-  if (b.title && ['pin', 'shoot', 'climb', 'corner'].includes(how) && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
+  if (b.title && how === 'stop' && S.champ === loser) res.dethroned = true;
+  if (b.title && ['pin', 'shoot', 'climb', 'corner', 'stop'].includes(how) && winner !== S.champ) crown(S, winner, loser, how, b.vacant);
   // The champion's shoulders were down, and it wasn't for the belt. With four of them in it, it might not be the two who were booked.
   const [by, on] = how === 'tag' ? [more.by, more.on] : ['pin', 'shoot'].includes(how) ? [winner, loser] : [];
   if (!b.title && on && on === S.champ) {

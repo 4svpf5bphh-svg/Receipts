@@ -24,7 +24,7 @@ export async function count(S, top, from, sure) {
       if (!t.trim()) { p.append(t); continue; }
       const out = !word && last === 'Two' && !bits.slice(i).includes('Three');
       if (word) call(bits[i] + (bits[i] === 'Three' ? '!' : ''), bits[i] === 'Three' ? 'big' : 'count');
-      else if (out) call('Kick out!', 'big');
+      else if (out) call(e.k === 'savepin' ? 'Saved!' : 'Kick out!', 'big');
       p.append(t);
       $('#pane').scrollTop = 9999;
       snd.amb('ring', bits[i] === 'One' ? 0.35 : bits[i] === 'Two' ? 0.5 : 0.25);

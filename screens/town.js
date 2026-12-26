@@ -9,7 +9,7 @@ import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { SLOTTED } from '../story/match.js';
 import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel } from '../story/debts.js';
-import { billing, noBelt, rules } from '../story/kinds.js';
+import { freeHand, billing, noBelt, rules } from '../story/kinds.js';
 import { POSTER } from '../story/royal.js';
 import { BIG, HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
@@ -42,7 +42,7 @@ stages.town = (S) => {
     rules(S) && [rules(S)],
     noBelt(S) && [noBelt(S)],
     [STYLE[show.style].likes + '.'],
-    [REFS[S.card.ref].line],
+    [REFS[S.card.ref].line + (kindOf(S, 'you') === 'rope' ? ' ' + freeHand + '.' : '')],
     past?.n && [remembers(past)],
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],

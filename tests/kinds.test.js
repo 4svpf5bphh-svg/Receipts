@@ -9,7 +9,7 @@ import { corners, handOdds, near } from '../rules/tag.js';
 import { dashOdds, pulls } from '../rules/rope.js';
 import { boutOf, claims, kindOf, standing } from '../rules/booker.js';
 import { mend } from '../rules/mend.js';
-import { claimSays, result, verdict } from '../story/after.js';
+import { claimSays, result, review, verdict } from '../story/after.js';
 import { billed } from '../story/eve.js';
 import { billing, noBelt } from '../story/kinds.js';
 
@@ -138,4 +138,63 @@ test('on a rope, you can get ahead by force, or without anybody noticing', () =>
   assert.ok(cost(2).length && cost(0).length);
   assert.ok(cost(2).every((x) => x !== 11) && cost(0).every((x) => x === 11), 'it only counts as refusing if it showed');
   assert.equal(run('follow').match.phase, run('haul').match.phase);
+});
+
+test('even under Norris, a dirty move on a rope never gets you thrown out', () => {
+  const S = until(11, 'one');
+  S.card.ref = 'norris';
+  const dirty = { do: 'round', k: 'trick' };
+  assert.ok(tries(S, dirty).every(c => c.match.res?.how !== 'dq'));
+  S.match.kind = null;
+  assert.ok(tries(S, dirty).some(c => c.match.res?.how === 'dq'));
+});
+
+test('a bell or a change of hands breaks a run. Quiet touches can follow it all the way', () => {
+  const S = until(11, 'rope', q => q.match.booked === 'lose');
+  const pull = k => ({ do: 'round', k });
+  const first = tries(S, pull('follow')).find(c => c.match.sly);
+  assert.deepEqual(first.match.run, [1, 1]);
+  const next = tries(first, pull('follow')).find(c => c.match.sly);
+  assert.deepEqual(next.match.run, [3, 3]);
+  for (const c of [tries(first, pull('cowbell'), 1)[0], tries(first, pull('haul')).find(c => c.match.log.some(e => e.k === 'haul'))]) {
+    assert.deepEqual(c.match.run, [0, 3]);
+    assert.equal(c.match.sly, 0);
+    assert.ok(c.match.log.some(e => e.k === 'broken'));
+  }
+  const old = structuredClone(first);
+  delete old.match.run;
+  assert.deepEqual(mend(old).match.run, [1, 1]);
+});
+
+test('both partners can save a pin at two. A tag back comes before the next move', () => {
+  const C = until(10, 'corner');
+  const tag = tries(C, { do: 'round', k: 'tag' }).find(c => c.match.log.some(e => e.k === 'tag'));
+  assert.deepEqual(tag.match.log.slice(-2).map(e => e.k), ['backin', 'open']);
+  const S = until(10, 'under'), { mate, foe, x } = S.match;
+  const saves = like => {
+    S.like[mate].you = S.like[foe][x] = like;
+    return tries(S, { do: 'last', k: 'kick' }, 120).flatMap(c => c.match.log.filter(e => e.k === 'savepin').map(e => e.about));
+  };
+  const friends = saves(5);
+  assert.deepEqual(new Set(friends), new Set([mate, foe]));
+  assert.ok(friends.length > saves(-5).length);
+});
+
+test('Dot can cost you the belt in singles. A stoppage in a tag is no pin', () => {
+  for (const show of [8, 10]) {
+    const S = until(show, 'one', q => q.champ === 'you');
+    S.card.ref = 'dot';
+    S.people.you.body = 1;
+    act(S, { do: 'round', k: 'spot' });
+    const r = S.match.res;
+    assert.equal(r.how, 'stop');
+    if (show === 8) {
+      assert.equal(S.champ, r.winner);
+      assert.ok(S.people.you.marks.rematch > show);
+      for (const line of [result(S, r), verdict(r), review(S, r)]) assert.match(line, /belt/);
+    } else {
+      assert.equal(S.champ, 'you');
+      assert.ok(!claims(S, r.winner));
+    }
+  }
 });

@@ -2,7 +2,7 @@
 import { floorPop, floors, outside } from '../rules/jacks.js';
 import { corners } from '../rules/tag.js';
 import { pulls } from '../rules/rope.js';
-import { ahead, cornerLabel, floorLabel, KIND, mateNote, outLabel, pullLabel } from '../story/kinds.js';
+import { cornerLabel, floorLabel, KIND, mateNote, outLabel, pullLabel } from '../story/kinds.js';
 import { SLOTTED } from '../story/match.js';
 import { cap, N, obj, WHO } from '../story/people.js';
 import { draw, head, mug, place, row } from './ui.js';
@@ -20,7 +20,7 @@ export function own(S, loud, inTen) {
   const m = S.match, odds = (o) => (o.p ? `${inTen(o.p)} that it works. ` : '');
   if (m.phase === 'floor') return list('Which side?', 'Noise', floors(S, 'you').map((o) => row('m', ...floorLabel(o), o.k, { end: loud(floorPop(o)) })));
   if (m.phase === 'corner') return list('What do you do?', 'Noise', corners(S, 'you').map((o) => { const [t, s] = cornerLabel(S, o.k); return row('m', t, odds(o) + s, o.k, { end: loud(o.pop) }); }));
-  if (m.phase === 'rope') return list(m.go > 1 ? 'And the next one?' : 'The first corner', ahead(S), pulls(S, 'you').map((o) => { const [t, s] = pullLabel(S, o.k); return row('m', t, odds(o) + s, o.k, { end: loud(o.pop) }); }));
+  if (m.phase === 'rope') return list(m.go > 1 ? 'And the next one?' : 'The first corner', '', pulls(S, 'you').map((o) => { const [t, s] = pullLabel(S, o.k); return row('m', t, odds(o) + s, o.k, { end: loud(o.pop) }); }));
   return '';
 }
 export const outRow = (S, loud) => { const o = outside(S, 'you'); return row('m', ...outLabel(S, o), 'out', { hot: o.foes.length > 1, end: loud(o.pop) }); };

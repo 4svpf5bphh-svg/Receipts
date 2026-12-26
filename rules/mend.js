@@ -2,6 +2,14 @@
 import { boutOf, rival, tagNight } from './booker.js';
 
 export function mend(S) {
+  const m = S.match;
+  if (m?.kind === 'rope' && !m.run) {
+    const done = ['cover', 'gift', 'under', 'over'].includes(m.phase);
+    m.drag = m.sly || m.lead < 0 ? 1 : m.lead > 0 ? 0 : null;
+    m.run = done ? [m.booked === 'win' || m.sly ? 3 : 0, m.booked === 'lose' ? 3 : 0]
+      : [m.sly || Math.max(0, m.lead || 0), m.sly || Math.max(0, -m.lead || 0)];
+    if (m.res && !['dq', 'stop'].includes(m.res.how)) m.run[Number(m.res.winner === m.x)] = 4;
+  }
   const b = S.card?.bouts.at(-1);
   // The belt used to be on the line in a tag match. It doesn't touch one that's already over.
   if (!b?.title || !tagNight(S.show) || S.results.some((r) => r.show === S.show)) return S;

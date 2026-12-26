@@ -7,7 +7,7 @@ import { endings, fightOdds } from './endings.js';
 import { last } from './last.js';
 import { collared, shut } from './special.js';
 import { jacks, land, lean, putOut } from './jacks.js';
-import { pull } from './rope.js';
+import { fourth, pull } from './rope.js';
 import { blind, corner, pair, pickMate, square } from './tag.js';
 import { COLLAR, ROPE, SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
@@ -85,7 +85,7 @@ function opening(S, up) {
 }
 // On a rope, the second half's a walk round the corners.
 function corners(S) {
-  Object.assign(S.match, { phase: 'rope', go: 1, lead: 0, sly: 0 });
+  Object.assign(S.match, { phase: 'rope', go: 1, run: [0, 0], lead: 0, sly: 0 });
   add(S, 'ropes');
 }
 // In the middle, the other one does something that you've got to answer. Tonight's sort of match might have its own idea of what.
@@ -123,7 +123,7 @@ function caught(S, dq) {
   S.match.dirty = 1;
   if (me(S).side === 'face') change(S, 'you', 'over', -2);
   const eye = { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (dq - 0.05);
-  if (caged(S) || S.bribe === 'you' || !chance(S, eye)) return false;
+  if (S.match.kind === 'rope' || caged(S) || S.bribe === 'you' || !chance(S, eye)) return false;
   add(S, 'caught');
   return true;
 }
@@ -263,6 +263,7 @@ export { endings, fightOdds, last };
 export function end(S, r) {
   const m = S.match, b = boutOf(S, 'you');
   const stars = Math.round(clamp(m.meter, 5, 100) / 10) / 2;
+  if (m.kind === 'rope' && r.how !== 'stop') fourth(m, r.winner !== m.x);
   m.phase = 'over';
   m.res = settleBout(S, b, { ...r, stars, kind: m.kind || undefined });
   if (m.kind === 'tag') square(S, m.res);
