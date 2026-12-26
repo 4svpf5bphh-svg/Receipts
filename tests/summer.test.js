@@ -99,3 +99,20 @@ test('friends and debts count. An enemy can take back the advantage', () => {
   leave(S);
   assert.equal(S.champ, null);
 });
+
+test('the fair remembers your partner, the turn and a night with the belt', async () => {
+  const { fits } = await import('../rules/later.js');
+  const S = play(7, 'casual', { shows: 12 });
+  act(S, { do: 'on' });
+  const r = S.results.find(q => q.kind === 'tag'), n = { mate: r.mate };
+  r.walk = true;
+  assert.ok(fits(S, n, 'stub') && !fits(S, n, 'doubles'));
+  r.walk = false;
+  assert.ok(!fits(S, n, 'stub') && fits(S, n, 'doubles'));
+  S.log = [];
+  S.people.you.before = 0;
+  assert.ok(!fits(S, n, 'twoSides') && !fits(S, n, 'imitation'));
+  S.log.push({ k: 'turn', who: 'you', show: 9 });
+  S.people.you.before = 2;
+  assert.ok(fits(S, n, 'twoSides') && fits(S, n, 'imitation'));
+});

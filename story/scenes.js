@@ -1,9 +1,11 @@
+import { SUMMER_WORDS } from './summer.js';
 // What happens on the road. The answers are in the same order as in rules/scenes.js. {X} is whoever's in your car.
 // [place, who's in the picture, what happens, [answer, hint], what comes of it (two if it can go either way)]
 import { DRIVE_MATRON, SPRING_WORDS } from './spring.js';
 import { BACK_WORDS } from './back.js';
 
 export const WORDS = {
+  ...SUMMER_WORDS,
   boy: { place: 'motel', who: 'mate', t: 'You’re sharing a bag of chips with {X} when a boy stops by the car. He’s got both of you on his wall. In his picture, you’re trying to kill each other.',
     a: [['Hit {X}', 'For the boy'], ['“{He}’s my prisoner.”', 'He might believe it'], ['Offer him a chip', 'It breaks the spell']],
     o: ['You hit {X} with the chips. The boy screams with joy. {X} finds one in {his} ear at Dry Fork, a week later.', ['“I knew it,” says the boy. He asks to see the handcuffs. {X} says that they’re behind {his} back.', '“Then why has {he} got the vinegar?” says the boy. He has told everybody by the morning.'], 'He takes the chip. He looks at it for a long time. “Oh,” he says.'] },
