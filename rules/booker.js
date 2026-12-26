@@ -88,6 +88,14 @@ export function book(S) {
     const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
+  // A title match at Kettle Point needs the closest challengers left in the race.
+  // Reserve the third before pairing anyone off. A promised shot still stands.
+  const three = show.mine === 'triple' && top.includes(PLAYER);
+  const nearest = line.map(l => l.id).sort((a, b) =>
+    Number(S.race.live.includes(b)) - Number(S.race.live.includes(a)) || S.people[b].nights - S.people[a].nights);
+  if (three && S.champ === PLAYER && !S.people[top[1]].marks.said) top[1] = nearest[0];
+  const extra = three && nearest.find(x => !top.includes(x));
+  if (extra) take(extra);
   top.forEach(take);
   if (title) for (const id of top) if (id !== S.champ) {
     S.people[id].marks.shot = S.show;
@@ -160,14 +168,17 @@ export function book(S) {
   if (show.mine === 'triple') {
     const b = bouts.find(b => [b.a, b.b].includes(PLAYER));
     if (b) {
-      if (!S.off) {
+      if (extra) {
+        b.third = extra;
+        S.people[extra].marks.shot = S.show;
+      } else if (!S.off) {
         const spare = bouts.find(q => q !== b && !q.title);
         if (spare) {
           bouts.splice(bouts.indexOf(spare), 1);
           S.off = spare.a;
         }
       }
-      if (S.off) {
+      if (!extra && S.off) {
         b.third = S.off;
         S.off = null;
         if (b.title) S.people[b.third].marks.shot = S.show;

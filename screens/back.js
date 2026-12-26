@@ -1,3 +1,4 @@
+import { help, seconds } from '../story/july.js';
 // Backstage. Everybody’s face, five places to go, and three things that you've time for.
 import { lotText } from '../story/shop.js';
 import { interested } from '../rules/dirt.js';
@@ -62,7 +63,7 @@ function person(S) {
   const notes = [...(S.card.guest?.ref === x ? sheet(S) : []), ...between(S, x)];
   draw(back('Everybody', 'home') + face(x, `<h3>${WHO[x].full}</h3><p class="small">${ABOUT[x].line}</p><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
     `<p class="say">${hello(S, x)}</p>` + (notes.length ? `<div class="rem">${ps(notes)}</div>` : '') +
-    `<div class="four">${buttons}</div>` + (S.time ? '' : '<p class="dim">There’s only time to tell {him} something.</p>'.replace('{him}', WHO[x].him)), {
+    `<div class="four">${buttons}</div>` + (x === 'apollo' ? `<h3>Who’d come out with you</h3>${ps([help, ...seconds(S)], 'small')}` : '') + (S.time ? '' : '<p class="dim">There’s only time to tell {him} something.</p>'.replace('{him}', WHO[x].him)), {
     home: () => open(null), g: (g) => (g === 'hang' ? did({ do: 'talk', who: x, k: 'hang' }) : open('group', { group: g }))
   }, 'full');
 }

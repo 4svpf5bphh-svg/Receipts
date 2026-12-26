@@ -36,3 +36,35 @@ test('the room pursues a sole leader and one receipt is enough', () => {
   assert.ok(!collect(S, b));
   assert.equal(S.receipts.length, 1);
 });
+
+import { book } from '../rules/booker.js';
+import { notes } from '../rules/year.js';
+import { rest, restOff } from '../rules/tours.js';
+test('the two nearest challengers get the champion at Kettle Point', () => {
+  const S = newGame({ seed: 5 });
+  S.show = 23;
+  S.champ = 'you';
+  S.people.you.nights = 6;
+  S.people.rev.nights = 5;
+  S.people.ox.nights = 4;
+  const b = book(S).bouts.at(-1);
+  assert.deepEqual([b.a, b.b, b.third], ['you', 'rev', 'ox']);
+});
+test('old results say who crossed the booker, including the guest', () => {
+  const S = newGame({ seed: 2 });
+  S.results.push({ show: 18, shooter: 'you' });
+  assert.ok(notes(S, 'you').tests[2]);
+  S.results.push({ show: 19, shooter: 'you' }, { show: 21, changedBy: 'ox' });
+  for (const id of ['you', 'ox']) assert.ok(!notes(S, id).tests[2]);
+});
+test('training for love of the business costs nothing until the school shuts its door', () => {
+  const S = newGame({ seed: 4, burden: 'business' });
+  S.show = 7;
+  S.people.you.cash = 0;
+  assert.ok(!restOff(S, 'you', 'school'));
+  rest(S, 'you', 'school');
+  assert.ok(S.people.you.moves.includes('hook'));
+  S.show = 19;
+  S.people.you.terms.lost = 13;
+  assert.ok(restOff(S, 'you', 'school'));
+});

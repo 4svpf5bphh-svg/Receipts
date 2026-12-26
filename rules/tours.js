@@ -4,7 +4,7 @@ import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
 import { npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
 import { change, grudge, log, warm } from './state.js';
-import { lost } from './debts.js';
+import { has, lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 
 // Who turns up at the start of which tour.
@@ -56,9 +56,11 @@ export function nextTour(S) {
     p.agenda = deal(S, id, pick(S, t.agendas));
   }
 }
-const breakChoice = (S, k) => tourOf(S.show) === 4 && k === 'school' ? { ...REST.school, move: 'hammerlock' } : REST[k];
+export const breakChoice = (S, id, k) => k === 'school' ? {
+  ...REST.school, move: tourOf(S.show) === 4 ? 'hammerlock' : 'hook', cash: has(S, id, 'business') ? 0 : REST.school.cash
+} : REST[k];
 export function rest(S, id, k) {
-  const r = breakChoice(S, k), p = S.people[id];
+  const r = breakChoice(S, id, k), p = S.people[id];
   if (!r) throw new Error('No such rest: ' + k);
   for (const s of ['over', 'word', 'body', 'burn', 'cash']) if (r[s]) change(S, id, s, r[s]);
   if (r.move && !p.moves.includes(r.move)) p.moves.push(r.move);
@@ -75,7 +77,7 @@ export function rest(S, id, k) {
 }
 // Not if you can't afford it, or you've done it, or there's nobody there any more.
 export const restGone = (S, id, k) => (k === 'home' && lost(S, id, 'family')) || (k === 'school' && lost(S, id, 'business'));
-export const restOff = (S, id, k) => restGone(S, id, k) || (REST[k].cash < 0 && S.people[id].cash < -REST[k].cash) || (!!breakChoice(S, k).move && S.people[id].moves.includes(breakChoice(S, k).move));
+export const restOff = (S, id, k) => restGone(S, id, k) || (S.people[id].cash < -breakChoice(S, id, k).cash) || (!!breakChoice(S, id, k).move && S.people[id].moves.includes(breakChoice(S, id, k).move));
 // Two reasons to come back, and neither of them's the one that you had before.
 export function aims(S, id) {
   const old = S.people[id].agenda?.k;

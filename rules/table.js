@@ -140,7 +140,7 @@ export const BARN = {
 };
 export const THREE = { body: 200, pair: 0.32, like: 0.07, deal: 0.7, save: 0.95, steal: 0.68, reach: 0.35,
   break: 0.17, edge: 0.13, tired: 6, noise: 12, rush: 0.11 };
-export const SCOUT = { over: 82, stars: 5, need: 3 };
+export const SCOUT = { from: 19, over: 78, stars: 5, need: 3 };
 export const EVE = { leave: 0.18, page: 4 };
 export const CHASE = {
   stale: 4, complaint: 9, press: 0.27, shot: 42, second: 12, catch: 0.75,

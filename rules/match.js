@@ -129,6 +129,7 @@ function moment(S) {
   const m = S.match, seen = (S.moments ??= []), show = SHOWS[S.show - 1];
   const fits = (k) => {
     const w = MOMENTS[k];
+    if (k === 'belt' && m.title && S.card.cage && !S.card.collar) return false;
     return (!w.who || w.who === m.x) && (!w.town || w.town === show.town) && (!w.ref || !(m.title && S.card.guest) && w.ref === S.card.ref) && (!w.cage || (S.card.cage && !S.card.collar && m.title)) && (!w.collar || (S.card.collar && m.title)) && (!w.tour || w.tour <= tourOf(S.show)) && (!w.title || m.title);
   };
   const list = Object.keys(MOMENTS).filter(fits), fresh = list.filter((k) => !seen.includes(k));

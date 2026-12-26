@@ -34,12 +34,16 @@ const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop
 const seeing = (S) => S.card.guest && S.match.title ? N(S.card.guest.ref) + ' can throw you out' : ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
+const signed = n => (n > 0 ? 'up ' : 'down ') + Math.abs(n);
 function answer(S) {
   const x = S.match.x, side = S.people.you.side, words = MOMENT[S.match.moment].a, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const list = answers(S).map((o, i) => {
-    const notes = [o.p && `${inTen(o.p)} that it works`, o.hurt && already(o.part), o.style === 'dirty' ? seeing(S) : o.liked && 'They like this here', o.risk > 0 && word(o), o.style === 'dirty' && side === 'face' && 'You’ll lose some fans',
-      o.like > 0 && f('{X} will like you for it'), o.like < 0 && f('{X} won’t like it'), o.body > 0 && 'Gets your breath back', o.body < 0 && 'You’ll feel it tomorrow', o.hit && f('It’ll hurt {him}'), o.office > 0 && 'The booker likes it', o.office < 0 && 'The booker won’t like it', o.word > 0 && 'The boys will hear about it'].filter(Boolean);
-    return row('m', f(words[i][0]), notes.slice(0, 2).join('. ') || 'Safe', i, { hot: o.liked, end: loud(o.pop) });
+    const notes = [o.hit && f('{His} Body down ' + o.hit), o.body && 'Body ' + signed(o.body),
+      o.office && 'Office ' + signed(o.office), o.word && 'Word ' + signed(o.word),
+      o.p && Math.round(o.p * 100) + '% to work. Miss and lose 4 Body',
+      o.risk && word(o), o.hurt && already(o.part), o.like && f(o.like > 0 ? '{He}’ll like you more' : '{He}’ll like you less'),
+      o.style === 'dirty' && seeing(S), o.style === 'dirty' && side === 'face' && 'Over down 2'].filter(Boolean);
+    return row('m', f(words[i][0]), notes.join('. ') || 'Safe', i, { hot: o.liked, end: loud(o.pop) });
   });
   return `<div class="head later"><b>What do you do?</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
 }
@@ -47,11 +51,11 @@ function moves(S) {
   const p = S.people.you, m = S.match, have = kit(S);
   const list = SLOTS.slice(0, 3).map((k) => {
     const id = have[k], v = preview(S, id);
-    const notes = [id === m.open && 'Only now', v.liked && !(k === 'trick' && p.side === 'face') && 'They like this here', v.seen && 'They’ve seen it', v.hurt && already(v.part),
+    const notes = [MOVES[id].hit && N(m.x) + ' loses ' + MOVES[id].hit + ' Body', id === m.open && 'Only now', v.liked && !(k === 'trick' && p.side === 'face') && 'They like this here', v.seen && 'They’ve seen it', v.hurt && already(v.part),
       k === 'trick' ? seeing(S) : word(v),
       k === 'trick' && p.side === 'face' && 'You’ll lose some fans',
       MOVES[id].rest && 'Gets your breath back', MOVES[id].office && 'The booker likes it'].filter(Boolean);
-    return row('m', MOVE[id].n, notes.slice(0, 2).join('. '), k, { hot: v.liked || id === m.open, end: loud(v.pop) });
+    return row('m', MOVE[id].n, notes.join('. '), k, { hot: v.liked || id === m.open, end: loud(v.pop) });
   });
   const x = m.x;
   // On a chain, you can pull it instead of wrestling. It never takes the place of the one that's only there now.
@@ -65,7 +69,8 @@ function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const special = ['jacks', 'rope'].includes(S.match.kind);
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
-  return `<div class="later"><h3>${f(askText(S))}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  const odds = endings(S).some(o => ['coins', 'kick'].includes(o.k)) ? '<p class="small">Body, injuries, toughness, moves and the referee count. Each refusal this tour makes it harder.</p>' : '';
+  return `<div class="later"><h3>${f(askText(S))}${belt}</h3>${odds}</div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {

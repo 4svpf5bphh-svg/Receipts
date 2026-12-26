@@ -26,7 +26,7 @@ export function lines(S) {
   const text = [
     `Over ${p.over}. He wants ${SCOUT.over}. A good match helps.`,
     `Best he saw ${stars ? starText(stars) : 'so far, none'}. He wants ${starText(SCOUT.stars)}.${dates.length ? ' He’s in on ' + dates.join(' and ') + '.' : ''}`,
-    `${p.nights} night${p.nights === 1 ? '' : 's'}. Hold the belt at midnight or finish with the most nights.`,
+    'You do what you’re asked. No crossing the booker since the first night of autumn.',
     (health ? health + '. ' : '') + 'Pass the doctor with no lasting injury and off the pills.'
   ];
   return { h: `${count} out of four`, text: text.map((t, i) => (tests[i] ? 'Yes. ' : 'No. ') + t) };

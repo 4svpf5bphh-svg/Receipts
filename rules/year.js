@@ -22,8 +22,9 @@ export function notes(S, id) {
   const p = S.people[id], stars = bestMatch(S, id, true)?.stars || 0;
   const hurt = Object.keys(p.lasting || {}).length > 0;
   const pills = !!(p.pills || p.pilled || id === PLAYER && S.burden === 'pills');
-  const high = Math.max(...Object.values(scores(S)).map(q => q.nights));
-  const tests = [p.over >= SCOUT.over, stars >= SCOUT.stars, S.champ === id || (p.nights > 0 && p.nights === high), !hurt && !pills];
+  const kept = S.results.length > 0 && !S.results.some(r => r.show >= SCOUT.from &&
+    (r.shooter === id || r.changedBy === id));
+  const tests = [p.over >= SCOUT.over, stars >= SCOUT.stars, kept, !hurt && !pills];
   return { tests, stars, pills, hurt, count: tests.filter(Boolean).length };
 }
 export function offer(S) {

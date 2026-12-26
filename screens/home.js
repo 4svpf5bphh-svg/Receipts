@@ -1,5 +1,5 @@
 // Between tours: seven weeks, one thing to do with them, and a new reason to come back.
-import { REST, restGone, restOff, restPreview } from '../rules/tours.js';
+import { breakChoice, REST, restGone, restOff, restPreview } from '../rules/tours.js';
 import { tourOf } from '../rules/table.js';
 import { OFF, offWords } from '../story/end.js';
 import { goneFrom } from '../story/debts.js';
@@ -29,7 +29,8 @@ stages.home = (S) => {
   const belt = S.champ === 'you' ? 'The belt’s in your kitchen. You’re the champion until somebody beats you.' : S.champ ? `The belt’s gone home with ${obj(S.champ)}.` : '';
   const list = Object.keys(REST).map((k) => {
     const off = restOff(S, 'you', k);
-    const cost = restGone(S, 'you', k) ? goneFrom(k) : off && REST[k].cash < 0 ? `It’s $${-REST[k].cash}, and you haven’t got it` : changes(S, k);
+    const free = k === 'school' && !breakChoice(S, 'you', k).cash;
+    const cost = restGone(S, 'you', k) ? goneFrom(k) : free ? 'No charge' : off && REST[k].cash < 0 && S.people.you.cash < -REST[k].cash ? `It’s $${-REST[k].cash}, and you haven’t got it` : changes(S, k);
     return row('k', offWords(tourOf(S.show))[k][0], `${offWords(tourOf(S.show))[k][1]}<strong>${cost}</strong>`, k, { off });
   });
   draw(head('Between tours', `You’ve got $${S.people.you.cash}`) + `<h2>${t}</h2>` + ps([d, belt, post(S)], 'say') + `<div class="list">${list.join('')}</div>`, { k: (k) => did({ do: 'rest', k }) }, 'full');

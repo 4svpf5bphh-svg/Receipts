@@ -47,6 +47,7 @@ stages.town = (S) => {
     S.show === 19 && [receipts],
     ...sheet(S).map(t => [t]),
     ...raceCard(S).map(t => [t]),
+    S.withdrawn && [N(S.withdrawn) + ' won at Kettle Point. The doctor’s report has cost ' + (S.withdrawn === 'you' ? 'you' : 'them') + ' the shot.'],
     S.show === YEAR && ['One fall for the belt. Tonight it can change hands on a count out or disqualification too.'],
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],

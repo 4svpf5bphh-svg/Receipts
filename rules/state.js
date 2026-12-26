@@ -115,6 +115,7 @@ export function wrestleHurt(S, id) {
 export function heal(p, n) {
   for (const k in p.hurt) {
     p.hurt[k] = Math.max(0, p.hurt[k] - n);
+    if (p.report === k && !p.hurt[k] && !p.lasting?.[k]) delete p.report;
     if (!p.hurt[k] && p.worked) delete p.worked[k];
   }
 }

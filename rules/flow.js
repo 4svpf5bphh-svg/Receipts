@@ -41,6 +41,10 @@ function open(S) {
   // A champion who can't get there, or can't stand up, isn't the champion.
   if (S.champ && (!fit(S, S.champ) || barred(S, S.champ))) strip(S);
   if (S.champ && S.run) change(S, S.champ, 'office', -stale(S));
+  if (S.finalist && barred(S, S.finalist)) {
+    S.withdrawn = S.finalist;
+    S.finalist = null;
+  }
   book(S);
   spendThings(S);
   plan(S);
@@ -64,7 +68,7 @@ export function strip(S) {
   S.lost = { who: was, show: S.show };
   S.champ = null;
   S.run = 0;
-  if (was === 'you') change(S, 'you', 'office', -8);
+  change(S, was, 'office', -8);
 }
 function bell(S, id) {
   if (S.card.guest && boutOf(S, id).title) {

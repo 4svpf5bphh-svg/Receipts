@@ -31,12 +31,15 @@ export async function title() {
 }
 function how() {
   draw(head('How it works') + `<div class="list">${ps([
-    '<b>The belt.</b> The booker decides who gets a shot, and who’s meant to win. The crowd, the booker and the boys can all move you up the line.',
+    '<b>The belt.</b> The booker decides who gets a shot, and who’s meant to win. Over, Office, wins, a call out, a return match and waiting your turn help. Refuse a finish and you drop back for two shows.',
     '<b>Before the bell.</b> You’ve time for three things. Talk to somebody, see the booker, or get on the microphone. The faces with writing under them have a reason to talk to you.',
     '<b>Turning them on each other.</b> Hang out with people, and they’ll tell you things. Then Stir It Up, and tell whoever it’s about. You can make it up as well.',
     '<b>The match.</b> Choose what to show the crowd. At the end, if you’re booked to lose, you can stay down or kick out. If you kick out, it’s a real fight, and it’ll be remembered.',
+    '<b>Noise.</b> Ten on the crowd meter buys half a star. The nearer you get to five stars, the better the pay. Repeat a move and they’ll give you less.',
+    '<b>A fight.</b> Body, injuries, toughness, moves and the referee count. They’re readier each time you kick out.',
+    '<b>Burnout.</b> Over 65, start five down on noise. Moves are 40% riskier and the microphone’s harder work.',
     '<b>Afterwards.</b> Get paid, pay who you owe, and choose where you sleep and who you ride with.',
-    '<b>Babyfaces and heels.</b> The public think that you hate each other. Don’t get caught being friends.',
+    '<b>Babyfaces and heels.</b> The public think that you hate each other. Being seen together can cost you Over and a night in court. Dirty tricks get a heel more noise. A babyface loses fans.',
     '<b>Keeping it.</b> Being champion wears you out. If you can’t make it to the ring, they take the belt off you.'
   ])}</div>` + btn('back', 'Right'), { back: title }, 'full');
 }

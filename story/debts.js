@@ -13,7 +13,7 @@ const PLAN = {
   family: ['A bit at a time', 'You ring home every night, and it brings your burnout down', 'they’ll leave'],
   drink: ['A bit at a time', 'You wake up with a clear head, and your body heals faster', 'you’ll be drinking again'],
   parents: ['A bit at a time, three times a tour', 'The crowd likes you more after every match', 'your dad will die'],
-  business: ['The least of anybody', 'It does nothing for you. It’s the easy way to start', 'the school will tell everybody why']
+  business: ['The least of anybody', 'The ring school lets you train free between tours', 'the school will tell everybody why']
 };
 export const PLAN_TOP = 'You’ll owe this much by the end of the winter. If you can’t pay, you get one warning, and then it happens.';
 export const plan = (k) => [PLAN[k][0] + '.', PLAN[k][1] + '.', `If you can’t pay, ${PLAN[k][2]}.`];
