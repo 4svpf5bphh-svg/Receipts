@@ -138,7 +138,7 @@ export const BARN = {
   gate: { cost: 4, hit: 15, pop: 14, first: 0.72 },
   bale: { cost: 6, hit: 21, pop: 19, first: 0.58 }
 };
-export const THREE = { pair: 0.32, like: 0.07, deal: 0.7, save: 0.95, steal: 0.68, reach: 0.35,
+export const THREE = { body: 200, pair: 0.32, like: 0.07, deal: 0.7, save: 0.95, steal: 0.68, reach: 0.35,
   break: 0.17, edge: 0.13, tired: 6, noise: 12, rush: 0.11 };
 export const SCOUT = { over: 82, stars: 5, need: 3 };
 export const EVE = { leave: 0.18, page: 4 };

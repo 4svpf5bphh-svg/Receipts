@@ -11,7 +11,7 @@ function line(r) {
   const deal = choice ? (choice === 'sign' ? 'You signed' : 'You stayed') : offer ? 'Offered to ' + obj(offer) : 'No offer';
   const bout = best ? `${starText(best.stars)} against ${obj(best.against)}${best.third ? ' and ' + obj(best.third) : ''} at ${TOWNS[SHOWS[best.show - 1].town].n}` : 'No match';
   const [goal, what] = aim(r.aim);
-  return `<div class="goal${r.winner === 'you' ? ' yes' : ''}"><b>${N(r.winner)} won with ${r.nights}. You held it for ${r.mine}.</b>
+  return `<div class="goal${r.winner === 'you' ? ' yes' : ''}"><b>${N(r.winner)} won with ${r.nights}. You had ${r.mine} night${r.mine === 1 ? '' : 's'}.</b>
     <p>${esc(BURDENS[r.burden][0])} · ${esc(goal)}. ${esc(what)} ${r.got ? 'Yes' : 'No'}.</p>
     <p>${BIG.short} · ${deal}.</p><p class="small">${bout}</p></div>`;
 }

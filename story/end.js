@@ -22,7 +22,6 @@ export const HOME2 = {
   business: { paid: 'The girl from under your photograph has had her first match. She lost. She rings you up to tell you about it, and it takes her an hour.', late: 'There’s a new sign on the door of the school. It’s a carpet shop from Monday. Your photograph’s in the window, with a price on it.' }
 };
 export const scout = (best) => best >= 4 ? `The man from ${BIG.short} wrote for a long time, and underlined something.` : best >= 3 ? `The man from ${BIG.short} wrote your name down. He didn’t underline it.` : best > 0 ? `The man from ${BIG.short} had left his pencil in his coat.` : '';
-export const NEXT = 'There’s more of the year to come, and it isn’t built yet. Yours is saved here for when it is.';
 export const HOME3 = {
   family: { paid: 'Nell has put a deckchair by the front door. “You can come in,” she says. “I was waiting.”', late: 'Frankie has put the bank letters in your case. You’ll see them when you unpack.' },
   parents: { paid: 'You take your dad out in the chair. He asks for the long way back. There’s a poster of you at the bus stop.', late: 'The office has sent the bill up to the ward. Your dad asks if there’s anything he can sell.' },

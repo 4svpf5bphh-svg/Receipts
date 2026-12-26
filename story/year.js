@@ -1,7 +1,7 @@
 import { SCOUT, scores, SHOWS } from '../rules/table.js';
 import { notes, order } from '../rules/year.js';
 import { BIG } from './company.js';
-import { N, obj } from './people.js';
+import { N, obj, poss, cap } from './people.js';
 import { starText } from './after.js';
 
 export const YEAR_LEVEL = {
@@ -44,6 +44,10 @@ export const CHOICE = {
 };
 export function account(e) {
   const x = N(e.by);
+  if (e.k === 'fib' && e.about) {
+    const topic = { shoot: 'the finish', straight: 'the finish', agenda: 'what they wanted', bent: 'Teddy', buried: 'the booker', dig: 'the booker' };
+    return `${SHOWS[e.show - 1].date}. ${cap(poss(e.by))} story about ${obj(e.about)} and ${topic[e.what]} was a lie.`;
+  }
   const what = {
     fib: 'told you a lie', lied: 'promised to lie down and didn’t', stay: 'kept the promise to stay down',
     lie: 'lay down for you as promised', broke: 'promised to stay down and fought you instead',

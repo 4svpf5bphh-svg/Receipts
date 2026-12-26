@@ -21,7 +21,7 @@ export function effort(S, id) {
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
 export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more }) {
-  const loser = more.on || (winner === b.a ? b.b : b.a), big = SHOWS[S.show - 1].big ? 1.5 : 1;
+  const loser = b.third ? more.on : winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
   const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout, ...more };
   if (b.third) {
     res.third = b.third;

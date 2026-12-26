@@ -87,7 +87,7 @@ export function play(seed, kind, more = {}) {
   const r = () => ((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const K = KINDS[kind], random = kind === 'random';
   const burden = more.burden || ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
-  const S = newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
+  const S = more.resume || newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
   const trail = [];
   let asked = 0;
   for (let i = 0; S.stage !== 'end' || S.show < (more.shows || 6); i++) {

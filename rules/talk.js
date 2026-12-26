@@ -105,12 +105,13 @@ export function rumour(S, x) {
   r = { ...r };
   if (r.k === 'agenda') r.agenda = { ...S.people[r.who].agenda };
   if (x === 'silk' && chance(S, 0.5)) {
-    log(S, { k: 'fib', by: x });
+    if (r.k === 'hurt') return r;
     r.fib = 1;
     if (r.k === 'shoot') r.k = 'straight';
     else if (r.k === 'straight') r.k = 'shoot';
     else if (['buried', 'bent', 'dig'].includes(r.k)) r.who = pick(S, npcs(S).filter((o) => ![x, r.who, r.on].includes(o)));
     else if (r.k === 'agenda') r.agenda = { k: pick(S, ['draw', 'steal', 'belt'].filter((k) => k !== r.agenda.k)) };
+    log(S, { k: 'fib', by: x, about: r.who, what: r.k });
   }
   return r;
 }

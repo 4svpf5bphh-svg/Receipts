@@ -1,11 +1,11 @@
-import { accounts, order } from '../rules/year.js';
-import { EVE, scores } from '../rules/table.js';
+import { pages, order } from '../rules/year.js';
+import { scores } from '../rules/table.js';
 import { got } from '../rules/agendas.js';
 import { YEAR_LEVEL, MIDNIGHT, holder, verdict, notebook, lines, terms, offerLine, CHOICE, account, last } from '../story/year.js';
 import { BIG } from '../story/company.js';
 import { level } from '../story/copy.js';
 import { homeLine } from '../story/home.js';
-import { aim, BURDENS } from '../story/start.js';
+import { aim, aimSeen, BURDENS } from '../story/start.js';
 import { N } from '../story/people.js';
 import { btn, draw, head, mug, place, ps } from './ui.js';
 import { did, stages } from './play.js';
@@ -44,10 +44,11 @@ stages.homecoming = S => {
     ps([d], 'dim') + `<p class="lab">${BURDENS[S.burden][0]}</p>` + ps([homeLine(S)], 'say'), 'What went on behind your back');
 };
 stages.accounts = S => {
-  const all = accounts(S, 'you'), from = S.year.page * EVE.page, list = all.slice(from, from + EVE.page);
-  page('locker', 'The whole year', 'Who kept their word', list.length ? list.map(e =>
-    `<div class="receipt">${mug(e.by)}<p>${account(e)}</p></div>`).join('') : '<p>Nothing in the book.</p>',
-  from + list.length < all.length ? 'Turn the page' : 'Turn the light out');
+  const all = pages(S, 'you'), { aims, rows } = all[S.year.page];
+  const line = e => aims ? aimSeen(e, S.people[e].agenda) + (got(S, e) ? '. Got it.' : '. Missed it.') : account(e);
+  page('locker', aims ? 'Autumn' : 'The whole year', aims ? 'What they came for' : 'Who kept their word',
+    rows.map(e => `<div class="receipt">${mug(aims ? e : e.by)}<p>${line(e)}</p></div>`).join(''),
+    S.year.page + 1 < all.length ? 'Turn the page' : 'Turn the light out');
 };
 export function finishYear(S) {
   const [h, t] = YEAR_LEVEL[level(S)];

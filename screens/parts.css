@@ -90,6 +90,7 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .tags summary{cursor:pointer;color:var(--lamp);line-height:44px}
 .tags details p{margin-bottom:5px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:5px}
+.trio .mug{margin:auto;color:var(--bone);width:58px;height:66px;border:0}
 .trio b{display:block;font:700 16px/1.05 var(--n);overflow-wrap:anywhere;margin-top:5px}
 .table.standings p{padding:4px 0}
 .receipt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}

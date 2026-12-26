@@ -13,7 +13,10 @@ const fins = {
 };
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
-  if (scrapBeat(e)) return scrapBeat(e);
+  const scrap = scrapBeat(e);
+  if (scrap) return scrap;
+  if (S.match.kind === 'barn' && e.k === 'bled') return 'There’s blood on your forehead. Teddy checks your eyes.';
+  if (S.match.kind === 'barn' && e.k === 'myfin' && !S.fin && e.id === 'backslide') return fill('You hook both arms. Backslide. {X}’s shoulders are down.', { X: S.match.x });
   const x = S.match.x, own = e.k === 'myfin', mine = S.people.you.slots.fin;
   const f = (t) => fill(inKind(S, t, e.n).replace('{F}', () => finOf(S, own ? 'you' : x)).replace('{P}', PART[e.part]).replace('{him2}', WHO[x].him), { X: e.about || e.by || x, T: e.and }).replace(/^./, (c) => c.toUpperCase());
   const T = {
@@ -46,7 +49,7 @@ export function beat(S, e) {
     const hall = e.v === 'liked' ? LIKED[S.card.style] : e.v === 'seen' ? SEEN : null;
     return f(turn(MOVE[e.id].hit, nth)) + (hall ? ' ' + turn(hall, e.t || 0) : '');
   }
-  return f(turn(T, nth));
+  return f(turn(T, nth + (SCRAP[e.k] ? S.first >>> 0 : 0)));
 }
 export const cost = 'It’s a real fight if you get out. Win or lose, you’ll go back in the line for the belt';
 export const ready = 'It’s a real fight, and they’ve all heard what you’re like. It’s harder than last time';

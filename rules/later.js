@@ -41,7 +41,7 @@ export function tip(S) {
   let shoot = S.plans[who] === 'shoot';
   if (by === 'silk' && chance(S, 0.5)) {
     shoot = !shoot;
-    log(S, { k: 'fib', by });
+    log(S, { k: 'fib', by, about: who, what: shoot ? 'shoot' : 'straight' });
   }
   S.tip = { by, who, shoot };
 }

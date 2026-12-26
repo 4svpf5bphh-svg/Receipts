@@ -7,7 +7,7 @@ import { fond, receipt } from '../rules/state.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { and, cap, fill, N, num, obj } from './people.js';
 
-export const freeHand = 'Neither of you can be disqualified';
+export const freeHand = 'Nobody can be disqualified';
 export function visitor(S, b) {
   if (!S.people.apollo) return '';
   if (S.show === 16) return 'The booker pins up Apollo’s contract. At Halloway he loses. If he’s champion, whoever faces him is booked to take the belt.';

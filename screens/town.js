@@ -41,7 +41,7 @@ stages.town = (S) => {
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
-    S.show === YEAR && ['One fall for the belt. Tonight it changes hands on a count out or a disqualification too.'],
+    S.show === YEAR && ['One fall for the belt. Tonight it can change hands on a count out or disqualification too.'],
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
     boutOf(S, 'you').win === 'apollo' && [friends],
@@ -49,7 +49,7 @@ stages.town = (S) => {
     boutOf(S, 'you').third && [pact(S, boutOf(S, 'you'))],
     noBelt(S) && [noBelt(S)],
 
-    [REFS[S.card.ref].line + (['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
+    [REFS[S.card.ref].line + (['rope', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
 
     show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],

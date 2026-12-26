@@ -24,7 +24,7 @@ export function nightsNow(S, id) {
   return p.show && p.show < firstOf(S.show) ? 0 : p.nights - (p.before || 0);
 }
 const wins = (S, id) => tour(S).filter((r) => r.winner === id);
-const mine = (S, id) => tour(S).filter((r) => r.a === id || r.b === id);
+const mine = (S, id) => tour(S).filter((r) => r.a === id || r.b === id || r.third === id);
 // Did they get it? Every one of them can be answered from what happened, so that nobody has to take the game's word for it.
 export const TEST = {
   hold: (S, id) => nightsNow(S, id) >= 4,

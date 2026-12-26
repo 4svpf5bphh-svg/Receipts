@@ -6,7 +6,7 @@ export const AUTUMN = {
   clocksBack: stop({ office: 3, burn: 3 }, { body: 4 }),
   frostGlass: stop({ cash: -5, burn: -7 }, { body: -3, word: 3 }),
   bootsale: stop({ cash: 9 }, { over: 4, burn: 3 }),
-  flood: stop({ body: -4, word: 4 }, { burn: -5 }),
+  risingWater: stop({ body: -4, word: 4 }, { burn: -5 }),
   church: stop({ over: 3 }, { cash: 8, burn: 3 }),
   heater: stop({ office: 3 }, { burn: -6 }),
   rail: stop({ word: 4 }, { cash: 12 }, once(r => r.title && r.show === 6)),

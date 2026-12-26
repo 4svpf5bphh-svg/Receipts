@@ -7,6 +7,9 @@ import { noDQ, endings } from '../rules/match.js';
 import { options, together } from '../rules/scrap.js';
 import { BARN, SHOWS } from '../rules/table.js';
 import { total } from '../rules/debts.js';
+import { SCENES } from '../rules/scenes.js';
+import { AUTUMN_WORDS } from '../story/autumn.js';
+import { WORDS } from '../story/scenes.js';
 import { AUTUMN } from '../rules/autumn.js';
 import { fits } from '../rules/later.js';
 import { beat } from '../story/match.js';
@@ -52,6 +55,12 @@ test('six more halls, six new bills, and letters from home', () => {
     if (k === 'parents') assert.doesNotMatch(homeLine(q), /ward|asks your dad/);
   }
   assert.ok(Object.keys(AUTUMN).length >= 12);
+  for (const key of Object.keys(AUTUMN)) {
+    assert.equal(SCENES[key], AUTUMN[key]);
+    assert.equal(WORDS[key], AUTUMN_WORDS[key]);
+    assert.ok(!fits({ ...S, show: 9 }, {}, key));
+  }
+  assert.equal(SCENES.flood.tour, 2);
   assert.ok(fits(S, {}, 'marketDay'));
   assert.ok(!fits({ ...S, results: [] }, {}, 'marketDay'));
   assert.equal(remember({ ...S, results: [], log: [] }, 'vic'), '');
@@ -124,6 +133,12 @@ test('all three can pin, be pinned or save. One three ends it. An unpinned champ
     by.add(r.winner);
     on.add(r.on);
     assert.equal(m.log.filter(e => beat(q, e).includes('Three.')).length, 1);
+    m.log.forEach((e, i) => {
+      if (!['leg', 'kickFree', 'fallInThree'].includes(e.k)) return;
+      assert.equal(m.log[i - 1].k, 'onTop');
+      assert.match(beat(q, e), /^One\. Two\. /);
+      assert.doesNotMatch(beat(q, m.log[i - 1]), /One\.|Two\.|Three\./);
+    });
     for (const e of m.log.filter(e => e.k === 'leg')) {
       savedBy.add(e.by);
       assert.match(beat(q, e), /^One\. Two\. A hand on the leg/);

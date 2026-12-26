@@ -162,7 +162,7 @@ export function book(S) {
   S.bribe = null;
   return S.card;
 }
-export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === id);
+export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === id || b.third === id);
 // What sort of match somebody's in. If the belt's vacant, whoever's fighting for it does that one against one.
 export const kindOf = (S, id) => { const b = boutOf(S, id); return S.card.mine === 'triple' ? (b?.third ? 'triple' : null) : b?.title && S.card.falls ? 'falls' : (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
 export const rival = (b, id) => (b.a === id ? b.b : b.a);

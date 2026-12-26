@@ -37,7 +37,7 @@ export function options(S) {
   if (m.phase === 'rush') return [{ k: 'save', p: T.save }, { k: 'steal', p: T.steal }, { k: 'wait', p: T.reach }];
   if (m.phase === 'three') {
     const edge = (m.friend ? T.edge : m.together ? -T.edge : 0) + (m.stole ? T.rush : 0);
-    const pin = on => ({ k: on, p: clamp(fightOdds(S) + edge + (S.people[m.x].body - S.people[on].body) / 200, T.rush, T.save) });
+    const pin = on => ({ k: on, p: clamp(fightOdds(S) + edge + (S.people[m.x].body - S.people[on].body) / T.body, T.rush, T.save) });
     return [{ k: 'booked' }, pin(m.x), pin(m.third)];
   }
   return [];
@@ -60,9 +60,11 @@ function barn(S, o) {
 }
 
 // Keep the cover and the count separate. The same cover can go either way.
-function cover(S, by, on, save) {
-  add(S, 'onTop', { by, on });
-  if (save) return add(S, 'leg', { by: save });
+function cover(S, by, on, save, kick) {
+  const again = S.match.log.some(e => e.k === 'onTop' && e.by === by && e.on === on);
+  add(S, 'onTop', { by, on, again });
+  if (kick) return add(S, 'kickFree', { on });
+  if (save) return add(S, 'leg', { by: save, again: S.match.log.some(e => e.k === 'leg' && e.by === save) });
   add(S, 'fallInThree');
   const m = S.match, b = boutOf(S, m.id);
   const shooter = by !== b.win ? by : on !== b.lose && by === m.id ? by : undefined;
@@ -83,8 +85,7 @@ export function scrap(S, k) {
     } else {
       const saved = chance(S, o.p);
       if (k === 'save') change(S, id, 'body', -T.tired);
-      if (saved && k === 'wait') add(S, 'kickFree', { by: x, on: y });
-      else cover(S, x, y, saved ? id : null);
+      cover(S, x, y, saved && k === 'save' ? id : null, saved && k === 'wait');
     }
     if (!m.res) m.phase = 'three';
     return;

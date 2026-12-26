@@ -53,6 +53,14 @@ export function accounts(S, id) {
   }
   return list.sort((a, b) => a.show - b.show);
 }
+export function pages(S, id) {
+  const list = accounts(S, id), rest = seats(S).filter(x => x !== id);
+  const pages = [];
+  for (const rows of [list, rest]) {
+    for (let i = 0; i < rows.length; i += EVE.page) pages.push({ aims: rows === rest, rows: rows.slice(i, i + EVE.page) });
+  }
+  return pages;
+}
 export function close(S) {
   S.year = { winner: order(S)[0], offer: offer(S), page: 0 };
   S.stage = 'midnight';
@@ -67,7 +75,7 @@ export function turnPage(S, a, id) {
   }
   const next = { midnight: 'year', year: 'offer', offer: 'homecoming', answer: 'homecoming', homecoming: 'accounts', accounts: 'end' };
   if (a.do !== 'ok' || !next[S.stage]) throw new Error('Not now');
-  if (S.stage === 'accounts' && (y.page + 1) * EVE.page < accounts(S, id).length) {
+  if (S.stage === 'accounts' && y.page + 1 < pages(S, id).length) {
     y.page++;
     return;
   }
