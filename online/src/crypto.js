@@ -20,6 +20,12 @@ function bytesToBase64Url(bytes) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+function randomHex(byteCount) {
+  const bytes = new Uint8Array(byteCount);
+  crypto.getRandomValues(bytes);
+  return bytesToHex(bytes);
+}
+
 export function generateRoomCode() {
   const alphabetLen = ROOM_CODE_ALPHABET.length;
   const maxUnbiased = Math.floor(256 / alphabetLen) * alphabetLen;
@@ -37,9 +43,11 @@ export function generateRoomCode() {
 }
 
 export function generateSeed() {
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  return bytesToHex(bytes);
+  return randomHex(8);
+}
+
+export function generateRoll() {
+  return randomHex(8);
 }
 
 export function generateSeatKey() {
@@ -48,7 +56,28 @@ export function generateSeatKey() {
   return bytesToBase64Url(bytes);
 }
 
+export function generateRejoinCode() {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return bytesToBase64Url(bytes);
+}
+
 export async function sha256Hex(input) {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(input));
   return bytesToHex(new Uint8Array(digest));
+}
+
+// Constant-time string equality via SHA-256 digests so lengths never leak.
+export async function timingSafeStringEqual(a, b) {
+  const [digestA, digestB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(a)),
+    crypto.subtle.digest("SHA-256", encoder.encode(b)),
+  ]);
+  const bytesA = new Uint8Array(digestA);
+  const bytesB = new Uint8Array(digestB);
+  let diff = 0;
+  for (let i = 0; i < bytesA.length; i += 1) {
+    diff |= bytesA[i] ^ bytesB[i];
+  }
+  return diff === 0;
 }

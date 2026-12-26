@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local development with `npm run dev`.
+# Never commit .dev.vars or real passphrases.
+CREATE_PASSPHRASE=copper-cedar-lantern-42

@@ -1,113 +1,43 @@
-// Strict request parsing and input validation helpers.
-// All validation runs in the Worker before any D1 call so bad input costs 0 DB calls.
+// Strict input validation helpers run before any D1 call (0 DB calls on failure).
 
 import {
   BEARER_KEY_RE,
+  CLIENT_KEY_RE,
   DEFAULT_MAX_PLAYERS,
   DEFAULT_TURNS_LIMIT,
   DEFAULT_TURN_TTL_SECONDS,
-  MAX_BODY_BYTES,
   MAX_CHOICE_BYTES,
   MAX_CHOICE_DEPTH,
   MAX_NICKNAME_BYTES,
   MAX_NICKNAME_CHARS,
+  MAX_PASSPHRASE_BYTES,
   MAX_PLAYERS,
   MAX_TURNS,
   MAX_TURNS_LIMIT,
   MAX_TURN_TTL_SECONDS,
   MIN_PLAYERS,
   MIN_TURN_TTL_SECONDS,
+  REJOIN_CODE_RE,
   ROOM_CODE_RE,
 } from "./constants.js";
+import { fail } from "./http.js";
 
 const encoder = new TextEncoder();
-const decoder = new TextDecoder("utf-8", { fatal: true });
 
-// Reject ASCII control characters (0x00..0x1F and 0x7F).
-const CONTROL_CHAR_RE = /[\u0000-\u001F\u007F]/;
 const POSITIVE_INT_RE = /^[1-9]\d{0,5}$/;
 const NON_NEG_INT_RE = /^\d{1,6}$/;
+const SEAT_INT_RE = /^[1-6]$/;
 
-export function fail(status, error, message) {
-  return { ok: false, status, error, message };
-}
-
-export function isPlainObject(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-export async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
-  const contentType = request.headers.get("content-type") || "";
-  const mime = contentType.split(";")[0].trim().toLowerCase();
-  if (mime !== "application/json") {
-    return fail(415, "unsupported_media_type", "Content-Type must be application/json");
-  }
-
-  const contentLengthHeader = request.headers.get("content-length");
-  if (contentLengthHeader !== null) {
-    const declared = Number(contentLengthHeader);
-    if (!Number.isFinite(declared) || declared < 0) {
-      return fail(400, "invalid_content_length", "Invalid Content-Length header");
-    }
-    if (declared > maxBytes) {
-      return fail(413, "payload_too_large", `Request body exceeds ${maxBytes} bytes`);
-    }
-  }
-
-  if (!request.body) {
-    return fail(400, "invalid_json", "Request body is required");
-  }
-
-  const reader = request.body.getReader();
-  const chunks = [];
-  let total = 0;
-
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel();
-        return fail(413, "payload_too_large", `Request body exceeds ${maxBytes} bytes`);
-      }
-      chunks.push(value);
-    }
-  } catch {
-    return fail(400, "invalid_body", "Failed to read request body");
-  }
-
-  if (total === 0) {
-    return fail(400, "invalid_json", "Request body must not be empty");
-  }
-
-  const combined = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    combined.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  let text;
-  try {
-    text = decoder.decode(combined);
-  } catch {
-    return fail(400, "invalid_utf8", "Request body must be valid UTF-8");
-  }
-
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    return fail(400, "invalid_json", "Request body must be valid JSON");
-  }
-
-  if (!isPlainObject(parsed)) {
-    return fail(400, "invalid_body", "Request body must be a JSON object");
-  }
-
-  return { ok: true, value: parsed };
-}
+// Controls, format chars (bidi/zero-width/BOM/tags), separators, surrogates, private-use,
+// unassigned, invisible fillers, and non-VS16 variation selectors.
+const FORBIDDEN_NICK_CHAR_RE =
+  /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\u034F\u115F\u1160\u17B4\u17B5\u180E\u2800\u3164\uFE00-\uFE0E\uFFA0\u{E0100}-\u{E01EF}]/u;
+const NON_ASCII_SPACE_RE = /^\p{Zs}$/u;
+const EMOJI_JOIN_LEFT_RE = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F)$/u;
+const EMOJI_JOIN_RIGHT_RE = /^\p{Extended_Pictographic}$/u;
+const EMOJI_CHAR_RE = /^\p{Emoji}$/u;
+const COMBINING_MARK_RE = /^\p{M}$/u;
+const VISIBLE_CHAR_RE = /[\p{L}\p{N}\p{P}\p{S}]/u;
 
 export function rejectUnknownKeys(obj, allowedKeys) {
   const allowed = new Set(allowedKeys);
@@ -130,23 +60,64 @@ export function parseRoomCode(raw) {
   return { ok: true, value: normalized };
 }
 
+export function parseSeatNumber(raw) {
+  if (typeof raw !== "string" || !SEAT_INT_RE.test(raw)) {
+    return fail(
+      400,
+      "invalid_seat",
+      `seat must be an integer between 1 and ${MAX_PLAYERS}`
+    );
+  }
+  return { ok: true, value: Number(raw) };
+}
+
 export function parseNickname(raw) {
   if (typeof raw !== "string") {
     return fail(400, "invalid_nickname", "nickname must be a string");
   }
-  const trimmed = raw.trim();
-  const charLen = [...trimmed].length;
-  if (charLen < 1 || charLen > MAX_NICKNAME_CHARS) {
+  // Trim only ordinary ASCII spaces so invisible/format/non-ASCII spaces are rejected.
+  const trimmed = raw.replace(/^ +| +$/g, "");
+  const cps = [...trimmed];
+  if (cps.length < 1 || cps.length > MAX_NICKNAME_CHARS) {
     return fail(
       400,
       "invalid_nickname",
       `nickname must be 1 to ${MAX_NICKNAME_CHARS} characters`
     );
   }
-  if (CONTROL_CHAR_RE.test(trimmed)) {
-    return fail(400, "invalid_nickname", "nickname must not contain control characters");
+  if (COMBINING_MARK_RE.test(cps[0]) || !VISIBLE_CHAR_RE.test(trimmed)) {
+    return fail(400, "invalid_nickname", "nickname must contain visible characters");
   }
-  if (encoder.encode(trimmed).byteLength > MAX_NICKNAME_BYTES) {
+  for (let i = 0; i < cps.length; i += 1) {
+    const ch = cps[i];
+    if (ch === "\u200D") {
+      // Allow ZWJ only when joining two emoji code points.
+      const validJoin =
+        i > 0 &&
+        i + 1 < cps.length &&
+        EMOJI_JOIN_LEFT_RE.test(cps[i - 1]) &&
+        EMOJI_JOIN_RIGHT_RE.test(cps[i + 1]);
+      if (!validJoin) {
+        return fail(400, "invalid_nickname", "nickname contains an invisible joiner");
+      }
+      continue;
+    }
+    if (ch === "\uFE0F") {
+      if (i === 0 || !EMOJI_CHAR_RE.test(cps[i - 1])) {
+        return fail(400, "invalid_nickname", "nickname contains a stray variation selector");
+      }
+      continue;
+    }
+    if (FORBIDDEN_NICK_CHAR_RE.test(ch) || (NON_ASCII_SPACE_RE.test(ch) && ch !== " ")) {
+      return fail(
+        400,
+        "invalid_nickname",
+        "nickname must not contain control, invisible, or direction-changing characters"
+      );
+    }
+  }
+  const normalized = trimmed.normalize("NFC");
+  if (encoder.encode(normalized).byteLength > MAX_NICKNAME_BYTES) {
     return fail(
       400,
       "invalid_nickname",
@@ -155,17 +126,12 @@ export function parseNickname(raw) {
   }
   return {
     ok: true,
-    value: {
-      nickname: trimmed,
-      nicknameNorm: trimmed.toLowerCase(),
-    },
+    value: { nickname: normalized, nicknameNorm: normalized.toLowerCase() },
   };
 }
 
 export function parseMaxPlayers(raw) {
-  if (raw === undefined) {
-    return { ok: true, value: DEFAULT_MAX_PLAYERS };
-  }
+  if (raw === undefined) return { ok: true, value: DEFAULT_MAX_PLAYERS };
   if (!Number.isInteger(raw) || raw < MIN_PLAYERS || raw > MAX_PLAYERS) {
     return fail(
       400,
@@ -177,19 +143,42 @@ export function parseMaxPlayers(raw) {
 }
 
 export function parseTurnTtlSeconds(raw) {
-  if (raw === undefined) {
-    return { ok: true, value: DEFAULT_TURN_TTL_SECONDS };
-  }
-  if (
-    !Number.isInteger(raw) ||
-    raw < MIN_TURN_TTL_SECONDS ||
-    raw > MAX_TURN_TTL_SECONDS
-  ) {
+  if (raw === undefined) return { ok: true, value: DEFAULT_TURN_TTL_SECONDS };
+  if (!Number.isInteger(raw) || raw < MIN_TURN_TTL_SECONDS || raw > MAX_TURN_TTL_SECONDS) {
     return fail(
       400,
       "invalid_turn_ttl",
       `turn_ttl_seconds must be an integer between ${MIN_TURN_TTL_SECONDS} and ${MAX_TURN_TTL_SECONDS}`
     );
+  }
+  return { ok: true, value: raw };
+}
+
+export function parsePassphrase(raw) {
+  if (typeof raw !== "string" || raw.length === 0) {
+    return fail(401, "missing_passphrase", "passphrase is required to create a room");
+  }
+  if (encoder.encode(raw).byteLength > MAX_PASSPHRASE_BYTES) {
+    return fail(401, "invalid_passphrase", "Invalid room creation passphrase");
+  }
+  return { ok: true, value: raw };
+}
+
+export function parseOptionalClientKey(raw) {
+  if (raw === undefined) return { ok: true, value: null };
+  if (typeof raw !== "string" || !CLIENT_KEY_RE.test(raw)) {
+    return fail(
+      400,
+      "invalid_key_format",
+      "key must be 43 base64url characters (32 random bytes)"
+    );
+  }
+  return { ok: true, value: raw };
+}
+
+export function parseRejoinCode(raw) {
+  if (typeof raw !== "string" || !REJOIN_CODE_RE.test(raw)) {
+    return fail(400, "invalid_rejoin_code", "rejoin_code format is invalid");
   }
   return { ok: true, value: raw };
 }
@@ -211,23 +200,18 @@ export function parseTurnsQuery(searchParams) {
       return fail(400, "invalid_query", `Unsupported query parameter: ${key}`);
     }
   }
-
   let after = 0;
   if (searchParams.has("after")) {
     const rawAfter = searchParams.get("after");
-    if (!NON_NEG_INT_RE.test(rawAfter)) {
-      return fail(400, "invalid_query", "after must be a non-negative integer");
+    if (!NON_NEG_INT_RE.test(rawAfter) || Number(rawAfter) > MAX_TURNS) {
+      return fail(400, "invalid_query", `after must be an integer between 0 and ${MAX_TURNS}`);
     }
     after = Number(rawAfter);
-    if (!Number.isInteger(after) || after < 0 || after > MAX_TURNS) {
-      return fail(400, "invalid_query", `after must be between 0 and ${MAX_TURNS}`);
-    }
   }
-
   let limit = DEFAULT_TURNS_LIMIT;
   if (searchParams.has("limit")) {
     const rawLimit = searchParams.get("limit");
-    if (!POSITIVE_INT_RE.test(rawLimit)) {
+    if (!POSITIVE_INT_RE.test(rawLimit) || Number(rawLimit) > MAX_TURNS_LIMIT) {
       return fail(
         400,
         "invalid_query",
@@ -235,26 +219,24 @@ export function parseTurnsQuery(searchParams) {
       );
     }
     limit = Number(rawLimit);
-    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_TURNS_LIMIT) {
-      return fail(
-        400,
-        "invalid_query",
-        `limit must be an integer between 1 and ${MAX_TURNS_LIMIT}`
-      );
-    }
   }
-
   return { ok: true, value: { after, limit } };
 }
 
-function exceedsMaxDepth(value, maxDepth) {
-  // Iterative depth check avoids stack overflow on malicious inputs.
-  const stack = [{ node: value, depth: 0 }];
+function inspectChoiceTree(root, maxDepth) {
+  const stack = [{ node: root, depth: 0 }];
   while (stack.length > 0) {
     const { node, depth } = stack.pop();
+    if (typeof node === "number" && !Number.isFinite(node)) {
+      return fail(400, "invalid_choice", "choice must not contain non-finite numbers");
+    }
     if (node !== null && typeof node === "object") {
       if (depth >= maxDepth) {
-        return true;
+        return fail(
+          400,
+          "choice_too_deep",
+          `choice nesting depth must not exceed ${maxDepth}`
+        );
       }
       if (Array.isArray(node)) {
         for (let i = 0; i < node.length; i += 1) {
@@ -267,20 +249,16 @@ function exceedsMaxDepth(value, maxDepth) {
       }
     }
   }
-  return false;
+  return { ok: true };
 }
 
 export function parseChoice(raw) {
   if (raw === undefined || raw === null) {
     return fail(400, "invalid_choice", "choice is required and must not be null");
   }
-  if (exceedsMaxDepth(raw, MAX_CHOICE_DEPTH)) {
-    return fail(
-      400,
-      "choice_too_deep",
-      `choice nesting depth must not exceed ${MAX_CHOICE_DEPTH}`
-    );
-  }
+  const treeCheck = inspectChoiceTree(raw, MAX_CHOICE_DEPTH);
+  if (!treeCheck.ok) return treeCheck;
+
   const serialized = JSON.stringify(raw);
   if (typeof serialized !== "string") {
     return fail(400, "invalid_choice", "choice must be JSON-serializable");
