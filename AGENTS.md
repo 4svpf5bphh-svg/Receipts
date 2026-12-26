@@ -8,6 +8,13 @@ Read `HANDOVER.md`, then `spec/1-rules.md`.
 - Every change to the game goes through `act()`. The rules never look at the screen, and never use `Math.random`.
 - Run `npm test` and `node tools/ui.js 1` before you push. Keep `HANDOVER.md` true.
 
+## Keep GitHub up to date
+The owner's rule, for every builder. Usage can run out without warning, and another account has to be able to carry on from GitHub alone.
+- Make your branch and push it before you build anything.
+- Commit and push after every finished section, with the tests passing. On a long section, push at least every half an hour. If it's half done, say so in the commit message.
+- Keep a short list at the top of `HANDOVER.md`: what's finished, half done and not started, and what to do next. Update it with every push.
+- Work that's only on your machine doesn't count as done. If you're running low, stop building, push, and bring the list up to date.
+
 ## How it's written
 - British spelling. Short, dry and exact. The narrator never lies.
 - The joke stands next to the dark thing, never on top of it. Pills and drink are written straight: no jokes, and no amounts.
