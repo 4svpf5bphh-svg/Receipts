@@ -27,7 +27,7 @@ export function mic(S) {
 export function ref(S) {
   place('locker');
   const r = S.card.ref, poor = r === 'teddy' && S.people.you.cash < 15;
-  draw(back('Everybody', 'home') + face(r, `<h3>${WHO[r].full}</h3><p>${REFS[r].line}</p><p class="dim small">${['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? freeHand : REFS[r].eye}</p>`) +
+  draw(back('Everybody', 'home') + face(r, `<h3>${WHO[r].full}</h3><p>${REFS[r].line}</p><p class="dim small">${['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? freeHand : REFS[r].eye}</p>`) +
     (S.bribe === 'you' ? '<p class="say">Teddy winks at you. He uses both eyes.</p>' : `<div class="list">${row('k', ...refLabel[r], '', { off: !S.time || poor })}</div>`) + (S.time ? '' : none), { home, k: () => did({ do: 'ref' }) });
 }
 export function cupboard(S) {

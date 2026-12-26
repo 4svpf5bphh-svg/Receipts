@@ -31,6 +31,7 @@ export function approach(S, id) {
   if (day >= 3 && tourOf(S.show) > 1 && !p.turnAsked && !p.turned && closest(S, id) && chance(S, 0.6)) return { who: 'office', k: p.side === 'heel' ? 'turnface' : 'turnheel', x: closest(S, id) };
   if (tourOf(S.show) > 1 && !p.card && wanted(S, id) && chance(S, 0.7)) return { who: 'norris', k: 'card' };
   const x = rival(b, id), list = [];
+  if (S.card.mine === 'quit') return null;
   const like = (o) => S.like[o][id];
   if (!b.contract && b.win === id && !b.title && S.plans[x] === 'job') list.push([{ who: x, k: 'letme', n: 25 }, S.people[x].agenda.k === 'steal' ? 4 : 1.2]);
   if (b.title && b.lose === id && S.champ === id) list.push([{ who: x, k: 'easy' }, 4]);

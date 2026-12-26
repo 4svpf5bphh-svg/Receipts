@@ -1,4 +1,6 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
+import { holds } from '../rules/quit.js';
+import { fightOdds } from '../rules/endings.js';
 import { options } from '../rules/scrap.js';
 import { act, newGame, offers } from '../rules/flow.js';
 import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
@@ -141,6 +143,11 @@ export function play(seed, kind, more = {}) {
       if (m.phase === 'over') return { do: 'ok' };
       // Nights that aren't like the others. more.kinds says how to go about them.
       const how = more.kinds || {};
+      if (holds(S).length) {
+        const k = m.phase === 'ask' ? m.booked === 'win' ? 'ask' : !K.honest && m.title && fightOdds(S) > 0.4 ? 'force' : p.body > 65 ? 'silent' : 'say'
+          : m.phase === 'refused' ? K.honest ? 'stop' : 'hurt' : p.body > 70 ? 'endure' : 'turn';
+        return { do: 'round', k: random ? rnd(r, holds(S)) : k };
+      }
       const opts = options(S);
       if (opts.length) {
         const k = m.phase === 'yard' ? (how.barn === 'in' || (!how.barn && (p.body < 55 || m.spent.length)) ? 'in' : opts[1].k)

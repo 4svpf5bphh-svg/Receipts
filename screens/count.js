@@ -30,7 +30,7 @@ export async function count(S, top, from, sure) {
       snd.amb('ring', bits[i] === 'One' ? 0.35 : bits[i] === 'Two' ? 0.5 : 0.25);
       if (word) last = bits[i];
       // The wait after two is the same length whatever's coming.
-      await pause(!word ? 400 + Math.min(1200, t.length * 18) : last === 'Two' && !sure ? 900 + Math.random() * 600 : last === 'Three' ? 900 : 750);
+      await pause(t.endsWith('Do you quit?”') ? 900 + Math.random() * 600 : !word ? 400 + Math.min(1200, t.length * 18) : last === 'Two' && !sure ? 900 + Math.random() * 600 : last === 'Three' ? 900 : 750);
       if (G.S !== S) return;
       if (!word && !out) call('');
     }

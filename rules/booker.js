@@ -1,5 +1,6 @@
 // Who's on the card, who's next in line, and who's meant to win. The booker goes by the crowd, by his own opinion, and by who has been talking to him.
 import { chance, clamp, roll } from './dice.js';
+import { enemy } from './quit.js';
 import { field } from './chase.js';
 import { CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
@@ -129,6 +130,12 @@ export function book(S) {
     take('you');
     take(x);
     pairs.push(['you', x]);
+  }
+  if (show.mine === 'quit' && free.includes(PLAYER) && free.length > 1) {
+    const x = enemy(S, PLAYER, free);
+    take(PLAYER);
+    take(x);
+    pairs.push([PLAYER, x]);
   }
   if (S.feud) {
     const a = [S.feud.a, S.feud.b].find((x) => free.includes(x));

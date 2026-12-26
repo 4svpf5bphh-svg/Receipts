@@ -37,7 +37,7 @@ export function offers(S, x, id = 'you') {
     const n = willing(S, x, id);
     business.push({ k: 'help', odds: n >= 0.75 ? 'yes' : n >= 0.45 ? 'maybe' : n ? 'doubt' : 'no', hot: n >= 0.45 });
   }
-  if (mine && !b.third && !settled(S, b)) {
+  if (S.card.mine !== 'quit' && mine && !b.third && !settled(S, b)) {
     if (b.lose === 'you') {
       if (!b.contract && !promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });

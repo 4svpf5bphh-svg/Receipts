@@ -1,4 +1,6 @@
 // The match. Two rounds of what to show them, and then somebody has to lie down.
+import { holds } from '../rules/quit.js';
+import { holdLabel, holdTitle } from '../story/quit.js';
 import { options } from '../rules/scrap.js';
 import { heading, pact, scrapLabel } from '../story/scrap.js';
 import { board, SPOT } from '../story/falls.js';
@@ -75,13 +77,13 @@ function walkOut(S) {
   });
 }
 // What gets shouted when it's over.
-const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'count' ? 'Ten!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!'; };
+const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'quit' ? 'I quit!' : r.how === 'count' ? 'Ten!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!'; };
 // If that was the end of it, nobody's told how it came out until it's been counted.
 async function act(S, a) {
   const from = S.match.log.length, before = bars(S), sure = ['stay', 'bleed', 'take', 'refuse', 'give'].includes(a.k);
   play(a);
   if (G.S.match.phase !== 'over') {
-    if (S.match.phase === 'rush' || G.S.match.pins?.length > S.match.pins?.length) await count(G.S, before, from, false);
+    if (G.S.match.phase === 'refused' || S.match.phase === 'rush' || G.S.match.pins?.length > S.match.pins?.length) await count(G.S, before, from, false);
     return go();
   }
   await count(G.S, before, from, sure);
@@ -110,7 +112,7 @@ stages.match = (S) => {
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
   const opts = options(S);
-  const choice = opts.length && `<h3>${heading(m)}</h3><div class="list">${opts.map(o => row('m', ...scrapLabel(S, o), o.k)).join('')}</div>`;
+  const choice = holds(S).length ? `<h3>${holdTitle(m)}</h3><div class="list">${holds(S).map(k => row('m', ...holdLabel(S, k), k)).join('')}</div>` : opts.length && `<h3>${heading(m)}</h3><div class="list">${opts.map(o => row('m', ...scrapLabel(S, o), o.k)).join('')}</div>`;
   draw(bars(S) + beats + (choice || (over ? end : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
     m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });

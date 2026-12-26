@@ -30,8 +30,8 @@ export const SHOWS = [
   { town: 'lakes', date: 'Friday 20 July', style: 'air', ref: 'dot' },
   { town: 'fallow', date: 'Saturday 21 July', style: 'ground', ref: 'norris' },
   { town: 'halloway', date: 'Friday 27 July', falls: true, style: 'power', ref: 'norris', scout: true, big: true },
-  { town: 'lakes', date: 'Friday 23 November', style: 'air', ref: 'dot' },
-  { town: 'fork', date: 'Saturday 24 November', style: 'power', ref: 'teddy', mine: 'barn' },
+  { town: 'lakes', date: 'Friday 23 November', style: 'air', ref: 'norris' },
+  { town: 'fork', date: 'Saturday 24 November', style: 'power', ref: 'dot', mine: 'quit', scout: true },
   { town: 'calder', date: 'Tuesday 27 November', style: 'dirty', ref: 'teddy', scout: true },
   { town: 'fallow', date: 'Friday 30 November', style: 'ground', ref: 'dot' },
   { town: 'kettle', date: 'Saturday 1 December', style: 'ground', ref: 'norris', mine: 'triple', snow: true },
@@ -145,4 +145,8 @@ export const EVE = { leave: 0.18, page: 4 };
 export const CHASE = {
   stale: 4, complaint: 9, press: 0.27, shot: 42, second: 12, catch: 0.75,
   refused: 28, collect: 14, hold: 1.1
+};
+export const QUIT = {
+  endure: { body: -12, over: 4, noise: 23 }, turn: { body: -6, over: 1, noise: 16 }, crawl: { body: 2, over: -3, noise: 8 },
+  say: -19, word: 8, cost: -28, lasting: 0.45, hurt: -21, flat: 20, refuse: 0.65, hate: 0.4, fight: -10, office: 6
 };

@@ -17,10 +17,10 @@ export function visitor(S, b) {
   return '';
 }
 export const friends = 'Alone against Apollo you’ve a four per cent chance in a fight. Ask two friends under Talk Business. Each costs a favour.';
-export const KIND = { barn: 'Barn fight', triple: 'Triple threat', anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
-export const POSTED = { barn: KIND.barn, triple: KIND.triple, anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
+export const KIND = { quit: 'I Quit', barn: 'Barn fight', triple: 'Triple threat', anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
+export const POSTED = { quit: KIND.quit, barn: KIND.barn, triple: KIND.triple, anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
 // What it says across the top of the poster, and how you'd put it to somebody.
-const BILLED = { barn: [KIND.barn, ', in a barn fight'], triple: [KIND.triple, ', in a triple threat'], anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
+const BILLED = { quit: [KIND.quit, ', in an I Quit match'], barn: [KIND.barn, ', in a barn fight'], triple: [KIND.triple, ', in a triple threat'], anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
 export function billing(S, id) {
   const b = boutOf(S, id);
   return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : kindOf(S, id)] || ['', ''];
@@ -37,6 +37,7 @@ export function noBelt(S) {
 export function rules(S) {
   const b = boutOf(S, 'you'), k = kindOf(S, 'you');
   if (!b || !k) return '';
+  if (k === 'quit') return 'No pins, count out or disqualification. Say “I quit” into the microphone or Dot stops it when you can’t answer.';
   if (k === 'barn') return 'Come as you are. Fight anywhere. Pin in the ring only. No count out or disqualification.';
   if (k === 'triple') return 'All three at once. First pin wins. Anyone can break it up. No count out or disqualification.';
   if (k === 'anywhere') return 'One pin, anywhere in the market. Teddy follows you. No count out and no disqualification.';

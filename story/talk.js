@@ -46,14 +46,18 @@ export function label(S, x, o) {
 export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
 
 const says = (x, kind, r) => turn(bench[x][kind], r);
-export const hello = (S, x) => remember(S, x) || says(x, 'hello', (S.met[x] || 0) + S.show + x.length);
+export function hello(S, x) {
+  const r = S.results.find(r => r.kind === 'quit' && [r.a, r.b].includes(x));
+  if (r && S.show === r.show + 1) return r.how === 'stop' ? '“Do you quit?” says ' + obj(x) + '. Neither of you answers.' : '“I quit,” says ' + obj(x) + '. “That’s what went out over the loudspeaker.”';
+  return remember(S, x) || says(x, 'hello', (S.met[x] || 0) + S.show + x.length);
+}
 // How they feel about you, in words. The number's never shown.
 export function regard(S, x) {
   const n = S.like[x].you;
   return n >= 4 ? 'Would walk through a wall for you' : n >= 2 ? 'Likes you' : n >= 1 ? 'Thinks you’re all right' : n > -1 ? 'Hasn’t made up {his} mind about you' : n > -3 ? 'Doesn’t trust you' : 'Can’t stand you';
 }
 export const WHY = {
-  buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
+  quit: 'you made {him} say “I quit”', buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
   favour: 'you wouldn’t pay {him} back a favour', road: 'of what happened on the road', court: 'of what you said in court', told: 'you told on {him}', money: 'of money', tale: 'you told {him} something that wasn’t true', tales: 'of what you’ve been saying about {him}', turn: 'you turned on {him}, in front of everybody', royal: 'you did {him} out of the battle royal', walk: 'you walked out on {him}'
 };
 export function between(S, x) {
@@ -80,7 +84,7 @@ export function rumourText(S, x, r) {
   if (!r) return null;
   return {
     shoot: `${W} isn’t lying down for anybody tonight`, straight: `${W}’s going to do as ${WHO[w].he}’s told tonight`,
-    buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
+    quit: 'you made {him} say “I quit”', buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
     hurt: `${W}’s hiding a bad ${part[r.part]}`, agenda: r.agenda && aimSeen(w, r.agenda)
   }[r.k];
 }

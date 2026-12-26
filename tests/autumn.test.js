@@ -17,8 +17,8 @@ import { homeLine } from '../story/home.js';
 import { remember } from '../story/autumn.js';
 
 const saved = {};
-play(1, 'climber', { shows: 24, each(S) {
-  if ([19, 20, 23].includes(S.show) && S.stage === 'town') saved[S.show] = structuredClone(S);
+for (let seed = 1; seed <= 12 && Object.keys(saved).length < 3; seed++) play(seed, 'climber', { shows: 24, each(S) {
+  if ([19, 20, 23].includes(S.show) && S.stage === 'town') saved[S.show] ??= structuredClone(S);
 } });
 function start(show, champ) {
   const S = structuredClone(saved[show]);
@@ -27,6 +27,8 @@ function start(show, champ) {
     S.people[champ].marks.said = null;
     book(S);
   }
+  // The saved match still uses the old card and referee.
+  if (show === 20) Object.assign(S.card, { mine: 'barn', ref: 'teddy', scout: false });
   S.asks = null;
   act(S, { do: 'in' });
   return S;

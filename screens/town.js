@@ -1,5 +1,6 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
 import { due as receipts, raceCard } from '../story/chase.js';
+import { quarrel } from '../story/quit.js';
 import { booked, pact, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
 import { YEAR, SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
@@ -48,13 +49,14 @@ stages.town = (S) => {
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
     boutOf(S, 'you').win === 'apollo' && [friends],
+    kindOf(S, 'you') === 'quit' && [quarrel(S, rival(boutOf(S, 'you'), 'you'))],
     rules(S) && [rules(S)],
     boutOf(S, 'you').third && [pact(S, boutOf(S, 'you'))],
     noBelt(S) && [noBelt(S)],
 
     [REFS[S.card.ref].line + (['rope', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
 
-    show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
+    S.card.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],
     S.card.falls && !boutOf(S, 'you').title && ['The main event’s the best of three falls. Two pins for the belt.'],
     S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets away, so it’s whoever’s got more left.' : 'The main event’s in the cage. You can win it by climbing out.'],

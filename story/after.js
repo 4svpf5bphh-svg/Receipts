@@ -23,6 +23,7 @@ export function result(S, r) {
 }
 function report(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
+  if (r.kind === 'quit') return r.how === 'stop' ? `${N(r.loser)} couldn’t answer. Dot stopped it. ${W} won.` : `“I quit,” ${r.loser === 'you' ? 'you said' : 'said ' + l}. ${W} won.`;
   if (kindResult(r)) return kindResult(r) + (r.loser === 'apollo' && r.hands?.length ? apolloSays(S, r) : '');
   if (r.how === 'count') return `${N(r.loser)} ${was(r.loser)} counted out. ${W} ${mine ? 'finish' : 'finishes'} the year with the belt.`;
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
@@ -67,6 +68,7 @@ const ENDED = {
 };
 export function review(S, r) {
   if (r.how === 'count') return 'The Courier counted along with Norris. They agreed.';
+  if (r.kind === 'quit') return r.how === 'stop' ? 'The Courier has left a space for the answer.' : 'The Courier got both words down.';
   if (r.third) return ENDED.triple[0];
   if (r.late) return 'The Courier says your shoulder came up at three and a bit.';
   if (r.dethroned) return '“The doctor agreed with Dot,” says the Courier. “That didn’t get the belt back.”';

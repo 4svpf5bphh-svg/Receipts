@@ -3,6 +3,8 @@ import { boutOf, rival, tagNight } from './booker.js';
 
 export function mend(S) {
   const m = S.match;
+  if (S.show === 20 && S.card?.mine === 'barn' && S.stage !== 'match' && !S.results.some(r => r.show === 20))
+    Object.assign(S.card, { mine: 'quit', ref: 'dot', scout: true });
   if (S.people.apollo && !S.people.apollo.loan) S.people.apollo.loan = 15;
   if (m?.kind === 'tag' && m.phase === 'two') {
     const tag = m.log.findIndex(e => e.k === 'tag');

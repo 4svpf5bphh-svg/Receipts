@@ -1,4 +1,5 @@
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
+import { quit } from './quit.js';
 import { collect } from './chase.js';
 import { scramble, scrap } from './scrap.js';
 import { chance, clamp, pick, weighted } from './dice.js';
@@ -45,7 +46,11 @@ export function startMatch(S, id) {
     wrestleHurt(S, b.third);
     Object.assign(m, { third: b.third, win: b.win, lose: b.lose });
   }
-  if (b.third || m.kind === 'barn') add(S, m.kind + 'Bell');
+  if (m.kind === 'quit') {
+    m.phase = 'arm';
+    m.owed = !!receipt(S, x, id);
+    add(S, 'quitBell');
+  } else if (b.third || m.kind === 'barn') add(S, m.kind + 'Bell');
   else if (m.kind !== 'tag') ring(S, id);
   const paid = collect(S, b);
   if (paid) {
@@ -137,7 +142,7 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
-export const noDQ = S => caged(S) || ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind);
+export const noDQ = S => caged(S) || ['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind);
 export const caged = (S) => shut(S, S.match.title);
 // The referee's looking, or he isn't.
 function caught(S, dq) {
@@ -203,6 +208,7 @@ export function hurtMe(S, part) {
 }
 export function round(S, k, id) {
   const m = S.match, x = m.x;
+  if (m.kind === 'quit') return quit(S, k);
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
   if (m.phase === 'answer') return answer(S, k);
   if (k === 'receipt') {

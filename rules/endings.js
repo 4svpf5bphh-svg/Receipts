@@ -21,6 +21,7 @@ export const SEES = { norris: 1, dot: 0.8, teddy: 0.4 };
 // What you can do at the end. Each one says what it would mean, and the odds if it turns into a fight.
 export function endings(S, id = 'you') {
   const m = S.match, p = S.people[id], champ = m.title && S.champ === id;
+  if (m.kind === 'quit') return [];
   if (m.phase === 'gift') return [{ k: 'take' }, { k: 'refuse' }];
   if (m.phase === 'cover')
     return [{ k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(m.x !== 'apollo' && (!m.title || promised(S, id, m.x, 'lie')) ? [{ k: 'give' }] : [])];
