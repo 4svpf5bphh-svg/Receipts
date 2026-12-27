@@ -5,7 +5,7 @@ import { grantOdds } from './apollo.js';
 import { BASICS, MOVES, SLOTS } from './moves.js';
 import { climbOdds, roofless, shut, weight } from './special.js';
 import { contest, usedChair } from './office.js';
-import { T, YEAR, OFFICE } from './table.js';
+import { T, YEAR, OFFICE, DIRT } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { dashOdds } from './rope.js';
 import { handOdds } from './tag.js';
@@ -22,7 +22,7 @@ export function fightOdds(S, extra = 0) {
   return x === 'apollo' && S.match.booked === 'lose' ? grantOdds(S.match, p) : p;
 }
 // How often each of them would see a chair.
-export const SEES = { norris: 1, dot: 0.8, teddy: 0.4 };
+const SEES = DIRT.chair;
 // What you can do at the end. Each one says what it would mean, and the odds if it turns into a fight.
 export function endings(S, id = 'you') {
   const m = S.match, p = S.people[id], champ = m.title && S.champ === id;

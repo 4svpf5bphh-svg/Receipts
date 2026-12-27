@@ -1,3 +1,5 @@
+import { caughtLabel } from './referee.js';
+import { noDQ } from '../rules/referee.js';
 import { finishLine, trickLabels } from './tricks.js';
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
 import { collected } from './chase.js';
@@ -77,7 +79,9 @@ export const ending = {
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit {him} with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
 // The words on the button, and what it says above them. Some matches have their own.
-export const endingText = (S, k) => k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
+export const endingText = (S, k) => k === 'coins' && !noDQ(S) && S.bribe !== S.match.id
+  ? [ending.coins[0], caughtLabel(S, k) + '. Risk court']
+  : k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
   : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : trickLabels[k] || kindEnding(S, k) || ending[k];
 export const askText = (S) => (ASK[S.match.kind] || ask)[S.match.phase];
 const ask = {

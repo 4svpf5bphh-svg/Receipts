@@ -1,13 +1,13 @@
 import { attempt, tonightOnly } from './tricks.js';
 // Somebody's underneath, and it's up to you. What each of the things that you could do about it comes to.
-import { eye } from './guest.js';
+import { noDQ, sight } from './referee.js';
 import { chance } from './dice.js';
-import { fightOdds, SEES } from './endings.js';
-import { add, noDQ, end, hurtMe } from './match.js';
+import { fightOdds } from './endings.js';
+import { add, end, hurtMe } from './match.js';
 import { climbOdds } from './special.js';
 import { dash, ROPED } from './rope.js';
 import { handOver, trust, walkOut } from './tag.js';
-import { tourOf, DIRT, CAGE, COUNT } from './table.js';
+import { tourOf, CAGE, COUNT } from './table.js';
 import { accuse, both, change, log, oweFavour, promised, warm } from './state.js';
 
 export function last(S, k, id) {
@@ -115,7 +115,7 @@ export function last(S, k, id) {
   }
   if (k === 'dq') {
     p.marks.chair = tourOf(S.show);
-    if (chance(S, m.title && S.card.guest ? eye(S) : SEES[S.card.ref])) {
+    if (chance(S, sight(S, k, true))) {
       add(S, 'thrown');
       m.meter -= 8;
       return end(S, { winner: x, how: 'dq', shooter: id, chair: true });
@@ -127,7 +127,7 @@ export function last(S, k, id) {
   if (k === 'coins') {
     delete p.items.coins;
     add(S, 'coins');
-    if (!noDQ(S) && S.bribe !== id && chance(S, m.title && S.card.guest ? eye(S) : DIRT.coins[S.card.ref])) {
+    if (!noDQ(S) && S.bribe !== id && chance(S, sight(S, k, true))) {
       accuse(S, id, 'coins', x, 2);
       add(S, 'caught');
       return end(S, { winner: x, how: 'dq', shooter: id });

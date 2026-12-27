@@ -3,6 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from '../tools/bots.js';
 import { kit } from '../rules/match.js';
+import { act } from '../rules/flow.js';
+import { roll } from '../rules/dice.js';
+import { sight } from '../rules/referee.js';
+import { caughtLabel, earlyFinish } from '../story/referee.js';
 import { BASICS, first, MOVES, SLOTS } from '../rules/moves.js';
 import { OPENINGS } from '../rules/openings.js';
 import { beat } from '../story/match.js';
@@ -69,4 +73,26 @@ test('Holding the belt in one tour doesn’t count against anybody in the next',
     done++;
   } });
   assert.ok(done > 3);
+});
+
+test('the Bare Corner shows exactly the chance Teddy uses, and the log names what he saw', () => {
+  let start;
+  play(1, 'climber', { shows: 9, each(S) {
+    if (!start && S.show === 9 && S.stage === 'match' && S.match.phase === 'one') start = structuredClone(S);
+  } });
+  assert.ok(start);
+  start.bribe = null;
+  start.match.noDQ = false;
+  assert.equal(kit(start).trick, 'buckle');
+  const odds = sight(start, MOVES.buckle.dq);
+  assert.equal(caughtLabel(start, MOVES.buckle.dq), '12% that Teddy sees it, and you’re out');
+  for (let seed = 1; seed <= 60; seed++) {
+    const S = structuredClone(start), dice = { rng: seed * 7919 };
+    S.rng = dice.rng;
+    roll(dice); // The move's own risk comes first.
+    const caught = roll(dice) < odds;
+    act(S, { do: 'round', k: 'trick' });
+    assert.equal(S.match.res?.how === 'dq', caught);
+    if (caught) assert.match(earlyFinish(S), /wins\. Teddy saw what you did to the corner\./);
+  }
 });

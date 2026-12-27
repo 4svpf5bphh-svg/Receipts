@@ -1,10 +1,16 @@
 # Handover
 
-## Where it is
+## codex/clear
+- **Finished** — Section 1, match rules at the curtain and on the tag partner page, lumberjack Body and receipts, cheating odds and reasons for early finishes.
+- **Half done** — Nothing.
+- **Not started, and next** — Section 2, the next booking with somebody in the car. Then section 3, tag night on the Board and before the bell, and the final checks.
+- The Bare Corner really is 12% under Teddy. Body depends on who's there, in what order, and how much Body is left. Only the first due receipt can be settled, and only if nobody has collected already. Dirty work, a stiff one or a mishap can skip the lumberjack landing choice. Liking you improves the chance of a tag, even a friend can miss it. The cage can still end in a pin. Only a title match uses the cage or collars.
+- Section 1 matched 200 years and 102,281 actions against `27d240a`. Opened and finished 823 saves from that commit. Checked the match pages in Chromium at 390 × 844 and 375 × 667. Walk Out was visible at 390 × 844.
+
+## Starting point
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
 - **Finished** — Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started, and next** — `spec/8-clear.md`, on a new branch, `codex/clear`: say what sort of match it is at the ring, what the person in the car says when you're facing them, and tag night on the board.
 - **Not started, later** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 

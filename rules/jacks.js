@@ -14,14 +14,20 @@ export function jacks(S, id) {
 }
 // Three sides to land on, and who's standing at each.
 export const floors = (S, id) => S.match.sides.map((who, i) => ({ k: i, who, pals: who.filter((o) => pal(S, o, id)), foes: who.filter((o) => foe(S, o, id)), owed: who.filter((o) => receipt(S, o, id)) }));
+const foot = (f, o) => f.owed.includes(o) ? -JACKS.owed : f.foes.includes(o) ? -JACKS.boot : f.pals.includes(o) ? JACKS.friend : 0;
+const footsteps = (f) => f.who.map(o => foot(f, o));
+export const squareWith = (S, f) => S.did.receipt ? undefined : f.owed[0];
+export const floorBody = (S, f, id) => {
+  const body = S.people[id].body;
+  return footsteps(f).reduce((left, n) => clamp(left + n, 0, 100), body) - body;
+};
 export const floorPop = (f) => JACKS.pop + f.foes.length * JACKS.more;
 export function land(S, k, id) {
   const f = floors(S, id)[k];
   if (!f) throw new Error('No such side');
-  for (const o of f.who) {
-    change(S, id, 'body', f.owed.includes(o) ? -JACKS.owed : f.foes.includes(o) ? -JACKS.boot : f.pals.includes(o) ? JACKS.friend : 0);
-    if (!S.did.receipt && f.owed.includes(o)) { even(S, o, id); S.did.receipt = true; }
-  }
+  for (const n of footsteps(f)) change(S, id, 'body', n);
+  const owed = squareWith(S, f);
+  if (owed) { even(S, owed, id); S.did.receipt = true; }
   S.match.meter += floorPop(f) * known(S);
   const [x, l] = f.owed.length ? [f.owed[0], 'owed'] : f.foes.length ? [f.foes[0], 'boots'] : f.pals.length ? [f.pals[0], 'catch'] : [f.who[0], 'putback'];
   add(S, l, { about: x });
@@ -30,11 +36,11 @@ export function land(S, k, id) {
 // And in the second half, you can put them out. It's always the side that would enjoy it most.
 export function outside(S, id) {
   const x = S.match.x, side = S.match.sides.map((who) => ({ who, foes: who.filter((o) => foe(S, o, x)) })).sort((a, b) => b.foes.length - a.foes.length)[0];
-  return { ...side, id, pop: JACKS.pop + side.foes.length * JACKS.more };
+  return { ...side, id, pop: floorPop(side), body: -Math.min(S.people[x].body, JACKS.out + side.foes.length * JACKS.hit) };
 }
 export function putOut(S, id) {
   const m = S.match, o = outside(S, id);
-  change(S, m.x, 'body', -JACKS.out - o.foes.length * JACKS.hit);
+  change(S, m.x, 'body', o.body);
   const owed = o.foes.find(f => receipt(S, f, m.x));
   if (owed && !S.did.receipt) { even(S, owed, m.x); S.did.receipt = true; }
   m.meter += o.pop * known(S);

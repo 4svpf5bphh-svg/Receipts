@@ -121,8 +121,8 @@ function read(S) {
       secondFall: () => choices(S, 'you').map(k => fallLabel(S.match, k))
     };
     if (S.match.pins) ok(board(S.match), 'score');
-    const own = { ...summer, pick: () => S.match.four.map((x) => [mateNote(S, x)]), floor: () => floors(S, 'you').map(floorLabel), corner: () => corners(S, 'you').map((o) => cornerLabel(S, o.k)), rope: () => [[ahead(S)], ...pulls(S, 'you').map((o) => pullLabel(S, o.k))] }[S.match.phase];
-    if (own) for (const l of own()) l.forEach((t) => ok(t, S.match.phase, 75));
+    const own = { ...summer, pick: () => S.match.four.map((x) => [mateNote(S, x)]), floor: () => floors(S, 'you').map(o => floorLabel(S, o)), corner: () => corners(S, 'you').map((o) => cornerLabel(S, o.k)), rope: () => [[ahead(S)], ...pulls(S, 'you').map((o) => pullLabel(S, o.k))] }[S.match.phase];
+    if (own) for (const l of own()) l.forEach((t) => ok(t, S.match.phase, S.match.phase === 'floor' ? 170 : 75));
     if (S.match.kind === 'jacks') outLabel(S, putTo(S, 'you')).forEach((t) => ok(t, 'out', 75));
     if (S.match.res) ok(verdict(S.match.res), 'verdict');
   }
