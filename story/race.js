@@ -17,7 +17,12 @@ export function pursuit(S, left) {
     const list = live.map(obj);
     const last = list.pop();
     const names = list.length ? list.join(', ') + ' and ' + last : last;
-    lines.push(need ? 'Only ' + names + ' can catch ' + obj(first) + '. ' + N(near) +
+    const top = S.card?.bouts.at(-1);
+    if (left === 1 && need && top?.title && [top.a,top.b].includes(near) && !S.results.some(r => r.show === S.show && r.title)) {
+      lines.push(near === 'you' ? 'Win tonight and you’re level, and the belt settles it.' :
+        'A win tonight puts ' + obj(near) + ' level. The belt settles it.');
+    } else if (left === 1 && need) lines.push('Only ' + names + ' can catch ' + obj(first) + '.');
+    else lines.push(need ? 'Only ' + names + ' can catch ' + obj(first) + '. ' + N(near) +
       (near === 'you' ? ' need ' : ' needs ') + need + ' of the last ' + left + ' to draw level if ' +
       obj(first) + (first === 'you' ? ' stay' : ' stays') + ' on ' + n + '.' :
       N(first) + ' and ' + obj(near) + ' are level. ' + (live.length === 1 ? 'Only those two can win.' :

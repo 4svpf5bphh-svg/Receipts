@@ -56,3 +56,16 @@ test('a title fight won against orders or a chair costs the automatic ticket onl
     assert.ok(!boutOf(S,'vic').tickets);
   }
 });
+
+import { pursuit } from '../story/race.js';
+test('a win draws level only with one night to go and the belt on the line', () => {
+  const S = newGame({seed:4});
+  S.show = 24;
+  S.people.vic.nights = 7;
+  S.people.you.nights = 6;
+  S.finalist = 'you';
+  book(S);
+  assert.match(pursuit(S,1), /Win tonight and you’re level/);
+  S.card.bouts.at(-1).title = false;
+  assert.doesNotMatch(pursuit(S,1), /Win tonight|1 of the last 1/);
+});
