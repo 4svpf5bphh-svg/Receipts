@@ -17,7 +17,7 @@ export function collectPrice(S,by,q) {
   const v = q.price = value(S,by,q), p = S.people[by];
   if (v.k==='shot') p.marks.said = v.champ;
   if (v.k==='loan') settle(S,by,v.to);
-  if (v.k==='office') change(S,by,'office',v.n);
+  if (v.k==='office') v.paid = change(S,by,'office',v.n);
   if (v.k==='line') p.marks.trade = { n:v.n, show:S.show+1 };
 }
 function suspect(S,t) {
@@ -74,7 +74,10 @@ export function settleCar(S) {
   if(!t) return;
   if (S.show===C.friday && t.finish) {
     const r=S.results.find(r=>r.show===S.show && [r.a,r.b].includes(t.x) && [r.a,r.b].includes(PLAYER));
-    if(r?.shooter && !r.gave && r.shooter!==t.finish) return split(S,r.shooter);
+    if (r?.shooter && !r.gave && r.shooter !== t.finish) {
+      t.broken = true;
+      return split(S,r.shooter);
+    }
   }
   if(t.intent!==S.show) return;
   const i=t.box.findIndex(q=>q.who===PLAYER && !q.used);

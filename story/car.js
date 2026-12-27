@@ -77,13 +77,6 @@ export function option(S,k) {
 function price(v) {
   return {shot:'A shot at the belt',loan:'A debt of $'+v.n+' paid',line:'Up the line by '+v.n+' points next show',office:'Office up '+v.n}[v.k];
 }
-export function parted(S) {
-  const t=S.trips?.at(-1);
-  if(t?.end!==S.show) return '';
-  const q=t.box.find(f=>f.used);
-  return '<p>'+N(t.by)+(q?' passed it on. '+fact(q).replace(/\.$/,'')+'. '+price(q.price)+'.':' broke the agreement.')+
-    ' Everybody knows. '+(t.lift?N(t.lift)+' holds out the car keys. “Need a lift?”':'')+'</p>';
-}
 export function roadYear(t) {
   const known=t.box.filter(q=>q.who==='you');
   return N(t.x)+' travelled '+t.miles+' miles with you.'+(t.end?' '+N(t.by)+' ended it on show '+t.end+'.':

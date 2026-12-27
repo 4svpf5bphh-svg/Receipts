@@ -15,3 +15,14 @@ stages.car = S => {
     face(x, ps(lines.slice(0,1),'say'), look(S,x)) + ps(lines.slice(1)) +
     keys.join(''), { drive:k => did({do:'drive', k}) });
 };
+
+import { parting } from '../story/parting.js';
+
+stages.parting = S => {
+  const { title, x, lines, lift } = parting(S);
+  const driver = S.trips.at(-1).lift;
+  place('stagedoor');
+  draw(head(title, '') + face(x, ps(lines.slice(0, 1)), look(S, x)) + ps(lines.slice(1)) +
+    (lift ? face(driver, ps([lift], 'say'), look(S, driver)) : '') +
+    btn('ok', 'Go on'), { ok: () => did({ do: 'ok' }) });
+};

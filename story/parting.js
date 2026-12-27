@@ -1,0 +1,41 @@
+import { N, obj, fill } from './people.js';
+import { PART } from './moves.js';
+
+export function secret(q) {
+  if (q.k === 'report') return 'you’d hurt your ' + PART[q.part];
+  if (q.k === 'pills') return 'the pills in the glove box were yours';
+  if (q.k === 'lie') return 'you’d lied to ' + obj(q.on) + ' about ' + obj(q.about);
+  if (q.k === 'page') return 'you’d run ' + obj(q.on) + ' down to the booker';
+  const a = q.agenda, x = obj(a.who);
+  return 'you meant to ' + ({
+    hold: 'keep the belt for four nights', belt: 'get a night with the belt', draw: 'go on last three times',
+    stars: 'put on ' + (a.n || 2) + ' four-star matches', steal: 'win a match you were told to lose',
+    receipt: 'beat ' + x, maker: 'see ' + x + ' win the belt', shepherd: 'get ' + x + ' home in one piece',
+    stop: 'keep the belt off ' + x, company: 'do as you were told and finish on at least 60 Office',
+    money: 'finish clear of debt with $' + (a.n || 100), scout: 'give the scout a match worth ' + (a.n || 3.5) + ' stars'
+  })[a.k];
+}
+
+function deal(t, q) {
+  const to = q.to || (q.on !== t.by && q.on) || 'office';
+  const who = to === 'doctor' ? 'the doctor' : obj(to);
+  const v = q.price;
+  const reward = v.k === 'loan' ? 'The booker paid off the $' + v.n + ' debt to ' + obj(v.to) + '.' :
+    v.k === 'shot' ? 'The booker promised ' + obj(t.x) + ' a shot while ' + obj(v.champ) + ' holds the belt.' :
+    v.k === 'line' ? 'That bought ' + obj(t.x) + ' another ' + v.n + ' points in line for the next show.' :
+    v.paid === 0 ? 'The booker offered a better standing. There was no further up to go.' :
+    'It put ' + obj(t.x) + ' up ' + (v.paid ?? v.n) + ' with the office.';
+  return [N(t.x) + ' told ' + who + ' that ' + secret(q) + '.', reward];
+}
+
+export function parting(S) {
+  const t = S.trips.at(-1), q = t.box.find(f => f.used), x = t.x;
+  const lines = t.broken ? [t.by === x
+    ? N(x) + ' made a promise in the car last night. In the ring at Fallow Cross you had to fight for it.'
+    : 'You’d promised to stay down at Fallow Cross. You didn’t. ' + N(x) + ' waits for you at the curtain.']
+    : q ? deal(t, q) : [N(x) + ' took the booker’s offer and turned on you in front of the whole hall.'];
+  lines.push(fill(t.broken ? '“You can have this back.” {X} puts the spare key in your hand.' :
+    'The spare key is on your bag. {X} walks past you to the door.', { X:x }));
+  const lift = t.lift && N(t.lift) + ' stops beside you. “Need a lift?”';
+  return { x, title: t.broken ? 'Last night’s word' : 'The spare key', lines, lift };
+}

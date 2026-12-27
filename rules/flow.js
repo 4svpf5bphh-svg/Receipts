@@ -252,7 +252,13 @@ export function act(S, a, id = 'you') {
       if (!S.royal.done) throw new Error('It isn’t over');
       others(S);
       break;
-    case 'after.ok':
+    case 'after.ok': {
+      const t = S.trips?.at(-1);
+      if (t?.end === S.show && (t.by === t.x || t.broken)) S.stage = 'parting';
+      else afterwards(S);
+      break;
+    }
+    case 'parting.ok':
       afterwards(S);
       break;
     case 'court.plead':

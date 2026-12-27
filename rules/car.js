@@ -44,6 +44,7 @@ export function split(S, by) {
 export function sell(S, by, i) {
   const t = trip(S), q = t?.box[i];
   if (!q || q.used || q.who !== partner(S, by)) throw Error('No such confidence');
+  q.to = q.on && q.on !== by ? q.on : q.k === 'report' && isHurt(S, q.who, q.part) ? 'doctor' : 'office';
   collectPrice(S,by,q);
   disclose(S, by, q.who, q.k, q, true);
   q.used = S.show;

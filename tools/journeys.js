@@ -1,14 +1,15 @@
 // The complete road thread, including the first lift and the last account.
 import assert from 'node:assert/strict';
 import { play } from './bots.js';
-import { words, roadYear, parted } from '../story/car.js';
+import { words, roadYear } from '../story/car.js';
+import { parting } from '../story/parting.js';
 const need={held:3,left:4,sold:3};
 for(const partner of ['loyal','turn']) for(let seed=1;seed<=200;seed++) {
   if(partner==='loyal' ? !need.held && !need.left : !need.sold) break;
   const pages=[];
   const S=play(seed,'climber',{shows:24,partner,each(q){
     if(q.stage==='car') pages.push([q.show,q.car,...words(q)[1]]);
-    if(q.stage==='after' && parted(q)) pages.push([q.show,'after',parted(q)]);
+    if(q.stage==='parting') pages.push([q.show,'parting',...parting(q).lines,parting(q).lift].filter(Boolean));
   }});
   const t=S.trips?.[0];
   if(!t) continue;

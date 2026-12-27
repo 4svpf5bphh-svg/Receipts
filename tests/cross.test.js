@@ -101,3 +101,37 @@ test('an old autumn scene counts as the first ride when there is still time', ()
   act(S,{do:'drive',k:'yes'});
   assert.equal(partner(S),'colt');
 });
+
+import { sell } from '../rules/car.js';
+import { parting } from '../story/parting.js';
+
+test('the key comes after the results and names the listener, payment and lift once', () => {
+  const S = paired('silk');
+  const t = trip(S);
+  t.box.push({ who:'you', k:'page', on:'colt', date:4 });
+  sell(S, 'silk', 0);
+  S.stage = 'after';
+  act(S,{do:'ok'});
+  assert.equal(S.stage,'parting');
+  const page = parting(JSON.parse(JSON.stringify(S)));
+  assert.match(page.lines.join(' '), /Silk told Colt.*run Colt down.*office.*spare key/);
+  assert.doesNotMatch(page.lines.join(' '), /Show \d|·/);
+  assert.ok(t.lift && page.lift.includes('Need a lift'));
+  act(S,{do:'ok'});
+  assert.notEqual(S.stage,'parting');
+});
+
+test('either broken promise gets its own account without an invented sale', () => {
+  for (const by of ['you','vic']) {
+    const S = paired();
+    trip(S).finish = by === 'you' ? 'vic' : 'you';
+    S.results.push({show:22, a:'vic', b:'you', shooter:by});
+    settleCar(S);
+    S.stage = 'after';
+    act(S,{do:'ok'});
+    assert.equal(S.stage,'parting');
+    const page = parting(S);
+    assert.match(page.lines.join(' '), /Fallow Cross.*spare key/);
+    assert.equal(!!page.lift,by !== 'you');
+  }
+});

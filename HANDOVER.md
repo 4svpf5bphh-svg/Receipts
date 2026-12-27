@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9. The Board shows the six crowds. Town tests and 225 phone layouts passed.
+- **Finished** — Sections 0–9 and fix 1. The spare key and a broken agreement get their own page after the results.
 - **Half done** — Nothing.
-- **Not started** — Fixes 1–7, final checks, documentation and PR.
-- **Next** — Give a partner’s betrayal its own page, following `spec/6-road-fixes.md`.
+- **Not started** — Fixes 2–7, final checks, documentation and PR.
+- **Next** — Let the booker ask once a tour, with a real clue on an earlier night. Rerun the three sets of trials.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
