@@ -7,9 +7,10 @@ Read `AGENTS.md`, `HANDOVER.md` and `spec/1-rules.md` on `codex/chase` first. A 
 **The owner is still playing. They may add to this file before you start, so fetch it again first.** What they’ve loved most so far is the fight over a finish: spring ended with them kicking out with the coins, at bad odds, getting pinned for two, and turning it round. Don’t touch the odds in the ring, or that wait, to make anything in here work.
 
 ## 0. Before you build
-1. Push your branch.
-2. `git apply spec/chase-fixes.patch`, commit it on its own, and delete the patch. It’s already in the owner’s game. All 138 tests pass with it.
-3. `rules/flow.js` is 323 lines and `rules/match.js` is 315. Move something out of each before you add to them.
+1. Make `codex/partner` from `codex/chase`, and push it.
+2. `git fetch origin claude/project-thread-zoc9u0`, then `git checkout FETCH_HEAD -- spec/5-partner.md spec/chase-fixes.patch`. Take the two files and don’t merge the branch, because its `HANDOVER.md` is older than yours.
+3. `git apply spec/chase-fixes.patch`, commit it on its own, and delete the patch. It’s already in the owner’s game. All 138 tests pass with it.
+4. `rules/flow.js` is 323 lines and `rules/match.js` is 315. Move something out of each before you add to them.
 
 The parts are in the order that matters. If you have to stop early, stop between two of them.
 
