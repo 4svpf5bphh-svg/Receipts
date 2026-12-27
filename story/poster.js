@@ -1,3 +1,4 @@
+import { local as crowd } from './halls.js';
 import { due as receipts } from './chase.js';
 import { news } from './after.js';
 import { raceCard } from './chase.js';
@@ -5,7 +6,7 @@ import { sheet } from './guest.js';
 import { quarrel } from './quit.js';
 import { pact } from './scrap.js';
 import { warning } from './injury.js';
-import { YEAR, SHOWS } from '../rules/table.js';
+import { HALL, YEAR, SHOWS } from '../rules/table.js';
 import { memory, onTour } from '../rules/tours.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { N, REFS, WHO } from './people.js';
@@ -51,14 +52,14 @@ export function posterNotes(S) {
     p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
     ...news(S).map((n) => [n]),
     [STYLE[show.style].likes + '.'],
-    past?.n && [remembers(past)]
+    !HALL.side[show.town] && past?.n && [remembers(past)]
   ].filter(Boolean);
   const b = boutOf(S, 'you');
   const red = extra.filter(l => l[1]).map(l => l[0]).join(' ');
   const special = [office, b.title && last, b.title && cage, b.win === 'apollo' && friends,
     noBelt(S) || rules(S) || (show.royal && POSTER)].filter(Boolean).join(' ');
   const race = lineSays(S) || pursuit(S, YEAR + 1 - S.show) || raceCard(S)[0];
-  const local = b.noDQ || ['quit', 'rope', 'falls', 'anywhere', 'triple'].includes(kindOf(S, 'you')) ? STYLE[show.style].likes + '.' : past?.n ? remembers(past) : S.card.guest ? sheet(S)[0] : REFS[S.card.ref].line;
+  const local = HALL.side[show.town] ? crowd(S, show.town) : b.noDQ || ['quit', 'rope', 'falls', 'anywhere', 'triple'].includes(kindOf(S, 'you')) ? STYLE[show.style].likes + '.' : past?.n ? remembers(past) : S.card.guest ? sheet(S)[0] : REFS[S.card.ref].line;
   const tags = [[red, 1], [special], [race], [local]].filter(([t]) => t);
   return { tags, extra: extra.map(([t]) => t).filter(t => !tags.some(([line]) => line.includes(t))) };
 }

@@ -12,6 +12,8 @@ for (let seed = 1; seed <= 12; seed++) {
     if (q.said) return;
     if (['notice','request'].includes(key)) key+=q.burden;
     else if (q.stage === 'car') key += q.car + (q.stopped?.owner === 'you') + (q.trips?.at(-1)?.rides || 0);
+    else if (q.stage === 'back' && !states.has('board' + q.show)) key = 'board' + q.show;
+    else if (q.stage === 'after' && q.results.some(r => r.show === q.show && r.hall?.you)) key += q.show;
     else if (q.stage === 'town') key += q.show + (q.champ === 'you' ? 'holder' : 'other');
     else if (q.stage === 'receipt') key += q.returning.where + (q.returning.by === 'you');
     else if (q.year) key += q.year.offer === 'you';
@@ -40,7 +42,12 @@ try {
       home();
       view.seen = 0;
       await go();
+      if (key.startsWith('board')) {
+        const { board } = await import('/screens/rooms.js');
+        board(G.S);
+      }
       const pane = document.querySelector('#pane'), issues = [];
+      if (key.startsWith('board') && (pane.innerText.match(/start louder|go by last time/g) || []).length !== 6) issues.push('tour');
       if (/undefined|NaN|\[object|[{}]/.test(pane.innerText)) issues.push('words');
       if (pane.scrollWidth > pane.clientWidth) issues.push('wide');
       if (pane.querySelectorAll('.tags>p').length > 4) issues.push('notes');

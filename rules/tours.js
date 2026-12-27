@@ -88,9 +88,8 @@ export function aims(S, id) {
 }
 
 // What a town remembers about somebody: the last thing that they did there, and how much it helps.
-export function memory(S, id) {
-  const town = SHOWS[S.show - 1].town;
-  const r = S.results.filter((q) => q.show < S.show && SHOWS[q.show - 1].town === town && [q.a, q.b].includes(id)).at(-1);
+export function memory(S, id, town = SHOWS[S.show - 1].town) {
+  const r = S.results.findLast((q) => q.show < S.show && SHOWS[q.show - 1].town === town && [q.a, q.b, q.third].includes(id));
   if (!r) return null;
   const thrown = r.how === 'dq' && r.loser === id;
   const n = thrown ? (S.people[id].side === 'heel' ? 5 : -5) : clamp(Math.round((r.stars - 2.75) * 3), -5, 6);

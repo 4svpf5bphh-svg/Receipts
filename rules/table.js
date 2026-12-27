@@ -184,3 +184,8 @@ export const CROSS = {
 };
 export const TRICK = { frame: 0.46, ankle: 0.53, try: 0.42, split: 0.5, quiet: 8 };
 export const CALL = { rewrite: 4, wear: 9, shift: 16, night: 22, guilt: 9, favour: 7, tired: 8 };
+
+export const HALL = {
+  side: { calder: 'heel', fork: 'heel', lakes: 'face', kettle: 'face' },
+  noise: 4, cheer: 4, walk: 2.5, over: 3, rest: 2
+};

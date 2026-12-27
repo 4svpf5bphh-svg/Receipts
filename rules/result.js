@@ -12,7 +12,7 @@ import { STRAIN, TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, grudge, injure, log, me, odds, oweFavour, power, promised, warm, wrestleHurt } from './state.js';
 import { rival } from './booker.js';
 import { keeps } from '../seats/mind.js';
-import { memory } from './tours.js';
+import { welcome, reception } from './halls.js';
 import { COACH } from './shop.js';
 import { pair } from './stir.js';
 
@@ -50,6 +50,7 @@ export function settleBout(S, b, result) {
     if (how === 'shoot' && !gave && winner === id && shooter === id) change(S, id, 'over', 6);
     if (id !== shooter) change(S, id, 'office', id === loser && how === 'pin' ? 3 : 2);
     if (stars >= 3.5) change(S, id, 'office', 2);
+    reception(S, id, res);
   }
   if (shooter) {
     const other = b.third ? (shooter === b.win ? b.lose : b.win) : shooter === b.a ? b.b : b.a;
@@ -131,7 +132,7 @@ export function simulate(S, b) {
     r.pins = chance(S, FALLS.sweep) ? [r.winner, r.winner] : [other, r.winner, r.winner];
     for (const id of [W, L]) change(S, id, 'body', FALLS.long);
   }
-  const m = (work(W) * effort(S, W) + work(L)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + ((memory(S, b.a)?.n || 0) + (memory(S, b.b)?.n || 0)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
+  const m = (work(W) * effort(S, W) + work(L)) * 1.2 + (pa.over + pb.over) * 0.17 + b.pos * 1.5 + (welcome(S, b.a) + welcome(S, b.b)) / 2 + ([b.a, b.b].includes(S.coach) ? COACH.noise : 0) + (roll(S) - 0.5) * 18 - (r.how === 'dq' ? 12 : 0);
   for (const id of [b.a, b.b]) {
     const o = rival(b, id);
     if (pair(S, id, o)) change(S, id, 'body', -STIR.hurt);

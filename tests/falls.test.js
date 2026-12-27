@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from '../tools/bots.js';
-import { act } from '../rules/flow.js';
+import { act, newGame } from '../rules/flow.js';
+import { book } from '../rules/booker.js';
 import { choices, routes } from '../rules/falls.js';
 import { endings } from '../rules/endings.js';
 import { beat } from '../story/match.js';
@@ -82,7 +83,18 @@ test('the last champion goes down in two or three. Only the second pin changes t
 });
 
 test('a fight from a fall down needs two pins, even if the booking said two straight', () => {
-  const S = find('firstFall', q => q.match.booked === 'lose');
+  // Book an ordinary defence explicitly. Apollo's last booking is always a loss.
+  const S = newGame({ seed: 4 });
+  S.show = 18;
+  S.champ = 'you';
+  S.people.vic.marks.said = S.champ;
+  S.stage = 'back';
+  const b = book(S).bouts.at(-1);
+  Object.assign(b, { win: 'vic', lose: 'you' });
+  S.plans.vic = 'job';
+  act(S, { do: 'bell' });
+  assert.equal(S.match.x, 'vic');
+  assert.equal(S.match.phase, 'firstFall');
   round(S, 'save');
   round(S, 'straight');
   round(S, 'work');
