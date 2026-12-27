@@ -3,9 +3,9 @@
 **27 December 2026. The newest code isn't on this branch. It's on `codex/road`,** and its own `HANDOVER.md` is the one to read. This branch holds the briefs, and the game as it was after spring.
 
 - **Finished:** the whole year, on `codex/chase` (pull request 8, on top of 7 and 6). Checked, and in the owner's game with `spec/chase-fixes.patch` on top.
-- **Half done:** `spec/5-plan.md` and `spec/6-road-fixes.md`, on `codex/road`. At `f438dee` all of the plan and fixes 1 to 5 are in.
-- **Not started:** fixes 6 to 14 in `spec/6-road-fixes.md` (8 to 14 were added on 27 December, after an outside review), the final checks and the pull request. Then `spec/7-next.md`: one shop, and aims that last for half the year. Then playing with friends. A first post office for that is on `antigravity/post-office`.
-- **Next:** carry on from `codex/road`. Take `spec/6-road-fixes.md` from this branch (don't merge it: the two copies of this file would clash) and do what's left. Then a pull request from `codex/road` into `codex/chase`. Don't start `spec/7-next.md` until that's been checked. Nothing's been merged into `main`: that waits for the owner.
+- **Half done:** `spec/5-plan.md` and fixes 1 to 7 in `spec/6-road-fixes.md`, on `codex/road`. At `43f8723` they're all in, and the final checks and the pull request are left.
+- **Not started:** the next job. That's fixes 8 to 14 in `spec/6-road-fixes.md`, then sections 1 and 2 of `spec/7-next.md`: one shop, and aims that last for half the year. Then playing with friends. A first post office for that is on `antigravity/post-office`.
+- **Next:** finish the checks on `codex/road` and open its pull request into `codex/chase`. It gets checked again before the owner sees it. Then the next job starts from there, with both specs taken from this branch (don't merge it: the two copies of this file would clash). Nothing's been merged into `main`: that waits for the owner.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.

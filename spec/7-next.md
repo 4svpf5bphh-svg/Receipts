@@ -1,6 +1,6 @@
 # The next job
 
-**Not started. Don't start it until `codex/road` is finished, checked and in the owner's game.** It begins from wherever that ends up.
+**Not started.** It begins when `codex/road` has been finished and checked. Do fixes 8 to 14 in `spec/6-road-fixes.md` first: whoever's on `codex/road` now hasn't been given them. Take that file from this branch, because `codex/road` has the older copy and may have thrown it away. Then sections 1 and 2 here.
 
 The first two were decided by the owner on 27 December. The rest come from an outside review, checked against the game, and wait for his yes. Every figure is from 300 or 400 years on `codex/road` between `ae718dc` and `f438dee`, and wants measuring again on the finished branch.
 
