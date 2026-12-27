@@ -1,10 +1,10 @@
 # Handover
 
 ## Sound (claude/project-thread-yzzyb6, from ef7d724)
-- **Finished** — `screens/samples.js` plays recordings where there are any. A bell at the start and end of your matches, a ringing telephone, and silence after “two”.
-- **Half done** — The recordings. Until they arrive, the browser makes every noise, as before.
+- **Finished** — `screens/samples.js` plays recordings where there are any, and the first four are made. A bell at the start and end of your matches, a ringing telephone, and silence after “two”.
+- **Half done** — Nothing.
 - **Not started** — Booing, a slam, a real punch, a car door and rain.
-- **Next** — Trim and level each recording, then add its name to the published `art/sounds/list.json`.
+- **Next** — Publish with the full `list.json` from `sounds/game` in the project's files.
 
 ## codex/road
 - **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.
@@ -157,6 +157,9 @@ The licence doesn't allow the recordings to be shared as separate files, so they
 | `roar` | Kick-outs, big moves and big wins |
 
 The wait after “two” is silent: music, crowd and any roar still going. It starts and stops the same way whatever comes next, so it can't give the result away. Keep it that way. A count you've already agreed to has no long wait, and no silence.
+
+## Blood on the canvas
+`art/places/ring-blood.jpg` is `ring.jpg` with stains, lined up so that one fades into the other. It's shown once your match is over, if you used the razor, and never before the page has said so. The cage and the collar match have pictures of their own, so they don't change.
 
 ## Sound on an iPhone
 Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.

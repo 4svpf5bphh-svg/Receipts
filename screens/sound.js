@@ -108,8 +108,8 @@ export function hit(k, n = 0.5) {
     tone(820, 0.75, 0.25);
     tone(1280, 0.45, 0.12);
   }
-  if (k === 'big') {
-    if (!sample(A, out, 'count')) tone(82, 0.9, 0.4, 30);
+  if (k === 'big' && !sample(A, out, 'count')) tone(82, 0.9, 0.4, 30);
+  if (k === 'big' || k === 'roar') {
     if (!sample(A, out, 'roar')) burst(1000, 0.75, 0.15, 2.2);
   }
 }

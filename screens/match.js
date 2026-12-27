@@ -95,13 +95,14 @@ async function act(S, a) {
   await go();
   snd.bells();
   const c = cry(G.S), r = G.S.match.res;
-  if (c !== 'Three!') call(c, r.winner === 'you' || r.stars >= 4 ? 'big' : 'count');
+  // The bell does the hitting here. The crowd only joins in.
+  if (c !== 'Three!') call(c, r.winner === 'you' || r.stars >= 4 ? 'roar' : '');
 }
 stages.match = (S) => {
   const m = S.match, over = m.phase === 'over';
   if (m.phase === 'pick') return pick(S);
   if (m.log.length === 1 && view.out !== S.show) return walkOut(S);
-  place(m.phase === 'yard' ? 'hall-barn' : m.where ? 'hall-harbour' : S.card.cage && m.title ? (S.card.collar ? 'collar' : 'cage') : 'ring');
+  place(m.phase === 'yard' ? 'hall-barn' : m.where ? 'hall-harbour' : S.card.cage && m.title ? (S.card.collar ? 'collar' : 'cage') : over && m.log.some((e) => e.k === 'bled') ? 'ring-blood' : 'ring');
   if (view.seen > m.log.length) view.seen = 0;
   const from = view.seen === m.log.length ? view.from || 0 : view.seen;
   const fresh = m.log.slice(from), again = view.seen === m.log.length;
