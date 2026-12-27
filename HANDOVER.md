@@ -1,12 +1,24 @@
 # Handover
 
 ## codex/road
-- **Finished** — Patch, section 0 and receipt choices. In 400 climbing years, 1,628 in the ring, 1,205 outside and 192 Chip decisions.
-- **Half done** — Section 1 chase comparison and final checks.
-- **Not started** — Sections 2–9.
-- **Next** — Run node tools/years.js 400, compare below and check special matches before section 2.
+- **Finished** — Patch, section 0 and section 1 implementation. Browser seed 1 passed.
+- **Half done** — Section 1 full test run. The Stir It Up test driver now answers Chip and all nine focused checks pass.
+- **Not started** — Sections 2–9 on this branch.
+- **Next** — Check npm test, then crossing the booker. Revisit idle wins after booking changes.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
+
+## Receipts
+
+The receipt stage stores where to resume. Keep paidBack for old bell logs. Use tools/receipts.js 400 for the decision counts. The climber saw 1,628 decisions in the ring, 1,205 after the match and 192 Chip decisions. The climber pays when asked, so no promised run-ins in that sample.
+
+Same seeds and headings as below.
+
+| Style | Title | Before 19 | Before 24 | Won | Mean nights | Offers |
+|---|---|---|---|---|---|---|
+| Climber | 52.15% | 0% | 28.25% | 57.75% | 6.0275 | 125 |
+| Casual | 37.2% | 0% | 16.25% | 28.5% | 3.7975 | 70 |
+| Idle | 12.45% | 0% | 12.5% | 5.25% | 1.255 | 20 |
 
 ## Patched starting figures
 

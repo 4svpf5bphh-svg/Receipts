@@ -19,7 +19,7 @@ const nights = (n, ok = () => true, kind = 'casual') => {
   return out;
 };
 const onTo = (S, stage) => {
-  for (let i = 0; i < 60 && S.stage !== stage; i++) act(S, S.said ? { do: 'ok' } : { receipt: { do: 'answer', k: S.returning?.by === 'you' ? 'stiff' : 'take' }, town: { do: 'in' }, approach: S.asks && { do: 'reply', v: replies(S, S.asks).at(-1) }, back: { do: 'bell' }, doctor: { do: 'strap' }, after: { do: 'ok' }, eve: { do: 'ok' }, missed: { do: 'ok' }, match: next(S), court: next(S), bill: { do: 'pay', k: 'cannot' }, night: next(S) }[S.stage]);
+  for (let i = 0; i < 60 && S.stage !== stage; i++) act(S, S.said ? { do: 'ok' } : { receipt: { do: 'answer', k: S.returning?.where === 'chip' ? 'accident' : S.returning?.by === 'you' ? 'stiff' : 'take' }, town: { do: 'in' }, approach: S.asks && { do: 'reply', v: replies(S, S.asks).at(-1) }, back: { do: 'bell' }, doctor: { do: 'strap' }, after: { do: 'ok' }, eve: { do: 'ok' }, missed: { do: 'ok' }, match: next(S), court: next(S), bill: { do: 'pay', k: 'cannot' }, night: next(S) }[S.stage]);
   return S;
 };
 const next = (S) => {
