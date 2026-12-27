@@ -13,7 +13,7 @@ The year is four tours of six shows. Whoever has been champion for the most nigh
 - From March, a clear leader has trouble getting favours. Those still in it can complain to the booker and collect receipts. Use Stir It Up on the leader. The night’s account names names.
 - In autumn the booker goes back to the nearest challengers who’ve held the belt and can still win. He’ll let them face the champion again. When somebody’s catching up he may give them time with the belt.
 - In November and December receipts come due whoever’s in front. One a night. A receipt in your match waits till you’ve started wrestling. Take it for Word, say “Easy” if they respect you, or give one back. That hurts both of you and spoils the match.
-- Otherwise they wait behind the curtain or by the car. Take it, pay, owe a favour or hit back. Hit back and it stays open. You might go to court. Refuse an earlier demand and they can still come out at the finish.
+- Otherwise they wait behind the curtain or by the car. Take it, owe a favour or hit back. Cash only settles a receipt about money. Hit back and it stays open. You might go to court. Refuse an earlier demand and they can still come out at the finish.
 - If it’s yours, settle with a stiff one, hit hard enough to risk an injury or leave it for another night. Under Stir It Up you can arrange to wait for somebody after their match. You decide whether Chip’s accident counts.
 
 ## Crossing the booker

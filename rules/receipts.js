@@ -7,7 +7,7 @@ import { told } from './openings.js';
 const waiting = (S, r) => S.vows?.some(v => !v.help && v.by === r.by && v.on === r.on);
 function offer(S, r, x, where) {
   const i = told(S, 'receipt ' + where);
-  S.returning = { ...r, where, x, i, to: S.stage };
+  S.returning = { ...r, cashOK: r.why === 'money', where, x, i, to: S.stage };
   S.stage = 'receipt';
 }
 export function inside(S, id) {
@@ -40,7 +40,7 @@ export function options(S, id) {
   if (r.where === 'chip') return ['accident', 'owed'];
   if (r.by === id) return ['stiff', 'proper', 'wait'];
   if (r.where === 'ring') return ['take', 'back', 'easy'];
-  return ['take', 'back', 'owe', ...(S.people[id].cash >= R.pay ? ['pay'] : [])];
+  return ['take', 'back', 'owe', ...(r.cashOK !== false && S.people[id].cash >= R.pay ? ['pay'] : [])];
 }
 export function answer(S, id, k) {
   if (!options(S, id).includes(k)) throw new Error('No such answer');

@@ -56,7 +56,7 @@ export function approach(S, id) {
   if (plotter && target && target !== plotter) list.push([{ who: plotter, k: 'plot', x: target }, 1.2]);
   // A bad enough wrong comes back, whoever you're wrestling. Sooner if it was last night, and it isn't forgotten if it wasn't.
   for (const r of S.receipts.filter((q) => q.on === id && q.by !== x && !q.raised && WRONG.includes(q.why) && !(S.vows || []).some((v) => v.by === q.by)))
-    if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
+    if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', cashOK: r.why === 'money', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
   // And so does a good turn.
   for (const f of S.favours.filter((q) => q.to === id && q.from !== x && S.show - q.show >= 2 && like(q.from) >= 1))
     if (!chasing(S, f.from, id) && !SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
@@ -82,7 +82,7 @@ export const REPLIES = {
 };
 // You can't give somebody money that you haven't got.
 const COSTS = { 'collect.pay': 1, 'loan.yes': 1, 'duecash.yes': 1, 'hush.pay': 1 };
-export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k + '.' + a] || S.people.you.cash >= asks.n);
+export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k + '.' + a] || (asks.cashOK !== false && S.people.you.cash >= asks.n));
 export function reply(S, id, a) {
   const { who: x, k, n } = S.asks;
   const said = (good) => { S.said = { who: x, kind: 'approach', k: k + '.' + a, x: S.asks.x, r: Math.floor(roll(S) * 1000), good, n }; };

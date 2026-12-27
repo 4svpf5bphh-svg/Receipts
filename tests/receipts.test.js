@@ -4,7 +4,7 @@ import { newGame, act } from '../rules/flow.js';
 import { startMatch } from '../rules/match.js';
 import { boutOf, rival } from '../rules/booker.js';
 import { grudge, receipt, favour } from '../rules/state.js';
-import { outside } from '../rules/receipts.js';
+import { options, outside } from '../rules/receipts.js';
 import { account } from '../story/receipts.js';
 import { RETURN } from '../rules/table.js';
 
@@ -41,10 +41,13 @@ test('behind the curtain a fight leaves it open, a favour or cash settles it', (
     S.show = 21;
     S.stage = 'after';
     S.match = { x: 'vic', res: { show: 21 } };
-    grudge(S, 'silk', 'you', 'shoot');
+    grudge(S, 'silk', 'you', k === 'pay' ? 'money' : 'shoot');
     S.receipts.at(-1).show = 20;
     outside(S, 'you');
     assert.equal(S.returning.where, 'back');
+    assert.equal(options(S,'you').includes('pay'), k === 'pay');
+    delete S.returning.cashOK;
+    assert.ok(options(S,'you').includes('pay')); // already open in an old year
     act(S, { do: 'answer', k });
     assert.equal(!!receipt(S, 'silk', 'you'), k === 'back');
     assert.equal(!!favour(S, 'you', 'silk'), k === 'owe');
