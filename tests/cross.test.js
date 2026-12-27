@@ -114,7 +114,7 @@ test('the key comes after the results and names the listener, payment and lift o
   act(S,{do:'ok'});
   assert.equal(S.stage,'parting');
   const page = parting(JSON.parse(JSON.stringify(S)));
-  assert.match(page.lines.join(' '), /Silk told Colt.*run Colt down.*office.*spare key/);
+  assert.match(page.lines.join(' '), /Silk told Colt.*run Colt down.*thinks more of Silk.*spare key/);
   assert.doesNotMatch(page.lines.join(' '), /Show \d|·/);
   assert.ok(t.lift && page.lift.includes('Need a lift'));
   act(S,{do:'ok'});
