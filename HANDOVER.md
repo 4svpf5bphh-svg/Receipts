@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9 and fixes 1–4. Clues, rooms, answers and shared stories each have their own order.
+- **Finished** — Sections 0–9 and fixes 1–5. The enforcer is drawn from the available names. Only a completed defence counts for avoiding repeats.
 - **Half done** — Nothing.
-- **Not started** — Fixes 5–7, final checks, documentation and PR.
-- **Next** — Pick the enforcer from everyone available, without consecutive repeats.
+- **Not started** — Fixes 6–7, final checks, documentation and PR.
+- **Next** — Charge for combining tactics and show the warning first. Measure both blocks of 400 starts.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 

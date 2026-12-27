@@ -67,3 +67,30 @@ test('Office shortfall takes at most the remaining wage', () => {
   assert.ok(pay.fine < 0 && pay.total >= 0);
   assert.equal(-pay.fine,Math.min(r.short,pay.base+pay.stars+pay.dock));
 });
+
+import { nextDefence } from '../rules/office.js';
+
+test('every free enforcer can be sent, but a rebooking is not a second assignment', () => {
+  const [S,b] = defence();
+  S.people.matron = structuredClone(S.people.ox);
+  S.sent = 'you';
+  const free = Object.keys(S.people), seen = new Set(), rng = S.rng;
+  for (let first=1; first<=60; first++) {
+    S.first = first;
+    const pick = nextDefence(S,free);
+    assert.deepEqual(nextDefence(S,free),pick);
+    seen.add(pick.id);
+  }
+  assert.equal(S.rng,rng);
+  assert.deepEqual(seen,new Set(OFFICE.hard));
+  assert.equal(S.lastEnforcer,undefined);
+  b.b = 'ox';
+  b.enforcer = true;
+  settleBout(S,b,{winner:'ox',how:'pin',stars:3});
+  assert.equal(S.lastEnforcer,'ox');
+  S.champ = S.sent = 'you';
+  S.pairs = [['you','rev']];
+  S.show++;
+  assert.equal(nextDefence(S,['you','ox','rev']),undefined);
+  assert.equal(nextDefence(S,['you','ox','rev','dutch']).id,'dutch');
+});

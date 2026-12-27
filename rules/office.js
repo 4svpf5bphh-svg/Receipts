@@ -1,3 +1,4 @@
+import { pick } from './dice.js';
 import { OFFICE as O, PLAYER, SHOWS, T, tourOf } from './table.js';
 import { change, fit, log } from './state.js';
 import { barred } from './dirt.js';
@@ -9,8 +10,10 @@ export function nextDefence(S, free) {
   if (!c || !free.includes(c) || show.mine === 'tag' || c === 'apollo') return;
   const available = x => x !== c && free.includes(x) && fit(S, x) && !barred(S, x);
   if (S.sent === c && !show.big && eligible(S, c)) {
-    const id = O.hard.find(x => available(x) && !S.pairs?.some(pair => pair.includes(c) && pair.includes(x)));
-    if (id) return { id, enforcer: true };
+    // A new card for the same night mustn't spend another roll or count as a defence.
+    const pool = O.hard.filter(x => x !== S.lastEnforcer && available(x) &&
+      !S.pairs?.some(pair => pair.includes(c) && pair.includes(x)));
+    if (pool.length) return { id: pick({ rng: S.first ^ S.show }, pool), enforcer: true };
   }
   if (S.again?.champ === c && available(S.again.id)) return { id: S.again.id, noDQ: true };
 }
@@ -27,6 +30,7 @@ export function consequences(S, b, r) {
   }
   if (!b.title) return;
   if (b.noDQ || S.again && S.again.champ !== c) S.again = null;
+  if (b.enforcer) S.lastEnforcer = b.b;
   if (b.enforcer && c === b.a) {
     S.people[c].marks.clear = tourOf(S.show);
     S.sent = null;
