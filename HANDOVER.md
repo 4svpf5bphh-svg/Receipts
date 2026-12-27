@@ -4,8 +4,8 @@
 
 - **Finished:** the whole year, on `codex/chase` (pull request 8, on top of 7 and 6). Checked, and in the owner's game with `spec/chase-fixes.patch` on top.
 - **Half done:** nothing.
-- **Not started:** `spec/5-partner.md`: somebody to ride with, and eight fixes. Then playing with friends. A first post office for that is on `antigravity/post-office`.
-- **Next:** whoever builds next starts from `codex/chase`, takes `spec/5-partner.md` and `spec/chase-fixes.patch` from this branch (don't merge it: the two copies of this file would clash), runs `git apply spec/chase-fixes.patch`, commits that on its own and deletes the patch. It gives a receipt collected at the bell sixteen lines instead of one, makes “Microphone” big enough to read, and clears up one sentence about who's getting another shot. All 138 tests pass with it. Nothing's been merged into `main`: that waits for the owner.
+- **Not started:** `spec/5-plan.md`, in three parts: what the owner ran into in their first whole year, somebody to ride with, and more to be afraid of. Then playing with friends. A first post office for that is on `antigravity/post-office`.
+- **Next:** whoever builds next starts from `codex/chase`, takes `spec/5-plan.md` and `spec/chase-fixes.patch` from this branch (don't merge it: the two copies of this file would clash), runs `git apply spec/chase-fixes.patch`, commits that on its own and deletes the patch. It has sixteen lines for a receipt, a button that copies the whole year, the champion's banner off the name on the poster, and Titan's notes in plain words. All 139 tests pass with it. The new branch is `codex/road`. Nothing's been merged into `main`: that waits for the owner.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
