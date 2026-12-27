@@ -54,7 +54,7 @@ export function fileNotes(S,x) {
 export const sleeping = S => partner(S) ? N(partner(S)) + ' pays half the room. Your share is $' + room(S,'motel') : '';
 export function words(S) {
   const t = S.trips?.at(-1), x = S.night?.mate || t?.x, s = S.stopped, say = text => fill(text, { X:x });
-  if (S.car === 'agree') return ['Fallow Cross', [say('“Tomorrow it’s you and me,” says {X}. “Let’s settle it here. Who stays down?”'), S.card.bouts.find(b=>b.road).title ? 'The belt goes with it.' : 'You go on before the title match.']];
+  if (S.car === 'agree') return ['Fallow Cross', ['The booker’s left the finish to the two of you.', say('“Tomorrow it’s you and me,” says {X}. “Let’s settle it here. Who stays down?”'), S.card.bouts.find(b=>b.road).title ? 'The belt goes with it.' : 'You go on before the title match.']];
   const clue = (salt, list) => {
     const before = S.trips.slice(0,-1).reduce((n, v) => n + (v.clues || 0), 0);
     return order(S, salt, list)[(before + (t.clues || 1) - 1) % list.length];
