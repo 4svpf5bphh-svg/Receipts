@@ -253,3 +253,13 @@ test('A result says the finisher that was used, and not one that was learnt afte
   }
   assert.equal(n, 5);
 });
+
+test('the big company’s card leaves room for the solicitor’s', () => {
+  const S = until(s => stock(s).includes('card') && !s.people.you.items.card);
+  const p = S.people.you;
+  p.card = true;
+  p.cash = GOODS.card.price;
+  act(S, { do:'buy', item:'card' });
+  assert.ok(p.card && p.items.card);
+  assert.equal(p.cash, 0);
+});
