@@ -1,10 +1,18 @@
-// The two pieces of music: the theme, up to the first show, and the road after that.
+// The music. Each part of the game has a list, and goes round it. A track that's in two lists carries on from one part to the next.
+// To add one, put it in art/music and write its name in a list. Leave out anything that isn't there.
 // They play through an ordinary audio element, and that's what lets an iPhone play any sound at all while it's switched to silent.
 // An iPhone also ignores the volume that a page asks for, so how loud each one is has been set in the file.
-const TUNES = { theme: 'ring-warriors', road: 'road-to-glory' };
-const files = {};
+export const LISTS = {
+  title: ['ring-warriors'],
+  locker: ['road-to-glory'],
+  ring: ['road-to-glory'],
+  road: ['road-to-glory']
+};
+// Where each track had got to, and which one each list is on.
+const files = {}, left = {}, turn = {};
 let el, want = null, on = true, held = false, playing = null, fading;
-const load = (k) => (files[k] ??= fetch('art/music/' + TUNES[k] + '.mp3')
+const track = (l) => LISTS[l].includes(playing) ? playing : LISTS[l][(turn[l] || 0) % LISTS[l].length];
+const load = (k) => (files[k] ??= fetch('art/music/' + k + '.mp3')
   .then((r) => (r.ok ? r.blob() : null))
   .then((b) => b && URL.createObjectURL(b))
   .catch(() => null));
@@ -18,7 +26,7 @@ function nothing() {
   return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
 const start = () => el.play().catch(() => {});
-const wanted = () => (on && !held && !document.hidden ? want : null);
+const wanted = () => (on && !held && !document.hidden ? want && track(want) : null);
 
 async function change() {
   const k = wanted();
@@ -35,10 +43,17 @@ async function change() {
   const next = () => {
     clearInterval(fading);
     if (wanted() !== k) return change();
+    if (playing && !el.ended) left[playing] = el.currentTime;
     playing = k;
     el.src = src;
+    el.loop = LISTS[want].length < 2;
     el.volume = 1;
+    const from = left[k];
+    if (from) el.addEventListener('loadedmetadata', () => { el.currentTime = from; }, { once: true });
     start();
+    // So that there's no gap when this one finishes.
+    const l = LISTS[want];
+    load(l[(l.indexOf(k) + 1) % l.length]);
   };
   if (!playing || el.paused) return next();
   fading = setInterval(() => {
@@ -47,11 +62,20 @@ async function change() {
     if (el.volume === v || el.volume < 0.05) next();
   }, 60);
 }
+// One's finished, so it's the next one's turn.
+function after() {
+  const l = LISTS[want];
+  left[playing] = 0;
+  turn[want] = (l.indexOf(playing) + 1) % l.length;
+  playing = null;
+  change();
+}
 // Called on every tap. A phone won't let a page make a noise until it's been touched.
 export function touch() {
   if (!el) {
     el = new Audio(nothing());
     el.loop = true;
+    el.addEventListener('ended', after);
     start();
   }
   change();
@@ -59,6 +83,8 @@ export function touch() {
 export function tune(k) {
   if (want === k) return;
   want = k;
+  // It may be carrying on into a list that's a different length.
+  if (el && LISTS[k].includes(playing)) el.loop = LISTS[k].length < 2;
   change();
 }
 // Stops it for a moment, wherever it's got to.
@@ -71,4 +97,4 @@ export function music(yes) {
   on = yes;
   change();
 }
-load('theme').then(() => load('road'));
+load(LISTS.title[0]).then(() => load(LISTS.locker[0]));

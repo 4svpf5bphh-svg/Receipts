@@ -9,6 +9,8 @@ export const stages = {};
 export const view = { page: null, who: null, group: null, seen: 0 };
 export const home = () => Object.assign(view, { page: null, who: null, group: null });
 const order = ['over', 'office', 'word', 'body', 'burn', 'cash'];
+// Which list of music goes with it. Everything else is the locker room's.
+const LIST = { match: 'ring', royal: 'ring', shirt: 'ring', receipt: 'ring', night: 'road', car: 'road', parting: 'road', town: 'road', doctor: 'road', missed: 'road', home: 'road', eve: 'road' };
 let told = null;
 export function top(S) {
   if (!S) return ($('#top').innerHTML = '');
@@ -22,7 +24,7 @@ export function go() {
   const S = G.S;
   // Nothing plays over the telephone.
   snd.hold(!S.said && ['notice', 'request'].includes(S.stage));
-  snd.tune('road');
+  snd.tune(LIST[S.stage] || 'locker');
   season(SHOWS[S.show - 1].snow ? 1 : tourOf(S.show));
   crown(S.champ);
   top(S);

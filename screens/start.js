@@ -22,7 +22,7 @@ export async function title() {
   const S = load();
   place('phonebox');
   snd.hold(false);
-  snd.tune('theme');
+  snd.tune('title');
   // A phone keeps quiet until it's been touched, so this is the tap that lets the music in.
   if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; title(); } }, 'title');
   const at = S && (S.year ? 'The end of the year' : S.stage === 'end' ? `The ${TOURS[tourOf(S.show) - 1]} tour’s over` : ['home', 'aim'].includes(S.stage) ? 'Between tours' : `${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}, ${TOWNS[SHOWS[S.show - 1].town].n}`);

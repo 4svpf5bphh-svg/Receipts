@@ -2,9 +2,9 @@
 
 ## Where it is
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
-- **Finished** — The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
+- **Finished** — Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
+- **Not started** — New music: two tracks for the locker room, one for the road. Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Next** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
 ## Checks after one shop and longer aims
@@ -108,7 +108,7 @@ Seeds 1–400 per style with `node tools/years.js 400`. Title appearances use sh
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
 - `seats/`: how the computer wrestlers decide, and what each one is like.
 - `story/`: every word. The company names are in `story/company.js` and nowhere else.
-- `screens/`: what you see and hear. `music.js` plays the theme and the loop in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night.
+- `screens/`: what you see and hear. `music.js` plays what's in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night.
 - `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
 - `rules/tours.js`: the gap between tours, towns that remember, and turning. `rules/spring.js` and `story/spring.js`: the road in spring.
 - `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
@@ -167,6 +167,11 @@ July uses the spring versions and the calm night rain. No new pictures. Start wi
 - Halls — `hall-harbour`, `hall-barn`, `hall-ballroom`, `hall-armoury`, `hall-gym`, `hall-big`.
 - The road — `driveday`, `drive`, `carnight`, `breakdown`, `roadblock`, `truck`.
 - In town — `town`, `diner`, `alley`, `stagedoor`.
+
+## Music
+`LISTS` in `screens/music.js` has four lists: `title`, `locker`, `ring` and `road`. `LIST` in `screens/play.js` says which stage uses which, and anything not named there is the locker room's. A list goes round its tracks, one after the other. A track picks up where it left off when you come back to it, and one that's in two lists doesn't stop between them. To add one, put it in `art/music` and write its name in a list.
+
+Under the music, the only noise from the browser is the crowd at ringside. Rain and engines made there are only hiss.
 
 ## Recorded sounds
 The licence doesn't allow the recordings to be shared as separate files, so they're never in this repository, and git ignores them. The owner has them in the project's files, in `sounds/game`. The published game has them in `art/sounds`.

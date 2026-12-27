@@ -3,6 +3,7 @@ import { hold, music, touch, tune } from './music.js';
 import { cut, load, sample } from './samples.js';
 
 export { hold, tune };
+let bed = ['arena'];
 let A, out, bedF, bg, low, lg, noise;
 const KEY = 'receipts-sound', MODES = ['on', 'no music', 'off'];
 export const state = { mode: 'on', on: true };
@@ -19,6 +20,7 @@ function set(mode) {
   session();
   music(mode === 'on');
   if (out) out.gain.setTargetAtTime(state.on ? 0.7 : 0, A.currentTime, 0.05);
+  amb(...bed);
 }
 export function wake() {
   touch();
@@ -55,21 +57,24 @@ export function wake() {
     A = null;
   }
 }
+// What a place sounds like. Under music it's only hiss, so the crowd at ringside is the one that's kept.
 export function amb(k, n = 0.2) {
+  bed = [k, n];
   if (!A) return;
   const [t, f, g, lf, lv] = {
-    motel: ['highpass', 1500, 0.16, 60, 0.015],
+    motel: ['lowpass', 200, 0, 60, 0.015],
     car: ['lowpass', 420, 0.2, 46, 0.16],
     ring: ['bandpass', 520 + n * 700, 0.05 + n * n * 0.75, 40, 0],
     locker: ['lowpass', 200, 0.04, 100, 0.035],
     arena: ['bandpass', 420, 0.09, 40, 0]
   }[k];
+  const loud = state.mode !== 'on' || k === 'ring' ? 1 : 0;
   bedF.type = t;
   const c = A.currentTime;
   bedF.frequency.setTargetAtTime(f, c, 0.5);
-  bg.gain.setTargetAtTime(g, c, 0.7);
+  bg.gain.setTargetAtTime(g * loud, c, 0.7);
   low.frequency.setTargetAtTime(lf, c, 0.1);
-  lg.gain.setTargetAtTime(lv, c, 0.6);
+  lg.gain.setTargetAtTime(lv * loud, c, 0.6);
 }
 export function hit(k, n = 0.5) {
   if (!A || !state.on) return;
