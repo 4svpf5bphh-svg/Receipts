@@ -80,7 +80,7 @@ test('a champion who can’t wrestle loses the belt', () => {
   assert.ok(npcs(S).includes(S.champ) || S.champ === null);
 });
 test('trying is worth it: somebody going for the belt gets it far more often than somebody who isn’t', () => {
-  const share = (k) => Array.from({ length: 60 }, (_, i) => play(i + 1, k)).filter((S) => S.people.you.nights).length / 60;
+  const share = (k) => Array.from({ length: 400 }, (_, i) => play(i + 1, k)).filter((S) => S.people.you.nights).length / 400;
   const climb = share('climber'), idle = share('idle');
   assert.ok(climb > 0.55 && climb < 0.92, 'climber ' + climb);
   assert.ok(idle < 0.12, 'idle ' + idle);

@@ -38,7 +38,7 @@ export function beat(S, e) {
     myfin: S.fin || mine === 'elbow' ? HIT.myfin : [...MOVE[mine].hit, ...HIT.myfin],
     stopped: ['Dot looks at your eyes, and then she waves her arms. It’s over.'],
     friend: [`There’s somebody at the edge of the ring. It’s ${obj(e.by)}, looking at ${e.by ? WHO[e.by].his : ''} nails. If this goes wrong, you’ve got company.`],
-    collects: [`${N(e.by)}’s at the edge of the ring. “You said no when I came to collect.” ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out, quite neatly. “That’s us straight,” says ${obj(e.by)}.`],
+    collects: [`${N(e.by)}’s at the edge of the ring. “You said no when I came to collect.” ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out. “That’s us straight.”`],
     ten: ['You slip out under the bottom rope. Norris gets to ten. He gives the match to {X}.'],
     thrown: S.show === YEAR ? ['You hit Norris with a chair. He calls for the bell. You’ve lost the match and the belt.'] : ['You hit {X} with a chair. The referee sees it. You’ve lost the match, and you’ve still got the belt.'],
     unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],

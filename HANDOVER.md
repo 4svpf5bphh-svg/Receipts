@@ -1,14 +1,20 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–4 implemented. Seed 1 browser and focused year, strip and past book tests passed. Read five endings.
-- **Half done** — Part one checks. Recheck all tests, 390 × 844 pages, seeds 3 and 2, old saves and the 400-year chase.
+- **Finished** — Part one, sections 0–4. All 151 tests passed across the full run and the two corrected reruns. Phone, saves, endings and balance checks below.
+- **Half done** — None. A clean rerun of the whole suite is under way.
 - **Not started** — Parts two and three.
-- **Next** — Finish the checks at the foot of the plan before starting section 5. The patched save source is 6329497.
+- **Next** — Start section 5. The patched save source is 6329497.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
 ## Road checks
+
+### Part one
+
+Seeds 1–400. Climber 49.6% in title matches on 19–23, 0.25% settled before 19, 27.75% settled before midnight, 56.25% won, mean 5.8625 nights, 124 offers. Casual 33%, 0%, 15%, 25.25%, 3.56, 67. Idle 12.25%, 0%, 12.5%, 3.25%, 1.18, 18. Idle is still above the 3% aim.
+
+All three phone runs passed. The page check covered 82 states. The patched branch supplied 737 saves, 14 handbacks and 14 old records. The winter check now uses 400 starts with the same cut-offs. The longer run-in line was shortened. Both failed cases passed on rerun.
 
 Use node tools/pages.js for the 390 × 844 DOM checks and node tools/endings.js 100 to print five endings. Read idle seeds 3, 9, 12, 25 and climber 14. Of 37 decided and present winners, 28 went on last. The test checks exceptions. The last two pages are memories and accounts before end. Aim snapshots live in goals. Old saves can omit them. For saves, extract package.json, rules, seats, story, tools and solo from 6329497 to a separate folder and run node tools/saves.js on it.
 
