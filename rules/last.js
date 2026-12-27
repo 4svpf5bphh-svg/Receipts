@@ -1,3 +1,4 @@
+import { attempt, tonightOnly } from './tricks.js';
 // Somebody's underneath, and it's up to you. What each of the things that you could do about it comes to.
 import { eye } from './guest.js';
 import { chance } from './dice.js';
@@ -11,6 +12,19 @@ import { accuse, both, change, log, oweFavour, promised, warm } from './state.js
 
 export function last(S, k, id) {
   const m = S.match, x = m.x, p = S.people[id], say = (e) => add(S, (m.kind === 'rope' && ROPED[e]) || e);
+  const mine = ['frame','ankle'].includes(k);
+  const trap = S.trick?.by === x && tonightOnly(S,id) && ![S.trick.k,'safe'].includes(S.guard);
+  if (mine || trap) {
+    const by = mine ? id : x, trick = mine ? k : S.trick.k;
+    const r = attempt(S,by,S.champ,trick);
+    add(S,trick,{by});
+    if (trick==='ankle') add(S,'nine');
+    if (r.how==='pin') {
+      add(S,'missTrick',{by});
+      say(mine?'mythree':'three');
+    } else add(S,trick==='ankle'?'outTen':'outChair');
+    return end(S,r);
+  }
   if (k === 'hand') return handOver(S, id);
   if (k === 'walk') return walkOut(S, id);
   const fightIt = (starter, extra = 0) => {

@@ -206,3 +206,7 @@ Past years are on the title page. The phone keeps the last thirty separately fro
 - **Turning.** Once in a tour, from the third show, the booker may ask you to turn on your closest friend from your own side. You change sides after the match: more Over, more Office, and a receipt from your friend. One of the others may turn as well.
 - **A card from the big company**, once in the year, if their scout sees you in a match worth three and a half stars. Keep it, show it to the booker, or give it to Colt.
 - **The last night’s in dog collars.** Like the cage, nobody’s thrown out.
+
+## A chair and a count of ten
+
+At midnight a challenger can put a chair in the champion’s hands and fall, or hold a foot under the ring till ten. A miss means a pin the other way. Both chances are on the buttons. A challenger can plan either before the show. Hang Out, ask Norris or listen to your partner on the road. Warn Norris about one trick before the bell, or stay off the floor to stop both for eight less Noise.

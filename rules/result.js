@@ -1,3 +1,4 @@
+import { attempt } from './tricks.js';
 import { advantage } from './dirt.js';
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
 import { officiate } from './guest.js';
@@ -123,7 +124,7 @@ export function simulate(S, b) {
     const p = odds(power(S, L) + advantage(S, L, W) + work(L) * 0.5 + (b.enforcer ? OFFICE.lift : -(S.people[L].marks.times || 0) * T.ready) + (S.bribe === L ? 10 : 0), power(S, W) + advantage(S, W, L) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, b.enforcer ? contest(p) : help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
   } else if (!b.noDQ && !b.third && !usedChair(S, L) && S.show !== YEAR && !S.card.guest && b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L, chair: true };
-  if (S.show === YEAR && b.title && r.how === 'pin' && !r.gave && chance(S, EVE.leave)) r.how = 'count';
+  if (S.show === YEAR && b.title && S.trick?.by === L && !r.gave) r = attempt(S,L,W,S.trick.k);
   if (b.title && S.card.falls) {
     const other = rival(b, r.winner);
     r.kind = 'falls';

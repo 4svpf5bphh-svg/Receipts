@@ -182,3 +182,4 @@ export const CROSS = {
   cold: 0.30, hurt: 0.09, clue: 0.22, honest: 0.25, office: 7, love: 3, near: 3, jump: 16, receipt: 100,
   loyal: ['birdie','ox']
 };
+export const TRICK = { frame: 0.46, ankle: 0.53, try: 0.42, split: 0.5, quiet: 8 };

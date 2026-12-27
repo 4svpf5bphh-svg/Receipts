@@ -1,3 +1,4 @@
+import { scheme } from './tricks.js';
 import { meeting } from './cross.js';
 import { barred } from './dirt.js';
 import { stale } from './chase.js';
@@ -33,6 +34,7 @@ export function open(S) {
   politics(S);
   recruit(S, PLAYER);
   meeting(S);
+  scheme(S);
   tip(S);
   openTin(S);
   const p = me(S);

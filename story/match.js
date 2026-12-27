@@ -1,3 +1,4 @@
+import { finishLine, trickLabels } from './tricks.js';
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
 import { collected } from './chase.js';
 import { guestBeat } from './guest.js';
@@ -16,6 +17,7 @@ const fins = {
 };
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
+  if (finishLine(e)) return finishLine(e);
   if (e.k === 'thrown' && S.people.you.side === 'face' && S.show < YEAR) return 'The referee sees the chair. You keep the belt. A boy tears your picture in half.';
   if (e.ref || ['hair', 'foul'].includes(e.k)) return guestBeat(S, e);
   if (S.card.guest && S.match.title && e.k === 'caught') {
@@ -76,7 +78,7 @@ export const ending = {
 };
 // The words on the button, and what it says above them. Some matches have their own.
 export const endingText = (S, k) => k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
-  : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : kindEnding(S, k) || ending[k];
+  : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : trickLabels[k] || kindEnding(S, k) || ending[k];
 export const askText = (S) => (ASK[S.match.kind] || ask)[S.match.phase];
 const ask = {
   cover: 'You’re booked to win. {He}’s on {his} back.', under: 'You’re booked to lose. {He}’s covering you.', gift: 'You’re booked to lose. {He}’s letting you win.'

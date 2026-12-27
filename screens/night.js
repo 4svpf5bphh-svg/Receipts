@@ -1,3 +1,4 @@
+import { hint } from '../story/tricks.js';
 import { closing } from '../story/july.js';
 // Where you sleep, who you ride with, and what happens on the way.
 import './car.js';
@@ -81,7 +82,7 @@ function came(S, n) {
 stages.eve = (S) => {
   const n = S.eve, b = boutOf(S, 'you'), x = b && rival(b, 'you');
   place(WORDS[n.scene].place);
-  const more = [closing(S), bailed(S), coming(S), trouble(S), stake(S), lineSays(S), ...waitingThere(S), lastNight(S)].filter(Boolean).slice(0, 3);
+  const more = [partner(S) && S.eve.mate===partner(S) && hint(S), closing(S), bailed(S), coming(S), trouble(S), stake(S), lineSays(S), ...waitingThere(S), lastNight(S)].filter(Boolean).slice(0, 3);
   const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${billed(S)}</h3>${ps(more)}`;
   draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) });
 };

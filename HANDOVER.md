@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Parts one and two, sections 0–6. All checks below. Birdie and Ox never turn on their road partner.
-- **Half done** — None.
-- **Not started** — Part three, sections 7–9 and final verification.
-- **Next** — Start section 7. Recheck the measurements after all three sections. Patched save source 6329497.
+- **Finished** — Parts one and two plus section 7. Passed 163 tests, two more for the tricks and phone seed 1. Both challengers can try either trick.
+- **Half done** — Section 8 under test separately.
+- **Not started** — Section 9 and final verification.
+- **Next** — Finish the six non-cash demands in section 8. Birdie and Ox never betray a road partner.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 

@@ -1,3 +1,4 @@
+import { hint } from './tricks.js';
 import { keepsCount } from '../rules/guest.js';
 import { remember } from './autumn.js';
 // The four buttons, what they say tonight, and what comes of it. {X} is whoever you're talking to.
@@ -116,6 +117,7 @@ export function outcome(S, s) {
   if (s.kind === 'no') return [says(x, 'no', r)];
   if (s.kind === 'learnt') return [says(x, 'yes', r), MOVE[s.move].lesson];
   if (s.kind === 'hang') {
+    if (hint(S) && x !== S.trick.by) return [hint(S)];
     const about = S.people.apollo && x !== 'apollo' && (s.rumour?.who === 'apollo' || !s.rumour?.k) ? turn([
       '“He knows my mother’s name. She thinks I’ve put him up to it.”',
       '“I saw Apollo lose once. I’d just left school.”',

@@ -1,3 +1,4 @@
+import { advice } from './tricks.js';
 import { saveAim } from './history.js';
 import { collect } from './chase.js';
 import { calls, pickSide } from './guest.js';
@@ -172,6 +173,7 @@ export function act(S, a, id = 'you') {
       S.time--;
       mic(S, a.k);
       break;
+    case 'back.watch': advice(S,id,a.k); break;
     case 'back.ref':
       if (S.time < 1) throw new Error('No time left');
       S.time--;

@@ -1,3 +1,5 @@
+import { guardLabels, hint } from '../story/tricks.js';
+import { tonightOnly } from '../rules/tricks.js';
 // The booker's office, the microphone, the referee, the cupboard, and the board on the wall.
 import { posterNotes } from '../story/poster.js';
 import { HELP, pursuit } from '../story/race.js';
@@ -33,6 +35,11 @@ export function ref(S) {
   if (S.card.guest && [S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you')) {
     const x = S.card.guest.ref;
     return draw(back('Everybody', 'home') + face(x, ps(sheet(S)), S.like[x].you > 0 ? 'friendly' : S.like[x].you < 0 ? 'guarded' : '') + '<p>Talk Business to ask for a count.</p>', { home });
+  }
+  if (tonightOnly(S,'you')) {
+    const opts = Object.entries(guardLabels).map(([k,v])=>row('watch',...v,k,{off:!S.time || !!S.guard})).join('');
+    return draw(back('Everybody','home')+face('norris',ps([hint(S) || 'Norris hasn’t heard anything.', S.guard && guardLabels[S.guard][0]].filter(Boolean)))+
+      '<div class="list">'+opts+row('k',...refLabel.norris,'',{off:!S.time})+'</div>', {home,watch:k=>did({do:'watch',k}),k:()=>did({do:'ref'})});
   }
   const r = S.card.ref, poor = r === 'teddy' && S.people.you.cash < 15;
   draw(back('Everybody', 'home') + face(r, `<h3>${WHO[r].full}</h3><p>${REFS[r].line}</p><p class="dim small">${['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? freeHand : REFS[r].eye}</p>`) +

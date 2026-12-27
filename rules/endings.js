@@ -1,3 +1,4 @@
+import { tricks } from './tricks.js';
 import { advantage } from './dirt.js';
 // How a match can end, when it's you that has to choose, and the odds of each.
 import { grantOdds } from './apollo.js';
@@ -28,7 +29,7 @@ export function endings(S, id = 'you') {
   if (m.kind === 'quit') return [];
   if (m.phase === 'gift') return [{ k: 'take' }, { k: 'refuse' }];
   if (m.phase === 'cover')
-    return [{ k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(m.x !== 'apollo' && (!m.title || promised(S, id, m.x, 'lie')) ? [{ k: 'give' }] : [])];
+    return [...tricks(S,id), { k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(m.x !== 'apollo' && (!m.title || promised(S, id, m.x, 'lie')) ? [{ k: 'give' }] : [])];
   if (m.kind === 'rope') return [{ k: 'stay' }, { k: 'kick', p: dashOdds(S, id) }];
   // Four's enough. Whoever has the coins in their hand would use them.
   if (m.kind === 'tag') return [{ k: 'stay' }, p.items.coins ? { k: 'coins', p: fightOdds(S, 18) } : { k: 'kick', p: fightOdds(S) }, { k: 'hand', p: handOdds(S, id) }, { k: 'walk' }];
@@ -37,5 +38,5 @@ export function endings(S, id = 'you') {
   if (p.items.coins) list.push({ k: 'coins', p: fightOdds(S, 18) });
   if (p.items.razor) list.push({ k: 'bleed' });
   if (champ && !m.noDQ && !usedChair(S, id) && S.show !== YEAR && !shut(S, m.title) && !['jacks', 'anywhere', 'falls', 'barn', 'triple'].includes(m.kind)) list.push({ k: 'dq', p: S.card.guest ? 0 : SEES[S.card.ref] < 1 ? SEES[S.card.ref] : 0 });
-  return list;
+  return list.concat(tricks(S,id));
 }
