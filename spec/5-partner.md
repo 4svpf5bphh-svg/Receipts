@@ -1,6 +1,6 @@
 # The same car
 
-Somebody to ride with, who finds out what you’d rather they didn’t. Then one of you has to choose. After that, seven fixes.
+Somebody to ride with, who finds out what you’d rather they didn’t. Then one of you has to choose. After that, eight fixes.
 
 Read `AGENTS.md`, `HANDOVER.md` and `spec/1-rules.md` on `codex/chase` first. A year saved anywhere, in any tour, must carry on, and so must the record of past years. Every figure here was measured on `codex/chase` with `spec/chase-fixes.patch` on it, unless it says otherwise.
 
@@ -59,7 +59,7 @@ This is what the partner’s for. It’s the story that the owner wants to tell 
 **Aim for,** over 200 years each: never having a partner, always loyal, and always the one who turns all win the year within 8 points of each other. A partner turns on somebody who treats them well in 15% to 25% of years, and on somebody who doesn’t in 40% to 60%.
 
 ## 3. Crossing the booker costs something afterwards
-The owner refused to lose in three title matches in one spring, won all three, finished on Office 0, and was champion every night of it. Then, as a babyface, they got themselves thrown out on purpose to keep the belt. Their words: “I kept getting a minus to office but it doesn’t go below zero so what did I have to lose?” They’re right. There are three holes.
+The owner refused to lose in three title matches in one spring, won all three, finished on Office 0, and was champion every night of it. Then, as a babyface, they got themselves thrown out on purpose to keep the belt. Their words: “I kept getting a minus to office but it doesn’t go below zero so what did I have to lose?” In summer they turned heel and did it at the first two shows running. They’re right. There are three holes.
 
 Measured over 800 years each, on the same starts. “The chair” means getting thrown out on purpose to keep the belt, whenever the referee is at least 80% likely to see it.
 
@@ -150,6 +150,18 @@ Each finished year keeps the winner, your nights, your debt, your aim, Titan and
 - who you rode with, and how it ended.
 
 At the top, the eight aims that you can be given, ticked if you’ve ever managed one. You get four in a year, so write each one down as its tour ends. It unlocks nothing. Years that are already in the book haven’t got these, and they still have to open: leave the line out.
+
+## 10. Say what’s in the way
+In summer the owner lost the belt to Apollo at Port Calder, won their next three matches, and never got near it again. The game was doing what it’s meant to. They’d crossed the booker twice that tour and Office was on the floor. In 160 test tours like that one, 18 got another title match before the end. For somebody who’d never crossed him, it was 127 in 166. But nothing told them.
+
+- **When you’re in the bottom half of the line, give the biggest thing holding you there.** About half the time now, the reason on the board is a good one: “Is owed a return match”, next to ninth. The town page only says “You’re ninth in line for the belt.”
+- Say it in words, and say what would help: the booker hasn’t forgiven you, you’ve had a go already, you’ve been losing, the crowd’s gone off you. In the top half, keep the good reasons.
+- It’s one of the four lines on the town page when you’re not in the title match. It isn’t a fifth.
+
+**And when the year’s as good as won, say so.** They went into autumn on nine nights, with Vic next on three and six shows left. Only Vic can catch them, by winning all six and having the belt at midnight. The page says “You’re leading the year by six nights, and you haven’t got the belt.”
+- With three or fewer who can still catch the leader, name them, and say what the nearest one needs. Do it for whoever’s leading, and not only for you.
+- A lead of five or more at the end of summer happened in about one test year in 100. A good player will do it more often. Leave them their great year. Don’t change how the year’s won, and don’t make the last nights worth more.
+- **Give them something else to go for: the record.** It’s twelve nights in a year, it’s Vic’s, and it’s been on the office wall since 1969. Two test years in 400 reached it. Put it with the race once somebody’s on eight, and in the book of past years if you beat it. After that, the record’s yours. It’s only there to be beaten, and it changes nothing. The owner hasn’t agreed this, so it’s theirs to change.
 
 ## Check before you say it’s done
 - `npm test`, `node tools/ui.js 3`, and `node tools/ui.js 2 "" 375 667`. A test for each real rule in here. One that a partner’s page says the same thing whether or not they’re about to turn. One that everything in the glove box is true in the save.
