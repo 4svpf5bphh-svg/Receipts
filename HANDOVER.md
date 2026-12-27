@@ -8,6 +8,16 @@
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
+## Patched starting figures
+
+Seeds 1–400 per style with `node tools/years.js 400`. Title appearances use shows 19–23. The two leads are measured after shows 18 and 23.
+
+| Style | Title | Before 19 | Before 24 | Won | Mean nights | Offers |
+|---|---|---|---|---|---|---|
+| Climber | 50.95% | 0% | 29% | 60.25% | 6.06 | 140 |
+| Casual | 37.15% | 0% | 13.25% | 27.25% | 3.66 | 63 |
+| Idle | 11.9% | 0% | 10.75% | 3.25% | 1.2175 | 21 |
+
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
 - `seats/`: how the computer wrestlers decide, and what each one is like.
