@@ -31,7 +31,11 @@ export function consequences(S, b, r) {
   if (!b.title) return;
   if (b.noDQ || S.again && S.again.champ !== c) S.again = null;
   if (b.enforcer) S.lastEnforcer = b.b;
-  if (b.enforcer && c === b.a) {
+  // A chair after a fight leaves the order open, even against the enforcer.
+  if (r.extra && r.chair && r.held && eligible(S, c)) {
+    S.sent = c;
+    log(S, { k: 'sent', who: c });
+  } else if (b.enforcer && c === b.a) {
     S.people[c].marks.clear = tourOf(S.show);
     S.sent = null;
   } else if (c && c !== b.win && c === r.winner && r.shooter === c && !r.gave && eligible(S, c)) {
@@ -39,7 +43,22 @@ export function consequences(S, b, r) {
     log(S, { k: 'sent', who: c });
   } else if (S.sent && (c !== S.sent || r.loser === S.sent && !r.shooter)) S.sent = null;
 }
+// Which way of crossing him would be the second one this tour?
+const tactic = r => !r.title || r.gave ? null : r.chair ? 'chair' :
+  r.kind !== 'triple' && ['shoot', 'quit'].includes(r.how) ? 'fight' : null;
+export function secondWay(S, id) {
+  const ways = new Set();
+  for (const r of S.results) {
+    if (r.shooter === id && tourOf(r.show) === tourOf(S.show) && tactic(r)) ways.add(tactic(r));
+  }
+  if (ways.size === 1) return ways.has('chair') ? 'fight' : 'chair';
+}
+
 export function officeCost(S, id, cost, res) {
+  if (tactic(res) && secondWay(S,id) === tactic(res)) {
+    res.extra = O.both;
+    cost += res.extra;
+  }
   const short = Math.max(0, cost - S.people[id].office);
   change(S, id, 'office', -cost);
   if (!short) return;

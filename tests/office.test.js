@@ -94,3 +94,45 @@ test('every free enforcer can be sent, but a rebooking is not a second assignmen
   assert.equal(nextDefence(S,['you','ox','rev']),undefined);
   assert.equal(nextDefence(S,['you','ox','rev','dutch']).id,'dutch');
 });
+
+import { secondWay } from '../rules/office.js';
+import { before, reply } from '../story/officeCost.js';
+
+test('a chair after a fight costs extra and leaves the order ahead of the rematch', () => {
+  const [S,b] = defence();
+  settleBout(S,b,{winner:'you',shooter:'you',how:'shoot',stars:3});
+  S.show++;
+  const sent = book(S).bouts.at(-1);
+  assert.ok(sent.enforcer);
+  startMatch(S,'you');
+  S.match.phase = 'under';
+  S.people.you.office = OFFICE.soft;
+  assert.match(before(S),/another 20 Office.*enforcer.*\$80 extra/);
+  const r = settleBout(S,sent,{winner:sent.b,shooter:'you',chair:true,how:'dq',stars:3});
+  assert.equal(r.extra,OFFICE.both);
+  assert.equal(r.short,OFFICE.both * OFFICE.point);
+  assert.equal(S.again.id,sent.b);
+  assert.match(reply(S)[0],/First the enforcer.*return match/);
+  S.show++;
+  const next = book(S).bouts.at(-1);
+  assert.ok(next.enforcer);
+  assert.notEqual(next.b,sent.b);
+  assert.equal(secondWay(S,'you'),undefined);
+});
+
+test('a fight after a chair incurs the same charge, only once and only that tour', () => {
+  const [S,b] = defence();
+  settleBout(S,b,{winner:b.b,shooter:'you',how:'dq',chair:true,stars:3});
+  S.show++;
+  startMatch(S,'you');
+  S.match.phase = 'under';
+  assert.match(before(S),/seen the chair.*another 20 Office/);
+  const nextTour = structuredClone(S);
+  nextTour.show = 7;
+  assert.equal(secondWay(nextTour,'you'),undefined);
+  for (const extra of [OFFICE.both,undefined]) {
+    const r = settleBout(S,b,{winner:'you',how:'shoot',shooter:'you',stars:3});
+    assert.equal(r.extra,extra);
+    S.show++;
+  }
+});

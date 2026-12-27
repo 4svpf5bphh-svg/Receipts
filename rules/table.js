@@ -165,7 +165,7 @@ export const RETURN = {
 };
 
 export const OFFICE = {
-  hard: ['ox', 'rev', 'matron', 'dutch'], lift: 0, centre: 0.4, spread: 0.46, fan: 8, point: 4, soft: 7, hardCost: 11
+  hard: ['ox', 'rev', 'matron', 'dutch'], lift: 0, centre: 0.4, spread: 0.46, fan: 8, point: 4, soft: 7, hardCost: 11, both: 20
 };
 export const RECORD = { nights: 12, year: 1969, who: 'vic', near: 8 };
 export const LINE = { over: 0.55, office: 0.45, recent: 18, second: 6 };

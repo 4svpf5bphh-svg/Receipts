@@ -1,16 +1,18 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9 and fixes 1–5. The enforcer is drawn from the available names. Only a completed defence counts for avoiding repeats.
+- **Finished** — Sections 0–9 and fixes 1–6. The second tactic costs 20 extra Office once a tour, with a warning and an outstanding enforcer before the rematch.
 - **Half done** — Nothing.
-- **Not started** — Fixes 6–7, final checks, documentation and PR.
-- **Next** — Charge for combining tactics and show the warning first. Measure both blocks of 400 starts.
+- **Not started** — Fix 7, final checks, documentation and PR.
+- **Next** — Finish the small fixes and check the idle change. Repeat the measurements on the finished game.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
 ## Road checks
 
-After fix 2, seeds 1–400. Wins for never, loyal, sell and neglect were 213, 245, 231 and 237. Betrayals 96 loyal and 212 neglected. No betrayal without an earlier visit. Climber, casual and idle won 229, 85 and 9. Title appearances on shows 19–23 were 1,021, 668 and 239 out of 2,000. None settled before 19, then 114, 65 and 42 before 24. The four booker trials won 196, 229, 213 and 242. Recheck after fix 6.
+After fix 2, seeds 1–400. Wins for never, loyal, sell and neglect were 213, 245, 231 and 237. Betrayals 96 loyal and 212 neglected. No betrayal without an earlier visit. Climber, casual and idle won 229, 85 and 9. Title appearances on shows 19–23 were 1,021, 668 and 239 out of 2,000. None settled before 19, then 114, 65 and 42 before 24. The four booker trials won 196, 229, 213 and 242.
+
+After fix 6, same starts. Never, loyal, sell and neglect won 222, 245, 219 and 227. Betrayals 99 and 217. Climber, casual and idle won 236, 92 and 12. Title appearances 945, 643 and 241. None decided before 19, then 100, 60 and 38 before 24. Booker wins 200, 236, 211 and 252. Gaps 9 and 13 points, outside 6 and 10. On starts 4001–4400 the same trials won 197, 220, 215 and 236, gaps 5.75 and 9.75. A bonus for taking the booked pin shifted the race and still missed at least one target. Left it out. Passed 182 tests, phone seed 1, 737 saves, 14 handbacks and 14 records.
 
 ### Section 8
 
