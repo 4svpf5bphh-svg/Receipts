@@ -14,7 +14,7 @@ import { account, holder, offerLine, verdict, last, YEAR_LEVEL, lines } from '..
 import { level } from '../story/copy.js';
 
 const seen = new Set();
-let safe = 0, main = 0, unavailable = 0, promised = 0;
+let refused = 0, safe = 0, main = 0, unavailable = 0, promised = 0;
 for (const kind of ['idle', 'climber']) for (let seed = 1; seed <= Number(process.argv[2] || 400); seed++) {
   let won, absent;
   const S = play(seed,kind,{shows:24,each(q) {
@@ -26,6 +26,7 @@ for (const kind of ['idle', 'climber']) for (let seed = 1; seed <= Number(proces
     safe++;
     const b = q.card.bouts.at(-1);
     if ([b.a,b.b].includes(won)) main++;
+    else if (q.card.bouts.at(-2)?.refusedTicket === won) refused++;
     else if (absent || q.lost?.show === 24 && q.lost.who === won) unavailable++;
     else {
       assert.ok([b.a,b.b].includes(q.finalist) ||
@@ -47,5 +48,5 @@ for (const kind of ['idle', 'climber']) for (let seed = 1; seed <= Number(proces
   for (const x of Object.keys(S.people).filter(x => x !== 'you')) console.log(aimSeen(x,S.people[x].agenda),got(S,x));
   console.log(debts(S).map(account).join('\n'), YEAR_LEVEL[level(S)], last);
 }
-console.log({safe,main,promised,unavailable});
+console.log({refused,safe,main,promised,unavailable});
 assert.equal(seen.size,5);

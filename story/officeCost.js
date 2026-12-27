@@ -5,6 +5,7 @@ import { OFFICE, T, YEAR } from '../rules/table.js';
 import { N, obj } from './people.js';
 
 export function notice(S, b) {
+  if (b.refusedTicket === 'you') return 'You can’t be caught. You also can’t be trusted with the last match. The booker’s put you on before it.';
   if (!b.title) return '';
   if (b.tickets) return '“I don’t have to like you,” says the booker. “They’ve bought the tickets.”';
   if (b.enforcer) return 'Sent by the office. ' + N(b.b) + ' to win.';

@@ -194,7 +194,7 @@ From show 19 your page shows the scout’s four tests.
 
 Three ticks can get you the only contract. Somebody still here with more ticks gets it first. If you’re level for it, it’s yours. Sign or stay. Neither changes the winner.
 
-If nobody can catch the leader before Halloway, they’re in the main event if fit. A promised shot and the place won at Kettle Point come first. Then the leader goes on just before the main event.
+If nobody can catch the leader before Halloway, they’re in the main event if fit. A promised shot and the place won at Kettle Point come first. Taking a title finish against orders or using a chair in a title match from November costs the leader that privilege. They can still qualify in the usual way. Otherwise they go on just before the main event.
 
 Each of the 24 squares above the table shows who held the belt that night. Tap for the town and result. Home shows the aims recorded at each tour’s end. A loss stands, even if there’s nothing owing. Then come the year you had, everybody else’s aims and promises, and your January numbers beside the ones you finished with. The year remembers the miles you rode together and where the last lift ended or what your partner kept quiet. Copy this year includes the things you’ll remember.
 

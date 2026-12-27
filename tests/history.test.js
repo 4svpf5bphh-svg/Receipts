@@ -40,3 +40,19 @@ test('the strip counts every night and the copy includes only recorded incidents
     assert.deepEqual(Object.keys(goals(S)), ['3']);
   }
 });
+
+test('a title fight won against orders or a chair costs the automatic ticket only', () => {
+  for (const chair of [true,false]) {
+    const S = newGame({seed:15});
+    S.show = 24;
+    S.champ = 'silk';
+    Object.assign(S.people.vic,{nights:10,over:1,office:1});
+    S.results.push({show:19,title:true,a:'vic',b:'ox',booked:'ox',shooter:'vic',winner:chair?'ox':'vic',chair});
+    book(S);
+    assert.equal(S.card.bouts.at(-2).refusedTicket,'vic');
+    S.people.vic.marks.said='silk';
+    book(S);
+    assert.ok(boutOf(S,'vic').title);
+    assert.ok(!boutOf(S,'vic').tickets);
+  }
+});

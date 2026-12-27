@@ -3,6 +3,7 @@ import { chance, clamp, roll } from './dice.js';
 import { barred } from './dirt.js';
 import { stripes } from './guest.js';
 import { enemy } from './quit.js';
+import { SCOUT } from './table.js';
 import { clinched } from './year.js';
 import { CROSS, partner, YEAR } from './table.js';
 import { nextDefence } from './office.js';
@@ -88,8 +89,11 @@ export function book(S) {
   const take = (x) => free.splice(free.indexOf(x), 1);
   // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
   const winner = S.show === YEAR && clinched(S, 1);
-  const tickets = winner && free.includes(winner) && !barred(S, winner) && winner !== S.champ ? winner : null;
+  const leader = winner && free.includes(winner) && !barred(S, winner) && winner !== S.champ ? winner : null;
   const car = S.show===CROSS.friday && partner(S) && [PLAYER,partner(S)].every(x=>free.includes(x)) ? [PLAYER,partner(S)] : null;
+  const refused = leader && S.results.some(r => r.title && r.show >= SCOUT.from && r.shooter === leader &&
+    !r.gave && (r.chair || r.winner === leader && r.booked !== leader));
+  const tickets = refused ? null : leader;
   const defence = !car && !tickets && nextDefence(S, free);
   const requested = tonight(S);
   const conflict = defence && requested && [requested.a, requested.b].some(x => x === S.champ || x === defence.id);
@@ -192,12 +196,12 @@ export function book(S) {
   if (free.includes('you')) pairUp('you');
   while (free.length) pairUp(free.slice().sort((a, b) => points[b] - points[a])[0]);
   pairs.sort((p, q) => points[p[0]] + points[p[1]] - points[q[0]] - points[q[1]]);
-  if (tickets && !top.includes(tickets)) {
-    const index = pairs.findIndex(pair => pair.includes(tickets));
+  if (leader && !top.includes(leader)) {
+    const index = pairs.findIndex(pair => pair.includes(leader));
     if (index >= 0) pairs.push(...pairs.splice(index, 1));
-    else if (S.off === tickets && pairs.length) {
+    else if (S.off === leader && pairs.length) {
       S.off = pairs.at(-1)[1];
-      pairs.at(-1)[1] = tickets;
+      pairs.at(-1)[1] = leader;
     }
   }
   for (const [a, b] of pairs) bouts.push({ a, b, win: S.show === 1 && a === 'you' ? b : winnerOf(S, a, b) });
@@ -207,6 +211,7 @@ export function book(S) {
     if (defence.noDQ) main.noDQ = true;
     else Object.assign(main, { win: rival, enforcer: true, contract: true });
   }
+  if (refused && !top.includes(leader)) bouts.at(-1).refusedTicket = leader;
   bouts.push(main);
   if(car) bouts.find(b=>car.includes(b.a) && car.includes(b.b)).road=true;
   bouts.forEach((b, i) => {
