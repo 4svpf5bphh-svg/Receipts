@@ -2,8 +2,9 @@
 
 ## codex/clear
 - **Finished** — Section 1, match rules at the curtain and on the tag partner page, lumberjack Body and receipts, cheating odds and reasons for early finishes.
+- **Finished** — Section 2, the next booking comes from the wrestler in the car, including the third wrestler. A passenger who wants a word says so without saying why.
 - **Half done** — Nothing.
-- **Not started, and next** — Section 2, the next booking with somebody in the car. Then section 3, tag night on the Board and before the bell, and the final checks.
+- **Not started, and next** — Section 3, tag night on the Board and before the bell, and the final checks.
 - The Bare Corner really is 12% under Teddy. Body depends on who's there, in what order, and how much Body is left. Only the first due receipt can be settled, and only if nobody has collected already. Dirty work, a stiff one or a mishap can skip the lumberjack landing choice. Liking you improves the chance of a tag, even a friend can miss it. The cage can still end in a pin. Only a title match uses the cage or collars.
 - Section 1 matched 200 years and 102,281 actions against `27d240a`. Opened and finished 823 saves from that commit. Checked the match pages in Chromium at 390 × 844 and 375 × 667. Walk Out was visible at 390 × 844.
 
