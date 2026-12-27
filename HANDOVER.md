@@ -3,9 +3,9 @@
 **27 December 2026. The newest code isn't on this branch. It's on `codex/road`,** and its own `HANDOVER.md` is the one to read. This branch holds the briefs, and the game as it was after spring.
 
 - **Finished:** `spec/5-plan.md` and fixes 1 to 7 in `spec/6-road-fixes.md`, on `codex/road` at `ef7d724` (pull request 9, on top of 8, 7 and 6). Checked, and in the owner's game with `spec/road-fix.patch` on top.
-- **Half done:** nothing.
-- **Not started:** the next job, in `spec/7-next.md`. It starts with fixes 8 to 15, then one shop, and aims that last for half the year. Then playing with friends. A first post office for that is on `antigravity/post-office`.
-- **Next:** a new branch from `codex/road`, called `codex/lamb`, with both specs, the patch and the pictures taken from this branch (don't merge it: the two copies of this file would clash). Then a pull request into `codex/road`. Nothing's been merged into `main`: that waits for the owner.
+- **Half done:** the job in `spec/7-next.md`, on `codex/lamb`. At `587b690` the patch and fixes 8 to 13 are in, and have been checked.
+- **Not started:** the rest of that job: fixes 14 to 16, the four pictures, one shop, and aims that last for half the year. Then playing with friends. A first post office for that is on `antigravity/post-office`.
+- **Next:** carry on from `codex/lamb`, with both specs and the pictures taken from this branch (don't merge it: the two copies of this file would clash). Then a pull request into `codex/road`. Nothing's been merged into `main`: that waits for the owner.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.

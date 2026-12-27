@@ -1,8 +1,8 @@
 # The next job
 
-**Not started.** Begin from `codex/road` at `ef7d724`, which has been checked and is in the owner's game with `spec/road-fix.patch` on top. In this order:
+**Started, on `codex/lamb`.** It began from `codex/road` at `ef7d724`, which has been checked and is in the owner's game with `spec/road-fix.patch` on top. The patch and fixes 8 to 13 are on `codex/lamb` at `587b690`: carry on from there with 14. In this order:
 1. Apply `spec/road-fix.patch`.
-2. Fixes 8 to 15 in `spec/6-road-fixes.md`. 1 to 7 are done.
+2. Fixes 8 to 16 in `spec/6-road-fixes.md`. 1 to 7 are done.
 3. The four pictures, then sections 1 and 2 here.
 
 Leave sections 3 to 5 alone until the owner says yes. A separate small branch is changing `screens/sound.js`, `screens/count.js` and `screens/requests.js` for recorded sounds, so stay out of those three.
