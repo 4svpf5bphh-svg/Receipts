@@ -7,10 +7,11 @@ import { play } from './bots.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const states = new Map();
 for (let seed = 1; seed <= 12; seed++) {
-  const S = play(seed,seed % 2 ? 'climber' : 'random',{shows:24,each(q){
+  const S = play(seed,seed % 2 ? 'climber' : 'random',{shows:24,partner:seed % 3 ? "loyal" : "turn",each(q){
     let key = q.stage;
     if (q.said) return;
-    if (q.stage === 'town') key += q.show + (q.champ === 'you' ? 'holder' : 'other');
+    if (q.stage === 'car') key += q.car + (q.stopped?.owner === 'you') + (q.trips?.at(-1)?.rides || 0);
+    else if (q.stage === 'town') key += q.show + (q.champ === 'you' ? 'holder' : 'other');
     else if (q.stage === 'receipt') key += q.returning.where + (q.returning.by === 'you');
     else if (q.year) key += q.year.offer === 'you';
     else if (q.stage === 'match' && q.match.phase === 'under') key += q.match.kind + !!q.match.enforcer;

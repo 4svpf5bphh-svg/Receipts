@@ -51,13 +51,19 @@ export function advantage(S, id, x) {
 export function usePaper(S, id, x, k) {
   const p = S.people[id], q = file(S, id, x, k === 'tell' ? 'letter' : k);
   if (!q) throw new Error('Wrong envelope');
-  if (k === 'report') {
+  disclose(S, id, x, k, q);
+  p.papers = p.papers.filter(o => o !== q);
+}
+export function disclose(S, id, x, k, q, privateWord = false) {
+  if (privateWord && (k === 'lie' || k === 'page')) warm(S, q.on, x, -3);
+  else if (privateWord && (k !== 'report' || !isHurt(S, x, q.part))) change(S, x, 'office', -DIRT.letter);
+  else if (k === 'report') {
     if (!isHurt(S, x, q.part)) throw new Error('Already mended');
     S.people[x].report = q.part;
   }
   if (k === 'letter') change(S, x, 'office', -DIRT.letter);
   if (k === 'tell') oweFavour(S, x, id, 'letter');
-  if (k === 'page') {
+  if (k === 'page' && !privateWord) {
     if (q.on === id) warm(S, q.on, x, -3);
     else {
       // A copy of what went to the booker. The same fact can be passed on under Stir It Up.
@@ -67,7 +73,6 @@ export function usePaper(S, id, x, k) {
       }
     }
   }
-  p.papers = p.papers.filter(o => o !== q);
   log(S, { k: 'paper', what: k, by: id, who: x });
 }
 export function handle(S, id, l) {

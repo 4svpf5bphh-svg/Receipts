@@ -26,6 +26,7 @@ export { strip };
 export const newGame = (setup) => {
   const S = newYear(setup);
   firstBills(S, 'you');
+  cars(S);
   open(S);
   return S;
 };
@@ -106,6 +107,7 @@ export function sitOut(S) {
   S.asks = null;
 }
 
+import { cars, drive } from './car.js';
 import { answer, inside, outside } from './receipts.js';
 
 export function act(S, a, id = 'you') {
@@ -249,6 +251,7 @@ export function act(S, a, id = 'you') {
     case 'funeral.stay':
       funeral(S, id, a.do === 'go');
       break;
+    case 'car.drive': drive(S, a.k); break;
     case 'night.sleep':
       sleep(S, a.k);
       break;

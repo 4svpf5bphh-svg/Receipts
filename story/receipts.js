@@ -21,6 +21,7 @@ const curtain = [
 ];
 export function account(S) {
   const r = S.returning, mine = r.by === 'you', name = N(r.x);
+  if (r.source) return [name, 'The receipt is for ' + obj(r.source) + '. A seat in the same car will do.'];
   if (r.where === 'chip') return ['Chip', 'That blow went in. Chip says it was an accident.'];
   const start = r.where === 'ring' ? turn([
     'You lock up again.', 'The referee comes round for a better look.',

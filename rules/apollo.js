@@ -1,7 +1,7 @@
 // A place beside the ring is a favour. Nobody pays until somebody turns up.
 import { chasing } from './chase.js';
 import { chance, clamp } from './dice.js';
-import { APOLLO, seats } from './table.js';
+import { partner, APOLLO, seats } from './table.js';
 import { favour, fond, grudge, log, oweFavour, receipt, spend, warm } from './state.js';
 import { boutOf, rival } from './booker.js';
 import { got } from './agendas.js';
@@ -9,6 +9,7 @@ import { TEMPER } from '../seats/temper.js';
 
 const due = (S, id) => (S.vows || []).filter(v => v.help && v.on === id && v.show <= S.show);
 export function willing(S, by, id) {
+  if (partner(S, id) === by) return 1;
   if (favour(S, by, id)?.why === 'photo') return 1;
   if (S.people.apollo && chasing(S, by, id)) return 0;
   return clamp(APOLLO.yes + fond(S, by, id) * APOLLO.like, 0, 1);

@@ -29,6 +29,15 @@ The year is four tours of six shows. Whoever has been champion for the most nigh
 5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for. If you’ve got the money, a bill comes out of your envelope.
 6. **Before you turn the light out.** Who you've got tomorrow, how it's booked, what's due, and who wants a word.
 
+## The same car
+
+Two rides together on one tour and somebody who doesn’t dislike you can offer a regular seat. Apollo goes home in July and has his own car. The other regular cars are on the faces backstage. You can take a different lift. Your partner notices. A break between tours doesn’t end it.
+
+- The motel is $6, petrol together $2, and a night takes another four off Burnout. Your partner votes your way in court and will second you against Apollo. Even Silk tells the truth about tomorrow’s card.
+- A receipt for either of you can be collected on the other in the ring. A babyface and a heel sharing a car can be seen together.
+- In the glove box you keep what you learnt, dated to the show. Goals, injuries, pills, lies and a word against somebody with the booker. Pass a confidence on and the partnership ends. A doctor can act on an injury while it still hurts.
+- Once in the year, if there are pills in the car, the police stop you. Whoever takes the blame misses a show. Stay quiet and there’s a 65% chance both walk away. If the pills are yours, your partner decides.
+
 ## Nobody forgets
 - What you did on the road comes back some shows later, and so do lies, loans, favours and promises. One of them at a time.
 - You can't promise the same person two things that can't both happen.

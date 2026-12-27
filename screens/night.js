@@ -1,6 +1,8 @@
 import { closing } from '../story/july.js';
 // Where you sleep, who you ride with, and what happens on the way.
-import { T } from '../rules/table.js';
+import './car.js';
+import { sleeping } from '../story/car.js';
+import { partner, room, fuel, T } from '../rules/table.js';
 import { crossed, wakeUp } from '../rules/night.js';
 import { doctorAt, lost } from '../rules/debts.js';
 import { road, short, waiting } from '../rules/later.js';
@@ -28,12 +30,12 @@ function where(S) {
   place('motel');
   const opt = (k, t, sub) => {
     const w = wakeUp(S, k), low = w.body < doctorAt(S, 'you');
-    return row('k', t, `${sub}<strong class="${low ? 'bad' : ''}">Body ${p.body} to ${w.body}. Burnout ${p.burn} to ${w.burn}</strong>`, k, { off: p.cash < T.cost[k] || (p.dog && k === 'motel'), end: T.cost[k] ? '$' + T.cost[k] : 'Free' });
+    return row('k', t, `${sub}<strong class="${low ? 'bad' : ''}">Body ${p.body} to ${w.body}. Burnout ${p.burn} to ${w.burn}</strong>`, k, { off: p.cash < room(S,k) || (p.dog && k === 'motel'), end: room(S,k) ? '$' + room(S,k) : 'Free' });
   };
   const hurt = Object.keys(p.hurt).filter((k) => p.hurt[k]).map((k) => PART[k]);
   draw(head('After the show', `You’ve got $${p.cash}`) + `<h2>Where are you sleeping?</h2><div class="shape"><p class="small">${shape(p.body)}${hurt.length ? ` Your ${and(hurt)} ${hurt.length > 1 || hurt[0] === 'knees' ? 'are' : 'is'} hurt.` : ''}${p.pilled ? ' The pill wears off by the morning.' : ''}</p><div class="meter body"><i style="width:${Math.max(2, p.body)}%"></i></div><p class="small dim">A match takes 10 to 20 off your body. Under ${doctorAt(S, 'you')}, the doctor stops you.</p>${bedside(S) ? `<p class="small">${bedside(S)}</p>` : ''}</div><div class="list">` +
     opt('bar', 'You aren’t. The bar’s open', `${n.bar.length ? names(n.bar.slice(0, 4)) + ` ${n.bar.length > 1 ? 'are' : 'is'} going. ` : ''}${S.burden === 'drink' && !lost(S, 'you', 'drink') ? 'You’d be on lemonade, and it’s a long night. Good for your friendships' : 'Good for your head and your friendships, and bad for your body'}`) +
-    opt('motel', 'The motel', p.dog ? 'They don’t take dogs' : 'A bed. It’s the best thing for your body, and for anything that’s hurt') +
+    opt('motel', 'The motel', p.dog ? 'They don’t take dogs' : sleeping(S) || 'A bed. It’s the best thing for your body, and for anything that’s hurt') +
     opt('car', 'The car', p.dog ? 'He’s warm, and he snores' : p.items.blanket ? 'You’ve got a flask and a blanket. They’ll do for one night' : 'It saves the money. You’ll feel it') + '</div>', { k: (k) => did({ do: 'sleep', k }) });
 }
 function ride(S) {
@@ -41,7 +43,7 @@ function ride(S) {
   place(n.where === 'bar' ? 'bar' : 'drive');
   const lines = { bar: `${names(n.with || [])} ${n.with?.length > 1 ? 'were' : 'was'} there until they put the chairs up.`, motel: 'You slept. It was like being switched off.', car: n.snug === 'blanket' ? 'You slept under the blanket. The soup was still warm at four.' : p.dog ? 'You slept in the back, and the dog had the front.' : 'You slept with the gear stick in your ribs.' }[n.where];
   draw(head('The road', `Next: ${nextTown(S)}`) + `<p class="say">${lines}</p><h2>Who are you riding with?</h2><div class="list">` +
-    n.rides.map((x) => row('r', N(x), seat(S, x), x, { pic: mug(x), end: short(S, x) ? '' : '$' + T.petrol })).join('') +
+    n.rides.map((x) => row('r', x === partner(S) ? 'Same car? ' + N(x) : N(x), seat(S, x), x, { pic: mug(x), end: short(S, x) ? '' : '$' + fuel(S,x) })).join('') +
     row('r', 'On your own', short(S) ? 'You can’t pay for the petrol. You’ll be pushing it the last few miles' : 'Nobody to talk to, and all the petrol to pay for', 'alone', { end: short(S) ? '' : '$' + T.petrol * 2 }) + '</div>', { r: (who) => did({ do: 'ride', who }) });
 }
 // Why you'd want to be in a car with them, or wouldn't.

@@ -169,3 +169,11 @@ export const OFFICE = {
 };
 export const RECORD = { nights: 12, year: 1969, who: 'vic', near: 8 };
 export const LINE = { over: 0.55, office: 0.45, recent: 18, second: 6 };
+
+export const CAR = {
+  ease: 4, quiet: 0.65, cover: 0.35, keeps: 0.28, ask: 2, talk: 2, pages: 9,
+  heat: 0.22, word: 4, wrong: 2, hurt: 50, miles: [92, 113, 87, 154, 121]
+};
+export const partner = (S, id = PLAYER) => S.pairs?.find(pair => pair.includes(id))?.find(x => x !== id);
+export const room = (S, k) => T.cost[k] / (k === 'motel' && partner(S) ? 2 : 1);
+export const fuel = (S, x) => T.petrol * (!x ? 2 : x === partner(S) ? 0.5 : 1);

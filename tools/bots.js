@@ -105,6 +105,12 @@ export function play(seed, kind, more = {}) {
   return S;
   function answer(S) {
     const p = me(S);
+    if (S.stage === 'car') {
+      const k = S.car === 'offer' ? more.partner && more.partner !== 'never' ? 'yes' : 'no'
+        : S.car === 'police' ? S.stopped.owner === 'you' ? 'watch' : 'quiet'
+        : S.car === 'box' && more.partner === 'turn' && S.trips.at(-1).box[0]?.who !== 'you' && S.trips.at(-1).box.length ? '0' : 'onward';
+      return { do: 'drive', k };
+    }
     if (S.stage === 'receipt') return { do: 'answer', k: S.returning.where === 'chip' ? 'owed' : S.returning.by === 'you' ? 'stiff' : 'take' };
     if (S.stage === 'offer' && S.year.offer === 'you') return { do: 'sign' };
     if (S.said) return { do: 'ok' };
@@ -213,7 +219,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'night') {
       const n = S.night;
       if (n.step === 'where') return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= T.cost[k] && !(p.dog && k === 'motel'))) : p.cash < 25 || p.dog || p.items.blanket ? (p.dog && p.burn > 60 && p.cash > 20 ? 'bar' : 'car') : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
-      if (n.step === 'ride') return { do: 'ride', who: random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
+      if (n.step === 'ride') return { do: 'ride', who: more.partner === 'neglect' && S.trips?.at(-1)?.x === n.rides[0] ? n.rides[1] || 'alone' : random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
       if (n.step === 'scene') return { do: 'scene', i: rnd(r, SCENES[n.scene].choices.map((_, i) => i).filter((i) => !road(S, SCENES[n.scene].choices[i]))) };
       return { do: 'ok' };
     }

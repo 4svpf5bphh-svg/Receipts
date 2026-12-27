@@ -91,11 +91,14 @@ function rivalOf(S, x, a) {
   for (const o of ['you', ...npcs(S)]) if (receipt(S, x, o)) list.push(o, o);
   return list.length ? pick(S, list) : null;
 }
+import { partner } from '../rules/table.js';
 export function vote(S, x, who, by, push) {
   if (x === who) return false;
-  if (x === by) return true;
+  if (x === by) return partner(S,who) !== x;
   const n = 0.52 - (S.like[x][who] || 0) * 0.09 + (S.like[x][by] || 0) * 0.05 + (50 - S.people[who].word) / 220 + push;
-  return chance(S, clamp(n, 0.04, 0.96));
+  const yes = chance(S, clamp(n, 0.04, 0.96));
+  if (partner(S, who) === x) return false;
+  return partner(S, by) === x || yes;
 }
 export function whereTonight(S) {
   const out = { bar: [], motel: [], car: [] };

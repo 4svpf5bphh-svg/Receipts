@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Part one, sections 0–4. All 151 tests passed across the full run and the two corrected reruns. Phone, saves, endings and balance checks below.
-- **Half done** — None. A clean rerun of the whole suite is under way.
-- **Not started** — Parts two and three.
-- **Next** — Start section 5. The patched save source is 6329497.
+- **Finished** — Part one and section 5. The clean part-one suite passed 151/151. Section 5 phone run and 126 phone pages passed. All five new tests passed. Three existing failures passed on rerun after fixing the live royal fixture and keeping the court draw stable.
+- **Half done** — Section 6 in progress separately, not yet on this branch.
+- **Not started** — Part three.
+- **Next** — Finish section 6 then run all part-two checks. Patched save source 6329497.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 

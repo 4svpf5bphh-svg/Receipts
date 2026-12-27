@@ -1,3 +1,4 @@
+import { partner } from './table.js';
 import { advantage, barred, file, usePaper } from './dirt.js';
 import { askCount } from './guest.js';
 import { chasing, complain } from './chase.js';
@@ -115,7 +116,7 @@ export function rumour(S, x) {
   for (const l of list) if ((n -= l.w) < 0) { r = l; break; }
   r = { ...r };
   if (r.k === 'agenda') r.agenda = { ...S.people[r.who].agenda };
-  if (x === 'silk' && chance(S, 0.5)) {
+  if (x === 'silk' && partner(S) !== x && chance(S, 0.5)) {
     if (r.k === 'hurt') return r;
     r.fib = 1;
     if (r.k === 'shoot') r.k = 'straight';

@@ -161,6 +161,7 @@ export function pill(S) {
   const p = me(S);
   change(S, 'you', 'cash', -T.pill.cost);
   p.pilled = 1;
+  p.packet = S.show;
   p.pills++;
   change(S, 'you', 'body', Math.max(12, T.pill.lift - p.pills * 4));
   say(S, 'pills', 'pill', 'took', { n: p.pills });
