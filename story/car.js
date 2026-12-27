@@ -89,7 +89,7 @@ export function option(S,k) {
   return ['Tell ' + who, fact(q) + ' · ' + price(value(S,'you',q)) + ' · Ends the partnership'];
 }
 function price(v) {
-  return {shot:'A shot at the belt',loan:'A debt of $'+v.n+' paid',line:'Up the line by '+v.n+' points next show',office:'Office up '+v.n}[v.k];
+  return {shot:'A shot at the belt',loan:'A debt of $'+v.n+' paid',line:'The booker moves you up the line for the next show',office:'The booker thinks better of you'}[v.k];
 }
 const at = show => TOWNS[SHOWS[show - 1].town].n;
 export function roadYear(t) {

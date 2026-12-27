@@ -1,4 +1,4 @@
-import { CALL, SHOWS } from '../rules/table.js';
+import { SHOWS } from '../rules/table.js';
 import { obj } from './people.js';
 import { threatSays } from './debts.js';
 
@@ -11,17 +11,17 @@ const notice = {
   business:'The best student at the school has a match on Saturday. It’s with you, before the doors open. He wants you to make her look good.'
 };
 const offers = {
-  rewrite:['Get the booker to change it','Office down '+CALL.rewrite+'. One less thing backstage. You still owe the new finish'],
+  rewrite:['Get the booker to change it','The booker won’t thank you. One less thing backstage. You still owe the new finish'],
   change:['Agree to change the finish','You have to see it through in the ring. The booker expects the opposite'],
   school:['Go to the play','Miss the show. A champion loses the belt'],
   late:['Get there late','One thing backstage before the bell'],
   card:['Send the solicitor’s card','You won’t have it if you end up in court'],
-  shift:['Work the shift','Burnout up '+CALL.shift],
-  drive:['Drive through the night','Body down '+CALL.tired+'. Burnout up '+CALL.night],
-  visit:['Give them the day','You’re off the card. Burnout up '+CALL.shift],
-  putOver:['Let her pin you','The room sees it. Over down '+CALL.favour],
-  show:['Give her a long match','Body down '+CALL.wear],
-  no:['Say no','Burnout up '+CALL.guilt]
+  shift:['Work the shift','You’ll be worn out by the end of it'],
+  drive:['Drive through the night','No bed. You’ll wrestle on it, and you’ll be worn out for days'],
+  visit:['Give them the day','You’re off the card. You’ll be worn out by the end of it'],
+  putOver:['Let her pin you','The room sees it. You lose a bit of standing'],
+  show:['Give her a long match','You’ll feel it when you go on again'],
+  no:['Say no','It’ll weigh on you']
 };
 export function requestText(S) {
   const q=S.request;

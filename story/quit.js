@@ -1,5 +1,4 @@
 import { receipt } from '../rules/state.js';
-import { QUIT as Q } from '../rules/table.js';
 import { fightOdds } from '../rules/endings.js';
 import { refusal } from '../rules/quit.js';
 import { fill, N, obj, turn } from './people.js';
@@ -17,15 +16,15 @@ export function quarrel(S, x) {
 export function holdLabel(S, k) {
   const arm = S.match.phase === 'arm', p = Math.round(refusal(S) * 100);
   const labels = {
-    endure: [arm ? 'Stand up in the hammerlock' : 'Drag both of you to the post', 'Over up 4. Body down 12'],
-    turn: [arm ? 'Turn with the wrist' : 'Roll onto your front', 'Over up 1. Body down 6'],
-    crawl: [arm ? 'Beg for a little slack' : 'Hide under the bottom rope', 'Body up 2. Over down 3'],
-    say: ['Say it', `Lose as booked. Save your body. Over down ${-Q.say}. ${BIG.short} will hear.`],
-    silent: ['Don’t say it', 'Lose. Keep your Over. Word up. Body down 28. Your neck may never mend.'],
+    endure: [arm ? 'Stand up in the hammerlock' : 'Drag both of you to the post', 'They’ll love you for it. It’ll hurt for days'],
+    turn: [arm ? 'Turn with the wrist' : 'Roll onto your front', 'It hurts less, and fewer of them see it'],
+    crawl: [arm ? 'Beg for a little slack' : 'Hide under the bottom rope', arm ? 'You get your breath. They see you ask for it' : 'You get your breath. They see you hide'],
+    say: ['Say it', `Lose as booked. Save your body. You lose face. ${BIG.short} will hear.`],
+    silent: ['Don’t say it', 'You lose, and you never said it. Your neck may never mend.'],
     force: ['Make them say it', `Real fight. ${Math.round(fightOdds(S) * 100)}% to win. Court and a receipt.`],
     ask: ['Call Dot over', p ? p + '% they won’t say it' : 'They’ll say it'],
-    hurt: ['Put it on properly', 'They’ll say it. Body down 21 for them. A receipt for you.'],
-    stop: ['Let Dot stop it', 'You win. A quiet hall. They keep their Over.']
+    hurt: ['Put it on properly', 'They’ll say it. They’ll hurt for days. A receipt for you.'],
+    stop: ['Let Dot stop it', 'You win. A quiet hall. They save face.']
   };
   return labels[k];
 }

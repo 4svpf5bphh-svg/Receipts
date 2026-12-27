@@ -22,9 +22,9 @@ function deal(t, q) {
   const v = q.price;
   const reward = v.k === 'loan' ? 'The booker paid off the $' + v.n + ' debt to ' + obj(v.to) + '.' :
     v.k === 'shot' ? 'The booker promised ' + obj(t.x) + ' a shot while ' + obj(v.champ) + ' holds the belt.' :
-    v.k === 'line' ? 'That bought ' + obj(t.x) + ' another ' + v.n + ' points in line for the next show.' :
+    v.k === 'line' ? 'That moved ' + obj(t.x) + ' up the line for the next show.' :
     v.paid === 0 ? 'The booker offered a better standing. There was no further up to go.' :
-    'It put ' + obj(t.x) + ' up ' + (v.paid ?? v.n) + ' with the office.';
+    'The booker thinks more of ' + obj(t.x) + ' now.';
   const told = q.k === 'page' && q.on === t.x
     ? 'you’d run ' + him(t.x) + ' down in the office' : secret(q);
   return [N(t.x) + ' told ' + who + ' that ' + told + '.', reward];
