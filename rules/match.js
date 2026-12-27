@@ -1,10 +1,10 @@
+import { TRICK } from './table.js';
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
 import { eye, intervene } from './guest.js';
 import { quit } from './quit.js';
-import { collect } from './chase.js';
 import { scramble, scrap } from './scrap.js';
 import { chance, clamp, pick, weighted } from './dice.js';
-import { BASICS, first, MOVES, SLOTS } from './moves.js';
+import { BASICS, first, MOVES } from './moves.js';
 import { nextOpening, told } from './openings.js';
 import { MOMENTS } from './moments.js';
 import { endings, fightOdds } from './endings.js';
@@ -17,12 +17,12 @@ import { blind, corner, pair, pickMate, square } from './tag.js';
 import { COLLAR, ROPE, SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
-  accuse, careless, change, even, grudge, injure, isHurt, log, me, numb, promised, receipt, warm, wrestleHurt
+  accuse, careless, change, even, grudge, injure, log, me, promised, receipt, warm, wrestleHurt
 } from './state.js';
 import { boutOf, kindOf, rival } from './booker.js';
 import { callers } from './callers.js';
 import { effort, settleBout } from './result.js';
-import { memory } from './tours.js';
+import { welcome } from './halls.js';
 import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
 
@@ -33,12 +33,11 @@ export function startMatch(S, id) {
   for (const who of [id, x]) wrestleHurt(S, who);
   const p = me(S);
   const m = (S.match = { id, x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: kindOf(S, id) });
-  m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
-  m.meter += (memory(S, id)?.n || 0) + crowd(S, rival(b, x));
+  if (b.enforcer) m.enforcer = b.b;
+  if (b.noDQ) m.noDQ = true;
+  m.meter = T.noise - (S.guard === 'safe' ? TRICK.quiet : 0) + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
+  m.meter += welcome(S, id) + crowd(S, rival(b, x));
   m.clean = !!promised(S, x, id, 'clean') || !!promised(S, id, x, 'clean');
-  // Somebody with a receipt on you will use it, unless they gave their word.
-  const angry = receipt(S, x, id) || S.like[x].you <= -3;
-  m.stiffs = angry && !(promised(S, x, id, 'clean') && keeps(S, x)) && chance(S, 0.8);
   m.reckless = careless(S, x);
   if (m.kind === 'jacks') jacks(S, id);
   // If there's nobody to make up the four, it's an ordinary match.
@@ -53,12 +52,6 @@ export function startMatch(S, id) {
     add(S, 'quitBell');
   } else if (b.third || m.kind === 'barn') add(S, m.kind + 'Bell');
   else if (m.kind !== 'tag') ring(S, id);
-  const paid = collect(S, b);
-  if (paid) {
-    m.gave = true;
-    m.stiffs = false;
-    add(S, 'paidBack', { by: paid.by, on: paid.on });
-  }
   if (m.kind === 'falls') {
     m.pins = [];
     m.phase = 'firstFall';
@@ -71,37 +64,8 @@ export function ring(S, id) {
 export function add(S, k, more = {}) {
   S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
-// How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
-function danger(S, mv) {
-  const id = 'you', p = S.people[id], hurt = p.strapped !== S.show && !!mv.part && isHurt(S, id, mv.part);
-  const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
-  return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + T.lasting.risk * (p.treated === mv.part ? 0.5 : 1)) : risk, less: hurt && (p.lasting?.[mv.part] || !p.pilled && !numb(S, id)) ? T.lasting.less : 1 };
-}
-// The better a crowd knows you, the more it takes to get them on their feet.
-export const known = (S) => T.loud * (1 - Math.max(0, me(S).over - 45) / T.known);
-const dirt = (S, pop, liked) => pop * (me(S).side === 'heel' ? 1.3 : liked ? 0.8 : 0.4);
-// What a move would do for you tonight, before you choose it. The screen shows all of this.
-export function preview(S, id) {
-  const mv = MOVES[id], p = me(S);
-  const seen = T.seen[Math.min(2, p.used[id] || 0)];
-  const liked = mv.style === S.card.style;
-  const again = S.match?.used.includes(id) ? 0.5 : 1;
-  let pop = mv.pop * seen * again * (liked ? T.taste : 1);
-  if (mv.style === 'dirty') pop = dirt(S, pop, liked);
-  const { hurt, risk, less } = danger(S, mv);
-  return { pop: Math.round(pop * less), risk, liked, seen: seen < 1, hurt, part: mv.part };
-}
-// What you've got for tonight: out of everything you know, whatever this crowd would like best. Your finisher's always the one you chose.
-export function kit(S) {
-  const p = me(S), all = [...new Set([...p.moves, ...BASICS])], used = [...(S.match?.used || []), ...(S.match?.offered || [])];
-  const worth = (id) => preview(S, id).pop * (1 - preview(S, id).risk * 1.8);
-  const best = (slot) => {
-    const own = all.filter((id) => MOVES[id].slot === slot), fresh = own.filter((id) => !used.includes(id));
-    return (fresh.length ? fresh : own).sort((a, b) => worth(b) - worth(a))[0];
-  };
-  const open = S.match?.phase === 'two' && S.match.open;
-  return { ...Object.fromEntries(SLOTS.slice(0, 3).map((k) => [k, best(k)])), ...(open ? { [MOVES[open].slot]: open } : {}), fin: p.slots.fin };
-}
+import { danger, dirt, kit, known, preview } from './kit.js';
+export { kit, known, preview };
 // The second half, and what's in front of you.
 function opening(S, up) {
   if (S.match.kind === 'anywhere') return market(S, S.match.id);
@@ -144,7 +108,7 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
-export const noDQ = S => caged(S) || ['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind);
+export const noDQ = S => S.match.noDQ || caged(S) || ['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind);
 export const caged = (S) => shut(S, S.match.title);
 // The referee's looking, or he isn't.
 function caught(S, dq) {
@@ -184,7 +148,7 @@ function tooHurt(S) {
 }
 function theirTurn(S, n) {
   const m = S.match, x = m.x;
-  if (m.stiffs && n === 1) {
+  if (m.stiffs && n === 1 && !m.gave) {
     add(S, 'stiff');
     m.stiff = 1;
     change(S, 'you', 'body', -9);
@@ -195,6 +159,7 @@ function theirTurn(S, n) {
   }
   if (m.reckless && !m.clean && chance(S, m.reckless)) {
     add(S, 'clumsy');
+    if (x === 'chip' && !S.did.receipt) m.accident = true;
     hurtMe(S, pick(S, ['back', 'neck', 'knees']));
     m.meter -= 3;
     if (n === 1) opening(S, false);
@@ -214,16 +179,7 @@ export function round(S, k, id) {
   if (['one', 'two'].includes(m.phase)) intervene(S, m, m.phase === 'one');
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
   if (m.phase === 'answer') return answer(S, k);
-  if (k === 'receipt') {
-    if (m.gave || !m.stiff && !receipt(S, id, x)) throw new Error('No receipt');
-    m.stiffs = false;
-    add(S, 'receipt');
-    change(S, x, 'body', -12);
-    warm(S, x, id, -1);
-    even(S, id, x);
-    m.meter += 6;
-    m.gave = 1;
-  } else if (k === 'chain' && collared(S, m.title)) {
+  if (k === 'chain' && collared(S, m.title)) {
     add(S, 'chain');
     change(S, x, 'body', -COLLAR.pull);
     change(S, id, 'body', -COLLAR.back);
@@ -306,7 +262,7 @@ export function end(S, r) {
   if (m.pins) score(S, r);
   if (m.where) r.where = m.where;
   if (b.win === 'apollo') Object.assign(r, { hands: m.hands || [], absent: m.absent || [], against: m.against });
-  m.res = settleBout(S, b, { ...r, stars, kind: m.kind || undefined });
+  m.res = settleBout(S, b, { ...r, ...(m.odds ? { odds: m.odds } : {}), stars, kind: m.kind || undefined });
   if (m.kind === 'tag') square(S, m.res);
   const p = me(S);
   // The crowd remembers what it saw last time.

@@ -1,28 +1,25 @@
-// Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
-import { due as receipts, raceCard } from '../story/chase.js';
-import { sheet } from '../story/guest.js';
-import { quarrel } from '../story/quit.js';
-import { booked, pact, prize } from '../story/scrap.js';
+import { booked, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
-import { YEAR, SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
-import { memory, onTour } from '../rules/tours.js';
+import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { onTour } from '../rules/tours.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { replies } from '../rules/approach.js';
-import { news } from '../story/after.js';
 import { approachText } from '../story/office.js';
-import { cap, N, REFS, turn, WHO } from '../story/people.js';
+import { cap, N, turn, WHO } from '../story/people.js';
 import { slot } from '../story/match.js';
-import { lines, remembers, STYLE, TOWNS } from '../story/start.js';
+import { lines, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel } from '../story/debts.js';
-import { friends, visitor, freeHand, billing, noBelt, rules } from '../story/kinds.js';
-import { POSTER } from '../story/royal.js';
-import { BIG, HERE } from '../story/company.js';
-import { $, btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
+import { visitor, billing } from '../story/kinds.js';
+import { HERE } from '../story/company.js';
+import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
 import { ready } from './film.js';
 import { did, home, stages, view } from './play.js';
+import { posterNotes } from '../story/poster.js';
+// Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
 
 export const showHead = (S) => head(`${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}`, SHOWS[S.show - 1].date);
-export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you <= -1 ? 'guarded' : '');
+import { look } from '../story/people.js';
+export { look };
 
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';
@@ -39,48 +36,12 @@ stages.town = (S) => {
   view.seen = 0;
   view.out = 0;
   ready('curtain-opening');
-  const show = SHOWS[S.show - 1], t = TOWNS[show.town], p = S.people.you, past = memory(S, 'you');
+  const show = SHOWS[S.show - 1], t = TOWNS[show.town], p = S.people.you;
   place(t.art);
   warm(['locker', 'ring']);
-  const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
-  const tags = [
-    S.show === 19 && [receipts],
-    ...sheet(S).map(t => [t]),
-    ...raceCard(S).map(t => [t]),
-    S.withdrawn && [N(S.withdrawn) + ' won at Kettle Point. The doctor’s report has cost ' + (S.withdrawn === 'you' ? 'you' : 'them') + ' the shot.'],
-    S.show === YEAR && ['One fall for the belt. Tonight it can change hands on a count out or disqualification too.'],
-    warning(p) && [warning(p), 1],
-    visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
-    boutOf(S, 'you').win === 'apollo' && [friends],
-    kindOf(S, 'you') === 'quit' && [quarrel(S, rival(boutOf(S, 'you'), 'you'))],
-    rules(S) && [rules(S)],
-    boutOf(S, 'you').third && [pact(S, boutOf(S, 'you'))],
-    noBelt(S) && [noBelt(S)],
-
-    !(S.card.guest && boutOf(S, 'you').title) && [REFS[S.card.ref].line + (['rope', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
-
-    S.card.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
-    show.royal && [POSTER],
-    S.card.falls && !boutOf(S, 'you').title && ['The main event’s the best of three falls. Two pins for the belt.'],
-    S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets away, so it’s whoever’s got more left.' : 'The main event’s in the cage. You can win it by climbing out.'],
-    top.title && ![top.a, top.b].includes('you') && [top.vacant ? `The belt’s vacant. ${N(top.a)} and ${WHO[top.b].n} are fighting for it.` : `${N(top.a)} defends the belt against ${WHO[top.b].n}.`],
-    due && [`$${due} is due after tonight’s show.${p.terms?.warned && !p.terms.lost && S.bills.some((b) => b.who === 'burden' && b.due <= S.show) ? ' You’ve had your warning.' : ''}`, 1],
-    p.terms?.late === S.show && ['You got here late, and you don’t feel well. You’ve only time for one thing.', 1],
-    p.terms && !p.terms.lost && S.burden === 'ex' && onTour(S) === 1 && ['Your solicitor has sent you his card. It’s in your bag.'],
-    p.crew && ['You’re putting the ring up tonight, so you’ve less time.', 1],
-    ...news(S).map((n) => [n]),
-    [STYLE[show.style].likes + '.'],
-    past?.n && [remembers(past)]
-  ].filter(Boolean).sort((a, b) => (b[1] || 0) - (a[1] || 0));
+  const { tags } = posterNotes(S);
   const list = tags.map(([l, red]) => `<p class="${red ? 'red' : ''}">${l}</p>`).join('');
-  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${list}<details hidden><summary>And the rest</summary></details></div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, 'town');
-  // Save room for both buttons, even when somebody's hurt.
-  const pane = $('#pane'), rest = $('.tags details');
-  while (rest.previousElementSibling && (rest.parentElement.childElementCount > 8 || pane.scrollHeight > pane.clientHeight)) {
-    rest.hidden = false;
-    rest.firstElementChild.after(rest.previousElementSibling);
-  }
-  rest.ontoggle = () => pane.dispatchEvent(new Event('scroll'));
+  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${list}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, 'town');
 };
 stages.doctor = (S) => {
   home();

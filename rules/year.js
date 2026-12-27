@@ -74,11 +74,7 @@ export function turnPage(S, a, id) {
     S.stage = 'answer';
     return;
   }
-  const next = { midnight: 'year', year: 'offer', offer: 'homecoming', answer: 'homecoming', homecoming: 'accounts', accounts: 'end' };
+  const next = { midnight: 'year', year: 'offer', offer: 'homecoming', answer: 'homecoming', homecoming: 'memories', memories: 'accounts', accounts: 'end' };
   if (a.do !== 'ok' || !next[S.stage]) throw new Error('Not now');
-  if (S.stage === 'accounts' && y.page + 1 < pages(S, id).length) {
-    y.page++;
-    return;
-  }
   S.stage = next[S.stage];
 }

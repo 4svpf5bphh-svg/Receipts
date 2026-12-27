@@ -1,7 +1,7 @@
 // What fits tonight, what's come back from before, and what somebody in the car has heard about tomorrow.
 import { chance } from './dice.js';
 import { SCENES } from './scenes.js';
-import { T, tourOf } from './table.js';
+import { fuel, partner, tourOf } from './table.js';
 import { log, me } from './state.js';
 import { boutOf } from './booker.js';
 
@@ -30,7 +30,7 @@ export function road(S, c) {
   const cost = c.need || (c.fx?.cash <= -4 && !c.fine ? -c.fx.cash : 0);
   return me(S).cash < cost ? cost : 0;
 }
-export const short = (S, mate) => me(S).cash < T.petrol * (mate ? 1 : 2);
+export const short = (S, mate) => me(S).cash < fuel(S, mate);
 // You asked about tomorrow, and there's only a card to know about once the booker has made it. Silk's right about half the time.
 export function tip(S) {
   if (!S.heardFrom) return void (S.tip = null);
@@ -39,7 +39,7 @@ export function tip(S) {
   const who = [mine, top].filter(Boolean).map((b) => b.lose).find((x) => x !== to && x !== by);
   if (!who) return;
   let shoot = S.plans[who] === 'shoot';
-  if (by === 'silk' && chance(S, 0.5)) {
+  if (by === 'silk' && partner(S, by) !== to && chance(S, 0.5)) {
     shoot = !shoot;
     log(S, { k: 'fib', by, about: who, what: shoot ? 'shoot' : 'straight' });
   }

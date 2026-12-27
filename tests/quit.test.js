@@ -25,6 +25,7 @@ const read = S => S.match.log.map(e => beat(S, e));
 function ask(win) {
   const S = start(win);
   round(S, 'endure');
+  if (S.stage === 'receipt') act(S, { do: 'answer', k: 'take' });
   round(S, 'turn');
   return S;
 }

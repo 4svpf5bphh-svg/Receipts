@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { play } from '../tools/bots.js';
+import { newGame } from '../rules/flow.js';
+import { book, boutOf } from '../rules/booker.js';
+import { goals, strip } from '../rules/history.js';
+import { memories, nightText } from '../story/memories.js';
+import { yearText } from '../story/copy.js';
+
+test('a runaway winner tops the bill unless the shot belongs to somebody else', () => {
+  const S = newGame({seed:15});
+  S.show = 24;
+  S.champ = 'silk';
+  S.people.vic.nights = 10;
+  book(S);
+  assert.equal(boutOf(S,'vic').tickets,'vic');
+  S.finalist = 'ox';
+  book(S);
+  assert.equal(boutOf(S,'ox').title,true);
+  assert.equal(boutOf(S,'vic'),S.card.bouts.at(-2));
+  S.finalist = null;
+  S.people.colt.marks.said = 'silk';
+  book(S);
+  assert.equal(boutOf(S,'colt').title,true);
+  S.people.vic.out = 1;
+  book(S);
+  assert.equal(boutOf(S,'vic'),undefined);
+});
+test('the strip counts every night and the copy includes only recorded incidents', () => {
+  for (const seed of [1, 4, 12]) {
+    let count = 0;
+    const S = play(seed,'climber',{shows:24,each(q){ if (q.year) count++; }});
+    assert.ok(count + 1 <= 8);
+    assert.equal(Object.keys(goals(S)).length,4);
+    assert.equal(strip(S).filter(n => n.who === 'you').length,S.people.you.nights);
+    const words = yearText(S);
+    for (const n of strip(S)) assert.doesNotMatch(nightText(S,n), /undefined|NaN/);
+    for (const m of memories(S)) assert.ok(words.includes(m.text));
+    delete S.goals;
+    assert.deepEqual(Object.keys(goals(S)), ['3']);
+  }
+});

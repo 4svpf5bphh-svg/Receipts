@@ -58,6 +58,8 @@ export const funeralSays = (k) => (k === 'go' ? ['You ring the booker. He doesn�
 
 // Nights that you miss. Why, and what you can do with it.
 export const AWAY = {
+  school: ['The school hall', 'Nell finds your face in the third row. She gets every word right.', 'town'],
+  police: ['The police station', 'By the time they let you ring the hall, the caretaker has locked up.', 'police'],
   knees: ['You can’t stand up', 'You’re in a bed with a rail on it, and both your knees are strapped. The man in the alley knows which ward you’re on.', 'hospital'],
   funeral: ['You carry him', 'There are six of you, and you’re the tallest, so you get the weight. The other five worked with him. They all talk about a crane.', 'town']
 };

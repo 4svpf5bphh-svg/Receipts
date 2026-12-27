@@ -1,6 +1,7 @@
+import { partner } from './table.js';
 import { advantage, barred, file, usePaper } from './dirt.js';
 import { askCount } from './guest.js';
-import { due, chasing, complain } from './chase.js';
+import { chasing, complain } from './chase.js';
 import { askHelp, available, willing } from './apollo.js';
 // The four buttons. Every one of them says why you'd press it tonight, and the most pressing reason comes first.
 import { chance, pick, roll } from './dice.js';
@@ -42,7 +43,7 @@ export function offers(S, x, id = 'you') {
   }
   if (S.card.mine !== 'quit' && mine && !b.third && !settled(S, b)) {
     if (b.lose === 'you') {
-      if (!b.contract && !promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
+      if (!b.road && !b.contract && !promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });
     } else if (!promised(S, x, 'you', 'stay')) business.push({ ...talkable('stay'), hot: 1 });
   }
@@ -60,7 +61,7 @@ export function offers(S, x, id = 'you') {
   stir.push({ k: 'set', y: about(S, id, x), hot: known(S, id, x) ? 1 : 0, off: !!S.did?.told });
   if (chasing(S, id, x) && !S.did.press) stir.splice(stir.findIndex(o => o.k === 'rib'), 1, { k: 'press' });
   const claim = receipt(S, id, x);
-  if (claim && due(S, claim) && !S.did.collect && !mine && boutOf(S, x) && !boutOf(S, x).contract)
+  if (claim && !S.did.collect && !mine && boutOf(S, x) && !boutOf(S, x).contract)
     stir.splice(0, stir.length - 1, { k: 'settle' }, ...stir.filter(o => o.k === 'press'));
   const money = [];
   const iOwe = debt(S, 'you', x), owesMe = debt(S, x, 'you');
@@ -115,7 +116,7 @@ export function rumour(S, x) {
   for (const l of list) if ((n -= l.w) < 0) { r = l; break; }
   r = { ...r };
   if (r.k === 'agenda') r.agenda = { ...S.people[r.who].agenda };
-  if (x === 'silk' && chance(S, 0.5)) {
+  if (x === 'silk' && partner(S) !== x && chance(S, 0.5)) {
     if (r.k === 'hurt') return r;
     r.fib = 1;
     if (r.k === 'shoot') r.k = 'straight';

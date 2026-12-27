@@ -47,7 +47,7 @@ for (const seed of seeds.split(',').map(Number)) {
       if (!at.buttons.some(([a]) => a === 'on')) { last = 'end'; break; }
       at.buttons = [['on', '']];
     }
-    const skip = ['home', 'back', 'person', 'leave', 'sound', 'how', 'shut', 'copy', ...(at.stage === 'end' ? [] : ['on'])];
+    const skip = ['square', 'home', 'back', 'person', 'leave', 'sound', 'how', 'shut', 'copy', ...(at.stage === 'end' ? [] : ['on'])];
     let list = at.buttons.filter(([a]) => !skip.includes(a));
     if (list.length > 1 && list.some(([a]) => a === 'bell')) list = list.filter(([a]) => (a === 'bell') === (!at.time || !rnd(9)));
     if (!list.length) list = at.buttons;

@@ -3,8 +3,12 @@ import { chance, clamp, roll } from './dice.js';
 import { barred } from './dirt.js';
 import { stripes } from './guest.js';
 import { enemy } from './quit.js';
+import { clinched } from './year.js';
+import { CROSS, partner, YEAR } from './table.js';
+import { nextDefence } from './office.js';
 import { field } from './chase.js';
-import { CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
+import { obstacle } from './line.js';
+import { LINE, CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
 
 // Nobody defends the belt in a tag match, so on tag night it isn't on the line, and that night doesn't count against anybody who's waiting for a shot.
@@ -15,18 +19,19 @@ export const claims = (S, id) => { const c = S.people[id].marks.pinned; return !
 const others = (S) => seats(S).filter((x) => x !== S.champ);
 export function standing(S, id) {
   const p = S.people[id];
-  let n = p.over * 0.55 + p.office * 0.45;
+  let n = p.over * LINE.over + p.office * LINE.office;
   if (p.loan > S.show) n -= APOLLO.wait;
   if (S.race?.hot.includes(id)) n += S.race.hot[0] === id ? CHASE.shot : CHASE.second;
   const m = p.marks;
   if (S.called?.who === id && ago(S, S.called.show) <= 1) n += S.called.n || T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
   if (claims(S, id)) n += T.pinned;
-  if (m.shot && S.show - m.shot <= 1) n -= 18;
-  else if (m.shot && S.show - m.shot === 2) n -= 6;
+  if (m.shot && S.show - m.shot <= 1) n -= LINE.recent;
+  else if (m.shot && S.show - m.shot === 2) n -= LINE.second;
   if (m.refused && S.show - m.refused <= 2) n -= S.show - m.refused < 2 ? CHASE.refused : CHASE.refused / 2;
   if (m.talked === S.show) n -= STIR.talked;
   if (m.lobby === S.show - 1) n += CHASE.lobby;
+  if (m.trade?.show===S.show) n+=m.trade.n;
   if (m.stood) n += 10; // the champion asked for them
   // Winning lately counts, however you did it. So does not having had a turn this tour. January’s belt doesn’t count against anybody in March.
   for (const r of S.results.filter((q) => q.a === id || q.b === id || q.third === id).slice(-2)) n += r.winner === id ? T.won : -T.won / 2;
@@ -75,11 +80,20 @@ export function book(S) {
   const show = SHOWS[S.show - 1];
   field(S);
   S.line = makeLine(S).map(l => ({ ...l, why: reasons(S, l.id) }));
+  S.line.forEach((l, i) => {
+    if (i >= Math.ceil(S.line.length / 2)) l.block = obstacle(S, l.id, S.line);
+  });
   const free = seats(S).filter((x) => fit(S, x));
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);
   // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
-  const set = S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
+  const winner = S.show === YEAR && clinched(S, 1);
+  const tickets = winner && free.includes(winner) && !barred(S, winner) && winner !== S.champ ? winner : null;
+  const car = S.show===CROSS.friday && partner(S) && [PLAYER,partner(S)].every(x=>free.includes(x)) ? [PLAYER,partner(S)] : null;
+  const defence = !car && !tickets && nextDefence(S, free);
+  const requested = tonight(S);
+  const conflict = defence && requested && [requested.a, requested.b].some(x => x === S.champ || x === defence.id);
+  const set = car || tickets || conflict || S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
   const line = S.line.filter((l) => free.includes(l.id) && !barred(S, l.id) && !(q && !forBelt && q.includes(l.id)));
   if (S.finalist) line.sort((a, b) => Number(b.id === S.finalist) - Number(a.id === S.finalist));
   let top;
@@ -87,19 +101,29 @@ export function book(S) {
   if (vacant) {
     // If the last champion promised somebody a shot, and then couldn't get here, they still get one.
     const word = !S.finalist && S.lost?.show === S.show ? line.filter((l) => S.people[l.id].marks.said === S.lost.who) : [];
-    top = [...new Set([...word, ...line])].slice(0, 2).map((l) => l.id);
+    top = [...new Set([S.finalist, ...word.map(l => l.id), tickets, ...line.map(l => l.id)].filter(x => line.some(l => l.id === x)))].slice(0, 2);
   }
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
-    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
+    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || line.find(l => l.id === tickets) || (defence && line.find(l => l.id === defence.id)) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
+  }
+  if (car) {
+    const protectedShot = id => id===S.finalist || hasRoyal(S,id) || S.champ && S.people[id].marks.said===S.champ;
+    if (car.includes(S.champ) && !protectedShot(top[1]) && !barred(S,partner(S,S.champ))) {
+      top=[S.champ,partner(S,S.champ)];
+    } else if (!car.includes(S.champ)) {
+      const waiting=line.filter(l=>!car.includes(l.id) || protectedShot(l.id)).map(l=>l.id)
+        .sort((a,b)=>Number(!!protectedShot(b))-Number(!!protectedShot(a)));
+      top=vacant ? waiting.slice(0,2) : [S.champ,waiting[0]];
+    }
   }
   // A title match at Kettle Point needs the closest challengers left in the race.
   // Reserve the third before pairing anyone off. A promised shot still stands.
   const kettle = show.mine === 'triple';
   const nearest = line.map(l => l.id).sort((a, b) =>
     Number(S.race.live.includes(b)) - Number(S.race.live.includes(a)) || S.people[b].nights - S.people[a].nights);
-  if (kettle && !vacant && !S.people[top[1]].marks.said) {
+  if (!defence && kettle && !vacant && !S.people[top[1]].marks.said) {
     if (S.champ === PLAYER) top[1] = nearest[0];
     else if (top[1] === PLAYER && !nearest.slice(0, 2).includes(PLAYER)) top[1] = nearest[0];
   }
@@ -141,6 +165,10 @@ export function book(S) {
     pairs.push([a, best]);
   };
   S.off = null;
+  if (car && !car.every(x=>top.includes(x))) {
+    for(const x of car) if(free.includes(x)) take(x);
+    pairs.push(car);
+  }
   if (q && !forBelt) {
     q.forEach(take);
     pairs.push(q);
@@ -164,8 +192,23 @@ export function book(S) {
   if (free.includes('you')) pairUp('you');
   while (free.length) pairUp(free.slice().sort((a, b) => points[b] - points[a])[0]);
   pairs.sort((p, q) => points[p[0]] + points[p[1]] - points[q[0]] - points[q[1]]);
+  if (tickets && !top.includes(tickets)) {
+    const index = pairs.findIndex(pair => pair.includes(tickets));
+    if (index >= 0) pairs.push(...pairs.splice(index, 1));
+    else if (S.off === tickets && pairs.length) {
+      S.off = pairs.at(-1)[1];
+      pairs.at(-1)[1] = tickets;
+    }
+  }
   for (const [a, b] of pairs) bouts.push({ a, b, win: S.show === 1 && a === 'you' ? b : winnerOf(S, a, b) });
-  bouts.push({ a: champ, b: rival, win, title, vacant });
+  const main = { a: champ, b: rival, win, title, vacant };
+  if (tickets && top.includes(tickets)) main.tickets = tickets;
+  if (defence?.id === rival) {
+    if (defence.noDQ) main.noDQ = true;
+    else Object.assign(main, { win: rival, enforcer: true, contract: true });
+  }
+  bouts.push(main);
+  if(car) bouts.find(b=>car.includes(b.a) && car.includes(b.b)).road=true;
   bouts.forEach((b, i) => {
     b.pos = i === bouts.length - 1 ? 4 : Math.min(i, 3);
     if ([b.a, b.b].includes('apollo')) {
@@ -200,7 +243,7 @@ export function book(S) {
   S.bribe = null;
   return S.card;
 }
-export const boutOf = (S, id) => S.card.bouts.find((b) => b.a === id || b.b === id || b.third === id);
+export const boutOf = (S, id) => S.card.bouts.find((b) => !(b.road && b.done) && (b.a === id || b.b === id || b.third === id));
 // What sort of match somebody's in. If the belt's vacant, whoever's fighting for it does that one against one.
 export const kindOf = (S, id) => { const b = boutOf(S, id); return S.card.mine === 'triple' ? (b?.third ? 'triple' : null) : b?.title && S.card.falls ? 'falls' : (b && !(b.title && S.card.mine === 'tag') && S.card.mine) || null; };
 export const rival = (b, id) => (b.a === id ? b.b : b.a);

@@ -1,3 +1,4 @@
+import { reception } from '../story/halls.js';
 // The paper, court, and whoever's waiting for their money.
 import { pressure } from '../story/chase.js';
 import { SHOWS } from '../rules/table.js';
@@ -15,6 +16,8 @@ import { cameText } from '../story/stir.js';
 import { TOWNS } from '../story/start.js';
 import { btn, draw, face, head, mug, place, ps, row } from './ui.js';
 import { did, stages } from './play.js';
+import './requests.js';
+import { news as homeNews } from '../story/requests.js';
 import { look, showHead } from './town.js';
 
 stages.after = (S) => {
@@ -23,11 +26,11 @@ stages.after = (S) => {
   place(crown?.who === 'you' ? 'belt-up' : mine?.scout ? 'balcony' : 'curtain');
   const head1 = crown ? `${crown.who === 'you' ? 'You’re' : N(crown.who) + ' is'} the new champion` : S.champ === 'you' ? 'You’re still the champion' : S.champ ? `${N(S.champ)} keeps the belt` : 'Nobody has the belt';
   const others = all.filter((r) => r !== mine && !r.tagged).sort((a, b) => b.pos - a.pos);
-  const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['The booker’s kept half back', p.dock], ['The solicitor’s half', p.half]].filter(([, n]) => n);
+  const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['The booker’s kept half back', p.dock], ['Office shortfall', p.fine], ['The solicitor’s half', p.half]].filter(([, n]) => n);
   const tin = opened(S), came = cameText(S);
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +
     (mine ? `<p><b>${result(S, mine)}</b> <span class="stars">${starText(mine.stars)}</span></p><p>${review(S, mine)}</p>` : `<p>You weren’t on. ${title && !crown ? 'Nobody asked where you were.' : 'The crowd noticed, for a minute or two.'}</p>`) +
-    S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
+    ps(reception(mine)) + ps(homeNews(S)) + S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
     (claimSays(S) ? `<p>${claimSays(S)}</p>` : '') +
     (royalResult(S) ? `<p><b>${royalResult(S)}</b></p>` : '') +
     others.map((r) => `<p>${result(S, r)} <span class="stars">${starText(r.stars)}</span></p>`).join('') + '</div>' +

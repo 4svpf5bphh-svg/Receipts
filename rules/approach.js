@@ -1,3 +1,4 @@
+import { trip } from './car.js';
 import { stripes } from './guest.js';
 import { chasing } from './chase.js';
 // Somebody wants a word with you, before you've even got your coat off. At most one a night, and it's free.
@@ -16,7 +17,9 @@ const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried',
 export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);
-  if (!b || b.third || S.show === 1) return null;
+  const t=trip(S);
+  if (b && t?.asked===S.show && t.offer===id) return {who:'office',k:S.people[id].side==='heel'?'turnface':'turnheel',x:t.x};
+  if (!b || b.road || b.third || S.show === 1) return null;
   if (S.card.guest?.offer) return { who: 'office', k: 'shirt' };
   const p = S.people[id], day = onTour(S);
   // Somebody who heard what you said can't wait to tell you.
@@ -30,7 +33,7 @@ export function approach(S, id) {
   if (S.did?.invite) return { who: S.did.invite, k: 'second' };
   // Things that only ever happen once.
   if (day === 1 && S.people.matron && !S.people.matron.before && tourOf(S.show) === 2) return { who: 'matron', k: 'meet' };
-  if (day >= 3 && tourOf(S.show) > 1 && !p.turnAsked && !p.turned && closest(S, id) && chance(S, 0.6)) return { who: 'office', k: p.side === 'heel' ? 'turnface' : 'turnheel', x: closest(S, id) };
+  if (!t && day >= 3 && tourOf(S.show) > 1 && !p.turnAsked && !p.turned && closest(S, id) && chance(S, 0.6)) return { who: 'office', k: p.side === 'heel' ? 'turnface' : 'turnheel', x: closest(S, id) };
   if (tourOf(S.show) > 1 && !p.card && wanted(S, id) && chance(S, 0.7)) return { who: 'norris', k: 'card' };
   const x = rival(b, id), list = [];
   if (S.card.mine === 'quit') return null;

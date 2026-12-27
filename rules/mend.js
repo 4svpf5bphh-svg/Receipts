@@ -4,9 +4,10 @@ import { boutOf, rival, tagNight } from './booker.js';
 
 export function mend(S) {
   const m = S.match;
-  if (S.show === 20 && S.card?.mine === 'barn' && S.stage !== 'match' && !S.results.some(r => r.show === 20))
+  const inRing = S.stage === 'match' || S.returning?.to === 'match';
+  if (S.show === 20 && S.card?.mine === 'barn' && !inRing && !S.results.some(r => r.show === 20))
     Object.assign(S.card, { mine: 'quit', ref: 'dot', scout: true });
-  const before = S.card && S.stage !== 'match' && !S.results.some(r => r.show === S.show);
+  const before = S.card && !inRing && !S.results.some(r => r.show === S.show);
   if (before && S.show === 19) S.card.ref = 'norris';
   if (before && S.show === 21 && !S.card.guest) {
     // Keep any conversation already under way. The offer can wait for the bell.
@@ -29,7 +30,7 @@ export function mend(S) {
   const b = S.card?.bouts.at(-1);
   // The belt used to be on the line in a tag match. It doesn't touch one that's already over.
   if (!b?.title || !tagNight(S.show) || S.results.some((r) => r.show === S.show)) return S;
-  const wrestling = S.match?.kind === 'tag' && S.stage === 'match';
+  const wrestling = S.match?.kind === 'tag' && inRing;
   if (b.vacant && !wrestling) return S;
   b.title = false;
   if (wrestling) S.match.title = false;

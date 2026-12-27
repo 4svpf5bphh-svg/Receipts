@@ -15,7 +15,7 @@ export function bookerOffers(S) {
   const p = me(S), b = boutOf(S, 'you'), did = S.did || {};
   const list = [];
   if (S.champ !== 'you') list.push({ k: 'belt', n: place(S, 'you'), off: !!did.belt, hot: !did.belt && place(S, 'you') <= 3 ? 1 : 0 });
-  if (!b.contract && b.lose === 'you' && !settled(S, b)) {
+  if (!b.road && !b.contract && b.lose === 'you' && !settled(S, b)) {
     if (p.items.watch) list.push({ k: 'watch', hot: 1, p: chanceOfFinish(S, b, PLAYER, true) });
     else if (!b.asked) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
   }
@@ -161,6 +161,7 @@ export function pill(S) {
   const p = me(S);
   change(S, 'you', 'cash', -T.pill.cost);
   p.pilled = 1;
+  p.packet = S.show;
   p.pills++;
   change(S, 'you', 'body', Math.max(12, T.pill.lift - p.pills * 4));
   say(S, 'pills', 'pill', 'took', { n: p.pills });

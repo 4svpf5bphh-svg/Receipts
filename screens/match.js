@@ -1,4 +1,5 @@
 // The match. Two rounds of what to show them, and then somebody has to lie down.
+import { before as warning } from '../story/officeCost.js';
 import { holds } from '../rules/quit.js';
 import { holdLabel, holdTitle } from '../story/quit.js';
 import { options } from '../rules/scrap.js';
@@ -8,7 +9,6 @@ import { MOVES, SLOTS } from '../rules/moves.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
 import { collared } from '../rules/special.js';
 import { COLLAR } from '../rules/table.js';
-import { receipt } from '../rules/state.js';
 import { askText, beat, chained, cost, endingText, entrance, inTen, ready, slot } from '../story/match.js';
 import { ahead, freeHand, KIND } from '../story/kinds.js';
 import { MOMENT } from '../story/moments.js';
@@ -31,7 +31,7 @@ function bars(S) {
 <div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>` + four(S) + (m.third ? `<p class="small">${N(m.third)}’s body${bar(S.people[m.third].body, 'body')}</p>` : '') + (m.pins ? `<p class="small">${board(m)}</p>` : m.where ? `<p class="small">Teddy’s with you ${SPOT[m.where]}</p>` : '') + (m.kind === 'rope' ? `<p class="small">${ahead(S)}</p>` : '');
 }
 const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop / 7))));
-const seeing = (S) => S.card.guest && S.match.title ? N(S.card.guest.ref) + ' can throw you out' : ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
+const seeing = (S) => S.match.noDQ ? freeHand : S.card.guest && S.match.title ? N(S.card.guest.ref) + ' can throw you out' : ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
 const signed = n => (n > 0 ? 'up ' : 'down ') + Math.abs(n);
@@ -62,7 +62,6 @@ function moves(S) {
   if (collared(S, m.title)) list[have.work === m.open ? 2 : 0] = row('m', 'Pull the chain', fill('It wears {him} out, and you a bit', { X: x }), 'chain', { end: loud(COLLAR.pop) });
   // With everybody round the ring, you can put them out, and see who's waiting.
   if (m.kind === 'jacks' && m.phase === 'two') list[have.work === m.open ? 2 : 0] = outRow(S, loud);
-  if (!m.gave && (receipt(S, 'you', x) || m.stiff)) list.push(row('m', fill('Give {him} one back', { X: x }), 'For real. The boys would understand', 'receipt', { hot: 1 }));
   return `<div class="head later"><b>${m.phase === 'one' ? m.pins ? 'How do you start this fall?' : 'What do you show them first?' : 'And then?'}</b><span>10 noise for half a star</span></div><div class="list later move">${list.join('')}</div>`;
 }
 function finish(S) {
@@ -70,7 +69,7 @@ function finish(S) {
   const special = ['jacks', 'rope'].includes(S.match.kind);
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
   const odds = endings(S).some(o => ['coins', 'kick'].includes(o.k)) ? '<p class="small">Body, injuries, toughness, moves and the referee count. Each refusal this tour makes it harder.</p>' : '';
-  return `<div class="later"><h3>${f(askText(S))}${belt}</h3>${odds}</div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  return `<div class="later"><h3>${f(askText(S))}${belt}</h3>${odds}<p>${warning(S)}</p></div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times && !S.match.enforcer ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {
@@ -117,8 +116,18 @@ stages.match = (S) => {
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
   const opts = options(S);
-  const choice = holds(S).length ? `<h3>${holdTitle(m)}</h3><div class="list">${holds(S).map(k => row('m', ...holdLabel(S, k), k)).join('')}</div>` : opts.length && `<h3>${heading(m)}</h3><div class="list">${opts.map(o => row('m', ...scrapLabel(S, o), o.k)).join('')}</div>`;
+  const choice = holds(S).length ? `<h3>${holdTitle(m)}</h3><p>${warning(S)}</p><div class="list">${holds(S).map(k => row('m', ...holdLabel(S, k), k)).join('')}</div>` : opts.length && `<h3>${heading(m)}</h3><div class="list">${opts.map(o => row('m', ...scrapLabel(S, o), o.k)).join('')}</div>`;
   draw(bars(S) + beats + (choice || (over ? end : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
     m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });
+};
+
+import { options as replies } from '../rules/receipts.js';
+import { account, label } from '../story/receipts.js';
+stages.receipt = S => {
+  const r = S.returning, [name, words] = account(S);
+  place(r.where === 'back' ? 'stagedoor' : 'ring');
+  draw(head('Receipts', name) + '<div class="bout">' + mug(r.x) + '</div><p class="say">' + words +
+    '</p><div class="list">' + replies(S, 'you').map(k => row('answer', ...label(S, k), k)).join('') +
+    '</div>', { answer: k => did({ do: 'answer', k }) });
 };

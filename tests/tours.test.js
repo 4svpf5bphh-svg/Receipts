@@ -80,7 +80,7 @@ test('a champion who can’t wrestle loses the belt', () => {
   assert.ok(npcs(S).includes(S.champ) || S.champ === null);
 });
 test('trying is worth it: somebody going for the belt gets it far more often than somebody who isn’t', () => {
-  const share = (k) => Array.from({ length: 60 }, (_, i) => play(i + 1, k)).filter((S) => S.people.you.nights).length / 60;
+  const share = (k) => Array.from({ length: 400 }, (_, i) => play(i + 1, k)).filter((S) => S.people.you.nights).length / 400;
   const climb = share('climber'), idle = share('idle');
   assert.ok(climb > 0.55 && climb < 0.92, 'climber ' + climb);
   assert.ok(idle < 0.12, 'idle ' + idle);
@@ -235,7 +235,7 @@ test('a belt that’s vacant is only vacant until somebody wins it, and a champi
 });
 // Friends will sit in these seats one day. Every one of these is a place that would have to change first, so there can be fewer, and never more.
 test('the rules don’t lean on there being one player any more than they did', () => {
-  const most = { 'agendas.js': 1, 'approach.js': 0, 'backstage.js': 46, 'booker.js': 5, 'court.js': 33, 'endings.js': 6, 'flow.js': 9, 'match.js': 16, 'night.js': 34, 'result.js': 1, 'scenes.js': 0, 'spring.js': 1, 'state.js': 8, 'table.js': 2, 'talk.js': 85, 'tours.js': 0 };
+  const most = { 'agendas.js': 1, 'approach.js': 0, 'backstage.js': 46, 'booker.js': 5, 'court.js': 33, 'endings.js': 6, 'flow.js': 0, 'match.js': 15, 'night.js': 34, 'result.js': 1, 'scenes.js': 0, 'spring.js': 1, 'state.js': 8, 'table.js': 2, 'talk.js': 85, 'tours.js': 0 };
   for (const f of readdirSync('rules')) {
     const n = (readFileSync('rules/' + f, 'utf8').match(/'you'/g) || []).length;
     assert.ok(n <= (most[f] || 0), `rules/${f} says 'you' ${n} times, and it’s allowed ${most[f] || 0}. Take a seat’s id instead.`);

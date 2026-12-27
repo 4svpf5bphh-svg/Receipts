@@ -28,7 +28,7 @@ export function outside(S, k, id) {
   add(S, k);
   if (o.enemy || o.friend) {
     add(S, o.friend ? 'trip' : 'tripme', { about: o.who, and: m.x });
-    if (o.enemy) even(S, o.who, id);
+    if (!S.did.receipt && receipt(S, o.who, id)) { even(S, o.who, id); S.did.receipt = true; }
   }
   finish(S);
 }

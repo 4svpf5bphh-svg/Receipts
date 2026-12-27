@@ -10,7 +10,7 @@ import { royalBeats, royalResult } from '../story/royal.js';
 const at = (kind, ok, from = 1) => {
   for (let seed = from; seed < from + 200; seed++) {
     let got;
-    play(seed, kind, { shows: 8, each: (S) => { if (!got && S.stage === 'royal' && ok(S)) got = structuredClone({ ...S, trail: null }); } });
+    play(seed, kind, { shows: 8, each: (S) => { if (!got && S.stage === 'royal' && !S.royal.done && ok(S)) got = structuredClone({ ...S, trail: null }); } });
     if (got) return got;
   }
   throw new Error('Never happened');

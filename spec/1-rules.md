@@ -12,15 +12,41 @@ The year is four tours of six shows. Whoever has been champion for the most nigh
 - One night in a row with the belt costs four Office before the next card. Two cost eight, three cost twelve, and so on. The longer the run, the more the booker wants a change. His warning comes after the show.
 - From March, a clear leader has trouble getting favours. Those still in it can complain to the booker and collect receipts. Use Stir It Up on the leader. The night’s account names names.
 - In autumn the booker goes back to the nearest challengers who’ve held the belt and can still win. He’ll let them face the champion again. When somebody’s catching up he may give them time with the belt.
-- In November and December receipts come due whoever’s in front. One a match. The oldest one that can be collected comes first. You can go out during somebody else’s match or settle up in your own.
+- In November and December receipts come due whoever’s in front. One a night. A receipt in your match waits till you’ve started wrestling. Take it for Word, say “Easy” if they respect you, or give one back. That hurts both of you and spoils the match.
+- Otherwise they wait behind the curtain or by the car. Take it, pay, owe a favour or hit back. Hit back and it stays open. You might go to court. Refuse an earlier demand and they can still come out at the finish.
+- If it’s yours, settle with a stiff one, hit hard enough to risk an injury or leave it for another night. Under Stir It Up you can arrange to wait for somebody after their match. You decide whether Chip’s accident counts.
+
+## Crossing the booker
+- Win a title match you were told to lose and the office sends Ox, Rev, the Matron or Dutch to take it back. He draws from the ones who are free and fit, leaving out your partner and whoever he sent last. A promise, the last night of a tour and a night without a defence take priority. The enforcer is booked to win. Your earlier refusals don’t count in this fight. Beat the enforcer and you’re clear for that tour. Lose the belt and the order ends.
+- Try the chair once a tour. If seen before midnight you keep the belt, lose eight Over as a babyface and owe a return without disqualification. A promised shot and the enforcer take priority.
+- Fight for a title finish and get caught with a chair in a title match in the same tour, in either order, and the second costs another 20 Office. He warns you before you choose. It only costs extra once per tour. Using the chair after a fight can leave you owing both the enforcer and the return match.
+- If Office runs out when you cross him, every missing point costs $4 from what’s left of the envelope. It stops at nothing.
 
 ## A show
-1. **The town.** The poster gives you the booking. Warnings, rules and bills come first. Up to seven lines stay in sight. Open “And the rest” for the others.
+1. **The town.** The poster gives you the booking. Four notes at most. Warnings and bills, tonight’s rules, the belt or your place in line, and the town or referee. See the Board for the rest. In the bottom half of the queue it gives the biggest obstacle and what to try.
 2. **Somebody wants a word.** At most one, and it's free.
-3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free. The microphone's once a night, and calling the same champion out works less well each time in a tour. The booker has one errand for you a night.
+3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free. The microphone's once a night, and calling the same champion out works less well each time in a tour. The booker has one errand for you a night. Leave all three things unused without passing on a story two nights running and the booker docks one Office. The bell warns you. Once a tour at most.
 4. **The match.** Show them something. The other one does something, and you’ve three ways to answer it. Show them something else. Then the finish.
 5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for. If you’ve got the money, a bill comes out of your envelope.
 6. **Before you turn the light out.** Who you've got tomorrow, how it's booked, what's due, and who wants a word.
+
+## The same car
+
+Two rides together on one tour and somebody who doesn’t dislike you can offer a regular seat. Apollo goes home in July and has his own car. The other regular cars are on the faces backstage. You can take a different lift. Your partner notices. A break between tours doesn’t end it.
+
+- The motel is $6, petrol together $2, and a night takes another four off Burnout. Your partner votes your way in court and will second you against Apollo. Even Silk tells the truth about tomorrow’s card.
+- A receipt for either of you can be collected on the other in the ring. A babyface and a heel sharing a car can be seen together.
+- Their three stories come in the first week, the night they confide in you and the next shared ride after they learn something about you. The other twelve come in a different order each year.
+- In the glove box you keep what you learnt, dated to the show. Goals, injuries, pills, lies and a word against somebody with the booker. Pass a confidence on and the partnership ends. A doctor can act on an injury while it still hurts.
+- Once in the year, if there are pills in the car, the police stop you. Whoever takes the blame misses a show. Stay quiet and there’s a 65% chance both walk away. If the pills are yours, your partner decides.
+
+## A turn on the road
+
+The price on each confidence is what you’ll get for it. It might be Office, a debt cleared, a better place next time or a shot while that champion holds the belt. Either of you can take the offer. Once a tour at most, the booker can ask one of you to turn on the other. You’ll see a visit on an earlier night. A room to themselves or a loan paid off early can be innocent too. You can ask about the visit. Their answer might be a lie. The visits, rooms and answers are shuffled separately.
+
+On Friday 30 November the partners wrestle at Fallow Cross if both can make it. Agree who stays down on the way there. That’s a promise. The belt goes with it if one of you has it and there’s no earlier claim. If the champion gave somebody else a shot, the partners go on first.
+
+A betrayal ends the arrangement. Everybody hears. If your partner sells a confidence, after the results you get the key back and hear who learnt what and what it bought. A broken promise at Fallow Cross gets its own account. The receipt takes priority and no new regular seat is offered that tour. If your partner does it, look for a lift from an unexpected quarter. The last page remembers the miles.
 
 ## Nobody forgets
 - What you did on the road comes back some shows later, and so do lies, loans, favours and promises. One of them at a time.
@@ -146,6 +172,10 @@ These rules are for the main event. Nobody can be disqualified in the first thre
 ## Babyfaces and heels
 You choose at the start. Be seen being friendly with the other side, and it costs you with the crowd, and maybe in court. Heels get more noise from dirty tricks. A babyface who uses one loses Over. A disqualification comes back to help a heel or hurt a babyface when the town sees them again.
 
+Port Calder and Dry Fork like a heel. The Lakes and Kettle Point like a babyface. That adds four to the opening noise for the side they like and takes four off for the other side. Fallow Cross and Halloway go by last time alone. The Board shows the six towns for the tour.
+
+A babyface in a heel town wins them over at four stars or better. A heel in a babyface town empties the hall at two and a half or worse. That’s three Over either way before the usual limits. The first time you wrestle in each town you meet somebody outside. A warm welcome takes two off Burnout. A cold one adds two.
+
 ## Referees
 Norris is honest and sees most things. Teddy misses nearly everything, and can be bought. Dot will stop a match if you’re hurt. If she stops the champion in a title match, the challenger gets the belt and the old champion gets a return match.
 
@@ -153,7 +183,7 @@ Norris is honest and sees most things. Teddy misses nearly everything, and can b
 For each of the first three tours, a night with the belt and your secret aim make a major victory. The belt alone makes a victory. The aim alone makes a minor victory. Neither leaves you with no victory. Everybody else’s aim is shown.
 
 ## The year
-The race tells you as soon as nobody can catch the leader. At midnight you see the holder, then the whole table in order. The same four grades apply. Winning the year takes the place of a night with the belt. Your own aim is the one you picked for autumn.
+The race names the last three or fewer challengers and tells you as soon as nobody can catch the leader. At eight nights the record appears. Vic held it for twelve in 1969. Beat twelve to take it. At midnight you see the holder, then the whole table in order. The same four grades apply. Winning the year takes the place of a night with the belt. Your own aim is the one you picked for autumn.
 
 From show 19 your page shows the scout’s four tests.
 
@@ -164,9 +194,11 @@ From show 19 your page shows the scout’s four tests.
 
 Three ticks can get you the only contract. Somebody still here with more ticks gets it first. If you’re level for it, it’s yours. Sign or stay. Neither changes the winner.
 
-You find out how it went at home. A loss stands, even if there’s nothing owing. Then come the promises and lies the year can account for, and the others’ last aims.
+If nobody can catch the leader before Halloway, they’re in the main event if fit. A promised shot and the place won at Kettle Point come first. Then the leader goes on just before the main event.
 
-Past years are on the title page. The phone keeps the last thirty separately from the year you’re playing. Starting another leaves them alone.
+Each of the 24 squares above the table shows who held the belt that night. Tap for the town and result. Home shows the aims recorded at each tour’s end. A loss stands, even if there’s nothing owing. Then come the year you had, everybody else’s aims and promises, and your January numbers beside the ones you finished with. The year remembers the miles you rode together and where the last lift ended or what your partner kept quiet. Copy this year includes the things you’ll remember.
+
+Past years are on the title page. The phone keeps the last thirty separately from the year you’re playing. Starting another leaves them alone. The book shows the record, ticks off aims from saved years and keeps your memories. Older years may have only the autumn aim.
 
 ## Between tours
 - Seven weeks before spring, fifteen before summer and seventeen before autumn. Choose one thing to do. You can go home, work on the docks, go back to the ring school, or be in an advert. What each would do to you is on the button.
@@ -176,7 +208,24 @@ Past years are on the title page. The phone keeps the last thirty separately fro
 
 ## From spring
 - **The Matron** joins. Eleven wrestlers means that one of the others is off each night.
-- **Towns remember** the last thing that you did there. It makes the start of your match louder or quieter, and the poster page says so. It’s the same for everybody.
+- **Towns remember** the last thing that you did there. It makes the start of your match louder or quieter, on top of any preference for a babyface or a heel.
 - **Turning.** Once in a tour, from the third show, the booker may ask you to turn on your closest friend from your own side. You change sides after the match: more Over, more Office, and a receipt from your friend. One of the others may turn as well.
 - **A card from the big company**, once in the year, if their scout sees you in a match worth three and a half stars. Keep it, show it to the booker, or give it to Colt.
 - **The last night’s in dog collars.** Like the cage, nobody’s thrown out.
+
+## A chair and a count of ten
+
+At midnight a challenger can put a chair in the champion’s hands and fall, or hold a foot under the ring till ten. A miss means a pin the other way. Both chances are on the buttons. A challenger can plan either before the show. Hang Out, ask Norris or listen to your partner on the road. Warn Norris about one trick before the bell, or stay off the floor to stop both for eight less Noise.
+
+## The telephone
+
+From spring the first show brings a call about Saturday. If you still owe, you answer before going backstage on the second show. Money alone won’t settle it.
+
+- Pills. They want the opposite finish. Deliver it, spend Office and time to change an ordinary booking and then deliver it, or refuse. No rewrites for a title or a contract.
+- The ex. Attend the hearing with time for one thing backstage, send the solicitor’s card if you have it, or miss it.
+- Family. Miss a show to see Nell’s play, see half and get there late, or give it a miss.
+- Drink. Work a shift for 16 Burnout, or say no.
+- Parents. Drive overnight for 22 Burnout and eight Body, or stay.
+- In love with the business. Give the student a win before the doors open for seven Over, give her a long match for nine Body, or refuse.
+
+Off the card, spend the day with them or refuse. A refusal or a missed finish costs nine Burnout. The second miss brings the warning, the next brings the threat. The same warning counts for cash bills.

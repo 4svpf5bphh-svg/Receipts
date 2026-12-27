@@ -39,15 +39,17 @@ function finish(text, seed, kind) {
   assert.ok(S.year.winner);
   total++;
 }
-// A promised fall is rare. Take one from each tour before trying the rest.
-for (const [seed, show] of [[2, 6], [4, 12], [7, 14], ...(full ? [[1, 19]] : [])]) {
-  let gift;
+// Find a promised fall in each tour with the source branch’s own booking rules.
+const gifts = new Map();
+for (let seed = 1; seed <= 200 && gifts.size < SHOWS.length / 6; seed++) {
   oldPlay(seed, 'casual', { shows: SHOWS.length, each(S) {
-    if (S.show === show && S.stage === 'match' && S.match.phase === 'gift') gift = JSON.stringify(S);
+    const tour = Math.ceil(S.show / 6);
+    if (!gifts.has(tour) && S.stage === 'match' && S.match.phase === 'gift')
+      gifts.set(tour, { text: JSON.stringify(S), seed });
   } });
-  assert.ok(gift);
-  finish(gift, seed, 'casual');
 }
+assert.equal(gifts.size, SHOWS.length / 6);
+for (const {text, seed} of gifts.values()) finish(text, seed, 'casual');
 for (let seed = 1; seed <= 14; seed++) {
   const kind = seed % 3 ? 'random' : 'climber';
   const saves = [];
@@ -82,12 +84,15 @@ for (let seed = 1; seed <= 14; seed++) {
   vacant++;
 }
 if (full) {
-  assert.ok(barn);
+  if (SHOWS[19].mine === 'barn') assert.ok(barn);
   const { act } = await old('rules/flow.js');
-  oldPlay(2, 'casual', { shows: 24, each(S) {
+  let offered = false;
+  for (let seed = 1; !offered && seed <= 100; seed++) oldPlay(seed, 'climber', { shows: 24, each(S) {
     if (S.stage === 'offer' && S.year.offer === 'you') {
-      for (const answer of ['stay', 'sign']) finish(JSON.stringify(act(structuredClone(S), { do: answer })), 2, 'casual');
+      offered = true;
+      for (const answer of ['stay', 'sign']) finish(JSON.stringify(act(structuredClone(S), { do: answer })), seed, 'climber');
     }
   } });
+  assert.ok(offered);
 }
 console.log(total, 'saves including', barn, 'in the yard,', vacant, 'handbacks and', years().length, 'old records checked');

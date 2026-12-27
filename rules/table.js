@@ -47,7 +47,7 @@ export const T = {
   december: { from: 23, rest: 24 },
   lasting: { risk: 0.12, less: 0.7, pain: 6, slip: 0.16 },
   numb: 65, // however bad your body is, somebody who can't feel it fights as if it was this
-  things: 3, // things you can do before the bell
+  things: 3, absent: 1, // things you can do before the bell
   crew: 1, // how many of them putting up the ring costs you
   pay: [14, 18, 24, 32, 42], // opener to main event
   noise: 3, // how loud it is before anybody does anything
@@ -157,4 +157,35 @@ export const GUEST = {
 export const DIRT = {
   report: 14, letter: 24, watch: 0.4, strap: 12, room: 0.4, write: 0.32, runaway: 0.8, near: 2,
   price: [1, 1.2, 1.8, 2], coins: { norris: 0.45, dot: 0.2, teddy: 0.05 }
+};
+
+export const RETURN = {
+  stiff: 9, proper: 16, mark: 0.25, respect: 55, noise: 8, pay: 20,
+  court: 0.5, witnessed: 2, temper: -3, stiffChance: 0.06, outside: 0.24
+};
+
+export const OFFICE = {
+  hard: ['ox', 'rev', 'matron', 'dutch'], lift: 0, centre: 0.4, spread: 0.46, fan: 8, point: 4, soft: 7, hardCost: 11, both: 20
+};
+export const RECORD = { nights: 12, year: 1969, who: 'vic', near: 8 };
+export const LINE = { over: 0.55, office: 0.45, recent: 18, second: 6 };
+
+export const CAR = {
+  ease: 4, quiet: 0.65, cover: 0.35, keeps: 0.28, ask: 2, talk: 2, pages: 12,
+  heat: 0.22, word: 4, wrong: 2, hurt: 50, miles: [92, 113, 87, 154, 121]
+};
+export const partner = (S, id = PLAYER) => S.pairs?.find(pair => pair.includes(id))?.find(x => x !== id);
+export const room = (S, k) => T.cost[k] / (k === 'motel' && partner(S) ? 2 : 1);
+export const fuel = (S, x) => T.petrol * (!x ? 2 : x === partner(S) ? 0.5 : 1);
+export const CROSS = {
+  friday: 22, clues: 6, wait: 3, booker: 0.5, base: 0.12, scheme: 0.13, ahead: 0.02, ambition: 0.025,
+  cold: 0.22, hurt: 0.04, clue: 0.22, office: 7, love: 3, near: 3, jump: 16, receipt: 100,
+  loyal: ['birdie','ox']
+};
+export const TRICK = { frame: 0.46, ankle: 0.53, try: 0.42, split: 0.5, quiet: 8 };
+export const CALL = { rewrite: 4, wear: 9, shift: 16, night: 22, guilt: 9, favour: 7, tired: 8 };
+
+export const HALL = {
+  side: { calder: 'heel', fork: 'heel', lakes: 'face', kettle: 'face' },
+  noise: 4, cheer: 4, walk: 2.5, over: 3, rest: 2
 };

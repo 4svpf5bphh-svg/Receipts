@@ -1,13 +1,13 @@
-// One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
-import { barred } from './dirt.js';
+import { checkCall, decide } from './requests.js';
+import { advice } from './tricks.js';
+import { saveAim } from './history.js';
+import { collect } from './chase.js';
 import { calls, pickSide } from './guest.js';
-import { stale } from './chase.js';
 import { close, turnPage } from './year.js';
-import { leave, recruit } from './apollo.js';
-import { PLAYER, seats, SHOWS, T, YEAR } from './table.js';
-import { change, fit, log, me, newYear } from './state.js';
-import { book, boutOf, makeLine, place, rival } from './booker.js';
-import { plan, politics } from '../seats/mind.js';
+import { leave } from './apollo.js';
+import { PLAYER, seats, SHOWS, YEAR } from './table.js';
+import { change, me, newYear } from './state.js';
+import { boutOf, makeLine, place, rival } from './booker.js';
 import { endings, last, round, startMatch } from './match.js';
 import { simulate } from './result.js';
 import { offers, talk } from './talk.js';
@@ -15,61 +15,22 @@ import { booker, buy, mic, pill, referee, swap } from './backstage.js';
 import { approach, replies, reply } from './approach.js';
 import { plead, session } from './court.js';
 import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './tours.js';
-import { tip } from './later.js';
-import { coach, openEnvelopes, openTin, photo, rehome, seal, spendThings, walkies, wound } from './lots.js';
+import { coach, openEnvelopes, photo, rehome, seal } from './lots.js';
 import { cameOf } from './stir.js';
-import { doctorAt, dueNow, firstBills, funeral, payBill, settleUp } from './debts.js';
+import { dueNow, firstBills, funeral, payBill, settleUp } from './debts.js';
 import { royal, royalTonight, silentRoyal, startRoyal } from './royal.js';
 import { missed } from './missed.js';
-import { morning, openNight, ride, scene, sleep, wages } from './night.js';
+import { openNight, ride, scene, sleep, wages } from './night.js';
+import { open, dawn, next, sitOut, strip, backstage } from './card.js';
+export { strip, sitOut };
 
 export const newGame = (setup) => {
   const S = newYear(setup);
-  firstBills(S, 'you');
+  firstBills(S, PLAYER);
+  cars(S);
   open(S);
   return S;
 };
-// The start of a show: the booker makes the card, and everybody makes their minds up.
-function open(S) {
-  S.royal = null;
-  if (S.vows) S.vows = S.vows.filter(v => !v.asked || v.show >= S.show);
-  S.kept = {};
-  S.did = {};
-  S.heard = null;
-  S.mic = null;
-  S.promises = S.promises.filter((p) => p.show >= S.show);
-  // A champion who can't get there, or can't stand up, isn't the champion.
-  if (S.champ && (!fit(S, S.champ) || barred(S, S.champ))) strip(S);
-  if (S.champ && S.run) change(S, S.champ, 'office', -stale(S));
-  if (S.finalist && barred(S, S.finalist)) {
-    S.withdrawn = S.finalist;
-    S.finalist = null;
-  }
-  book(S);
-  spendThings(S);
-  plan(S);
-  politics(S);
-  recruit(S, PLAYER);
-  tip(S);
-  openTin(S);
-  const p = me(S);
-  S.time = p.terms?.late === S.show ? 1 : Math.max(1, T.things - (p.crew ? T.crew : 0));
-  if (boutOf(S, 'you')) {
-    S.asks = approach(S, 'you');
-    S.stage = p.body < doctorAt(S, 'you') ? 'doctor' : 'town';
-  } else {
-    S.asks = null;
-    S.stage = 'missed';
-  }
-}
-export function strip(S) {
-  const was = S.champ;
-  log(S, { k: 'stripped', who: was });
-  S.lost = { who: was, show: S.show, report: !!barred(S, was) };
-  S.champ = null;
-  S.run = 0;
-  change(S, was, 'office', -8);
-}
 function bell(S, id) {
   if (S.card.guest && boutOf(S, id).title) {
     for (const b of S.card.bouts.slice(0, -1)) {
@@ -81,10 +42,11 @@ function bell(S, id) {
   startMatch(S, id);
   S.stage = 'match';
 }
-function others(S, me = 'you') {
+function others(S, me = PLAYER) {
   for (const b of S.card.bouts) if (b.a !== me && b.b !== me && !b.done) simulate(S, b);
   if (royalTonight(S)) silentRoyal(S, me);
   cameOf(S);
+  settleCar(S);
   somebodyTurns(S);
   for (const id of seats(S)) if (S.people[id].turning) turnNow(S, id);
   if (S.champ) {
@@ -94,8 +56,11 @@ function others(S, me = 'you') {
   openEnvelopes(S);
   S.pay = wages(S);
   settleUp(S, me);
+  checkCall(S);
   S.line = makeLine(S);
   S.stage = 'after';
+  outside(S, me);
+  if (!S.returning) for (const b of S.card.bouts) if (collect(S, b)) break;
 }
 function back(S) {
   Object.assign(me(S), { out: 0, slept: 0, away: null });
@@ -108,43 +73,16 @@ function afterwards(S) {
 }
 function bills(S) {
   S.stage = me(S).terms?.funeral ? 'funeral' : dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
+  if (S.stage === 'end') saveAim(S, PLAYER);
   if (S.stage === 'end' && S.show === YEAR) close(S);
   else if (S.stage === 'end') leave(S);
   if (S.stage === 'night') openNight(S);
 }
-// The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
-function dawn(S) {
-  const { scene, mate, with: bar, answer, lucky } = S.night;
-  next(S);
-  S.eve = { scene, mate, with: bar, answer, lucky, to: S.stage };
-  S.stage = 'eve';
-}
-function next(S) {
-  morning(S);
-  // A month between Kettle Point and Halloway. Everyone gets the same rest.
-  if (S.show === T.december.from) for (const x of seats(S)) change(S, x, 'body', T.december.rest);
-  walkies(S);
-  S.show++;
-  S.night = null;
-  open(S);
-}
-export function sitOut(S) {
-  me(S).out = 1;
-  if (S.champ === 'you') strip(S);
-  change(S, 'you', 'over', -4);
-  book(S);
-  wound(S);
-  plan(S);
-  if (S.people.apollo) {
-    S.vows = (S.vows || []).filter(v => !v.asked);
-    S.did = {};
-    recruit(S, PLAYER);
-  }
-  S.log = S.log.filter(e => e.k !== 'keptWord' || e.show !== S.show || e.to !== PLAYER);
-  S.asks = null;
-}
+import { beforeEve, settleCar } from './cross.js';
+import { cars, drive } from './car.js';
+import { answer, inside, outside } from './receipts.js';
 
-export function act(S, a, id = 'you') {
+export function act(S, a, id = PLAYER) {
   S.delta = null;
   if (a.do === 'ok' && S.said) {
     S.said = null;
@@ -156,12 +94,20 @@ export function act(S, a, id = 'you') {
   S.said = null;
   if (S.year) { turnPage(S, a, id); return S; }
   switch (S.stage + '.' + a.do) {
+    case 'notice.ok': S.stage = S.request.to; break;
+    case 'request.answer':
+      decide(S,a.k);
+      if (a.k === 'school') {
+        sitOut(S);
+        S.stage = 'missed';
+      }
+      break;
     case 'doctor.pill':
       pill(S);
       S.stage = 'town';
       break;
     case 'doctor.strap':
-      change(S, 'you', 'body', 6);
+      change(S, PLAYER, 'body', 6);
       me(S).strapped = S.show;
       change(S, id, 'word', 2);
       S.stage = 'town';
@@ -203,6 +149,7 @@ export function act(S, a, id = 'you') {
       S.time--;
       mic(S, a.k);
       break;
+    case 'back.watch': advice(S,id,a.k); break;
     case 'back.ref':
       if (S.time < 1) throw new Error('No time left');
       S.time--;
@@ -230,11 +177,21 @@ export function act(S, a, id = 'you') {
       if (S.card.guest?.offer) {
         S.asks = { who: 'office', k: 'shirt' };
         S.stage = 'approach';
-      } else bell(S, id);
+      } else {
+        backstage(S, id);
+        bell(S, id);
+      }
       break;
     case 'match.round':
       if (['over', 'under', 'cover', 'gift'].includes(S.match.phase)) throw new Error('No more moves');
-      round(S, a.k, id);
+      {
+        const first = ['one', 'arm'].includes(S.match.phase);
+        round(S, a.k, id);
+        if (first) inside(S, id);
+      }
+      break;
+    case 'receipt.answer':
+      answer(S, id, a.k);
       break;
     case 'match.last':
       if (!['under', 'cover', 'gift'].includes(S.match.phase) || !endings(S, id).some(o => o.k === a.k)) throw new Error('No such finish');
@@ -242,7 +199,10 @@ export function act(S, a, id = 'you') {
       break;
     case 'match.ok':
       if (S.match.phase !== 'over') throw new Error('It isn’t over');
-      if (S.card.guest?.ref === id) S.stage = 'shirt';
+      if (S.card.bouts.some(b=>b.road && !b.done && !b.title) && S.card.bouts.at(-1).title && [S.card.bouts.at(-1).a,S.card.bouts.at(-1).b].includes(id)) {
+        S.card.bouts.find(b=>b.road).done=true;
+        bell(S,id);
+      } else if (S.card.guest?.ref === id) S.stage = 'shirt';
       else if (!royalTonight(S)) others(S);
       else {
         startRoyal(S, id);
@@ -261,7 +221,13 @@ export function act(S, a, id = 'you') {
       if (!S.royal.done) throw new Error('It isn’t over');
       others(S);
       break;
-    case 'after.ok':
+    case 'after.ok': {
+      const t = S.trips?.at(-1);
+      if (t?.end === S.show && (t.by === t.x || t.broken)) S.stage = 'parting';
+      else afterwards(S);
+      break;
+    }
+    case 'parting.ok':
       afterwards(S);
       break;
     case 'court.plead':
@@ -278,6 +244,7 @@ export function act(S, a, id = 'you') {
     case 'funeral.stay':
       funeral(S, id, a.do === 'go');
       break;
+    case 'car.drive': drive(S, a.k); break;
     case 'night.sleep':
       sleep(S, a.k);
       break;
@@ -297,6 +264,7 @@ export function act(S, a, id = 'you') {
       break;
     case 'end.on': {
       if (!more(S)) throw new Error('That tour isn’t built yet');
+      saveAim(S, id);
       const was = { ...me(S) };
       nextTour(S);
       S.delta = Object.fromEntries(['over', 'office', 'word', 'body', 'burn'].map((k) => [k, me(S)[k] - was[k]]).filter(([, d]) => d));
@@ -314,6 +282,8 @@ export function act(S, a, id = 'you') {
       me(S).agenda = S.aims[a.i];
       S.aims = null;
       open(S);
+      S.carReturn = S.stage;
+      beforeEve(S);
       break;
     default:
       throw new Error('Not now: ' + S.stage + '.' + a.do);

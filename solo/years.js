@@ -1,4 +1,6 @@
 // A finished year gets one line. Nothing on this page goes back into a game.
+import { memories } from '../story/memories.js';
+import { goals } from '../rules/history.js';
 import { got } from '../rules/agendas.js';
 import { bestMatch } from '../rules/year.js';
 import { scores } from '../rules/table.js';
@@ -23,7 +25,7 @@ export function record(S) {
     const { winner, offer, choice } = S.year, p = S.people.you, match = bestMatch(S, 'you');
     const best = match && { stars: match.stars, show: match.show, against: match.a === 'you' ? match.b : match.a, third: match.third };
     rows.unshift({ seed: S.first, winner, nights: scores(S)[winner].nights, mine: p.nights,
-      burden: S.burden, aim: p.agenda, got: got(S, 'you'), offer, choice, best });
+      memories: memories(S), goals: goals(S), burden: S.burden, aim: p.agenda, got: got(S, 'you'), offer, choice, best });
     localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 30)));
   } catch {
     // The book isn't needed to play.

@@ -2,7 +2,8 @@
 // Everything in here takes a seat, and never asks if there's a person in it.
 import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
-import { npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
+import { split } from './car.js';
+import { partner, npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
 import { change, grudge, log, warm } from './state.js';
 import { has, lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
@@ -87,9 +88,8 @@ export function aims(S, id) {
 }
 
 // What a town remembers about somebody: the last thing that they did there, and how much it helps.
-export function memory(S, id) {
-  const town = SHOWS[S.show - 1].town;
-  const r = S.results.filter((q) => q.show < S.show && SHOWS[q.show - 1].town === town && [q.a, q.b].includes(id)).at(-1);
+export function memory(S, id, town = SHOWS[S.show - 1].town) {
+  const r = S.results.findLast((q) => q.show < S.show && SHOWS[q.show - 1].town === town && [q.a, q.b, q.third].includes(id));
   if (!r) return null;
   const thrown = r.how === 'dq' && r.loser === id;
   const n = thrown ? (S.people[id].side === 'heel' ? 5 : -5) : clamp(Math.round((r.stars - 2.75) * 3), -5, 6);
@@ -100,6 +100,7 @@ export function memory(S, id) {
 export const closest = (S, id) => npcs(S).filter((x) => x !== id && S.people[x].side === S.people[id].side && !S.people[x].out).sort((a, b) => S.like[b][id] - S.like[a][id])[0];
 export function turnNow(S, id) {
   const p = S.people[id], x = p.turning;
+  if (partner(S) && partner(S,id)===x && [id,x].includes(partner(S))) split(S,id);
   p.turning = null;
   p.turned = S.show;
   p.side = p.side === 'heel' ? 'face' : 'heel';
@@ -115,7 +116,7 @@ export function turnNow(S, id) {
 // It isn't only you. Once in a tour, one of the others might do the same.
 export function somebodyTurns(S) {
   if (tourOf(S.show) < 2 || onTour(S) !== 4 || !chance(S, 0.6)) return;
-  const id = pick(S, TURNERS.filter((x) => S.people[x] && x !== S.champ && !S.people[x].out && !S.people[x].turning));
+  const id = pick(S, TURNERS.filter((x) => S.people[x] && x !== S.champ && x !== partner(S) && !S.people[x].out && !S.people[x].turning));
   if (id) S.people[id].turning = closest(S, id);
 }
 // Has the man in the balcony seen enough to want a word?

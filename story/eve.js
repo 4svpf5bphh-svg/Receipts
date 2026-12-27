@@ -1,5 +1,6 @@
 // The last page of the night: who you've got next, what's between you, and what it does to the year.
 // It never says what they mean to do about it, unless somebody in the car told you.
+import { HELP, pursuit } from './race.js';
 import { clinched, order } from '../rules/year.js';
 import { boutOf, met, place, reason, rival } from '../rules/booker.js';
 import { scores, SHOWS, tourOf, YEAR } from '../rules/table.js';
@@ -76,6 +77,9 @@ export const tally = (S) => {
 };
 // For the envelope, after every show. Nobody has to go and look at the board.
 export function raceSays(S) {
+  return [lead(S), pursuit(S, YEAR - S.show)].filter(Boolean).join(' ');
+}
+function lead(S) {
   const { me, best, top } = standings(S), gap = me - top, left = YEAR - S.show;
   if (!left) return order(S)[0] === 'you' ? 'You’ve won the year.' : N(order(S)[0]) + ' has won the year.';
   const safe = clinched(S, left);
@@ -113,8 +117,10 @@ const LINE = {
 const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 export function lineSays(S) {
   const b = boutOf(S, 'you'), n = place(S, 'you');
-  if (!b || b.title || b.third || S.show === YEAR || n < 1) return '';
-  return (LINE[reason(S, 'you')] || (n < 4 ? 'You’re {n} in line for the belt. Win this, and you’ll be nearer.' : 'You’re {n} in line for the belt.')).replace('{n}', n === S.line.length ? 'last' : PLACES[n]);
+  if (!b || b.title || n < 1) return '';
+  const l = S.line[n - 1];
+  if (l.block) return 'You’re ' + (n === S.line.length ? 'last' : PLACES[n]) + ' in line. ' + HELP[l.block];
+  return (LINE[l.why?.[0] || reason(S, 'you')] || (n < 4 ? 'You’re {n} in line for the belt. Win this, and you’ll be nearer.' : 'You’re {n} in line for the belt.')).replace('{n}', n === S.line.length ? 'last' : PLACES[n]);
 }
 // Somebody wants a word when you get there. It says who, and it doesn't quite say why.
 const WORD = {

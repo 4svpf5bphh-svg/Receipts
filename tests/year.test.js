@@ -5,7 +5,7 @@ import { settleBout } from '../rules/result.js';
 import { accounts, bestMatch, clinched, notes, offer, order } from '../rules/year.js';
 import { SCOUT } from '../rules/table.js';
 import { play } from '../tools/bots.js';
-import { level } from '../story/copy.js';
+import { level, yearText } from '../story/copy.js';
 import { verdict } from '../story/year.js';
 import { raceSays } from '../story/eve.js';
 
@@ -71,7 +71,7 @@ test('the offer is a choice, and neither answer changes the year. Each page can 
       pages.add(S.stage);
       S = act(JSON.parse(JSON.stringify(S)), { do: 'ok' });
     }
-    assert.deepEqual([...pages], ['answer', 'homecoming', 'accounts']);
+    assert.deepEqual([...pages], ['answer', 'homecoming', 'memories', 'accounts']);
     assert.equal(S.year.choice, choice);
     assert.equal(S.year.winner, at.year.winner);
     assert.equal(level(S), level(at));
@@ -84,4 +84,37 @@ test('the last book only lists what happened', () => {
   S.log.push({ k: 'fib', by: 'silk', show: 2 }, { k: 'lied', by: 'vic', to: 'ox', show: 6 });
   S.results.push({ winner: 'you', loser: 'chip', kept: 1, a: 'chip', b: 'you', show: 3 });
   assert.deepEqual(accounts(S, 'you').map(e => e.by), ['silk', 'chip']);
+});
+test('a finished year can be copied, with all twenty-four nights in it', () => {
+  for (const seed of [3, 11, 24]) {
+    const S = play(seed, 'climber', { shows: 24 }), text = yearText(S), nights = text.split('\n').filter((l) => /^[1-6]\. /.test(l));
+    assert.equal(nights.length, 24);
+    assert.equal(nights.filter((l) => !l.endsWith('Missed it.')).length, S.results.filter((r) => [r.a, r.b, r.third].includes('you')).length);
+    assert.doesNotMatch(text, /undefined|null|NaN|\{/);
+    assert.match(text, new RegExp(`Game number ${S.first}$`));
+  }
+});
+
+import { pursuit } from '../story/race.js';
+import { roadYear } from '../story/car.js';
+
+test('a tie names the leaders, then anyone else still close enough', () => {
+  const S = newGame({seed:2});
+  S.people.vic.nights = S.people.you.nights = 5;
+  S.champ = 'you';
+  assert.equal(pursuit(S,1),'You and Vic are level. Only those two can win.');
+  S.people.silk.nights = 4;
+  assert.equal(pursuit(S,1),'You and Vic are level. Silk can still catch them.');
+});
+test('the last lift and the confidence kept are remembered by town', () => {
+  const t = {x:'vic', miles:200, box:[{who:'you',k:'pills',date:1}]};
+  assert.match(roadYear(t), /At Fallow Cross, Vic learnt that the pills in the glove box were yours. Vic never told a soul/);
+  t.end = 2;
+  t.by = 'you';
+  assert.match(roadYear(t), /At Port Calder, you turned on Vic/);
+  t.by = 'vic';
+  assert.match(roadYear(t), /At Port Calder, Vic turned on you/);
+  t.broken = true;
+  t.end = 22;
+  assert.match(roadYear(t), /Vic broke the promise at Fallow Cross/);
 });

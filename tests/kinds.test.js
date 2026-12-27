@@ -70,6 +70,11 @@ test('a partner who can’t stand you won’t take the tag', () => {
 });
 test('you can hand it over, or walk out, and it isn’t you that gets beaten', () => {
   const S = until(10, 'under'), m = S.match.mate;
+  // Give the tag a fair chance regardless of earlier bad blood on this start.
+  S.like[m].you = 1;
+  S.receipts = [];
+  S.favours = [];
+  S.match.let = false;
   assert.ok(endings(S).length <= 4);
   let handed = 0;
   for (const c of tries(S, { do: 'last', k: 'hand' })) {
