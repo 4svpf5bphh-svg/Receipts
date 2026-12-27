@@ -1,5 +1,5 @@
 import { calls, top } from '../rules/guest.js';
-import { booking, shirt } from '../story/guest.js';
+import { booking, covering, shirt } from '../story/guest.js';
 import { N } from '../story/people.js';
 import { G, play } from '../solo/game.js';
 import { go, stages } from './play.js';
@@ -15,7 +15,7 @@ stages.shirt = (S, side) => {
   const options = !side ? [choices[0]] : side === top(S).win ? choices.filter(k => k === 'slow' || k === 'fastOther') :
     choices.filter(k => k === 'slowOther' || k === 'fast');
   draw(title + (side ? back('The count', 'again') + '<h2>' + N(side) + ' on top</h2>' : '<h2>You’re the referee</h2>') +
-    '<div class="list">' + (side ? '' : [a, b].map(x => row('side', N(x) + ' on top', 'Count fast or slow', x)).join('')) +
+    '<div class="list">' + (side ? '' : [a, b].map(x => row('side', N(x) + ' on top', covering(x, x === a ? b : a), x)).join('')) +
     options.map(k => row('count', ...shirt(S, k), k)).join('') + '</div>', {
     side: x => stages.shirt(S, x), again: () => stages.shirt(S),
     count: async k => {

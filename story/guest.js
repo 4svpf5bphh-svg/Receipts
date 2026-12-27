@@ -59,3 +59,5 @@ export function shirt(S, k) {
 }
 export const booking = S => `${N(top(S).win)} to beat ${obj(top(S).lose)}. That’s the booking. Change it and the booker will know.`;
 export const ruling = r => r.changedBy ? `${N(r.changedBy)} changed the finish. The booker saw.` : r.cheated ? `${N(r.cheated)} got a crooked count or a bad call from ${obj(r.ref)}.` : '';
+
+export const covering = (x, y) => `If ${N(x)}’s covering ${obj(y)}. You choose the count next.`;
