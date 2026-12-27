@@ -19,7 +19,7 @@ import { btn, call, draw, head, mug, place, row, snd, warm } from './ui.js';
 import { four, outRow, own, pick } from './kinds.js';
 import { film } from './film.js';
 import { count } from './count.js';
-import { landing } from './bumps.js';
+import { crowd, heel, landing } from './bumps.js';
 import { G, play } from '../solo/game.js';
 import { did, go, stages, view } from './play.js';
 
@@ -97,7 +97,7 @@ async function act(S, a) {
   snd.bells();
   const c = cry(G.S), r = G.S.match.res;
   // The bell does the hitting here. The crowd only joins in.
-  if (c !== 'Three!') call(c, r.winner === 'you' || r.stars >= 4 ? 'roar' : '');
+  if (c !== 'Three!') call(c, r.winner === 'you' || r.stars >= 4 ? heel(G.S, r.winner) ? 'boo' : 'roar' : '');
 }
 stages.match = (S) => {
   const m = S.match, over = m.phase === 'over';
@@ -115,8 +115,8 @@ stages.match = (S) => {
     // Opened again after it's over, the whole match is on the page. The result's at the bottom of it, so nothing gets shouted over the top.
     if (over && from) {
       const r = m.res;
-      setTimeout(() => G.S === S && call(cry(S), r.winner === 'you' || r.stars >= 4 ? 'big' : 'count'), 300);
-    } else if (!over) snd.land(fresh.map((e, i) => ({ kind: landing(S, e), at: 150 + 450 * Math.min(i, 3), loud: e.v === 'liked' })).filter((o) => o.kind || o.loud));
+      setTimeout(() => G.S === S && call(cry(S), r.winner === 'you' || r.stars >= 4 ? heel(S, r.winner) ? 'bad' : 'big' : 'count'), 300);
+    } else if (!over) snd.land(fresh.map((e, i) => ({ kind: landing(S, e), at: 150 + 450 * Math.min(i, 3), loud: crowd(e) })).filter((o) => o.kind || o.loud));
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
   const opts = options(S);
@@ -133,5 +133,5 @@ stages.receipt = S => {
   place(r.where === 'back' ? 'stagedoor' : 'ring');
   draw(head('Receipts', name) + '<div class="bout">' + mug(r.x) + '</div><p class="say">' + words +
     '</p><div class="list">' + replies(S, 'you').map(k => row('answer', ...label(S, k), k)).join('') +
-    '</div>', { answer: k => did({ do: 'answer', k }) });
+    '</div>', { answer: k => { if (r.where === 'back' && k === 'take') snd.land([{ kind: 'shot', at: 0 }]); return did({ do: 'answer', k }); } });
 };

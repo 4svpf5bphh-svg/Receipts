@@ -87,7 +87,7 @@ export function call(t = '', hit) {
   c.classList.add('go');
   if (hit) {
     snd.hit(hit);
-    if (['big', 'roar'].includes(hit)) {
+    if (['big', 'roar', 'bad', 'boo'].includes(hit)) {
       const f = $('#flash');
       f.classList.remove('go');
       void f.offsetWidth;

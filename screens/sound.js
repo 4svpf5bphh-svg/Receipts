@@ -113,19 +113,21 @@ export function hit(k, n = 0.5) {
     tone(820, 0.75, 0.25);
     tone(1280, 0.45, 0.12);
   }
-  if (k === 'big' && !sample(A, out, 'count')) tone(82, 0.9, 0.4, 30);
-  if (k === 'big' || k === 'roar') {
+  // big and bad are the last slap and the crowd. roar and boo are only the crowd.
+  if ((k === 'big' || k === 'bad') && !sample(A, out, 'count')) tone(82, 0.9, 0.4, 30);
+  if ((k === 'bad' || k === 'boo') && sample(A, out, 'boo')) return;
+  if (['big', 'roar', 'bad', 'boo'].includes(k)) {
     if (!sample(A, out, 'roar')) burst(1000, 0.75, 0.15, 2.2);
   }
 }
-// Everything that lands, as its line comes up on the page. Each is { kind, at, loud }. at is in thousandths of a second.
+// Everything that lands, as its line comes up on the page. Each is { kind, at, loud }, where loud is what the crowd does about it. at is in thousandths of a second.
 let falling = [];
 export function land(list) {
   falling.forEach(clearTimeout);
   falling = list.map(({ kind, at, loud }) => setTimeout(() => {
     if (!A || !state.on) return;
     if (kind && !some(A, out, kind)) hit('count');
-    if (loud) hit('roar');
+    if (loud) hit(loud);
   }, at));
 }
 // Three on the bell, and it's over.
@@ -138,6 +140,7 @@ export function hush(yes) {
   if (yes) {
     land([]);
     cut('roar');
+    cut('boo');
     silence();
   } else amb('ring', 0.5);
 }

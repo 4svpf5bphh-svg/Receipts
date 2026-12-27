@@ -1,7 +1,7 @@
 // The end of a match, one thing at a time. The referee counts, and you wait. Nothing else on the page knows how it came out until he's finished.
 import { beat } from '../story/match.js';
 import { G } from '../solo/game.js';
-import { landing } from './bumps.js';
+import { heel, landing } from './bumps.js';
 import { $, call, draw, snd } from './ui.js';
 
 const TEN = /\b(One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\.(?=\s|$)/;
@@ -18,6 +18,8 @@ export async function count(S, top, from, sure, log = S.match.log) {
   draw(top + '<div class="beats still"></div>');
   const box = $('#pane .beats');
   await pause(450);
+  // Only used at three, when they all know.
+  const booed = log === S.match?.log && S.match.phase === 'over' && heel(S, S.match.res.winner);
   for (const e of log.slice(from)) {
     const outside = ['nine','outTen'].includes(e.k);
     const p = box.appendChild(document.createElement('p')), bits = beat(S, e).split(outside ? TEN : COUNT);
@@ -29,7 +31,7 @@ export async function count(S, top, from, sure, log = S.match.log) {
       if (!t.trim()) { p.append(t); continue; }
       const out = !outside && !word && last === 'Two' && !bits.slice(i).includes('Three');
       if (word && outside) call(bits[i], 'count');
-      else if (word) call(bits[i] + (bits[i] === 'Three' ? '!' : ''), bits[i] === 'Three' ? 'big' : 'count');
+      else if (word) call(bits[i] + (bits[i] === 'Three' ? '!' : ''), bits[i] === 'Three' ? (booed ? 'bad' : 'big') : 'count');
       else if (out && e.k !== 'shoulder') call(['savepin', 'leg'].includes(e.k) ? 'Saved!' : 'Kick out!', 'big');
       p.append(t);
       $('#pane').scrollTop = 9999;

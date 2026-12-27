@@ -2,10 +2,10 @@
 
 ## Where it is
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
-- **Finished** — Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
+- **Finished** — Recorded bumps that change with the move, booing, a real punch and a car door (`screens/bumps.js`, `screens/sound.js`). Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
 - **Not started, and next** — `spec/8-clear.md`, on a new branch, `codex/clear`: say what sort of match it is at the ring, what the person in the car says when you're facing them, and tag night on the board.
-- **Not started, later** — Recordings for the bumps, which are wired in and waiting (`screens/bumps.js`). Sounds for booing, a real punch and a car door. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
+- **Not started, later** — `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
 ## Checks after one shop and longer aims
@@ -184,12 +184,15 @@ The licence doesn't allow the recordings to be shared as separate files, so they
 
 | Name | Where it's heard |
 |---|---|
-| `count` | One, two and three, and most moves |
+| `count` | One, two and three, slaps and worked punches |
 | `bell` | Once when you walk out, three times when it's over |
 | `phone` | When the telephone page opens |
-| `roar` | Kick-outs, big moves and big wins |
+| `roar` | Kick-outs, moves the town likes, and big wins by a babyface |
+| `boo` | Dirty moves, and big wins by a heel. Never before the page has said who won |
+| `shot` | A real one: working stiff, a receipt, a shoot, somebody running in |
+| `door` | Choosing who you're riding with, once a trip |
 
-Bumps come in kinds: `bump`, `heavy`, `dive` and `corner`. Each has a few recordings, `bump-1`, `bump-2` and so on, and the same one is never played twice running. `screens/bumps.js` says which move makes which, and a test fails if a new move isn't in it. Until those recordings arrive, all of them are the referee's slap. Holds make no sound.
+Bumps come in kinds: `bump`, `heavy`, `dive` and `corner`. Each has a few recordings, `bump-1`, `bump-2` and so on, and the same one is never played twice running. `screens/bumps.js` says which move makes which, and a test fails if a new move isn't in it. Without the recordings, all of them are the referee's slap. Holds make no sound.
 
 The wait after “two” is silent: music, crowd and any roar still going. It starts and stops the same way whatever comes next, so it can't give the result away. Keep it that way. A count you've already agreed to has no long wait, and no silence.
 

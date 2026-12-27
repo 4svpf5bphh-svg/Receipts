@@ -19,7 +19,7 @@ import { PART } from '../story/moves.js';
 import { ALONE, DRIVE, WORDS } from '../story/scenes.js';
 import { and, fill, N, names, turn, WHO } from '../story/people.js';
 import { BIG } from '../story/company.js';
-import { btn, draw, face, head, item, mug, place, ps, row } from './ui.js';
+import { btn, draw, face, head, item, mug, place, ps, row, snd } from './ui.js';
 import { did, stages } from './play.js';
 import { look } from './town.js';
 import { nextTown } from './after.js';
@@ -45,7 +45,7 @@ function ride(S) {
   const lines = { bar: `${names(n.with || [])} ${n.with?.length > 1 ? 'were' : 'was'} there until they put the chairs up.`, motel: slept(S, 'motel'), car: n.snug === 'blanket' ? 'You slept under the blanket. The soup was still warm at four.' : p.dog ? 'You slept in the back, and the dog had the front.' : slept(S, 'car') }[n.where];
   draw(head('The road', `Next: ${nextTown(S)}`) + `<p class="say">${lines}</p><h2>Who are you riding with?</h2><div class="list">` +
     n.rides.map((x) => row('r', x === partner(S) ? 'Same car? ' + N(x) : N(x), seat(S, x), x, { pic: mug(x), end: short(S, x) ? '' : '$' + fuel(S,x) })).join('') +
-    row('r', 'On your own', short(S) ? 'You can’t pay for the petrol. You’ll be pushing it the last few miles' : 'Nobody to talk to, and all the petrol to pay for', 'alone', { end: short(S) ? '' : '$' + T.petrol * 2 }) + '</div>', { r: (who) => did({ do: 'ride', who }) });
+    row('r', 'On your own', short(S) ? 'You can’t pay for the petrol. You’ll be pushing it the last few miles' : 'Nobody to talk to, and all the petrol to pay for', 'alone', { end: short(S) ? '' : '$' + T.petrol * 2 }) + '</div>', { r: (who) => { snd.land([{ kind: 'door', at: 0 }]); return did({ do: 'ride', who }); } });
 }
 // Why you'd want to be in a car with them, or wouldn't.
 function seat(S, x) {
