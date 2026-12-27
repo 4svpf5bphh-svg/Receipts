@@ -1,6 +1,6 @@
-import { PLAYER, CROSS as C, npcs } from './table.js';
+import { PLAYER, CROSS as C, npcs, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
-import { chance, roll } from './dice.js';
+import { chance } from './dice.js';
 import { change, debt, log, promise, receipt, settle } from './state.js';
 import { page, sell, split, trip } from './car.js';
 
@@ -26,18 +26,22 @@ function suspect(S,t) {
   const ambition = ['steal','draw','belt','company'].includes(a.k) || a.who===PLAYER && a.k==='stop';
   const n = C.base + C.scheme*(mood.scheme-mood.loyal) + C.ahead*Number(S.people[PLAYER].nights>p.nights)
     + C.ambition*Number(ambition) + C.cold*Number(t.left>=2) + C.hurt*Number(!!receipt(S,x,PLAYER));
-  return t.risk < n;
+  return chance(S, n);
 }
 // The meeting, the payment and the room all happen independently of what is said afterwards.
 export function meeting(S) {
   const t=trip(S);
   if (!t) return;
   const x=t.x, p=S.people[x];
-  t.risk ??= roll(S);
-  const due=!t.asked && S.show-t.start>=C.wait && !p.out && S.show<C.friday && S.card.bouts.some(b=>[b.a,b.b].includes(PLAYER));
-  const visit=due || chance(S,C.clue);
-  if (visit) {
-    t.visit=S.show;
+  const free = !p.out && S.card.bouts.some(b => [b.a,b.b].includes(PLAYER));
+  const open = S.show < C.friday && (!t.asked || tourOf(t.asked) < tourOf(S.show));
+  const warned = t.warned < S.show && tourOf(t.warned) === tourOf(S.show);
+  const due = open && free && warned && S.show - t.start >= C.wait;
+  // A visit is real, even when the booker is going to ask the other one.
+  // Record the warning only when the page is actually shown.
+  if (open && !warned && !p.out && (S.show - t.start >= C.wait - 1 || chance(S,C.clue))) {
+    t.visit = S.show;
+    t.reply = false;
     log(S,{k:'visited',who:x});
     const n=debt(S,x,PLAYER);
     if(n && p.cash>=n) {
@@ -54,9 +58,8 @@ export function meeting(S) {
     if (t.offer===x && suspect(S,t)) t.intent=S.show;
   }
   if (S.show===C.friday && S.card.bouts.some(b=>b.road)) {
-    t.refuse = !t.intent && suspect(S,t);
+    t.refuse = t.warned < S.show && suspect(S,t);
   }
-  if(visit) t.reply=(t.intent===S.show || !!t.refuse) && chance(S,C.honest);
 }
 export function agree(S,win) {
   const t=trip(S), b=S.card.bouts.find(b=>b.road);
@@ -95,6 +98,7 @@ export function beforeEve(S) {
   if(S.card.bouts.some(b=>b.road)) page(S,'agree');
   else if (t.visit === S.show && (!t.clues || t.clues < C.clues)) {
     t.clues = (t.clues || 0) + 1;
+    t.warned = S.show;
     page(S,'clue');
   }
 }

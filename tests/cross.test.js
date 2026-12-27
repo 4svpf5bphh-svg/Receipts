@@ -135,3 +135,26 @@ test('either broken promise gets its own account without an invented sale', () =
     assert.equal(!!page.lift,by !== 'you');
   }
 });
+
+test('a new tour permits a fresh offer, with a visit the player saw before it', () => {
+  const tours = new Set(), sides = new Set();
+  for (let seed = 1; seed <= 12; seed++) {
+    const seen = new Map();
+    const S = play(seed, 'climber', { partner:'loyal', shows:24, each(q) {
+      if (q.stage === 'car' && q.car === 'clue') seen.set(trip(q).x, q.show);
+      const t = q.trips?.at(-1);
+      if (t?.end === q.show && t.by === t.x) assert.ok(seen.get(t.x) < t.end);
+    } });
+    const asked = new Set();
+    for (const e of S.log.filter(e => e.k === 'carOffer')) {
+      const tour = Math.ceil(e.show / 6);
+      assert.ok(!asked.has(tour));
+      asked.add(tour);
+      tours.add(tour);
+      sides.add(e.who === 'you');
+      assert.ok(S.log.some(v => v.k === 'visited' && v.show < e.show && Math.ceil(v.show / 6) === tour));
+    }
+  }
+  assert.equal(tours.size,4);
+  assert.equal(sides.size,2);
+});

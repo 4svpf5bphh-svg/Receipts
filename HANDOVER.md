@@ -1,14 +1,16 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9 and fix 1. The spare key and a broken agreement get their own page after the results.
+- **Finished** — Sections 0–9 and fixes 1–2. The booker can ask once each tour. A partner needs an earlier visible clue.
 - **Half done** — Nothing.
-- **Not started** — Fixes 2–7, final checks, documentation and PR.
-- **Next** — Let the booker ask once a tour, with a real clue on an earlier night. Rerun the three sets of trials.
+- **Not started** — Fixes 3–7, final checks, documentation and PR.
+- **Next** — Tie the three personal car stories to disclosures and shuffle twelve shared stories.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
 ## Road checks
+
+After fix 2, seeds 1–400. Wins for never, loyal, sell and neglect were 213, 245, 231 and 237. Betrayals 96 loyal and 212 neglected. No betrayal without an earlier visit. Climber, casual and idle won 229, 85 and 9. Title appearances on shows 19–23 were 1,021, 668 and 239 out of 2,000. None settled before 19, then 114, 65 and 42 before 24. The four booker trials won 196, 229, 213 and 242. Recheck after fix 6.
 
 ### Section 8
 
