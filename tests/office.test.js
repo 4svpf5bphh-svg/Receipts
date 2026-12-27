@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { newGame } from '../rules/flow.js';
+import { act, newGame } from '../rules/flow.js';
 import { book } from '../rules/booker.js';
 import { settleBout } from '../rules/result.js';
 import { startMatch, fightOdds, endings, noDQ } from '../rules/match.js';
 import { wages } from '../rules/night.js';
-import { OFFICE } from '../rules/table.js';
+import { OFFICE, T } from '../rules/table.js';
 import { usedChair } from '../rules/office.js';
 
 function defence() {
@@ -96,7 +96,7 @@ test('every free enforcer can be sent, but a rebooking is not a second assignmen
 });
 
 import { secondWay } from '../rules/office.js';
-import { before, reply } from '../story/officeCost.js';
+import { before, reply, skipped } from '../story/officeCost.js';
 
 test('a chair after a fight costs extra and leaves the order ahead of the rematch', () => {
   const [S,b] = defence();
@@ -135,4 +135,29 @@ test('a fight after a chair incurs the same charge, only once and only that tour
     assert.equal(r.extra,extra);
     S.show++;
   }
+});
+
+test('leaving all three things twice running costs one Office at most once per tour', () => {
+  const S = newGame({ seed:7 });
+  S.time = T.things;
+  const ring = () => {
+    S.stage = 'back';
+    const n = S.people.you.office;
+    act(S,{ do:'bell' });
+    return n - S.people.you.office;
+  };
+  assert.equal(skipped(S),'');
+  assert.equal(ring(),0);
+  S.show++;
+  assert.match(skipped(S),/Office down 1/);
+  S.time--;
+  assert.equal(skipped(S),'');
+  S.time++;
+  S.did.told = true;
+  assert.equal(skipped(S),'');
+  S.did.told = false;
+  assert.equal(ring(),1);
+  S.show++;
+  assert.equal(skipped(S),'');
+  assert.equal(ring(),0);
 });

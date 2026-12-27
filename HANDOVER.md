@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9 and fixes 1–6. The second tactic costs 20 extra Office once a tour, with a warning and an outstanding enforcer before the rematch.
+- **Finished** — Sections 0–9 and fixes 1–7. The 24 nights have faces, the last lift has a town and flow.js is 293 lines. All 185 tests, phone seed 1 and 257 layouts passed.
 - **Half done** — Nothing.
-- **Not started** — Fix 7, final checks, documentation and PR.
-- **Next** — Finish the small fixes and check the idle change. Repeat the measurements on the finished game.
+- **Not started** — Final measurements and reading, current rules, trimming the plan, retiring the fixes list and opening the PR.
+- **Next** — Run the complete checks on this code. Two consecutive full nights left unused cost one Office once per tour. Check idle against the 3% target.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 

@@ -94,3 +94,27 @@ test('a finished year can be copied, with all twenty-four nights in it', () => {
     assert.match(text, new RegExp(`Game number ${S.first}$`));
   }
 });
+
+import { pursuit } from '../story/race.js';
+import { roadYear } from '../story/car.js';
+
+test('a tie names the leaders, then anyone else still close enough', () => {
+  const S = newGame({seed:2});
+  S.people.vic.nights = S.people.you.nights = 5;
+  S.champ = 'you';
+  assert.equal(pursuit(S,1),'You and Vic are level. Only those two can win.');
+  S.people.silk.nights = 4;
+  assert.equal(pursuit(S,1),'You and Vic are level. Silk can still catch them.');
+});
+test('the last lift and the confidence kept are remembered by town', () => {
+  const t = {x:'vic', miles:200, box:[{who:'you',k:'pills',date:1}]};
+  assert.match(roadYear(t), /At Fallow Cross, Vic learnt that the pills in the glove box were yours. Vic never told a soul/);
+  t.end = 2;
+  t.by = 'you';
+  assert.match(roadYear(t), /At Port Calder, you turned on Vic/);
+  t.by = 'vic';
+  assert.match(roadYear(t), /At Port Calder, Vic turned on you/);
+  t.broken = true;
+  t.end = 22;
+  assert.match(roadYear(t), /Vic broke the promise at Fallow Cross/);
+});

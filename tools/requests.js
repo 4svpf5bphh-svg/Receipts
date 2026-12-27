@@ -7,7 +7,7 @@ for(const burden of one?[one]:['pills','parents','drink','family','ex','business
     won+=S.year.winner==='you';
     const q=S.log.filter(e=>e.k==='request');
     requests+=q.length;
-    changed+=q.length>0;
+    changed+=q.some(e=>e.answer!=='no');
     warning+=S.log.some(e=>e.k==='warned');
     loss+=S.log.some(e=>e.k==='threat');
   }

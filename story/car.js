@@ -1,8 +1,9 @@
+import { secret } from './parting.js';
 import { shuffle } from '../rules/dice.js';
 import { N, obj, fill, cap } from './people.js';
-import { aim } from './start.js';
+import { aim, TOWNS } from './start.js';
 import { PART } from './moves.js';
-import { partner, CAR, room } from '../rules/table.js';
+import { partner, CAR, room, SHOWS } from '../rules/table.js';
 import { value } from '../rules/cross.js';
 import { trip } from '../rules/car.js';
 import { isHurt } from '../rules/state.js';
@@ -90,8 +91,16 @@ export function option(S,k) {
 function price(v) {
   return {shot:'A shot at the belt',loan:'A debt of $'+v.n+' paid',line:'Up the line by '+v.n+' points next show',office:'Office up '+v.n}[v.k];
 }
+const at = show => TOWNS[SHOWS[show - 1].town].n;
 export function roadYear(t) {
-  const known=t.box.filter(q=>q.who==='you');
-  return N(t.x)+' travelled '+t.miles+' miles with you.'+(t.end?' '+N(t.by)+' ended it on show '+t.end+'.':
-    known.length?' '+fact(known[0]).replace(/\.$/,'')+'. '+N(t.x)+' knew and never told a soul.':' Neither of you sold the other out.');
+  const x = N(t.x), miles = x + ' travelled ' + t.miles + ' miles with you. ';
+  if (t.end) {
+    const by = N(t.by), town = at(t.end);
+    if (t.broken) return miles + by + ' broke the promise at ' + town + '.';
+    const other = t.by === 'you' ? obj(t.x) : 'you';
+    return miles + 'At ' + town + ', ' + obj(t.by) + ' turned on ' + other + '. That was the last lift.';
+  }
+  const q = t.box.find(f => f.who === 'you');
+  return miles + (q ? 'At ' + at(q.date) + ', ' + obj(t.x) + ' learnt that ' + secret(q) + '. ' + x + ' never told a soul.'
+    : 'Neither of you sold the other out.');
 }

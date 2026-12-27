@@ -10,7 +10,7 @@ import { BIG } from '../story/company.js';
 import { level, yearText } from '../story/copy.js';
 import { homeLine } from '../story/home.js';
 import { STATS, aim, aimSeen, BURDENS } from '../story/start.js';
-import { N } from '../story/people.js';
+import { N, cap, WHO } from '../story/people.js';
 import { esc, snd, btn, draw, head, mug, place, ps } from './ui.js';
 import { did, stages } from './play.js';
 import { begin, title } from './start.js';
@@ -31,8 +31,8 @@ stages.year = (S, selected = 23) => {
   const table = scores(S), dates = strip(S);
   const rows = order(S).map(x => `<p class="${x === 'you' ? 'me' : ''}"><b>${table[x].nights}</b><span>${N(x)}</span></p>`).join('');
   const squares = dates.map(({who,show}, i) => {
-    const name = who ? N(who) : 'Vacant';
-    return `<button class="${who === 'you' ? 'mine' : ''}" data-a="square" data-v="${i}" aria-label="Show ${show}, ${name}" aria-pressed="${i === selected}">${show}<b>${name.replace(/^The /, '').slice(0,3)}</b></button>`;
+    const name = who ? WHO[who].full : 'Vacant';
+    return `<button class="${who === 'you' ? 'mine' : ''}" data-a="square" data-v="${i}" aria-label="Show ${show}, ${name}" aria-pressed="${i === selected}">${show}${who ? mug(who, 'tiny') : '<span>–</span>'}</button>`;
   });
   const groups = TOURS.map((_,i) => '<div>' + squares.slice(i*TOUR,(i+1)*TOUR).join('') + '</div>').join('');
   draw('<p class="lab">Nights as champion</p><h2>' + verdict(S) + '</h2><div class="dates">' + groups +
@@ -54,7 +54,7 @@ stages.answer = S => {
 stages.homecoming = S => {
   const list = Object.entries(goals(S)).map(([i,g]) => {
     const [name, what] = aim(g.aim);
-    return `<div class="goal${g.got ? ' yes' : ''}"><b>${TOURS[i]} · ${name}</b><p>${what} ${g.got ? 'Yes.' : 'No.'}</p></div>`;
+    return `<div class="goal${g.got ? ' yes' : ''}"><b>${cap(TOURS[i])} · ${name}</b><p>${what} ${g.got ? 'Yes.' : 'No.'}</p></div>`;
   });
   page('phonebox', 'Home', BURDENS[S.burden][0], ps([homeLine(S)], 'say') + list.join(''), 'The year you had');
 };

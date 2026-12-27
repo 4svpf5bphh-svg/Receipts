@@ -14,17 +14,24 @@ import { account, holder, offerLine, verdict, last, YEAR_LEVEL, lines } from '..
 import { level } from '../story/copy.js';
 
 const seen = new Set();
-let safe = 0, main = 0;
+let safe = 0, main = 0, unavailable = 0, promised = 0;
 for (const kind of ['idle', 'climber']) for (let seed = 1; seed <= Number(process.argv[2] || 400); seed++) {
-  let won;
+  let won, absent;
   const S = play(seed,kind,{shows:24,each(q) {
     if (q.stage === 'after' && q.show === 23) won = clinched(q,1);
-    if (!won || q.show !== 24 || q.stage !== 'after' || !q.people[won]) return;
+    if (!won || q.show !== 24 || !q.people[won]) return;
+    // A missed night clears the absence as soon as the results come in.
+    if (['eve','missed','town','doctor','back'].includes(q.stage)) absent = !fit(q,won) || barred(q,won);
+    if (q.stage !== 'after') return;
     safe++;
     const b = q.card.bouts.at(-1);
     if ([b.a,b.b].includes(won)) main++;
-    else assert.ok(q.finalist || !fit(q,won) || barred(q,won) || q.lost?.show === 24 ||
-      q.log.some(e => e.show === 24 && e.k === 'keptWord'), 'Missing winner ' + kind + seed);
+    else if (absent || q.lost?.show === 24 && q.lost.who === won) unavailable++;
+    else {
+      assert.ok([b.a,b.b].includes(q.finalist) ||
+        q.log.some(e => e.show === 24 && e.k === 'keptWord' && [b.a,b.b].includes(e.to)), 'Missing winner ' + kind + seed);
+      promised++;
+    }
   }});
   const table = scores(S), [a,b] = order(S);
   const margin = table[a].nights - table.you.nights;
@@ -40,5 +47,5 @@ for (const kind of ['idle', 'climber']) for (let seed = 1; seed <= Number(proces
   for (const x of Object.keys(S.people).filter(x => x !== 'you')) console.log(aimSeen(x,S.people[x].agenda),got(S,x));
   console.log(debts(S).map(account).join('\n'), YEAR_LEVEL[level(S)], last);
 }
-console.log({safe,main});
+console.log({safe,main,promised,unavailable});
 assert.equal(seen.size,5);

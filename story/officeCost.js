@@ -1,6 +1,7 @@
+import { absent } from '../rules/card.js';
 import { endings } from '../rules/endings.js';
 import { eligible, usedChair, secondWay } from '../rules/office.js';
-import { OFFICE, YEAR } from '../rules/table.js';
+import { OFFICE, T, YEAR } from '../rules/table.js';
 import { N, obj } from './people.js';
 
 export function notice(S, b) {
@@ -37,3 +38,6 @@ export function reply(S) {
   if (e.k === 'again') return ['“' + N(e.who) + ' and ' + obj(e.by) + ' again,” says the booker. “No disqualification.”'];
   return ['The booker puts a ring round ' + (e.who === 'you' ? 'your name' : obj(e.who)) + '. “I’ll send somebody.”'];
 }
+
+export const skipped = S => !S.card.guest?.offer && absent(S, 'you')
+  ? '. Two nights without a word backstage. Office down ' + T.absent + '.' : '';

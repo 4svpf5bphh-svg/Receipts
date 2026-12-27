@@ -1,16 +1,17 @@
+import { morning } from './night.js';
 import { callHome } from './requests.js';
 import { scheme } from './tricks.js';
-import { meeting } from './cross.js';
+import { beforeEve, meeting } from './cross.js';
 import { barred } from './dirt.js';
 import { stale } from './chase.js';
 import { recruit } from './apollo.js';
-import { PLAYER, T } from './table.js';
+import { PLAYER, seats, T, tourOf } from './table.js';
 import { change, fit, log, me } from './state.js';
 import { book, boutOf } from './booker.js';
 import { plan, politics } from '../seats/mind.js';
 import { approach } from './approach.js';
 import { tip } from './later.js';
-import { openTin, spendThings } from './lots.js';
+import { openTin, spendThings, walkies, wound } from './lots.js';
 import { doctorAt } from './debts.js';
 
 // The start of a show: the booker makes the card, and everybody makes their minds up.
@@ -56,4 +57,49 @@ export function strip(S) {
   S.champ = null;
   S.run = 0;
   change(S, was, 'office', -8);
+}
+
+// The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
+export function dawn(S) {
+  const { scene, mate, with: bar, answer, lucky } = S.night;
+  next(S);
+  S.eve = { scene, mate, with: bar, answer, lucky, to: S.stage };
+  S.stage = 'eve';
+  beforeEve(S);
+}
+export function next(S) {
+  morning(S);
+  // A month between Kettle Point and Halloway. Everyone gets the same rest.
+  if (S.show === T.december.from) for (const x of seats(S)) change(S, x, 'body', T.december.rest);
+  walkies(S);
+  S.show++;
+  S.night = null;
+  open(S);
+}
+export function sitOut(S) {
+  me(S).out = 1;
+  if (S.champ === PLAYER) strip(S);
+  change(S, PLAYER, 'over', -4);
+  book(S);
+  wound(S);
+  plan(S);
+  if (S.people.apollo) {
+    S.vows = (S.vows || []).filter(v => !v.asked);
+    S.did = {};
+    recruit(S, PLAYER);
+  }
+  S.log = S.log.filter(e => e.k !== 'keptWord' || e.show !== S.show || e.to !== PLAYER);
+  S.asks = null;
+}
+
+// Ignore two full evenings backstage in a row and the office notices, once a tour.
+const quiet = S => S.time === T.things && !S.did?.told;
+export const absent = (S, id) => quiet(S) && S.people[id].marks.quiet === S.show - 1 &&
+  S.people[id].marks.absent !== tourOf(S.show);
+export function backstage(S, id) {
+  if (absent(S, id)) {
+    change(S, id, 'office', -T.absent);
+    S.people[id].marks.absent = tourOf(S.show);
+  }
+  if (quiet(S)) S.people[id].marks.quiet = S.show;
 }

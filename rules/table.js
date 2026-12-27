@@ -47,7 +47,7 @@ export const T = {
   december: { from: 23, rest: 24 },
   lasting: { risk: 0.12, less: 0.7, pain: 6, slip: 0.16 },
   numb: 65, // however bad your body is, somebody who can't feel it fights as if it was this
-  things: 3, // things you can do before the bell
+  things: 3, absent: 1, // things you can do before the bell
   crew: 1, // how many of them putting up the ring costs you
   pay: [14, 18, 24, 32, 42], // opener to main event
   noise: 3, // how loud it is before anybody does anything

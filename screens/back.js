@@ -1,3 +1,4 @@
+import { skipped } from '../story/officeCost.js';
 import { help, seconds } from '../story/july.js';
 // Backstage. Everybody’s face, five places to go, and three things that you've time for.
 import { lotText } from '../story/shop.js';
@@ -47,7 +48,7 @@ function room(S) {
     `<div class="head"><span>${S.time ? `${cap(num(S.time))} thing${S.time > 1 ? 's' : ''} before the bell` : 'No time left'}</span>${pips(S)}</div>` +
     `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}"${k === 'shop' && S.lot && interested(S, 'you', S.lot.who) && !S.lot.bids.you ? ' class="hot"' : ''}>${t}</button>`).join('')}</div>` +
     (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
-    btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` : '', S.time ? 'alt' : ''), {
+    btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` + skipped(S) : '', S.time ? 'alt' : ''), {
     who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })
   }, 'full');
 }

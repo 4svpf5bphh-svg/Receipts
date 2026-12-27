@@ -16,11 +16,13 @@ for(const partner of ['loyal','turn']) for(let seed=1;seed<=200;seed++) {
   const k=t.by==='you'?'sold':t.by?'left':'held';
   if(!need[k]) continue;
   need[k]--;
-  console.log(k,seed,t.x,'rides',S.log.filter(e=>e.k==='ride' && e.who===t.x).map(e=>e.show).join(','));
+  console.log(k,seed,t.x,'rides',S.log.filter(e=>e.k==='ride' && e.who===t.x && e.show<=(t.end || 24)).map(e=>e.show).join(','));
   const read=new Set();
   for(const [show,key,...text] of pages) {
     if(show>(t.end || 24)) break;
-    // The same evidence stays on file. Print it once.
+    // The glove box stays on file. Never filter out repeated story beats silently.
+    for (const line of text) if (read.has(line))
+      assert.ok(key==='box' && /^(Show \d+ · |You know about )| knows about you$/.test(line), line);
     const fresh=text.filter(s=>!read.has(s));
     console.log(show,key,fresh.join(' '));
     for(const s of fresh) read.add(s);

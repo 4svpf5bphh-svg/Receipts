@@ -4,11 +4,10 @@ import { saveAim } from './history.js';
 import { collect } from './chase.js';
 import { calls, pickSide } from './guest.js';
 import { close, turnPage } from './year.js';
-import { leave, recruit } from './apollo.js';
-import { PLAYER, seats, SHOWS, T, YEAR } from './table.js';
+import { leave } from './apollo.js';
+import { PLAYER, seats, SHOWS, YEAR } from './table.js';
 import { change, me, newYear } from './state.js';
-import { book, boutOf, makeLine, place, rival } from './booker.js';
-import { plan } from '../seats/mind.js';
+import { boutOf, makeLine, place, rival } from './booker.js';
 import { endings, last, round, startMatch } from './match.js';
 import { simulate } from './result.js';
 import { offers, talk } from './talk.js';
@@ -16,18 +15,18 @@ import { booker, buy, mic, pill, referee, swap } from './backstage.js';
 import { approach, replies, reply } from './approach.js';
 import { plead, session } from './court.js';
 import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './tours.js';
-import { coach, openEnvelopes, photo, rehome, seal, walkies, wound } from './lots.js';
+import { coach, openEnvelopes, photo, rehome, seal } from './lots.js';
 import { cameOf } from './stir.js';
 import { dueNow, firstBills, funeral, payBill, settleUp } from './debts.js';
 import { royal, royalTonight, silentRoyal, startRoyal } from './royal.js';
 import { missed } from './missed.js';
-import { morning, openNight, ride, scene, sleep, wages } from './night.js';
-import { open, strip } from './card.js';
-export { strip };
+import { openNight, ride, scene, sleep, wages } from './night.js';
+import { open, dawn, next, sitOut, strip, backstage } from './card.js';
+export { strip, sitOut };
 
 export const newGame = (setup) => {
   const S = newYear(setup);
-  firstBills(S, 'you');
+  firstBills(S, PLAYER);
   cars(S);
   open(S);
   return S;
@@ -43,7 +42,7 @@ function bell(S, id) {
   startMatch(S, id);
   S.stage = 'match';
 }
-function others(S, me = 'you') {
+function others(S, me = PLAYER) {
   for (const b of S.card.bouts) if (b.a !== me && b.b !== me && !b.done) simulate(S, b);
   if (royalTonight(S)) silentRoyal(S, me);
   cameOf(S);
@@ -79,44 +78,11 @@ function bills(S) {
   else if (S.stage === 'end') leave(S);
   if (S.stage === 'night') openNight(S);
 }
-// The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
-function dawn(S) {
-  const { scene, mate, with: bar, answer, lucky } = S.night;
-  next(S);
-  S.eve = { scene, mate, with: bar, answer, lucky, to: S.stage };
-  S.stage = 'eve';
-  beforeEve(S);
-}
-function next(S) {
-  morning(S);
-  // A month between Kettle Point and Halloway. Everyone gets the same rest.
-  if (S.show === T.december.from) for (const x of seats(S)) change(S, x, 'body', T.december.rest);
-  walkies(S);
-  S.show++;
-  S.night = null;
-  open(S);
-}
-export function sitOut(S) {
-  me(S).out = 1;
-  if (S.champ === 'you') strip(S);
-  change(S, 'you', 'over', -4);
-  book(S);
-  wound(S);
-  plan(S);
-  if (S.people.apollo) {
-    S.vows = (S.vows || []).filter(v => !v.asked);
-    S.did = {};
-    recruit(S, PLAYER);
-  }
-  S.log = S.log.filter(e => e.k !== 'keptWord' || e.show !== S.show || e.to !== PLAYER);
-  S.asks = null;
-}
-
 import { beforeEve, settleCar } from './cross.js';
 import { cars, drive } from './car.js';
 import { answer, inside, outside } from './receipts.js';
 
-export function act(S, a, id = 'you') {
+export function act(S, a, id = PLAYER) {
   S.delta = null;
   if (a.do === 'ok' && S.said) {
     S.said = null;
@@ -141,7 +107,7 @@ export function act(S, a, id = 'you') {
       S.stage = 'town';
       break;
     case 'doctor.strap':
-      change(S, 'you', 'body', 6);
+      change(S, PLAYER, 'body', 6);
       me(S).strapped = S.show;
       change(S, id, 'word', 2);
       S.stage = 'town';
@@ -211,7 +177,10 @@ export function act(S, a, id = 'you') {
       if (S.card.guest?.offer) {
         S.asks = { who: 'office', k: 'shirt' };
         S.stage = 'approach';
-      } else bell(S, id);
+      } else {
+        backstage(S, id);
+        bell(S, id);
+      }
       break;
     case 'match.round':
       if (['over', 'under', 'cover', 'gift'].includes(S.match.phase)) throw new Error('No more moves');

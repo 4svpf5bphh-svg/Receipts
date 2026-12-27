@@ -1,6 +1,6 @@
 import { RECORD, scores } from '../rules/table.js';
 import { order } from '../rules/year.js';
-import { N, obj } from './people.js';
+import { N, obj, names as together } from './people.js';
 
 export function wall(n = 0, id) {
   const r = RECORD;
@@ -20,7 +20,8 @@ export function pursuit(S, left) {
     lines.push(need ? 'Only ' + names + ' can catch ' + obj(first) + '. ' + N(near) +
       (near === 'you' ? ' need ' : ' needs ') + need + ' of the last ' + left + ' to draw level if ' +
       obj(first) + (first === 'you' ? ' stay' : ' stays') + ' on ' + n + '.' :
-      N(first) + ' level with ' + obj(near) + '. Still in it with ' + obj(first) + ' — ' + names + '.');
+      N(first) + ' and ' + obj(near) + ' are level. ' + (live.length === 1 ? 'Only those two can win.' :
+        together(live.slice(1)) + ' can still catch them.'));
   }
   if (n >= RECORD.near) lines.push(wall(n, first));
   return lines.join(' ');
