@@ -39,6 +39,14 @@ export function firstBills(S, id) {
   DEBTS[S.burden][tourOf(S.show) - 1].forEach(([at, n], i) => S.bills.push({ who: 'burden', n, due: from + at - 1, i }));
   if (S.burden === 'ex') S.people[id].items.card = 1;
 }
+// How many times they've been paid, or have had to ask, so that the words can move on.
+function tick(S, id, k) {
+  const t = terms(S, id);
+  if (!t) return 0;
+  t.times ??= {};
+  t.times[k] = (t.times[k] || 0) + 1;
+  return t.times[k] - 1;
+}
 export const dueNow = (S) => S.bills.find((b) => b.due <= S.show);
 // If you've got the money, it's gone before you've counted it. There's nothing to decide, so nobody asks.
 export function settleUp(S, id) {
@@ -49,7 +57,7 @@ export function settleUp(S, id) {
     change(S, id, 'cash', -b.n);
     if (b.who === 'booker') change(S, id, 'office', 4);
     S.bills = S.bills.filter((q) => q !== b);
-    S.paid.push({ who: b.who, n: b.n, i: b.i || 0 });
+    S.paid.push({ who: b.who, n: b.n, i: b.i || 0, c: tick(S, id, 'pay ' + b.who) });
   }
 }
 export function billOffers(S, b, id) {
@@ -68,6 +76,7 @@ export function payBill(S, k, id) {
   const b = dueNow(S), p = S.people[id], o = billOffers(S, b, id).find((x) => x.k === k);
   if (!o) throw new Error('Not that');
   const gone = () => { S.bills = S.bills.filter((x) => x !== b); };
+  const c = tick(S, id, 'ask ' + b.who), paid = k === 'pay' ? tick(S, id, 'pay ' + b.who) : 0;
   let what = 0;
   if (k === 'pay') {
     change(S, id, 'cash', -b.n);
@@ -107,7 +116,7 @@ export function payBill(S, k, id) {
       change(S, id, 'burn', 10);
     }
   }
-  S.said = { who: b.who, kind: 'bill', k, x: o.who, n: o.n, i: b.i || 0, r: Math.floor(roll(S) * 1000), what, big: !!SHOWS[S.show - 1].big };
+  S.said = { who: b.who, kind: 'bill', k, x: o.who, n: o.n, i: b.i || 0, c: k === 'pay' ? paid : c, r: Math.floor(roll(S) * 1000), what, big: !!SHOWS[S.show - 1].big };
 }
 // You get one of these in a year.
 function warn(S, id) {

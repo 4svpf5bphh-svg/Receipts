@@ -77,7 +77,7 @@ export function soFar(S) {
     const [n, all] = COUNT[a.k](S, 'you');
     return done ? 'You’ve done that.' : `${n ? cap(num(n)) : 'None'} of the ${num(all)} so far.`;
   }
-  if (a.k === 'stop') return done ? 'Not for one night, so far.' : 'It’s happened. That’s gone.';
+  if (a.k === 'stop') return done ? `${N(a.who || 'chip')} hasn’t been, so far.` : 'It’s happened. That’s gone.';
   if (a.k === 'money') return `$${S.people.you.cash} so far.`;
   if (a.k === 'company') {
     const n = refusals(S, 'you'), left = (a.once || 0) - n;

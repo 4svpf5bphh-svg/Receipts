@@ -6,7 +6,8 @@ import { act, newGame } from '../rules/flow.js';
 import { billOffers, DEBTS, doctorAt, has, lost, nightly, payBill, total } from '../rules/debts.js';
 import { restGone } from '../rules/tours.js';
 import { SHOWS, T } from '../rules/table.js';
-import { AWAY, cannot, FUNERAL, funeralSays, GONE, goneFrom, plan, threatSays } from '../story/debts.js';
+import { GONE } from '../story/homes.js';
+import { AWAY, cannot, FUNERAL, funeralSays, goneFrom, plan, threatSays } from '../story/debts.js';
 
 const start = (burden, seed = 5) => newGame({ seed, burden, side: 'face', agenda: { k: 'stars' } });
 // Skint, with the bill in front of you, and you say so.
@@ -81,7 +82,7 @@ test('when he dies, it’s for the year, and you can’t be in two places', () =
   refuse(S);
   refuse(S, 6);
   assert.ok(!S.people.you.terms.funeral, 'there’s no show to miss after the last night of a tour');
-  for (const t of [FUNERAL.h, FUNERAL.t, ...FUNERAL.go, ...FUNERAL.stay, ...funeralSays('go'), ...funeralSays('stay'), ...Object.values(AWAY).flat(), ...Object.values(GONE).flat(), goneFrom('home'), goneFrom('school')]) assert.ok(t && t.length <= 260, t);
+  for (const t of [FUNERAL.h, FUNERAL.t, ...FUNERAL.go, ...FUNERAL.stay, ...funeralSays('go'), ...funeralSays('stay'), ...Object.values(AWAY).flat().filter(Boolean), ...Object.values(GONE).flat(), goneFrom('home'), goneFrom('school')]) assert.ok(t && t.length <= 260, t);
 });
 test('what each one does for you stops when it’s gone', () => {
   for (const k of ['family', 'drink']) {

@@ -13,7 +13,7 @@ import { debt, favour, receipt } from '../rules/state.js';
 import { WHY } from '../story/talk.js';
 import { bailed, billed, lastNight, lineSays, stake, there, trouble, waitingThere, when } from '../story/eve.js';
 import { coming } from '../story/stir.js';
-import { bedside } from '../story/debts.js';
+import { bedside, slept } from '../story/homes.js';
 import { shape } from '../story/after.js';
 import { PART } from '../story/moves.js';
 import { ALONE, DRIVE, WORDS } from '../story/scenes.js';
@@ -42,7 +42,7 @@ function where(S) {
 function ride(S) {
   const n = S.night, p = S.people.you;
   place(n.where === 'bar' ? 'bar' : 'drive');
-  const lines = { bar: `${names(n.with || [])} ${n.with?.length > 1 ? 'were' : 'was'} there until they put the chairs up.`, motel: 'You slept. It was like being switched off.', car: n.snug === 'blanket' ? 'You slept under the blanket. The soup was still warm at four.' : p.dog ? 'You slept in the back, and the dog had the front.' : 'You slept with the gear stick in your ribs.' }[n.where];
+  const lines = { bar: `${names(n.with || [])} ${n.with?.length > 1 ? 'were' : 'was'} there until they put the chairs up.`, motel: slept(S, 'motel'), car: n.snug === 'blanket' ? 'You slept under the blanket. The soup was still warm at four.' : p.dog ? 'You slept in the back, and the dog had the front.' : slept(S, 'car') }[n.where];
   draw(head('The road', `Next: ${nextTown(S)}`) + `<p class="say">${lines}</p><h2>Who are you riding with?</h2><div class="list">` +
     n.rides.map((x) => row('r', x === partner(S) ? 'Same car? ' + N(x) : N(x), seat(S, x), x, { pic: mug(x), end: short(S, x) ? '' : '$' + fuel(S,x) })).join('') +
     row('r', 'On your own', short(S) ? 'You can’t pay for the petrol. You’ll be pushing it the last few miles' : 'Nobody to talk to, and all the petrol to pay for', 'alone', { end: short(S) ? '' : '$' + T.petrol * 2 }) + '</div>', { r: (who) => did({ do: 'ride', who }) });

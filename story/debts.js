@@ -1,8 +1,9 @@
 // The six reasons: what each one costs, what it does for you, and what happens when you can't pay.
 // Pills, drink and anybody dying are written straight.
-import { has, lost, total } from '../rules/debts.js';
+import { lost, total } from '../rules/debts.js';
 import { SHOWS } from '../rules/table.js';
 import { visitor } from '../rules/missed.js';
+import { dayOff } from './homes.js';
 import { cap, fill, N, turn, WHO } from './people.js';
 import { rumourText } from './talk.js';
 
@@ -58,29 +59,20 @@ export const funeralSays = (k) => (k === 'go' ? ['You ring the booker. He doesn�
 
 // Nights that you miss. Why, and what you can do with it.
 export const AWAY = {
-  school: ['The school hall', 'Nell finds your face in the third row. She gets every word right.', 'town'],
+  school: ['', '', 'town'],
   police: ['The police station', 'By the time they let you ring the hall, the caretaker has locked up.', 'police'],
   knees: ['You can’t stand up', 'You’re in a bed with a rail on it, and both your knees are strapped. The man in the alley knows which ward you’re on.', 'hospital'],
   funeral: ['You carry him', 'There are six of you, and you’re the tallest, so you get the weight. The other five worked with him. They all talk about a crane.', 'town']
 };
+export const whyAway = (S, k) => (k === 'school' ? dayOff(S) : AWAY[k]);
 export const missedLabel = (S, k) => {
   const x = visitor(S, 'you'), away = S.people.you.away === 'funeral';
-  return { who: [`${N(x)}’s here`, away ? `${cap(WHO[x].he)} drove all night. Find out what you’ve missed` : 'Find out what you’ve missed'], ring: ['Ring the booker', 'He’ll think more of you for it'], rest: [away ? 'Stay a bit longer' : 'Go back to sleep', 'Good for your body, and your burnout'] }[k];
+  return { who: [`${N(x)}’s here`, away ? `${cap(WHO[x].he)} drove all night. Find out what you’ve missed` : 'Find out what you’ve missed'], ring: ['Ring the booker', 'He’ll think more of you for it'], rest: [away || S.people.you.away === 'school' ? 'Stay a bit longer' : 'Go back to sleep', 'Good for your body, and your burnout'] }[k];
 };
 export function missedSays(S, s) {
   const t = s.k === 'who' && rumourText(S, s.who, s.rumour);
   if (s.k === 'who') return [t ? fill('“You haven’t missed much,” says {X}. “Well. ', { X: s.who }) + t + '.”' : `${N(s.who)} sits with you, and doesn’t say very much. It helps.`];
   if (s.k === 'ring') return [turn(['“You’re paying for this call, are you?” says the booker. He stays on for ten minutes.', 'The booker reads you the whole card. He asks what you’d have done. Nobody’s ever asked you that.'], s.r)];
-  return [s.away === 'funeral' ? 'Everybody goes. You stay until the man with the spade has finished, and you help him with the boards.' : 'You sleep, and nobody hits you.'];
+  return [s.away === 'funeral' ? 'Everybody goes. You stay until the man with the spade has finished, and you help him with the boards.' : s.away === 'school' ? 'Nell falls asleep in the car. You go round the block a few times, so that you don’t wake her.' : 'You sleep, and nobody hits you.'];
 }
-// Where it shows, on an ordinary night.
-export const bedside = (S) => (has(S, 'you', 'family') ? 'You ring home before you turn in. Nell wants to know who won.' : lost(S, 'you', 'family') ? 'You’ve still got the coins for the phone in your coat.' : has(S, 'you', 'drink') ? 'You’ll wake up with a clear head.' : lost(S, 'you', 'drink') ? 'You’re drinking again. You’ll feel it in the morning.' : '');
-export const outside = (S) => (has(S, 'you', 'parents') ? 'People wait by your car, to ask after your dad.' : '');
-export const GONE = {
-  family: ['There are somebody else’s curtains up at the house. You drive past twice. The second time, you don’t slow down.', 'Nell has sent you a card with a horse on it. The address is in Frankie’s writing. There isn’t a telephone number.'],
-  parents: ['You go to the ward anyway, to thank them. There’s a man in the bed by the window. He asks if you’re the wrestler.', 'There’s a stone now. It’s got his name on it, and two dates, and “Docker”.'],
-  ex: ['Half of what you’ve earned has gone to the solicitor. He’s sent you a calendar.', 'It’s half of every wage until New Year. You’ve worked out what that is in headlocks.'],
-  drink: ['You’ve got a room over the bar. You can hear them putting the glasses away. You listen until they’ve finished.', 'You sit in the car outside a church hall. They’re putting the chairs out. You watch until the door shuts.'],
-  business: ['There’s a new photograph on the wall at the school. It’s somebody who pays.', 'The girl who used to train under your photograph has written to you. She’d like to know what you did.']
-};
 export const goneFrom = (k) => ({ home: 'There’s nobody there', school: 'They won’t have you back' }[k]);

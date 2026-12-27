@@ -23,7 +23,15 @@ export const HOME2 = {
   drink: { paid: 'You’ve got a coin in your pocket, for the weeks. You turn it over all the way home, until you can’t feel the writing.', late: 'You ring the number that they gave you. It’s two in the morning, and somebody answers. You can’t say anything. They stay on.' },
   business: { paid: 'The girl from under your photograph has had her first match. She lost. She rings you up to tell you about it, and it takes her an hour.', late: 'There’s a new sign on the door of the school. It’s a carpet shop from Monday. Your photograph’s in the window, with a price on it.' }
 };
-export const scout = (best) => best >= 4 ? `The man from ${BIG.short} wrote for a long time, and underlined something.` : best >= 3 ? `The man from ${BIG.short} wrote your name down. He didn’t underline it.` : best > 0 ? `The man from ${BIG.short} had left his pencil in his coat.` : '';
+const NOTED = [
+  [4, ['wrote for a long time, and underlined something.', 'turned over to a clean page, and then he turned over again.', 'has broken his pencil. He borrowed one from a boy, and went on writing.', 'stood up at the end. He looked round, and sat down again, and wrote that down too.']],
+  [3, ['wrote your name down. He didn’t underline it.', 'wrote your name down, and then a question mark.', 'nodded at something, and wrote it down. It might have been the bus times.', 'has written a few lines. You could see that one of them was about your boots.']],
+  [0.5, ['had left his pencil in his coat.', 'was trying to find out who does the pies.', 'had the crossword out by the finish.']]
+];
+export const scout = (best, n = 0) => {
+  const l = NOTED.find(([at]) => best >= at)?.[1];
+  return l ? `The man from ${BIG.short} ${l[n % l.length]}` : '';
+};
 export const HOME3 = {
   family: { paid: 'Nell has put a deckchair by the front door. “You can come in,” she says. “I was waiting.”', late: 'Frankie has put the bank letters in your case. You’ll see them when you unpack.' },
   parents: { paid: 'You take your dad out in the chair. He asks for the long way back. There’s a poster of you at the bus stop.', late: 'The office has sent the bill up to the ward. Your dad asks if there’s anything he can sell.' },

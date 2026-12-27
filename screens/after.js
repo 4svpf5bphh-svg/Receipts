@@ -4,12 +4,13 @@ import { pressure } from '../story/chase.js';
 import { SHOWS } from '../rules/table.js';
 import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/debts.js';
-import { billLabel, billText, billWho, claimSays, result, review, starText, turned } from '../story/after.js';
+import { billLabel, billPaid, billText, billWho, claimSays, result, review, starText, turned } from '../story/after.js';
 import { bench, charge, plea, ruling } from '../story/court.js';
 import { fill, N } from '../story/people.js';
 import { scout } from '../story/end.js';
 import { raceSays, tally } from '../story/eve.js';
-import { billPlace, FUNERAL, outside } from '../story/debts.js';
+import { billPlace, FUNERAL } from '../story/debts.js';
+import { outside } from '../story/homes.js';
 import { royalResult } from '../story/royal.js';
 import { opened } from '../story/shop.js';
 import { cameText } from '../story/stir.js';
@@ -36,9 +37,9 @@ stages.after = (S) => {
     others.map((r) => `<p>${result(S, r)} <span class="stars">${starText(r.stars)}</span></p>`).join('') + '</div>' +
     (mine && outside(S) ? `<p class="dim">${outside(S)}</p>` : '') +
     (came ? `<div class="goal"><p class="lab">What you started</p><b>${came.h}</b>${ps([came.t, came.out])}</div>` : '') +
-    (mine && mine.scout ? `<p class="say">${scout(mine.stars)}</p>` : '') +
+    (mine && mine.scout ? `<p class="say">${scout(mine.stars, S.show)}</p>` : '') +
     (sum.length ? `<div class="sum">${sum.map(([t, n]) => `<p><span>${t}</span><b>${n < 0 ? '−' : ''}$${Math.abs(n)}</b></p>`).join('')}<p class="tot"><span>In your envelope</span><b>$${p.total}</b></p></div>` : '<p class="dim">There’s no envelope for you tonight.</p>') +
-    (S.paid || []).map((b) => `<div class="goal"><p class="lab">${billWho(S, b)}</p><b>$${b.n}, out of your envelope</b>${ps(billText(S, b))}</div>`).join('') +
+    (S.paid || []).map((b) => `<div class="goal"><p class="lab">${billWho(S, b)}</p><b>$${b.n}, out of your envelope</b>${ps(billPaid(S, b))}</div>`).join('') +
     (tin ? `<div class="goal${S.sold.to === 'you' ? ' yes' : ''}"><p class="lab">Mrs Lamb opens the tin</p><b>${tin.h}</b>${ps([tin.bids, tin.t])}</div>` : '') +
     `<div class="goal"><p class="lab">Nights as champion this year</p><b>${tally(S)}</b><p>${raceSays(S)}</p>${ps(pressure(S))}</div>` +
     btn('ok', sum.length ? 'Take the envelope' : 'Go on'), { ok: () => did({ do: 'ok' }) });
@@ -50,7 +51,7 @@ stages.court = (S) => {
   const top = head('Wrestlers’ court', c.silly ? '' : N(c.judge) + (c.judge === 'you' ? '’re the judge' : ' is the judge'));
   if (c.step === 'done') return draw(top + `<p class="wide">${c.guilty ? 'Guilty' : 'Let off'}</p>` + ps(ruling(S, c), 'say') + btn('ok', 'Go on'), { ok: () => did({ do: 'ok' }) });
   const who = c.who === 'you' ? mug('you') : '';
-  draw(top + (who ? `<div class="who">${who}<div><h2>${ch.h}</h2></div></div><p class="say">${ch.t}</p>` : face(c.who, `<h3>${ch.h}</h3><p class="say">${ch.t}</p>`, look(S, c.who))) + ps([c.silly ? '' : bench(c.judge)], 'dim') +
+  draw(top + (who ? `<div class="who">${who}<div><h2>${ch.h}</h2></div></div><p class="say">${ch.t}</p>` : face(c.who, `<h3>${ch.h}</h3><p class="say">${ch.t}</p>`, look(S, c.who))) + ps([c.silly ? '' : bench(c.judge, S.show)], 'dim') +
     `<div class="list">${pleas(S).map((k) => row('k', ...plea(c, k).map(f), k)).join('')}</div>`, { k: (k) => did({ do: 'plead', k }) });
 };
 stages.funeral = (S) => {

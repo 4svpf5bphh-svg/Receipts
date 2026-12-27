@@ -2,7 +2,7 @@
 
 ## Where it is
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
-- **Finished** — Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
+- **Finished** — Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
 - **Not started** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Next** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
@@ -108,6 +108,7 @@ Seeds 1–400 per style with `node tools/years.js 400`. Title appearances use sh
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
 - `seats/`: how the computer wrestlers decide, and what each one is like.
 - `story/`: every word. The company names are in `story/company.js` and nowhere else.
+- `story/homes.js`: what you hear from home, from whoever wants paying, and the morning after. Nothing from home comes round twice in a year, and `tests/homes.test.js` checks it. `terms.times` counts who's been paid and who's had to ask.
 - `screens/`: what you see and hear. `music.js` plays what's in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night.
 - `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
 - `rules/tours.js`: the gap between tours, towns that remember, and turning. `rules/spring.js` and `story/spring.js`: the road in spring.

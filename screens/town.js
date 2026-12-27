@@ -8,7 +8,7 @@ import { approachText } from '../story/office.js';
 import { cap, N, turn, WHO } from '../story/people.js';
 import { slot } from '../story/match.js';
 import { lines, TOWNS } from '../story/start.js';
-import { AWAY, missedLabel } from '../story/debts.js';
+import { AWAY, missedLabel, whyAway } from '../story/debts.js';
 import { visitor, billing } from '../story/kinds.js';
 import { HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
@@ -58,7 +58,7 @@ stages.missed = (S) => {
   home();
   const p = S.people.you, cell = S.log.some((e) => e.k === 'cell' && e.show === S.show - 1);
   place(AWAY[p.away] ? AWAY[p.away][2] : p.slept ? 'motelroom' : cell ? 'police' : 'hospital');
-  const why = AWAY[p.away] || (p.slept ? ['You didn’t wake up', 'The curtains are open, and it’s dark outside. It was dark when you shut your eyes, too. The show started an hour ago.'] : cell ? ['You’re in a cell', 'They’ve taken your laces. The sergeant’s got the wrestling results on the wireless. He turns it up for you.'] : ['You’re not on tonight', 'You sit in the back with your coat on, and listen to it through the wall.']);
+  const why = whyAway(S, p.away) || (p.slept ? ['You didn’t wake up', 'The curtains are open, and it’s dark outside. It was dark when you shut your eyes, too. The show started an hour ago.'] : cell ? ['You’re in a cell', 'They’ve taken your laces. The sergeant’s got the wrestling results on the wireless. He turns it up for you.'] : ['You’re not on tonight', 'You sit in the back with your coat on, and listen to it through the wall.']);
   const lost = S.lost?.who === 'you' && S.lost.show === S.show ? 'They’ve taken the belt off you. There’ll be a new champion tonight, and it won’t be you.' : '';
   draw(showHead(S) + `<h2>${why[0]}</h2>` + ps([why[1], lost, visitor(S)], 'say') + `<h3>What do you do with the night?</h3><div class="list">${['who', 'ring', 'rest'].map((k) => row('k', ...missedLabel(S, k), k)).join('')}</div>`, { k: (k) => did({ do: 'pass', k }) });
 };

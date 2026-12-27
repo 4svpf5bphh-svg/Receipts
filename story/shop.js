@@ -58,7 +58,7 @@ export function opened(S) {
       page: mineWon && s.on !== 'you' ? 'Tell ' + obj(s.on) + ' under Stir It Up.' : 'Word has reached ' + obj(s.on) + '.'
     };
     return { bids: and(s.bids.map(([x, n]) => N(x) + ' $' + n)) + '.', h: N(s.to) + ' bought ' + SHORT[s.k],
-      t: (s.to === s.who ? 'Mrs Lamb puts it in the stove.' : what[s.k]) + (mine && !mineWon ? ' You’ve had your envelope back.' : '') };
+      t: (s.to === s.who ? turn(['Mrs Lamb puts it in the stove.', 'Mrs Lamb tears it up, and has the pieces for confetti. Her niece is getting married.', 'Mrs Lamb drops it in the tea urn. It’ll be a while before anybody notices.', 'Mrs Lamb folds it up, and puts it under the short leg of the table.', 'Mrs Lamb says that she never saw it. She’s holding it.'], S.show) : what[s.k]) + (mine && !mineWon ? ' You’ve had your envelope back.' : '') };
   }
   const won = s.to === 'you', t = won ? (s.k === 'lesson' ? MOVE[s.move].lesson : f(YOURS[s.k])) : s.on === 'you' ? f('{He} shows it to you. It’s a motel room, and there are no faces. It could be you. You owe {him} one.') : s.who === s.to ? f('{He} has bought {his} own bar bill.') : f(THEIRS[s.k]);
   return { bids: `${and(s.bids.map(([x, n], i) => `${i ? obj(x) : N(x)} $${n}`))}.`, h: `${won ? 'You’ve' : N(s.to) + '’s'} got ${SHORT[s.k]}`, t: t + (mine && !won ? ' You’ve had your envelope back.' : '') };

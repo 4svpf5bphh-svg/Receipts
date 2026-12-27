@@ -26,7 +26,7 @@ import { npcs, NPCS, SHOWS, tourOf } from '../rules/table.js';
 import { memory, REST } from '../rules/tours.js';
 import { between, FLAGS, hello, label, outcome, regard } from '../story/talk.js';
 import { approachText, bookerLabel, bookerSays, micLabel, micSays, pillSays, refSays } from '../story/office.js';
-import { billLabel, billSaid, billText, billWho, news, REASON, result, review, turned, verdict } from '../story/after.js';
+import { billLabel, billSaid, billPaid, billText, billWho, news, REASON, result, review, turned, verdict } from '../story/after.js';
 import { charge, plea, ruling } from '../story/court.js';
 import { ear, tellings } from '../rules/stir.js';
 import { cameText, coming, earText, mischief, setSays, tellLabel, wayText } from '../story/stir.js';
@@ -39,7 +39,8 @@ import { DRIVE, WORDS } from '../story/scenes.js';
 import { flag } from '../rules/talk.js';
 import { bailed } from '../story/eve.js';
 import { hello as lamb, looked, lotText, opened, tinSays } from '../story/shop.js';
-import { bedside, funeralSays, missedLabel, missedSays, outside, perk } from '../story/debts.js';
+import { funeralSays, missedLabel, missedSays, perk } from '../story/debts.js';
+import { bedside, outside } from '../story/homes.js';
 import { royalBeats, royalLabel, royalSays } from '../story/royal.js';
 import { royalChoices } from '../rules/royal.js';
 import { ahead, cornerLabel, floorLabel, mateNote, outLabel, pullLabel, rules } from '../story/kinds.js';
@@ -80,7 +81,7 @@ function read(S) {
   if (S.stage === 'eve') all([when(S.show), billed(S), trouble(S), stake(S), lineSays(S), bailed(S), coming(S), ...waitingThere(S)], 'eve');
   if (S.said?.kind === 'set') all(setSays(S.said), 'set');
   if (S.stage === 'after' && cameText(S)) Object.values(cameText(S)).forEach((t) => ok(t, 'came'));
-  if (S.stage === 'after') for (const b of S.paid) all([...billText(S, b), billWho(S, b)], 'paid');
+  if (S.stage === 'after') for (const b of S.paid) all([...billPaid(S, b), billWho(S, b)], 'paid');
   if (S.stage === 'end') all(mischief(S, 1).map(([, t]) => t), 'mischief');
   if (S.stage === 'approach') {
     ok(approachText(S, S.asks, 't'), S.asks.k);
