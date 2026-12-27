@@ -1,4 +1,5 @@
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { collected } from './chase.js';
 import { guestBeat } from './guest.js';
 import { quitBeat } from './quit.js';
 import { YEAR } from '../rules/table.js';
@@ -22,7 +23,7 @@ export function beat(S, e) {
       ref + ' points to the door. You’re disqualified.'], S.first);
   }
   if (S.match.kind === 'quit' && e.k !== 'paidBack') return quitBeat(S, e);
-  if (e.k === 'paidBack') return `${N(e.by)} put a knee into ${obj(e.on)}. That’s the receipt settled.`;
+  if (e.k === 'paidBack') return collected(S, e);
   const scrap = scrapBeat(e);
   if (scrap) return scrap;
   if (S.match.kind === 'barn' && e.k === 'bled') return 'There’s blood on your forehead. Teddy checks your eyes.';

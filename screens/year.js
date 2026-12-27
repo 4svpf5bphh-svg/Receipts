@@ -3,13 +3,14 @@ import { scores } from '../rules/table.js';
 import { got } from '../rules/agendas.js';
 import { YEAR_LEVEL, MIDNIGHT, holder, verdict, notebook, lines, terms, offerLine, CHOICE, account, last } from '../story/year.js';
 import { BIG } from '../story/company.js';
-import { level } from '../story/copy.js';
+import { level, yearText } from '../story/copy.js';
 import { homeLine } from '../story/home.js';
 import { aim, aimSeen, BURDENS } from '../story/start.js';
 import { N } from '../story/people.js';
 import { btn, draw, head, mug, place, ps } from './ui.js';
 import { did, stages } from './play.js';
 import { begin, title } from './start.js';
+import { copy, pasted } from './copied.js';
 
 const next = () => did({ do: 'ok' });
 function page(photo, label, h, body, button) {
@@ -54,5 +55,6 @@ export function finishYear(S) {
   const [h, t] = YEAR_LEVEL[level(S)];
   place('driveday');
   draw(`<p class="lab">New Year’s Day</p><h2 class="wide">${h}</h2>` + ps([t, last], 'say') +
-    btn('new', 'Start another year') + btn('done', 'Title page', '', 'alt'), { new: begin, done: title });
+    btn('copy', 'Copy this year', 'All four tours, to paste in the project') + btn('new', 'Start another year', '', 'alt') + btn('done', 'Title page', '', 'alt') + pasted,
+    { copy: () => copy(yearText(S)), new: begin, done: title });
 }

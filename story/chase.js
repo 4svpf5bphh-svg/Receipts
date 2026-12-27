@@ -1,6 +1,6 @@
 import { stale } from '../rules/chase.js';
 import { YEAR } from '../rules/table.js';
-import { N, obj, num } from './people.js';
+import { N, obj, num, poss, turn } from './people.js';
 
 export const due = 'Receipts due. They’ve got till New Year to settle up. One receipt a match.';
 export const midnight = '“Kettle Point,” says the booker. “Win there and you get the champion at midnight. Win the belt there and you defend it.”';
@@ -24,6 +24,30 @@ export function raceCard(S) {
   const r = S.race, out = [];
   if (!r) return out;
   if (r.leader) out.push(`${N(r.leader)} in front. The booker wants somebody to catch up. No favours from anyone still in it.`);
-  if (r.hot.length) out.push('Up the line on nights held this year. ' + r.hot.map(N).join(' and ') + '.');
+  if (r.hot.length) out.push(r.hot.map(N).join(' and ') + (r.hot.length > 1 ? ' get' : ' gets') + ' another look at the belt. Close enough to win the year.');
   return out;
+}
+// Somebody collects at the bell. Six shows of autumn, so a different line for every night of a tour.
+export function collected(S, e) {
+  const m = S.match, by = N(e.by), who = obj(e.by), on = obj(e.on), whose = poss(e.on);
+  const inside = [m.x, m.third].includes(e.by);
+  return turn(inside ? [
+    `${by} puts a knee into ${on}, and it isn’t acting. That’s the receipt settled.`,
+    `${by} leans on ${on} in the corner, elbow first. “We’re straight now.”`,
+    `${by} opens with a real punch for ${on}. One receipt, paid.`,
+    `${by} steps on ${whose} hand, and stays there a while. That was owed.`,
+    `${by} tells ${on} what it’s for, and then does it. A forearm, across the ear.`,
+    `${by} drops ${on} flat, and doesn’t help. The ring’s mostly wood. That settles it.`,
+    `${by} has been saving a headbutt for ${on}. It’s delivered.`,
+    `${by} gets a thumb into ${whose} ribs and leans on it. One receipt, collected.`
+  ] : [
+    `${by} comes out of the crowd and puts a knee into ${on}. That’s the receipt settled.`,
+    `${by}’s waiting by the steps. One punch for ${on}, and then home.`,
+    `${by} reaches under the rope and wraps ${whose} knee round the post. Receipt settled.`,
+    `${by} leans over the top rope and slaps ${on}. “That’s for before.”`,
+    `An elbow from ${who}, while the referee’s busy with the bell. It’s for ${on}. That’s paid.`,
+    `${by} walks the length of the hall to hit ${on} once, and walks back.`,
+    `${by} has brought a receipt for ${on}. It’s a forearm, across the back.`,
+    `A hand comes in and gets ${on} by the ankle. It’s ${who}. One stamp, and they’re straight.`
+  ], (S.first >>> 0) % 8 + S.show);
 }

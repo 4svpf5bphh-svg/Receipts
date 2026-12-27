@@ -1,3 +1,4 @@
+import { collected } from '../story/chase.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { newGame } from '../rules/flow.js';
@@ -117,5 +118,12 @@ test('all three answers have a price or a point in their favour', () => {
     assert.ok(a.some(row => row.slice(1).some((x, i) => x !== a[0][i + 1])), k);
     for (const row of a) for (const other of a) if (row !== other)
       assert.ok(row.some((x, i) => x > other[i]), k);
+  }
+});
+
+test('a receipt collected at the bell reads differently every night of a tour', () => {
+  for (const by of ['vic', 'dutch']) for (const on of ['you', 'silk']) {
+    const lines = [19, 20, 21, 22, 23, 24].map(show => collected({ show, first: 7, match: { x: 'vic' } }, { by, on }));
+    assert.equal(new Set(lines).size, 6);
   }
 });

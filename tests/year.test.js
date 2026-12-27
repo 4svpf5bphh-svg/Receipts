@@ -5,7 +5,7 @@ import { settleBout } from '../rules/result.js';
 import { accounts, bestMatch, clinched, notes, offer, order } from '../rules/year.js';
 import { SCOUT } from '../rules/table.js';
 import { play } from '../tools/bots.js';
-import { level } from '../story/copy.js';
+import { level, yearText } from '../story/copy.js';
 import { verdict } from '../story/year.js';
 import { raceSays } from '../story/eve.js';
 
@@ -84,4 +84,13 @@ test('the last book only lists what happened', () => {
   S.log.push({ k: 'fib', by: 'silk', show: 2 }, { k: 'lied', by: 'vic', to: 'ox', show: 6 });
   S.results.push({ winner: 'you', loser: 'chip', kept: 1, a: 'chip', b: 'you', show: 3 });
   assert.deepEqual(accounts(S, 'you').map(e => e.by), ['silk', 'chip']);
+});
+test('a finished year can be copied, with all twenty-four nights in it', () => {
+  for (const seed of [3, 11, 24]) {
+    const S = play(seed, 'climber', { shows: 24 }), text = yearText(S), nights = text.split('\n').filter((l) => /^[1-6]\. /.test(l));
+    assert.equal(nights.length, 24);
+    assert.equal(nights.filter((l) => !l.endsWith('Missed it.')).length, S.results.filter((r) => [r.a, r.b, r.third].includes('you')).length);
+    assert.doesNotMatch(text, /undefined|null|NaN|\{/);
+    assert.match(text, new RegExp(`Game number ${S.first}$`));
+  }
 });

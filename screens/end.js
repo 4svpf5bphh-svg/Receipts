@@ -10,9 +10,10 @@ import { GONE } from '../story/debts.js';
 import { mischief } from '../story/stir.js';
 import { cap } from '../story/people.js';
 import { aim, aimSeen } from '../story/start.js';
-import { $, btn, draw, mug, place, ps, snd } from './ui.js';
+import { btn, draw, mug, place, ps, snd } from './ui.js';
 import { did, stages } from './play.js';
 import { race } from './rooms.js';
+import { copy, pasted } from './copied.js';
 import { title } from './start.js';
 
 stages.end = (S) => {
@@ -30,19 +31,9 @@ stages.end = (S) => {
     `<div><p class="lab">What they were all really up to</p><div class="table">${cast.map((x) => `<p>${mug(x, 'tiny')}<span>${cap(aimSeen(x, table[x].agenda))}</span><em>${got(S, x) ? 'Got it' : 'No'}</em></p>`).join('')}</div></div>` +
     `<div><p class="lab">What went on behind your back</p>${secrets.length ? `<div class="table">${secrets.map(([x, t]) => `<p>${mug(x, 'tiny')}<span>${t}</span><em></em></p>`).join('')}</div>` : '<p>Nothing. It was all done to your face.</p>'}</div>` +
     (mine.length ? `<div><p class="lab">What you started</p><div class="table">${mine.map(([x, t]) => `<p>${mug(x, 'tiny')}<span>${t}</span><em></em></p>`).join('')}</div></div>` : '') +
-    (more(S) ? btn('on', ...ON[tour]) : '') + btn('copy', 'Copy this tour', 'To paste in the project', more(S) ? 'alt' : '') + btn('done', 'Title page', '', 'alt') + '<div id="copied"></div>', {
+    (more(S) ? btn('on', ...ON[tour]) : '') + btn('copy', 'Copy this tour', 'To paste in the project', more(S) ? 'alt' : '') + btn('done', 'Title page', '', 'alt') + pasted, {
     done: title,
     on: () => did({ do: 'on' }),
-    copy: async () => {
-      const text = copyText(S);
-      try {
-        await navigator.clipboard.writeText(text);
-        $('#copied').innerHTML = '<p class="lab">Copied.</p>';
-      } catch {
-        $('#copied').innerHTML = '<p class="dim">Hold your finger on this, and copy it.</p><textarea readonly></textarea>';
-        $('#copied textarea').value = text;
-      }
-      $('#copied').scrollIntoView({ block: 'end' });
-    }
+    copy: () => copy(copyText(S))
   }, 'full');
 };

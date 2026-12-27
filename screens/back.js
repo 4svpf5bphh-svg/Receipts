@@ -44,7 +44,7 @@ function room(S) {
   const line = S.champ === 'you' ? 'You’re the champion' : n === 1 ? 'You’re next in line for the belt' : `You’re ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'last'][n]} in line for the belt`;
   draw(head(SHOWS[S.show - 1].big ? 'The last night' : 'Backstage', line) +
     `<div class="head"><span>${S.time ? `${cap(num(S.time))} thing${S.time > 1 ? 's' : ''} before the bell` : 'No time left'}</span>${pips(S)}</div>` +
-    `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots" style="grid-template-columns:repeat(${spots.length},1fr)">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}"${k === 'shop' && S.lot && interested(S, 'you', S.lot.who) && !S.lot.bids.you ? ' class="hot"' : ''}>${t}</button>`).join('')}</div>` +
+    `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}"${k === 'shop' && S.lot && interested(S, 'you', S.lot.who) && !S.lot.bids.you ? ' class="hot"' : ''}>${t}</button>`).join('')}</div>` +
     (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
     btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` : '', S.time ? 'alt' : ''), {
     who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })
