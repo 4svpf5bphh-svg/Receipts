@@ -69,6 +69,8 @@ export function sleep(S, k) {
   cars(S);
   const mate = partner(S);
   if (mate && !S.people[mate].out) n.rides = [...new Set([mate, ...n.rides])].slice(0, 3);
+  const t=S.trips?.at(-1);
+  if(t?.lift && t.end===S.show) n.rides=[...new Set([t.lift,...n.rides])].slice(0,3);
   n.step = 'ride';
 }
 export const crossed = (S, x) => S.people[x].side !== me(S).side;

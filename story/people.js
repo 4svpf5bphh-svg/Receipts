@@ -55,3 +55,4 @@ export const REFS = {
   teddy: { line: 'Teddy Pike counts tonight. He likes a drink.', eye: 'He misses nearly everything. Somebody could buy him.' },
   dot: { line: 'Dot Finch counts tonight. She’ll stop it if you’re hurt.', eye: 'She lets most things go, but not an injury.' }
 };
+export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you <= -1 ? 'guarded' : '');

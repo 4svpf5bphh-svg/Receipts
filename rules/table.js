@@ -177,3 +177,8 @@ export const CAR = {
 export const partner = (S, id = PLAYER) => S.pairs?.find(pair => pair.includes(id))?.find(x => x !== id);
 export const room = (S, k) => T.cost[k] / (k === 'motel' && partner(S) ? 2 : 1);
 export const fuel = (S, x) => T.petrol * (!x ? 2 : x === partner(S) ? 0.5 : 1);
+export const CROSS = {
+  friday: 22, clues: 6, wait: 3, booker: 0.5, base: 0.24, scheme: 0.28, ahead: 0.04, ambition: 0.05,
+  cold: 0.30, hurt: 0.09, clue: 0.22, honest: 0.25, office: 7, love: 3, near: 3, jump: 16, receipt: 100,
+  loyal: ['birdie','ox']
+};

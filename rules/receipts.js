@@ -30,8 +30,9 @@ export function outside(S, id) {
   const other = r => r.by === id ? r.on : r.by;
   const claims = S.receipts.filter(r => [r.by, r.on].includes(id) && !waiting(S, r)
     && ![m.x, m.third].includes(other(r)) && S.people[other(r)] && fit(S, other(r)));
+  claims.sort((a,b) => (b.weight || 0) - (a.weight || 0));
   const r = claims.find(q => q.by === id && S.did.collect === q.on) ||
-    claims.find(q => q.show < S.show && (due(S, q) || chance(S, R.outside)));
+    claims.find(q => q.show < S.show && (q.weight || due(S, q) || chance(S, R.outside)));
   if (r) offer(S, r, other(r), 'back');
 }
 export function options(S, id) {

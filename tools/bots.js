@@ -106,7 +106,7 @@ export function play(seed, kind, more = {}) {
   function answer(S) {
     const p = me(S);
     if (S.stage === 'car') {
-      const k = S.car === 'offer' ? more.partner && more.partner !== 'never' ? 'yes' : 'no'
+      const k = S.car === 'clue' ? 'ask' : S.car === 'agree' ? 'mine' : S.car === 'offer' ? more.partner && more.partner !== 'never' ? 'yes' : 'no'
         : S.car === 'police' ? S.stopped.owner === 'you' ? 'watch' : 'quiet'
         : S.car === 'box' && more.partner === 'turn' && S.trips.at(-1).box[0]?.who !== 'you' && S.trips.at(-1).box.length ? '0' : 'onward';
       return { do: 'drive', k };
@@ -125,7 +125,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'funeral') return { do: random ? rnd(r, ['go', 'stay']) : S.champ === 'you' ? 'stay' : 'go' };
     if (S.stage === 'shirt') return { do: 'count', k: random ? rnd(r, ['straight', 'fast', 'slow']) : 'straight' };
     if (S.stage === 'town') return { do: 'in' };
-    if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
+    if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : more.partner && S.asks.k.startsWith('turn') ? more.partner==='turn'?'yes':'no' : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
       if (!random && kind !== 'idle') {
         const extra = (more.buys || []).filter((it) => p.cash >= GOODS[it].price + 15 && !p.items[it] && !p[it]);

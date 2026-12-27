@@ -1,10 +1,10 @@
+import { roadYear } from './car.js';
 import { strip } from '../rules/history.js';
 import { bestMatch, accounts } from '../rules/year.js';
 import { SHOWS } from '../rules/table.js';
 import { TOWNS } from './start.js';
 import { N, obj } from './people.js';
 import { starText, result } from './after.js';
-import { account } from './year.js';
 const losses = {
   family: 'They left. There was no going home between tours.',
   parents: 'Your dad died.',
@@ -36,6 +36,7 @@ export function memories(S) {
     add('you', town(held[0].show) + ', ' + SHOWS[held[0].show - 1].date + '. Your first night with the belt.' +
       (most > 1 ? ' Your longest run was ' + most + ' nights.' : held.length > 1 ? ' Never twice running.' : ''));
   }
+  for(const t of S.trips || []) add(t.x, roadYear(t));
   if (best) add(foe(best), 'Your best match was with ' + obj(foe(best)) + (best.third ? ' and ' + obj(best.third) : '') +
     ' at ' + town(best.show) + '. ' + starText(best.stars) + '.');
   const stole = matches.filter(r => r.shooter === r.winner && !r.gave && r.winner !== r.booked &&
@@ -46,7 +47,14 @@ export function memories(S) {
     add(x, town(stole.show) + '. ' + N(stole.winner) + ' took the finish off ' + obj(stole.loser) + '.' + odds);
   }
   const worst = debts(S).find(e => fault[e.k]);
-  if (worst) add(worst.by, account(worst));
+  if (worst) {
+    const pain = {
+      doubleCross:'went back on the deal', broke:'got a shoulder up after giving you their word',
+      lied:'wouldn’t go down for you as agreed', buried:'had a word against you in the office',
+      absent:'left you on your own after promising help', fib:'gave you a story that wasn’t true'
+    };
+    add(worst.by, town(worst.show) + '. ' + N(worst.by) + ' ' + pain[worst.k] + '.');
+  }
   const lie = S.log.filter(e => e.k === 'set' && e.by === 'you' && e.said === 'tale')
     .sort((a,b) => Number(!!b.out) - Number(!!a.out) || Number(!!b.met) - Number(!!a.met))[0];
   if (lie) add(lie.who, 'At ' + town(lie.show) + ' you told ' + obj(lie.who) + ' a lie about ' + obj(lie.on) +

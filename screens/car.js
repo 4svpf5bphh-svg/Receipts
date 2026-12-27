@@ -5,7 +5,7 @@ import { did, stages } from './play.js';
 import { look } from './town.js';
 
 stages.car = S => {
-  const x = S.night.mate, [title, lines] = words(S);
+  const x = S.night?.mate || S.trips?.at(-1)?.x, [title, lines] = words(S);
   place(['police','result'].includes(S.car) ? 'roadblock' : 'drive');
   const keys = carChoices(S).map(k => {
     const [text, sub] = option(S,k);

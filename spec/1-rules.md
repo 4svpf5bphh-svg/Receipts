@@ -38,6 +38,14 @@ Two rides together on one tour and somebody who doesn’t dislike you can offer 
 - In the glove box you keep what you learnt, dated to the show. Goals, injuries, pills, lies and a word against somebody with the booker. Pass a confidence on and the partnership ends. A doctor can act on an injury while it still hurts.
 - Once in the year, if there are pills in the car, the police stop you. Whoever takes the blame misses a show. Stay quiet and there’s a 65% chance both walk away. If the pills are yours, your partner decides.
 
+## A turn on the road
+
+The price on each confidence is what you’ll get for it. It might be Office, a debt cleared, a better place next time or a shot while that champion holds the belt. Either of you can take the offer. The booker can also ask one of you to turn on the other. You can ask about an office visit. Only the visit is certain.
+
+On Friday 30 November the partners wrestle at Fallow Cross if both can make it. Agree who stays down on the way there. That’s a promise. The belt goes with it if one of you has it and there’s no earlier claim. If the champion gave somebody else a shot, the partners go on first.
+
+A betrayal ends the arrangement. Everybody hears. The receipt takes priority and no new regular seat is offered that tour. If your partner does it, look for a lift from an unexpected quarter. The last page remembers the miles.
+
 ## Nobody forgets
 - What you did on the road comes back some shows later, and so do lies, loans, favours and promises. One of them at a time.
 - You can't promise the same person two things that can't both happen.

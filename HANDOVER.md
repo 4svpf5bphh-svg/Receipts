@@ -1,14 +1,23 @@
 # Handover
 
 ## codex/road
-- **Finished** — Part one and section 5. The clean part-one suite passed 151/151. Section 5 phone run and 126 phone pages passed. All five new tests passed. Three existing failures passed on rerun after fixing the live royal fixture and keeping the court draw stable.
-- **Half done** — Section 6 in progress separately, not yet on this branch.
-- **Not started** — Part three.
-- **Next** — Finish section 6 then run all part-two checks. Patched save source 6329497.
+- **Finished** — Parts one and two, sections 0–6. All checks below. Birdie and Ox never turn on their road partner.
+- **Half done** — None.
+- **Not started** — Part three, sections 7–9 and final verification.
+- **Next** — Start section 7. Recheck the measurements after all three sections. Patched save source 6329497.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
 ## Road checks
+
+### Part two
+
+Seeds 1–400. Climber 49.9% title appearances in shows 19–23, 0.25% settled before 19, 27.5% before 24, 56% won, 5.9225 nights, 138 offers. Casual 29.25%, 0%, 14.25%, 22.75%, 3.29, 75. Idle 12.75%, 0%, 10%, 3.5%, 1.2225, 23.
+
+Run node tools/partners.js 400. Never 228 wins, loyal 242, sell at first chance 230, neglect 236. Loyal 75 betrayals, neglect 167. Booker asked the partner 193 times in the loyal runs. Birdie and Ox never betray. Read ten with node tools/journeys.js, held 2–4, left 1, 8, 10, 26 and sold 1–3. Read endings for idle 1, 5, 16, 73 and climber 14. Of 33 decided winners 24 went on last, the exceptions passed. These are development runs before final text and evidence refinements.
+
+161/162 passed in one run. All three falls tests passed after setting up the Apollo promise directly and answering a receipt during a round. All 18 focused car, cross and year tests passed including a new old-autumn test. Three phone runs passed, 156 layouts checked, 737 saves, 14 handbacks and 14 old records. No art added. A glove box with a ticket stub would help.
+
 
 ### Part one
 

@@ -18,7 +18,8 @@ import { posterNotes } from '../story/poster.js';
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
 
 export const showHead = (S) => head(`${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}`, SHOWS[S.show - 1].date);
-export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you <= -1 ? 'guarded' : '');
+import { look } from '../story/people.js';
+export { look };
 
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';

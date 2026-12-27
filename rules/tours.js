@@ -2,7 +2,8 @@
 // Everything in here takes a seat, and never asks if there's a person in it.
 import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
-import { npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
+import { split } from './car.js';
+import { partner, npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
 import { change, grudge, log, warm } from './state.js';
 import { has, lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
@@ -100,6 +101,7 @@ export function memory(S, id) {
 export const closest = (S, id) => npcs(S).filter((x) => x !== id && S.people[x].side === S.people[id].side && !S.people[x].out).sort((a, b) => S.like[b][id] - S.like[a][id])[0];
 export function turnNow(S, id) {
   const p = S.people[id], x = p.turning;
+  if (partner(S) && partner(S,id)===x && [id,x].includes(partner(S))) split(S,id);
   p.turning = null;
   p.turned = S.show;
   p.side = p.side === 'heel' ? 'face' : 'heel';
@@ -115,7 +117,7 @@ export function turnNow(S, id) {
 // It isn't only you. Once in a tour, one of the others might do the same.
 export function somebodyTurns(S) {
   if (tourOf(S.show) < 2 || onTour(S) !== 4 || !chance(S, 0.6)) return;
-  const id = pick(S, TURNERS.filter((x) => S.people[x] && x !== S.champ && !S.people[x].out && !S.people[x].turning));
+  const id = pick(S, TURNERS.filter((x) => S.people[x] && x !== S.champ && x !== partner(S) && !S.people[x].out && !S.people[x].turning));
   if (id) S.people[id].turning = closest(S, id);
 }
 // Has the man in the balcony seen enough to want a word?

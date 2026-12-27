@@ -1,7 +1,8 @@
-import { N, obj, fill } from './people.js';
+import { N, obj, fill, cap } from './people.js';
 import { aim } from './start.js';
 import { PART } from './moves.js';
 import { partner, CAR, room } from '../rules/table.js';
+import { value } from '../rules/cross.js';
 import { trip } from '../rules/car.js';
 import { isHurt } from '../rules/state.js';
 
@@ -35,19 +36,56 @@ export function carLine(S,x) {
   const y = partner(S,x);
   return y ? y === 'you' ? 'Rides with you' : 'With ' + obj(y) : '';
 }
+export function fileNotes(S,x) {
+  const t=trip(S);
+  if (!t || t.x!==x || !t.box.length) return [];
+  return ['In the glove box', ...t.box.map(q=>N(q.who)+' · '+fact(q))];
+}
 export const sleeping = S => partner(S) ? N(partner(S)) + ' pays half the room. Your share is $' + room(S,'motel') : '';
 export function words(S) {
-  const t = S.trips?.at(-1), x = S.night.mate, s = S.stopped, say = text => fill(text, { X:x });
+  const t = S.trips?.at(-1), x = S.night?.mate || t?.x, s = S.stopped, say = text => fill(text, { X:x });
+  if (S.car === 'agree') return ['Fallow Cross', [say('“Tomorrow it’s you and me,” says {X}. “Let’s settle it here. Who stays down?”'), S.card.bouts.find(b=>b.road).title ? 'The belt goes with it.' : 'You go on before the title match.']];
+  const i = (t?.clues || 1) - 1;
+  if (S.car === 'clue') {
+    const visits = ['{X} was in with the booker.', 'You see {X} coming out of the office.',
+      'There’s a voice you know behind the office door. It’s {X}.', 'The booker’s just had {X} in again.',
+      'The booker holds the door for {X}.', 'Another appointment for {X}. Same office.'];
+    const rooms = ['{He} asked for a room alone.', 'One key this time, {he} said.',
+      '“A single, please.”', '{He} asked for a room at the other end.', 'One bed for {X}.', '“Just me tonight.”'];
+    return ['The office', [cap(say(visits[i])), t.paid===S.show ? 'The loan’s been paid back.' : t.room===S.show ? say(rooms[i]) : ''].filter(Boolean)];
+  }
+  if (S.car === 'reply') {
+    const answer = ['“Nothing for you to worry about.”', '“He wants to talk about money.”', '“You know what he’s like.”',
+      '“He wants to know how my back is.”', '“Ask him.”', '“I can’t tell you everything.”'];
+    return ['The answer', [t.reply ? '“He made me an offer. I could use the break.”' : answer[i]]];
+  }
   if (S.car === 'offer') return ['Same car?', [say('“We’ve done this twice,” says {X}. “Shall we make it a regular thing?”'), 'Half the petrol. Half the room. If somebody wants paying back, either of you will do.']];
   if (S.car === 'police') return ['The police', [say('A torch at the window. “Open the glove box.”'), s.owner === 'you' ? say('The pills are yours. They ask {X} whose they are.') : say('The pills are {his}. They ask you whose they are.')]];
   if (S.car === 'result') return ['The police', [N(s.by) + (s.k === 'quiet' ? ' said nothing.' : ' said, “' + (s.k === 'mine' ? 'Mine.' : 'They’re not mine.') + '”'), s.misses ? N(s.misses) + ' will miss the next show.' : 'They let you both go.']];
   if (S.car === 'parted') return ['The spare key', [say('“It could only have been you.” {He} leaves the key on the counter. The whole room hears it.')]];
-  return ['In the glove box', [[...letters[x], ...road][t.rides-1], t.seen === S.show && 'Somebody saw you together. Word down two.', t.box.some(q => q.who === x) && 'You know about ' + obj(x), ...t.box.filter(q => q.who === x).map(fact), t.box.some(q => q.who !== x) && N(x) + ' knows about you', ...t.box.filter(q => q.who !== x).map(fact)].filter(Boolean)];
+  const previous = S.trips.slice(0,-1).reduce((n,v)=>n+Math.max(0,v.rides-3),0);
+  return ['In the glove box', [letters[x][t.rides-1] || (t.rides>3 && road[previous+t.rides-4]), t.seen === S.show && 'Show ' + S.show + ' · Somebody saw you together. Word down two.', t.box.some(q => q.who === x) && 'You know about ' + obj(x), ...t.box.filter(q => q.who === x).map(fact), t.box.some(q => q.who !== x) && N(x) + ' knows about you', ...t.box.filter(q => q.who !== x).map(fact)].filter(Boolean)];
 }
 export function option(S,k) {
-  const a = { yes:'Keep the seat', no:'Just tonight', onward:'Carry on', watch:'Wait for the answer', mine:'“Mine.” You miss a show', theirs:'“Theirs.” They miss a show', quiet:'Say nothing. ' + CAR.quiet*100 + '% you both go' };
+  if(S.car==='agree') return [k==='mine'?'I win':N(partner(S))+' wins'];
+  const a = { ask:'“What did he want?”', yes:'Keep the seat', no:'Just tonight', onward:'Carry on', watch:'Wait for the answer', mine:'“Mine.” You miss a show', theirs:'“Theirs.” They miss a show', quiet:'Say nothing. ' + CAR.quiet*100 + '% you both go' };
   if (a[k]) return [a[k]];
   const q = trip(S).box[k];
-  const who = q.on ? obj(q.on) : q.k === 'report' && isHurt(S,q.who,q.part) ? 'the doctor' : 'the booker';
-  return ['Tell ' + who, fact(q) + ' · Ends the partnership'];
+  const who = q.on && q.on !== 'you' ? obj(q.on) : q.k === 'report' && isHurt(S,q.who,q.part) ? 'the doctor' : 'the booker';
+  return ['Tell ' + who, fact(q) + ' · ' + price(value(S,'you',q)) + ' · Ends the partnership'];
+}
+function price(v) {
+  return {shot:'A shot at the belt',loan:'A debt of $'+v.n+' paid',line:'Up the line by '+v.n+' points next show',office:'Office up '+v.n}[v.k];
+}
+export function parted(S) {
+  const t=S.trips?.at(-1);
+  if(t?.end!==S.show) return '';
+  const q=t.box.find(f=>f.used);
+  return '<p>'+N(t.by)+(q?' passed it on. '+fact(q).replace(/\.$/,'')+'. '+price(q.price)+'.':' broke the agreement.')+
+    ' Everybody knows. '+(t.lift?N(t.lift)+' holds out the car keys. “Need a lift?”':'')+'</p>';
+}
+export function roadYear(t) {
+  const known=t.box.filter(q=>q.who==='you');
+  return N(t.x)+' travelled '+t.miles+' miles with you.'+(t.end?' '+N(t.by)+' ended it on show '+t.end+'.':
+    known.length?' '+fact(known[0]).replace(/\.$/,'')+'. '+N(t.x)+' knew and never told a soul.':' Neither of you sold the other out.');
 }

@@ -45,6 +45,7 @@ function others(S, me = 'you') {
   for (const b of S.card.bouts) if (b.a !== me && b.b !== me && !b.done) simulate(S, b);
   if (royalTonight(S)) silentRoyal(S, me);
   cameOf(S);
+  settleCar(S);
   somebodyTurns(S);
   for (const id of seats(S)) if (S.people[id].turning) turnNow(S, id);
   if (S.champ) {
@@ -81,6 +82,7 @@ function dawn(S) {
   next(S);
   S.eve = { scene, mate, with: bar, answer, lucky, to: S.stage };
   S.stage = 'eve';
+  beforeEve(S);
 }
 function next(S) {
   morning(S);
@@ -107,6 +109,7 @@ export function sitOut(S) {
   S.asks = null;
 }
 
+import { beforeEve, settleCar } from './cross.js';
 import { cars, drive } from './car.js';
 import { answer, inside, outside } from './receipts.js';
 
@@ -215,7 +218,10 @@ export function act(S, a, id = 'you') {
       break;
     case 'match.ok':
       if (S.match.phase !== 'over') throw new Error('It isn’t over');
-      if (S.card.guest?.ref === id) S.stage = 'shirt';
+      if (S.card.bouts.some(b=>b.road && !b.done && !b.title) && S.card.bouts.at(-1).title && [S.card.bouts.at(-1).a,S.card.bouts.at(-1).b].includes(id)) {
+        S.card.bouts.find(b=>b.road).done=true;
+        bell(S,id);
+      } else if (S.card.guest?.ref === id) S.stage = 'shirt';
       else if (!royalTonight(S)) others(S);
       else {
         startRoyal(S, id);
@@ -289,6 +295,8 @@ export function act(S, a, id = 'you') {
       me(S).agenda = S.aims[a.i];
       S.aims = null;
       open(S);
+      S.carReturn = S.stage;
+      beforeEve(S);
       break;
     default:
       throw new Error('Not now: ' + S.stage + '.' + a.do);

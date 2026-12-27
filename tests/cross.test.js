@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, act } from '../rules/flow.js';
+import { book, boutOf } from '../rules/booker.js';
+import { partner } from '../rules/table.js';
+import { meeting, settleCar, value } from '../rules/cross.js';
+import { split, trip } from '../rules/car.js';
+import { receipt, promised } from '../rules/state.js';
+import { words, option } from '../story/car.js';
+import { play } from '../tools/bots.js';
+import { look } from '../story/people.js';
+
+function paired(x='vic') {
+  const S=newGame({seed:4});
+  S.trips=[{x,box:[],start:2,rides:5,miles:500,left:0,risk:0}];
+  S.pairs=[['you',x]];
+  S.show=22;
+  book(S);
+  return S;
+}
+test('the face and the words on the road cannot give away a turn',()=>{
+  const S=paired();
+  S.car='clue';
+  const page=()=>[words(S),option(S,'ask'),look(S,'vic')];
+  const a=page();
+  trip(S).intent=S.show;
+  trip(S).refuse=true;
+  assert.deepEqual(a,page());
+});
+test('a promised challenger keeps the main event, with the partners on first',()=>{
+  for(const c of ['you','vic','chip']){
+    const S=paired();
+    S.champ=c;
+    S.people.silk.marks.said=c;
+    book(S);
+    assert.equal(S.card.bouts.at(-1).b,'silk');
+    assert.equal(boutOf(S,'you').road,true);
+    assert.ok(!boutOf(S,'you').title);
+  }
+});
+test('either partner can be champion on Friday and either can promise to stay down',()=>{
+  for(const c of ['you','vic']) for(const k of ['mine','theirs']){
+    const S=paired();
+    S.champ=c;
+    book(S);
+    const b=boutOf(S,'you');
+    assert.ok(b.road && b.title);
+    S.car='agree';
+    S.stage='car';
+    act(S,{do:'drive',k});
+    assert.equal(b.win,k==='mine'?'you':'vic');
+    assert.ok(promised(S,b.lose,b.win,'stay'));
+    S.results.push({show:22,a:b.a,b:b.b,shooter:b.lose});
+    settleCar(S);
+    assert.equal(partner(S),undefined);
+    assert.equal(receipt(S,b.win,b.lose).weight,100);
+  }
+});
+test('a place near the top can turn a confidence into a shot',()=>{
+  const S=paired();
+  S.line=[{id:'you'}];
+  S.like.vic.you=3;
+  assert.equal(value(S,'you',{who:'vic',k:'aim'}).k,'shot');
+  split(S,'vic');
+  assert.ok(S.trips[0].lift);
+});
+test('some people will keep their word even at the worst possible moment',()=>{
+  for(const x of ['birdie','ox']) {
+    const S=paired(x);
+    S.like[x].you=-3;
+    trip(S).left=6;
+    meeting(S);
+    assert.ok(!trip(S).refuse);
+  }
+});
+test('a year from a saved car page reaches the same ending',()=>{
+  for(let seed=1;seed<=5;seed++) {
+    let resume, step=0, from;
+    const more={shows:24,partner:'loyal'};
+    const S=play(seed,'climber',{...more,each(q){
+      if(q.car==='agree') { resume=JSON.parse(JSON.stringify(q)); from=step; }
+      step++;
+    }});
+    if(resume) {
+      for(const a of S.trail.slice(from)) act(resume,a);
+      assert.deepEqual(resume.trips,S.trips);
+      assert.equal(resume.year.winner,S.year.winner);
+    }
+  }
+});
+
+test('an old autumn scene counts as the first ride when there is still time', () => {
+  const S = newGame({ seed: 3 });
+  delete S.pairs;
+  S.show = 20;
+  S.stage = 'night';
+  S.night = { id:'you', where:'motel', step:'ride', rides:['colt'] };
+  S.log.push({show:19,k:'scene',mate:'colt',scene:'quiet',i:0});
+  act(S,{do:'ride',who:'colt'});
+  assert.equal(S.car,'offer');
+  act(S,{do:'drive',k:'yes'});
+  assert.equal(partner(S),'colt');
+});

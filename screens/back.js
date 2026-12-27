@@ -12,7 +12,7 @@ import { ABOUT, cap, fill, N, num, WHO } from '../story/people.js';
 import { BUTTONS, FLAGS, between, hello, label, regard } from '../story/talk.js';
 import { earText, tellLabel, wayText } from '../story/stir.js';
 import { PILL } from '../story/office.js';
-import { carLine } from '../story/car.js';
+import { carLine, fileNotes } from '../story/car.js';
 import { back, btn, draw, face, head, mug, place, ps, row } from './ui.js';
 import { did, go, stages, view } from './play.js';
 import { look } from './town.js';
@@ -61,7 +61,7 @@ function person(S) {
     const sub = g === 'money' ? (list.every((q) => q.off) && o.k === 'owe' ? why : o.k === 'borrow' || o.k === 'gift' ? t : why) : g === 'hang' ? why : t;
     return row('g', BUTTONS[g].replace('&', '&amp;'), sub, g, { end: more ? `${more + 1} choices` : '', hot: o.hot && !o.off, off: (!S.time && !(g === 'stir' && list.some((q) => q.k === 'set' && !q.off))) || (list.length === 1 && o.off) });
   }).join('');
-  const notes = [carLine(S,x), ...(S.card.guest?.ref === x ? sheet(S) : []), ...between(S, x)].filter(Boolean);
+  const notes = [carLine(S,x), ...(S.card.guest?.ref === x ? sheet(S) : []), ...between(S, x), ...fileNotes(S,x)].filter(Boolean);
   draw(back('Everybody', 'home') + face(x, `<h3>${WHO[x].full}</h3><p class="small">${ABOUT[x].line}</p><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
     `<p class="say">${hello(S, x)}</p>` + (notes.length ? `<div class="rem">${ps(notes)}</div>` : '') +
     `<div class="four">${buttons}</div>` + (x === 'apollo' ? `<h3>Who’d come out with you</h3>${ps([help, ...seconds(S)], 'small')}` : '') + (S.time ? '' : '<p class="dim">There’s only time to tell {him} something.</p>'.replace('{him}', WHO[x].him)), {

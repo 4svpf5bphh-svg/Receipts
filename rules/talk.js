@@ -43,7 +43,7 @@ export function offers(S, x, id = 'you') {
   }
   if (S.card.mine !== 'quit' && mine && !b.third && !settled(S, b)) {
     if (b.lose === 'you') {
-      if (!b.contract && !promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
+      if (!b.road && !b.contract && !promised(S, x, 'you', 'lie')) business.push({ ...talkable('lie'), hot: 1 });
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });
     } else if (!promised(S, x, 'you', 'stay')) business.push({ ...talkable('stay'), hot: 1 });
   }
