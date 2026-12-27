@@ -59,21 +59,44 @@ This is what the partner’s for. It’s the story that the owner wants to tell 
 **Aim for,** over 200 years each: never having a partner, always loyal, and always the one who turns all win the year within 8 points of each other. A partner turns on somebody who treats them well in 15% to 25% of years, and on somebody who doesn’t in 40% to 60%.
 
 ## 3. Crossing the booker costs something afterwards
-The owner refused to lose in three title matches in one spring, won all three, finished on Office 0, and was champion every night of it. They were lucky: in 400 test tours, somebody did that once. But refusing pays. Over 100 years each, on the same starts:
+The owner refused to lose in three title matches in one spring, won all three, finished on Office 0, and was champion every night of it. Then, as a babyface, they got themselves thrown out on purpose to keep the belt. Their words: “I kept getting a minus to office but it doesn’t go below zero so what did I have to lose?” They’re right. There are three holes.
 
-| | Wins the year | Nights |
+Measured over 800 years each, on the same starts. “The chair” means getting thrown out on purpose to keep the belt, whenever the referee is at least 80% likely to see it.
+
+| | Wins now | Wins with the new rules, as I tried them |
 |---|---|---|
-| Never refuses | 59% | 5.9 |
-| Refuses when the odds are 40% or better | **74%** | 6.4 |
-| The same, with the policeman below, as I tried it | 54% | 6.0 |
+| Never crosses him | 57% | 55% |
+| Fights when the odds are 40% or better | 63% | 57% |
+| The chair, and never fights | 63% | 58% |
+| Both | 67% | 64% |
 
-The first refusal is about 50-50, the second about 25%, and the third 12%. Leave those alone. What’s missing is the next night. You’re still the champion, you’re back in the title match nine times in ten, and once your Office is at nothing there’s nothing left to lose.
+The second column has the enforcer, the rematch, one chair a tour, and 8 off Over. It doesn’t have the fine in it. An earlier copy of this file said 74% for fighting. That was from 100 years, and they were lucky ones.
 
-- **The policeman.** That’s what the business called the one who’s sent in when a champion won’t do as they’re told. Win a title match that you were booked to lose, and at the next show you defend against whoever’s hardest in a real fight and willing to do it for the booker. They’re booked to win. It isn’t a secret: the booker says it, and the poster says “Sent by the office”. The last night of a tour, and a shot that’s already been promised, come first, and then the policeman’s at the show after.
-- It’s the same for anybody who does it, and not only for you.
-- **Office at nothing has to mean something.** Under 15, he stops paying the champion’s share, and he takes bids for your place on the card from anybody who asks. Say so beforehand.
-- **You can put it right.** Lose one clean, when you’re told to, and he calls the policeman off. That’s a real choice, and it’s his price.
-- **Aim for:** refusing when it’s worth it wins within 6 points of never refusing. It should still be the best story of the year when it comes off.
+The odds in the ring stay as they are. What’s missing is the next night.
+
+**The enforcer**
+- That’s the owner’s name for him. It’s a job, in lower case, and never anybody’s ring name: a real wrestler was billed that way.
+- Win a title match that you were booked to lose, and at the next one you defend against the enforcer. He’s one of the hard ones, Ox, Rev, the Matron or Dutch, and never your partner. He’s booked to win. The poster says “Sent by the office”.
+- **It has to be fair. The owner asked.** So:
+  - You’re told before you do it. The first time in a tour that you’re champion and booked to lose, the booker says what he’ll do about it.
+  - He can be beaten. My first try gave you 9%, which isn’t a match. Aim for about 40% in the middle, and 30 to 55 most of the time. I got there by not counting your earlier refusals against you, and adding 12. The odds are on the button, as ever.
+  - Beat him, and that’s the end of it. Nobody else is sent for the rest of the tour.
+  - Lose one clean, when you’re told to, and he’s called off.
+- The last night of a tour, a promised shot, and a night when the belt isn’t on the line all come first. Then he’s at the show after.
+
+**Thrown out on purpose**
+- The champion still keeps the belt. That’s real, and it stays. New Year’s Eve is the exception, as it is now.
+- **A babyface who does it loses fans.** Today it costs the same as it does for a heel. Take about 8 off Over, say so on the button, and let the crowd say so. For a heel it’s a night’s work, and they don’t lose any extra.
+- **The next title match is a rematch, with no disqualification,** against whoever you did it to. A promised shot or the enforcer goes first. The booker says so that night, and the poster says it too.
+- **Once in a tour.** After that he’s told every referee, and the button’s gone, with a line to say why. Without this it’s the safest way to be champion. Norris sees a chair every time.
+
+**Office at nothing**
+- You can’t lose what you haven’t got, so he takes it out of your envelope. Whatever Office couldn’t be taken off you costs $4 a point, on top of the half that he docks already. It never takes more than what’s in the envelope. I haven’t tried this one, so check that it’s noticed and doesn’t ruin anybody.
+- Say it before you choose, once Office is too low to cover it. Show it as its own line in the envelope.
+
+All of it’s the same for anybody who does it, and not only for you.
+
+**Aim for:** never crossing him, fighting, or the chair within 6 points of each other, and both together within 10. Stealing one should still be the best story of the year. The name and the idea of the enforcer are the owner’s to change. So are the fans, the rematch, once a tour and the fine: they’ve heard about most of these, and haven’t agreed them.
 
 ## 4. New Year’s Eve cuts both ways
 The belt can go on a count out or a disqualification that night, and the board has said so since November. But nobody you wrestle ever tries it, so in your own match the rule can only hurt you.
@@ -131,7 +154,7 @@ At the top, the eight aims that you can be given, ticked if you’ve ever manage
 ## Check before you say it’s done
 - `npm test`, `node tools/ui.js 3`, and `node tools/ui.js 2 "" 375 667`. A test for each real rule in here. One that a partner’s page says the same thing whether or not they’re about to turn. One that everything in the glove box is true in the save.
 - Saves made by `codex/chase` with the patch on, from every kind of page in all four tours, play on to the end of the year. A year that’s already in autumn can still find a partner, if there’s time.
-- The figures in `HANDOVER.md` again, over 200 years each. **The chase has to stay open:** settled before show 19 under 12%, before New Year’s Eve under 40%, and in the title match in autumn 45% or more for somebody going for the belt. Doing nothing wins about 5% on my starts. Get it under 3% if you can.
+- The figures in `HANDOVER.md` again, over 400 years each at least: 100 gave me an answer that was 11 points out. **The chase has to stay open:** settled before show 19 under 12%, before New Year’s Eve under 40%, and in the title match in autumn 45% or more for somebody going for the belt. Doing nothing wins about 5% on my starts. Get it under 3% if you can.
 - Every new page at 390 by 844.
 - Read ten whole partnerships from the first ride to the last page: three that hold, four where they turn, three where you do. Nothing repeated. Nothing given away.
 - `HANDOVER.md` and `spec/1-rules.md` are true, and this file’s cut down to whatever’s left.
