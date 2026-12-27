@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–8. Section 7 passed 163 tests plus two for the tricks. Section 8 passed 169 tests plus five focused reruns after tuning and phone seed 1.
-- **Half done** — Section 9 under test separately.
-- **Not started** — Final checks and PR into codex/chase.
-- **Next** — Finish section 9. Rerun all measurements and cut the plan down to outstanding work.
+- **Finished** — Sections 0–8 at `d6a17d1`.
+- **Half done** — Nothing on this branch. The earlier town work never reached GitHub.
+- **Not started** — Section 9, fixes 1–7 in `spec/6-road-fixes.md`, final checks, documentation and PR into `codex/chase`.
+- **Next** — Build towns from section 9 of `spec/5-plan.md`. Then work through the fixes in order and remeasure all nine sections.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
