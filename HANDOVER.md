@@ -1,8 +1,11 @@
 # Handover
 
-**State, 26 December 2026.** The winter and spring tours, twelve shows of the year’s twenty-four, are playable from start to finish, and a year saved at the end of the first version of winter carries on. It's a fresh start: the older versions are in pull requests 1 to 4, unmerged, and this doesn't change them.
+**27 December 2026. The newest code isn't on this branch. It's on `codex/chase`,** which has all 24 shows, and its own `HANDOVER.md` is the one to read. This branch holds the briefs, and the game as it was after spring.
 
-**What to build next is in `spec/2-next.md`:** four fixes, and then summer. Start from the branch `claude/project-thread-zoc9u0`, not from `main`, which doesn't have this game on it yet.
+- **Finished:** the whole year, on `codex/chase` (pull request 8, on top of 7 and 6). Checked, and in the owner's game with `spec/chase-fixes.patch` on top.
+- **Half done:** nothing.
+- **Not started:** playing with friends. A first post office for it is on `antigravity/post-office`.
+- **Next:** whoever builds next starts from `codex/chase`, runs `git apply spec/chase-fixes.patch`, commits that on its own and deletes the patch. It gives a receipt collected at the bell sixteen lines instead of one, makes “Microphone” big enough to read, and clears up one sentence about who's getting another shot. All 138 tests pass with it. Nothing's been merged into `main`: that waits for the owner.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
