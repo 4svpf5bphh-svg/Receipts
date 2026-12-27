@@ -5,7 +5,8 @@ import { stripes } from './guest.js';
 import { enemy } from './quit.js';
 import { nextDefence } from './office.js';
 import { field } from './chase.js';
-import { CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
+import { obstacle } from './line.js';
+import { LINE, CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
 
 // Nobody defends the belt in a tag match, so on tag night it isn't on the line, and that night doesn't count against anybody who's waiting for a shot.
@@ -16,15 +17,15 @@ export const claims = (S, id) => { const c = S.people[id].marks.pinned; return !
 const others = (S) => seats(S).filter((x) => x !== S.champ);
 export function standing(S, id) {
   const p = S.people[id];
-  let n = p.over * 0.55 + p.office * 0.45;
+  let n = p.over * LINE.over + p.office * LINE.office;
   if (p.loan > S.show) n -= APOLLO.wait;
   if (S.race?.hot.includes(id)) n += S.race.hot[0] === id ? CHASE.shot : CHASE.second;
   const m = p.marks;
   if (S.called?.who === id && ago(S, S.called.show) <= 1) n += S.called.n || T.callout;
   if (m.rematch && S.show <= m.rematch) n += T.rematch;
   if (claims(S, id)) n += T.pinned;
-  if (m.shot && S.show - m.shot <= 1) n -= 18;
-  else if (m.shot && S.show - m.shot === 2) n -= 6;
+  if (m.shot && S.show - m.shot <= 1) n -= LINE.recent;
+  else if (m.shot && S.show - m.shot === 2) n -= LINE.second;
   if (m.refused && S.show - m.refused <= 2) n -= S.show - m.refused < 2 ? CHASE.refused : CHASE.refused / 2;
   if (m.talked === S.show) n -= STIR.talked;
   if (m.lobby === S.show - 1) n += CHASE.lobby;
@@ -76,6 +77,9 @@ export function book(S) {
   const show = SHOWS[S.show - 1];
   field(S);
   S.line = makeLine(S).map(l => ({ ...l, why: reasons(S, l.id) }));
+  S.line.forEach((l, i) => {
+    if (i >= Math.ceil(S.line.length / 2)) l.block = obstacle(S, l.id, S.line);
+  });
   const free = seats(S).filter((x) => fit(S, x));
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);

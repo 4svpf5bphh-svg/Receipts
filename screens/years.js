@@ -1,4 +1,5 @@
 import { SHOWS } from '../rules/table.js';
+import { wall } from '../story/race.js';
 import { years } from '../solo/years.js';
 import { BIG } from '../story/company.js';
 import { N, obj } from '../story/people.js';
@@ -16,7 +17,10 @@ function line(r) {
     <p>${BIG.short} · ${deal}.</p><p class="small">${bout}</p></div>`;
 }
 function book() {
-  try { return years().map(line).join(''); } catch { return ''; }
+  try {
+    const rows = years(), best = rows.slice().sort((a,b) => b.nights - a.nights)[0];
+    return best ? '<p>' + wall(best.nights, best.winner) + '</p>' + rows.map(line).join('') : '';
+  } catch { return ''; }
 }
 export const past = () => book() ? btn('past', 'Past years', '', 'alt') : '';
 export function showYears(title) {

@@ -22,7 +22,7 @@ The year is four tours of six shows. Whoever has been champion for the most nigh
 - If Office runs out when you cross him, every missing point costs $4 from what’s left of the envelope. It stops at nothing.
 
 ## A show
-1. **The town.** The poster gives you the booking. Warnings, rules and bills come first. Up to seven lines stay in sight. Open “And the rest” for the others.
+1. **The town.** The poster gives you the booking. Four notes at most. Warnings and bills, tonight’s rules, the belt or your place in line, and the town or referee. See the Board for the rest. In the bottom half of the queue it gives the biggest obstacle and what to try.
 2. **Somebody wants a word.** At most one, and it's free.
 3. **Three things before the bell** (one fewer if you're putting the ring up). Every wrestler has the same four buttons, and each one shows tonight's best reason: Hang Out, Talk Business, Stir It Up, Money & Favours. Or see the booker, the microphone or the referee. Shopping and choosing your finisher are free. The microphone's once a night, and calling the same champion out works less well each time in a tour. The booker has one errand for you a night.
 4. **The match.** Show them something. The other one does something, and you’ve three ways to answer it. Show them something else. Then the finish.
@@ -160,7 +160,7 @@ Norris is honest and sees most things. Teddy misses nearly everything, and can b
 For each of the first three tours, a night with the belt and your secret aim make a major victory. The belt alone makes a victory. The aim alone makes a minor victory. Neither leaves you with no victory. Everybody else’s aim is shown.
 
 ## The year
-The race tells you as soon as nobody can catch the leader. At midnight you see the holder, then the whole table in order. The same four grades apply. Winning the year takes the place of a night with the belt. Your own aim is the one you picked for autumn.
+The race names the last three or fewer challengers and tells you as soon as nobody can catch the leader. At eight nights the record appears. Vic held it for twelve in 1969. Beat twelve to take it. At midnight you see the holder, then the whole table in order. The same four grades apply. Winning the year takes the place of a night with the belt. Your own aim is the one you picked for autumn.
 
 From show 19 your page shows the scout’s four tests.
 

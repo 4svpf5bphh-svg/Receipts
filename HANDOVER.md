@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–2 implemented. UI seed 1 passed. All 10 focused booking, office and loan tests passed after fixes.
-- **Half done** — Part one full regression and balance checks. Test drivers now handle Chip and protected title matches.
-- **Not started** — Sections 3–9 on this branch.
-- **Next** — Four poster lines, the queue and the record. Check the combined strategy again before finishing part one.
+- **Finished** — Sections 0–3 implemented. UI seed 1 and the focused poster, standings and record tests passed.
+- **Half done** — Part one regression and balance checks.
+- **Not started** — Sections 4–9 on this branch.
+- **Next** — The ending, book of years and midnight booking. Run all part one checks before starting the road.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
