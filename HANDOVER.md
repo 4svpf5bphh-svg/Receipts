@@ -1,11 +1,11 @@
 # Handover
 
-**27 December 2026. The newest code isn't on this branch. It's on `codex/chase`,** which has all 24 shows, and its own `HANDOVER.md` is the one to read. This branch holds the briefs, and the game as it was after spring.
+**27 December 2026. The newest code isn't on this branch. It's on `codex/road`,** and its own `HANDOVER.md` is the one to read. This branch holds the briefs, and the game as it was after spring.
 
 - **Finished:** the whole year, on `codex/chase` (pull request 8, on top of 7 and 6). Checked, and in the owner's game with `spec/chase-fixes.patch` on top.
-- **Half done:** nothing.
-- **Not started:** `spec/5-plan.md`, in three parts: what the owner ran into in their first whole year, somebody to ride with, and more to be afraid of. Then playing with friends. A first post office for that is on `antigravity/post-office`.
-- **Next:** whoever builds next starts from `codex/chase`, takes `spec/5-plan.md` and `spec/chase-fixes.patch` from this branch (don't merge it: the two copies of this file would clash), runs `git apply spec/chase-fixes.patch`, commits that on its own and deletes the patch. It has sixteen lines for a receipt, a button that copies the whole year, the champion's banner off the name on the poster, and Titan's notes in plain words. All 139 tests pass with it. The new branch is `codex/road`. Nothing's been merged into `main`: that waits for the owner.
+- **Half done:** `spec/5-plan.md`, on `codex/road`. Sections 0 to 8 are built and pushed at `d6a17d1`, and have been checked. Section 9, the final checks and the pull request aren't done.
+- **Not started:** `spec/6-road-fixes.md`, which is what the check found. Then playing with friends. A first post office for that is on `antigravity/post-office`.
+- **Next:** carry on from `codex/road`. Finish section 9, then take `spec/6-road-fixes.md` from this branch (don't merge it: the two copies of this file would clash) and do what it says. Then a pull request from `codex/road` into `codex/chase`. Nothing's been merged into `main`: that waits for the owner.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
