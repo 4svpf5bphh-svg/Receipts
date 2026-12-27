@@ -1,6 +1,6 @@
 # The next job
 
-**Started, on `codex/lamb`.** It began from `codex/road` at `ef7d724`, which has been checked and is in the owner's game with `spec/road-fix.patch` on top. The patch and fixes 8 to 13 are on `codex/lamb` at `587b690`: carry on from there with 14. In this order:
+**Started, on `codex/lamb`.** It began from `codex/road` at `ef7d724`, which has been checked and is in the owner's game with `spec/road-fix.patch` on top. The patch, fixes 8 to 15 and the pictures are on `codex/lamb` at `8f544f7`, and have been checked. Do 16, then sections 1 and 2. The whole order was:
 1. Apply `spec/road-fix.patch`.
 2. Fixes 8 to 16 in `spec/6-road-fixes.md`. 1 to 7 are done.
 3. The four pictures, then sections 1 and 2 here.

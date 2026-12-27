@@ -81,10 +81,11 @@ Do the rest of those two files the same way. “A lot” and “a bit” have to
 - `spec/road-fix.patch` is one line in `rules/backstage.js`, and is already in the owner's game. Anybody who'd been handed Titan's card couldn't buy the solicitor's card, because both are called `card`. Apply it first, and add a test.
 - On New Year's Eve the poster says “You need 1 of the last 1 to draw level if Vic stays on 7.” On the last night say it plainly: “Win tonight and you’re level, and the belt settles it.” Only when that's what would happen.
 
-**16. From the check of `codex/lamb` at `587b690`.** The patch and fixes 8 to 13 are in, all 189 tests pass, and the 737 old saves reach midnight. Three things to put right:
+**16. From the check of `codex/lamb` at `8f544f7`.** The patch, fixes 8 to 15 and the four pictures are in. All 190 tests pass, and the 737 old saves reached midnight at `587b690`. Four things to put right:
 - **The reason is nearly always the same one.** Over 300 years, 56 of 83 partners who turned got “Silk had plans for the year. You were in the way.” Say what the plan was, from their own aim: “Silk wanted the belt. So did you.” A line for each aim that can lead there, and “in the way” only when it's you they're after.
 - **The lift can come from the person who's just been told.** “Dutch took it badly”, and then “Dutch stops beside you. Need a lift?” `giveLift()` should leave out `q.to`.
 - **`tools/pages.js` stops at `partingFallow`,** because none of its 24 years has a broken promise at Fallow Cross any more. It still happens, in 20 loyal years out of 300. Seed 22 is one. Look for it the way it looks for `fight` and `chair`.
+- **The key sits in a black square** on the spare key page, over the brickwork in summer and the snow in winter. Put it in a dark panel with a border, like the other things for sale, or blend it into the picture.
 
 ## Leave these alone
 Crossing the booker comes out a bit over the aim, and it can stay there. Over 1,200 years, never doing it wins 50%, fighting for it 59%, and both 61%. Don't take anything off the fight. Measure it at the end, and only come back to it if both is worth more than 12.
