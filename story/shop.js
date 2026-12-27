@@ -20,7 +20,7 @@ export function lotText(S, l) {
   const bury = l.who === 'you' ? 'It’s about you. Buy it and it goes in the stove' : '';
   if (l.k === 'report') return [whose + ' doctor’s report', bury || `The ${PART[l.part] || 'back'}. Better odds in a fight. Or show the booker. No main event till it heals`, 'letter'];
   if (l.k === 'letter') return [whose + ' letter to ' + BIG.short, bury || 'Looking for a job. Show the booker to cost them Office or tell them for a favour', 'letter'];
-  if (l.k === 'page') return [whose + ' own words', bury || `What went to the booker about ${obj(l.on)}. Take it to ${obj(l.on)} under Stir It Up`, 'receipt'];
+  if (l.k === 'page') return [whose + ' own words', bury || (l.on === 'you' ? 'What went to the booker about you. You’ll know who said it' : `What went to the booker about ${obj(l.on)}. Take it to ${obj(l.on)} under Stir It Up`), 'receipt'];
   if (l.k === 'photo' && l.who) return ['A photograph of ' + obj(l.who), bury || 'Leaving the wrong motel room. One big thing. That person alone will agree and stick to it', 'photo'];
   if (l.k === 'bill' && bury) return ['Your bar bill', bury, 'receipt'];
   if (l.k === 'bill') return [`${N(l.who)}’s bar bill`, fill('Pay it off, and {he} owes you ${n} instead. {He} might even pay it', { X: l.who, n: l.n }), 'receipt'];

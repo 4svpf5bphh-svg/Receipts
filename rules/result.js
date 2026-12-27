@@ -41,16 +41,14 @@ export function settleBout(S, b, result) {
   const penalty = ['dq', 'count'].includes(how);
   if (penalty && S.show !== YEAR && b.title && loser === S.champ) res.held = 1;
   for (const id of [b.a, b.b, b.third].filter(Boolean)) {
-    const mine = id === 'you', p = S.people[id];
-    let over = ((stars - 2.4 - (mine ? Math.max(0, p.over - 45) / T.expect : 0)) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
-    if (!mine) over = over * 0.5 + (TEMPER[id].over - p.over) * 0.08;
-    change(S, id, 'over', over);
+    const p = S.people[id];
+    const over = ((stars - 2.4 - Math.max(0, p.over - 45) / T.expect) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
+    if (more.kind !== 'quit' || how !== 'stop' || id !== loser) change(S, id, 'over', over);
     change(S, id, 'body', -T.wear[b.pos] * (TEMPER[id]?.wears || 1) - (b.title && S.champ === id ? 4 : 0));
-    change(S, id, 'burn', mine ? T.tired + (S.champ === id ? 4 : 0) : 6);
+    change(S, id, 'burn', T.tired + (S.champ === id ? 4 : 0));
     if (how === 'shoot' && !gave && winner === id && shooter === id) change(S, id, 'over', 6);
     if (id !== shooter) change(S, id, 'office', id === loser && how === 'pin' ? 3 : 2);
-    if (mine && stars >= 3.5) change(S, id, 'office', 2);
-    if (!mine) change(S, id, 'office', (TEMPER[id].office - p.office) * 0.1);
+    if (stars >= 3.5) change(S, id, 'office', 2);
   }
   if (shooter) {
     const other = b.third ? (shooter === b.win ? b.lose : b.win) : shooter === b.a ? b.b : b.a;

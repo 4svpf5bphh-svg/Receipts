@@ -37,9 +37,10 @@ export function choosePaper(S, k) {
 }
 export function interested(S, id, who) {
   if (id === S.champ && who !== id) return false;
-  if (!who || who === id || who === S.champ || receipt(S, id, who) || S.like[id][who] <= -2 || S.people[id].agenda.who === who) return true;
+  if (!who || who === id || receipt(S, id, who) || S.like[id][who] <= -2 || S.people[id].agenda.who === who) return true;
   const pos = x => S.line.findIndex(l => l.id === x);
-  return Math.abs(pos(id) - pos(who)) <= DIRT.near;
+  if (who === S.champ) return S.people[id].agenda.k === 'steal' || pos(id) >= 0 && pos(id) < DIRT.near;
+  return pos(id) >= 0 && pos(who) >= 0 && Math.abs(pos(id) - pos(who)) <= DIRT.near;
 }
 export const file = (S, id, who, k) => S.people[id].papers?.find(p => p.who === who && p.k === k);
 export const barred = (S, id) => S.people[id].report && isHurt(S, id, S.people[id].report);
@@ -63,7 +64,6 @@ export function usePaper(S, id, x, k) {
       (S.known ??= []).push({ to: id, by: x, on: q.on, k: 'dig', from: id, fact: true, paper: true, show: S.show });
       if (id !== PLAYER) {
         warm(S, q.on, x, -3);
-        change(S, x, 'office', -DIRT.report);
       }
     }
   }
@@ -78,6 +78,7 @@ export function handle(S, id, l) {
 }
 export function chanceOfFinish(S, b, id, watch = false) {
   const p = S.people[id], o = S.people[id === b.a ? b.b : b.a];
-  return clamp(0.32 + (p.office - 45) / 70 + (p.over - o.over) / 90 - (b.title ? 0.22 : 0) - (p.marks.given || 0) * 0.3 + (watch ? DIRT.watch : 0), 0.03, 0.92);
+  const base = clamp(0.32 + (p.office - 45) / 70 + (p.over - o.over) / 90 - (b.title ? 0.22 : 0) - (p.marks.given || 0) * 0.3, 0.03, 0.92);
+  return watch ? base + (1 - base) * DIRT.watch : base;
 }
 export const price = S => DIRT.price[tourOf(S.show) - 1];

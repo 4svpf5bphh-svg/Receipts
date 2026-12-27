@@ -66,3 +66,46 @@ test('you can pass the shirt on, count straight or change the belt', () => {
     if (['slow', 'fast'].includes(k)) assert.equal(winners.size, 2);
   }
 });
+
+import { intervene, lean, officiate, pickSide } from '../rules/guest.js';
+import { grudge, oweFavour } from '../rules/state.js';
+
+test('a receipt and a favour move the same referee. A bad call has a price', () => {
+  const S = night(true), g = S.card.guest, { a, b } = top(S);
+  const was = lean(S, a);
+  oweFavour(S, g.ref, a, 'stay');
+  assert.ok(lean(S, a) > was);
+  grudge(S, g.ref, a, 'lie');
+  assert.ok(lean(S, a) < was);
+  g.promises = [b];
+  S.rng = 7;
+  pickSide(S);
+  assert.equal(g.side, b);
+  const m = { title: true, log: [] };
+  S.rng = 7;
+  intervene(S, m, true);
+  assert.equal(m.log[0].k, 'hair');
+  assert.ok(receipt(S, a, g.ref));
+  assert.equal(g.wrong, a);
+});
+test('the same cover and two counts precede a slow count or three. The guest can face court', () => {
+  const S = night(true), b = top(S);
+  S.match = { title: true, log: [{ k: 'three' }] };
+  S.card.guest.side = b.lose;
+  const counts = new Set(), hearings = new Set(), before = new Set();
+  for (let i = 0; i < 50; i++) {
+    const q = { ...structuredClone(S), rng: i }, g = q.card.guest;
+    const r = { how: 'pin', winner: b.win };
+    officiate(q, b, r);
+    const words = q.match.log.map(e => beat(q, e)).join(' ');
+    assert.match(words, /One\. Two\./);
+    before.add(words.split('Two.')[0]);
+    counts.add(q.match.log[1].k);
+    hearings.add(q.charges.some(c => c.who === g.ref && c.k === 'count'));
+    assert.ok(receipt(q, b.win, g.ref));
+    if (r.winner === b.lose) assert.equal(r.changedBy, g.ref);
+  }
+  assert.equal(before.size, 1);
+  assert.deepEqual(counts, new Set(['shoulder', 'third']));
+  assert.equal(hearings.size, 2);
+});

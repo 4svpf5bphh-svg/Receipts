@@ -43,6 +43,7 @@ export function nextTour(S) {
   Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1 });
   for (const id of seats(S)) {
     const p = S.people[id];
+    if (!p.lasting?.[p.report]) delete p.report;
     Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, worked: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
   // Everybody goes back towards the middle, and the ones with a name go back towards the name.
@@ -71,6 +72,7 @@ export function rest(S, id, k) {
   if (k === 'home' && tourOf(S.show) === 4 && p.lasting) {
     const part = Object.keys(p.lasting)[0];
     delete p.lasting[part];
+    if (p.report === part) delete p.report;
     if (p.treated === part) delete p.treated;
   }
   p.rested = k;

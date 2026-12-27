@@ -66,7 +66,5 @@ export function quit(S, k) {
     add(S, 'yield', { loser });
   }
   log(S, { k: 'answer', who: loser, silent: stop });
-  const over = S.people[loser].over;
   end(S, { winner, how: stop ? 'stop' : 'quit', shooter: force ? id : undefined, forced: force || k === 'hurt' });
-  if (stop) change(S, loser, 'over', over - S.people[loser].over);
 }

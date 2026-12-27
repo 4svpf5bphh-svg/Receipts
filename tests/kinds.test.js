@@ -31,6 +31,8 @@ test('with everybody round the ring, it matters which side you land on', () => {
   assert.ok(!S.match.sides.flat().some((o) => o === 'you' || o === S.match.x));
   const land = (like, owed) => {
     const c = structuredClone(S);
+    // Leave room to measure both a catch and a kick, even after a good night’s sleep.
+    c.people.you.body = 50;
     c.receipts = owed ? [{ by: x, on: 'you', why: 'hurt', show: 8 }] : [];
     c.favours = [];
     for (const o of side.who) c.like[o].you = 0;
@@ -40,6 +42,7 @@ test('with everybody round the ring, it matters which side you land on', () => {
     return { body: c.people.you.body - was, loud: c.match.meter - loud, owed: c.receipts.length };
   };
   const friend = land(4), foe = land(-4), owed = land(0, true);
+  assert.deepEqual([friend.body, foe.body, owed.body], [3, -5, -9]);
   assert.ok(friend.body > 0 && foe.body < 0 && owed.body < foe.body);
   assert.ok(foe.loud > friend.loud, 'the hall likes it better when they don’t like you');
   assert.equal(owed.owed, 0, 'that was the receipt');

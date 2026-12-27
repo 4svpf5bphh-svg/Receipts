@@ -86,7 +86,10 @@ export function officiate(S, b, r) {
   r.ref = g.ref;
   if (['pin', 'shoot'].includes(r.how)) {
     // The booked cover looks the same until the hand comes down or stops.
-    if (live) logbook.pop();
+    if (live) {
+      logbook.pop();
+      if (['mypin', 'theirpin'].includes(logbook.at(-1)?.k)) logbook.pop();
+    }
     const original = r.winner;
     const call = g.call || (!g.side ? 'straight' : g.side === original ? 'fast' : 'slow');
     const favoured = g.call ? call.endsWith('Other') ? b.win : b.lose : g.side;

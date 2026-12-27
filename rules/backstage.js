@@ -2,7 +2,7 @@
 import { chanceOfFinish } from './dirt.js';
 import { chance, roll } from './dice.js';
 import { MOVES } from './moves.js';
-import { PLAYER, T } from './table.js';
+import { PLAYER, T, TOUR } from './table.js';
 import { GOODS, stock } from './shop.js';
 import { take } from './lots.js';
 import { accuse, change, even, log, me, settled, warm } from './state.js';
@@ -34,6 +34,7 @@ export function booker(S, k) {
   if (bookerOffers(S).find((o) => o.k === k)?.off) throw new Error('He’s heard that once tonight');
   (S.did ??= {})[k] = 1;
   if (k === 'belt') {
+    p.marks.lobby = S.show;
     const n = place(S, 'you');
     const need = n === 1 ? 'next' : p.over < 45 && p.over <= p.office ? 'crowd' : p.office < 50 ? 'trust' : 'wait';
     change(S, 'you', 'office', 2);
@@ -121,7 +122,7 @@ export function mic(S, k) {
 export function callOut(S) {
   const m = me(S).marks;
   m.calls = (m.calls || 0) + 1;
-  S.called = { who: 'you', show: S.show, n: Math.round(T.callout / (0.5 + m.calls / 2)) };
+  S.called = { who: 'you', show: S.show, n: Math.round((S.show <= TOUR ? T.january : T.callout) / (0.5 + m.calls / 2)) };
 }
 export function referee(S) {
   const r = S.card.ref, p = me(S);

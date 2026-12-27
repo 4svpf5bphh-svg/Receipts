@@ -68,3 +68,54 @@ test('training for love of the business costs nothing until the school shuts its
   S.people.you.terms.lost = 13;
   assert.ok(restOff(S, 'you', 'school'));
 });
+
+import { act } from '../rules/flow.js';
+import { endings } from '../rules/match.js';
+import { MOMENTS } from '../rules/moments.js';
+import { seconds, closing } from '../story/july.js';
+import { join } from '../rules/tours.js';
+
+test('the belt stays outside the cage and walking out is no answer at midnight', () => {
+  const S = newGame({ seed: 17 });
+  S.champ = 'you';
+  S.show = 6;
+  book(S);
+  act(S, { do: 'in' });
+  act(S, { do: 'bell' });
+  S.moments = Object.keys(MOMENTS).filter(k => k !== 'belt');
+  let seen = 0;
+  for (let i = 1; i <= 50; i++) {
+    const q = act({ ...structuredClone(S), rng: i }, { do: 'round', k: 'work' });
+    if (q.match.phase === 'answer') {
+      assert.notEqual(q.match.moment, 'belt');
+      seen++;
+    }
+  }
+  assert.ok(seen);
+  S.show = 24;
+  book(S);
+  S.match.phase = 'under';
+  assert.ok(!endings(S).some(o => ['count', 'dq'].includes(o.k)));
+});
+test('the first three July bills name the people you might ask and say how close Apollo is', () => {
+  const S = newGame({ seed: 7 });
+  join(S, 'apollo');
+  for (let show = 13; show <= 16; show++) {
+    S.show = show;
+    book(S);
+    const odds = seconds(S);
+    assert.equal(odds.length, Object.keys(S.people).length - 2);
+    assert.ok(odds.every(t => t.includes('%')));
+    if (show > 13) assert.match(closing(S), /Apollo.*[Yy]ou/);
+  }
+});
+test('all three answers have a price or a point in their favour', () => {
+  const gains = o => [o.pop, o.odds ?? 1, -o.risk || 0, o.body || 0, o.hit || 0, o.office || 0,
+    o.word || 0, o.like || 0, o.style === 'dirty' ? -1 : 0];
+  for (const [k, m] of Object.entries(MOMENTS)) {
+    const a = m.a.map(gains);
+    assert.ok(a.some(row => row.slice(1).some((x, i) => x !== a[0][i + 1])), k);
+    for (const row of a) for (const other of a) if (row !== other)
+      assert.ok(row.some((x, i) => x > other[i]), k);
+  }
+});

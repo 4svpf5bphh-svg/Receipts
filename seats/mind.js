@@ -56,7 +56,10 @@ export function politics(S) {
       continue;
     }
     const act = weighted(S, [['lobby', 0.3 + t.scheme * 0.4], ['bury', t.scheme * 0.8], ['mic', 0.25], ['pals', 0.45], ['rest', 0.5], ['ref', t.loyal < 0.75 ? 0.15 : 0]]);
-    if (act === 'lobby') change(S, x, 'office', 3);
+    if (act === 'lobby') {
+      p.marks.lobby = S.show;
+      change(S, x, 'office', 2);
+    }
     if (act === 'mic') {
       change(S, x, 'over', 2);
       S.mic = x;

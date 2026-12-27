@@ -77,7 +77,7 @@ export const T = {
   fade: { over: [40, 0.5], office: [45, 0.5], word: [40, 0.35] }, // what seven weeks off does: where it drifts to, and how far
   taste: 1.5,
   seen: [1, 0.7, 0.45],
-  callout: 16,
+  january: 40, callout: 16,
   rematch: 14,
   pinned: 18, // pinned the champion, on a night when it wasn't for the belt
   won: 5, // how far a win moves you up the line
@@ -143,7 +143,7 @@ export const THREE = { body: 200, pair: 0.32, like: 0.07, deal: 0.7, save: 0.95,
 export const SCOUT = { from: 19, over: 78, stars: 5, need: 3 };
 export const EVE = { leave: 0.18, page: 4 };
 export const CHASE = {
-  stale: 4, complaint: 9, press: 0.27, shot: 42, second: 12, catch: 0.75,
+  lobby: 12, stale: 4, complaint: 9, press: 0.27, shot: 42, second: 12, catch: 0.75,
   refused: 28, collect: 14, hold: 1.1
 };
 export const QUIT = {

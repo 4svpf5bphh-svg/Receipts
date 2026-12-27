@@ -45,7 +45,7 @@ function answer(S) {
       o.style === 'dirty' && seeing(S), o.style === 'dirty' && side === 'face' && 'Over down 2'].filter(Boolean);
     return row('m', f(words[i][0]), notes.join('. ') || 'Safe', i, { hot: o.liked, end: loud(o.pop) });
   });
-  return `<div class="head later"><b>What do you do?</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
+  return `<div class="head later"><b>What do you do?</b><span>10 noise for half a star</span></div><div class="list later move">${list.join('')}</div>`;
 }
 function moves(S) {
   const p = S.people.you, m = S.match, have = kit(S);
@@ -63,7 +63,7 @@ function moves(S) {
   // With everybody round the ring, you can put them out, and see who's waiting.
   if (m.kind === 'jacks' && m.phase === 'two') list[have.work === m.open ? 2 : 0] = outRow(S, loud);
   if (!m.gave && (receipt(S, 'you', x) || m.stiff)) list.push(row('m', fill('Give {him} one back', { X: x }), 'For real. The boys would understand', 'receipt', { hot: 1 }));
-  return `<div class="head later"><b>${m.phase === 'one' ? m.pins ? 'How do you start this fall?' : 'What do you show them first?' : 'And then?'}</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
+  return `<div class="head later"><b>${m.phase === 'one' ? m.pins ? 'How do you start this fall?' : 'What do you show them first?' : 'And then?'}</b><span>10 noise for half a star</span></div><div class="list later move">${list.join('')}</div>`;
 }
 function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());

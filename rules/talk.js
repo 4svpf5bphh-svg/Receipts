@@ -1,4 +1,4 @@
-import { advantage, file, usePaper } from './dirt.js';
+import { advantage, barred, file, usePaper } from './dirt.js';
 import { askCount } from './guest.js';
 import { due, chasing, complain } from './chase.js';
 import { askHelp, available, willing } from './apollo.js';
@@ -51,14 +51,14 @@ export function offers(S, x, id = 'you') {
   }
   const move = taughtBy(x);
   if (move && !p.moves.includes(move)) business.push({ ...talkable('learn'), move, hot: likely(S, x, cost(S, x, 'learn')) === 'yes' ? 1 : 0 });
-  if (!S.finalist && S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !b.third && S.show < SHOWS.length && !SHOWS[S.show - 1].royal) business.push({ ...talkable('shot') });
+  if (!S.finalist && S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !b.third && S.show < SHOWS.length && !SHOWS[S.show - 1].royal) business.push({ ...talkable('shot'), medical: !!barred(S, id), off: !!barred(S, id) });
   if (S.champ !== x || mine) business.push(talkable('word'));
   if (!business.length) business.push({ k: 'none', off: true });
   const stir = [{ k: 'rib' }];
   if (S.champ === x && !mine && S.called?.who !== 'you') stir.unshift({ k: 'challenge', hot: place(S, 'you') <= 4 ? 1 : 0 });
   else if (!mine && !S.feud) stir.unshift({ k: 'callout', hot: receipt(S, 'you', x) || (p.agenda.k === 'receipt' && p.agenda.who === x) ? 1 : 0 });
   stir.push({ k: 'set', y: about(S, id, x), hot: known(S, id, x) ? 1 : 0, off: !!S.did?.told });
-  if (chasing(S, id, x) && !S.did.press) stir.splice(1, 1, { k: 'press' });
+  if (chasing(S, id, x) && !S.did.press) stir.splice(stir.findIndex(o => o.k === 'rib'), 1, { k: 'press' });
   const claim = receipt(S, id, x);
   if (claim && due(S, claim) && !S.did.collect && !mine && boutOf(S, x) && !boutOf(S, x).contract)
     stir.splice(0, stir.length - 1, { k: 'settle' }, ...stir.filter(o => o.k === 'press'));
@@ -166,7 +166,7 @@ export function talk(S, x, k, id = 'you') {
     both(S, 'you', x, 1);
     change(S, 'you', 'burn', -4);
     const r = rumour(S, x);
-    if (r?.k === 'agenda' && !r.fib) (S.inside ??= {})[r.who] = S.show;
+    if (r?.k === 'agenda') (S.inside ??= {})[r.who] = { by: x, show: S.show, agenda: r.agenda };
     if (r) learn(S, id, r, x, !r.fib);
     return said('hang', { rumour: r });
   }
@@ -205,6 +205,7 @@ export function talk(S, x, k, id = 'you') {
     return said('yes');
   }
   if (k === 'shot') {
+    if (barred(S, id)) throw new Error('The booker has the report');
     if (!ask(k)) return said('no');
     p.marks.said = x; // for as long as it's theirs to promise
     return said('yes');

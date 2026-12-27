@@ -45,7 +45,8 @@ export function label(S, x, o) {
     gift: ['Give {him} the cigars', '{He}’ll owe you one'],
     owe: ['Nothing doing', 'You’re straight with each other']
   }[o.k];
-  if (o.blocked) why[1] = 'You’re in front. {He} can still catch you. No favours.';
+  if (o.medical) why[1] = 'The booker has your report. No shot till you mend.';
+  else if (o.blocked) why[1] = 'You’re in front. {He} can still catch you. No favours.';
   return why.map((s) => fill(s || '', { X: x }).replace(/^./, (c) => c.toUpperCase()));
 }
 export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };

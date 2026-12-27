@@ -1,5 +1,5 @@
 import { stale } from '../rules/chase.js';
-import { CHASE, YEAR } from '../rules/table.js';
+import { YEAR } from '../rules/table.js';
 import { N, obj, num } from './people.js';
 
 export const due = 'Receipts due. They’ve got till New Year to settle up. One receipt a match.';
@@ -10,8 +10,14 @@ export function pressure(S) {
   if (S.champ && S.show < YEAR) notes.push(`${N(S.champ)}, ${num(S.run)} in a row. Office down ${stale(S)} before the next card. ${S.run > 1 ? 'He’s looking at the others.' : 'Twice that if the belt stays put.'}`);
   const list = S.log.filter(e => e.show === S.show);
   for (const e of list.filter(e => e.k === 'paidBack')) notes.push(`${N(e.by)} collected a receipt from ${obj(e.who)}.`);
-  for (const e of list.filter(e => e.k === 'buried' || e.k === 'pressure'))
-    notes.push(`${N(e.by)} ran ${obj(e.who)} down to the booker. Office down ${e.k === 'pressure' ? CHASE.complaint : 5}.`);
+  const heard = list.filter(e => e.k === 'buried' || e.k === 'pressure');
+  for (const who of new Set(heard.map(e => e.who))) {
+    const group = heard.filter(e => e.who === who);
+    const names = group.map(e => N(e.by)), last = names.pop();
+    const cost = group.reduce((n, e) => n + (e.cost ?? 0), 0);
+    notes.push((names.length ? names.join(', ') + ' and ' : '') + last + ' ran ' + obj(who) + ' down to the booker.' +
+      (cost ? ' Office down ' + cost + '.' : ''));
+  }
   return notes;
 }
 export function raceCard(S) {

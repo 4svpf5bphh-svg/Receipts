@@ -7,7 +7,7 @@ export function field(S) {
   const table = scores(S), [a, b] = order(S), high = table[a].nights;
   const live = seats(S).filter(x => table[x].nights + YEAR + 1 - S.show >= high);
   const leader = S.show > TOUR && high > table[b].nights && S.people[a] ? a : null;
-  const hot = S.show > YEAR - TOUR ? live.filter(x => x !== leader && x !== S.champ && fit(S, x))
+  const hot = S.show > YEAR - TOUR ? live.filter(x => x !== leader && x !== S.champ && table[x].nights && fit(S, x))
     .sort((x, y) => table[y].nights - table[x].nights || table[y].over - table[x].over).slice(0, 2) : [];
   S.race = { leader, live, hot, gap: high - table[b].nights };
 }
@@ -15,8 +15,8 @@ export const chasing = (S, by, on) => !!on && S.race?.leader === on && on !== by
 export const stale = S => S.run * CHASE.stale;
 export function complain(S, by, who) {
   if (!chasing(S, by, who)) throw new Error('Out of the running');
-  change(S, who, 'office', -CHASE.complaint);
-  log(S, { k: 'pressure', by, who });
+  const cost = -change(S, who, 'office', -CHASE.complaint);
+  log(S, { k: 'pressure', by, who, cost });
 }
 export function due(S, r) {
   return S.show > YEAR - TOUR || chasing(S, r.by, r.on);

@@ -115,7 +115,7 @@ export function billSaid(S, s) {
 export function news(S) {
   const out = [], last = S.show - 1;
   const at = (k) => S.log.filter((e) => e.show >= last && e.k === k);
-  if (S.lost?.show === S.show) out.push(S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} can’t wrestle tonight, so the belt’s vacant.`);
+  if (S.lost?.show === S.show) out.push(S.lost.report ? `The booker’s seen the report on ${obj(S.lost.who)}. The belt’s vacant.` : S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} can’t wrestle tonight, so the belt’s vacant.`);
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
   if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
@@ -143,6 +143,6 @@ export const turned = (e) => {
   return e.to === 'heel' ? `${W} turned on ${x} after the bell. A boy in row two took ${mine ? 'your' : WHO[e.who].his} badge off. ${mine ? 'You’re' : W + '’s'} a heel now.`
     : `${W} stopped ${x} from hurting a young lad after the bell. It took the crowd a moment to work out that they were cheering. ${mine ? 'You’re' : W + '’s'} a babyface now.`;
 };
-export const REASON = { report: "The booker’s seen the doctor’s report", chase: "Close enough to win the year", royal: 'Won the battle royal', pinned: 'Pinned the champion', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', loan: "On loan. Has to wait till Port Calder", crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
+export const REASON = { lobby: 'Asked the booker for the belt', lost: 'Beaten lately', report: "The booker’s seen the doctor’s report", chase: "Close enough to win the year", royal: 'Won the battle royal', pinned: 'Pinned the champion', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'Promised a look in', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', loan: "On loan. Has to wait till Port Calder", crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
 // How you look in the motel mirror.
 export const shape = (n) => (n >= 75 ? 'Your body’s in good shape.' : n >= 55 ? 'You’re sore, but you’ll do.' : n >= 38 ? 'You’re in a bad way.' : 'You can hardly get your coat on.');

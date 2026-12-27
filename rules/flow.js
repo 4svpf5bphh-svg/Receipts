@@ -65,7 +65,7 @@ function open(S) {
 export function strip(S) {
   const was = S.champ;
   log(S, { k: 'stripped', who: was });
-  S.lost = { who: was, show: S.show };
+  S.lost = { who: was, show: S.show, report: !!barred(S, was) };
   S.champ = null;
   S.run = 0;
   change(S, was, 'office', -8);
@@ -81,7 +81,6 @@ function bell(S, id) {
   startMatch(S, id);
   S.stage = 'match';
 }
-// Everybody else's matches happen while you're getting changed.
 function others(S, me = 'you') {
   for (const b of S.card.bouts) if (b.a !== me && b.b !== me && !b.done) simulate(S, b);
   if (royalTonight(S)) silentRoyal(S, me);
@@ -98,7 +97,6 @@ function others(S, me = 'you') {
   S.line = makeLine(S);
   S.stage = 'after';
 }
-// One show's enough.
 function back(S) {
   Object.assign(me(S), { out: 0, slept: 0, away: null });
   others(S);
@@ -146,7 +144,6 @@ export function sitOut(S) {
   S.asks = null;
 }
 
-// `id` is the seat that's acting.
 export function act(S, a, id = 'you') {
   S.delta = null;
   if (a.do === 'ok' && S.said) {
@@ -165,7 +162,8 @@ export function act(S, a, id = 'you') {
       break;
     case 'doctor.strap':
       change(S, 'you', 'body', 6);
-      me(S).word = Math.min(100, me(S).word + 2);
+      me(S).strapped = S.show;
+      change(S, id, 'word', 2);
       S.stage = 'town';
       break;
     case 'town.out':
@@ -229,7 +227,10 @@ export function act(S, a, id = 'you') {
       pill(S);
       break;
     case 'back.bell':
-      bell(S, id);
+      if (S.card.guest?.offer) {
+        S.asks = { who: 'office', k: 'shirt' };
+        S.stage = 'approach';
+      } else bell(S, id);
       break;
     case 'match.round':
       if (['over', 'under', 'cover', 'gift'].includes(S.match.phase)) throw new Error('No more moves');

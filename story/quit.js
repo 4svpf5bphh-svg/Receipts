@@ -37,22 +37,22 @@ export const holdTitle = m => ({
 })[m.phase];
 
 const lines = {
-  quitBell: ['Dot plugs in the microphone. The man by the loudspeaker moves his chair.', '“Testing,” says Dot. It comes back twice from the roof.', 'Dot feeds the lead through the ropes. The bell goes.'],
-  armendure: ['You get up a foot at a time. {X} has to let go or come with you.', 'You stand up. The hand comes up another inch.'],
-  armturn: ['You duck under your own arm. The fingers come loose.', 'You turn in towards {X}. Your elbow comes free.'],
-  armcrawl: ['You ask nicely. {X} gives you an inch.', 'You ask for a minute. You get a second.'],
-  legendure: ['You haul {X} across the canvas. The post shakes.', 'You get a hand round the post and pull. The boards lift.'],
-  legturn: ['You roll over. Now it’s {X} who wants out.', 'You get onto your stomach. {X} unhooks an ankle.'],
-  legcrawl: ['You get under the rope. Dot lets it go on.', 'You slide out to the apron. The ropes won’t break the hold tonight.'],
+  quitBell: ['Dot plugs in the microphone. The man by the loudspeaker moves his chair.', '“Testing,” says Dot. It comes back twice from the roof.', 'Dot feeds the lead through the ropes. The bell goes.', 'Dot holds the microphone up. The whistle clears the first row.', 'Dot taps the grille. The timekeeper jumps.'],
+  armendure: ['You get up a foot at a time. {X} has to let go or come with you.', 'You stand up. The hand comes up another inch.', 'One foot under you. Then the other. The wrist is still up between your shoulders.', 'You get upright. {X} has to stand on tiptoe to keep the hold.'],
+  armturn: ['You duck under your own arm. The fingers come loose.', 'You turn in towards {X}. Your elbow comes free.', 'You follow the pull and slip an elbow through. {X} has three fingers left.', 'You turn under the arm. The hammerlock comes off.'],
+  armcrawl: ['You ask nicely. {X} gives you an inch.', 'You ask for a minute. You get a second.', 'You ask {X} to ease off. Somebody in the front row hears.'],
+  legendure: ['You haul {X} across the canvas. The post shakes.', 'You get a hand round the post and pull. The boards lift.', 'There’s a yard to go. You get there on your elbows.', 'You haul yourself along the bottom rope. The knot in your legs comes with you.'],
+  legturn: ['You roll over. Now it’s {X} who wants out.', 'You get onto your stomach. {X} unhooks an ankle.', 'You rock once, twice, then over. The pressure goes the other way.', 'You get a shoulder under {X} and turn. The figure four works both ways.'],
+  legcrawl: ['You get under the rope. Dot lets it go on.', 'You slide out to the apron. The ropes won’t break the hold tonight.', 'You put your head out between the ropes. Dot follows it with the microphone.'],
   wrench: ['You prise the fingers apart. The next hold is for keeps.', 'You get a thumb loose. Nobody’s working now.'],
-  yourMic: ['Dot kneels by your head. “Do you quit?”'],
-  theirMic: ['Dot puts the microphone to {X}’s mouth. “Do you quit?”'],
+  yourMic: ['The sleeper goes on. Dot kneels by your head. “Do you quit?”', 'An arm across your throat. Dot holds the microphone to your lips. “Do you quit?”'],
+  theirMic: ['You take a wrist. Dot puts the microphone to {X}’s mouth. “Do you quit?”', 'You trap an arm. Dot gets down by {X}. “Do you quit?”', 'You have both hands on the wrist. Dot holds the microphone out to {X}. “Do you quit?”'],
   fightMic: ['Dot gets down between you. “Do you quit?”'],
-  againMic: ['Dot brings it back. “Do you quit?”'],
+  againMic: ['Dot brings it back. “Do you quit?”', 'Dot puts the question again. “Do you quit?”'],
   wont: ['“No.” You can hear the breath after it.', '“No.” Dot looks up at you.', '“No.” Somebody at the back stands up.'],
-  silent: ['No answer. Dot lifts a hand. It drops. She breaks the hold and calls for the bell.']
+  silent: ['No answer. Dot lifts a hand. It drops. She breaks the hold and calls for the bell.', 'Nothing. Dot checks for an answer with a squeeze of the hand. Nothing back. She stops it.']
 };
 export function quitBeat(S, e) {
   if (e.k === 'yield') return `“I quit,” ${e.loser === 'you' ? 'you say' : 'says ' + obj(e.loser)}.`;
-  if (lines[e.k]) return fill(turn(lines[e.k], (S.first >>> 0) + e.r), { X: S.match.x });
+  if (lines[e.k]) return fill(turn(lines[e.k], (S.first >>> 0) + e.r + (S.first >>> (e.k.length % 5 + 1))), { X: S.match.x });
 }

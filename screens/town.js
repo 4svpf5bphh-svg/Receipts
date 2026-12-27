@@ -87,7 +87,7 @@ stages.doctor = (S) => {
   place('hospital');
   const p = S.people.you;
   draw(showHead(S) + '<h2>The doctor doesn’t like it</h2>' + ps(['He presses somewhere, and you make a noise. “Not tonight,” he says. “I can’t sign that.”', S.champ === 'you' ? 'You’re the champion. If you don’t wrestle tonight, they’ll take the belt off you.' : ''], 'say') + `<div class="list">${
-    row('strap', 'Get strapped up, and wrestle', 'It might hold. The boys will think more of you') +
+    row('strap', 'Get strapped up, and wrestle', 'Word up. Body down 12 in the morning') +
     row('pill', 'Go and see the man by the fire door', `$${T.pill.cost}. Nothing will hurt until tomorrow`, '', { off: p.cash < T.pill.cost }) +
     row('out', 'Sit this one out', S.champ === 'you' ? 'You’ll lose the belt, and the crowd will forget you a little' : 'No pay, and the crowd will forget you a little')}</div>`, {
     strap: () => did({ do: 'strap' }), pill: () => did({ do: 'pill' }), out: () => did({ do: 'out' })
