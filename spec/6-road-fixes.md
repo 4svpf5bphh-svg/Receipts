@@ -45,6 +45,38 @@ Don't touch the odds in the ring. The owner loves that fight. Try the cost of th
 - `rules/flow.js` is 318 lines.
 - `HANDOVER.md` said section 9 was half done, and nothing had been pushed.
 
+## Added on 27 December, after the outside review
+Seven small ones, all in things that aren't in the owner's game yet, except the I Quit labels. Do them after fix 7 and before the final checks. Nothing here changes a number in the rules unless it says so.
+
+**8. Words, not sums, wherever it's about a person or your pride.** The top bar already shows the change afterwards. Keep every percentage, every dollar, and anything you lose for certain (a match, a show, the belt). Lose the points from these four places:
+
+| Where | Now | Instead |
+|---|---|---|
+| Glove box, `price()` in `story/car.js` | Up the line by 23 points next show | The booker moves you up the line for the next show |
+| | Office up 14 | The booker thinks better of you |
+| The spare key, `story/parting.js` | another 23 points in line | That moved Colt up the line for the next show. |
+| | up 14 with the office | The booker thinks more of Colt now. |
+| Telephone, `story/requests.js` | Body down 8. Burnout up 22 | No bed. You’ll wrestle on it, and you’ll be worn out for days |
+| I Quit, `holdLabel()` in `story/quit.js` | Over up 4. Body down 12 | They’ll love you for it. It’ll hurt for days |
+| | Over up 1. Body down 6 | It hurts less, and fewer of them see it |
+| | Body up 2. Over down 3 | You get your breath. They see you ask for it |
+| | Lose. Keep your Over. Word up. Body down 28. Your neck may never mend. | You lose, and you never said it. Your neck may never mend |
+
+Do the rest of those two files the same way. “A lot” and “a bit” have to match the size of the number, because the narrator never lies. Housekeeping keeps its numbers: where to sleep, the work between tours, the shop, Titan’s list.
+
+**9. An aim isn't something to run to the booker with.** “Wants a night with the belt” gets the same reward as a hidden injury (`value()` in `rules/cross.js`), and everybody in the building wants that. Learning it stays, in the box and on the page. It can only be passed on to somebody it's aimed at: `receipt` and `stop`, told to the person named (it needs `on` in `record()`). Never to the booker, by you or by them. If that leaves a partner with nothing to sell, they turn on you in the ring, as they do now. Measure the four partners again.
+
+**10. Cash settles money, and nothing else.** `options()` in `rules/receipts.js` lets $20 clear any receipt. Offer `pay` only when the receipt is about money (`why === 'money'`). Today the only one of those is yours, on somebody who never paid you back, so in practice the button goes. The same goes for `collect` in `rules/approach.js`. Everybody else gets hit, hit back, or owed a favour. A receipt already open on the page in an old save keeps the choices that were on it.
+
+**11. Say why they did it.** The spare key page says what they told, to whom, and what they got. Add one sentence for the reason, and take it from what `suspect()` really used, never a guess: your receipt, the nights they rode alone, being behind you, or what they're after. The strongest one only. Keep it with the trip when they decide.
+- `t.reply` is always false now, so “He made me an offer. I could use the break.” can never come up. Either let an honest one say it, or take it out.
+
+**12. New Year's Eve: a leader who's crossed the booker doesn't get the last match.** `tickets` in `rules/booker.js` puts a leader who can't be caught in the main event whatever they've done. The owner had that night, had crossed the booker twice, and says being kept out felt deserved. So: if the leader took a finish that wasn't theirs, or used the chair, in a title match from show 19 on, there's no ticket. They go on in the match before, and the page says so: “You can’t be caught. You also can’t be trusted with the last match. The booker’s put you on before it.” They can still get in by being top of the line, or by a promise. In 400 of my years it's about 3 in 100, so nothing else should move.
+
+**13. Fallow Cross doesn't say who booked it.** The two of you are choosing a finish and the page never says why it's yours to choose. First line: “The booker’s left the finish to the two of you.” Make sure that it's true: keeping the word costs nothing with him, and breaking it costs what it costs with your partner.
+
+**14. Guest referee.** “Silk on top” and “Ox on top” both say “Count fast or slow”, so nobody can tell that it opens another page. Say what each one means: “If Silk’s covering Ox. You choose the count next.”
+
 ## Leave these alone
 They're right, on my own seeds.
 - **The race.** Going for it: in the title match in shows 19 to 23 51% of the time, already settled before New Year's Eve in 27% of years, wins 58%. Casual: 29%, 14% and 24%.
@@ -56,4 +88,4 @@ They're right, on my own seeds.
 - **The police stop, Fallow Cross, the telephone, midnight and the year you had.** They read well, and they fit a phone.
 
 ## Check it again
-Use 400 years or more, because 100 gave an answer that was 11 points out. Run the partner, the four ways round the booker and the whole race again after 2 and 6. Then the old saves, `npm test`, and `node tools/ui.js 1`. When it's all done, take this file out, and say in `HANDOVER.md` what you couldn't reach.
+Use 400 years or more, because 100 gave an answer that was 11 points out. Run the partner, the four ways round the booker and the whole race again after 2, 6, 9 and 12. Then the old saves, `npm test`, and `node tools/ui.js 1`. When it's all done, take this file out, and say in `HANDOVER.md` what you couldn't reach.
