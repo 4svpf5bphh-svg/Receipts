@@ -4,8 +4,9 @@
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
 - **Finished** — Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
-- **Next** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
+- **Not started, and next** — `spec/8-clear.md`, on a new branch, `codex/clear`: say what sort of match it is at the ring, what the person in the car says when you're facing them, and tag night on the board.
+- **Not started, later** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
+- **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
 ## Checks after one shop and longer aims
 Before is the finished `codex/road`. Crossing the booker is over 1,200 years (starts 1–800 and 8001–8400). The rest are 400, on 8001–8400.
