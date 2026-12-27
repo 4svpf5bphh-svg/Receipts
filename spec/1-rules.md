@@ -2,6 +2,8 @@
 
 The year is four tours of six shows. Whoever has been champion for the most nights by New Year wins. Add up every night, even for somebody who’s gone. If two or more finish level at the top, the one with the belt at midnight wins. If somebody else has it, the last of those tied to hold it wins.
 
+Everybody picks a face when they start, from thirteen. Any of them can have any ring name, and be a babyface or a heel. It’s only the picture, and it can be changed on the page about you. Each of them is a he or a she, for when that wrestler comes back in a later year.
+
 ## Getting the belt
 - The booker starts with 55 parts Over and 45 parts Office. He looks at the last two results, a call out, a word in his office, a claim on the champion, a return match and how long you’ve waited. The first call out counts most, especially in January. Asking the booker about the belt counts next time. A recent shot counts against you. Refusing to lose puts you back for two shows. The board gives the reasons as they stood when he made the card.
 - A promised shot comes first while the champion still has the belt. The battle royal and the place won at Kettle Point have first call. A doctor’s report can rule somebody out. The booker usually avoids a third meeting in three shows.

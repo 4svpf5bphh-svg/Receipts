@@ -2,7 +2,7 @@
 
 ## Where it is
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
-- **Finished** — Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
+- **Finished** — Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
 - **Not started** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Next** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
@@ -160,6 +160,8 @@ What gets said is in `story/ring.js`. `told()` counts how often each kind of thi
 The second half starts with something in front of you, and one move that's only there because of it: `rules/openings.js` (numbers) and `story/openings.js` (words). Moves that everybody knows are only offered once a match. A test checks all of this.
 
 ## New pictures
+**A face for the player** is `art/faces/you14.jpg` and so on, 480 by 600, with the head the same size as the others. Add it to `story/faces.js`, with he or she to match the picture, and put `FACES` in `rules/table.js` up by one. It’s kept as `people.you.face`. An empty one means that they were asked and stayed as they were, and none at all means that they’re asked at Carry on. It’s only a picture: nothing in the rules reads it.
+
 Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Clips go in `art/clips`, and are listed in `screens/film.js`. Sixteen of the places have a spring version, saved as `<name>-spring.jpg` and listed in `SPRING` in `screens/art.js`. The night drive has its own rain in spring, and every third time one flash of lightning.
 
 ### Places for a summer picture

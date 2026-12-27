@@ -13,7 +13,7 @@ import { billWho } from '../story/after.js';
 import { GOOD } from '../story/office.js';
 import { cap, N, obj } from '../story/people.js';
 import { change } from './faces.js';
-import { always, back, draw, esc, face, head, ps, row, snd } from './ui.js';
+import { always, back, call, draw, esc, face, head, ps, row, snd } from './ui.js';
 import { go, top } from './play.js';
 import { title } from './start.js';
 
@@ -31,7 +31,10 @@ function owed(S) {
 }
 export function you(again) {
   const S = G.S, p = S.people.you, can = S.stage === 'back' && !S.said;
-  if (!again) top(S);
+  if (!again) {
+    call('');
+    top(S);
+  }
   const hurt = Object.keys(p.hurt).filter(k => p.hurt[k] && !p.lasting?.[k]);
   const moves = SLOTS.map((s) => {
     const own = [...p.moves, ...BASICS].filter((m) => MOVES[m].slot === s), choose = s === 'fin' && own.length > 1;
