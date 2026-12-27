@@ -210,3 +210,16 @@ Past years are on the title page. The phone keeps the last thirty separately fro
 ## A chair and a count of ten
 
 At midnight a challenger can put a chair in the champion’s hands and fall, or hold a foot under the ring till ten. A miss means a pin the other way. Both chances are on the buttons. A challenger can plan either before the show. Hang Out, ask Norris or listen to your partner on the road. Warn Norris about one trick before the bell, or stay off the floor to stop both for eight less Noise.
+
+## The telephone
+
+From spring the first show brings a call about Saturday. If you still owe, you answer before going backstage on the second show. Money alone won’t settle it.
+
+- Pills. They want the opposite finish. Deliver it, spend Office and time to change an ordinary booking and then deliver it, or refuse. No rewrites for a title or a contract.
+- The ex. Attend the hearing with time for one thing backstage, send the solicitor’s card if you have it, or miss it.
+- Family. Miss a show to see Nell’s play, see half and get there late, or give it a miss.
+- Drink. Work a shift for 16 Burnout, or say no.
+- Parents. Drive overnight for 22 Burnout and eight Body, or stay.
+- In love with the business. Give the student a win before the doors open for seven Over, give her a long match for nine Body, or refuse.
+
+Off the card, spend the day with them or refuse. A refusal or a missed finish costs nine Burnout. The second miss brings the warning, the next brings the threat. The same warning counts for cash bills.

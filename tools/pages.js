@@ -10,7 +10,8 @@ for (let seed = 1; seed <= 12; seed++) {
   const S = play(seed,seed % 2 ? 'climber' : 'random',{shows:24,partner:seed % 3 ? "loyal" : "turn",each(q){
     let key = q.stage;
     if (q.said) return;
-    if (q.stage === 'car') key += q.car + (q.stopped?.owner === 'you') + (q.trips?.at(-1)?.rides || 0);
+    if (['notice','request'].includes(key)) key+=q.burden;
+    else if (q.stage === 'car') key += q.car + (q.stopped?.owner === 'you') + (q.trips?.at(-1)?.rides || 0);
     else if (q.stage === 'town') key += q.show + (q.champ === 'you' ? 'holder' : 'other');
     else if (q.stage === 'receipt') key += q.returning.where + (q.returning.by === 'you');
     else if (q.year) key += q.year.offer === 'you';

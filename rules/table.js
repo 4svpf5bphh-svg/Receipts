@@ -183,3 +183,4 @@ export const CROSS = {
   loyal: ['birdie','ox']
 };
 export const TRICK = { frame: 0.46, ankle: 0.53, try: 0.42, split: 0.5, quiet: 8 };
+export const CALL = { rewrite: 4, wear: 9, shift: 16, night: 22, guilt: 9, favour: 7, tired: 8 };

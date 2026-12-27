@@ -1,3 +1,4 @@
+import { callHome } from './requests.js';
 import { scheme } from './tricks.js';
 import { meeting } from './cross.js';
 import { barred } from './dirt.js';
@@ -46,6 +47,7 @@ export function open(S) {
     S.asks = null;
     S.stage = 'missed';
   }
+  callHome(S);
 }
 export function strip(S) {
   const was = S.champ;

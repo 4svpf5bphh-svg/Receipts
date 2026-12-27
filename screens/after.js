@@ -15,6 +15,8 @@ import { cameText } from '../story/stir.js';
 import { TOWNS } from '../story/start.js';
 import { btn, draw, face, head, mug, place, ps, row } from './ui.js';
 import { did, stages } from './play.js';
+import './requests.js';
+import { news as homeNews } from '../story/requests.js';
 import { parted } from '../story/car.js';
 import { look, showHead } from './town.js';
 
@@ -28,7 +30,7 @@ stages.after = (S) => {
   const tin = opened(S), came = cameText(S);
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +
     (mine ? `<p><b>${result(S, mine)}</b> <span class="stars">${starText(mine.stars)}</span></p><p>${review(S, mine)}</p>` : `<p>You weren’t on. ${title && !crown ? 'Nobody asked where you were.' : 'The crowd noticed, for a minute or two.'}</p>`) +
-    parted(S) + S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
+    ps(homeNews(S)) + parted(S) + S.log.filter((e) => e.k === 'turn' && e.show === S.show).map((e) => `<p><b>${turned(e)}</b></p>`).join('') +
     (claimSays(S) ? `<p>${claimSays(S)}</p>` : '') +
     (royalResult(S) ? `<p><b>${royalResult(S)}</b></p>` : '') +
     others.map((r) => `<p>${result(S, r)} <span class="stars">${starText(r.stars)}</span></p>`).join('') + '</div>' +

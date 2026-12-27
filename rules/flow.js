@@ -1,3 +1,4 @@
+import { checkCall, decide } from './requests.js';
 import { advice } from './tricks.js';
 import { saveAim } from './history.js';
 import { collect } from './chase.js';
@@ -56,6 +57,7 @@ function others(S, me = 'you') {
   openEnvelopes(S);
   S.pay = wages(S);
   settleUp(S, me);
+  checkCall(S);
   S.line = makeLine(S);
   S.stage = 'after';
   outside(S, me);
@@ -126,6 +128,14 @@ export function act(S, a, id = 'you') {
   S.said = null;
   if (S.year) { turnPage(S, a, id); return S; }
   switch (S.stage + '.' + a.do) {
+    case 'notice.ok': S.stage = S.request.to; break;
+    case 'request.answer':
+      decide(S,a.k);
+      if (a.k === 'school') {
+        sitOut(S);
+        S.stage = 'missed';
+      }
+      break;
     case 'doctor.pill':
       pill(S);
       S.stage = 'town';

@@ -161,3 +161,14 @@ export function funeral(S, id, go) {
   } else change(S, id, 'burn', 20);
   S.said = { who: id, kind: 'funeral', k: go ? 'go' : 'stay' };
 }
+
+// The second missed call brings the warning. Ignore it and the ordinary
+// consequences apply, even when every cash envelope was paid.
+export function missedRequest(S,id) {
+  const t = terms(S,id);
+  if (t.lost) return;
+  t.missed = (t.missed || 0) + 1;
+  if (!t.warned && t.missed === 1) return 'miss';
+  if (!t.warned) return warn(S,id);
+  return happens(S,id,{});
+}

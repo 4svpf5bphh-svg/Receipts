@@ -1,5 +1,6 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
 import { interested, price } from '../rules/dirt.js';
+import { boutOf } from '../rules/booker.js';
 import { holds } from '../rules/quit.js';
 import { fightOdds } from '../rules/endings.js';
 import { options } from '../rules/scrap.js';
@@ -105,6 +106,11 @@ export function play(seed, kind, more = {}) {
   return S;
   function answer(S) {
     const p = me(S);
+    if (S.stage === 'request') {
+      const q=S.request;
+      const k=q.to==='missed' ? 'visit' : ({pills:!boutOf(S,'you')?.title && !boutOf(S,'you')?.contract ? 'rewrite' : q.beat==='you' ? 'no':'change',ex:p.items.card?'card':'late',family:'late',business:'show',drink:'shift',parents:'drive'})[q.k];
+      return {do:'answer',k:more.refuse || kind==='idle' ? 'no' : k};
+    }
     if (S.stage === 'car') {
       const k = S.car === 'clue' ? 'ask' : S.car === 'agree' ? 'mine' : S.car === 'offer' ? more.partner && more.partner !== 'never' ? 'yes' : 'no'
         : S.car === 'police' ? S.stopped.owner === 'you' ? 'watch' : 'quiet'
@@ -189,6 +195,11 @@ export function play(seed, kind, more = {}) {
       }
       const e = endings(S);
       if (random) return { do: 'last', k: rnd(r, e).k };
+      const call = S.request;
+      if (call?.due === S.show && call.answer === 'change') {
+        const k = call.beat === 'you' ? (m.phase === 'cover' ? 'give' : 'stay') : 'kick';
+        if (e.some(o => o.k === k)) return {do:'last', k};
+      }
       if (m.phase === 'cover') return { do: 'last', k: promised(S, 'you', m.x, 'lie') && e.some((o) => o.k === 'give') ? 'give' : 'cover' };
       if (m.phase === 'gift') return { do: 'last', k: 'take' };
       const kick = e.find((o) => o.k === 'kick');

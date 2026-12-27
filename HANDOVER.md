@@ -1,14 +1,19 @@
 # Handover
 
 ## codex/road
-- **Finished** — Parts one and two plus section 7. Passed 163 tests, two more for the tricks and phone seed 1. Both challengers can try either trick.
-- **Half done** — Section 8 under test separately.
-- **Not started** — Section 9 and final verification.
-- **Next** — Finish the six non-cash demands in section 8. Birdie and Ox never betray a road partner.
+- **Finished** — Sections 0–8. Section 7 passed 163 tests plus two for the tricks. Section 8 passed 169 tests plus five focused reruns after tuning and phone seed 1.
+- **Half done** — Section 9 under test separately.
+- **Not started** — Final checks and PR into codex/chase.
+- **Next** — Finish section 9. Rerun all measurements and cut the plan down to outstanding work.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
 ## Road checks
+
+### Section 8
+
+The second missed request gives the warning. Existing warnings count. Early figures over 400 starts each before the towns. Wins for pills 196 after tuning, ex 230, family 231, drink 234, parents 223 and business 246. Recheck together on the final branch. 12.5 points across these trials against the aim of 12.
+
 
 ### Part two
 
