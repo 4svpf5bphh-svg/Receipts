@@ -19,6 +19,7 @@ import { btn, call, draw, head, mug, place, row, snd, warm } from './ui.js';
 import { four, outRow, own, pick } from './kinds.js';
 import { film } from './film.js';
 import { count } from './count.js';
+import { landing } from './bumps.js';
 import { G, play } from '../solo/game.js';
 import { did, go, stages, view } from './play.js';
 
@@ -115,7 +116,7 @@ stages.match = (S) => {
     if (over && from) {
       const r = m.res;
       setTimeout(() => G.S === S && call(cry(S), r.winner === 'you' || r.stars >= 4 ? 'big' : 'count'), 300);
-    } else if (!over && fresh.some((e) => ['move', 'receipt', 'myfin', 'theirfin', 'crossfin', 'stiff', 'wrong', 'answer'].includes(e.k))) snd.hit(fresh.some((e) => e.v === 'liked') ? 'big' : 'count');
+    } else if (!over) snd.land(fresh.map((e, i) => ({ kind: landing(S, e), at: 150 + 450 * Math.min(i, 3), loud: e.v === 'liked' })).filter((o) => o.kind || o.loud));
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
   const opts = options(S);

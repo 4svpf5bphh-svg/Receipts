@@ -1,6 +1,6 @@
 // Every noise except the music, which is in music.js. A recording is used where there is one (samples.js), and the rest are made in the browser.
 import { hold, music, touch, tune } from './music.js';
-import { cut, load, sample } from './samples.js';
+import { cut, load, sample, some } from './samples.js';
 
 export { hold, tune };
 let bed = ['arena'];
@@ -118,6 +118,16 @@ export function hit(k, n = 0.5) {
     if (!sample(A, out, 'roar')) burst(1000, 0.75, 0.15, 2.2);
   }
 }
+// Everything that lands, as its line comes up on the page. Each is { kind, at, loud }. at is in thousandths of a second.
+let falling = [];
+export function land(list) {
+  falling.forEach(clearTimeout);
+  falling = list.map(({ kind, at, loud }) => setTimeout(() => {
+    if (!A || !state.on) return;
+    if (kind && !some(A, out, kind)) hit('count');
+    if (loud) hit('roar');
+  }, at));
+}
 // Three on the bell, and it's over.
 export function bells() {
   for (const ms of [0, 450, 900]) setTimeout(() => hit('bell'), ms);
@@ -126,6 +136,7 @@ export function bells() {
 export function hush(yes) {
   hold(yes);
   if (yes) {
+    land([]);
     cut('roar');
     silence();
   } else amb('ring', 0.5);

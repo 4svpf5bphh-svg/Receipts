@@ -12,7 +12,7 @@ stages.royal = (S) => {
   if (view.royal?.show !== S.show || view.royal.at > R.log.length) view.royal = { show: S.show, from: 0, at: 0 };
   const v = view.royal;
   if (v.at !== R.log.length) Object.assign(v, { from: v.at, at: R.log.length });
-  if (v.from) snd.hit(R.done ? 'big' : 'count');
+  if (v.from) snd.land([{ kind: 'bump', at: 150, loud: R.done }]);
   const all = [...R.in, ...R.out.map((o) => o.who)].sort();
   draw(head('The battle royal', R.done ? '' : 'For a shot at the belt') +
     `<div class="royal">${all.map((x) => `<span class="${R.in.includes(x) ? (x === R.ally ? 'pal' : '') : 'out'}">${mug(x)}<b>${N(x)}</b></span>`).join('')}</div>` +

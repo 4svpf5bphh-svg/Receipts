@@ -1,6 +1,7 @@
 // The end of a match, one thing at a time. The referee counts, and you wait. Nothing else on the page knows how it came out until he's finished.
 import { beat } from '../story/match.js';
 import { G } from '../solo/game.js';
+import { landing } from './bumps.js';
 import { $, call, draw, snd } from './ui.js';
 
 const TEN = /\b(One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\.(?=\s|$)/;
@@ -21,6 +22,8 @@ export async function count(S, top, from, sure, log = S.match.log) {
     const outside = ['nine','outTen'].includes(e.k);
     const p = box.appendChild(document.createElement('p')), bits = beat(S, e).split(outside ? TEN : COUNT);
     let last = '';
+    const kind = landing(S, e);
+    if (kind) snd.land([{ kind, at: 0 }]);
     for (let i = 0; i < bits.length; i++) {
       const word = i % 2 === 1, t = word ? bits[i] + '.' : bits[i];
       if (!t.trim()) { p.append(t); continue; }
