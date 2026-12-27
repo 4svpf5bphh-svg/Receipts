@@ -1,12 +1,12 @@
 import { carChoices } from '../rules/car.js';
 import { words, option } from '../story/car.js';
-import { btn, draw, face, head, place, ps } from './ui.js';
+import { btn, draw, face, head, item, place, ps } from './ui.js';
 import { did, stages } from './play.js';
 import { look } from './town.js';
 
 stages.car = S => {
   const x = S.night?.mate || S.trips?.at(-1)?.x, [title, lines] = words(S);
-  place(['police','result'].includes(S.car) ? 'roadblock' : 'drive');
+  place(['police','result'].includes(S.car) ? 'roadblock' : S.car === 'box' ? 'glovebox' : 'drive');
   const keys = carChoices(S).map(k => {
     const [text, sub] = option(S,k);
     return btn('drive', text, sub, '', k);
@@ -22,7 +22,7 @@ stages.parting = S => {
   const { title, x, lines, lift } = parting(S);
   const driver = S.trips.at(-1).lift;
   place('stagedoor');
-  draw(head(title, '') + face(x, ps(lines.slice(0, 1)), look(S, x)) + ps(lines.slice(1)) +
+  draw(head(title, '') + '<div class="prop">' + item('key') + '</div>' + face(x, ps(lines.slice(0, 1)), look(S, x)) + ps(lines.slice(1)) +
     (lift ? face(driver, ps([lift], 'say'), look(S, driver)) : '') +
     btn('ok', 'Go on'), { ok: () => did({ do: 'ok' }) });
 };

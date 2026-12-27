@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/lamb
-- **Finished** — Card patch and fixes 8–15.
+- **Finished** — Card patch, fixes 8–15, four supplied pictures and record layout.
 - **Half done** — Nothing.
-- **Not started** — Pictures, shop, aims, final checks. Sections 3–5 await approval.
-- **Next** — Pictures. Follow spec/7-next.md in order.
+- **Not started** — Shop (including the table), aims, final checks. Sections 3–5 await approval.
+- **Next** — Shop (including the table). Follow spec/7-next.md in order.
 
 ## codex/road
 - **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.
@@ -96,7 +96,6 @@ Seeds 1–400 per style with `node tools/years.js 400`. Title appearances use sh
 - `rules/card.js` opens the card and handles the next morning. The Board and the poster share `story/poster.js`. `rules/halls.js` adds the side to the town’s memory, including for the other wrestlers. Keep the side at the bell in mind when reading a result after a turn.
 - `rules/car.js` records the facts and which story to tell. `rules/cross.js` makes the offer. `story/parting.js` tells what it bought. Birdie and Ox never betray their partner. Keep that out of the game’s words. A partner’s expression must never depend on the plan.
 - Keep `paidBack` for old logs. A receipt saves its return stage. A visit only counts as a warning once its page appears. Use `S.first` for the order of the words so reading the glove box leaves the next roll alone.
-- Pictures still wanted if the owner supplies them one day include the office record on the wall and a ticket stub in the glove box. No new art on this branch.
 - Later work is in `spec/2-next.md`.
 
 ## Running it

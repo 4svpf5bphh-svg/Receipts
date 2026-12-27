@@ -3,8 +3,8 @@ import { guardLabels, hint } from '../story/tricks.js';
 import { tonightOnly } from '../rules/tricks.js';
 // The booker's office, the microphone, the referee, the cupboard, and the board on the wall.
 import { posterNotes } from '../story/poster.js';
-import { HELP, pursuit } from '../story/race.js';
-import { YEAR } from '../rules/table.js';
+import { HELP, pursuit, wall } from '../story/race.js';
+import { RECORD, YEAR } from '../rules/table.js';
 import { sheet } from '../story/guest.js';
 import { raceCard } from '../story/chase.js';
 import { firstOf, scores, SHOWS, TOUR } from '../rules/table.js';
@@ -22,8 +22,10 @@ import { did, view, go } from './play.js';
 const home = () => { view.page = null; return go(); };
 const none = '<p class="dim">There’s no time left before the bell.</p>';
 export function booker(S) {
-  place('office');
-  draw(back('Everybody', 'home') + face('office', `<h3>The booker</h3><p class="say">${turn(bookerHello, S.show)}</p>`) +
+  const n = S.people.you.nights;
+  const record = n >= RECORD.near;
+  place(record ? 'record' : 'office');
+  draw(back('Everybody', 'home') + face('office', `<h3>The booker</h3><p class="say">${record ? wall(n, 'you') : turn(bookerHello, S.show)}</p>`) +
     `<div class="list">${bookerOffers(S).map((o) => row('k', ...bookerLabel(o), o.k, { hot: o.hot, off: !S.time || o.off })).join('')}</div>` + (S.time ? '' : none), { home, k: (k) => did({ do: 'booker', k }) }, 'full');
 }
 export function mic(S) {
