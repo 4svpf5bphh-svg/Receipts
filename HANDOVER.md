@@ -4,7 +4,7 @@
 
 - **Finished:** the whole year, on `codex/chase` (pull request 8, on top of 7 and 6). Checked, and in the owner's game with `spec/chase-fixes.patch` on top.
 - **Half done:** nothing.
-- **Not started:** `spec/5-partner.md`: somebody to ride with, and eight fixes. Then playing with friends. A first post office for that is on `antigravity/post-office`.
+- **Not started:** `spec/5-partner.md`: somebody to ride with, and seven fixes. Then playing with friends. A first post office for that is on `antigravity/post-office`.
 - **Next:** whoever builds next starts from `codex/chase`, takes `spec/5-partner.md` and `spec/chase-fixes.patch` from this branch (don't merge it: the two copies of this file would clash), runs `git apply spec/chase-fixes.patch`, commits that on its own and deletes the patch. It gives a receipt collected at the bell sixteen lines instead of one, makes “Microphone” big enough to read, and clears up one sentence about who's getting another shot. All 138 tests pass with it. Nothing's been merged into `main`: that waits for the owner.
 
 ## Where things are

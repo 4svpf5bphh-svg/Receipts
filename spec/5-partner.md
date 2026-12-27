@@ -1,6 +1,6 @@
 # The same car
 
-Somebody to ride with, who finds out what you’d rather they didn’t. Then one of you has to choose. After that, eight fixes.
+Somebody to ride with, who finds out what you’d rather they didn’t. Then one of you has to choose. After that, seven fixes.
 
 Read `AGENTS.md`, `HANDOVER.md` and `spec/1-rules.md` on `codex/chase` first. A year saved anywhere, in any tour, must carry on, and so must the record of past years. Every figure here was measured on `codex/chase` with `spec/chase-fixes.patch` on it, unless it says otherwise.
 
