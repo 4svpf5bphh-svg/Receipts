@@ -49,7 +49,8 @@ async function change() {
     el.loop = LISTS[want].length < 2;
     el.volume = 1;
     const from = left[k];
-    if (from) el.addEventListener('loadedmetadata', () => { el.currentTime = from; }, { once: true });
+    // One at a time, so that a track that never got going can't move the next one.
+    el.onloadedmetadata = () => { if (from) el.currentTime = from; };
     start();
     // So that there's no gap when this one finishes.
     const l = LISTS[want];
