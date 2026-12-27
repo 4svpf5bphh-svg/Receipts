@@ -158,3 +158,27 @@ test('a new tour permits a fresh offer, with a visit the player saw before it', 
   assert.equal(tours.size,4);
   assert.equal(sides.size,2);
 });
+
+test('visits, rooms and answers each have their own order for the year', () => {
+  const S = paired(), t = trip(S), rng = S.rng;
+  t.room = S.show;
+  function read(first) {
+    return Array.from({length:6}, (_,i) => {
+      t.clues = i+1;
+      const page = car => words({...S, first, car})[1];
+      return [...page('clue'), ...page('reply')];
+    });
+  }
+  const a = read(1), b = read(2);
+  const orders = [0,1,2].map(j => {
+    const lines = a.map(row => row[j]);
+    assert.equal(new Set(lines).size,6);
+    assert.ok(lines.every(Boolean));
+    return b.map(row => lines.indexOf(row[j])).join();
+  });
+  assert.equal(new Set(orders).size,3);
+  assert.ok(!orders.includes('0,1,2,3,4,5'));
+  t.intent = S.show;
+  assert.deepEqual(read(1),a);
+  assert.equal(S.rng,rng);
+});

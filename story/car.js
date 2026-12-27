@@ -54,19 +54,22 @@ export const sleeping = S => partner(S) ? N(partner(S)) + ' pays half the room. 
 export function words(S) {
   const t = S.trips?.at(-1), x = S.night?.mate || t?.x, s = S.stopped, say = text => fill(text, { X:x });
   if (S.car === 'agree') return ['Fallow Cross', [say('“Tomorrow it’s you and me,” says {X}. “Let’s settle it here. Who stays down?”'), S.card.bouts.find(b=>b.road).title ? 'The belt goes with it.' : 'You go on before the title match.']];
-  const i = (t?.clues || 1) - 1;
+  const clue = (salt, list) => {
+    const before = S.trips.slice(0,-1).reduce((n, v) => n + (v.clues || 0), 0);
+    return order(S, salt, list)[(before + (t.clues || 1) - 1) % list.length];
+  };
   if (S.car === 'clue') {
     const visits = ['{X} was in with the booker.', 'You see {X} coming out of the office.',
-      'There’s a voice you know behind the office door. It’s {X}.', 'The booker’s just had {X} in again.',
-      'The booker holds the door for {X}.', 'Another appointment for {X}. Same office.'];
+      'There’s a voice you know behind the office door. It’s {X}.', 'The office door shuts behind {X}.',
+      'The booker holds the door for {X}.', 'The booker calls {X} in and draws the blind.'];
     const rooms = ['{He} asked for a room alone.', 'One key this time, {he} said.',
       '“A single, please.”', '{He} asked for a room at the other end.', 'One bed for {X}.', '“Just me tonight.”'];
-    return ['The office', [cap(say(visits[i])), t.paid===S.show ? 'The loan’s been paid back.' : t.room===S.show ? say(rooms[i]) : ''].filter(Boolean)];
+    return ['The office', [cap(say(clue(2, visits))), t.paid===S.show ? 'The loan’s been paid back.' : t.room===S.show ? say(clue(3, rooms)) : ''].filter(Boolean)];
   }
   if (S.car === 'reply') {
     const answer = ['“Nothing for you to worry about.”', '“He wants to talk about money.”', '“You know what he’s like.”',
       '“He wants to know how my back is.”', '“Ask him.”', '“I can’t tell you everything.”'];
-    return ['The answer', [t.reply ? '“He made me an offer. I could use the break.”' : answer[i]]];
+    return ['The answer', [t.reply ? '“He made me an offer. I could use the break.”' : clue(4, answer)]];
   }
   if (S.car === 'offer') return ['Same car?', [say('“We’ve done this twice,” says {X}. “Shall we make it a regular thing?”'), 'Half the petrol. Half the room. If somebody wants paying back, either of you will do.']];
   if (S.car === 'police') return ['The police', [say('A torch at the window. “Open the glove box.”'), s.owner === 'you' ? say('The pills are yours. They ask {X} whose they are.') : say('The pills are {his}. They ask you whose they are.')]];

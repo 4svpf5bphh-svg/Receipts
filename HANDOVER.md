@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9 and fixes 1–3. The car uses real disclosures and twelve shared stories.
+- **Finished** — Sections 0–9 and fixes 1–4. Clues, rooms, answers and shared stories each have their own order.
 - **Half done** — Nothing.
-- **Not started** — Fixes 4–7, final checks, documentation and PR.
-- **Next** — Shuffle visits, rooms and replies separately without changing play.
+- **Not started** — Fixes 5–7, final checks, documentation and PR.
+- **Next** — Pick the enforcer from everyone available, without consecutive repeats.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
