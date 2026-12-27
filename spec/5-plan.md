@@ -47,7 +47,7 @@ Now, `collect()` in `rules/chase.js` runs at the opening bell. About four times 
 - Receipts are part of what slows the leader down in autumn. Moving them to after the bell makes them weaker. Measure the chase again, and put the difference somewhere fair.
 
 ## 2. Crossing the booker costs something afterwards
-The owner refused to lose in three title matches in one spring, won all three, finished on Office 0, and was champion every night of it. Then, as a babyface, they got themselves thrown out on purpose to keep the belt. Their words: “I kept getting a minus to office but it doesn’t go below zero so what did I have to lose?” In summer they turned heel and did it at the first two shows running. They’re right. There are three holes.
+The owner refused to lose in three title matches in one spring, won all three, finished on Office 0, and was champion every night of it. Then, as a babyface, they got themselves thrown out on purpose to keep the belt. Their words: “I kept getting a minus to office but it doesn’t go below zero so what did I have to lose?” In summer they turned heel and did it at the first two shows running. They won the year with ten nights. Six of those were a finish that they stole, or a chair. They’re right. There are three holes.
 
 Measured over 800 years each, on the same starts. “The chair” means getting thrown out on purpose to keep the belt, whenever the referee is at least 80% likely to see it.
 
@@ -59,6 +59,8 @@ Measured over 800 years each, on the same starts. “The chair” means getting 
 | Both | 67% | 64% |
 
 The second column has the enforcer, the rematch, one chair a tour, and 8 off Over. It doesn’t have the fine in it. An earlier copy of this file said 74% for fighting. That was from 100 years, and they were lucky ones.
+
+Refusing also gets about a quarter of a star more than lying down, win or lose, and winning that way is worth 6 Over on top. Both are in the figures above. Leave them: a crowd does love a real fight.
 
 The odds in the ring stay as they are. What’s missing is the next night.
 
@@ -121,6 +123,12 @@ What it should be, one tap each, and **eight pages at the very most:**
    Pick the ones that mattered most this year. Two different years should give you two different pages. If nothing happened, leave it out. The narrator never makes anything up.
 6. **Everybody else.** One page, not four: what each of them came for in autumn, and if they got it, in a table like the one at the end of the other tours. Under it, who kept their word to you and who didn’t, the worst three, and the rest folded away.
 7. **New Year’s Day.** How you did, in the big letters. Your numbers in January, next to your numbers now. The record, if you’re near it or past it. Then “Copy this year”, “Start another year” and “Past years”. The caretaker’s line stays.
+
+**And the last night needs the winner in it.** The owner had won the year by the end of November, and spent New Year’s Eve in the match before the main event, while Chip took the belt off Dutch. In 82 test years that you’d already won, you were in the last title match in 38.
+- **Once nobody can catch the leader, the leader’s in the main event on New Year’s Eve,** whoever they are, as long as they can stand and the doctor’s passed them. If they’re the champion, they defend it. If they aren’t, they’re the challenger. Who’s been crossing the booker doesn’t matter for this one. “I don’t have to like you,” he says. “They’ve bought the tickets.”
+- Somebody who won the place at Kettle Point keeps it. So does somebody who was promised a shot. Then the leader’s in the match before, as now.
+- It can’t change who wins the year. It can change who has the belt at midnight, and the record.
+- **While the year’s still open, leave it as it is.** The leader’s in that match about half the time, and the ones chasing them get the first look. That’s what keeps it open.
 
 - “Copy this year” is in the patch: `yearText()` in `story/copy.js`. Add page 5 to it.
 - Somebody who won the year should feel it. Use the crowd, the bell and the picture with the belt. Somebody who didn’t gets their year as well: it’s the same page 5.
@@ -213,6 +221,7 @@ Do whatever applies at the end of each part, and all of it at the very end.
 - Saves made by `codex/chase` with the patch on, from every kind of page in all four tours, play on to the end of the year. A year that’s already in autumn can still find a partner, if there’s time.
 - The figures in `HANDOVER.md` again, over 400 years each at least: 100 gave me an answer that was 11 points out. **The chase has to stay open:** settled before show 19 under 12%, before New Year’s Eve under 40%, and in the title match in autumn 45% or more for somebody going for the belt. Doing nothing wins about 5% on my starts. Get it under 3% if you can.
 - Every new page at 390 by 844. The champion’s banner doesn’t cover anything, on any poster.
+- Whoever’s already won the year is in the last main event, unless somebody was promised it or they can’t stand.
 - Read five whole endings: won easily, won on the last night, lost by one, lost by miles, and nothing happened.
 - Read ten whole partnerships from the first ride to the last page: three that hold, four where they turn, three where you do. Nothing repeated. Nothing given away.
 - `HANDOVER.md` and `spec/1-rules.md` are true, and this file’s cut down to whatever’s left.
