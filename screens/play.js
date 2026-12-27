@@ -2,7 +2,7 @@
 import { G, play } from '../solo/game.js';
 import { STATS } from '../story/start.js';
 import { SHOWS, tourOf } from '../rules/table.js';
-import { season } from './art.js';
+import { season, wear } from './art.js';
 import { $, crown, snd } from './ui.js';
 
 export const stages = {};
@@ -30,6 +30,7 @@ export function go() {
   snd.tune(list(S));
   season(SHOWS[S.show - 1].snow ? 1 : tourOf(S.show));
   crown(S.champ);
+  wear(S.people.you.face);
   top(S);
   return S.said ? stages.said(S) : stages[S.stage](S);
 }

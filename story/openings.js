@@ -8,7 +8,7 @@ export const OPEN = {
   wishbone: { t: '{X} is on {his} back, with both feet in the air.', n: 'The Wishbone', hit: ['You take a foot in each hand, and make a wish. Every man in the hall crosses his legs.'] },
   ropesArms: { t: '{X} has got both arms caught in the ropes.', n: 'A Free Shot', hit: ['{X} can’t move. You look round, and take your time, and take your shot.'] },
   ear: { t: '{X} is down on one knee, and it’s gone quiet.', n: 'Ask the Crowd', hit: ['You put a hand to your ear. You’re told exactly what to do to {X}. You do some of it.'] },
-  sidestep: { t: '{X} is running at you, and {he} can’t stop.', n: 'The Sidestep', hit: ['You step to one side, like a man letting a lady off a bus. {X} meets the corner.'] },
+  sidestep: { t: '{X} is running at you, and {he} can’t stop.', n: 'The Sidestep', hit: ['You step to one side, like somebody letting a lady off a bus. {X} meets the corner.'] },
   boots: { t: 'You’re on your back. {X} is on the top rope, and choosing a bit of you.', n: 'Both Boots Up', hit: ['You get both boots up. {X} sees them on the way down, and that’s too late.'] },
   outside: { t: 'You’re holding on to the bottom rope. The floor looks very nice.', n: 'Roll Outside', hit: ['You roll out, and walk round the ring. You have some of a man’s lemonade. The referee’s got to eight.'] },
   comeback: { t: '{X} hits you, and it doesn’t seem to have hurt.', n: 'The Comeback', hit: ['You shake your head. {X} hits you again. Now the whole hall’s shaking theirs.'] },

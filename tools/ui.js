@@ -31,7 +31,7 @@ for (const seed of seeds.split(',').map(Number)) {
       if (/[{}]|undefined|NaN|\bnull\b|\[object/.test(t)) out.push('bad words: ' + t.match(/.{0,30}([{}]|undefined|NaN|\bnull\b|\[object).{0,30}/)[0]);
       for (const e of pane.querySelectorAll('button,b,p,span,h2,h3')) if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push('spills: ' + e.innerText.slice(0, 40));
       for (const b of pane.querySelectorAll('button')) if (b.getBoundingClientRect().height < 43) out.push('small button: ' + b.innerText);
-      const kind = pane.querySelector('h1') ? 'title' : S && !pane.querySelector('[data-a=side],[data-a=b],#nm') ? S.stage + '-' + (S.said ? 'said-' + S.said.kind + (S.said.kind === 'pill' ? '' : '') : S.stage === 'night' ? S.night.step : S.stage === 'match' ? (pane.querySelector('[data-a=ring]') ? 'curtain' : S.match.phase) : pane.querySelector('h2,h3')?.innerText.slice(0, 14)) : 'start-' + pane.querySelector('h2')?.innerText.slice(0, 12);
+      const kind = pane.querySelector('h1') ? 'title' : S && !pane.querySelector('[data-a=side],[data-a=b],[data-a=face],#nm') ? S.stage + '-' + (S.said ? 'said-' + S.said.kind + (S.said.kind === 'pill' ? '' : '') : S.stage === 'night' ? S.night.step : S.stage === 'match' ? (pane.querySelector('[data-a=ring]') ? 'curtain' : S.match.phase) : pane.querySelector('h2,h3')?.innerText.slice(0, 14)) : 'start-' + pane.querySelector('h2')?.innerText.slice(0, 12);
       return { out, kind, place: document.body.dataset.place, long: Math.round((pane.scrollHeight - pane.clientHeight)), words: t, stage: S?.stage, time: S?.time, buttons: [...pane.querySelectorAll('button:not(:disabled)')].map((b) => [b.dataset.a, b.dataset.v]) };
     });
     // While the referee's counting, there's nothing to press. A tap hurries him up.
@@ -52,6 +52,7 @@ for (const seed of seeds.split(',').map(Number)) {
     let list = at.buttons.filter(([a]) => !skip.includes(a) || a === 'home' && at.place === 'lambs-table');
     if (list.length > 1 && list.some(([a]) => a === 'bell')) list = list.filter(([a]) => (a === 'bell') === (!at.time || !rnd(9)));
     if (!list.length) list = at.buttons;
+    if (list.some(([a]) => a === 'me') && rnd(3)) list = [['me', '']];
     const [a, v] = list[rnd(list.length)];
     await page.evaluate(([x, y]) => [...document.querySelectorAll(`#pane [data-a="${x}"]`)].find((b) => b.dataset.v === y).click(), [a, v]);
     await page.waitForTimeout(12);

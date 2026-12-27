@@ -1,4 +1,7 @@
 // Every number in the game that isn't about one person, one move or one scene.
+// How many faces there are for a player to pick from: art/faces/you1.jpg and up. What they look like is in story/faces.js.
+export const FACES = 13;
+export const isFace = (k) => { const n = /^you([1-9]\d?)$/.exec(k)?.[1]; return !!n && n <= FACES; };
 export const PLAYER = 'you';
 export const SEATS = [PLAYER, 'vic', 'silk', 'colt', 'birdie', 'ox', 'presidente', 'rev', 'dutch', 'chip'];
 export const NPCS = SEATS.slice(1);

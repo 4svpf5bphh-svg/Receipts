@@ -21,6 +21,9 @@
 .mug{display:grid;place-items:center;position:relative;width:46px;height:54px;background:#241c17 50% 20%/cover;border:3px solid #d8c79f;font:400 18px/1 var(--g);font-style:normal;flex:none}
 .mug.me{background:linear-gradient(#7c2620,#3a1613)}
 .belt{position:absolute;left:-5px;right:-5px;bottom:-5px;padding:2px 0 1px;background:linear-gradient(#f0cf76,#c08f2c);color:#1b1306;font:400 13px/1.05 var(--g);text-align:center;text-decoration:none;letter-spacing:.02em;box-shadow:0 1px 4px #000a}.face .belt{left:0;right:0;bottom:0;font-size:18px}.bout .belt{left:-2px;right:-2px;bottom:-2px;font-size:18px}.tiny .belt{font-size:0;padding:0;height:5px;left:-2px;right:-2px;bottom:-2px}
+.face.big{width:150px;height:188px}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.faces button{aspect-ratio:4/5;background:#241c17 50% 20%/cover;border:3px solid #d8c79f}
+.goal>.mug{position:absolute;right:11px;top:11px}.goal:has(>.mug){position:relative;padding-right:52px}
 .item{display:block;width:56px;height:56px;background:center/cover;mix-blend-mode:lighten}
 
 /* the poster */

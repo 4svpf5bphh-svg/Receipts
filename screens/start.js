@@ -10,7 +10,9 @@ import { twoAgendas } from '../rules/state.js';
 import { HERE, BIG } from '../story/company.js';
 import { plan, PLAN_TOP } from '../story/debts.js';
 import { BURDENS, TOWNS, aim } from '../story/start.js';
-import { $, back, btn, call, draw, esc, head, place, ps, row, snd } from './ui.js';
+import { wear } from './art.js';
+import { change, pick, warmFaces } from './faces.js';
+import { $, back, btn, call, draw, esc, face, head, place, ps, row, snd } from './ui.js';
 import { go, home, top } from './play.js';
 
 let c = {}, touched = false;
@@ -27,7 +29,7 @@ export async function title() {
   if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; title(); } }, 'title');
   const at = S && (S.year ? 'The end of the year' : S.stage === 'end' ? `The ${TOURS[tourOf(S.show) - 1]} tour’s over` : ['home', 'aim'].includes(S.stage) ? 'Between tours' : `${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}, ${TOWNS[SHOWS[S.show - 1].town].n}`);
   draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}${past()}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div></div>`, {
-    past: () => showYears(title), on: go, new: begin, how, sound: () => { snd.toggle(); title(); }
+    past: () => showYears(title), on: () => (!S.year && S.people.you.face === undefined ? change('late', [['Title page'], title], go) : go()), new: begin, how, sound: () => { snd.toggle(); title(); }
   }, 'title');
 }
 function how() {
@@ -45,7 +47,8 @@ function how() {
   ])}</div>` + btn('back', 'Right'), { back: title }, 'full');
 }
 export function begin() {
-  c = { seed: newSeed(), side: null, burden: null, agenda: null };
+  c = { seed: newSeed(), side: null, burden: null, agenda: null, face: null };
+  warmFaces();
   side();
 }
 function side() {
@@ -61,11 +64,14 @@ function burden() {
 function agenda() {
   place('locker');
   const two = twoAgendas(c.seed);
-  draw(back() + `<p class="say">${BURDENS[c.burden][2]}</p><h2>What have you really come for?</h2><p class="dim">Keep one. It lasts until the end of June, and nobody else knows. The belt’s the race, and this is on top of it.</p><div class="list">${two.map((a, i) => row('a', ...aim(a), i)).join('')}</div>`, { back: burden, a: (v) => { c.agenda = two[v]; name(); } }, 'full');
+  draw(back() + `<p class="say">${BURDENS[c.burden][2]}</p><h2>What have you really come for?</h2><p class="dim">Keep one. It lasts until the end of June, and nobody else knows. The belt’s the race, and this is on top of it.</p><div class="list">${two.map((a, i) => row('a', ...aim(a), i)).join('')}</div>`, { back: burden, a: (v) => { c.agenda = two[v]; looks(); } }, 'full');
+}
+function looks() {
+  pick({ now: c.face, seed: c.seed, why: 'start', leave: [[], agenda], done: (k) => { c.face = k; wear(k); name(); } });
 }
 function name() {
-  draw(back() + `<h2>What’s it going to say on the poster?</h2><label>Your ring name<input type="text" id="nm" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Leave it, and you’re You" value="${esc(c.name || '')}"></label><label>What you call your finisher<input type="text" id="fn" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="The Elbow Drop" value="${esc(c.fin || '')}"></label>` + btn('ok', 'Start the year', `Nobody at ${BIG.short} has heard of you yet`), {
-    back: agenda,
+  draw(back() + face('you', '<h2>What’s it going to say on the poster?</h2>') + `<label>Your ring name<input type="text" id="nm" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Leave it, and you’re You" value="${esc(c.name || '')}"></label><label>What you call your finisher<input type="text" id="fn" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="The Elbow Drop" value="${esc(c.fin || '')}"></label>` + btn('ok', 'Start the year', `Nobody at ${BIG.short} has heard of you yet`), {
+    back: looks,
     ok: () => {
       const v = (q) => $(q).value.replace(/[<>&"{}]/g, '').trim();
       start({ ...c, name: v('#nm') || 'You', fin: v('#fn') });

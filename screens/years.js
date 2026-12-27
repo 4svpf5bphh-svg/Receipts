@@ -1,4 +1,5 @@
-import { SHOWS } from '../rules/table.js';
+import { isFace, SHOWS } from '../rules/table.js';
+import { ownArt } from './art.js';
 import { wall } from '../story/race.js';
 import { years } from '../solo/years.js';
 import { BIG } from '../story/company.js';
@@ -17,7 +18,7 @@ function line(r) {
   const deal = choice ? (choice === 'sign' ? 'You signed' : 'You stayed') : offer ? 'Offered to ' + obj(offer) : 'No offer';
   const bout = best ? `${starText(best.stars)} against ${obj(best.against)}${best.third ? ' and ' + obj(best.third) : ''} at ${TOWNS[SHOWS[best.show - 1].town].n}` : 'No match';
   const [goal, what] = aim(r.aim);
-  return `<div class="goal${r.winner === 'you' ? ' yes' : ''}"><b>${N(r.winner)} won with ${r.nights}. You had ${r.mine} night${r.mine === 1 ? '' : 's'}.</b>
+  return `<div class="goal${r.winner === 'you' ? ' yes' : ''}">${isFace(r.face) ? `<i class="mug tiny" style="background-image:url(${ownArt(r.face)})"></i>` : ''}<b>${N(r.winner)} won with ${r.nights}. You had ${r.mine} night${r.mine === 1 ? '' : 's'}.</b>
     <p>${esc(BURDENS[r.burden][0])} · ${esc(goal)}. ${esc(what)} ${r.got ? 'Yes' : 'No'}.</p>
     <p>${BIG.short} · ${deal}.</p><p class="small">${bout}</p>${r.memories?.length ? '<details><summary>The year you had</summary>' +
       r.memories.map(m => '<p>' + esc(m.text) + '</p>').join('') + '</details>' : ''}</div>`;

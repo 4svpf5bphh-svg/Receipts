@@ -1,12 +1,12 @@
 // What a year is made of, and the few ways that it's allowed to change.
 import { clamp, pick, roll, shuffle } from './dice.js';
-import { NPCS, SEATS, start, T } from './table.js';
+import { isFace, NPCS, SEATS, start, T } from './table.js';
 import { first } from './moves.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 import { deal } from './agendas.js';
 
 export const VERSION = 1;
-export function newYear({ seed, name = 'You', side = 'face', burden = 'family', agenda, fin = '' }) {
+export function newYear({ seed, name = 'You', side = 'face', burden = 'family', agenda, fin = '', face }) {
   const S = {
     v: VERSION, first: seed | 0, rng: seed | 0, name, fin, burden, show: 1, stage: 'town',
     people: {}, like: {}, champ: 'vic', run: 0, wonAt: 0, line: [], card: null, plans: {},
@@ -24,6 +24,7 @@ export function newYear({ seed, name = 'You', side = 'face', burden = 'family', 
     for (const x of SEATS) S.like[id][x] = LIKES[id]?.[x] || 0;
   }
   S.people.you.burn = start.burn;
+  if (isFace(face)) S.people.you.face = face;
   S.people.you.terms = { warned: 0, lost: 0 };
   for (const id of NPCS) S.people[id].agenda = deal(S, id, pick(S, TEMPER[id].agendas));
   S.people.you.agenda = agenda || deal(S, 'you', 'steal');

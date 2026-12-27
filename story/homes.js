@@ -199,7 +199,7 @@ const PAID = {
     '“You don’t owe me a thing,” says the man from the ring school. He thinks about it. “Until the next one.”'
   ],
   booker: [
-    'You pay the booker back. “I like a man who pays,” he says. He says that to everybody. He writes it down.',
+    'You pay the booker back. “I like people who pay,” he says. He says that to everybody. He writes it down.',
     'You pay the booker back. He holds each note up to the light. He does that with everybody’s.',
     'You pay the booker back. He tears the page out, and then he copies it on to another one.',
     'You pay the booker back. “We’ll say no more about it,” he says. Then he tells the driver.'

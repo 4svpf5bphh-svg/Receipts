@@ -5,7 +5,7 @@ import { collect } from './chase.js';
 import { calls, pickSide } from './guest.js';
 import { close, turnPage } from './year.js';
 import { leave } from './apollo.js';
-import { PLAYER, seats, SHOWS, YEAR } from './table.js';
+import { isFace, PLAYER, seats, SHOWS, YEAR } from './table.js';
 import { change, me, newYear } from './state.js';
 import { boutOf, makeLine, place, rival } from './booker.js';
 import { endings, last, round, startMatch } from './match.js';
@@ -83,6 +83,12 @@ import { cars, drive } from './car.js';
 import { answer, inside, outside } from './receipts.js';
 
 export function act(S, a, id = PLAYER) {
+  // Only the picture. It can be changed on any page, and nothing else moves. An empty one means that you were asked, and stayed as you were.
+  if (a.do === 'face') {
+    if (a.k === '' || isFace(a.k)) S.people[id].face = a.k;
+    S.delta = null;
+    return S;
+  }
   S.delta = null;
   if (a.do === 'ok' && S.said) {
     S.said = null;

@@ -12,7 +12,8 @@ import { lost } from '../rules/debts.js';
 import { billWho } from '../story/after.js';
 import { GOOD } from '../story/office.js';
 import { cap, N, obj } from '../story/people.js';
-import { always, back, draw, head, ps, row, snd } from './ui.js';
+import { change } from './faces.js';
+import { always, back, draw, esc, face, head, ps, row, snd } from './ui.js';
 import { go, top } from './play.js';
 import { title } from './start.js';
 
@@ -38,7 +39,7 @@ export function you(again) {
   }).join('');
   const [t, d] = aim(p.agenda), items = Object.keys(p.items).map((k) => GOOD[k][0]), l = owed(S);
   for (const q of p.papers || []) items.push(lotText(S, q)[0]);
-  draw(back('Back', 'shut') + `<h2>${cap(S.name)}</h2><p class="dim">${p.side === 'heel' ? 'A heel. Dirty tricks get more noise' : 'A babyface. Dirty tricks cost you fans'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p>` +
+  draw(back('Back', 'shut') + face('you', `<h2>${esc(cap(S.name))}</h2><p class="dim">${p.side === 'heel' ? 'A heel. Dirty tricks get more noise' : 'A babyface. Dirty tricks cost you fans'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p><button class="link" data-a="looks">${p.face ? 'Change your face' : 'Pick a face'}</button>`) +
     `<div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p><p>${soFar(S)}</p></div>` +
     (S.show >= 19 ? marks(S) : '') +
     permanent(p).map(t => `<p class="lab">${t}</p>`).join('') +
@@ -49,7 +50,7 @@ export function you(again) {
     head('Your moves', '') + '<p class="dim small">In the ring you’re shown whichever ones that town would like best. You choose your finisher here, before the bell.</p>' + moves +
     (items.length ? `<p><span class="lab">In your bag</span> ${items.join(', ')}</p>` : '') + (p.dog ? '<p><span class="lab">On a lead</span> A dog</p>' : '') +
     `<div class="two"><button class="link" data-a="sound">Sound: ${snd.state.mode}</button><button class="link" data-a="leave" style="text-align:right">Title page</button></div>`, {
-    shut: go, sound: () => { snd.toggle(); you(1); }, leave: title, swap: (m) => { play({ do: 'swap', move: m }); you(1); }
+    shut: go, looks: () => change('change', [['About you'], () => you(1)], () => you(1)), sound: () => { snd.toggle(); you(1); }, leave: title, swap: (m) => { play({ do: 'swap', move: m }); you(1); }
   }, 'full');
 }
 always.you = () => you();

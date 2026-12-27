@@ -41,9 +41,10 @@ function page() {
     .replace(/<span class="(?:ticks|pips)" aria-label="([^"]*)">.*?<\/span>/g, ' $1 ')
     
     .replace(/<div class="meter[^>]*><i style="width:([\d.]+)%"><\/i><\/div>/g, (_, n) => ` [${Math.round(n)} out of 100]`)
-    .replace(/<div class="face" role="img" aria-label="([^"]*)"><i style="background-image:url\(([^)]*)\)"><\/i><\/div>/g, '\n($1: $2)\n')
+    .replace(/<div class="face[^"]*" role="img" aria-label="([^"]*)"><i style="background-image:url\(([^)]*)\)"><\/i><\/div>/g, '\n($1: $2)\n')
     .replace(/<i class="item" style="background-image:url\(([^)]*)\)"><\/i>/g, '')
     .replace(/<i class="mug[^>]*>.*?<\/i>/g, '')
+    .replace(/<button([^>]*aria-label="([^"]*)"[^>]*)><\/button>/g, '<button$1>$2</button>')
     .replace(/<button([^>]*)>(.*?)<\/button>/gs, (_, a, b) => `\n  ${/\sdisabled/.test(a) ? `${++i && ' - '}` : `[${++i}]`}${/class="[^"]*\bhot\b/.test(a) ? ' (lit up)' : ''} ${b.replace(/<\/b>\s*(?=<(span|small|em)\b[^>]*>[^<])/g, ': ').replace(/<small>/g, ': ').replace(/<\/span>\s*<em>/g, ' (').replace(/<\/em>/g, (_, at, t) => (t.lastIndexOf('(', at) > t.lastIndexOf(')', at) ? ')' : '')).replace(/<\/?(b|span|small|em|i|u)\b[^>]*>/g, ' ').trim()}${/\sdisabled/.test(a) ? '  (you can’t)' : ''}\n`)
     .replace(/<input[^>]*id="(\w+)"[^>]*>/g, (_, id) => `  ${id === 'nm' ? 'name' : 'fin'}=…\n`)
     .replace(/<\/(p|h1|h2|h3|div|label)>|<br>/g, '\n').replace(/<\/(span|b|em)>/g, ' ').replace(/<[^>]+>/g, ''))

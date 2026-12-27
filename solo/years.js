@@ -24,7 +24,7 @@ export function record(S) {
     if (rows.some(r => r.seed === S.first)) return;
     const { winner, offer, choice } = S.year, p = S.people.you, match = bestMatch(S, 'you');
     const best = match && { stars: match.stars, show: match.show, against: match.a === 'you' ? match.b : match.a, third: match.third };
-    rows.unshift({ seed: S.first, winner, nights: scores(S)[winner].nights, mine: p.nights,
+    rows.unshift({ seed: S.first, winner, nights: scores(S)[winner].nights, mine: p.nights, face: p.face,
       memories: memories(S), goals: goals(S), burden: S.burden, aim: p.agenda, got: got(S, 'you'), offer, choice, best });
     localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 30)));
   } catch {

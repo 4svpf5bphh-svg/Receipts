@@ -63,7 +63,7 @@ const ENDED = {
   ...KIND_SAID,
   chair: ['“The referee was struck with a chair,” says the Courier. “The chair is expected to recover.”', 'The Courier has written to somebody about the chair.'],
   out: ['“Disgraceful,” says the Courier. He’s underlined it. He’s got tickets for the next one.', 'The Courier saw what you did with your hand. He’s drawn a diagram.'],
-  stole: ['“That was not what anybody expected,” says the Courier, “including, I think, the man underneath.”', 'The Courier has asked if that was supposed to happen. Nobody will tell him.', '“I’ve checked the poster,” says the Courier. “It doesn’t say who was supposed to win.”', '“It stopped looking like wrestling,” says the Courier. “I moved back a row.”'],
+  stole: ['“That was not what anybody expected,” says the Courier, “including, I think, whoever was underneath.”', 'The Courier has asked if that was supposed to happen. Nobody will tell him.', '“I’ve checked the poster,” says the Courier. “It doesn’t say who was supposed to win.”', '“It stopped looking like wrestling,” says the Courier. “I moved back a row.”'],
   tried: ['“For a minute, it all looked rather real,” says the Courier.', 'The Courier didn’t like the last minute. He says that somebody wasn’t acting.', '“They were asked to stop,” says the Courier, “and one of them did.”'],
   climb: ['“I had to put my head back to see it,” says the Courier. “I have hurt my neck.”', 'The Courier has drawn the cage. He’s drawn an arrow, to show which way up it goes.'],
   crown: ['“A new champion,” says the Courier. He’s used up all his capital letters.', 'The Courier has your picture on the front. It’s where the weather usually goes.', 'The Courier held the front page. The council’s bins are on page two.'],

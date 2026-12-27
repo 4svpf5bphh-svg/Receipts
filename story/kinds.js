@@ -182,7 +182,7 @@ export const KIND_SAID = {
   falls: ['The Courier stayed for every fall. He missed the last bus.'],
   corner: ['“I counted the corners twice,” says the Courier. “There are four, and somebody had them all.”', 'The Courier thinks that somebody touched something out of turn. He’s drawn a square.'],
   walk: ['“One of them left early,” says the Courier. “I assumed that there was a bus.”', 'The Courier has listed you under Arrivals and Departures.'],
-  blind: ['“The wrong man had his arm held up,” says the Courier, “and he didn’t seem to mind.”'],
+  blind: ['“The wrong arm got held up,” says the Courier, “and nobody on the end of it seemed to mind.”'],
   jacks: ['“I have never seen so many people help somebody back to work,” says the Courier.'],
   tag: ['“There were four of them,” says the Courier. “I had to buy a second pencil.”'],
   rope: ['The Courier has reviewed the cowbell. He thought that it came in a little late.']

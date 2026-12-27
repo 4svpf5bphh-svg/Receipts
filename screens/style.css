@@ -30,6 +30,7 @@ button:active{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
 #pane.full{padding-top:40px;background:linear-gradient(#07060500,#070605c4 70px,#070605f2 52%)}
 #pane.title{max-height:none;height:100dvh;padding-top:max(28px,env(safe-area-inset-top));align-content:space-between;background:linear-gradient(#070605c4,#07060533 34%,#0000 46%,#070605d9 72%,#070605)}
 #pane.title h1{font-size:clamp(96px,30vw,150px);line-height:.92}
+#pane.quiet{animation:none}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
 #more{position:fixed;left:0;right:0;bottom:0;z-index:7;display:grid;place-items:center;height:56px;padding-top:20px;background:linear-gradient(#07060500,#070605 66%);color:var(--lamp);font:18px/1 var(--g);pointer-events:none}
 #call{position:fixed;top:17%;left:0;right:0;padding:0 24px;text-align:center;font:clamp(50px,16vw,84px)/.88 var(--g);z-index:6;text-shadow:0 2px 24px #000,0 0 3px #000;pointer-events:none}
