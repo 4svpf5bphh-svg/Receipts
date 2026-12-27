@@ -3,3 +3,4 @@
 .play.json
 dist/
 node_modules/
+art/sounds/*.mp3

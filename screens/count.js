@@ -30,10 +30,14 @@ export async function count(S, top, from, sure, log = S.match.log) {
       else if (out && e.k !== 'shoulder') call(['savepin', 'leg'].includes(e.k) ? 'Saved!' : 'Kick out!', 'big');
       p.append(t);
       $('#pane').scrollTop = 9999;
-      snd.amb('ring', bits[i] === 'One' ? 0.35 : bits[i] === 'Two' ? 0.5 : 0.25);
       if (word) last = bits[i];
+      // Not a sound while you wait, and it mustn't depend on what's coming.
+      const wait = word && !outside && last === 'Two' && !sure;
+      if (wait) snd.hush(true);
+      else snd.amb('ring', bits[i] === 'One' ? 0.35 : bits[i] === 'Two' ? 0.5 : 0.25);
       // The wait after two is the same length whatever's coming.
       await pause(t.endsWith('Do you quit?”') ? 900 + Math.random() * 600 : !word ? 400 + Math.min(1200, t.length * 18) : (outside ? last === 'Nine' : last === 'Two' && !sure) ? 900 + Math.random() * 600 : !outside && last === 'Three' ? 900 : 750);
+      if (wait) snd.hush(false);
       if (G.S !== S) return;
       if (!word && !out) call('');
     }

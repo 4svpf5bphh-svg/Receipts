@@ -3,7 +3,7 @@
 // An iPhone also ignores the volume that a page asks for, so how loud each one is has been set in the file.
 const TUNES = { theme: 'ring-warriors', road: 'road-to-glory' };
 const files = {};
-let el, want = null, on = true, playing = null, fading;
+let el, want = null, on = true, held = false, playing = null, fading;
 const load = (k) => (files[k] ??= fetch('art/music/' + TUNES[k] + '.mp3')
   .then((r) => (r.ok ? r.blob() : null))
   .then((b) => b && URL.createObjectURL(b))
@@ -18,7 +18,7 @@ function nothing() {
   return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
 }
 const start = () => el.play().catch(() => {});
-const wanted = () => (on && !document.hidden ? want : null);
+const wanted = () => (on && !held && !document.hidden ? want : null);
 
 async function change() {
   const k = wanted();
@@ -59,6 +59,12 @@ export function touch() {
 export function tune(k) {
   if (want === k) return;
   want = k;
+  change();
+}
+// Stops it for a moment, wherever it's got to.
+export function hold(yes) {
+  if (held === yes) return;
+  held = yes;
   change();
 }
 export function music(yes) {

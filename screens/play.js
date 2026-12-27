@@ -20,6 +20,8 @@ export function top(S) {
 }
 export function go() {
   const S = G.S;
+  // Nothing plays over the telephone.
+  snd.hold(!S.said && ['notice', 'request'].includes(S.stage));
   snd.tune('road');
   season(SHOWS[S.show - 1].snow ? 1 : tourOf(S.show));
   crown(S.champ);

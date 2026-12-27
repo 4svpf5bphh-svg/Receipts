@@ -2,10 +2,10 @@
 
 ## Where it is
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
-- **Finished** — The whole year. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
+- **Finished** — The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started** — `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
-- **Next** — Recorded sounds are on `claude/project-thread-yzzyb6` and wait for the recordings. Nothing is merged into `main`: that waits for the owner.
+- **Not started** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
+- **Next** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
 ## Checks after one shop and longer aims
 Before is the finished `codex/road`. Crossing the booker is over 1,200 years (starts 1–800 and 8001–8400). The rest are 400, on 8001–8400.
@@ -167,6 +167,23 @@ July uses the spring versions and the calm night rain. No new pictures. Start wi
 - Halls — `hall-harbour`, `hall-barn`, `hall-ballroom`, `hall-armoury`, `hall-gym`, `hall-big`.
 - The road — `driveday`, `drive`, `carnight`, `breakdown`, `roadblock`, `truck`.
 - In town — `town`, `diner`, `alley`, `stagedoor`.
+
+## Recorded sounds
+The licence doesn't allow the recordings to be shared as separate files, so they're never in this repository, and git ignores them. The owner has them in the project's files, in `sounds/game`. The published game has them in `art/sounds`.
+
+`art/sounds/list.json` says which ones to fetch. It's `[]` here, so nothing goes looking for a file that isn't there. The published copy names them, so **never publish the empty one over it**, and never commit the full one.
+
+| Name | Where it's heard |
+|---|---|
+| `count` | One, two and three, and most moves |
+| `bell` | Once when you walk out, three times when it's over |
+| `phone` | When the telephone page opens |
+| `roar` | Kick-outs, big moves and big wins |
+
+The wait after “two” is silent: music, crowd and any roar still going. It starts and stops the same way whatever comes next, so it can't give the result away. Keep it that way. A count you've already agreed to has no long wait, and no silence.
+
+## Blood on the canvas
+`art/places/ring-blood.jpg` is `ring.jpg` with stains, lined up so that one fades into the other. It's shown once your match is over, if you used the razor, and never before the page has said so. The cage and the collar match have pictures of their own, so they don't change.
 
 ## Sound on an iPhone
 Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
