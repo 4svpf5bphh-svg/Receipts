@@ -6,7 +6,7 @@ import { BASICS, MOVES, SLOTS } from '../rules/moves.js';
 import { firstOf, TOUR } from '../rules/table.js';
 import { G, play } from '../solo/game.js';
 import { MOVE, PART, SLOT } from '../story/moves.js';
-import { aim, BURDENS, STATS, STYLE } from '../story/start.js';
+import { aim, BURDENS, soFar, STATS, STYLE } from '../story/start.js';
 import { perk } from '../story/debts.js';
 import { lost } from '../rules/debts.js';
 import { billWho } from '../story/after.js';
@@ -39,7 +39,7 @@ export function you(again) {
   const [t, d] = aim(p.agenda), items = Object.keys(p.items).map((k) => GOOD[k][0]), l = owed(S);
   for (const q of p.papers || []) items.push(lotText(S, q)[0]);
   draw(back('Back', 'shut') + `<h2>${cap(S.name)}</h2><p class="dim">${p.side === 'heel' ? 'A heel. Dirty tricks get more noise' : 'A babyface. Dirty tricks cost you fans'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p>` +
-    `<div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p></div>` +
+    `<div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p><p>${soFar(S)}</p></div>` +
     (S.show >= 19 ? marks(S) : '') +
     permanent(p).map(t => `<p class="lab">${t}</p>`).join('') +
     (hurt.length ? `<p class="lab">Hurt: ${hurt.map((k) => PART[k]).join(', ')}. Go easy, or sleep in a bed</p>` : '') +

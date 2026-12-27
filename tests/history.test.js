@@ -31,7 +31,7 @@ test('the strip counts every night and the copy includes only recorded incidents
     let count = 0;
     const S = play(seed,'climber',{shows:24,each(q){ if (q.year) count++; }});
     assert.ok(count + 1 <= 8);
-    assert.equal(Object.keys(goals(S)).length,4);
+    assert.deepEqual(Object.keys(goals(S)),["1","3"]);
     assert.equal(strip(S).filter(n => n.who === 'you').length,S.people.you.nights);
     const words = yearText(S);
     for (const n of strip(S)) assert.doesNotMatch(nightText(S,n), /undefined|NaN/);

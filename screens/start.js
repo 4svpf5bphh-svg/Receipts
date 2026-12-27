@@ -60,7 +60,7 @@ function burden() {
 function agenda() {
   place('locker');
   const two = twoAgendas(c.seed);
-  draw(back() + `<p class="say">${BURDENS[c.burden][2]}</p><h2>What have you really come for?</h2><p class="dim">Keep one. Nobody else knows. The belt’s the race, and this is on top of it.</p><div class="list">${two.map((a, i) => row('a', ...aim(a), i)).join('')}</div>`, { back: burden, a: (v) => { c.agenda = two[v]; name(); } }, 'full');
+  draw(back() + `<p class="say">${BURDENS[c.burden][2]}</p><h2>What have you really come for?</h2><p class="dim">Keep one. It lasts until the end of June, and nobody else knows. The belt’s the race, and this is on top of it.</p><div class="list">${two.map((a, i) => row('a', ...aim(a), i)).join('')}</div>`, { back: burden, a: (v) => { c.agenda = two[v]; name(); } }, 'full');
 }
 function name() {
   draw(back() + `<h2>What’s it going to say on the poster?</h2><label>Your ring name<input type="text" id="nm" maxlength="18" autocomplete="off" autocapitalize="words" placeholder="Leave it, and you’re You" value="${esc(c.name || '')}"></label><label>What you call your finisher<input type="text" id="fn" maxlength="24" autocomplete="off" autocapitalize="words" placeholder="The Elbow Drop" value="${esc(c.fin || '')}"></label>` + btn('ok', 'Start the year', `Nobody at ${BIG.short} has heard of you yet`), {

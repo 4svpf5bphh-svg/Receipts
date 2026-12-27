@@ -1,7 +1,8 @@
 // The six reasons to need the money, the towns, and what you came for.
-import { N, num, obj } from './people.js';
+import { cap, N, num, obj } from './people.js';
 import { BIG } from './company.js';
-import { SHOWS } from '../rules/table.js';
+import { HALF, SHOWS } from '../rules/table.js';
+import { COUNT, got, refusals } from '../rules/agendas.js';
 
 export const TOWNS = {
   fallow: { n: 'Fallow Cross', hall: 'The school gym', art: 'hall-gym', line: ['The ring only fits if you leave the wall bars open. Somebody’s nan has the front row.', 'There’s a sign up asking you to take your boots off for the gym floor.'], spring: ['Everything’s wet, and the gym smells of boots. It always did.', 'There’s a daffodil in a milk bottle on the timekeeper’s table. Nobody has said who it’s for.'] },
@@ -53,22 +54,37 @@ export const BURDENS = {
   business: ['In love with the business', 'The ring school wants paying', 'You’d do it for nothing, and for two years you did. The school still wants its fees.', 'The man from the ring school']
 };
 export const aim = (a) => {
-  const x = a.who && obj(a.who);
+  const x = a.who && obj(a.who), end = a.from < HALF ? 'June' : 'the year', by = !a.from ? 'this tour' : `by the end of ${end}`;
   return {
-    hold: ['The Old Champion', 'Hold the belt for four nights this tour.'],
+    hold: ['The Old Champion', `Hold the belt for ${num(a.n || 4)} nights ${by}.`],
     belt: ['The Strap', 'Be champion for at least one night.'],
-    draw: ['The Draw', 'Be in the main event three times this tour.'],
-    stars: ['The Showman', `Have ${num(a.n || 2)} matches worth four stars or more.`],
+    draw: ['The Draw', `Be in the main event ${num(a.n || 3)} times ${by}.`],
+    stars: ['The Showman', `Have ${num(a.n || 2)} matches worth four stars or more${a.from ? ' ' + by : ''}.`],
     steal: ['The Outlaw', 'Win a match that you were booked to lose.'],
     receipt: ['The Receipt', a.who ? `Beat ${x}. It goes back a long way.` : 'Beat somebody who has it coming.'],
-    maker: ['The Kingmaker', `See ${x} win the belt before the tour’s out.`],
-    shepherd: ['The Shepherd', `Get ${x} to the end of the tour in one piece.`],
-    stop: ['The Wall', `${N(a.who || 'chip')} must never be champion. Not for one night.`],
-    company: ['The Company Man', 'Never go against the booker, and finish with 60 Office.'],
-    money: ['The Way Out', `Finish the tour with $${a.n || 100}, and owe nobody anything.`],
-    scout: ['The Hopeful', `Have a match worth ${a.n === 4 ? 'four' : 'three and a half'} stars in front of ${BIG.short}’s scout.`]
+    maker: ['The Kingmaker', `See ${x} win the belt ${a.from ? by : 'before the tour’s out'}.`],
+    shepherd: ['The Shepherd', `Get ${x} to the end of ${a.from ? end : 'the tour'} in one piece.`],
+    stop: ['The Wall', `${N(a.who || 'chip')} must never be champion${a.from ? (a.from < HALF ? ' before July' : ' after June') : ''}. Not for one night.`],
+    company: ['The Company Man', `${a.once ? 'Go against the booker once at most' : 'Never go against the booker'}, and finish ${a.from ? end : ''} with 60 Office.`.replace('  ', ' ')],
+    money: ['The Way Out', `Finish ${a.from ? end : 'the tour'} with $${a.n || 100}, and owe nobody anything.`],
+    scout: ['The Hopeful', `Have ${a.times > 1 ? num(a.times) + ' matches' : 'a match'} worth ${a.n === 4 ? 'four' : 'three and a half'} stars in front of ${BIG.short}’s scout.`]
   }[a.k];
 };
+// How it's going, halfway through.
+export function soFar(S) {
+  const a = S.people.you.agenda, done = got(S, 'you');
+  if (COUNT[a.k]) {
+    const [n, all] = COUNT[a.k](S, 'you');
+    return done ? 'You’ve done that.' : `${n ? cap(num(n)) : 'None'} of the ${num(all)} so far.`;
+  }
+  if (a.k === 'stop') return done ? 'Not for one night, so far.' : 'It’s happened. That’s gone.';
+  if (a.k === 'money') return `$${S.people.you.cash} so far.`;
+  if (a.k === 'company') {
+    const n = refusals(S, 'you'), left = (a.once || 0) - n;
+    return `${left < 0 ? 'You’ve gone against him too often. That’s gone.' : n ? 'You’ve had your once.' : 'You haven’t gone against him.'}${left < 0 ? '' : ` Your Office is ${S.people.you.office}.`}`;
+  }
+  return done ? 'You’ve done that.' : 'Not yet.';
+}
 // What that looks like from outside, when somebody else has noticed it.
 export const aimSeen = (who, a) => {
   const x = N(who), y = a.who && obj(a.who);

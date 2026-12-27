@@ -3,7 +3,7 @@
 import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
 import { split } from './car.js';
-import { partner, npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
+import { HALF, partner, npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
 import { change, grudge, log, warm } from './state.js';
 import { has, lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
@@ -47,6 +47,10 @@ export function nextTour(S) {
     if (!p.lasting?.[p.report]) delete p.report;
     Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, worked: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
+  if (S.show === HALF) {
+    S.dealt = S.show;
+    for (const id of seats(S)) S.people[id].half = S.people[id].nights;
+  }
   // Everybody goes back towards the middle, and the ones with a name go back towards the name.
   for (const id of seats(S).filter((x) => !TEMPER[x])) for (const [k, [to, by]] of Object.entries(T.fade)) S.people[id][k] = Math.round(S.people[id][k] + (to - S.people[id][k]) * by);
   for (const id of npcs(S)) {
@@ -55,7 +59,8 @@ export function nextTour(S) {
     p.office = clamp(Math.round(p.office + (t.office - p.office) * 0.4), 5, 95);
     p.body = clamp(Math.round(Math.max(60, t.body) + roll(S) * 8), 0, 100);
     p.cash = Math.max(p.cash, t.cash);
-    p.agenda = deal(S, id, pick(S, t.agendas));
+    // Whoever's just turned up joins in with what's left of this half.
+    if (!p.agenda || S.show === HALF) p.agenda = deal(S, id, pick(S, t.agendas), !p.agenda);
   }
 }
 export const breakChoice = (S, id, k) => k === 'school' ? {

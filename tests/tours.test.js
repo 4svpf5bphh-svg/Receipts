@@ -197,8 +197,8 @@ test('spring starts with what you ended winter with, apart from what heals', () 
     assert.ok(S.people.matron && !was.people.matron);
     act(S, { do: 'rest', k: 'docks' });
     assert.equal(p.cash, was.people.you.cash + 45);
-    assert.ok(S.aims.every((a) => a.k !== was.people.you.agenda.k) && S.aims[0].k !== S.aims[1].k);
-    act(S, { do: 'keep', i: 1 });
+    assert.deepEqual(p.agenda, was.people.you.agenda);
+    act(S, { do: 'ok' });
     assert.equal(S.card.bouts.length, 5);
   }
 });

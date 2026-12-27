@@ -1,12 +1,12 @@
-// Between tours: seven weeks, one thing to do with them, and a new reason to come back.
+// Between tours: seven weeks, one thing to do with them, and in July a new reason to come back.
 import { breakChoice, REST, restGone, restOff, restPreview } from '../rules/tours.js';
 import { tourOf } from '../rules/table.js';
 import { OFF, offWords } from '../story/end.js';
 import { goneFrom } from '../story/debts.js';
 import { letter, LETTER_MINE, LETTER_OWED } from '../story/back.js';
 import { fill, obj } from '../story/people.js';
-import { aim, STATS } from '../story/start.js';
-import { draw, head, place, ps, row } from './ui.js';
+import { aim, soFar, STATS } from '../story/start.js';
+import { btn, draw, head, place, ps, row } from './ui.js';
 import { did, home, stages } from './play.js';
 
 // What it would do to you, before you choose it.
@@ -37,6 +37,11 @@ stages.home = (S) => {
 };
 stages.aim = (S) => {
   place('locker');
+  const said = `<p class="say">${offWords(tourOf(S.show))[S.people.you.rested][2]}</p>`;
+  if (!S.aims) {
+    const [t, d] = aim(S.people.you.agenda);
+    return draw(said + `<h2>Halfway there</h2><div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p><p>${soFar(S)}</p></div>` + btn('ok', 'Back on the road'), { ok: () => did({ do: 'ok' }) }, 'full');
+  }
   const list = S.aims.map((a, i) => row('i', ...aim(a), i));
-  draw(`<p class="say">${offWords(tourOf(S.show))[S.people.you.rested][2]}</p><h2>What have you come back for?</h2><p class="dim">Keep one, for this tour. Nobody else knows. They’ve all got new ones as well.</p><div class="list">${list.join('')}</div>`, { i: (i) => did({ do: 'keep', i: +i }) }, 'full');
+  draw(said + `<h2>What have you come back for?</h2><p class="dim">Keep one. It lasts until ${S.show < 13 ? 'the end of June' : 'New Year'}. Nobody else knows. They’ve all got new ones as well.</p><div class="list">${list.join('')}</div>`, { i: (i) => did({ do: 'keep', i: +i }) }, 'full');
 };

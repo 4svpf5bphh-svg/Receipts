@@ -156,6 +156,9 @@ export const GUEST = {
 };
 // How many shows before Mrs Lamb has the same thing again.
 export const SHELF = { gap: 4 };
+// An aim lasts for half the year, from January or from July. Whoever turns up for one tour gets the second number.
+export const HALF = 13;
+export const AIM = { stars: [7, 3], draw: [3, 2], hold: [3, 3], scout: 4, times: 3, office: 60, january: 130, money: 60 };
 export const DIRT = {
   report: 14, letter: 24, watch: 0.4, strap: 12, room: 0.4, write: 0.32, runaway: 0.8, near: 2,
   price: [1, 1.2, 1.8, 2], coins: { norris: 0.45, dot: 0.2, teddy: 0.05 }

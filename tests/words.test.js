@@ -34,7 +34,7 @@ import { askText, beat, endingText, entrance } from '../story/match.js';
 import { MOVE } from '../story/moves.js';
 import { fill } from '../story/people.js';
 import { HOME, HOME2, LEVELS, OFF, ON } from '../story/end.js';
-import { aim, aimSeen, lines, remembers, TOWNS } from '../story/start.js';
+import { aim, aimSeen, lines, remembers, soFar, TOWNS } from '../story/start.js';
 import { DRIVE, WORDS } from '../story/scenes.js';
 import { flag } from '../rules/talk.js';
 import { bailed } from '../story/eve.js';
@@ -71,7 +71,8 @@ function read(S) {
     const m = memory(S, 'you');
     if (m) ok(remembers(m), 'memory', 130);
   }
-  if (S.stage === 'aim') S.aims.forEach((a) => aim(a).forEach((t) => ok(t, 'aim')));
+  ok(soFar(S), 'so far');
+  if (S.stage === 'aim') (S.aims || [S.people.you.agenda]).forEach((a) => aim(a).forEach((t) => ok(t, 'aim')));
   if (S.stage === 'end') {
     ok(copyText(S), 'copy', 1500);
     all(behind(S, firstOf(S.show)).map(([, t]) => t), 'behind');

@@ -1,9 +1,11 @@
-// The last page of a tour.
+// The last page of a tour. The four grades are given out twice, in June and at New Year.
 import { BIG } from './company.js';
 export const LEVELS = {
   major: ['Major victory', 'You got the belt, and you got what you came for.'], victory: ['Victory', 'You got the belt.'],
   minor: ['Minor victory', 'No belt, but you got what you came for.'], none: ['Not yet', 'No belt, and you didn’t get what you came for. It’s a long year.']
 };
+// The end of winter and the end of summer. Nothing's settled yet, so nobody gets told they've won.
+export const HALFWAY = 'You’ll find out what the others came for ';
 export const HOME = {
   family: { paid: 'You get in at four in the morning. The hall light’s on. “I heard the car,” says Frankie. The bank letters have gone back in the drawer.', late: 'There’s a man at the house with a new lock and a bag of screws. Frankie’s holding the torch for him.' },
   parents: { paid: 'They’ve given your dad the bed by the window. “Did you win?” he says. He looks round the ward, to see who else heard.', late: 'They’ve moved him. It’s eleven beds and one window, and the window isn’t his. “Did you win?” says your dad.' },

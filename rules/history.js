@@ -1,8 +1,10 @@
 import { PLAYER, SHOWS, tourOf } from './table.js';
 import { got } from './agendas.js';
 
+// An aim's over in June and at New Year. Halfway through, there's nothing to write down.
 export function saveAim(S, id) {
   const i = tourOf(S.show) - 1;
+  if (i % 2 === 0) return;
   (S.goals ??= {})[i] = { aim: S.people[id].agenda, got: got(S, id) };
 }
 export function goals(S) {

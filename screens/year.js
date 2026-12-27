@@ -7,10 +7,10 @@ import { RECORD, scores, seats, start, TOURS, TOUR } from '../rules/table.js';
 import { got } from '../rules/agendas.js';
 import { YEAR_LEVEL, MIDNIGHT, holder, verdict, notebook, lines, terms, offerLine, CHOICE, account, last } from '../story/year.js';
 import { BIG } from '../story/company.js';
-import { level, yearText } from '../story/copy.js';
+import { level, span, yearText } from '../story/copy.js';
 import { homeLine } from '../story/home.js';
 import { STATS, aim, aimSeen, BURDENS } from '../story/start.js';
-import { N, cap, WHO } from '../story/people.js';
+import { N, WHO } from '../story/people.js';
 import { esc, snd, btn, draw, head, mug, place, ps } from './ui.js';
 import { did, stages } from './play.js';
 import { begin, title } from './start.js';
@@ -54,7 +54,7 @@ stages.answer = S => {
 stages.homecoming = S => {
   const list = Object.entries(goals(S)).map(([i,g]) => {
     const [name, what] = aim(g.aim);
-    return `<div class="goal${g.got ? ' yes' : ''}"><b>${cap(TOURS[i])} · ${name}</b><p>${what} ${g.got ? 'Yes.' : 'No.'}</p></div>`;
+    return `<div class="goal${g.got ? ' yes' : ''}"><b>${span(g.aim, +i)} · ${name}</b><p>${what} ${g.got ? 'Yes.' : 'No.'}</p></div>`;
   });
   page('phonebox', 'Home', BURDENS[S.burden][0], ps([homeLine(S)], 'say') + list.join(''), 'The year you had');
 };
@@ -72,7 +72,7 @@ stages.accounts = S => {
   const rows = seats(S).filter(x => x !== 'you').map(x =>
     `<p><b>${got(S,x) ? '✓' : '–'}</b><span>${aimSeen(x,S.people[x].agenda)}</span></p>`).join('');
   const list = debts(S).map(e => `<div class="receipt">${mug(e.by)}<p>${account(e)}</p></div>`);
-  page('locker','Autumn · ✓ got it','Everybody else', '<div class="table standings">' + rows + '</div>' +
+  page('locker',span(S.people.you.agenda, 3) + ' · ✓ got it','Everybody else', '<div class="table standings">' + rows + '</div>' +
     (list.length ? '<h3>Who kept their word</h3>' : '') + list.slice(0,3).join('') +
     (list.length > 3 ? '<details><summary>The rest</summary>' + list.slice(3).join('') + '</details>' : ''), 'Turn the light out');
 };

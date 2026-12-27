@@ -82,7 +82,7 @@ test('a summer with no champion goes on. School teaches a new hold and home heal
   assert.deepEqual(copy.people.you.lasting, { neck: 12 });
   act(S, { do: 'rest', k: 'school' });
   assert.ok(p.moves.includes('hammerlock'));
-  act(S, { do: 'keep', i: 0 });
+  act(S, { do: 'ok' });
   const top = S.card.bouts.at(-1);
   assert.ok(top.vacant && top.title && !S.champ);
   assert.deepEqual([top.a, top.b], S.line.slice(0, 2).map(l => l.id));

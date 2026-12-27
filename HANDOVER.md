@@ -2,9 +2,9 @@
 
 ## Where it is
 **Everything is on `claude/project-thread-zoc9u0`.** `codex/lamb` at `8f544f7` is merged into it, and Claude is finishing that job here.
-- **Finished** — `codex/road`. Card patch, fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`).
+- **Finished** — `codex/road`. Card patch, fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`).
 - **Half done** — Nothing.
-- **Not started** — Aims that last half the year, final checks. Sections 3–5 of `spec/7-next.md` await the owner's yes.
+- **Not started** — Final checks. Sections 3–5 of `spec/7-next.md` await the owner's yes.
 - **Next** — Follow `spec/7-next.md` in order. Nothing is merged into `main`: that waits for the owner.
 
 ## codex/road

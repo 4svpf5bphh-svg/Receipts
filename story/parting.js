@@ -1,4 +1,4 @@
-import { N, obj, fill, him } from './people.js';
+import { N, num, obj, fill, him } from './people.js';
 import { PART } from './moves.js';
 
 export function secret(q) {
@@ -8,11 +8,11 @@ export function secret(q) {
   if (q.k === 'page') return 'you’d run ' + obj(q.on) + ' down to the booker';
   const a = q.agenda, x = obj(a.who);
   return 'you meant to ' + ({
-    hold: 'keep the belt for four nights', belt: 'get a night with the belt', draw: 'go on last three times',
-    stars: 'put on ' + (a.n || 2) + ' four-star matches', steal: 'win a match you were told to lose',
+    hold: 'keep the belt for ' + num(a.n || 4) + ' nights', belt: 'get a night with the belt', draw: 'go on last ' + num(a.n || 3) + ' times',
+    stars: 'put on ' + num(a.n || 2) + ' four-star matches', steal: 'win a match you were told to lose',
     receipt: 'beat ' + x, maker: 'see ' + x + ' win the belt', shepherd: 'get ' + x + ' home in one piece',
-    stop: 'keep the belt off ' + x, company: 'do as you were told and finish on at least 60 Office',
-    money: 'finish clear of debt with $' + (a.n || 100), scout: 'give the scout a match worth ' + (a.n || 3.5) + ' stars'
+    stop: 'keep the belt off ' + x, company: 'do as you were told' + (a.once ? ', bar once,' : '') + ' and finish on at least 60 Office',
+    money: 'finish clear of debt with $' + (a.n || 100), scout: 'give the scout ' + (a.times > 1 ? num(a.times) + ' matches' : 'a match') + ' worth ' + (a.n || 3.5) + ' stars'
   })[a.k];
 }
 

@@ -14,6 +14,7 @@ import { billOffers, dueNow } from '../rules/debts.js';
 import { SCENES } from '../rules/scenes.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
 import { npcs, T } from '../rules/table.js';
+import { deal, got } from '../rules/agendas.js';
 import { SLOTS } from '../rules/moves.js';
 import { GOODS, LOTS, stock } from '../rules/shop.js';
 import { most } from '../rules/lots.js';
@@ -90,9 +91,10 @@ export const KINDS = {
 export function play(seed, kind, more = {}) {
   let q = seed * 7919 + 13;
   const r = () => ((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-  const K = KINDS[kind], random = kind === 'random';
+  const kindly = KINDS[kind], random = kind === 'random';
+  let K = kindly;
   const burden = more.burden || ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
-  const S = more.resume || newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
+  const S = more.resume || newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: more.aim ? deal({ rng: seed ^ 0x5bd1e995, show: 1 }, 'you', more.aim) : twoAgendas(seed)[0] });
   const trail = [];
   let asked = 0;
   for (let i = 0; S.stage !== 'end' || S.show < (more.shows || 6); i++) {
@@ -106,7 +108,19 @@ export function play(seed, kind, more = {}) {
   S.trail = trail;
   return S;
   function answer(S) {
-    const p = me(S);
+    const p = me(S), a = p.agenda, after = S.match && a.who === S.match.x;
+    // more.aim: this is the aim, both times, and this is what somebody would do about it.
+    K = !more.aim || got(S, 'you') && !['company', 'money', 'stop'].includes(a.k) ? kindly
+      : { ...kindly, honest: a.k === 'company' || kindly.honest, shoots: a.k === 'steal' || a.k === 'receipt' && after || a.k === 'stop' && after || kindly.shoots };
+    const saving = more.aim === 'money';
+    if (S.stage === 'aim' && S.aims && more.aim) {
+      S.aims[0] = deal(S, 'you', more.aim);
+      return { do: 'keep', i: 0 };
+    }
+    if (more.aim === 'maker' && after && S.stage === 'match' && S.match.title && S.champ !== a.who) {
+      const k = ['give', 'stay'].find((q) => S.match.phase === (q === 'give' ? 'cover' : 'under') && endings(S).some((o) => o.k === q));
+      if (k) return { do: 'last', k };
+    }
     if (S.stage === 'request') {
       const q=S.request;
       const k=q.to==='missed' ? 'visit' : ({pills:!boutOf(S,'you')?.title && !boutOf(S,'you')?.contract ? 'rewrite' : q.beat==='you' ? 'no':'change',ex:p.items.card?'card':'late',family:'late',business:'show',drink:'shift',parents:'drive'})[q.k];
@@ -124,9 +138,9 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'end') return { do: 'on' };
     if (S.stage === 'home') {
       const l = Object.keys(REST).filter((k) => !restOff(S, 'you', k));
-      return { do: 'rest', k: random || kind === 'idle' ? rnd(r, l) : p.cash < 30 ? 'docks' : p.burn > 40 && l.includes('home') ? 'home' : rnd(r, l) };
+      return { do: 'rest', k: random || kind === 'idle' ? rnd(r, l) : p.cash < 30 || saving ? 'docks' : p.burn > 40 && l.includes('home') ? 'home' : rnd(r, l) };
     }
-    if (S.stage === 'aim') return { do: 'keep', i: random ? Math.floor(r() * 2) : 0 };
+    if (S.stage === 'aim') return !S.aims ? { do: 'ok' } : { do: 'keep', i: random ? Math.floor(r() * 2) : 0 };
     if (S.stage === 'doctor') return p.cash >= T.pill.cost && r() < 0.5 ? { do: 'pill' } : r() < 0.7 ? { do: 'strap' } : { do: 'out' };
     if (S.stage === 'missed') return { do: 'pass', k: random ? rnd(r, ['who', 'ring', 'rest']) : 'rest' };
     if (S.stage === 'funeral') return { do: random ? rnd(r, ['go', 'stay']) : S.champ === 'you' ? 'stay' : 'go' };
@@ -134,7 +148,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'town') return { do: 'in' };
     if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : more.partner && S.asks.k.startsWith('turn') ? more.partner==='turn'?'yes':'no' : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
-      if (!random && kind !== 'idle') {
+      if (!random && kind !== 'idle' && !saving) {
         const extra = (more.buys || []).filter((it) => p.cash >= GOODS[it].price + 15 && !p.items[it] && !p[it]);
         for (const it of [...extra, ...['tape', 'robe', 'boots'].filter((k) => p.cash > GOODS[k].price + 45 && !p.items[k])]) if (stock(S).includes(it)) return { do: 'buy', item: it };
       } else if (random && r() < 0.15) {
@@ -142,7 +156,7 @@ export function play(seed, kind, more = {}) {
         if (p.cash >= GOODS[it].price && !p.items[it] && !p[it]) return { do: 'buy', item: it };
       }
       // An envelope for Mrs Lamb, once a night. Everybody but the one who does nothing.
-      if (S.lot && interested(S, 'you', S.lot.who) && kind !== 'idle' && !more.skint && !(more.not || []).includes(S.lot.k) && asked !== S.show) {
+      if (S.lot && interested(S, 'you', S.lot.who) && kind !== 'idle' && !more.skint && !saving && !(more.not || []).includes(S.lot.k) && asked !== S.show) {
         asked = S.show;
         const due = S.bills.filter((b) => b.due <= S.show + 1).reduce((n, b) => n + b.n, 0), max = random ? most(S, 'you') : most(S, 'you') - due / 2 - 10;
         const n = Math.min(Math.round(random ? S.lot.min + r() * 40 : LOTS[S.lot.k].worth * price(S) * (more.keen || 1) * (0.85 + r() * 0.6)), Math.floor(max));
@@ -230,7 +244,7 @@ export function play(seed, kind, more = {}) {
     }
     if (S.stage === 'night') {
       const n = S.night;
-      if (n.step === 'where') return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= T.cost[k] && !(p.dog && k === 'motel'))) : p.cash < 25 || p.dog || p.items.blanket ? (p.dog && p.burn > 60 && p.cash > 20 ? 'bar' : 'car') : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
+      if (n.step === 'where') return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= T.cost[k] && !(p.dog && k === 'motel'))) : p.cash < 25 || saving && p.body > 45 && p.burn < 60 || p.dog || p.items.blanket ? (p.dog && p.burn > 60 && p.cash > 20 ? 'bar' : 'car') : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
       if (n.step === 'ride') return { do: 'ride', who: more.partner === 'neglect' && S.trips?.at(-1)?.x === n.rides[0] ? n.rides[1] || 'alone' : random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
       if (n.step === 'scene') return { do: 'scene', i: rnd(r, SCENES[n.scene].choices.map((_, i) => i).filter((i) => !road(S, SCENES[n.scene].choices[i]))) };
       return { do: 'ok' };

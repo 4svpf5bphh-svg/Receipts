@@ -1,8 +1,25 @@
 // Years that were saved before a rule changed, put right as they're opened. Each of these can go once nobody could have one.
 import { stripes } from './guest.js';
 import { boutOf, rival, tagNight } from './booker.js';
+import { firstOf, seats, tourOf } from './table.js';
 
+// An aim used to last for a tour. One that's under way keeps its number, and runs to the end of the half.
+function lengthen(S) {
+  if (S.year || seats(S).every((id) => S.people[id].agenda?.from)) return;
+  const from = firstOf(S.show), early = tourOf(S.show) % 2, boxes = (S.trips || []).flatMap((t) => t.box);
+  const longer = (a) => ({ ...a, from, ...(a.k === 'company' && early ? { once: 1 } : {}) });
+  for (const id of seats(S)) {
+    const p = S.people[id], was = JSON.stringify(p.agenda);
+    p.agenda = longer(p.agenda);
+    for (const q of boxes) if (q.k === 'aim' && q.who === id && q.date >= from && JSON.stringify(q.agenda) === was) q.agenda = { ...p.agenda };
+    if (tourOf(S.show) === 3) p.half = p.before || 0;
+  }
+  if (S.aims) S.aims = S.aims.map(longer);
+  if (['home', 'aim'].includes(S.stage)) S.dealt = S.show;
+  if (S.stage === 'end' && early && S.goals) delete S.goals[tourOf(S.show) - 1];
+}
 export function mend(S) {
+  lengthen(S);
   const m = S.match;
   const inRing = S.stage === 'match' || S.returning?.to === 'match';
   if (S.show === 20 && S.card?.mine === 'barn' && !inRing && !S.results.some(r => r.show === 20))

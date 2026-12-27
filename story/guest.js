@@ -1,6 +1,7 @@
 import { favour, receipt } from '../rules/state.js';
 import { keepsCount, top } from '../rules/guest.js';
 import { aimSeen } from './start.js';
+import { since } from '../rules/agendas.js';
 import { N, obj, v, turn } from './people.js';
 
 export function sheet(S) {
@@ -17,7 +18,7 @@ export function sheet(S) {
       (receipt(S, id, ref) ? ' Owes an apology.' : '') + (favour(S, ref, id) ? ' Owes a favour.' : '') + (favour(S, id, ref) ? ' Is owed a favour.' : ''));
   }
   const word = S.inside?.[ref];
-  if (word?.show >= 19) out.push(N(word.by) + ' said this. ' + aimSeen(ref, word.agenda));
+  if (word?.show >= since(S, ref)) out.push(N(word.by) + ' said this. ' + aimSeen(ref, word.agenda));
   if (g.heard) out.push(`Word is ${obj(ref)} has promised to help ${obj(g.heard)}.`);
   if (g.promises.includes('you')) out.push(`A promise to help you. ${Math.round(keepsCount(S, 'you') * 100)}% it holds.`);
   return out;

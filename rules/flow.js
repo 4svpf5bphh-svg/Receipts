@@ -275,11 +275,13 @@ export function act(S, a, id = PLAYER) {
     case 'home.rest':
       if (restOff(S, id, a.k)) throw new Error('Not that one');
       rest(S, id, a.k);
-      S.aims = aims(S, id);
+      S.aims = S.dealt === S.show ? aims(S, id) : null;
       S.stage = 'aim';
       break;
     case 'aim.keep':
-      me(S).agenda = S.aims[a.i];
+    case 'aim.ok':
+      if ((a.do === 'keep') !== !!S.aims) throw new Error('Not in the middle of one');
+      if (S.aims) me(S).agenda = S.aims[a.i];
       S.aims = null;
       open(S);
       S.carReturn = S.stage;

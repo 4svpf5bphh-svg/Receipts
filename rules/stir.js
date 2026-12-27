@@ -4,6 +4,7 @@ import { chance, clamp, roll } from './dice.js';
 import { npcs, SHOWS, STIR, tourOf } from './table.js';
 import { accuse, change, grudge, log, oweFavour, receipt, tonight, warm } from './state.js';
 import { met } from './booker.js';
+import { since } from './agendas.js';
 import { TEMPER } from '../seats/temper.js';
 
 // Something you've been told that somebody else would want to know. `by` is doing it, and it's being done to `on`.
@@ -13,8 +14,8 @@ export function learn(S, id, r, from, fact = true) {
   S.known = (S.known || []).filter((q) => !(q.to === id && q.by === r.who && q.on === on));
   S.known.push({ to: id, by: r.who, on, k: r.k === 'agenda' ? 'aim' : r.k, from, fact, show: S.show });
 }
-const fresh = (S, q) => (q.k === 'shoot' ? q.show === S.show : q.k === 'aim' ? tourOf(q.show) === tourOf(S.show) : S.show - q.show <= 3);
-export const known = (S, id, x) => (S.known || []).findLast((q) => q.to === id && q.on === x && fresh(S, q) && S.people[q.by] && !S.people[q.by].out);
+const fresh = (S, q) => (q.k === 'shoot' ? q.show === S.show : q.k === 'aim' ? q.show >= since(S, q.by) : S.show - q.show <= 3);
+export const known = (S, id, x) => (S.known || []).findLast((q) => q.to === id && q.on === x && S.people[q.by] && !S.people[q.by].out && fresh(S, q));
 
 // Whose name comes up. One at a time: something you know, or else whoever's most in your way.
 export function about(S, id, x) {
