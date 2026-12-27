@@ -10,7 +10,10 @@ export const view = { page: null, who: null, group: null, seen: 0 };
 export const home = () => Object.assign(view, { page: null, who: null, group: null });
 const order = ['over', 'office', 'word', 'body', 'burn', 'cash'];
 // Which list of music goes with it. Everything else is the locker room's.
-const LIST = { match: 'ring', royal: 'ring', shirt: 'ring', receipt: 'ring', night: 'road', car: 'road', parting: 'road', town: 'road', doctor: 'road', missed: 'road', home: 'road', eve: 'road' };
+const LIST = { match: 'ring', royal: 'ring', shirt: 'ring', receipt: 'ring', night: 'road', car: 'road', parting: 'road', town: 'road', doctor: 'road', missed: 'road', home: 'road', eve: 'road', homecoming: 'road', memories: 'road', accounts: 'road' };
+// New Year's Eve has its own, from the bell until you've had your answer from the big company. Only the winner hears it after that.
+const LAST = ['match', 'shirt', 'royal', 'receipt', 'after', 'midnight', 'year', 'offer', 'answer'], WON = ['memories', 'accounts', 'end'];
+const list = (S) => (S.show === SHOWS.length && (LAST.includes(S.stage) || (S.year?.winner === 'you' && WON.includes(S.stage))) ? 'finale' : LIST[S.stage] || 'locker');
 let told = null;
 export function top(S) {
   if (!S) return ($('#top').innerHTML = '');
@@ -22,9 +25,9 @@ export function top(S) {
 }
 export function go() {
   const S = G.S;
-  // Nothing plays over the telephone.
-  snd.hold(!S.said && ['notice', 'request'].includes(S.stage));
-  snd.tune(LIST[S.stage] || 'locker');
+  // Nothing plays over the telephone, or a funeral.
+  snd.hold(!S.said && ['notice', 'request', 'funeral'].includes(S.stage));
+  snd.tune(list(S));
   season(SHOWS[S.show - 1].snow ? 1 : tourOf(S.show));
   crown(S.champ);
   top(S);

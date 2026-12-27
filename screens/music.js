@@ -4,9 +4,10 @@
 // An iPhone also ignores the volume that a page asks for, so how loud each one is has been set in the file.
 export const LISTS = {
   title: ['ring-warriors'],
-  locker: ['road-to-glory'],
+  locker: ['late-night-locker', 'backstage-blues'],
   ring: ['road-to-glory'],
-  road: ['road-to-glory']
+  road: ['desert-highway', 'road-to-glory'],
+  finale: ['last-night']
 };
 // Where each track had got to, and which one each list is on.
 const files = {}, left = {}, turn = {};

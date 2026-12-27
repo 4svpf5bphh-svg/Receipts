@@ -4,7 +4,7 @@
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
 - **Finished** — Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started** — New music: two tracks for the locker room, one for the road. Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
+- **Not started** — Sounds for booing, a slam, a real punch, a car door and rain. `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Next** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
 ## Checks after one shop and longer aims
@@ -169,7 +169,7 @@ July uses the spring versions and the calm night rain. No new pictures. Start wi
 - In town — `town`, `diner`, `alley`, `stagedoor`.
 
 ## Music
-`LISTS` in `screens/music.js` has four lists: `title`, `locker`, `ring` and `road`. `LIST` in `screens/play.js` says which stage uses which, and anything not named there is the locker room's. A list goes round its tracks, one after the other. A track picks up where it left off when you come back to it, and one that's in two lists doesn't stop between them. To add one, put it in `art/music` and write its name in a list.
+`LISTS` in `screens/music.js` has five lists: `title`, `locker`, `ring`, `road` and `finale`. `LIST` in `screens/play.js` says which stage uses which, and anything not named there is the locker room's. The finale is only for New Year's Eve, from the bell, and only the winner of the year hears it on the last pages. A list goes round its tracks, one after the other. A track picks up where it left off when you come back to it, and one that's in two lists doesn't stop between them. To add one, put it in `art/music` and write its name in a list.
 
 Under the music, the only noise from the browser is the crowd at ringside. Rain and engines made there are only hiss.
 
