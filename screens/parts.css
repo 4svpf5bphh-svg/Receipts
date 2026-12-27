@@ -98,3 +98,13 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .stripes{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700}
 .stripes .mug{border:0;height:44px;width:38px;box-shadow:0 0 0 1px #241c17}
 .stripes .mug:after{content:'';position:absolute;bottom:0;width:100%;height:10px;background:repeating-linear-gradient(90deg,#211e19 0 5px,#eee 5px 10px)}
+
+.dates {display:grid; gap:6px}
+.dates>div {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px}
+.dates button {min-height:44px; padding:2px; font-size:12px; color:inherit; background:#ffffff15; border:1px solid #ffffff38}
+.dates b {display:block; font-size:14px}
+.dates .mine {background:#e7b968; color:#201810}
+.dates [aria-pressed=true] {outline:2px solid currentColor; outline-offset:-4px}
+.change {width:100%; font-variant-numeric:tabular-nums; text-align:right}
+.change th:first-child {text-align:left}
+.change td,.change th {padding:4px; border-bottom:1px solid #ffffff30}

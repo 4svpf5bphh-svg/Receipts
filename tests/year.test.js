@@ -71,7 +71,7 @@ test('the offer is a choice, and neither answer changes the year. Each page can 
       pages.add(S.stage);
       S = act(JSON.parse(JSON.stringify(S)), { do: 'ok' });
     }
-    assert.deepEqual([...pages], ['answer', 'homecoming', 'accounts']);
+    assert.deepEqual([...pages], ['answer', 'homecoming', 'memories', 'accounts']);
     assert.equal(S.year.choice, choice);
     assert.equal(S.year.winner, at.year.winner);
     assert.equal(level(S), level(at));

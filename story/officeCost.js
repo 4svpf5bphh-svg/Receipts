@@ -4,6 +4,7 @@ import { N, obj } from './people.js';
 
 export function notice(S, b) {
   if (!b.title) return '';
+  if (b.tickets) return '“I don’t have to like you,” says the booker. “They’ve bought the tickets.”';
   if (b.enforcer) return 'Sent by the office. ' + N(b.b) + ' to win.';
   if (b.noDQ) return 'Return match. No disqualification.';
   if (S.show < YEAR && S.champ === 'you' && b.lose === 'you' && eligible(S, 'you'))

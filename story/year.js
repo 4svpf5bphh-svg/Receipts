@@ -15,7 +15,7 @@ export const holder = S => S.champ === 'you' ? 'You’ve got the belt' : S.champ
 export function verdict(S) {
   const table = scores(S), [x, y] = order(S), tied = table[x].nights === table[y].nights;
   return (x === 'you' ? 'You won the year.' : x === 'apollo' ? 'Apollo won the year from three hundred miles away.' : N(x) + ' won the year.') +
-    (tied ? x === S.champ ? ' Level on nights. The belt at midnight settles it.' : ' Level on nights. Of those tied, the last to hold it wins.' : '');
+    (tied ? x === S.champ ? ' Level on nights. The belt at midnight settles it.' : ' Level on nights. Of those tied, ' + (x === 'you' ? 'you were' : obj(x) + ' was') + ' the last to hold it.' : '');
 }
 
 export const notebook = `${BIG.short}’s notebook`;

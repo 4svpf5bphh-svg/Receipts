@@ -7,6 +7,11 @@ import { aim, BURDENS, TOWNS } from '../story/start.js';
 import { starText } from '../story/after.js';
 import { back, btn, draw, esc, place } from './ui.js';
 
+const aims = ['steal','receipt','maker','company','money','scout','stop','stars'];
+function ticks(rows) {
+  const done = new Set(rows.flatMap(r => Object.values(r.goals || [r]).filter(a => a.got).map(a => a.aim.k)));
+  return '<p class="small">' + aims.map(k => (done.has(k) ? '✓ ' : '○ ') + aim({k})[0]).join(' · ') + '</p>';
+}
 function line(r) {
   const { best, choice, offer } = r;
   const deal = choice ? (choice === 'sign' ? 'You signed' : 'You stayed') : offer ? 'Offered to ' + obj(offer) : 'No offer';
@@ -14,12 +19,13 @@ function line(r) {
   const [goal, what] = aim(r.aim);
   return `<div class="goal${r.winner === 'you' ? ' yes' : ''}"><b>${N(r.winner)} won with ${r.nights}. You had ${r.mine} night${r.mine === 1 ? '' : 's'}.</b>
     <p>${esc(BURDENS[r.burden][0])} · ${esc(goal)}. ${esc(what)} ${r.got ? 'Yes' : 'No'}.</p>
-    <p>${BIG.short} · ${deal}.</p><p class="small">${bout}</p></div>`;
+    <p>${BIG.short} · ${deal}.</p><p class="small">${bout}</p>${r.memories?.length ? '<details><summary>The year you had</summary>' +
+      r.memories.map(m => '<p>' + esc(m.text) + '</p>').join('') + '</details>' : ''}</div>`;
 }
 function book() {
   try {
     const rows = years(), best = rows.slice().sort((a,b) => b.nights - a.nights)[0];
-    return best ? '<p>' + wall(best.nights, best.winner) + '</p>' + rows.map(line).join('') : '';
+    return best ? '<p>' + wall(best.nights, best.winner) + '</p>' + ticks(rows) + rows.map(line).join('') : '';
   } catch { return ''; }
 }
 export const past = () => book() ? btn('past', 'Past years', '', 'alt') : '';

@@ -1,4 +1,5 @@
 // How the tour went, and the same thing in plain words, to paste to somebody.
+import { memories } from './memories.js';
 import { royalResult } from './royal.js';
 import { firstOf, scores, SHOWS, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { got, nightsNow } from '../rules/agendas.js';
@@ -44,6 +45,7 @@ export function yearText(S) {
   const { h, text } = lines(S);
   return [`RECEIPTS: the race for the belt. ${HERE.full}, the whole year`, wrestler(S),
     `${YEAR_LEVEL[level(S)][0]}. ${verdict(S)} At midnight: ${holder(S)}.`, nightsOf(S), `Autumn’s aim. ${goal(S)}`,
+    '', 'The year you had', ...memories(S).map(m => m.text),
     ...TOURS.flatMap((name, i) => ['', cap(name), ...paper(S, i * TOUR + 1)]), ...started(S), '',
     `${notebook}: ${h}.`, ...text, offerLine(S), ...(S.year.choice ? [CHOICE[S.year.choice][0] + '.'] : []), '', ...numbers(S)].join('\n');
 }

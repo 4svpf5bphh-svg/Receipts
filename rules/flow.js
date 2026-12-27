@@ -1,3 +1,4 @@
+import { saveAim } from './history.js';
 import { collect } from './chase.js';
 import { calls, pickSide } from './guest.js';
 import { close, turnPage } from './year.js';
@@ -68,6 +69,7 @@ function afterwards(S) {
 }
 function bills(S) {
   S.stage = me(S).terms?.funeral ? 'funeral' : dueNow(S) ? 'bill' : SHOWS[S.show - 1].big ? 'end' : 'night';
+  if (S.stage === 'end') saveAim(S, PLAYER);
   if (S.stage === 'end' && S.show === YEAR) close(S);
   else if (S.stage === 'end') leave(S);
   if (S.stage === 'night') openNight(S);
@@ -266,6 +268,7 @@ export function act(S, a, id = 'you') {
       break;
     case 'end.on': {
       if (!more(S)) throw new Error('That tour isn’t built yet');
+      saveAim(S, id);
       const was = { ...me(S) };
       nextTour(S);
       S.delta = Object.fromEntries(['over', 'office', 'word', 'body', 'burn'].map((k) => [k, me(S)[k] - was[k]]).filter(([, d]) => d));

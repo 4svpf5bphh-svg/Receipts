@@ -3,6 +3,8 @@ import { chance, clamp, roll } from './dice.js';
 import { barred } from './dirt.js';
 import { stripes } from './guest.js';
 import { enemy } from './quit.js';
+import { clinched } from './year.js';
+import { YEAR } from './table.js';
 import { nextDefence } from './office.js';
 import { field } from './chase.js';
 import { obstacle } from './line.js';
@@ -84,10 +86,12 @@ export function book(S) {
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);
   // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
-  const defence = nextDefence(S, free);
+  const winner = S.show === YEAR && clinched(S, 1);
+  const tickets = winner && free.includes(winner) && !barred(S, winner) && winner !== S.champ ? winner : null;
+  const defence = !tickets && nextDefence(S, free);
   const requested = tonight(S);
   const conflict = defence && requested && [requested.a, requested.b].some(x => x === S.champ || x === defence.id);
-  const set = conflict || S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
+  const set = tickets || conflict || S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
   const line = S.line.filter((l) => free.includes(l.id) && !barred(S, l.id) && !(q && !forBelt && q.includes(l.id)));
   if (S.finalist) line.sort((a, b) => Number(b.id === S.finalist) - Number(a.id === S.finalist));
   let top;
@@ -95,11 +99,11 @@ export function book(S) {
   if (vacant) {
     // If the last champion promised somebody a shot, and then couldn't get here, they still get one.
     const word = !S.finalist && S.lost?.show === S.show ? line.filter((l) => S.people[l.id].marks.said === S.lost.who) : [];
-    top = [...new Set([...word, ...line])].slice(0, 2).map((l) => l.id);
+    top = [...new Set([S.finalist, ...word.map(l => l.id), tickets, ...line.map(l => l.id)].filter(x => line.some(l => l.id === x)))].slice(0, 2);
   }
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
-    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (defence && line.find(l => l.id === defence.id)) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
+    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || line.find(l => l.id === tickets) || (defence && line.find(l => l.id === defence.id)) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
   // A title match at Kettle Point needs the closest challengers left in the race.
@@ -172,8 +176,17 @@ export function book(S) {
   if (free.includes('you')) pairUp('you');
   while (free.length) pairUp(free.slice().sort((a, b) => points[b] - points[a])[0]);
   pairs.sort((p, q) => points[p[0]] + points[p[1]] - points[q[0]] - points[q[1]]);
+  if (tickets && !top.includes(tickets)) {
+    const index = pairs.findIndex(pair => pair.includes(tickets));
+    if (index >= 0) pairs.push(...pairs.splice(index, 1));
+    else if (S.off === tickets && pairs.length) {
+      S.off = pairs.at(-1)[1];
+      pairs.at(-1)[1] = tickets;
+    }
+  }
   for (const [a, b] of pairs) bouts.push({ a, b, win: S.show === 1 && a === 'you' ? b : winnerOf(S, a, b) });
   const main = { a: champ, b: rival, win, title, vacant };
+  if (tickets && top.includes(tickets)) main.tickets = tickets;
   if (defence?.id === rival) {
     if (defence.noDQ) main.noDQ = true;
     else Object.assign(main, { win: rival, enforcer: true, contract: true });

@@ -171,9 +171,11 @@ From show 19 your page shows the scout’s four tests.
 
 Three ticks can get you the only contract. Somebody still here with more ticks gets it first. If you’re level for it, it’s yours. Sign or stay. Neither changes the winner.
 
-You find out how it went at home. A loss stands, even if there’s nothing owing. Then come the promises and lies the year can account for, and the others’ last aims.
+If nobody can catch the leader before Halloway, they’re in the main event if fit. A promised shot and the place won at Kettle Point come first. Then the leader goes on just before the main event.
 
-Past years are on the title page. The phone keeps the last thirty separately from the year you’re playing. Starting another leaves them alone.
+Tap a square above the table for the town and result. Home shows the aims recorded at each tour’s end. A loss stands, even if there’s nothing owing. Then come the year you had, everybody else’s aims and promises, and your January numbers beside the ones you finished with. Copy this year includes the things you’ll remember.
+
+Past years are on the title page. The phone keeps the last thirty separately from the year you’re playing. Starting another leaves them alone. The book shows the record, ticks off aims from saved years and keeps your memories. Older years may have only the autumn aim.
 
 ## Between tours
 - Seven weeks before spring, fifteen before summer and seventeen before autumn. Choose one thing to do. You can go home, work on the docks, go back to the ring school, or be in an advert. What each would do to you is on the button.

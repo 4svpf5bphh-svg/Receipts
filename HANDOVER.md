@@ -1,12 +1,18 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–3 implemented. UI seed 1 and the focused poster, standings and record tests passed.
-- **Half done** — Part one regression and balance checks.
-- **Not started** — Sections 4–9 on this branch.
-- **Next** — The ending, book of years and midnight booking. Run all part one checks before starting the road.
+- **Finished** — Sections 0–4 implemented. Seed 1 browser and focused year, strip and past book tests passed. Read five endings.
+- **Half done** — Part one checks. Recheck all tests, 390 × 844 pages, seeds 3 and 2, old saves and the 400-year chase.
+- **Not started** — Parts two and three.
+- **Next** — Finish the checks at the foot of the plan before starting section 5. The patched save source is 6329497.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
+
+## Road checks
+
+Use node tools/pages.js for the 390 × 844 DOM checks and node tools/endings.js 100 to print five endings. Read idle seeds 3, 9, 12, 25 and climber 14. Of 37 decided and present winners, 28 went on last. The test checks exceptions. The last two pages are memories and accounts before end. Aim snapshots live in goals. Old saves can omit them. For saves, extract package.json, rules, seats, story, tools and solo from 6329497 to a separate folder and run node tools/saves.js on it.
+
+Combined chair and fighting trial won 243 of 400 after tuning. All four trials are within the requested gaps. These were development figures before later booking changes. No new art. A picture of the old record on the office wall would help.
 
 ## Crossing the booker
 
