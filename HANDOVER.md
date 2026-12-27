@@ -1,11 +1,12 @@
 # Handover
 
-**27 December 2026.** All 24 shows play through to midnight on `codex/chase`. The starting point was `codex/autumn` at `fcc19aa`. The full brief is in `spec/4-chase.md` at `1d1b464`. Start with `spec/1-rules.md`.
+## codex/road
+- **Finished** — Patch and section 0. Card opening and move previews extracted.
+- **Half done** — None.
+- **Not started** — Sections 1–9.
+- **Next** — Start receipts in spec/5-plan.md.
 
-- **Finished** — All seven sections, the second set of measurements and the checks below.
-- **Half done** — Nothing.
-- **Not started** — Nothing left in the brief.
-- **Next** — Review `codex/chase` against `codex/autumn`. Keep the old yard until the last saved barn fight is over.
+Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.

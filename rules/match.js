@@ -4,7 +4,7 @@ import { quit } from './quit.js';
 import { collect } from './chase.js';
 import { scramble, scrap } from './scrap.js';
 import { chance, clamp, pick, weighted } from './dice.js';
-import { BASICS, first, MOVES, SLOTS } from './moves.js';
+import { BASICS, first, MOVES } from './moves.js';
 import { nextOpening, told } from './openings.js';
 import { MOMENTS } from './moments.js';
 import { endings, fightOdds } from './endings.js';
@@ -17,7 +17,7 @@ import { blind, corner, pair, pickMate, square } from './tag.js';
 import { COLLAR, ROPE, SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
-  accuse, careless, change, even, grudge, injure, isHurt, log, me, numb, promised, receipt, warm, wrestleHurt
+  accuse, careless, change, even, grudge, injure, log, me, promised, receipt, warm, wrestleHurt
 } from './state.js';
 import { boutOf, kindOf, rival } from './booker.js';
 import { callers } from './callers.js';
@@ -71,37 +71,8 @@ export function ring(S, id) {
 export function add(S, k, more = {}) {
   S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
-// How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
-function danger(S, mv) {
-  const id = 'you', p = S.people[id], hurt = p.strapped !== S.show && !!mv.part && isHurt(S, id, mv.part);
-  const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * (p.burn > 65 ? 1.4 : 1) * (S.match?.clean ? 0.5 : 1);
-  return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + T.lasting.risk * (p.treated === mv.part ? 0.5 : 1)) : risk, less: hurt && (p.lasting?.[mv.part] || !p.pilled && !numb(S, id)) ? T.lasting.less : 1 };
-}
-// The better a crowd knows you, the more it takes to get them on their feet.
-export const known = (S) => T.loud * (1 - Math.max(0, me(S).over - 45) / T.known);
-const dirt = (S, pop, liked) => pop * (me(S).side === 'heel' ? 1.3 : liked ? 0.8 : 0.4);
-// What a move would do for you tonight, before you choose it. The screen shows all of this.
-export function preview(S, id) {
-  const mv = MOVES[id], p = me(S);
-  const seen = T.seen[Math.min(2, p.used[id] || 0)];
-  const liked = mv.style === S.card.style;
-  const again = S.match?.used.includes(id) ? 0.5 : 1;
-  let pop = mv.pop * seen * again * (liked ? T.taste : 1);
-  if (mv.style === 'dirty') pop = dirt(S, pop, liked);
-  const { hurt, risk, less } = danger(S, mv);
-  return { pop: Math.round(pop * less), risk, liked, seen: seen < 1, hurt, part: mv.part };
-}
-// What you've got for tonight: out of everything you know, whatever this crowd would like best. Your finisher's always the one you chose.
-export function kit(S) {
-  const p = me(S), all = [...new Set([...p.moves, ...BASICS])], used = [...(S.match?.used || []), ...(S.match?.offered || [])];
-  const worth = (id) => preview(S, id).pop * (1 - preview(S, id).risk * 1.8);
-  const best = (slot) => {
-    const own = all.filter((id) => MOVES[id].slot === slot), fresh = own.filter((id) => !used.includes(id));
-    return (fresh.length ? fresh : own).sort((a, b) => worth(b) - worth(a))[0];
-  };
-  const open = S.match?.phase === 'two' && S.match.open;
-  return { ...Object.fromEntries(SLOTS.slice(0, 3).map((k) => [k, best(k)])), ...(open ? { [MOVES[open].slot]: open } : {}), fin: p.slots.fin };
-}
+import { danger, dirt, kit, known, preview } from './kit.js';
+export { kit, known, preview };
 // The second half, and what's in front of you.
 function opening(S, up) {
   if (S.match.kind === 'anywhere') return market(S, S.match.id);

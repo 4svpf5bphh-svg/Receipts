@@ -1,13 +1,10 @@
-// One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
-import { barred } from './dirt.js';
 import { calls, pickSide } from './guest.js';
-import { stale } from './chase.js';
 import { close, turnPage } from './year.js';
 import { leave, recruit } from './apollo.js';
 import { PLAYER, seats, SHOWS, T, YEAR } from './table.js';
-import { change, fit, log, me, newYear } from './state.js';
+import { change, me, newYear } from './state.js';
 import { book, boutOf, makeLine, place, rival } from './booker.js';
-import { plan, politics } from '../seats/mind.js';
+import { plan } from '../seats/mind.js';
 import { endings, last, round, startMatch } from './match.js';
 import { simulate } from './result.js';
 import { offers, talk } from './talk.js';
@@ -15,13 +12,14 @@ import { booker, buy, mic, pill, referee, swap } from './backstage.js';
 import { approach, replies, reply } from './approach.js';
 import { plead, session } from './court.js';
 import { aims, more, nextTour, rest, restOff, somebodyTurns, turnNow } from './tours.js';
-import { tip } from './later.js';
-import { coach, openEnvelopes, openTin, photo, rehome, seal, spendThings, walkies, wound } from './lots.js';
+import { coach, openEnvelopes, photo, rehome, seal, walkies, wound } from './lots.js';
 import { cameOf } from './stir.js';
-import { doctorAt, dueNow, firstBills, funeral, payBill, settleUp } from './debts.js';
+import { dueNow, firstBills, funeral, payBill, settleUp } from './debts.js';
 import { royal, royalTonight, silentRoyal, startRoyal } from './royal.js';
 import { missed } from './missed.js';
 import { morning, openNight, ride, scene, sleep, wages } from './night.js';
+import { open, strip } from './card.js';
+export { strip };
 
 export const newGame = (setup) => {
   const S = newYear(setup);
@@ -29,47 +27,6 @@ export const newGame = (setup) => {
   open(S);
   return S;
 };
-// The start of a show: the booker makes the card, and everybody makes their minds up.
-function open(S) {
-  S.royal = null;
-  if (S.vows) S.vows = S.vows.filter(v => !v.asked || v.show >= S.show);
-  S.kept = {};
-  S.did = {};
-  S.heard = null;
-  S.mic = null;
-  S.promises = S.promises.filter((p) => p.show >= S.show);
-  // A champion who can't get there, or can't stand up, isn't the champion.
-  if (S.champ && (!fit(S, S.champ) || barred(S, S.champ))) strip(S);
-  if (S.champ && S.run) change(S, S.champ, 'office', -stale(S));
-  if (S.finalist && barred(S, S.finalist)) {
-    S.withdrawn = S.finalist;
-    S.finalist = null;
-  }
-  book(S);
-  spendThings(S);
-  plan(S);
-  politics(S);
-  recruit(S, PLAYER);
-  tip(S);
-  openTin(S);
-  const p = me(S);
-  S.time = p.terms?.late === S.show ? 1 : Math.max(1, T.things - (p.crew ? T.crew : 0));
-  if (boutOf(S, 'you')) {
-    S.asks = approach(S, 'you');
-    S.stage = p.body < doctorAt(S, 'you') ? 'doctor' : 'town';
-  } else {
-    S.asks = null;
-    S.stage = 'missed';
-  }
-}
-export function strip(S) {
-  const was = S.champ;
-  log(S, { k: 'stripped', who: was });
-  S.lost = { who: was, show: S.show, report: !!barred(S, was) };
-  S.champ = null;
-  S.run = 0;
-  change(S, was, 'office', -8);
-}
 function bell(S, id) {
   if (S.card.guest && boutOf(S, id).title) {
     for (const b of S.card.bouts.slice(0, -1)) {
