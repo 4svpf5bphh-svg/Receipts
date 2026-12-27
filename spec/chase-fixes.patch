@@ -11,8 +11,67 @@ index fe6ef9f..684cc49 100644
      (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
      btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` : '', S.time ? 'alt' : ''), {
      who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })
+diff --git a/screens/copied.js b/screens/copied.js
+new file mode 100644
+index 0000000..e0e9bf1
+--- /dev/null
++++ b/screens/copied.js
+@@ -0,0 +1,15 @@
++// Putting the results somewhere that you can paste them from.
++import { $ } from './ui.js';
++
++export const pasted = '<div id="copied"></div>';
++export async function copy(text) {
++  const box = $('#copied');
++  try {
++    await navigator.clipboard.writeText(text);
++    box.innerHTML = '<p class="lab">Copied.</p>';
++  } catch {
++    box.innerHTML = '<p class="dim">Hold your finger on this, and copy it.</p><textarea readonly></textarea>';
++    $('#copied textarea').value = text;
++  }
++  box.scrollIntoView({ block: 'end' });
++}
+diff --git a/screens/end.js b/screens/end.js
+index 98ab324..06af592 100644
+--- a/screens/end.js
++++ b/screens/end.js
+@@ -10,9 +10,10 @@ import { GONE } from '../story/debts.js';
+ import { mischief } from '../story/stir.js';
+ import { cap } from '../story/people.js';
+ import { aim, aimSeen } from '../story/start.js';
+-import { $, btn, draw, mug, place, ps, snd } from './ui.js';
++import { btn, draw, mug, place, ps, snd } from './ui.js';
+ import { did, stages } from './play.js';
+ import { race } from './rooms.js';
++import { copy, pasted } from './copied.js';
+ import { title } from './start.js';
+ 
+ stages.end = (S) => {
+@@ -30,19 +31,9 @@ stages.end = (S) => {
+     `<div><p class="lab">What they were all really up to</p><div class="table">${cast.map((x) => `<p>${mug(x, 'tiny')}<span>${cap(aimSeen(x, table[x].agenda))}</span><em>${got(S, x) ? 'Got it' : 'No'}</em></p>`).join('')}</div></div>` +
+     `<div><p class="lab">What went on behind your back</p>${secrets.length ? `<div class="table">${secrets.map(([x, t]) => `<p>${mug(x, 'tiny')}<span>${t}</span><em></em></p>`).join('')}</div>` : '<p>Nothing. It was all done to your face.</p>'}</div>` +
+     (mine.length ? `<div><p class="lab">What you started</p><div class="table">${mine.map(([x, t]) => `<p>${mug(x, 'tiny')}<span>${t}</span><em></em></p>`).join('')}</div></div>` : '') +
+-    (more(S) ? btn('on', ...ON[tour]) : '') + btn('copy', 'Copy this tour', 'To paste in the project', more(S) ? 'alt' : '') + btn('done', 'Title page', '', 'alt') + '<div id="copied"></div>', {
++    (more(S) ? btn('on', ...ON[tour]) : '') + btn('copy', 'Copy this tour', 'To paste in the project', more(S) ? 'alt' : '') + btn('done', 'Title page', '', 'alt') + pasted, {
+     done: title,
+     on: () => did({ do: 'on' }),
+-    copy: async () => {
+-      const text = copyText(S);
+-      try {
+-        await navigator.clipboard.writeText(text);
+-        $('#copied').innerHTML = '<p class="lab">Copied.</p>';
+-      } catch {
+-        $('#copied').innerHTML = '<p class="dim">Hold your finger on this, and copy it.</p><textarea readonly></textarea>';
+-        $('#copied textarea').value = text;
+-      }
+-      $('#copied').scrollIntoView({ block: 'end' });
+-    }
++    copy: () => copy(copyText(S))
+   }, 'full');
+ };
 diff --git a/screens/parts.css b/screens/parts.css
-index c67bbb5..9050767 100644
+index c67bbb5..234b869 100644
 --- a/screens/parts.css
 +++ b/screens/parts.css
 @@ -44,7 +44,7 @@
@@ -24,11 +83,46 @@ index c67bbb5..9050767 100644
  .spots button{text-align:center;font:18px/1.05 var(--g);min-height:48px;color:var(--bone);padding:4px 2px}.spots button+button{border-left:1px solid var(--line)}
  .spots .hot{color:var(--lamp)}
  .pips{display:inline-flex;gap:5px;vertical-align:1px}.pips i{width:11px;height:11px;border:2px solid var(--lamp)}.pips i.on{background:var(--lamp)}
-@@ -97,4 +97,3 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
+@@ -91,10 +91,10 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
+ .tags details p{margin-bottom:5px}
+ .trio{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:5px}
+ .trio .mug{margin:auto;color:var(--bone);width:58px;height:66px;border:0}
++.trio .belt{left:0;right:0;bottom:0}
+ .trio b{display:block;font:700 16px/1.05 var(--n);overflow-wrap:anywhere;margin-top:5px}
+ .table.standings p{padding:4px 0}
+ .receipt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
  .stripes{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700}
  .stripes .mug{border:0;height:44px;width:38px;box-shadow:0 0 0 1px #241c17}
  .stripes .mug:after{content:'';position:absolute;bottom:0;width:100%;height:10px;background:repeating-linear-gradient(90deg,#211e19 0 5px,#eee 5px 10px)}
 -.spots button[data-v="mic"]{font-size:clamp(11px,3vw,14px);padding-inline:0}
+diff --git a/screens/year.js b/screens/year.js
+index 05a14c9..20d8971 100644
+--- a/screens/year.js
++++ b/screens/year.js
+@@ -3,13 +3,14 @@ import { scores } from '../rules/table.js';
+ import { got } from '../rules/agendas.js';
+ import { YEAR_LEVEL, MIDNIGHT, holder, verdict, notebook, lines, terms, offerLine, CHOICE, account, last } from '../story/year.js';
+ import { BIG } from '../story/company.js';
+-import { level } from '../story/copy.js';
++import { level, yearText } from '../story/copy.js';
+ import { homeLine } from '../story/home.js';
+ import { aim, aimSeen, BURDENS } from '../story/start.js';
+ import { N } from '../story/people.js';
+ import { btn, draw, head, mug, place, ps } from './ui.js';
+ import { did, stages } from './play.js';
+ import { begin, title } from './start.js';
++import { copy, pasted } from './copied.js';
+ 
+ const next = () => did({ do: 'ok' });
+ function page(photo, label, h, body, button) {
+@@ -54,5 +55,6 @@ export function finishYear(S) {
+   const [h, t] = YEAR_LEVEL[level(S)];
+   place('driveday');
+   draw(`<p class="lab">New Year’s Day</p><h2 class="wide">${h}</h2>` + ps([t, last], 'say') +
+-    btn('new', 'Start another year') + btn('done', 'Title page', '', 'alt'), { new: begin, done: title });
++    btn('copy', 'Copy this year', 'All four tours, to paste in the project') + btn('new', 'Start another year', '', 'alt') + btn('done', 'Title page', '', 'alt') + pasted,
++    { copy: () => copy(yearText(S)), new: begin, done: title });
+ }
 diff --git a/story/chase.js b/story/chase.js
 index dcd49c3..e21fe02 100644
 --- a/story/chase.js
@@ -73,6 +167,64 @@ index dcd49c3..e21fe02 100644
 +    `A hand comes in and gets ${on} by the ankle. It’s ${who}. One stamp, and they’re straight.`
 +  ], (S.first >>> 0) % 8 + S.show);
 +}
+diff --git a/story/copy.js b/story/copy.js
+index 19813ea..a28065f 100644
+--- a/story/copy.js
++++ b/story/copy.js
+@@ -5,20 +5,45 @@ import { got, nightsNow } from '../rules/agendas.js';
+ import { result, starText } from './after.js';
+ import { HERE } from './company.js';
+ import { LEVELS } from './end.js';
+-import { N } from './people.js';
++import { cap, N } from './people.js';
+ import { mischief } from './stir.js';
+ import { aim, BURDENS, TOWNS } from './start.js';
++import { CHOICE, holder, lines, notebook, offerLine, verdict, YEAR_LEVEL } from './year.js';
+ 
+ export function level(S) {
+   const belt = S.year ? S.year.winner === 'you' : nightsNow(S, 'you') > 0, aimed = got(S, 'you');
+   return belt && aimed ? 'major' : belt ? 'victory' : aimed ? 'minor' : 'none';
+ }
++const nightsOf = (S) => {
++  const table = scores(S);
++  return 'Nights as champion this year: ' + Object.keys(table).filter((x) => table[x].nights).map((x) => `${N(x)} ${table[x].nights}`).join(', ');
++};
++// Six shows, from the first one of a tour, with a line for each.
++const paper = (S, from) => SHOWS.slice(from - 1, from - 1 + TOUR).map((s, i) => {
++  const r = S.results.find((q) => q.show === from + i && [q.a, q.b, q.third].includes('you')), royal = royalResult(S, from + i);
++  return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}${royal && ' ' + royal}` : 'Missed it.'}`;
++});
++const started = (S) => mischief(S, firstOf(S.show)).map(([, t]) => t);
++const wrestler = (S) => `${S.name}, ${S.people.you.side === 'heel' ? 'a heel' : 'a babyface'}. ${BURDENS[S.burden][0]}.`;
++const goal = (S) => {
++  const [t, d] = aim(S.people.you.agenda);
++  return `${t}: ${d} ${got(S, 'you') ? 'Yes.' : 'No.'}`;
++};
++const numbers = (S) => {
++  const p = S.people.you;
++  return [`Over ${p.over}, Office ${p.office}, Word ${p.word}, Body ${p.body}, Burnout ${p.burn}, $${p.cash}`, `Game number ${S.first}`];
++};
+ export function copyText(S) {
+-  const table = scores(S), p = S.people.you, [t, d] = aim(p.agenda), from = firstOf(S.show), n = nightsNow(S, 'you'), tour = tourOf(S.show);
+-  return [`RECEIPTS: the race for the belt. ${HERE.full}, ${TOURS[tour - 1]} tour`, `${S.name}, ${p.side === 'heel' ? 'a heel' : 'a babyface'}. ${BURDENS[S.burden][0]}.`, `${LEVELS[level(S)][0]}. ${n} night${n === 1 ? '' : 's'} as champion${tour > 1 ? `, and ${p.nights} this year` : ''}. ${t}: ${d} ${got(S, 'you') ? 'Yes.' : 'No.'}`, '',
+-    ...SHOWS.slice(from - 1, from - 1 + TOUR).map((s, i) => {
+-      const r = S.results.find((q) => q.show === from + i && [q.a, q.b].includes('you'));
+-      return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}` + (royalResult(S, from + i) && ' ' + royalResult(S, from + i)) : 'Missed it.'}`;
+-    }), ...mischief(S, from).map(([, t]) => t), '', 'Nights as champion this year: ' + Object.keys(table).filter((x) => table[x].nights).map((x) => `${N(x)} ${table[x].nights}`).join(', '),
+-    `Over ${p.over}, Office ${p.office}, Word ${p.word}, Body ${p.body}, Burnout ${p.burn}, $${p.cash}`, `Game number ${S.first}`].join('\n');
++  const n = nightsNow(S, 'you'), tour = tourOf(S.show);
++  return [`RECEIPTS: the race for the belt. ${HERE.full}, ${TOURS[tour - 1]} tour`, wrestler(S),
++    `${LEVELS[level(S)][0]}. ${n} night${n === 1 ? '' : 's'} as champion${tour > 1 ? `, and ${S.people.you.nights} this year` : ''}. ${goal(S)}`, '',
++    ...paper(S, firstOf(S.show)), ...started(S), '', nightsOf(S), ...numbers(S)].join('\n');
++}
++// All four tours, once the year's over.
++export function yearText(S) {
++  const { h, text } = lines(S);
++  return [`RECEIPTS: the race for the belt. ${HERE.full}, the whole year`, wrestler(S),
++    `${YEAR_LEVEL[level(S)][0]}. ${verdict(S)} At midnight: ${holder(S)}.`, nightsOf(S), `Autumn’s aim. ${goal(S)}`,
++    ...TOURS.flatMap((name, i) => ['', cap(name), ...paper(S, i * TOUR + 1)]), ...started(S), '',
++    `${notebook}: ${h}.`, ...text, offerLine(S), ...(S.year.choice ? [CHOICE[S.year.choice][0] + '.'] : []), '', ...numbers(S)].join('\n');
+ }
 diff --git a/story/match.js b/story/match.js
 index 2751727..3ec4788 100644
 --- a/story/match.js
@@ -92,6 +244,21 @@ index 2751727..3ec4788 100644
    const scrap = scrapBeat(e);
    if (scrap) return scrap;
    if (S.match.kind === 'barn' && e.k === 'bled') return 'There’s blood on your forehead. Teddy checks your eyes.';
+diff --git a/story/year.js b/story/year.js
+index 05f4647..013e517 100644
+--- a/story/year.js
++++ b/story/year.js
+@@ -26,8 +26,8 @@ export function lines(S) {
+   const text = [
+     `Over ${p.over}. He wants ${SCOUT.over}. A good match helps.`,
+     `Best he saw ${stars ? starText(stars) : 'so far, none'}. He wants ${starText(SCOUT.stars)}.${dates.length ? ' He’s in on ' + dates.join(' and ') + '.' : ''}`,
+-    'You do what you’re asked. No crossing the booker since the first night of autumn.',
+-    (health ? health + '. ' : '') + 'Pass the doctor with no lasting injury and off the pills.'
++    tests[2] ? 'You’ve done as you were told since the first night of autumn.' : S.results.some(r => r.show >= SCOUT.from) ? 'You’ve crossed the booker this autumn. He wants somebody who does as they’re told.' : 'He starts watching on the first night of autumn. He wants somebody who does as they’re told.',
++    tests[3] ? 'No lasting injury, and off the pills.' : health + '. He wants somebody who’d pass the doctor.'
+   ];
+   return { h: `${count} out of four`, text: text.map((t, i) => (tests[i] ? 'Yes. ' : 'No. ') + t) };
+ }
 diff --git a/tests/chase.test.js b/tests/chase.test.js
 index 7405416..deb6760 100644
 --- a/tests/chase.test.js
@@ -110,5 +277,31 @@ index 7405416..deb6760 100644
 +  for (const by of ['vic', 'dutch']) for (const on of ['you', 'silk']) {
 +    const lines = [19, 20, 21, 22, 23, 24].map(show => collected({ show, first: 7, match: { x: 'vic' } }, { by, on }));
 +    assert.equal(new Set(lines).size, 6);
++  }
++});
+diff --git a/tests/year.test.js b/tests/year.test.js
+index 0651a65..26acb13 100644
+--- a/tests/year.test.js
++++ b/tests/year.test.js
+@@ -5,7 +5,7 @@ import { settleBout } from '../rules/result.js';
+ import { accounts, bestMatch, clinched, notes, offer, order } from '../rules/year.js';
+ import { SCOUT } from '../rules/table.js';
+ import { play } from '../tools/bots.js';
+-import { level } from '../story/copy.js';
++import { level, yearText } from '../story/copy.js';
+ import { verdict } from '../story/year.js';
+ import { raceSays } from '../story/eve.js';
+ 
+@@ -85,3 +85,12 @@ test('the last book only lists what happened', () => {
+   S.results.push({ winner: 'you', loser: 'chip', kept: 1, a: 'chip', b: 'you', show: 3 });
+   assert.deepEqual(accounts(S, 'you').map(e => e.by), ['silk', 'chip']);
+ });
++test('a finished year can be copied, with all twenty-four nights in it', () => {
++  for (const seed of [3, 11, 24]) {
++    const S = play(seed, 'climber', { shows: 24 }), text = yearText(S), nights = text.split('\n').filter((l) => /^[1-6]\. /.test(l));
++    assert.equal(nights.length, 24);
++    assert.equal(nights.filter((l) => !l.endsWith('Missed it.')).length, S.results.filter((r) => [r.a, r.b, r.third].includes('you')).length);
++    assert.doesNotMatch(text, /undefined|null|NaN|\{/);
++    assert.match(text, new RegExp(`Game number ${S.first}$`));
 +  }
 +});
