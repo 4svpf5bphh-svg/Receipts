@@ -1,12 +1,14 @@
-// Mrs Lamb's tin: what she's got, what she says about it, and who went home with it. {X} is whoever won it, and {T} is whoever it happened to.
+// Mrs Lamb's table: what she's got, what she says about it, and who went home with it. {X} is whoever won it, and {T} is whoever it happened to.
 import { BIG } from './company.js';
 import { poss } from './people.js';
 import { MOVES } from '../rules/moves.js';
 import { and, fill, N, names, obj, turn, WHO } from './people.js';
 import { MOVE, PART } from './moves.js';
 import { STYLE } from './start.js';
+import { GOOD } from './office.js';
+import { stock } from '../rules/shop.js';
 
-export const LAMB = ['Mrs Lamb’s sewn their gear for thirty years. She keeps the offcuts. And the letters.', '“I don’t know where it came from,” says Mrs Lamb. “And nor do you.”', 'Mrs Lamb’s knitting. The tin’s on her knee, underneath it.', '“I never look,” says Mrs Lamb. She has a look round, to see who heard.', 'Mrs Lamb has saved you a chair. She’s saved everybody the same chair.'];
+export const LAMB = ['Mrs Lamb’s sewn their gear for thirty years. She keeps the offcuts. And the letters.', '“I don’t know where it came from,” says Mrs Lamb. “And nor do you.”', 'Mrs Lamb’s knitting. She does it with one elbow on the tin.', '“I never look,” says Mrs Lamb. She has a look round, to see who heard.', 'Mrs Lamb has saved you a chair. She’s saved everybody the same chair.'];
 export const RULE = 'This is only here tonight. Put your money in an envelope. She opens them all after the last match, and the most gets it. If it isn’t you, you get your money back.';
 export const ENOUGH = ['“You’re due outside,” says Mrs Lamb. “Hands to shake. Pictures with the belt.”', 'The champion only gets an envelope when it’s about them.'];
 const what = {
@@ -65,5 +67,11 @@ export function tinSays(S, s) {
   if (s.k === 'photo') return [fill('{X} looks at it for a long time. “Who took this?” {he} says. Then {he} says, “What do you want?”', { X: s.who })];
   if (s.k === 'dog') return ['Dot says that she doesn’t want a dog. By the time that you’ve shut the door, he’s asleep on her feet.'];
   return ['They come in singing. It’s your name, and it nearly fits the tune. The driver’s got a flag.'];
+}
+// Both halves of what's on the table, for the button backstage.
+export function onTable(S) {
+  const [k] = stock(S), good = k && k !== 'strap' && GOOD[k][0], lot = S.lot && lotText(S, S.lot)[0];
+  if (lot && good) return lot + '. And ' + good[0].toLowerCase() + good.slice(1);
+  return lot || good || (k ? 'Strapping' : 'Only her knitting tonight');
 }
 export const hello = (S) => turn(LAMB, S.show);

@@ -63,10 +63,12 @@ Under Stir It Up, once a night. It doesn't take any time.
 - **You're told who's near enough to hear.** A friend of theirs goes and tells them. Somebody else might want twenty dollars.
 - The page after the show says what came of it, and the end of the tour lists all of it, with names.
 
-## The cupboard and Mrs Lamb’s tin
-Shop opens both doors. Neither costs time.
+## Mrs Lamb’s table
+There’s one shop, and it’s hers. It doesn’t cost time. The button says what she’s got.
 
-- The cupboard always has strapping and four other things. Strapping lets you use a hurt part tonight. You lose 12 Body overnight. The coins help in a fight. Norris catches you nearly half the time, Teddy hardly ever. You can end up in court.
+- One thing in the tin, for sealed bids. One ordinary thing beside it at a fixed price, gone tomorrow. There are ten of those and each comes round two or three times a year, never twice in four shows. She doesn’t bring out what you can’t use.
+- She has strapping on any night you’re hurt, and not otherwise. It lets you use a hurt part tonight. You lose 12 Body overnight.
+- The coins help in a fight, and never turn up twice in a tour. Norris catches you nearly half the time, Teddy hardly ever. You can end up in court.
 - The blanket lasts one night. The solicitor’s card works once, in court or in a cell. The dog takes nine off Burnout every night. He costs $2 and you can’t use motels.
 - From the second show Mrs Lamb opens sealed bids after the last match. The most gets it. The rest get their money back. She’ll tell you who’s been to look.
 - Most nights she has something on one wrestler. Their enemies, the ones after their place and the wrestler themselves have a reason to bid. Buy your own and she burns it. It’s the champion’s only chance to bid. Otherwise they’re outside shaking hands.

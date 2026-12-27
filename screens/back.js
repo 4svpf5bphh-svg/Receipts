@@ -1,7 +1,7 @@
 import { skipped } from '../story/officeCost.js';
 import { help, seconds } from '../story/july.js';
-// Backstage. Everybody’s face, five places to go, and three things that you've time for.
-import { lotText } from '../story/shop.js';
+// Backstage. Everybody’s face, the places to go, and three things that you've time for.
+import { onTable } from '../story/shop.js';
 import { interested } from '../rules/dirt.js';
 import { sheet } from '../story/guest.js';
 import { npcs, SHOWS, T } from '../rules/table.js';
@@ -17,20 +17,12 @@ import { carLine, fileNotes } from '../story/car.js';
 import { back, btn, draw, face, head, mug, place, ps, row } from './ui.js';
 import { did, go, stages, view } from './play.js';
 import { look } from './town.js';
-import { board, booker, cupboard, mic, ref } from './rooms.js';
-import { tin } from './tin.js';
+import { board, booker, mic, ref } from './rooms.js';
+import { lamb } from './lamb.js';
 
 export const pips = (S) => `<span class="pips" aria-label="${S.time} left">${Array.from({ length: Math.max(T.things, S.time) }, (_, i) => `<i class="${i < S.time ? 'on' : ''}"></i>`).join('')}</span>`;
 export const open = (page, more = {}) => { Object.assign(view, { page, ...more }); return go(); };
-function shop(S) {
-  place('cupboard');
-  const papers = (S.people.you.papers || []).map(q => lotText(S, q)[0]);
-  draw(back('Everybody', 'home') + '<h2>By the fire door</h2>' + ps(papers) + '<div class="list">' +
-    row('cupboard', 'The cupboard', 'Strapping and whatever else is in') +
-    (S.lot ? row('tin', 'Mrs Lamb’s tin', 'Sealed bids. She opens them after the last match') : '<p>Mrs Lamb’s away tonight.</p>') + '</div>',
-  { home: () => open(null), cupboard: () => open('cupboard'), tin: () => open('tin') });
-}
-const pages = { shop, person, group, set, booker, mic, ref, cupboard, board, tin };
+const pages = { person, group, set, booker, mic, ref, board, lamb };
 stages.back = (S) => (pages[view.page] || room)(S);
 
 function room(S) {
@@ -40,13 +32,14 @@ function room(S) {
     const out = S.people[x].out > 0, f = !out && flag(S, x);
     return `<button data-a="who" data-v="${x}" class="${out ? 'out' : f ? 'hot' : ''}"${out ? ' disabled' : ''}>${mug(x)}<b>${N(x)}</b><span>${out ? 'Not here' : carLine(S,x) || (f ? fill(FLAGS[f], { X: x }) : '')}</span></button>`;
   }).join('');
-  const spots = [['booker', 'Booker'], ['mic', 'Microphone'], ['ref', 'Referee'], ['shop', 'Shop'], ['board', 'Board']].filter(Boolean);
+  const spots = [['booker', 'Booker'], ['mic', 'Microphone'], ['ref', 'Referee'], ['board', 'Board']];
   const pill = !p.pilled && (hurting(p) || S.burden === 'pills');
   const n = inLine(S, 'you');
   const line = S.champ === 'you' ? 'You’re the champion' : n === 1 ? 'You’re next in line for the belt' : `You’re ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'last'][n]} in line for the belt`;
   draw(head(SHOWS[S.show - 1].big ? 'The last night' : 'Backstage', line) +
     `<div class="head"><span>${S.time ? `${cap(num(S.time))} thing${S.time > 1 ? 's' : ''} before the bell` : 'No time left'}</span>${pips(S)}</div>` +
-    `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}"${k === 'shop' && S.lot && interested(S, 'you', S.lot.who) && !S.lot.bids.you ? ' class="hot"' : ''}>${t}</button>`).join('')}</div>` +
+    `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}">${t}</button>`).join('')}</div>` +
+    row('go', 'Mrs Lamb', onTable(S), 'lamb', { hot: S.lot && interested(S, 'you', S.lot.who) && !S.lot.bids.you }) +
     (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
     btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` + skipped(S) : '', S.time ? 'alt' : ''), {
     who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })

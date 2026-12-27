@@ -1,7 +1,7 @@
 import { local } from '../story/halls.js';
 import { guardLabels, hint } from '../story/tricks.js';
 import { tonightOnly } from '../rules/tricks.js';
-// The booker's office, the microphone, the referee, the cupboard, and the board on the wall.
+// The booker's office, the microphone, the referee, and the board on the wall.
 import { posterNotes } from '../story/poster.js';
 import { HELP, pursuit, wall } from '../story/race.js';
 import { RECORD, YEAR } from '../rules/table.js';
@@ -10,13 +10,12 @@ import { raceCard } from '../story/chase.js';
 import { firstOf, scores, SHOWS, TOUR } from '../rules/table.js';
 import { kindOf, reason } from '../rules/booker.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
-import { GOODS, stock } from '../rules/shop.js';
 import { REASON } from '../story/after.js';
 import { cap, N, obj, REFS, turn, WHO } from '../story/people.js';
-import { bookerHello, bookerLabel, GOOD, micLabel, refLabel } from '../story/office.js';
+import { bookerHello, bookerLabel, micLabel, refLabel } from '../story/office.js';
 import { freeHand, KIND, POSTED } from '../story/kinds.js';
 import { TOWNS } from '../story/start.js';
-import { back, draw, face, head, item, place, ps, row, snd } from './ui.js';
+import { back, draw, face, place, ps, row } from './ui.js';
 import { did, view, go } from './play.js';
 
 const home = () => { view.page = null; return go(); };
@@ -47,19 +46,6 @@ export function ref(S) {
   const r = S.card.ref, poor = r === 'teddy' && S.people.you.cash < 15;
   draw(back('Everybody', 'home') + face(r, `<h3>${WHO[r].full}</h3><p>${REFS[r].line}</p><p class="dim small">${['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? freeHand : REFS[r].eye}</p>`) +
     (S.bribe === 'you' ? '<p class="say">Teddy winks at you. He uses both eyes.</p>' : `<div class="list">${row('k', ...refLabel[r], '', { off: !S.time || poor })}</div>`) + (S.time ? '' : none), { home, k: () => did({ do: 'ref' }) });
-}
-export function cupboard(S) {
-  place('cupboard');
-  const p = S.people.you, list = stock(S);
-  draw(back('Everybody', 'home') + head('The cupboard', `You’ve got $${p.cash}`) + '<p class="dim">Buying something doesn’t take any time. It isn’t always the same things.</p>' +
-    `<div class="list">${list.map((k) => {
-      const got = p.items[k] || (k === 'dog' && p.dog) || (k === 'strap' && p.strapped === S.show), g = GOODS[k];
-      return row('buy', GOOD[k][0], GOOD[k][1], k, { pic: GOOD[k][2] && item(GOOD[k][2]), off: got || p.cash < g.price, end: got ? 'Got it' : '$' + g.price });
-    }).join('')}</div>` + (p.items.coach || p.dog ? '<p class="lab">What you’ve got</p><div class="list">' +
-      (p.items.coach ? row('coach', 'Send for the coach', S.coach ? 'There’s one outside already. There isn’t room for two' : 'Tonight. You go up 6 Over, and they’ll be shouting for you from the start', '', { off: !!S.coach }) : '') +
-      (p.dog ? row('dog', 'Find the dog a home', 'Dot might have him. You could sleep in a bed again') : '') + '</div>' : ''), {
-    home, buy: (k) => { snd.signal('coin'); return did({ do: 'buy', item: k }); }, coach: () => did({ do: 'coach' }), dog: () => did({ do: 'dog' })
-  }, 'full');
 }
 export function race(S) {
   const table = scores(S);

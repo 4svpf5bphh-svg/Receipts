@@ -13,6 +13,7 @@ import { approach } from './approach.js';
 import { tip } from './later.js';
 import { openTin, spendThings, walkies, wound } from './lots.js';
 import { doctorAt } from './debts.js';
+import { putOut } from './shop.js';
 
 // The start of a show: the booker makes the card, and everybody makes their minds up.
 export function open(S) {
@@ -39,6 +40,7 @@ export function open(S) {
   scheme(S);
   tip(S);
   openTin(S);
+  putOut(S, PLAYER);
   const p = me(S);
   S.time = p.terms?.late === S.show ? 1 : Math.max(1, T.things - (p.crew ? T.crew : 0));
   if (boutOf(S, PLAYER)) {

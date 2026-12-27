@@ -138,6 +138,7 @@ test('on a rope, you can get ahead by force, or without anybody noticing', () =>
   const S = until(11, 'rope', (q) => q.match.booked === 'lose' && q.match.go === 1), before = structuredClone(S);
   assert.deepEqual(pulls(S, 'you').map((o) => o.k), ['haul', 'follow', 'cowbell']);
   before.match.lead = 0;
+  before.people.you.body = before.people[before.match.x].body = 60;
   const p = (lead, sly) => dashOdds({ ...before, match: { ...before.match, lead, sly } }, 'you');
   assert.ok(p(2, 0) > p(0, 2) && p(0, 2) > p(0, 0) && p(0, 0) > p(-2, 0));
   const run = (k) => { const c = structuredClone(S); act(c, { do: 'round', k }); act(c, { do: 'round', k }); return c; };

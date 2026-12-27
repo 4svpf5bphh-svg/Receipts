@@ -1,4 +1,4 @@
-// Mrs Lamb's tin and the cupboard: nobody sees a bid early, nobody bids what they haven't got, and everything does what it says.
+// Mrs Lamb's table: nobody sees a bid early, nobody bids what they haven't got, and everything does what it says.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from '../tools/bots.js';
@@ -42,14 +42,41 @@ test('one thing a show from the second, five different slots in winter and six i
       assert.equal(list.filter(k => ['watch', 'coach', 'lesson'].includes(k)).length, 2);
       assert.deepEqual(list, list.map((_, i) => at(from + i)));
     }
-    for (let show = 1; show <= 12; show++) {
-      const s = stock({ first, show });
-      assert.equal(new Set(s).size, 5);
-      assert.ok(s.includes('strap'));
-    }
-    // Everything in the cupboard turns up at some point in a tour.
-    assert.equal(new Set([1, 2, 3, 4, 5, 6].flatMap((show) => stock({ first, show }))).size, Object.keys(GOODS).length);
   }
+});
+test('one ordinary thing a night, each of them two or three times a year, and never twice in four shows', () => {
+  const often = {};
+  for (let seed = 1; seed <= 40; seed++) {
+    const seen = [], kept = {};
+    play(seed, seed % 2 ? 'climber' : 'random', { shows: 24, each(S) {
+      if (S.stage !== 'back' || S.said) return;
+      const list = stock(S), k = list.find((q) => q !== 'strap');
+      assert.ok(list.length < 3);
+      kept[S.show] ??= k;
+      assert.equal(k, kept[S.show]);
+      const p = S.people.you, hurt = p.body < 50 || [...Object.values(p.hurt), ...Object.values(p.lasting || {})].some(Boolean) || p.strapped === S.show;
+      assert.equal(list.includes('strap'), hurt);
+      if (seen.at(-1)?.[1] !== S.show) seen.push([k, S.show]);
+    } });
+    for (const [k, show] of seen) if (k) {
+      assert.ok(!seen.some(([q, s]) => q === k && s < show && show - s <= 4), k);
+      if (k === 'coins') assert.ok(!seen.some(([q, s]) => q === k && s < show && Math.ceil(s / 6) === Math.ceil(show / 6)));
+      often[k] = (often[k] || 0) + 1;
+    }
+  }
+  assert.deepEqual(Object.keys(often).sort(), Object.keys(GOODS).filter((k) => k !== 'strap').sort());
+});
+test('a year saved before there was only one shop gets tonight’s thing, and buying it changes nothing else', () => {
+  const S = until((s) => s.show === 9 && stock(s)[0] !== 'strap' && !s.lot?.bids.you);
+  delete S.people.you.shelf;
+  const [k] = stock(S), lot = structuredClone(S.lot);
+  S.people.you.cash = 90;
+  act(S, { do: 'buy', item: k });
+  assert.equal(S.people.you.cash, 90 - GOODS[k].price);
+  assert.equal(stock(S)[0], k);
+  act(S, { do: 'buy', item: k });
+  assert.equal(S.people.you.cash, 90 - GOODS[k].price);
+  assert.deepEqual(S.lot, lot);
 });
 test('your money goes in the envelope, comes back if you lose, and you can change your mind', () => {
   const S = until(lot('watch')), had = (S.people.you.cash = 60);

@@ -1,9 +1,9 @@
-// Everything before the bell that isn't talking to a wrestler: the booker, the microphone, the referee, the cupboard and the fire door.
+// Everything before the bell that isn't talking to a wrestler: the booker, the microphone, the referee, Mrs Lamb and the fire door.
 import { chanceOfFinish } from './dirt.js';
 import { chance, roll } from './dice.js';
 import { MOVES } from './moves.js';
 import { PLAYER, T, TOUR } from './table.js';
-import { GOODS, stock } from './shop.js';
+import { GOODS, putOut, stock } from './shop.js';
 import { take } from './lots.js';
 import { accuse, change, even, log, me, settled, warm } from './state.js';
 import { boutOf, flip, place, rival } from './booker.js';
@@ -146,6 +146,7 @@ export function referee(S) {
 export function buy(S, item) {
   const p = me(S), g = GOODS[item];
   if (!g || item === 'strap' && p.strapped === S.show || p.cash < g.price || p.items[item] || item === 'dog' && p.dog || !stock(S).includes(item)) return false;
+  putOut(S, PLAYER);
   change(S, 'you', 'cash', -g.price);
   if (item === 'strap') {
     change(S, 'you', 'body', 6);

@@ -1,4 +1,4 @@
-// The booker, the microphone, the referees, the man at the fire door, and the cupboard.
+// The booker, the microphone, the referees, the man at the fire door, and what the things for sale are called.
 import { BIG } from './company.js';
 import { fill, nth, obj, turn, WHO } from './people.js';
 

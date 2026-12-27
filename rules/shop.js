@@ -1,7 +1,8 @@
-// The cupboard, and Mrs Lamb's tin. What there is, what it costs, and what she's got tonight. None of it costs you any time.
+// Mrs Lamb's table: what's in the tin tonight, the one ordinary thing beside it, and what they cost. None of it costs you any time.
 import { shuffle } from './dice.js';
 import { MOVES } from './moves.js';
-import { firstOf, tourOf } from './table.js';
+import { firstOf, PLAYER, SHELF, tourOf } from './table.js';
+import { isHurt } from './state.js';
 
 export const GOODS = {
   boots: { price: 25 },
@@ -34,10 +35,30 @@ export const LESSONS = Object.keys(MOVES).filter((k) => MOVES[k].from === 'raffl
 // Shuffled from the number that the year started with, so it's the same for everybody and nobody can change it by waiting.
 const deck = (S, n, list) => shuffle({ rng: S.first ^ Math.imul(tourOf(S.show) * 8 + n, 0x9e3779b1) }, list);
 const day = (S) => S.show - firstOf(S.show);
-// There's always strapping. The rest comes and goes, four at a time.
-export function stock(S) {
-  const d = deck(S, 1, Object.keys(GOODS).filter((k) => k !== 'strap')), from = day(S) * 4;
-  return ['strap', ...[0, 1, 2, 3].map((i) => d[(from + i) % d.length])];
+// One ordinary thing a night, and it's gone tomorrow. Whatever's been out least comes next, if they could use it.
+const GOES = Object.keys(GOODS).filter((k) => k !== 'strap');
+function choose(S, id) {
+  const p = S.people[id], out = p.shelf?.out || {}, last = (k) => out[k]?.at(-1) ?? -99;
+  const rested = GOES.filter((k) => S.show - last(k) > SHELF.gap && !(k === 'coins' && out.coins && tourOf(last(k)) === tourOf(S.show)));
+  const wanted = rested.filter((k) => !p.items[k] && !(k === 'dog' && p.dog));
+  const from = shuffle({ rng: S.first ^ Math.imul(S.show, 0x9e3779b1) }, wanted);
+  return from.sort((a, b) => (out[a]?.length || 0) - (out[b]?.length || 0))[0] || null;
+}
+export function putOut(S, id) {
+  const p = S.people[id];
+  if (p.shelf?.show === S.show) return;
+  const k = choose(S, id), out = { ...p.shelf?.out };
+  if (k) out[k] = [...(out[k] || []), S.show];
+  p.shelf = { show: S.show, k, out };
+}
+export function sore(S, id) {
+  const p = S.people[id];
+  return p.body < 50 || p.strapped === S.show || Object.keys({ ...p.hurt, ...p.lasting }).some((k) => isHurt(S, id, k));
+}
+// Strapping isn't left to luck. She has it whenever somebody's hurt.
+export function stock(S, id = PLAYER) {
+  const p = S.people[id], k = p.shelf?.show === S.show ? p.shelf.k : choose(S, id);
+  return [...(k ? [k] : []), ...(sore(S, id) ? ['strap'] : [])];
 }
 // Two ordinary lots and four places for papers. Five dates in January.
 export function lotKind(S) {
