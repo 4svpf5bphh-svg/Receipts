@@ -21,6 +21,7 @@ export async function title() {
   call('');
   const S = load();
   place('phonebox');
+  snd.hold(false);
   snd.tune('theme');
   // A phone keeps quiet until it's been touched, so this is the tap that lets the music in.
   if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; title(); } }, 'title');

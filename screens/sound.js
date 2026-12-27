@@ -1,7 +1,8 @@
-// Every noise except the music, which is in music.js. These are all made in the browser, with no files.
-import { music, touch, tune } from './music.js';
+// Every noise except the music, which is in music.js. A recording is used where there is one (samples.js), and the rest are made in the browser.
+import { hold, music, touch, tune } from './music.js';
+import { cut, load, sample } from './samples.js';
 
-export { tune };
+export { hold, tune };
 let A, out, bedF, bg, low, lg, noise;
 const KEY = 'receipts-sound', MODES = ['on', 'no music', 'off'];
 export const state = { mode: 'on', on: true };
@@ -49,6 +50,7 @@ export function wake() {
     low.connect(f).connect(lg).connect(out);
     low.start();
     amb(document.body.dataset.s || 'arena');
+    load(A);
   } catch {
     A = null;
   }
@@ -98,18 +100,30 @@ export function hit(k, n = 0.5) {
     s.start(c, Math.random() * 2);
     s.stop(c + a + d + 0.1);
   };
-  if (k === 'count') {
+  if (k === 'count' && !sample(A, out, 'count')) {
     tone(82, 0.9, 0.4, 30);
     burst(300, 0.8, 0.004, 0.2);
   }
-  if (k === 'bell') {
+  if (k === 'bell' && !sample(A, out, 'bell')) {
     tone(820, 0.75, 0.25);
     tone(1280, 0.45, 0.12);
   }
   if (k === 'big') {
-    tone(82, 0.9, 0.4, 30);
-    burst(1000, 0.75, 0.15, 2.2);
+    if (!sample(A, out, 'count')) tone(82, 0.9, 0.4, 30);
+    if (!sample(A, out, 'roar')) burst(1000, 0.75, 0.15, 2.2);
   }
+}
+// Three on the bell, and it's over.
+export function bells() {
+  for (const ms of [0, 450, 900]) setTimeout(() => hit('bell'), ms);
+}
+// The wait after two. Everything stops but the last slap, and it all comes back the same way whatever's next.
+export function hush(yes) {
+  hold(yes);
+  if (yes) {
+    cut('roar');
+    silence();
+  } else amb('ring', 0.5);
 }
 export function toggle() {
   set(MODES[(MODES.indexOf(state.mode) + 1) % MODES.length]);
@@ -160,7 +174,7 @@ export function signal(kind) {
     tone(1440, 0.07, 0.08);
   }
   if (kind === 'dial') for (const f of [350, 440]) tone(f, 0.16, 0.5);
-  if (kind === 'ring')
+  if (kind === 'ring' && !sample(A, out, 'phone'))
     for (const f of [400, 450]) {
       tone(f, 0, 0.28);
       tone(f, 0.41, 0.28);

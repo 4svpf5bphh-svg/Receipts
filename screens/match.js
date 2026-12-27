@@ -77,7 +77,7 @@ function walkOut(S) {
   warm(['ring', S.card.collar ? 'collar' : 'cage']);
   const b = S.card.bouts.find(b => b.third);
   draw(head(slot(S, S.card.bouts.find(b => [b.a, b.b].includes('you'))), S.match.title ? 'For the belt' : KIND[S.match.kind] || '') + `<h2>${S.match.mate ? `You and ${obj(S.match.mate)}, against ${obj(S.match.x)} and ${obj(S.match.foe)}` : `You against ${obj(S.match.x)}${b ? ' and ' + obj(b.third) : ''}`}</h2><p class="say">${b ? pact(S, b) : entrance(S)}</p>` + btn('ring', 'Walk out'), {
-    ring: () => { view.out = S.show; return stages.match(S); }
+    ring: () => { view.out = S.show; snd.hit('bell'); return stages.match(S); }
   });
 }
 // What gets shouted when it's over.
@@ -93,6 +93,7 @@ async function act(S, a) {
   await count(G.S, before, from, sure && !S.card.guest);
   Object.assign(view, { from, seen: G.S.match.log.length });
   await go();
+  snd.bells();
   const c = cry(G.S), r = G.S.match.res;
   if (c !== 'Three!') call(c, r.winner === 'you' || r.stars >= 4 ? 'big' : 'count');
 }

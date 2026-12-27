@@ -1,5 +1,11 @@
 # Handover
 
+## Sound (claude/project-thread-yzzyb6, from ef7d724)
+- **Finished** — `screens/samples.js` plays recordings where there are any. A bell at the start and end of your matches, a ringing telephone, and silence after “two”.
+- **Half done** — The recordings. Until they arrive, the browser makes every noise, as before.
+- **Not started** — Booing, a slam, a real punch, a car door and rain.
+- **Next** — Trim and level each recording, then add its name to the published `art/sounds/list.json`.
+
 ## codex/road
 - **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.
 - **Half done** — Nothing.
@@ -137,6 +143,20 @@ July uses the spring versions and the calm night rain. No new pictures. Start wi
 - Halls — `hall-harbour`, `hall-barn`, `hall-ballroom`, `hall-armoury`, `hall-gym`, `hall-big`.
 - The road — `driveday`, `drive`, `carnight`, `breakdown`, `roadblock`, `truck`.
 - In town — `town`, `diner`, `alley`, `stagedoor`.
+
+## Recorded sounds
+The licence doesn't allow the recordings to be shared as separate files, so they're never in this repository, and git ignores them. The owner has them in the project's files, in `sounds/game`. The published game has them in `art/sounds`.
+
+`art/sounds/list.json` says which ones to fetch. It's `[]` here, so nothing goes looking for a file that isn't there. The published copy names them, so **never publish the empty one over it**, and never commit the full one.
+
+| Name | Where it's heard |
+|---|---|
+| `count` | One, two and three, and most moves |
+| `bell` | Once when you walk out, three times when it's over |
+| `phone` | When the telephone page opens |
+| `roar` | Kick-outs, big moves and big wins |
+
+The wait after “two” is silent: music, crowd and any roar still going. It starts and stops the same way whatever comes next, so it can't give the result away. Keep it that way. A count you've already agreed to has no long wait, and no silence.
 
 ## Sound on an iPhone
 Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
