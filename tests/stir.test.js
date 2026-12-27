@@ -58,7 +58,7 @@ test('the truth is easier to believe, and you can only tell it if you know it', 
 });
 test('when somebody settles it in the ring, they get them at the very next show, and you’re told how it went', () => {
   let met = 0, belts = 0, seen = 0;
-  for (const S of nights(80)) {
+  for (const S of nights(120)) {
     const x = npcs(S).filter((o) => TEMPER[o].way === 'ring' && !S.people[o].out && S.people[o].body > 60)[S.first % 3];
     if (!x) continue;
     act(S, { do: 'talk', who: x, k: 'tale' });
@@ -67,6 +67,11 @@ test('when somebody settles it in the ring, they get them at the very next show,
     const { a, b } = set, show = S.show;
     onTo(S, 'eve');
     if (!boutOf(S, a) || !boutOf(S, b) || S.eve.to === 'missed') continue;
+    const main = S.card.bouts.at(-1);
+    if ((main.enforcer || main.noDQ) && [main.a,main.b].some(id => [a,b].includes(id))) {
+      assert.ok([main.a,main.b].includes(S.champ));
+      continue;
+    }
     seen++;
     if (rival(boutOf(S, a), a) === b) met++;
     if (boutOf(S, a).title) belts++;

@@ -1,12 +1,16 @@
 # Handover
 
 ## codex/road
-- **Finished** — Patch, section 0 and section 1 implementation. Browser seed 1 passed.
-- **Half done** — Section 1 full test run. The Stir It Up test driver now answers Chip and all nine focused checks pass.
-- **Not started** — Sections 2–9 on this branch.
-- **Next** — Check npm test, then crossing the booker. Revisit idle wins after booking changes.
+- **Finished** — Sections 0–2 implemented. UI seed 1 passed. All 10 focused booking, office and loan tests passed after fixes.
+- **Half done** — Part one full regression and balance checks. Test drivers now handle Chip and protected title matches.
+- **Not started** — Sections 3–9 on this branch.
+- **Next** — Four poster lines, the queue and the record. Check the combined strategy again before finishing part one.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
+
+## Crossing the booker
+
+Use node tools/office.js 400. With the original bonus the median against the enforcer was 67.6%. With the special contest rule it was 40.6% and 245 of 288 were in range. Other fights use the old odds. During tuning, 209 of 400 won without crossing him, 228 fighting, 223 with the chair alone. Fighting cost $1,155 across 62 envelopes, four emptied. Recheck after later sections.
 
 ## Receipts
 

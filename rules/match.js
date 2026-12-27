@@ -32,6 +32,8 @@ export function startMatch(S, id) {
   for (const who of [id, x]) wrestleHurt(S, who);
   const p = me(S);
   const m = (S.match = { id, x, phase: 'one', meter: 0, used: [], log: [], booked: b.win === id ? 'win' : 'lose', title: !!b.title, pos: b.pos, kind: kindOf(S, id) });
+  if (b.enforcer) m.enforcer = b.b;
+  if (b.noDQ) m.noDQ = true;
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
   m.meter += (memory(S, id)?.n || 0) + crowd(S, rival(b, x));
   m.clean = !!promised(S, x, id, 'clean') || !!promised(S, id, x, 'clean');
@@ -105,7 +107,7 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
-export const noDQ = S => caged(S) || ['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind);
+export const noDQ = S => S.match.noDQ || caged(S) || ['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind);
 export const caged = (S) => shut(S, S.match.title);
 // The referee's looking, or he isn't.
 function caught(S, dq) {
@@ -259,7 +261,7 @@ export function end(S, r) {
   if (m.pins) score(S, r);
   if (m.where) r.where = m.where;
   if (b.win === 'apollo') Object.assign(r, { hands: m.hands || [], absent: m.absent || [], against: m.against });
-  m.res = settleBout(S, b, { ...r, stars, kind: m.kind || undefined });
+  m.res = settleBout(S, b, { ...r, ...(m.odds ? { odds: m.odds } : {}), stars, kind: m.kind || undefined });
   if (m.kind === 'tag') square(S, m.res);
   const p = me(S);
   // The crowd remembers what it saw last time.

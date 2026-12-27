@@ -4,7 +4,8 @@ import { officiate } from './guest.js';
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
-import { YEAR, EVE, CAGE, FALLS, ROPE, seats, SHOWS, STIR, T } from './table.js';
+import { contest, consequences, officeCost, usedChair } from './office.js';
+import { OFFICE, YEAR, EVE, FALLS, ROPE, seats, SHOWS, STIR, T } from './table.js';
 import { MOVES } from './moves.js';
 import { STRAIN, TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, grudge, injure, log, me, odds, oweFavour, power, promised, warm, wrestleHurt } from './state.js';
@@ -54,7 +55,7 @@ export function settleBout(S, b, result) {
     if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
     else {
       const soft = ['dq', 'count', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
-      change(S, shooter, 'office', more.quiet ? ROPE.quiet : how === 'climb' || how === 'corner' ? CAGE.cross : soft ? -7 : -11);
+      officeCost(S, shooter, more.quiet ? -ROPE.quiet : soft ? OFFICE.soft : OFFICE.hardCost, res);
       if (!more.quiet) {
         change(S, shooter, 'word', soft ? -3 : -6);
         S.people[shooter].marks.refused = S.show;
@@ -90,6 +91,7 @@ export function settleBout(S, b, result) {
     S.people[by].marks.pinned = { who: on, show: S.show };
     if (!more.tagged) log(S, { k: 'pinned', by, on });
   }
+  consequences(S, b, res);
   S.results.push(res);
   return res;
 }
@@ -118,9 +120,9 @@ export function simulate(S, b) {
   if (!b.contract && lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
   else if (S.plans[L] === 'shoot' && roofless(S, b.title)) r = { winner: chance(S, climbOdds(S, L, W)) ? L : W, how: 'climb', shooter: L };
   else if (S.plans[L] === 'shoot') {
-    const p = odds(power(S, L) + advantage(S, L, W) + work(L) * 0.5 - (S.people[L].marks.times || 0) * T.ready + (S.bribe === L ? 10 : 0), power(S, W) + advantage(S, W, L) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
-    r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
-  } else if (!S.card.guest && b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+    const p = odds(power(S, L) + advantage(S, L, W) + work(L) * 0.5 + (b.enforcer ? OFFICE.lift : -(S.people[L].marks.times || 0) * T.ready) + (S.bribe === L ? 10 : 0), power(S, W) + advantage(S, W, L) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
+    r = { winner: chance(S, b.enforcer ? contest(p) : help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
+  } else if (!b.noDQ && !b.third && !usedChair(S, L) && S.show !== YEAR && !S.card.guest && b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L, chair: true };
   if (S.show === YEAR && b.title && r.how === 'pin' && !r.gave && chance(S, EVE.leave)) r.how = 'count';
   if (b.title && S.card.falls) {
     const other = rival(b, r.winner);

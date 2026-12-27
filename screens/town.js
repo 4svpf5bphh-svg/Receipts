@@ -24,6 +24,7 @@ import { did, home, stages, view } from './play.js';
 export const showHead = (S) => head(`${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}`, SHOWS[S.show - 1].date);
 export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you <= -1 ? 'guarded' : '');
 
+import { notice } from '../story/officeCost.js';
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
@@ -43,7 +44,9 @@ stages.town = (S) => {
   place(t.art);
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
+  const office = notice(S, boutOf(S, 'you'));
   const tags = [
+    office && [office, 1],
     S.show === 19 && [receipts],
     ...sheet(S).map(t => [t]),
     ...raceCard(S).map(t => [t]),

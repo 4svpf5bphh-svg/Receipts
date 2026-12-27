@@ -16,6 +16,7 @@ const fins = {
 };
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
+  if (e.k === 'thrown' && S.people.you.side === 'face' && S.show < YEAR) return 'The referee sees the chair. You keep the belt. A boy tears your picture in half.';
   if (e.ref || ['hair', 'foul'].includes(e.k)) return guestBeat(S, e);
   if (S.card.guest && S.match.title && e.k === 'caught') {
     const ref = N(S.card.guest.ref);
@@ -74,7 +75,7 @@ export const ending = {
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit {him} with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
 // The words on the button, and what it says above them. Some matches have their own.
-export const endingText = (S, k) => k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
+export const endingText = (S, k) => k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
   : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : kindEnding(S, k) || ending[k];
 export const askText = (S) => (ASK[S.match.kind] || ask)[S.match.phase];
 const ask = {

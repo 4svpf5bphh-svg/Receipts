@@ -190,6 +190,8 @@ export function play(seed, kind, more = {}) {
       if (!K.honest && !more.grounded && climb && climb.p > Math.max(0.4, kick.p - 0.1)) return { do: 'last', k: 'climb' };
       const hand = e.find((o) => o.k === 'hand');
       if (hand && how.end) return { do: 'last', k: how.end };
+      const chair = e.find(o => o.k === 'dq');
+      if (more.chair && chair && (chair.p || 1) >= 0.8 && !S.card.guest) return { do: 'last', k: 'dq' };
       if (!K.honest && hand && S.champ === 'you' && hand.p > (kick?.p || 0)) return { do: 'last', k: 'hand' };
       if (!kick) return { do: 'last', k: 'coins' };
       if (!K.honest && m.title && (m.hands?.length || kick.p > (K.shoots ? 0.3 : 0.4))) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };

@@ -163,3 +163,7 @@ export const RETURN = {
   stiff: 9, proper: 16, mark: 0.25, respect: 55, noise: 8, pay: 20,
   court: 0.5, witnessed: 2, temper: -3, stiffChance: 0.06, outside: 0.24
 };
+
+export const OFFICE = {
+  hard: ['ox', 'rev', 'matron', 'dutch'], lift: 0, centre: 0.4, spread: 0.46, fan: 8, point: 4, soft: 7, hardCost: 11
+};

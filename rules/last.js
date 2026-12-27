@@ -6,7 +6,7 @@ import { add, noDQ, end, hurtMe } from './match.js';
 import { climbOdds } from './special.js';
 import { dash, ROPED } from './rope.js';
 import { handOver, trust, walkOut } from './tag.js';
-import { DIRT, CAGE, COUNT } from './table.js';
+import { tourOf, DIRT, CAGE, COUNT } from './table.js';
 import { accuse, both, change, log, oweFavour, promised, warm } from './state.js';
 
 export function last(S, k, id) {
@@ -15,7 +15,8 @@ export function last(S, k, id) {
   if (k === 'walk') return walkOut(S, id);
   const fightIt = (starter, extra = 0) => {
     if (m.kind === 'rope') return dash(S, id, starter);
-    let win = chance(S, fightOdds(S, extra));
+    m.odds = fightOdds(S, extra);
+    let win = chance(S, m.odds);
     m.meter += 6;
     // Sometimes you're just too late, and it's over before it's started.
     if (starter === id && !win && !extra && chance(S, COUNT.late)) {
@@ -99,11 +100,11 @@ export function last(S, k, id) {
     return end(S, { winner: x, how: 'count', shooter: id });
   }
   if (k === 'dq') {
-    // He has to see it.
+    p.marks.chair = tourOf(S.show);
     if (chance(S, m.title && S.card.guest ? eye(S) : SEES[S.card.ref])) {
       add(S, 'thrown');
       m.meter -= 8;
-      return end(S, { winner: x, how: 'dq', shooter: id });
+      return end(S, { winner: x, how: 'dq', shooter: id, chair: true });
     }
     add(S, 'unseen');
     say('mythree');

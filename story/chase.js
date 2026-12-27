@@ -1,3 +1,4 @@
+import { reply } from './officeCost.js';
 import { stale } from '../rules/chase.js';
 import { YEAR } from '../rules/table.js';
 import { N, obj, num, poss, turn } from './people.js';
@@ -5,7 +6,7 @@ import { N, obj, num, poss, turn } from './people.js';
 export const due = 'Receipts due. They’ve got till New Year to settle up. One receipt a night.';
 export const midnight = '“Kettle Point,” says the booker. “Win there and you get the champion at midnight. Win the belt there and you defend it.”';
 export function pressure(S) {
-  const notes = [];
+  const notes = reply(S);
   if (S.show === 21) notes.push(midnight);
   if (S.champ && S.show < YEAR) notes.push(`${N(S.champ)}, ${num(S.run)} in a row. Office down ${stale(S)} before the next card. ${S.run > 1 ? 'He’s looking at the others.' : 'Twice that if the belt stays put.'}`);
   const list = S.log.filter(e => e.show === S.show);

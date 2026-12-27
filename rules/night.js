@@ -2,7 +2,7 @@
 import { papers } from './dirt.js';
 import { DIRT } from './table.js';
 import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
-import { npcs, SHOWS, T } from './table.js';
+import { PLAYER, npcs, SHOWS, T } from './table.js';
 import { dueBack, fits, road, short } from './later.js';
 import {
   accuse, both, change, heal, debt, even, grudge, injure, log, me, oweFavour, receipt, settle
@@ -25,6 +25,7 @@ export function wages(S) {
   }
   if (r.shooter === 'you' && !r.gave && !r.quiet) w.dock = -Math.round(w.base / 2);
   w.total = w.base + w.stars + w.champ + w.pictures + w.dock;
+  if (r.shooter === PLAYER && r.short) w.total += w.fine = -Math.min(w.total, r.short);
   if (lost(S, 'you', 'ex')) w.total += w.half = -Math.round(w.total * PERK.ex.half);
   change(S, 'you', 'cash', w.total);
   return w;

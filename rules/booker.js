@@ -3,6 +3,7 @@ import { chance, clamp, roll } from './dice.js';
 import { barred } from './dirt.js';
 import { stripes } from './guest.js';
 import { enemy } from './quit.js';
+import { nextDefence } from './office.js';
 import { field } from './chase.js';
 import { CHASE, APOLLO, PLAYER, firstOf, seats, SHOWS, STIR, T, tourOf } from './table.js';
 import { fit, tonight } from './state.js';
@@ -79,7 +80,10 @@ export function book(S) {
   const bouts = [];
   const take = (x) => free.splice(free.indexOf(x), 1);
   // Two that have been set on each other get each other, and the belt goes with it if one of them has it.
-  const set = S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
+  const defence = nextDefence(S, free);
+  const requested = tonight(S);
+  const conflict = defence && requested && [requested.a, requested.b].some(x => x === S.champ || x === defence.id);
+  const set = conflict || S.finalist || S.returned === S.show - 1 ? null : tonight(S), q = set && free.includes(set.a) && free.includes(set.b) ? [set.a, set.b] : null, forBelt = q?.includes(S.champ);
   const line = S.line.filter((l) => free.includes(l.id) && !barred(S, l.id) && !(q && !forBelt && q.includes(l.id)));
   if (S.finalist) line.sort((a, b) => Number(b.id === S.finalist) - Number(a.id === S.finalist));
   let top;
@@ -91,7 +95,7 @@ export function book(S) {
   }
   else {
     // If the champion has given somebody their word, they get the shot. Otherwise it's whoever's top, unless everybody has just seen it twice.
-    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
+    const c = S.show === 1 ? 'silk' : (line.find(l => l.id === S.finalist) || line.find((l) => hasRoyal(S, l.id)) || line.find((l) => S.people[l.id].marks.said === S.champ) || (defence && line.find(l => l.id === defence.id)) || (forBelt && line.find((l) => q.includes(l.id))) || line.find((l) => S.race.hot.includes(l.id) || met(S, S.champ, l.id, 3) < 2) || line[0]).id;
     top = [S.champ, c];
   }
   // A title match at Kettle Point needs the closest challengers left in the race.
@@ -99,7 +103,7 @@ export function book(S) {
   const kettle = show.mine === 'triple';
   const nearest = line.map(l => l.id).sort((a, b) =>
     Number(S.race.live.includes(b)) - Number(S.race.live.includes(a)) || S.people[b].nights - S.people[a].nights);
-  if (kettle && !vacant && !S.people[top[1]].marks.said) {
+  if (!defence && kettle && !vacant && !S.people[top[1]].marks.said) {
     if (S.champ === PLAYER) top[1] = nearest[0];
     else if (top[1] === PLAYER && !nearest.slice(0, 2).includes(PLAYER)) top[1] = nearest[0];
   }
@@ -165,7 +169,12 @@ export function book(S) {
   while (free.length) pairUp(free.slice().sort((a, b) => points[b] - points[a])[0]);
   pairs.sort((p, q) => points[p[0]] + points[p[1]] - points[q[0]] - points[q[1]]);
   for (const [a, b] of pairs) bouts.push({ a, b, win: S.show === 1 && a === 'you' ? b : winnerOf(S, a, b) });
-  bouts.push({ a: champ, b: rival, win, title, vacant });
+  const main = { a: champ, b: rival, win, title, vacant };
+  if (defence?.id === rival) {
+    if (defence.noDQ) main.noDQ = true;
+    else Object.assign(main, { win: rival, enforcer: true, contract: true });
+  }
+  bouts.push(main);
   bouts.forEach((b, i) => {
     b.pos = i === bouts.length - 1 ? 4 : Math.min(i, 3);
     if ([b.a, b.b].includes('apollo')) {

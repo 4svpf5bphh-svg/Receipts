@@ -16,6 +16,11 @@ The year is four tours of six shows. Whoever has been champion for the most nigh
 - Otherwise they wait behind the curtain or by the car. Take it, pay, owe a favour or hit back. Hit back and it stays open. You might go to court. Refuse an earlier demand and they can still come out at the finish.
 - If it’s yours, settle with a stiff one, hit hard enough to risk an injury or leave it for another night. Under Stir It Up you can arrange to wait for somebody after their match. You decide whether Chip’s accident counts.
 
+## Crossing the booker
+- Win a title match you were told to lose and the office sends Ox, Rev, the Matron or Dutch to take it back. A promise, the last night of a tour and a night without a defence take priority. The enforcer is booked to win. Your earlier refusals don’t count in this fight. Beat the enforcer and you’re clear for that tour. Lose the belt and the order ends.
+- Try the chair once a tour. If seen before midnight you keep the belt, lose eight Over as a babyface and owe a return without disqualification. A promised shot and the enforcer take priority.
+- If Office runs out when you cross him, every missing point costs $4 from what’s left of the envelope. It stops at nothing.
+
 ## A show
 1. **The town.** The poster gives you the booking. Warnings, rules and bills come first. Up to seven lines stay in sight. Open “And the rest” for the others.
 2. **Somebody wants a word.** At most one, and it's free.
