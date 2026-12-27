@@ -1,3 +1,4 @@
+import { tagLineup } from '../rules/tag.js';
 import { hint } from './tricks.js';
 import { keepsCount } from '../rules/guest.js';
 import { remember } from './autumn.js';
@@ -46,11 +47,16 @@ export function label(S, x, o) {
     gift: ['Give {him} the cigars', '{He}’ll owe you one'],
     owe: ['Nothing doing', 'You’re straight with each other']
   }[o.k];
+  if (tagLineup(S, 'you')?.opponent === x) {
+    if (o.k === 'lie') why[1] = '{His} side’s booked to win. ' + o2;
+    if (o.k === 'stay') why[1] = '{His} side’s booked to lose. ' + o2;
+    if (o.k === 'pledge') why[1] = 'Your side’s booked to lose. Keep to it, and {he}’ll owe you one';
+  }
   if (o.medical) why[1] = 'The booker has your report. No shot till you mend.';
   else if (o.blocked) why[1] = 'You’re in front. {He} can still catch you. No favours.';
   return why.map((s) => fill(s || '', { X: x }).replace(/^./, (c) => c.toUpperCase()));
 }
-export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
+export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', tag: 'Tag match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
 
 const says = (x, kind, r) => turn(bench[x][kind], r);
 export function hello(S, x) {
@@ -90,7 +96,7 @@ export function between(S, x) {
 
 export function rumourText(S, x, r) {
   const w = r && r.who, W = w && N(w);
-  if (!r) return null;
+  if (!r || ['shoot', 'straight'].includes(r.k) && tagLineup(S, 'you')?.partners.includes(w)) return null;
   return {
     shoot: `${W} isn’t lying down for anybody tonight`, straight: `${W}’s going to do as ${WHO[w].he}’s told tonight`,
     count: 'you cheated {him} in the striped shirt', quit: 'you made {him} say “I quit”', buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
@@ -109,7 +115,7 @@ export function outcome(S, s) {
       clean: 'You’ll look after each other tonight.', stay: '{He} has promised to stay down.', pledge: 'You’ve promised to stay down. If you do, {he}’ll owe you one.',
       pair: '“Until the first cover,” says {X}. “Then you’re on your own.”',
       help: '{He} says {he}’ll be there for the finish. You’ll know when you look round.',
-      lie: '{He}’s booked to win, and {he} has promised to lie down. You’ll owe {him} for it.', word: '{He} goes and finds the booker. You can hear your name through the door.',
+      lie: tagLineup(S, 'you')?.opponent === x ? '{His} side’s booked to win, and {he} has promised to lie down. You’ll owe {him} for it.' : '{He}’s booked to win, and {he} has promised to lie down. You’ll owe {him} for it.', word: '{He} goes and finds the booker. You can hear your name through the door.',
       shot: '{He} tells the booker that you’re next. It’s as good as done, for as long as {he}’s got the belt.', borrow: '${n}. You’ll have to give it back.'
     }[s.k];
     return [says(x, 'yes', r), f(then)];

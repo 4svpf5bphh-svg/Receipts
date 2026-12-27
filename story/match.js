@@ -1,3 +1,5 @@
+import { cardBouts } from './board.js';
+import { tagLineup } from '../rules/tag.js';
 import { caughtLabel } from './referee.js';
 import { noDQ } from '../rules/referee.js';
 import { finishLine, trickLabels } from './tricks.js';
@@ -91,7 +93,15 @@ export const chained = 'It’s a real fight, and it’s whoever has more left in
 export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
 
 export const SLOTTED = ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'];
-export const slot = (S, b) => b.pos === 3 && S.card.bouts.indexOf(b) === 4 ? 'Fifth match' : SLOTTED[b.pos];
+export function slot(S, b) {
+  const tag = tagLineup(S, 'you');
+  if (tag) {
+    const card = cardBouts(S, tag), i = card.indexOf(b);
+    if (b === card.at(-1)) return SLOTTED.at(-1);
+    if (i >= 0) return i === 4 ? 'Fifth match' : SLOTTED[i];
+  }
+  return b.pos === 3 && S.card.bouts.indexOf(b) === 4 ? 'Fifth match' : SLOTTED[b.pos];
+}
 export function entrance(S) {
   const p = S.people.you;
   return turn(ENTRANCE[p.side][p.over < 35 ? 0 : p.over < 60 ? 1 : 2], S.show);

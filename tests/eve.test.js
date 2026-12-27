@@ -118,3 +118,13 @@ test('a word from the passenger stays vague and is only printed once', () => {
   S.tip = { by: 'birdie', who: 'vic', shoot: true };
   assert.deepEqual(waitingThere(S), []);
 });
+
+test('a second Saturday with the same passenger uses the date even if the earlier booking fell through', () => {
+  const S = eve();
+  S.log.push({ show: 2, k: 'ride', who: 'birdie' });
+  S.asks = { who: 'birdie', k: 'warning' };
+  assert.match(billed(S), /on Saturday 17 March/);
+  assert.equal(seatWord(S), '“I’ll want a word before the bell on Saturday 17 March,” says Birdie.');
+  S.like.birdie.you = 4;
+  assert.equal(trouble(S), 'She’s the best friend that you’ve got here.');
+});

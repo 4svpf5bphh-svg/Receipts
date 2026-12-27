@@ -2,7 +2,7 @@
 import { FALL_HIT, SPOT } from './falls.js';
 import { counted, quiet } from '../rules/rope.js';
 import { floorBody, sides, squareWith } from '../rules/jacks.js';
-import { near } from '../rules/tag.js';
+import { tagLineup } from '../rules/tag.js';
 import { fond, receipt } from '../rules/state.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { and, cap, fill, N, num, obj } from './people.js';
@@ -23,15 +23,15 @@ export const POSTED = { quit: KIND.quit, barn: KIND.barn, triple: KIND.triple, a
 const BILLED = { quit: [KIND.quit, ', in an I Quit match'], barn: [KIND.barn, ', in a barn fight'], triple: [KIND.triple, ', in a triple threat'], anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
 export function billing(S, id) {
   const b = boutOf(S, id);
-  return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : kindOf(S, id)] || ['', ''];
+  return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : S.card.mine === 'tag' ? tagLineup(S, id) && 'tag' : kindOf(S, id)] || ['', ''];
 }
 // Nobody defends the belt on tag night.
 export function noBelt(S) {
-  const top = S.card.bouts.at(-1), c = S.champ, b = boutOf(S, 'you'), four = near(S, 'you');
+  const top = S.card.bouts.at(-1), c = S.champ, b = boutOf(S, 'you'), tag = tagLineup(S, 'you');
   if (top.title !== false || !c) return '';
   if (c === 'you') return 'The belt’s not on the line. Whoever pins you will be nearer a shot at it, though.';
   if (b && rival(b, 'you') === c) return `The belt’s not on the line. Pin ${obj(c)}, though, and you’ll be nearer a shot at it.`;
-  return `Nobody’s defending the belt tonight.${b && four && [four.a, four.b].includes(c) ? ` ${N(c)}’s in your match, as one of the four.` : ''}`;
+  return `Nobody’s defending the belt tonight.${tag?.partners.includes(c) ? ` ${N(c)}’s in your match, as one of the four.` : ''}`;
 }
 const BRIEF = {
   jacks: ['Everybody else is standing round the ring.',
@@ -84,9 +84,7 @@ const POSTER_RULE = {
 };
 export function rules(S) {
   const k = kindOf(S, 'you');
-  if (k !== 'tag') return POSTER_RULE[k] || '';
-  const c = near(S, 'you');
-  return c ? `It’s a tag match, and you get first pick of a partner: ${obj(c.a)} or ${obj(c.b)}.` : '';
+  return POSTER_RULE[k] || '';
 }
 export const floorHeading = 'Which side do you land on?';
 export const floorHint = 'Friends let you rest. Grudges hurt, and they’re louder.';
@@ -184,7 +182,7 @@ export const outLabel = (S, o) => {
   return [f('Put {him} out, by ', S.match.x) + and(who.slice(0, 2).map(obj)), bodyNote(o.body, f('{His} Body', S.match.x))];
 };
 const CORNER = {
-  tag: ['Reach for {X}', '{He} has to take it. Gets your breath back'], fight: ['Fight your way out', 'If it doesn’t work, you’ll feel it'], hold: ['Take a bit more of it', 'They’ll go mad when you get out. It’ll hurt']
+  tag: ['Reach for {X}', 'Get your breath back if {he} takes it'], fight: ['Fight your way out', 'If it doesn’t work, you’ll feel it'], hold: ['Take a bit more of it', 'They’ll go mad when you get out. It’ll hurt']
 };
 export const cornerLabel = (S, k) => CORNER[k].map((t) => f(t, S.match.mate));
 const PULL = {

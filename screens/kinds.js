@@ -5,7 +5,8 @@ import { floorPop, floors, outside } from '../rules/jacks.js';
 import { corners } from '../rules/tag.js';
 import { pulls } from '../rules/rope.js';
 import { cornerLabel, floorHeading, floorHint, floorLabel, KIND, matchBrief, mateNote, outLabel, pullLabel } from '../story/kinds.js';
-import { SLOTTED } from '../story/match.js';
+import { boutOf } from '../rules/booker.js';
+import { slot } from '../story/match.js';
 import { cap, N, obj } from '../story/people.js';
 import { draw, head, mug, place, row } from './ui.js';
 import { did } from './play.js';
@@ -19,7 +20,7 @@ export function rulesBox(S) {
 export function pick(S) {
   const m = S.match;
   place('locker');
-  draw(head(SLOTTED[m.pos], m.title ? 'For the belt' : KIND.tag) + `<h2>Who’s in your corner?</h2>${rulesBox(S)}<div class="list">${m.four.map((x) => row('m', cap(N(x)), mateNote(S, x), x, { pic: mug(x) })).join('')}</div>`, { m: (k) => did({ do: 'round', k }) });
+  draw(head(slot(S, boutOf(S, m.id)), m.title ? 'For the belt' : KIND.tag) + `<h2>Who’s in your corner?</h2>${rulesBox(S)}<div class="list">${m.four.map((x) => row('m', cap(N(x)), mateNote(S, x), x, { pic: mug(x) })).join('')}</div>`, { m: (k) => did({ do: 'round', k }) });
 }
 export const four = (S) => (S.match.mate ? `<div class="two small dim"><div>With ${obj(S.match.mate)}</div><div>With ${obj(S.match.foe)}</div></div>` : '');
 export function own(S, loud, inTen) {

@@ -1,9 +1,10 @@
 // Telling one of them something about another. What they do about it, who else heard, and what comes back to you.
 // Everything in here takes a seat, and never asks if there's a person in it.
 import { chance, clamp, roll } from './dice.js';
-import { npcs, SHOWS, STIR, tourOf } from './table.js';
+import { npcs, PLAYER, SHOWS, STIR, tourOf } from './table.js';
 import { accuse, change, grudge, log, oweFavour, receipt, tonight, warm } from './state.js';
 import { met } from './booker.js';
+import { tagLineup } from './tag.js';
 import { since } from './agendas.js';
 import { TEMPER } from '../seats/temper.js';
 
@@ -17,6 +18,12 @@ export function learn(S, id, r, from, fact = true) {
 const fresh = (S, q) => (q.k === 'shoot' ? q.show === S.show : q.k === 'aim' ? q.show >= since(S, q.by) : S.show - q.show <= 3);
 export const known = (S, id, x) => (S.known || []).findLast((q) => q.to === id && q.on === x && S.people[q.by] && !S.people[q.by].out && fresh(S, q));
 
+export function tellable(S, id, x) {
+  const k = known(S, id, x);
+  if (k?.k !== 'shoot') return k;
+  const partners = tagLineup(S, PLAYER)?.partners;
+  return partners?.includes(k.by) && partners.includes(k.on) ? null : k;
+}
 // Whose name comes up. One at a time: something you know, or else whoever's most in your way.
 export function about(S, id, x) {
   const k = known(S, id, x), a = S.people[id].agenda, ok = (o) => o && o !== id && o !== x && !S.people[o].out;
@@ -42,7 +49,7 @@ export function belief(S, id, x, y, k) {
 }
 const odds = (n) => (n >= 0.7 ? 'yes' : n >= 0.45 ? 'maybe' : n >= 0.25 ? 'doubt' : 'no');
 export function tellings(S, id, x) {
-  const y = about(S, id, x), k = known(S, id, x);
+  const y = about(S, id, x), k = tellable(S, id, x);
   return [k && 'truth', 'tale'].filter(Boolean).map((t) => ({ k: t, y, odds: odds(belief(S, id, x, y, t)), known: t === 'truth' ? k : null }));
 }
 
@@ -59,7 +66,7 @@ const hears = (S, id, y, e) => {
   grudge(S, y, id, e.said === 'tale' ? 'tales' : 'told');
 };
 export function tell(S, id, x, said) {
-  const y = about(S, id, x), q = said === 'truth' ? known(S, id, x) : null, by = ear(S, id, x, y);
+  const y = about(S, id, x), q = said === 'truth' ? tellable(S, id, x) : null, by = ear(S, id, x, y);
   if (S.did?.told || (said === 'truth' && !q)) throw new Error('Not now');
   (S.did ??= {}).told = 1;
   const real = !!q?.fact, yes = chance(S, belief(S, id, x, y, said));

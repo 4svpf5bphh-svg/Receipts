@@ -11,12 +11,13 @@ import { SCENES } from '../rules/scenes.js';
 import { boutOf, rival } from '../rules/booker.js';
 import { debt, favour, receipt } from '../rules/state.js';
 import { WHY } from '../story/talk.js';
-import { bailed, billed, carBooking, facingMate, lastNight, lineSays, seatWord, stake, there, trouble, waitingThere, when } from '../story/eve.js';
+import { bailed, billed, carBooking, facingMate, lastNight, lineSays, seatWord, stake, tagMate, tagRoad, there, trouble, waitingThere, when } from '../story/eve.js';
 import { coming } from '../story/stir.js';
 import { bedside, slept } from '../story/homes.js';
 import { shape } from '../story/after.js';
 import { PART } from '../story/moves.js';
-import { heardFromOpponent } from '../story/back.js';
+import { tagLineup } from '../rules/tag.js';
+import { heardFromOpponent, heardFromTag } from '../story/back.js';
 import { ALONE, DRIVE, WORDS } from '../story/scenes.js';
 import { and, fill, N, names, turn, WHO } from '../story/people.js';
 import { BIG } from '../story/company.js';
@@ -77,16 +78,20 @@ function told(S) {
 }
 function came(S, n) {
   const w = WORDS[n.scene], o = w.o[n.answer];
-  if (n.scene === 'heard' && n.answer === 0 && n.mate && facingMate(S) === n.mate) return say(heardFromOpponent, n.mate);
+  if (n.scene === 'heard' && n.answer === 0 && n.mate) {
+    if (facingMate(S) === n.mate) return say(heardFromOpponent, n.mate);
+    if (tagMate(S) === n.mate) return say(heardFromTag, n.mate);
+  }
   return say(Array.isArray(o) ? o[n.lucky ? 0 : 1] : o, who(n, w));
 }
 // The last page of the night. You find out who you've got before you decide to stop.
 stages.eve = (S) => {
-  const n = S.eve, b = boutOf(S, 'you'), mate = facingMate(S, b), x = mate || (b && rival(b, 'you'));
+  const n = S.eve, b = boutOf(S, 'you'), tag = tagLineup(S, 'you'), mate = facingMate(S, b) || tagMate(S, tag);
+  const x = mate || (b && rival(b, 'you'));
   place(WORDS[n.scene].place);
-  const car = carBooking(S, b), word = seatWord(S), between = trouble(S);
+  const car = tagRoad(S, tag) || carBooking(S, b), word = seatWord(S), between = trouble(S);
   const more = [word, mate && between, !mate && partner(S) && n.mate === partner(S) && hint(S), closing(S), bailed(S), coming(S), !mate && between, stake(S), lineSays(S),
     ...waitingThere(S).filter(t => t !== word), lastNight(S)].filter(Boolean).slice(0, 3);
-  const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${car ? car[0] : billed(S)}</h3>${car ? `<p><strong>${car[1]}</strong></p>` : ''}${ps(more)}`;
+  const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${car ? car[0] : billed(S)}</h3>${car ? `<p><strong>${car[1]}</strong></p>${ps(car.slice(2))}` : ''}${ps(more)}`;
   draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) });
 };

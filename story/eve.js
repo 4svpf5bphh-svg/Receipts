@@ -5,6 +5,8 @@ import { clinched, order } from '../rules/year.js';
 import { boutOf, met, place, reason, rival } from '../rules/booker.js';
 import { scores, SHOWS, tourOf, YEAR } from '../rules/table.js';
 import { cap, fill, N, num, obj, WHO } from './people.js';
+import { tagLineup } from '../rules/tag.js';
+import { tagTeams } from './board.js';
 import { billing } from './kinds.js';
 import { TOWNS } from './start.js';
 
@@ -19,13 +21,35 @@ export function facingMate(S, b = boutOf(S, 'you')) {
   const mate = S.eve?.mate;
   return b && mate && [rival(b, 'you'), b.third].includes(mate) ? mate : null;
 }
+export const tagMate = (S, tag = tagLineup(S, 'you')) => tag?.partners.includes(S.eve?.mate) ? S.eve.mate : null;
 const fought = (q, x) => [q.a, q.b, q.third].includes('you') && [q.a, q.b, q.third].includes(x);
-const rode = (S, x, show) => S.log.some(e => e.show === show && (e.k === 'ride' && e.who === x || e.k === 'scene' && e.mate === x));
-const facedBefore = (S, x) => S.results.some(r => fought(r, x) && rode(S, x, r.show - 1));
-const on = (S, x) => 'on ' + (facedBefore(S, x) ? SHOWS[S.show - 1].date : day(SHOWS[S.show - 1])[0]);
+const rider = e => e.k === 'ride' ? e.who : e.k === 'scene' ? e.mate : null;
+const earlierRide = (S, x) => S.log.some(e => e.show < S.show - 1 && rider(e) === x);
+const on = (S, x) => 'on ' + (earlierRide(S, x) ? SHOWS[S.show - 1].date : day(SHOWS[S.show - 1])[0]);
+// If the result can't tell us whether the earlier card went ahead, save the scene's extra line for another year.
+function earlierMatchRide(S, x) {
+  return S.log.some(e => {
+    const mate = rider(e);
+    if (!mate || e.show >= S.show - 1 || WHO[mate]?.he !== WHO[x].he) return false;
+    const r = S.results.find(q => q.show === e.show + 1 && [q.a, q.b, q.third].includes('you'));
+    return !r || [r.a, r.b, r.third, r.mate, r.foe].includes(mate);
+  });
+}
+export function tagRoad(S, tag = tagLineup(S, 'you')) {
+  if (!tag) return null;
+  const mate = S.eve?.mate, when = mate ? on(S, mate) : 'on ' + day(SHOWS[S.show - 1])[0];
+  const booked = `Your side’s booked to ${tag.bout.win === 'you' ? 'win' : 'lose'}.`;
+  const [a, b] = tag.partners;
+  const picks = `${N(a)} and ${obj(b)} are the other two. You pick first.`;
+  if (mate === tag.opponent) return [`“It’s you and me ${when},” says ${obj(mate)}.`, `A tag match. ${booked}`, picks];
+  if (tagMate(S, tag)) return [`“I’m in the tag match ${when},” says ${obj(mate)}.`, `${tagTeams(tag)}. ${booked}`, picks];
+  return [`It’s a tag match ${when}.`, `${tagTeams(tag)}. ${booked}`, picks];
+}
 export function carBooking(S, b = boutOf(S, 'you')) {
   const mate = facingMate(S, b);
   if (!mate) return null;
+  const tag = tagLineup(S, 'you');
+  if (tag) return tagRoad(S, tag);
   const x = rival(b, 'you'), win = b.win === 'you', [kind] = billing(S, 'you');
   const action = win ? 'win' : 'lose';
   const type = kind === 'I Quit' ? 'An I Quit match.' : /match$|triple threat/i.test(kind) ? `A ${kind.toLowerCase()}.` : kind && `${kind}.`;
@@ -40,7 +64,7 @@ export function carBooking(S, b = boutOf(S, 'you')) {
 export function billed(S) {
   const b = boutOf(S, 'you');
   if (!b) return S.people.you.slept ? 'You shut your eyes for a minute.' : S.log.some((e) => e.k === 'cell' && e.show === S.show - 1) ? 'You won’t be there. You’ll be in a cell.' : 'You won’t be there.';
-  const car = carBooking(S, b);
+  const car = tagRoad(S) || carBooking(S, b);
   if (car) return car.join(' ');
   const x = rival(b, 'you'), win = b.win === 'you', X = obj(x), how = billing(S, 'you')[1];
   if (b.third) return `You, ${X} and ${obj(b.third)}. ${b.title ? 'For the belt.' : 'Winner gets the champion at Halloway.'} You’re booked to ${win ? 'win' : 'lose'}.`;
@@ -70,8 +94,10 @@ const RECEIPT = {
 export function trouble(S) {
   const b = boutOf(S, 'you');
   if (!b) return '';
-  const mate = facingMate(S, b), x = mate || rival(b, 'you'), f = (t, more) => said(t, x, more);
-  const road = (plain, beside, again = plain) => f(!mate ? plain : facedBefore(S, mate) ? again : beside);
+  const candidate = tagMate(S), mate = facingMate(S, b) || candidate;
+  const x = mate || rival(b, 'you'), f = (t, more) => said(t, x, more);
+  const repeated = mate && earlierMatchRide(S, mate);
+  const road = (plain, beside, again = plain) => f(!mate ? plain : repeated ? again : beside);
   const c = S.log.findLast((e) => e.k === 'court' && e.show === S.show - 1);
   if (c?.who === x && c.said === 'against') return f('{He} heard everything that you said in court.');
   if (c?.who === x && c.said === 'for') return road('You stuck up for {him} in court. {He} hasn’t said thank you. {He}’s been looking at you, though.', 'You stuck up for {him} in court.', 'You spoke for {him} in court.');
@@ -94,6 +120,8 @@ export function trouble(S) {
   const n = S.like[x].you;
   if (n >= 3) {
     if (Object.keys(S.people).some(o => o !== x && S.like[o].you > n)) {
+      if (candidate) return f('{He} likes you. You get first pick of a partner.');
+      if (tagLineup(S, 'you')) return road('{He} likes you. Your sides are still against each other.', '“One of our sides has got to lose,” {he} says. Nobody says anything for a mile.');
       if (mate && b.third) return f('{He} likes you. There are still three names on the card.');
       return road('{He} likes you. One of you still has to lie down.', '“One of us has got to lie down,” {he} says. Nobody says anything for a mile.');
     }
@@ -143,7 +171,8 @@ export function stake(S) {
   if (S.card.bouts.at(-1).title === false) {
     if (S.champ === 'you') return 'The belt’s not on the line. Turn up, and you’ll still have it afterwards.';
     if (S.champ === best && (gap === 1 || (gap === 0 && me))) return `${tally(S)} The belt’s not on the line, so ${WHO[best].he}’ll be ${gap ? 'level with you' : 'in front'}.`;
-    return b && rival(b, 'you') === S.champ ? 'It isn’t for the belt. Pin the champion, though, and you’ll be nearer a shot at it.' : '';
+    const tag = tagLineup(S, 'you');
+    return tag && [tag.opponent, ...tag.partners].includes(S.champ) ? 'It isn’t for the belt. Pin the champion, though, and you’ll be nearer a shot at it.' : '';
   }
   if (S.champ === best && gap === 1) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s level with you.`;
   if (S.champ === best && gap === 0 && me) return `${tally(S)} If ${WHO[best].he} keeps the belt, ${WHO[best].he}’s in front.`;
@@ -178,9 +207,7 @@ export function seatWord(S) {
   const asked = S.asks?.who === mate;
   const vow = (S.vows || []).find(q => q.on === 'you' && !q.help && q.by === mate);
   if (!asked && !vow) return '';
-  const earlierAsk = S.asked?.some(q => q.who === mate && q.show < S.show && rode(S, mate, q.show - 1));
-  const earlierVow = vow && S.log.some(e => e.k === 'ride' && e.who === mate && e.show >= vow.show - 1 && e.show < S.show - 1);
-  return said(earlierAsk || earlierVow
+  return said(earlierRide(S, mate)
     ? `“I’ll want a word before the bell on ${SHOWS[S.show - 1].date},” says {X}.`
     : '“I’ll want a word before the bell,” says {X}.', mate);
 }
@@ -190,7 +217,8 @@ export function waitingThere(S) {
   if (!b) return out;
   const word = seatWord(S), mate = S.eve?.mate;
   if (word) out.push(word);
-  if (S.tip && S.tip.who !== facingMate(S, b) && (!facingMate(S, b) || S.tip.by !== mate)) out.push(`${S.tip.who === x ? '' : `${N(S.tip.who)}’s booked to lose to ${obj(S.plans && rival(boutOf(S, S.tip.who), S.tip.who))}. `}“${cap(S.tip.who === x ? WHO[x].he : obj(S.tip.who))}${S.tip.shoot ? ' isn’t lying down for anybody' : '’ll do as ' + (WHO[S.tip.who].he) + '’s told'},” says ${obj(S.tip.by)}.`);
+  const opponent = facingMate(S, b), tag = tagLineup(S, 'you');
+  if (S.tip && !tag?.partners.includes(S.tip.who) && S.tip.who !== opponent && (!opponent || S.tip.by !== mate)) out.push(`${S.tip.who === x ? '' : `${N(S.tip.who)}’s booked to lose to ${obj(S.plans && rival(boutOf(S, S.tip.who), S.tip.who))}. `}“${cap(S.tip.who === x ? WHO[x].he : obj(S.tip.who))}${S.tip.shoot ? ' isn’t lying down for anybody' : '’ll do as ' + (WHO[S.tip.who].he) + '’s told'},” says ${obj(S.tip.by)}.`);
   const gone = S.people.you.marks.gone;
   if (gone?.show === S.show - 1) out.push(said('{X} lost the belt, so the shot that {he} promised you went with it.', gone.by));
   if (S.eve?.to === 'doctor') out.push('You can hardly stand. The doctor will want a look at you first.');

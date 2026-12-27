@@ -5,7 +5,7 @@ import { chance, clamp } from './dice.js';
 import { accuse, change, fond, grudge, oweFavour, warm, wrestleHurt } from './state.js';
 import { TAG } from './table.js';
 import { TEMPER } from '../seats/temper.js';
-import { boutOf } from './booker.js';
+import { boutOf, kindOf, rival } from './booker.js';
 import { settleBout } from './result.js';
 import { add, end, known, ring, second } from './match.js';
 
@@ -14,10 +14,15 @@ export function near(S, id) {
   const b = boutOf(S, id);
   return b && S.card.bouts.filter((c) => c !== b && !c.title).sort((p, q) => Math.abs(p.pos - b.pos) - Math.abs(q.pos - b.pos) || q.pos - p.pos)[0];
 }
+export function tagLineup(S, id) {
+  if (S.card?.mine !== 'tag' || kindOf(S, id) !== 'tag') return null;
+  const bout = boutOf(S, id), other = near(S, id);
+  return other ? { bout, other, opponent: rival(bout, id), partners: [other.a, other.b] } : null;
+}
 export function pair(S, id) {
-  const c = near(S, id);
-  if (!c) return false;
-  Object.assign(S.match, { phase: 'pick', four: [c.a, c.b] });
+  const tag = tagLineup(S, id);
+  if (!tag) return false;
+  Object.assign(S.match, { phase: 'pick', four: tag.partners });
   return true;
 }
 export function pickMate(S, k, id) {

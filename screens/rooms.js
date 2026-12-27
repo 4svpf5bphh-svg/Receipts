@@ -1,3 +1,4 @@
+import { boardRows } from '../story/board.js';
 import { local } from '../story/halls.js';
 import { guardLabels, hint } from '../story/tricks.js';
 import { tonightOnly } from '../rules/tricks.js';
@@ -11,7 +12,7 @@ import { firstOf, scores, SHOWS, TOUR } from '../rules/table.js';
 import { kindOf, reason } from '../rules/booker.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
 import { REASON } from '../story/after.js';
-import { cap, N, obj, REFS, turn, WHO } from '../story/people.js';
+import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { bookerHello, bookerLabel, micLabel, refLabel } from '../story/office.js';
 import { freeHand, KIND, POSTED } from '../story/kinds.js';
 import { TOWNS } from '../story/start.js';
@@ -25,7 +26,7 @@ export function booker(S) {
   const record = n >= RECORD.near;
   place(record ? 'record' : 'office');
   draw(back('Everybody', 'home') + face('office', `<h3>The booker</h3><p class="say">${record ? wall(n, 'you') : turn(bookerHello, S.show)}</p>`) +
-    `<div class="list">${bookerOffers(S).map((o) => row('k', ...bookerLabel(o), o.k, { hot: o.hot, off: !S.time || o.off })).join('')}</div>` + (S.time ? '' : none), { home, k: (k) => did({ do: 'booker', k }) }, 'full');
+    `<div class="list">${bookerOffers(S).map((o) => row('k', ...bookerLabel(o, S), o.k, { hot: o.hot, off: !S.time || o.off })).join('')}</div>` + (S.time ? '' : none), { home, k: (k) => did({ do: 'booker', k }) }, 'full');
 }
 export function mic(S) {
   place('microphone');
@@ -54,10 +55,10 @@ export function race(S) {
 }
 export function board(S) {
   place('board');
-  const bouts = [...S.card.bouts].reverse();
+  const bouts = boardRows(S);
   const line = S.line.map((l, i) => ({ ...l, i: i + 1 }));
   draw(back('Everybody', 'home') + '<h2>On the board</h2>' + ps(posterNotes(S).extra) +
-    `<div><p class="lab">Tonight</p><div class="table">${bouts.map((b) => `<p class="${[b.a, b.b].includes('you') ? 'me' : ''}"><b>${b.title ? '★' : S.card.bouts.indexOf(b) + 1}</b><span>${N(b.a)} against ${obj(b.b)}${b.third ? ' and ' + obj(b.third) : ''}<br><span class="dim">${N(b.win)} ${b.win === 'you' ? 'are' : 'is'} booked to win${[b.a, b.b].includes('you') && kindOf(S, 'you') ? '. ' + KIND[kindOf(S, 'you')] : ''}</span></span><em></em></p>`).join('')}${S.off && S.off !== 'you' ? `<p><b></b><span class="dim">${N(S.off)} isn’t on tonight</span><em></em></p>` : ''}</div></div>` +
+    `<div><p class="lab">Tonight</p><div class="table">${bouts.map(({ mine, number, title, note }) => `<p class="${mine ? 'me' : ''}"><b>${number}</b><span>${title}<br><span class="dim">${note}</span></span><em></em></p>`).join('')}${S.off && S.off !== 'you' ? `<p><b></b><span class="dim">${N(S.off)} isn’t on tonight</span><em></em></p>` : ''}</div></div>` +
     `<div><p class="lab">Next for the belt</p><p class="small">Over and Office. A win, a call out, a return match and waiting your turn help. Asking the booker helps for one card. A call out carries most weight in January. Refusing to lose costs two shows in the line.</p>${ps(raceCard(S))}<div class="table">${line.map((l) => `<p class="${l.id === 'you' ? 'me' : ''}"><b>${l.i}</b><span>${N(l.id)}<br><span class="dim">${l.block ? HELP[l.block] : (l.why || [reason(S, l.id)]).map(k => REASON[k]).join('. ')}</span></span><em></em></p>`).join('')}</div></div>` +
     `<div><p class="lab">Nights as champion this year</p>${race(S)}<p>${pursuit(S, YEAR + 1 - S.show)}</p></div>` +
     `<div><p class="lab">The tour</p><div class="table">${SHOWS.slice(firstOf(S.show) - 1, firstOf(S.show) - 1 + TOUR).map((s, i) => `<p class="${s === SHOWS[S.show - 1] ? 'me' : ''}"><b>${i + 1}</b><span>${TOWNS[s.town].n}${s.big ? `, the last night. ${s.snow ? 'One fall. The belt can change hands on a count out or disqualification' : s.falls ? KIND.falls : s.collar ? 'Dog collars' : 'The cage'}` : `${s.guest ? '. Guest referee' : s.royal ? '. Battle royal' : s.mine ? '. ' + POSTED[s.mine] : ''}${s.scout ? '. There’s a scout in' : ''}`}<br><span class="dim">${local(S, s.town)}</span></span><em></em></p>`).join('')}</div></div>`, { home }, 'full');
