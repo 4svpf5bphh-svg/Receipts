@@ -1,0 +1,13 @@
+diff --git a/rules/backstage.js b/rules/backstage.js
+index 0aa3f11..e4d8464 100644
+--- a/rules/backstage.js
++++ b/rules/backstage.js
+@@ -145,7 +145,7 @@ export function referee(S) {
+ }
+ export function buy(S, item) {
+   const p = me(S), g = GOODS[item];
+-  if (!g || item === 'strap' && p.strapped === S.show || p.cash < g.price || p.items[item] || p[item] || !stock(S).includes(item)) return false;
++  if (!g || item === 'strap' && p.strapped === S.show || p.cash < g.price || p.items[item] || item === 'dog' && p.dog || !stock(S).includes(item)) return false;
+   change(S, 'you', 'cash', -g.price);
+   if (item === 'strap') {
+     change(S, 'you', 'body', 6);

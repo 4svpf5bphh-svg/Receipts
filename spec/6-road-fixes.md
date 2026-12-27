@@ -77,7 +77,13 @@ Do the rest of those two files the same way. “A lot” and “a bit” have to
 
 **14. Guest referee.** “Silk on top” and “Ox on top” both say “Count fast or slow”, so nobody can tell that it opens another page. Say what each one means: “If Silk’s covering Ox. You choose the count next.”
 
+**15. Small ones from the check of the finished branch.**
+- `spec/road-fix.patch` is one line in `rules/backstage.js`, and is already in the owner's game. Anybody who'd been handed Titan's card couldn't buy the solicitor's card, because both are called `card`. Apply it first, and add a test.
+- On New Year's Eve the poster says “You need 1 of the last 1 to draw level if Vic stays on 7.” On the last night say it plainly: “Win tonight and you’re level, and the belt settles it.” Only when that's what would happen.
+
 ## Leave these alone
+Crossing the booker comes out a bit over the aim, and it can stay there. Over 1,200 years, never doing it wins 50%, fighting for it 59%, and both 61%. Don't take anything off the fight. Measure it at the end, and only come back to it if both is worth more than 12.
+
 They're right, on my own seeds.
 - **The race.** Going for it: in the title match in shows 19 to 23 51% of the time, already settled before New Year's Eve in 27% of years, wins 58%. Casual: 29%, 14% and 24%.
 - **The partner's price.** Never having one wins 215 years in 400, loyal 242, turning on them 220, neglecting them 225.

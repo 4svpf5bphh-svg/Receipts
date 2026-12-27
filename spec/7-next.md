@@ -1,6 +1,11 @@
 # The next job
 
-**Not started.** It begins when `codex/road` has been finished and checked. Do fixes 8 to 14 in `spec/6-road-fixes.md` first: whoever's on `codex/road` now hasn't been given them. Take that file from this branch, because `codex/road` has the older copy and may have thrown it away. Then sections 1 and 2 here.
+**Not started.** Begin from `codex/road` at `ef7d724`, which has been checked and is in the owner's game with `spec/road-fix.patch` on top. In this order:
+1. Apply `spec/road-fix.patch`.
+2. Fixes 8 to 15 in `spec/6-road-fixes.md`. 1 to 7 are done.
+3. The four pictures, then sections 1 and 2 here.
+
+Leave sections 3 to 5 alone until the owner says yes. A separate small branch is changing `screens/sound.js`, `screens/count.js` and `screens/requests.js` for recorded sounds, so stay out of those three.
 
 The first two were decided by the owner on 27 December. The rest come from an outside review, checked against the game, and wait for his yes. Every figure is from 300 or 400 years on `codex/road` between `ae718dc` and `f438dee`, and wants measuring again on the finished branch.
 
