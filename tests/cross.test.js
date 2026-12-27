@@ -182,3 +182,10 @@ test('visits, rooms and answers each have their own order for the year', () => {
   assert.deepEqual(read(1),a);
   assert.equal(S.rng,rng);
 });
+
+test('telling the booker what you said against your own partner', () => {
+  const S = paired('silk');
+  trip(S).box.push({who:'you', k:'page', on:'silk', date:4});
+  sell(S, 'silk', 0);
+  assert.equal(parting(S).lines[0], 'Silk told the booker that you’d run him down in the office.');
+});

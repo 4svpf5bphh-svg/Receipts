@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9 and fixes 1–7. The 24 nights have faces, the last lift has a town and flow.js is 293 lines. All 185 tests, phone seed 1 and 257 layouts passed.
-- **Half done** — Nothing.
-- **Not started** — Final measurements and reading, current rules, trimming the plan, retiring the fixes list and opening the PR.
-- **Next** — Run the complete checks on this code. Two consecutive full nights left unused cost one Office once per tour. Check idle against the 3% target.
+- **Finished** — Sections 0–9, fixes 1–7, 186 passing tests, all three phone runs, 257 layouts and the ten partnerships. Both booker samples match the fix 6 figures below.
+- **Half done** — Final checks. Read held seeds 1–3, left 4, 14–16 and sold 1–3. Removed a repeated name in the parting on 16 and read it again.
+- **Not started** — Final documentation, retiring the fixes list and opening the PR.
+- **Next** — Finish the 400-year runs, five endings and save checks. Record misses on each seed range before opening road into chase.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 

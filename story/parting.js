@@ -1,4 +1,4 @@
-import { N, obj, fill } from './people.js';
+import { N, obj, fill, him } from './people.js';
 import { PART } from './moves.js';
 
 export function secret(q) {
@@ -25,7 +25,9 @@ function deal(t, q) {
     v.k === 'line' ? 'That bought ' + obj(t.x) + ' another ' + v.n + ' points in line for the next show.' :
     v.paid === 0 ? 'The booker offered a better standing. There was no further up to go.' :
     'It put ' + obj(t.x) + ' up ' + (v.paid ?? v.n) + ' with the office.';
-  return [N(t.x) + ' told ' + who + ' that ' + secret(q) + '.', reward];
+  const told = q.k === 'page' && q.on === t.x
+    ? 'you’d run ' + him(t.x) + ' down in the office' : secret(q);
+  return [N(t.x) + ' told ' + who + ' that ' + told + '.', reward];
 }
 
 export function parting(S) {
