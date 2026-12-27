@@ -1,3 +1,4 @@
+import { shuffle } from '../rules/dice.js';
 import { N, obj, fill, cap } from './people.js';
 import { aim } from './start.js';
 import { PART } from './moves.js';
@@ -18,13 +19,21 @@ export const letters = {
   matron: ['The Matron watches you get out of the car. “Again, please.”', '“I can tell by the way you put your feet down. I was waiting for you to say.”', 'She stops checking her watch. You get all the time you need.'],
   chip: ['Chip knows the name of every breed of dog on the forecourt.', '“I wanted to be a vet.” Nobody ever asked him.', '“You know,” says Chip, “I nearly told you something ordinary.”']
 };
+// A private copy keeps the words independent of the next roll in the ring.
+const order = (S, salt, list) => shuffle({ rng: S.first ^ salt }, list);
 const road = [
   'You wake up in the passenger seat. The radio’s still on the station you picked.',
   'The woman at the counter gets two cups out as soon as she sees the car.',
   'You’ve got a key each now. Neither of you has the one for the boot.',
   'The glass steams up. Two names scratched in it, on the inside.',
   'A lorry flashes to let you in. You both put a hand up.',
-  'There’s a diversion. You know the long way round by now.'
+  'There’s a diversion. You know the long way round by now.',
+  'You come out with two teas. There are two more on the dashboard.',
+  'The filling station has a new name. The dog still comes when you whistle.',
+  'You take it in turns to read the signs aloud. For eleven miles they all say the same thing.',
+  'There’s a wedding at the motel. You help carry the cake up the steps.',
+  'The map has split along the river. You hold the two banks together.',
+  'You find a collar stud in the ashtray. Neither of you has a shirt to go with it.'
 ];
 export function fact(q) {
   const word = q.k === 'aim' ? aim(q.agenda)[1] : q.k === 'report' ? 'Hurt, ' + PART[q.part]
@@ -63,8 +72,9 @@ export function words(S) {
   if (S.car === 'police') return ['The police', [say('A torch at the window. “Open the glove box.”'), s.owner === 'you' ? say('The pills are yours. They ask {X} whose they are.') : say('The pills are {his}. They ask you whose they are.')]];
   if (S.car === 'result') return ['The police', [N(s.by) + (s.k === 'quiet' ? ' said nothing.' : ' said, “' + (s.k === 'mine' ? 'Mine.' : 'They’re not mine.') + '”'), s.misses ? N(s.misses) + ' will miss the next show.' : 'They let you both go.']];
   if (S.car === 'parted') return ['The spare key', [say('“It could only have been you.” {He} leaves the key on the counter. The whole room hears it.')]];
-  const previous = S.trips.slice(0,-1).reduce((n,v)=>n+Math.max(0,v.rides-3),0);
-  return ['In the glove box', [letters[x][t.rides-1] || (t.rides>3 && road[previous+t.rides-4]), t.seen === S.show && 'Show ' + S.show + ' · Somebody saw you together. Word down two.', t.box.some(q => q.who === x) && 'You know about ' + obj(x), ...t.box.filter(q => q.who === x).map(fact), t.box.some(q => q.who !== x) && N(x) + ' knows about you', ...t.box.filter(q => q.who !== x).map(fact)].filter(Boolean)];
+  const pages = t.pages?.map(i => letters[x][i]) ?? [letters[x][t.rides - 1]];
+  const shared = t.line && order(S, 1, road)[t.line - 1];
+  return ['In the glove box', [...pages, shared, t.seen === S.show && 'Show ' + S.show + ' · Somebody saw you together. Word down two.', t.box.some(q => q.who === x) && 'You know about ' + obj(x), ...t.box.filter(q => q.who === x).map(fact), t.box.some(q => q.who !== x) && N(x) + ' knows about you', ...t.box.filter(q => q.who !== x).map(fact)].filter(Boolean)];
 }
 export function option(S,k) {
   if(S.car==='agree') return [k==='mine'?'I win':N(partner(S))+' wins'];

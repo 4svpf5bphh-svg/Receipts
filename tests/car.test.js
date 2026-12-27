@@ -109,3 +109,41 @@ test('the stop belongs to the person with the packet and costs the next show onl
     assert.ok(!S.people[owner].packet);
   }
 });
+
+test('the third personal page waits for a ride after a real confidence', () => {
+  const S = start();
+  const t = trip(S);
+  assert.equal(words(S)[1][0],letters.silk[0]);
+  // Nothing left to learn about the player on the next ride.
+  t.box.push({who:'you', k:'aim', agenda:{...S.people.you.agenda}, date:1});
+  S.show++;
+  ride(S);
+  assert.equal(words(S)[1][0],letters.silk[1]);
+  S.show++;
+  ride(S);
+  assert.ok(!words(S)[1].includes(letters.silk[2]));
+  S.people.you.agenda = {k:'money', n:117};
+  S.show++;
+  ride(S);
+  assert.equal(t.learnt,S.show);
+  assert.ok(!words(S)[1].includes(letters.silk[2]));
+  S.show++;
+  ride(S);
+  assert.equal(words(S)[1][0],letters.silk[2]);
+  assert.deepEqual(words(JSON.parse(JSON.stringify(S))), words(S));
+});
+
+test('the twelve shared stories do not repeat or spend a roll', () => {
+  const S = start(), t = trip(S), rng = S.rng;
+  t.pages = [];
+  const read = first => Array.from({length:12}, (_,i) => {
+    t.line = i + 1;
+    return words({...S, first})[1][0];
+  });
+  const a = read(11), b = read(12);
+  assert.equal(new Set(a).size,12);
+  assert.ok(a.every(Boolean));
+  assert.notDeepEqual(a,b);
+  assert.deepEqual(a,read(11));
+  assert.equal(rng,S.rng);
+});

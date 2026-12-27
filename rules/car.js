@@ -50,6 +50,27 @@ export function sell(S, by, i) {
   q.used = S.show;
   split(S, by);
 }
+// Store the page when they ride. Opening a save or reading the box costs no story.
+function conversation(S, t) {
+  const fresh = t.box.filter(q => q.date === S.show);
+  const pages = t.pages = [];
+  if (t.rides === 1) pages.push(0);
+  if (!t.confided && fresh.some(q => q.who === t.x)) {
+    t.confided = S.show;
+    pages.push(1);
+  }
+  if (t.learnt < S.show && !t.answered) {
+    t.answered = S.show;
+    pages.push(2);
+  }
+  if (fresh.some(q => q.who === PLAYER)) t.learnt ??= S.show;
+  if (!pages.length && (S.roadLines || 0) < CAR.pages) {
+    S.roadLines = (S.roadLines || 0) + 1;
+    t.line = S.roadLines;
+  } else delete t.line;
+  return pages.length || t.line || fresh.length || t.seen === S.show;
+}
+
 function share(S, t) {
   const x = t.x;
   t.rides++;
@@ -67,13 +88,14 @@ function share(S, t) {
     t.seen = S.show;
   }
   const owner = [PLAYER, x].find(id => S.people[id].packet);
-  if (owner && !S.stopped) {
+  const stop = owner && !S.stopped;
+  if (stop) {
     S.stopped = { owner, show: S.show, x };
     if (!t.box.some(q => q.k === 'pills' && q.who === owner)) record(S, t, owner);
-    return page(S, 'police');
   }
-  const previous = S.trips.slice(0,-1).reduce((n,v)=>n+Math.max(0,v.rides-3),0);
-  if (t.rides<=3 || t.rides+previous <= CAR.pages || t.box.some(q => q.date === S.show) || t.seen === S.show) page(S, 'box');
+  const read = conversation(S, t);
+  if (stop) page(S, 'police');
+  else if (read) page(S, 'box');
 }
 export function page(S, k) {
   S.car = k;

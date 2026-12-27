@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Sections 0–9 and fixes 1–2. The booker can ask once each tour. A partner needs an earlier visible clue.
+- **Finished** — Sections 0–9 and fixes 1–3. The car uses real disclosures and twelve shared stories.
 - **Half done** — Nothing.
-- **Not started** — Fixes 3–7, final checks, documentation and PR.
-- **Next** — Tie the three personal car stories to disclosures and shuffle twelve shared stories.
+- **Not started** — Fixes 4–7, final checks, documentation and PR.
+- **Next** — Shuffle visits, rooms and replies separately without changing play.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 
