@@ -30,7 +30,7 @@ export function label(S, x, o) {
     none: ['Nothing to talk about tonight', 'You’ve asked {him} already'],
     shot: ['Ask for a shot at the belt', 'If {he} keeps it, you’re next. ' + o2],
     word: ['Get a word in with the booker', o2],
-    settle: ['Collect your receipt', 'Go out in {his} match if nobody gets there first'],
+    settle: ['Collect your receipt', 'Wait by the car after the match'],
     press: ['Go to the booker about {him}', 'You can catch {him}. Cost {him} nine Office'],
     rib: ['Play a rib on {him}', 'The boys like it. {X} might not'],
     callout: ['Call {him} out', 'You’ll get {him}, as soon as the booker can spare {him}'],
@@ -128,7 +128,7 @@ export function outcome(S, s) {
   if (s.kind === 'set') return setSays(s);
   if (s.kind === 'paper') return [s.k === 'tell' ? '“Keep it to yourself,” says {X}. “I owe you one.”' : s.k === 'report' ? 'The booker reads the report. “When it’s mended,” he says. “Not before.”' : 'The booker reads the letter. “There’s always the first match.”'].map(f);
   if (s.kind === 'count') return s.good ? ['“Get both shoulders down,” says {X}. “I’ll do the rest.”', `${Math.round(keepsCount(S, 'you') * 100)}% to keep that promise.`].map(f) : ['“I’ve only just got the shirt.”'];
-  if (s.kind === 'settle') return ['You find out which way {X} goes to the ring.'].map(f);
+  if (s.kind === 'settle') return ['You find out where {X} parks.'].map(f);
   if (s.kind === 'press') return ['You tell the booker how often he’s put {X} on last. He gets his diary out.'].map(f);
   if (s.kind === 'callout') return ['“You and me,” you tell {X}, loud enough for the whole room. Somebody stops chewing. The booker’s already rubbing something off the board.'].map(f);
   if (s.kind === 'challenge') return s.good ? ['You tell {X} that you want the belt, in front of everybody. Nobody laughs. That’s new.'].map(f) : ['You tell {X} that you want the belt, in front of everybody. Dutch asks if you want a biscuit as well.'].map(f);

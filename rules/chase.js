@@ -21,13 +21,14 @@ export function complain(S, by, who) {
 export function due(S, r) {
   return S.show > YEAR - TOUR || chasing(S, r.by, r.on);
 }
-// One receipt per match. An old score takes precedence over a new one.
+// One receipt per show. An old score takes precedence over a new one.
 export function collect(S, b) {
   const ids = [b.a, b.b, b.third].filter(Boolean);
-  if (b.paid || b.contract || S.card.cage && b.title) return;
-  const r = S.receipts.find(r => (r.by !== PLAYER || S.did.collect === r.on) && ids.includes(r.on) && due(S, r) &&
+  if (ids.includes(PLAYER) || S.did.receipt || b.paid || b.contract || S.card.cage && b.title) return;
+  const r = S.receipts.find(r => r.by !== PLAYER && ids.includes(r.on) && (ids.includes(r.by) || due(S, r)) &&
     fit(S, r.by) && !promised(S, r.by, r.on, 'clean') && !S.log.some(e => e.show === S.show && e.k === 'paidBack' && e.by === r.by));
   if (!r) return;
+  S.did.receipt = true;
   b.paid = r;
   change(S, r.on, 'body', -CHASE.collect);
   even(S, r.by, r.on);

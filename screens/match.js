@@ -8,7 +8,6 @@ import { MOVES, SLOTS } from '../rules/moves.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
 import { collared } from '../rules/special.js';
 import { COLLAR } from '../rules/table.js';
-import { receipt } from '../rules/state.js';
 import { askText, beat, chained, cost, endingText, entrance, inTen, ready, slot } from '../story/match.js';
 import { ahead, freeHand, KIND } from '../story/kinds.js';
 import { MOMENT } from '../story/moments.js';
@@ -62,7 +61,6 @@ function moves(S) {
   if (collared(S, m.title)) list[have.work === m.open ? 2 : 0] = row('m', 'Pull the chain', fill('It wears {him} out, and you a bit', { X: x }), 'chain', { end: loud(COLLAR.pop) });
   // With everybody round the ring, you can put them out, and see who's waiting.
   if (m.kind === 'jacks' && m.phase === 'two') list[have.work === m.open ? 2 : 0] = outRow(S, loud);
-  if (!m.gave && (receipt(S, 'you', x) || m.stiff)) list.push(row('m', fill('Give {him} one back', { X: x }), 'For real. The boys would understand', 'receipt', { hot: 1 }));
   return `<div class="head later"><b>${m.phase === 'one' ? m.pins ? 'How do you start this fall?' : 'What do you show them first?' : 'And then?'}</b><span>10 noise for half a star</span></div><div class="list later move">${list.join('')}</div>`;
 }
 function finish(S) {
@@ -121,4 +119,14 @@ stages.match = (S) => {
   draw(bars(S) + beats + (choice || (over ? end : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
     m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });
+};
+
+import { options as replies } from '../rules/receipts.js';
+import { account, label } from '../story/receipts.js';
+stages.receipt = S => {
+  const r = S.returning, [name, words] = account(S);
+  place(r.where === 'back' ? 'stagedoor' : 'ring');
+  draw(head('Receipts', name) + '<div class="bout">' + mug(r.x) + '</div><p class="say">' + words +
+    '</p><div class="list">' + replies(S, 'you').map(k => row('answer', ...label(S, k), k)).join('') +
+    '</div>', { answer: k => did({ do: 'answer', k }) });
 };

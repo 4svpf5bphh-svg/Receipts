@@ -37,6 +37,7 @@ function bell(S) {
   act(S, { do: 'bell' });
   assert.ok(noDQ(S));
   act(S, { do: 'round', k: 'trick' });
+  if (S.stage === 'receipt') act(S, { do: 'answer', k: S.returning.by === 'you' ? 'stiff' : 'take' });
 }
 const round = (S, k) => act(S, { do: 'round', k });
 test('six more halls, six new bills, and letters from home', () => {

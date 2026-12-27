@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/road
-- **Finished** — Patch and section 0. Card opening and move previews extracted.
-- **Half done** — None.
-- **Not started** — Sections 1–9.
-- **Next** — Start receipts in spec/5-plan.md.
+- **Finished** — Patch, section 0 and receipt choices. In 400 climbing years, 1,628 in the ring, 1,205 outside and 192 Chip decisions.
+- **Half done** — Section 1 chase comparison and final checks.
+- **Not started** — Sections 2–9.
+- **Next** — Run node tools/years.js 400, compare below and check special matches before section 2.
 
 Patched baseline is `6329497`. Original plan at `0205757`. Earlier notes below describe codex/chase.
 

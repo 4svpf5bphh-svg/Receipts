@@ -12,7 +12,9 @@ The year is four tours of six shows. Whoever has been champion for the most nigh
 - One night in a row with the belt costs four Office before the next card. Two cost eight, three cost twelve, and so on. The longer the run, the more the booker wants a change. His warning comes after the show.
 - From March, a clear leader has trouble getting favours. Those still in it can complain to the booker and collect receipts. Use Stir It Up on the leader. The night’s account names names.
 - In autumn the booker goes back to the nearest challengers who’ve held the belt and can still win. He’ll let them face the champion again. When somebody’s catching up he may give them time with the belt.
-- In November and December receipts come due whoever’s in front. One a match. The oldest one that can be collected comes first. You can go out during somebody else’s match or settle up in your own.
+- In November and December receipts come due whoever’s in front. One a night. A receipt in your match waits till you’ve started wrestling. Take it for Word, say “Easy” if they respect you, or give one back. That hurts both of you and spoils the match.
+- Otherwise they wait behind the curtain or by the car. Take it, pay, owe a favour or hit back. Hit back and it stays open. You might go to court. Refuse an earlier demand and they can still come out at the finish.
+- If it’s yours, settle with a stiff one, hit hard enough to risk an injury or leave it for another night. Under Stir It Up you can arrange to wait for somebody after their match. You decide whether Chip’s accident counts.
 
 ## A show
 1. **The town.** The poster gives you the booking. Warnings, rules and bills come first. Up to seven lines stay in sight. Open “And the rest” for the others.

@@ -1,3 +1,4 @@
+import { collect } from './chase.js';
 import { calls, pickSide } from './guest.js';
 import { close, turnPage } from './year.js';
 import { leave, recruit } from './apollo.js';
@@ -53,6 +54,8 @@ function others(S, me = 'you') {
   settleUp(S, me);
   S.line = makeLine(S);
   S.stage = 'after';
+  outside(S, me);
+  if (!S.returning) for (const b of S.card.bouts) if (collect(S, b)) break;
 }
 function back(S) {
   Object.assign(me(S), { out: 0, slept: 0, away: null });
@@ -100,6 +103,8 @@ export function sitOut(S) {
   S.log = S.log.filter(e => e.k !== 'keptWord' || e.show !== S.show || e.to !== PLAYER);
   S.asks = null;
 }
+
+import { answer, inside, outside } from './receipts.js';
 
 export function act(S, a, id = 'you') {
   S.delta = null;
@@ -191,7 +196,14 @@ export function act(S, a, id = 'you') {
       break;
     case 'match.round':
       if (['over', 'under', 'cover', 'gift'].includes(S.match.phase)) throw new Error('No more moves');
-      round(S, a.k, id);
+      {
+        const first = ['one', 'arm'].includes(S.match.phase);
+        round(S, a.k, id);
+        if (first) inside(S, id);
+      }
+      break;
+    case 'receipt.answer':
+      answer(S, id, a.k);
       break;
     case 'match.last':
       if (!['under', 'cover', 'gift'].includes(S.match.phase) || !endings(S, id).some(o => o.k === a.k)) throw new Error('No such finish');

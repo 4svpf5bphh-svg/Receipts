@@ -1,6 +1,6 @@
 import { advantage, barred, file, usePaper } from './dirt.js';
 import { askCount } from './guest.js';
-import { due, chasing, complain } from './chase.js';
+import { chasing, complain } from './chase.js';
 import { askHelp, available, willing } from './apollo.js';
 // The four buttons. Every one of them says why you'd press it tonight, and the most pressing reason comes first.
 import { chance, pick, roll } from './dice.js';
@@ -60,7 +60,7 @@ export function offers(S, x, id = 'you') {
   stir.push({ k: 'set', y: about(S, id, x), hot: known(S, id, x) ? 1 : 0, off: !!S.did?.told });
   if (chasing(S, id, x) && !S.did.press) stir.splice(stir.findIndex(o => o.k === 'rib'), 1, { k: 'press' });
   const claim = receipt(S, id, x);
-  if (claim && due(S, claim) && !S.did.collect && !mine && boutOf(S, x) && !boutOf(S, x).contract)
+  if (claim && !S.did.collect && !mine && boutOf(S, x) && !boutOf(S, x).contract)
     stir.splice(0, stir.length - 1, { k: 'settle' }, ...stir.filter(o => o.k === 'press'));
   const money = [];
   const iOwe = debt(S, 'you', x), owesMe = debt(S, x, 'you');

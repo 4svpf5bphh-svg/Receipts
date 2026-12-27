@@ -158,3 +158,8 @@ export const DIRT = {
   report: 14, letter: 24, watch: 0.4, strap: 12, room: 0.4, write: 0.32, runaway: 0.8, near: 2,
   price: [1, 1.2, 1.8, 2], coins: { norris: 0.45, dot: 0.2, teddy: 0.05 }
 };
+
+export const RETURN = {
+  stiff: 9, proper: 16, mark: 0.25, respect: 55, noise: 8, pay: 20,
+  court: 0.5, witnessed: 2, temper: -3, stiffChance: 0.06, outside: 0.24
+};

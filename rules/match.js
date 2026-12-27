@@ -1,7 +1,6 @@
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
 import { eye, intervene } from './guest.js';
 import { quit } from './quit.js';
-import { collect } from './chase.js';
 import { scramble, scrap } from './scrap.js';
 import { chance, clamp, pick, weighted } from './dice.js';
 import { BASICS, first, MOVES } from './moves.js';
@@ -36,9 +35,6 @@ export function startMatch(S, id) {
   m.meter = T.noise + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
   m.meter += (memory(S, id)?.n || 0) + crowd(S, rival(b, x));
   m.clean = !!promised(S, x, id, 'clean') || !!promised(S, id, x, 'clean');
-  // Somebody with a receipt on you will use it, unless they gave their word.
-  const angry = receipt(S, x, id) || S.like[x].you <= -3;
-  m.stiffs = angry && !(promised(S, x, id, 'clean') && keeps(S, x)) && chance(S, 0.8);
   m.reckless = careless(S, x);
   if (m.kind === 'jacks') jacks(S, id);
   // If there's nobody to make up the four, it's an ordinary match.
@@ -53,12 +49,6 @@ export function startMatch(S, id) {
     add(S, 'quitBell');
   } else if (b.third || m.kind === 'barn') add(S, m.kind + 'Bell');
   else if (m.kind !== 'tag') ring(S, id);
-  const paid = collect(S, b);
-  if (paid) {
-    m.gave = true;
-    m.stiffs = false;
-    add(S, 'paidBack', { by: paid.by, on: paid.on });
-  }
   if (m.kind === 'falls') {
     m.pins = [];
     m.phase = 'firstFall';
@@ -155,7 +145,7 @@ function tooHurt(S) {
 }
 function theirTurn(S, n) {
   const m = S.match, x = m.x;
-  if (m.stiffs && n === 1) {
+  if (m.stiffs && n === 1 && !m.gave) {
     add(S, 'stiff');
     m.stiff = 1;
     change(S, 'you', 'body', -9);
@@ -166,6 +156,7 @@ function theirTurn(S, n) {
   }
   if (m.reckless && !m.clean && chance(S, m.reckless)) {
     add(S, 'clumsy');
+    if (x === 'chip' && !S.did.receipt) m.accident = true;
     hurtMe(S, pick(S, ['back', 'neck', 'knees']));
     m.meter -= 3;
     if (n === 1) opening(S, false);
@@ -185,16 +176,7 @@ export function round(S, k, id) {
   if (['one', 'two'].includes(m.phase)) intervene(S, m, m.phase === 'one');
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
   if (m.phase === 'answer') return answer(S, k);
-  if (k === 'receipt') {
-    if (m.gave || !m.stiff && !receipt(S, id, x)) throw new Error('No receipt');
-    m.stiffs = false;
-    add(S, 'receipt');
-    change(S, x, 'body', -12);
-    warm(S, x, id, -1);
-    even(S, id, x);
-    m.meter += 6;
-    m.gave = 1;
-  } else if (k === 'chain' && collared(S, m.title)) {
+  if (k === 'chain' && collared(S, m.title)) {
     add(S, 'chain');
     change(S, x, 'body', -COLLAR.pull);
     change(S, id, 'body', -COLLAR.back);
