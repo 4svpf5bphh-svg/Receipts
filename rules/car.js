@@ -20,7 +20,7 @@ function record(S, t, who) {
     if (e.k === 'set' && e.lie && !e.out && !e.back) add('lie', { on: e.who, about: e.on, when: e.show });
     if (['buried','pressure'].includes(e.k)) add('page', { on: e.who, when: e.show });
   }
-  add('aim', { agenda: { ...p.agenda } });
+  add('aim', { agenda: { ...p.agenda }, ...(target(p.agenda) ? { on: p.agenda.who } : {}) });
   const key = ({date, when, ...rest}) => JSON.stringify(rest);
   const fresh = list.find(q => !t.box.some(f => key(f) === key(q)));
   if (fresh) {
@@ -41,9 +41,17 @@ export function split(S, by) {
   change(S, by, 'word', -CAR.word);
   log(S, { k: 'parted', by, who: on });
 }
+const target = a => ['receipt','stop'].includes(a?.k) ? a.who : undefined;
+export function canTell(S, by, q) {
+  if (!q || q.used || q.who !== partner(S, by)) return false;
+  if (q.k !== 'aim') return true;
+  const on = target(q.agenda);
+  return !!on && on !== by && !!S.people[on];
+}
 export function sell(S, by, i) {
   const t = trip(S), q = t?.box[i];
-  if (!q || q.used || q.who !== partner(S, by)) throw Error('No such confidence');
+  if (!canTell(S, by, q)) throw Error('No such confidence');
+  if (q.k === 'aim') q.on = target(q.agenda);
   q.to = q.on && q.on !== by ? q.on : q.k === 'report' && isHurt(S, q.who, q.part) ? 'doctor' : 'office';
   collectPrice(S,by,q);
   disclose(S, by, q.who, q.k, q, true);
@@ -140,7 +148,7 @@ export function carChoices(S) {
   if (S.car === 'clue') return ['ask','onward'];
   if (S.car === 'offer') return ['yes','no'];
   if (S.car === 'police') return S.stopped.owner === PLAYER ? ['watch'] : ['mine','theirs','quiet'];
-  if (S.car === 'box') return ['onward', ...trip(S).box.flatMap((q,i) => q.who !== PLAYER && !q.used ? [String(i)] : [])];
+  if (S.car === 'box') return ['onward', ...trip(S).box.flatMap((q,i) => canTell(S, PLAYER, q) ? [String(i)] : [])];
   return ['onward'];
 }
 export function drive(S, k) {

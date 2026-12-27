@@ -60,7 +60,7 @@ test('a place near the top can turn a confidence into a shot',()=>{
   const S=paired();
   S.line=[{id:'you'}];
   S.like.vic.you=3;
-  assert.equal(value(S,'you',{who:'vic',k:'aim'}).k,'shot');
+  assert.equal(value(S,'you',{who:'vic',k:'report'}).k,'shot');
   split(S,'vic');
   assert.ok(S.trips[0].lift);
 });
@@ -188,4 +188,17 @@ test('telling the booker what you said against your own partner', () => {
   trip(S).box.push({who:'you', k:'page', on:'silk', date:4});
   sell(S, 'silk', 0);
   assert.equal(parting(S).lines[0], 'Silk told the booker that you’d run him down in the office.');
+});
+
+test('a confidence about an aim goes only to its target, including older entries', () => {
+  for (const k of ['belt','stop','receipt']) {
+    const S = paired('silk'), t = trip(S);
+    t.box.push({who:'you', k:'aim', agenda:{k,who:'chip'}});
+    t.intent = S.show;
+    const before = S.people.silk.office;
+    settleCar(S);
+    assert.equal(S.people.silk.office,before);
+    if (k === 'belt') assert.equal(S.people.silk.turning,'you');
+    else assert.equal(t.box[0].to,'chip');
+  }
 });

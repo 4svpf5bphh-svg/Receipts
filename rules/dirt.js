@@ -55,7 +55,7 @@ export function usePaper(S, id, x, k) {
   p.papers = p.papers.filter(o => o !== q);
 }
 export function disclose(S, id, x, k, q, privateWord = false) {
-  if (privateWord && q.on !== id && (k === 'lie' || k === 'page')) warm(S, q.on, x, -3);
+  if (privateWord && q.on !== id && (k === 'lie' || k === 'page' || k === 'aim')) warm(S, q.on, x, -3);
   else if (privateWord && (k !== 'report' || !isHurt(S, x, q.part))) change(S, x, 'office', -DIRT.letter);
   else if (k === 'report') {
     if (!isHurt(S, x, q.part)) throw new Error('Already mended');

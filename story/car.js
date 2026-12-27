@@ -85,11 +85,12 @@ export function option(S,k) {
   const a = { ask:'“What did he want?”', yes:'Keep the seat', no:'Just tonight', onward:'Carry on', watch:'Wait for the answer', mine:'“Mine.” You miss a show', theirs:'“Theirs.” They miss a show', quiet:'Say nothing. ' + CAR.quiet*100 + '% you both go' };
   if (a[k]) return [a[k]];
   const q = trip(S).box[k];
-  const who = q.on && q.on !== 'you' ? obj(q.on) : q.k === 'report' && isHurt(S,q.who,q.part) ? 'the doctor' : 'the booker';
+  const on = q.k === 'aim' ? q.agenda.who : q.on;
+  const who = on && on !== 'you' ? obj(on) : q.k === 'report' && isHurt(S,q.who,q.part) ? 'the doctor' : 'the booker';
   return ['Tell ' + who, fact(q) + ' · ' + price(value(S,'you',q)) + ' · Ends the partnership'];
 }
 function price(v) {
-  return {shot:'A shot at the belt',loan:'A debt of $'+v.n+' paid',line:'The booker moves you up the line for the next show',office:'The booker thinks better of you'}[v.k];
+  return {thanks:'They’ll take against your partner',shot:'A shot at the belt',loan:'A debt of $'+v.n+' paid',line:'The booker moves you up the line for the next show',office:'The booker thinks better of you'}[v.k];
 }
 const at = show => TOWNS[SHOWS[show - 1].town].n;
 export function roadYear(t) {

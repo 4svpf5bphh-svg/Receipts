@@ -2,15 +2,16 @@ import { PLAYER, CROSS as C, npcs, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { chance } from './dice.js';
 import { change, debt, log, promise, receipt, settle } from './state.js';
-import { page, sell, split, trip } from './car.js';
+import { canTell, page, sell, split, trip } from './car.js';
 
 export function value(S, by, q) {
+  if (q.k === 'aim') return { k:'thanks' };
   const close = x => x === S.champ || S.line.slice(0,C.near).some(l=>l.id===x);
   const attached = S.like[q.who][by] >= C.love;
   const loan = S.money.find(m => m.from === by);
   if (attached && close(q.who) && close(by) && S.champ && by !== S.champ) return { k:'shot', champ:S.champ };
   if (loan && ['lie','pills'].includes(q.k)) return { k:'loan', to:loan.to, n:loan.n };
-  if (by !== S.champ && ['report','aim'].includes(q.k)) return { k:'line', n:C.jump + (attached ? C.office : 0) };
+  if (by !== S.champ && q.k === 'report') return { k:'line', n:C.jump + (attached ? C.office : 0) };
   return { k:'office', n:C.office * (attached ? 2 : 1) };
 }
 export function collectPrice(S,by,q) {
@@ -83,7 +84,7 @@ export function settleCar(S) {
     }
   }
   if(t.intent!==S.show) return;
-  const i=t.box.findIndex(q=>q.who===PLAYER && !q.used);
+  const i=t.box.findIndex(q=>canTell(S,t.x,q));
   if(i>=0) sell(S,t.x,i);
   else S.people[t.x].turning=PLAYER;
 }

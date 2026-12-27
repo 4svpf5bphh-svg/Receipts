@@ -20,7 +20,7 @@ function deal(t, q) {
   const to = q.to || (q.on !== t.by && q.on) || 'office';
   const who = to === 'doctor' ? 'the doctor' : obj(to);
   const v = q.price;
-  const reward = v.k === 'loan' ? 'The booker paid off the $' + v.n + ' debt to ' + obj(v.to) + '.' :
+  const reward = v.k === 'thanks' ? N(to) + ' took it badly.' : v.k === 'loan' ? 'The booker paid off the $' + v.n + ' debt to ' + obj(v.to) + '.' :
     v.k === 'shot' ? 'The booker promised ' + obj(t.x) + ' a shot while ' + obj(v.champ) + ' holds the belt.' :
     v.k === 'line' ? 'That moved ' + obj(t.x) + ' up the line for the next show.' :
     v.paid === 0 ? 'The booker offered a better standing. There was no further up to go.' :

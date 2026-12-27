@@ -1,4 +1,5 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
+import { carChoices } from '../rules/car.js';
 import { interested, price } from '../rules/dirt.js';
 import { boutOf } from '../rules/booker.js';
 import { holds } from '../rules/quit.js';
@@ -114,7 +115,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'car') {
       const k = S.car === 'clue' ? 'ask' : S.car === 'agree' ? 'mine' : S.car === 'offer' ? more.partner && more.partner !== 'never' ? 'yes' : 'no'
         : S.car === 'police' ? S.stopped.owner === 'you' ? 'watch' : 'quiet'
-        : S.car === 'box' && more.partner === 'turn' && S.trips.at(-1).box[0]?.who !== 'you' && S.trips.at(-1).box.length ? '0' : 'onward';
+        : S.car === 'box' && more.partner === 'turn' ? carChoices(S)[1] || 'onward' : 'onward';
       return { do: 'drive', k };
     }
     if (S.stage === 'receipt') return { do: 'answer', k: S.returning.where === 'chip' ? 'owed' : S.returning.by === 'you' ? 'stiff' : 'take' };

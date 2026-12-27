@@ -1,10 +1,10 @@
 # Handover
 
 ## codex/lamb
-- **Finished** — Card patch and fix 8.
+- **Finished** — Card patch and fixes 8–9.
 - **Half done** — Nothing.
-- **Not started** — Fixes 9–15, pictures, shop, aims, final checks. Sections 3–5 await approval.
-- **Next** — Fixes 9–15. Follow spec/7-next.md in order.
+- **Not started** — Fixes 10–15, pictures, shop, aims, final checks. Sections 3–5 await approval.
+- **Next** — Fixes 10–15. Follow spec/7-next.md in order.
 
 ## codex/road
 - **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.

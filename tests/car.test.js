@@ -87,7 +87,7 @@ test('telling it once ends it, from either seat', () => {
     const S=start();
     S.show++;
     ride(S);
-    const t=trip(S), i=t.box.findIndex(q=>q.who!==by);
+    const t=trip(S), i=t.box.push({who:partner(S,by),k:'pills'})-1;
     sell(S,by,i);
     assert.equal(t.by,by);
     assert.ok(!partner(S));
