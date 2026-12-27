@@ -110,3 +110,4 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .change {width:100%; font-variant-numeric:tabular-nums; text-align:right}
 .change th:first-child {text-align:left}
 .change td,.change th {padding:4px; border-bottom:1px solid #ffffff30}
+.prop.boxed .item{width:104px;height:104px;margin:0 auto;border:1px solid #6b5a41;background-color:#0b0a09}

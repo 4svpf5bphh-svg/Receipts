@@ -22,7 +22,7 @@ stages.parting = S => {
   const { title, x, lines, lift } = parting(S);
   const driver = S.trips.at(-1).lift;
   place('stagedoor');
-  draw(head(title, '') + '<div class="prop">' + item('key') + '</div>' + face(x, ps(lines.slice(0, 1)), look(S, x)) + ps(lines.slice(1)) +
+  draw(head(title, '') + '<div class="prop boxed">' + item('key') + '</div>' + face(x, ps(lines.slice(0, 1)), look(S, x)) + ps(lines.slice(1)) +
     (lift ? face(driver, ps([lift], 'say'), look(S, driver)) : '') +
     btn('ok', 'Go on'), { ok: () => did({ do: 'ok' }) });
 };

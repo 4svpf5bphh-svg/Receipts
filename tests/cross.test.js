@@ -202,3 +202,17 @@ test('a confidence about an aim goes only to its target, including older entries
     else assert.equal(t.box[0].to,'chip');
   }
 });
+
+test('the lift never comes from whoever was told, and a plan is named', () => {
+  let turned = 0;
+  const said = new Set();
+  for (let seed = 1; seed <= 60; seed++) play(seed, 'climber', { partner:'loyal', shows:24, each(q) {
+    if (q.stage !== 'parting' || q.said) return;
+    const t = q.trips.at(-1), told = t.box.find(f => f.used)?.to;
+    turned++;
+    if (t.lift) assert.notEqual(t.lift, told);
+    if (t.reason === 'ambition') said.add(parting(q).lines.find(l => l.startsWith(parting(q).lines[0].split(' ')[0]) && /want|plans|mind/.test(l)));
+  } });
+  assert.ok(turned > 5);
+  assert.ok(said.size > 1 && !said.has(undefined));
+});

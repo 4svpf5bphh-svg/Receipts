@@ -33,6 +33,11 @@ for (let seed=1; seed<=100 && !(states.has('fight') && states.has('chair')); see
     if (way && !states.has(way)) states.set(way,JSON.stringify(q));
   }});
 }
+for (let seed=25; seed<=300 && !states.has('partingFallow'); seed++) {
+  play(seed,'climber',{shows:24,partner:'loyal',each(q) {
+    if (q.stage === 'parting' && !q.said && q.trips.at(-1).broken && !states.has('partingFallow')) states.set('partingFallow',JSON.stringify(q));
+  }});
+}
 for (const k of ['fight','chair','partingoffice','partingFallow']) assert.ok(states.has(k),k);
 const port = 9000 + process.pid % 900;
 const server = spawn('node',['tools/serve.js'],{env:{...process.env,PORT:port}});

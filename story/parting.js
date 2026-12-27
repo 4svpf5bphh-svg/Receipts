@@ -30,13 +30,21 @@ function deal(t, q) {
   return [N(t.x) + ' told ' + who + ' that ' + told + '.', reward];
 }
 
+// What they wanted, when it was their own plans that did it.
+const PLAN = {
+  belt: '{X} wanted the belt. So did you.',
+  draw: '{X} wanted to go on last. There’s only room for one match there.',
+  steal: '{X} wanted a win that nobody had offered {him}. Yours would do.',
+  company: '{X} had plans with the office. You weren’t in them.',
+  stop: '{X} had made up {his} mind that you weren’t having the belt.'
+};
 export function parting(S) {
   const t = S.trips.at(-1), q = t.box.find(f => f.used), x = t.x;
   const lines = t.broken ? [t.by === x
     ? N(x) + ' made a promise in the car last night. In the ring at Fallow Cross you had to fight for it.'
     : 'You’d promised to stay down at Fallow Cross. You didn’t. ' + N(x) + ' waits for you at the curtain.']
     : q ? deal(t, q) : [N(x) + ' took the booker’s offer and turned on you in front of the whole hall.'];
-  if (t.by === x && t.reason) lines.push(fill({
+  if (t.by === x && t.reason) lines.push(fill(PLAN[t.plan] || {
     hurt: '{X} still had a receipt for you.',
     cold: 'You’d left {X} to travel alone more than once.',
     ahead: 'You’d had more nights with the belt than {X}.',

@@ -35,6 +35,7 @@ function suspect(S,t) {
   if (!chance(S,n)) return false;
   const [reason,weight] = causes.sort((a,b) => b[1]-a[1])[0];
   t.reason = weight ? reason : 'offer';
+  if (t.reason === 'ambition') t.plan = a.k;
   return true;
 }
 // The meeting, the payment and the room all happen independently of what is said afterwards.
@@ -96,7 +97,9 @@ export function settleCar(S) {
   else S.people[t.x].turning=PLAYER;
 }
 export function giveLift(S,t) {
-  const list=npcs(S).filter(x=>x!==t.x && x!=='apollo' && !S.people[x].out);
+  // Not whoever's just been told what you did.
+  const told=t.box.find(q=>q.used)?.to;
+  const list=npcs(S).filter(x=>x!==t.x && x!==told && x!=='apollo' && !S.people[x].out);
   t.lift=list.sort((a,b)=>S.like[a][PLAYER]-S.like[b][PLAYER])[0];
   if(t.lift) log(S,{k:'lift',who:t.lift});
 }
