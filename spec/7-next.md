@@ -4,6 +4,15 @@
 
 The first two were decided by the owner on 27 December. The rest come from an outside review, checked against the game, and wait for his yes. Every figure is from 300 or 400 years on `codex/road` between `ae718dc` and `f438dee`, and wants measuring again on the finished branch.
 
+## Four new pictures
+**Made by the owner on 27 December.** They're on this branch and not on `codex/road`:
+`git checkout FETCH_HEAD -- art/places/glovebox.jpg art/places/record.jpg art/places/lambs-table.jpg art/items/key.jpg`
+Add the three places to `PLACES` in `screens/art.js`. They look the same all year.
+- **glovebox**: the page “In the glove box”, in `screens/car.js`. The police stop and the drive keep theirs.
+- **record**: when the booker brings up the old record, and at the end of a year that beats it. The frame comes down to 40% of the page, so the words start below it.
+- **lambs-table**: the page in section 1. What's for sale goes in its own dark panel, not on the cloth, where it would be a black square.
+- **key**: the spare key page, `stages.parting`. Not on the same page as the glove box, because it isn't quite the same key.
+
 ## 1. One shop, and it's Mrs Lamb's
 **Decided.** The cupboard and the tin become one page and one button. Things turn up now and then, beside the dirt.
 
