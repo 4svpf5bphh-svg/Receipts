@@ -25,9 +25,17 @@ function suspect(S,t) {
   const x=t.x, p=S.people[x], a=p.agenda, mood=TEMPER[x];
   if (C.loyal.includes(x)) return false;
   const ambition = ['steal','draw','belt','company'].includes(a.k) || a.who===PLAYER && a.k==='stop';
-  const n = C.base + C.scheme*(mood.scheme-mood.loyal) + C.ahead*Number(S.people[PLAYER].nights>p.nights)
-    + C.ambition*Number(ambition) + C.cold*Number(t.left>=2) + C.hurt*Number(!!receipt(S,x,PLAYER));
-  return chance(S, n);
+  const causes = [
+    ['hurt', receipt(S,x,PLAYER) ? C.hurt : 0],
+    ['cold', t.left >= 2 ? C.cold : 0],
+    ['ahead', S.people[PLAYER].nights > p.nights ? C.ahead : 0],
+    ['ambition', ambition ? C.ambition : 0]
+  ];
+  const n = causes.reduce((sum, [,weight]) => sum + weight, C.base + C.scheme*(mood.scheme-mood.loyal));
+  if (!chance(S,n)) return false;
+  const [reason,weight] = causes.sort((a,b) => b[1]-a[1])[0];
+  t.reason = weight ? reason : 'offer';
+  return true;
 }
 // The meeting, the payment and the room all happen independently of what is said afterwards.
 export function meeting(S) {
@@ -42,7 +50,6 @@ export function meeting(S) {
   // Record the warning only when the page is actually shown.
   if (open && !warned && !p.out && (S.show - t.start >= C.wait - 1 || chance(S,C.clue))) {
     t.visit = S.show;
-    t.reply = false;
     log(S,{k:'visited',who:x});
     const n=debt(S,x,PLAYER);
     if(n && p.cash>=n) {

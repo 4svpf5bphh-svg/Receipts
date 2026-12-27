@@ -36,6 +36,13 @@ export function parting(S) {
     ? N(x) + ' made a promise in the car last night. In the ring at Fallow Cross you had to fight for it.'
     : 'You’d promised to stay down at Fallow Cross. You didn’t. ' + N(x) + ' waits for you at the curtain.']
     : q ? deal(t, q) : [N(x) + ' took the booker’s offer and turned on you in front of the whole hall.'];
+  if (t.by === x && t.reason) lines.push(fill({
+    hurt: '{X} still had a receipt for you.',
+    cold: 'You’d left {X} to travel alone more than once.',
+    ahead: 'You’d had more nights with the belt than {X}.',
+    ambition: '{X} had plans for the year. You were in the way.',
+    offer: 'The booker had asked. That was enough for {X}.'
+  }[t.reason], { X:x }));
   lines.push(fill(t.broken ? '“You can have this back.” {X} puts the spare key in your hand.' :
     'The spare key is on your bag. {X} walks past you to the door.', { X:x }));
   const lift = t.lift && N(t.lift) + ' stops beside you. “Need a lift?”';

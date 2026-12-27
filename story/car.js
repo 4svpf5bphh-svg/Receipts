@@ -70,7 +70,7 @@ export function words(S) {
   if (S.car === 'reply') {
     const answer = ['“Nothing for you to worry about.”', '“He wants to talk about money.”', '“You know what he’s like.”',
       '“He wants to know how my back is.”', '“Ask him.”', '“I can’t tell you everything.”'];
-    return ['The answer', [t.reply ? '“He made me an offer. I could use the break.”' : clue(4, answer)]];
+    return ['The answer', [clue(4, answer)]];
   }
   if (S.car === 'offer') return ['Same car?', [say('“We’ve done this twice,” says {X}. “Shall we make it a regular thing?”'), 'Half the petrol. Half the room. If somebody wants paying back, either of you will do.']];
   if (S.car === 'police') return ['The police', [say('A torch at the window. “Open the glove box.”'), s.owner === 'you' ? say('The pills are yours. They ask {X} whose they are.') : say('The pills are {his}. They ask you whose they are.')]];
