@@ -1,4 +1,6 @@
 // The match. Two rounds of what to show them, and then somebody has to lie down.
+import { holds } from '../rules/quit.js';
+import { holdLabel, holdTitle } from '../story/quit.js';
 import { options } from '../rules/scrap.js';
 import { heading, pact, scrapLabel } from '../story/scrap.js';
 import { board, SPOT } from '../story/falls.js';
@@ -29,27 +31,31 @@ function bars(S) {
 <div class="two small dim"><div>Your body${bar(you.body, 'body')}</div><div>${N(x)}’s body${bar(them.body, 'body')}</div></div>` + four(S) + (m.third ? `<p class="small">${N(m.third)}’s body${bar(S.people[m.third].body, 'body')}</p>` : '') + (m.pins ? `<p class="small">${board(m)}</p>` : m.where ? `<p class="small">Teddy’s with you ${SPOT[m.where]}</p>` : '') + (m.kind === 'rope' ? `<p class="small">${ahead(S)}</p>` : '');
 }
 const loud = (pop) => ticks(Math.max(pop > 0 ? 1 : 0, Math.min(5, Math.round(pop / 7))));
-const seeing = (S) => ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
+const seeing = (S) => S.card.guest && S.match.title ? N(S.card.guest.ref) + ' can throw you out' : ['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind) ? freeHand : (S.bribe === 'you' ? 'Teddy won’t see' : S.card.cage && S.match.title ? (S.card.collar ? 'Nobody’s thrown out of this one' : 'Nobody’s thrown out of a cage') : S.card.ref === 'teddy' ? 'Teddy hardly ever notices' : `If ${WHO[S.card.ref].n} sees, you’re out`);
 const already = (part) => `Your ${PART[part]} ${part === 'knees' ? 'are' : 'is'} already hurt`;
 // Whatever they've just done, and the three things that you could do about it. Every cost is on the button.
+const signed = n => (n > 0 ? 'up ' : 'down ') + Math.abs(n);
 function answer(S) {
   const x = S.match.x, side = S.people.you.side, words = MOMENT[S.match.moment].a, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const list = answers(S).map((o, i) => {
-    const notes = [o.p && `${inTen(o.p)} that it works`, o.hurt && already(o.part), o.style === 'dirty' ? seeing(S) : o.liked && 'They like this here', o.risk > 0 && word(o), o.style === 'dirty' && side === 'face' && 'You’ll lose some fans',
-      o.like > 0 && f('{X} will like you for it'), o.like < 0 && f('{X} won’t like it'), o.body > 0 && 'Gets your breath back', o.body < 0 && 'You’ll feel it tomorrow', o.hit && f('It’ll hurt {him}'), o.office > 0 && 'The booker likes it', o.office < 0 && 'The booker won’t like it', o.word > 0 && 'The boys will hear about it'].filter(Boolean);
-    return row('m', f(words[i][0]), notes.slice(0, 2).join('. ') || 'Safe', i, { hot: o.liked, end: loud(o.pop) });
+    const notes = [o.hit && f('{His} Body down ' + o.hit), o.body && 'Body ' + signed(o.body),
+      o.office && 'Office ' + signed(o.office), o.word && 'Word ' + signed(o.word),
+      o.p && Math.round(o.p * 100) + '% to work. Miss and lose 4 Body',
+      o.risk && word(o), o.hurt && already(o.part), o.like && f(o.like > 0 ? '{He}’ll like you more' : '{He}’ll like you less'),
+      o.style === 'dirty' && seeing(S), o.style === 'dirty' && side === 'face' && 'Over down 2'].filter(Boolean);
+    return row('m', f(words[i][0]), notes.join('. ') || 'Safe', i, { hot: o.liked, end: loud(o.pop) });
   });
-  return `<div class="head later"><b>What do you do?</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
+  return `<div class="head later"><b>What do you do?</b><span>10 noise for half a star</span></div><div class="list later move">${list.join('')}</div>`;
 }
 function moves(S) {
   const p = S.people.you, m = S.match, have = kit(S);
   const list = SLOTS.slice(0, 3).map((k) => {
     const id = have[k], v = preview(S, id);
-    const notes = [id === m.open && 'Only now', v.liked && !(k === 'trick' && p.side === 'face') && 'They like this here', v.seen && 'They’ve seen it', v.hurt && already(v.part),
+    const notes = [MOVES[id].hit && N(m.x) + ' loses ' + MOVES[id].hit + ' Body', id === m.open && 'Only now', v.liked && !(k === 'trick' && p.side === 'face') && 'They like this here', v.seen && 'They’ve seen it', v.hurt && already(v.part),
       k === 'trick' ? seeing(S) : word(v),
       k === 'trick' && p.side === 'face' && 'You’ll lose some fans',
       MOVES[id].rest && 'Gets your breath back', MOVES[id].office && 'The booker likes it'].filter(Boolean);
-    return row('m', MOVE[id].n, notes.slice(0, 2).join('. '), k, { hot: v.liked || id === m.open, end: loud(v.pop) });
+    return row('m', MOVE[id].n, notes.join('. '), k, { hot: v.liked || id === m.open, end: loud(v.pop) });
   });
   const x = m.x;
   // On a chain, you can pull it instead of wrestling. It never takes the place of the one that's only there now.
@@ -57,13 +63,14 @@ function moves(S) {
   // With everybody round the ring, you can put them out, and see who's waiting.
   if (m.kind === 'jacks' && m.phase === 'two') list[have.work === m.open ? 2 : 0] = outRow(S, loud);
   if (!m.gave && (receipt(S, 'you', x) || m.stiff)) list.push(row('m', fill('Give {him} one back', { X: x }), 'For real. The boys would understand', 'receipt', { hot: 1 }));
-  return `<div class="head later"><b>${m.phase === 'one' ? m.pins ? 'How do you start this fall?' : 'What do you show them first?' : 'And then?'}</b><span>Noise</span></div><div class="list later move">${list.join('')}</div>`;
+  return `<div class="head later"><b>${m.phase === 'one' ? m.pins ? 'How do you start this fall?' : 'What do you show them first?' : 'And then?'}</b><span>10 noise for half a star</span></div><div class="list later move">${list.join('')}</div>`;
 }
 function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const special = ['jacks', 'rope'].includes(S.match.kind);
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
-  return `<div class="later"><h3>${f(askText(S))}${belt}</h3></div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  const odds = endings(S).some(o => ['coins', 'kick'].includes(o.k)) ? '<p class="small">Body, injuries, toughness, moves and the referee count. Each refusal this tour makes it harder.</p>' : '';
+  return `<div class="later"><h3>${f(askText(S))}${belt}</h3>${odds}</div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {
@@ -75,16 +82,16 @@ function walkOut(S) {
   });
 }
 // What gets shouted when it's over.
-const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'count' ? 'Ten!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!'; };
+const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' && S.wonAt === S.show ? 'Champion!' : r.how === 'quit' ? 'I quit!' : r.how === 'count' ? 'Ten!' : r.how === 'dq' ? 'Out!' : r.how === 'climb' && r.winner === 'you' ? 'Over!' : r.how === 'stop' ? 'Stopped' : r.kind === 'rope' ? 'Four!' : r.walk ? 'Gone!' : 'Three!'; };
 // If that was the end of it, nobody's told how it came out until it's been counted.
 async function act(S, a) {
   const from = S.match.log.length, before = bars(S), sure = ['stay', 'bleed', 'take', 'refuse', 'give'].includes(a.k);
   play(a);
   if (G.S.match.phase !== 'over') {
-    if (S.match.phase === 'rush' || G.S.match.pins?.length > S.match.pins?.length) await count(G.S, before, from, false);
+    if (G.S.match.phase === 'refused' || S.match.phase === 'rush' || G.S.match.pins?.length > S.match.pins?.length) await count(G.S, before, from, false);
     return go();
   }
-  await count(G.S, before, from, sure);
+  await count(G.S, before, from, sure && !S.card.guest);
   Object.assign(view, { from, seen: G.S.match.log.length });
   await go();
   const c = cry(G.S), r = G.S.match.res;
@@ -110,7 +117,7 @@ stages.match = (S) => {
   }
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
   const opts = options(S);
-  const choice = opts.length && `<h3>${heading(m)}</h3><div class="list">${opts.map(o => row('m', ...scrapLabel(S, o), o.k)).join('')}</div>`;
+  const choice = holds(S).length ? `<h3>${holdTitle(m)}</h3><div class="list">${holds(S).map(k => row('m', ...holdLabel(S, k), k)).join('')}</div>` : opts.length && `<h3>${heading(m)}</h3><div class="list">${opts.map(o => row('m', ...scrapLabel(S, o), o.k)).join('')}</div>`;
   draw(bars(S) + beats + (choice || (over ? end : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
     m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });

@@ -30,9 +30,9 @@ export const SHOWS = [
   { town: 'lakes', date: 'Friday 20 July', style: 'air', ref: 'dot' },
   { town: 'fallow', date: 'Saturday 21 July', style: 'ground', ref: 'norris' },
   { town: 'halloway', date: 'Friday 27 July', falls: true, style: 'power', ref: 'norris', scout: true, big: true },
-  { town: 'lakes', date: 'Friday 23 November', style: 'air', ref: 'dot' },
-  { town: 'fork', date: 'Saturday 24 November', style: 'power', ref: 'teddy', mine: 'barn' },
-  { town: 'calder', date: 'Tuesday 27 November', style: 'dirty', ref: 'teddy', scout: true },
+  { town: 'lakes', date: 'Friday 23 November', style: 'air', ref: 'norris' },
+  { town: 'fork', date: 'Saturday 24 November', style: 'power', ref: 'dot', mine: 'quit', scout: true },
+  { town: 'calder', date: 'Tuesday 27 November', style: 'dirty', ref: 'norris', guest: true, scout: true },
   { town: 'fallow', date: 'Friday 30 November', style: 'ground', ref: 'dot' },
   { town: 'kettle', date: 'Saturday 1 December', style: 'ground', ref: 'norris', mine: 'triple', snow: true },
   { town: 'halloway', date: 'Monday 31 December', style: 'power', ref: 'norris', big: true, scout: true, snow: true }
@@ -69,15 +69,15 @@ export const T = {
   owed: 65,
   known: 110, // how fast a crowd that loves you gets harder to impress
   expect: 22, // and how fast it starts to want better matches out of you
-  ready: 9, // how much harder it is to win a real fight, each time that you've started one this tour
-  want: [0.24, 0.5, 0.53, 0.18], // how likely he is to want one anyway
-  hungry: [0, 8, 6, 30], // and how much more the others want it, as the year goes on
-  bored: [0.07, 0.11, 0.12, 0.04], // how much likelier the booker is to want a new champion, each show, in each tour
+  tough: 12,
+  edge: 0.26,
+  ready: 12, // how much harder it is to win a real fight, each time that you've started one this tour
+  want: [0.36, 0.55, 0.55, 0.38], // how likely he is to want one anyway
+  bored: [0.16, 0.2, 0.2, 0.12], // how much likelier the booker is to want a new champion, each show, in each tour
   fade: { over: [40, 0.5], office: [45, 0.5], word: [40, 0.35] }, // what seven weeks off does: where it drifts to, and how far
   taste: 1.5,
   seen: [1, 0.7, 0.45],
-  callout: 16,
-  newface: 7.5, // the booker likes somebody that nobody has seen yet
+  january: 40, callout: 16,
   rematch: 14,
   pinned: 18, // pinned the champion, on a night when it wasn't for the belt
   won: 5, // how far a win moves you up the line
@@ -140,5 +140,21 @@ export const BARN = {
 };
 export const THREE = { body: 200, pair: 0.32, like: 0.07, deal: 0.7, save: 0.95, steal: 0.68, reach: 0.35,
   break: 0.17, edge: 0.13, tired: 6, noise: 12, rush: 0.11 };
-export const SCOUT = { over: 82, stars: 5, need: 3 };
+export const SCOUT = { from: 19, over: 78, stars: 5, need: 3 };
 export const EVE = { leave: 0.18, page: 4 };
+export const CHASE = {
+  lobby: 12, stale: 4, complaint: 9, press: 0.27, shot: 42, second: 12, catch: 0.75,
+  refused: 28, collect: 14, hold: 1.1
+};
+export const QUIT = {
+  endure: { body: -12, over: 4, noise: 23 }, turn: { body: -6, over: 1, noise: 16 }, crawl: { body: 2, over: -3, noise: 8 },
+  say: -19, word: 8, cost: -28, lasting: 0.45, hurt: -21, flat: 20, refuse: 0.65, hate: 0.4, fight: -10, office: 6
+};
+export const GUEST = {
+  stake: 6, aim: 4, friend: 0.08, ask: 0.6, tell: 0.6, help: 0.68, reach: 0.8,
+  speed: 0.75, office: -14, word: -6, hearing: 0.7, pull: 6, eye: 0.8, neutral: 0.3
+};
+export const DIRT = {
+  report: 14, letter: 24, watch: 0.4, strap: 12, room: 0.4, write: 0.32, runaway: 0.8, near: 2,
+  price: [1, 1.2, 1.8, 2], coins: { norris: 0.45, dot: 0.2, teddy: 0.05 }
+};

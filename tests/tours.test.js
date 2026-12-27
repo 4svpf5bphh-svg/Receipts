@@ -235,7 +235,7 @@ test('a belt that’s vacant is only vacant until somebody wins it, and a champi
 });
 // Friends will sit in these seats one day. Every one of these is a place that would have to change first, so there can be fewer, and never more.
 test('the rules don’t lean on there being one player any more than they did', () => {
-  const most = { 'agendas.js': 1, 'approach.js': 0, 'backstage.js': 47, 'booker.js': 6, 'court.js': 33, 'endings.js': 6, 'flow.js': 13, 'match.js': 16, 'night.js': 34, 'result.js': 2, 'scenes.js': 0, 'spring.js': 1, 'state.js': 9, 'table.js': 2, 'talk.js': 85, 'tours.js': 0 };
+  const most = { 'agendas.js': 1, 'approach.js': 0, 'backstage.js': 46, 'booker.js': 5, 'court.js': 33, 'endings.js': 6, 'flow.js': 9, 'match.js': 16, 'night.js': 34, 'result.js': 1, 'scenes.js': 0, 'spring.js': 1, 'state.js': 8, 'table.js': 2, 'talk.js': 85, 'tours.js': 0 };
   for (const f of readdirSync('rules')) {
     const n = (readFileSync('rules/' + f, 'utf8').match(/'you'/g) || []).length;
     assert.ok(n <= (most[f] || 0), `rules/${f} says 'you' ${n} times, and it’s allowed ${most[f] || 0}. Take a seat’s id instead.`);

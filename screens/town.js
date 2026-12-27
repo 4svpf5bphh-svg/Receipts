@@ -1,4 +1,7 @@
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
+import { due as receipts, raceCard } from '../story/chase.js';
+import { sheet } from '../story/guest.js';
+import { quarrel } from '../story/quit.js';
 import { booked, pact, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
 import { YEAR, SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
@@ -29,7 +32,7 @@ function poster(S) {
   const who = b.third ? `<div class="trio">${[['you', me], [x, N(x)], [b.third, N(b.third)]].map(([id, name]) => `<div>${mug(id)}<b>${name}</b></div>`).join('')}</div>` : tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
     : `<div class="bout">${mug('you')}<div><b>${me}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div>`;
   const under = b.third ? prize(b) : tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}${S.card.guest && b.title ? `<div class="stripes">${mug(S.card.guest.ref)}${N(S.card.guest.ref)} to referee</div>` : ''}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
 }
 stages.town = (S) => {
   home();
@@ -41,17 +44,22 @@ stages.town = (S) => {
   warm(['locker', 'ring']);
   const due = S.bills.filter((b) => b.due <= S.show).reduce((n, b) => n + b.n, 0), top = S.card.bouts.at(-1);
   const tags = [
+    S.show === 19 && [receipts],
+    ...sheet(S).map(t => [t]),
+    ...raceCard(S).map(t => [t]),
+    S.withdrawn && [N(S.withdrawn) + ' won at Kettle Point. The doctor’s report has cost ' + (S.withdrawn === 'you' ? 'you' : 'them') + ' the shot.'],
     S.show === YEAR && ['One fall for the belt. Tonight it can change hands on a count out or disqualification too.'],
     warning(p) && [warning(p), 1],
     visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
     boutOf(S, 'you').win === 'apollo' && [friends],
+    kindOf(S, 'you') === 'quit' && [quarrel(S, rival(boutOf(S, 'you'), 'you'))],
     rules(S) && [rules(S)],
     boutOf(S, 'you').third && [pact(S, boutOf(S, 'you'))],
     noBelt(S) && [noBelt(S)],
 
-    [REFS[S.card.ref].line + (['rope', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
+    !(S.card.guest && boutOf(S, 'you').title) && [REFS[S.card.ref].line + (['rope', 'falls'].includes(kindOf(S, 'you')) ? ' ' + freeHand + '.' : '')],
 
-    show.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
+    S.card.scout && [`There’s a man from ${BIG.short} in the balcony, with a notebook.`],
     show.royal && [POSTER],
     S.card.falls && !boutOf(S, 'you').title && ['The main event’s the best of three falls. Two pins for the belt.'],
     S.card.cage && [S.card.collar ? 'The main event’s in dog collars, with a chain between them. Nobody gets away, so it’s whoever’s got more left.' : 'The main event’s in the cage. You can win it by climbing out.'],
@@ -79,7 +87,7 @@ stages.doctor = (S) => {
   place('hospital');
   const p = S.people.you;
   draw(showHead(S) + '<h2>The doctor doesn’t like it</h2>' + ps(['He presses somewhere, and you make a noise. “Not tonight,” he says. “I can’t sign that.”', S.champ === 'you' ? 'You’re the champion. If you don’t wrestle tonight, they’ll take the belt off you.' : ''], 'say') + `<div class="list">${
-    row('strap', 'Get strapped up, and wrestle', 'It might hold. The boys will think more of you') +
+    row('strap', 'Get strapped up, and wrestle', 'Word up. Body down 12 in the morning') +
     row('pill', 'Go and see the man by the fire door', `$${T.pill.cost}. Nothing will hurt until tomorrow`, '', { off: p.cash < T.pill.cost }) +
     row('out', 'Sit this one out', S.champ === 'you' ? 'You’ll lose the belt, and the crowd will forget you a little' : 'No pay, and the crowd will forget you a little')}</div>`, {
     strap: () => did({ do: 'strap' }), pill: () => did({ do: 'pill' }), out: () => did({ do: 'out' })

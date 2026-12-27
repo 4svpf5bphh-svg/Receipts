@@ -94,3 +94,7 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .trio b{display:block;font:700 16px/1.05 var(--n);overflow-wrap:anywhere;margin-top:5px}
 .table.standings p{padding:4px 0}
 .receipt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.stripes{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700}
+.stripes .mug{border:0;height:44px;width:38px;box-shadow:0 0 0 1px #241c17}
+.stripes .mug:after{content:'';position:absolute;bottom:0;width:100%;height:10px;background:repeating-linear-gradient(90deg,#211e19 0 5px,#eee 5px 10px)}
+.spots button[data-v="mic"]{font-size:clamp(11px,3vw,14px);padding-inline:0}

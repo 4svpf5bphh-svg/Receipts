@@ -1,4 +1,7 @@
+import { advantage } from './dirt.js';
 // What a result does to the two people in it, and to the belt. It's also how every match that you aren't in gets settled.
+import { officiate } from './guest.js';
+import { collect } from './chase.js';
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
@@ -20,7 +23,9 @@ export function effort(S, id) {
 }
 const work = (id) => TEMPER[id].work;
 // What a result does to the two of them. It's the same for you as it is for anybody.
-export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more }) {
+export function settleBout(S, b, result) {
+  officiate(S, b, result);
+  const { winner, how, stars, shooter, gave, ...more } = result;
   const loser = b.third ? more.on : winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
   const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout, ...more };
   if (b.third) {
@@ -36,16 +41,14 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
   const penalty = ['dq', 'count'].includes(how);
   if (penalty && S.show !== YEAR && b.title && loser === S.champ) res.held = 1;
   for (const id of [b.a, b.b, b.third].filter(Boolean)) {
-    const mine = id === 'you', p = S.people[id];
-    let over = ((stars - 2.4 - (mine ? Math.max(0, p.over - 45) / T.expect : 0)) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
-    if (!mine) over = over * 0.5 + (TEMPER[id].over - p.over) * 0.08;
-    change(S, id, 'over', over);
+    const p = S.people[id];
+    const over = ((stars - 2.4 - Math.max(0, p.over - 45) / T.expect) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
+    if (more.kind !== 'quit' || how !== 'stop' || id !== loser) change(S, id, 'over', over);
     change(S, id, 'body', -T.wear[b.pos] * (TEMPER[id]?.wears || 1) - (b.title && S.champ === id ? 4 : 0));
-    change(S, id, 'burn', mine ? T.tired + (S.champ === id ? 4 : 0) : 6);
+    change(S, id, 'burn', T.tired + (S.champ === id ? 4 : 0));
     if (how === 'shoot' && !gave && winner === id && shooter === id) change(S, id, 'over', 6);
     if (id !== shooter) change(S, id, 'office', id === loser && how === 'pin' ? 3 : 2);
-    if (mine && stars >= 3.5) change(S, id, 'office', 2);
-    if (!mine) change(S, id, 'office', (TEMPER[id].office - p.office) * 0.1);
+    if (stars >= 3.5) change(S, id, 'office', 2);
   }
   if (shooter) {
     const other = b.third ? (shooter === b.win ? b.lose : b.win) : shooter === b.a ? b.b : b.a;
@@ -81,7 +84,7 @@ export function settleBout(S, b, { winner, how, stars, shooter, gave, ...more })
     log(S, { k: 'lied', by: b.win, to: b.lose });
   }
   if (b.title && how === 'stop' && S.champ === loser) res.dethroned = true;
-  if (b.title && (!penalty || S.show === YEAR) && winner !== S.champ) crown(S, winner, S.champ || loser, how, b.vacant);
+  if (b.title && (!penalty || b.vacant || S.show === YEAR) && winner !== S.champ) crown(S, winner, S.champ || loser, how, b.vacant);
   // The champion's shoulders were down, and it wasn't for the belt. With four of them in it, it might not be the two who were booked.
   const [by, on] = how === 'tag' ? [more.by, more.on] : ['pin', 'shoot'].includes(how) ? [winner, loser] : [];
   if (!b.title && on && on === S.champ) {
@@ -110,15 +113,16 @@ export function crown(S, id, from, how, vacant) {
 export function simulate(S, b) {
   const L = b.lose, W = b.win, pa = S.people[b.a], pb = S.people[b.b];
   for (const id of [W, L]) wrestleHurt(S, id);
+  collect(S, b);
   let r = { winner: W, how: 'pin' };
   const help = W === 'apollo' ? arrive(S, b) : null;
   const lay = promised(S, W, L, 'lie');
   if (!b.contract && lay && keeps(S, W)) r = { winner: L, how: 'shoot', shooter: W, gave: 1 };
   else if (S.plans[L] === 'shoot' && roofless(S, b.title)) r = { winner: chance(S, climbOdds(S, L, W)) ? L : W, how: 'climb', shooter: L };
   else if (S.plans[L] === 'shoot') {
-    const p = odds(power(S, L) + work(L) * 0.5 + (S.bribe === L ? 10 : 0), power(S, W) + work(W) * 0.5 + (S.bribe === W ? 10 : 0));
+    const p = odds(power(S, L) + advantage(S, L, W) + work(L) * 0.5 - (S.people[L].marks.times || 0) * T.ready + (S.bribe === L ? 10 : 0), power(S, W) + advantage(S, W, L) + work(W) * 0.5 - (S.people[W].marks.times || 0) * T.ready + (S.bribe === W ? 10 : 0));
     r = { winner: chance(S, help ? grantOdds(help, p) : p) ? L : W, how: 'shoot', shooter: L };
-  } else if (b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
+  } else if (!S.card.guest && b.title && !b.contract && !S.card.falls && L === S.champ && !S.card.cage && S.card.ref !== 'teddy' && TEMPER[L].loyal < 0.6 && chance(S, 0.35)) r = { winner: W, how: 'dq', shooter: L };
   if (S.show === YEAR && b.title && r.how === 'pin' && !r.gave && chance(S, EVE.leave)) r.how = 'count';
   if (b.title && S.card.falls) {
     const other = rival(b, r.winner);
@@ -134,7 +138,8 @@ export function simulate(S, b) {
       injure(S, o, pick(S, ['back', 'knees', 'neck']));
       grudge(S, o, id, 'hurt');
       accuse(S, id, 'reckless', o, 2);
-    } else if (receipt(S, id, o)) {
+    } else if (!b.paid && receipt(S, id, o)) {
+      b.paid = receipt(S, id, o);
       change(S, o, 'body', -9);
       even(S, id, o);
     }

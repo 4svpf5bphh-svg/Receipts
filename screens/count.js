@@ -11,12 +11,12 @@ addEventListener('keydown', () => next?.());
 const pause = (ms) => new Promise((r) => { const t = setTimeout(() => next?.(), ms); next = () => { clearTimeout(t); next = null; r(); }; });
 
 // sure: you've already said that you'll stay down, or they have, so there's nothing to wait for.
-export async function count(S, top, from, sure) {
+export async function count(S, top, from, sure, log = S.match.log) {
   call('');
   draw(top + '<div class="beats still"></div>');
   const box = $('#pane .beats');
   await pause(450);
-  for (const e of S.match.log.slice(from)) {
+  for (const e of log.slice(from)) {
     const p = box.appendChild(document.createElement('p')), bits = beat(S, e).split(COUNT);
     let last = '';
     for (let i = 0; i < bits.length; i++) {
@@ -24,13 +24,13 @@ export async function count(S, top, from, sure) {
       if (!t.trim()) { p.append(t); continue; }
       const out = !word && last === 'Two' && !bits.slice(i).includes('Three');
       if (word) call(bits[i] + (bits[i] === 'Three' ? '!' : ''), bits[i] === 'Three' ? 'big' : 'count');
-      else if (out) call(['savepin', 'leg'].includes(e.k) ? 'Saved!' : 'Kick out!', 'big');
+      else if (out && e.k !== 'shoulder') call(['savepin', 'leg'].includes(e.k) ? 'Saved!' : 'Kick out!', 'big');
       p.append(t);
       $('#pane').scrollTop = 9999;
       snd.amb('ring', bits[i] === 'One' ? 0.35 : bits[i] === 'Two' ? 0.5 : 0.25);
       if (word) last = bits[i];
       // The wait after two is the same length whatever's coming.
-      await pause(!word ? 400 + Math.min(1200, t.length * 18) : last === 'Two' && !sure ? 900 + Math.random() * 600 : last === 'Three' ? 900 : 750);
+      await pause(t.endsWith('Do you quit?”') ? 900 + Math.random() * 600 : !word ? 400 + Math.min(1200, t.length * 18) : last === 'Two' && !sure ? 900 + Math.random() * 600 : last === 'Three' ? 900 : 750);
       if (G.S !== S) return;
       if (!word && !out) call('');
     }

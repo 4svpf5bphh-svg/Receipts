@@ -18,6 +18,9 @@ export const GOODS = {
 };
 // min: what the bidding starts at. worth: what somebody would pay for it, before you ask who they are.
 export const LOTS = {
+  report: { min: 14, worth: 26 },
+  letter: { min: 14, worth: 28 },
+  page: { min: 8, worth: 18 },
   watch: { min: 15, worth: 26 },
   photo: { min: 12, worth: 20 },
   bill: { min: 8, worth: 22 },
@@ -36,9 +39,10 @@ export function stock(S) {
   const d = deck(S, 1, Object.keys(GOODS).filter((k) => k !== 'strap')), from = day(S) * 4;
   return ['strap', ...[0, 1, 2, 3].map((i) => d[(from + i) % d.length])];
 }
-// She isn't there on the first night of the year. After that it's one a show, and each of them comes up once before any of them comes up twice.
+// Two ordinary lots and four places for papers. Five dates in January.
 export function lotKind(S) {
   if (S.show === 1) return null;
-  const d = deck(S, 2, Object.keys(LOTS)), k = d[(day(S) + 4) % d.length];
-  return k === 'lesson' && (S.lessons || []).includes(LESSONS[tourOf(S.show) - 1]) ? 'coach' : k;
+  const goods = deck(S, 2, ['lesson', 'watch', 'coach']).slice(0, 2);
+  const papers = deck(S, 3, ['photo', 'bill', 'letter', 'page', 'report']).slice(0, S.show <= 6 ? 3 : 4);
+  return deck(S, 4, [...goods, ...papers])[day(S) - Number(S.show <= 6)];
 }

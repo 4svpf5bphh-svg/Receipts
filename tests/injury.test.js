@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { act, newGame } from '../rules/flow.js';
 import { heal, injure, isHurt, warnings, wrestleHurt } from '../rules/state.js';
 import { preview } from '../rules/match.js';
-import { play } from '../tools/bots.js';
 import { warning, permanent } from '../story/injury.js';
 
 test('the doctor warns before you wrestle twice on the same knee', () => {
@@ -29,11 +28,16 @@ test('the doctor warns before you wrestle twice on the same knee', () => {
 });
 
 test('a healed injury starts afresh. A lasting one survives the break', () => {
-  const S = play(4, 'casual'), p = S.people.you;
+  // Start with a sound back. A simulated winter can already have left a lasting injury.
+  const S = newGame({ seed: 4 }), p = S.people.you;
+  S.show = 6;
+  S.stage = 'end';
+  assert.ok(!isHurt(S, 'you', 'back'));
   for (let i = 0; i < 2; i++) {
     injure(S, 'you', 'back');
     wrestleHurt(S, 'you');
     heal(p, 3);
+    assert.ok(!isHurt(S, 'you', 'back'));
   }
   assert.ok(!isHurt(S, 'you', 'back'));
   injure(S, 'you', 'neck');

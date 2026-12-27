@@ -5,8 +5,8 @@ import { fill, nth, obj, turn, WHO } from './people.js';
 export const bookerHello = ['The booker’s writing in his little black book. He holds up a finger, and finishes the word.', '“Shut the door,” says the booker. “Not from the inside.” Then he laughs, and you’re allowed in.', 'The booker keeps his hat on indoors. He says that it saves time.', '“I was just thinking about you,” says the booker. He’s got a list in front of him. He turns it over.'];
 const ODDS = { yes: 'He’d probably say yes', maybe: 'He might', doubt: 'You’d have to be lucky', no: 'Not a chance yet' };
 export const bookerLabel = (o) => ({
-  belt: ['Ask about the belt', o.off ? 'You’ve asked him once tonight' : `You’re ${nth(o.n)} in line. Find out what it would take`], finish: ['Ask to win tonight', 'You’re booked to lose. ' + ODDS[o.odds]],
-  watch: ['Give him the gold watch', 'You’re booked to lose. He’ll change it, and he won’t ask why'], cigars: ['Give him the cigars', o.n ? 'He’s had some from you already. It won’t go as far' : 'He’ll think a lot more of you'], errand: ['Run an errand for him', o.off ? 'You’ve run one tonight' : 'He’ll like it. The boys won’t'], advance: ['Ask for an advance', `$${o.n} now. $65 back in two shows`]
+  belt: ['Ask about the belt', o.off ? 'You’ve asked him once tonight' : `You’re ${nth(o.n)} in line. Asking helps on the next card`], finish: ['Ask to win tonight', 'You’re booked to lose. ' + ODDS[o.odds]],
+  watch: ['Give him the gold watch', Math.round(o.p * 100) + '% to change the finish. He keeps it either way'], cigars: ['Give him the cigars', o.n ? 'He’s had some from you already. It won’t go as far' : 'He’ll think a lot more of you'], errand: ['Run an errand for him', o.off ? 'You’ve run one tonight' : 'He’ll like it. The boys won’t'], advance: ['Ask for an advance', `$${o.n} now. $65 back in two shows`]
 }[o.k]);
 const NEED = {
   next: ['“You’re next,” says the booker. “Don’t break anything.”'], soon: ['The booker looks at the list, and moves something with his pencil. “Soon,” he says. He might mean you.'],
@@ -15,7 +15,7 @@ const NEED = {
 };
 export function bookerSays(S, s) {
   if (s.k === 'belt') return [turn(NEED[s.need], s.r), `You’re ${nth(s.n)} in line.`];
-  if (s.k === 'watch') return ['He puts it on, and holds his arm out to look at it. Then he looks at the board, and rubs out one name.', 'You’re booked to win.'];
+  if (s.k === 'watch') return !s.good ? ['He winds it up. “Time you were in the ring,” he says. You’re still booked to lose.'] : ['He puts it on, and holds his arm out to look at it. Then he looks at the board, and rubs out one name.', 'You’re booked to win.'];
   if (s.k === 'finish') return s.good ? ['He looks at you, and then at the board. He rubs out one name, and writes it in again on the other side of the line.', 'You’re booked to win.'] : ['“No,” says the booker. He says it kindly. He writes down that you asked.'];
   if (s.k === 'cigars') return ['He puts them in his drawer without looking at them. Then he opens the drawer, and looks at them.'];
   if (s.k === 'errand') return turn([['You pick up Chip’s luggage from the station. There are five of them. One’s just shampoo.'], ['You wash the booker’s car. He watches from the window, and points at a bit.'], ['You drive to the printer’s and back. He’s spelt “wrestling” two ways on the same poster.']], s.r);
@@ -43,9 +43,9 @@ export const pillSays = (n) => n === 1 ? ['He’s waiting by the fire door. He d
 export const PILL = ['The man by the fire door', '$20. You could work tonight. It’ll cost you tomorrow'];
 
 export const GOOD = {
-  boots: ['Boots', 'Your knees will thank you. Injuries to them heal faster', 'boots'], strap: ['Strapping', 'For tonight. Eases whatever’s hurt', 'strapping'], tape: ['Entrance music', 'Up 5 Over, and a better start to every match', 'tape-fast'],
+  boots: ['Boots', 'Your knees will thank you. Injuries to them heal faster', 'boots'], strap: ['Strapping', 'Work hurt tonight. Body down 12 in the morning', 'strapping'], tape: ['Entrance music', 'Up 5 Over, and a better start to every match', 'tape-fast'],
   robe: ['A robe', 'Up 4 Over, and they’re cheering before you’ve done anything', 'robe'], pictures: ['Pictures to sign', 'You sell some after each of your next three shows', 'pictures'], razor: ['A razor and tape', 'For when you’re losing anyway. Works twice', 'razor'],
-  coins: ['A roll of coins', 'In your fist, for when you won’t stay down. Works once', 'coins'], cigars: ['Cigars', 'For the booker, or anybody else that you need', 'cigars'],
+  coins: ['A roll of coins', 'Norris finds them nearly half the time. Teddy hardly ever. Risk court', 'coins'], cigars: ['Cigars', 'For the booker, or anybody else that you need', 'cigars'],
   blanket: ['A flask and a blanket', 'For one night in the car. Better than the car, and not as good as the motel', 'blanket'], card: ['A solicitor’s card', 'Gets you off in court, and whoever took you pays you $15. Or it gets you out of a cell. Works once', 'card'],
   dog: ['A dog', 'Takes 9 off your burnout every night, and he’s warm in the car. $2 a night to feed, and motels won’t have him', 'dog'],
   watch: ['A gold watch'], photo: ['A photograph'], coach: ['A coachload of fans, paid for']
@@ -63,6 +63,9 @@ const COLLECT = {
   buried: '“Worried about me, were you?” says {X}. “That’s what you told the booker. He told me. He does that.”'
 };
 export const APPROACH = {
+  shirt: { t: '“Teddy’s got the night off. Do your match, then put this on.” He’s holding a striped shirt by the collar.',
+    a: { yes: ['Take the shirt', 'You’ll count the main event'], no: ['Hand it back', 'Somebody else will do it'] },
+    o: { yes: '“It’s clean,” he says. “Keep it that way.”', no: 'He holds it up against somebody else.' } },
   hush: { t: '{X} sits down next to you. “I heard what you said about {T},” {he} says. “Every word. Or I was at the other end of the room. I can’t remember which. It’s ${n}.”', a: { pay: ['Give {him} $20', '{T} won’t hear about it'], owe: ['“I’ll owe you one.”', '{T} won’t hear about it, and {X} will want something'], no: ['“Tell {t} what you like.”', '{He} will'] }, o: { pay: '{X} puts it in {his} boot. “The other end of the room,” {he} says. “That was it.”', owe: '“You will,” says {X}. {He} shakes your hand. {He} doesn’t let go of it straight away.', no: '“All right,” says {X}. You watch {him} go all the way across the room, and sit down next to {T}.' } },
   collect: { t: '', a: { pay: ['Give {him} $20', 'It might not be about the money. It helps'], owe: ['“Name it.”', 'You’ll owe {him} a favour, and that’s the end of it'], no: ['“Get on with it, then.”', '{He} won’t say which night'] }, o: { pay: '{X} looks at it for a while before {he} takes it. “That’s for my trouble,” {he} says. “The rest was free.”', owe: '“I will,” says {X}. {He} writes it down, and lets you see {him} do it.', no: '“No,” says {X}. “You won’t see me coming.” {He} holds the door for you.' } },
   square: { t: '“I still owe you one,” says {X}. “It’s been keeping me up. What do you want doing?”', a: { word: ['“Have a word with the booker.”', 'He’ll think more of you'], corner: ['“Be there at the finish tonight.”', 'If it turns into a real fight, {he}’ll help'], keep: ['“Not tonight.”', '{He}’ll still owe you'] }, o: { word: '{X} goes straight in. You can hear {him} through the wall. You sound marvellous.', corner: '“I’ll be behind the curtain,” says {X}. “Cough if you need me.” You both know that you won’t have time to cough.', keep: '“Right,” says {X}. “I’ll stay awake, then.”' } },

@@ -84,6 +84,6 @@ export const STATS = {
   office: ['Office', 'What the booker thinks of you. He chooses who gets a shot, and who’s meant to win.'],
   word: ['Word', 'What the boys think of you. It decides court, and who’ll do you a favour.'],
   body: ['Body', `What’s left of you. Under 22, nobody will let you in the ring, and a champion who misses a show loses the belt.`],
-  burn: ['Burnout', 'How tired of all this you are. Over 65, you get careless and people get hurt.'],
+  burn: ['Burnout', 'How tired of all this you are. Over 65, the hall starts five quieter. Moves are 40% riskier. You’re less sure on the microphone.'],
   cash: ['Money', 'Boots, beds, and the people you owe.']
 };

@@ -1,8 +1,20 @@
 // Years that were saved before a rule changed, put right as they're opened. Each of these can go once nobody could have one.
+import { stripes } from './guest.js';
 import { boutOf, rival, tagNight } from './booker.js';
 
 export function mend(S) {
   const m = S.match;
+  if (S.show === 20 && S.card?.mine === 'barn' && S.stage !== 'match' && !S.results.some(r => r.show === 20))
+    Object.assign(S.card, { mine: 'quit', ref: 'dot', scout: true });
+  const before = S.card && S.stage !== 'match' && !S.results.some(r => r.show === S.show);
+  if (before && S.show === 19) S.card.ref = 'norris';
+  if (before && S.show === 21 && !S.card.guest) {
+    // Keep any conversation already under way. The offer can wait for the bell.
+    S.card.ref = 'norris';
+    stripes(S);
+    if (S.card.guest?.offer && ['town', 'doctor', 'eve'].includes(S.stage)) S.asks = { who: 'office', k: 'shirt' };
+  }
+  if (S.people.apollo && !S.people.apollo.loan) S.people.apollo.loan = 15;
   if (m?.kind === 'tag' && m.phase === 'two') {
     const tag = m.log.findIndex(e => e.k === 'tag');
     if (tag >= 0 && m.log[tag + 1]?.k !== 'backin') m.log.splice(tag + 1, 0, { k: 'backin', about: m.mate });

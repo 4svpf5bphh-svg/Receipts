@@ -17,8 +17,8 @@ import { homeLine } from '../story/home.js';
 import { remember } from '../story/autumn.js';
 
 const saved = {};
-play(1, 'climber', { shows: 24, each(S) {
-  if ([19, 20, 23].includes(S.show) && S.stage === 'town') saved[S.show] = structuredClone(S);
+for (let seed = 1; seed <= 12 && Object.keys(saved).length < 3; seed++) play(seed, 'climber', { shows: 24, each(S) {
+  if ([19, 20, 23].includes(S.show) && S.stage === 'town') saved[S.show] ??= structuredClone(S);
 } });
 function start(show, champ) {
   const S = structuredClone(saved[show]);
@@ -27,6 +27,8 @@ function start(show, champ) {
     S.people[champ].marks.said = null;
     book(S);
   }
+  // The saved match still uses the old card and referee.
+  if (show === 20) Object.assign(S.card, { mine: 'barn', ref: 'teddy', scout: false });
   S.asks = null;
   act(S, { do: 'in' });
   return S;
@@ -149,6 +151,10 @@ test('all three can pin, be pinned or save. One three ends it. An unpinned champ
 });
 test('a bargain can hold or fail, and the two of them have a say', () => {
   const S = start(23), b = boutOf(S, 'you'), x = b.third, y = b.a === 'you' ? b.b : b.a;
+  // Give the third wrestler a choice even in a year when the two became friends.
+  S.like[x].you = S.like[y].you = 0;
+  S.receipts = S.receipts.filter(r => r.on !== "you");
+  S.favours = S.favours.filter(f => f.to !== "you");
   S.like[x][y] = -3;
   const before = together(S, 'you', x, y);
   S.like[x][y] = 4;

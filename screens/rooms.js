@@ -1,4 +1,6 @@
 // The booker's office, the microphone, the referee, the cupboard, and the board on the wall.
+import { sheet } from '../story/guest.js';
+import { raceCard } from '../story/chase.js';
 import { firstOf, scores, SHOWS, TOUR } from '../rules/table.js';
 import { kindOf, reason } from '../rules/booker.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
@@ -25,8 +27,12 @@ export function mic(S) {
 }
 export function ref(S) {
   place('locker');
+  if (S.card.guest && [S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you')) {
+    const x = S.card.guest.ref;
+    return draw(back('Everybody', 'home') + face(x, ps(sheet(S)), S.like[x].you > 0 ? 'friendly' : S.like[x].you < 0 ? 'guarded' : '') + '<p>Talk Business to ask for a count.</p>', { home });
+  }
   const r = S.card.ref, poor = r === 'teddy' && S.people.you.cash < 15;
-  draw(back('Everybody', 'home') + face(r, `<h3>${WHO[r].full}</h3><p>${REFS[r].line}</p><p class="dim small">${['rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? freeHand : REFS[r].eye}</p>`) +
+  draw(back('Everybody', 'home') + face(r, `<h3>${WHO[r].full}</h3><p>${REFS[r].line}</p><p class="dim small">${['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(kindOf(S, 'you')) ? freeHand : REFS[r].eye}</p>`) +
     (S.bribe === 'you' ? '<p class="say">Teddy winks at you. He uses both eyes.</p>' : `<div class="list">${row('k', ...refLabel[r], '', { off: !S.time || poor })}</div>`) + (S.time ? '' : none), { home, k: () => did({ do: 'ref' }) });
 }
 export function cupboard(S) {
@@ -51,12 +57,9 @@ export function board(S) {
   place('board');
   const bouts = [...S.card.bouts].reverse();
   const line = S.line.map((l, i) => ({ ...l, i: i + 1 }));
-  const mine = line.find((l) => l.id === 'you');
-  const five = line.slice(0, 5);
-  if (mine && !five.includes(mine)) five.push(mine);
   draw(back('Everybody', 'home') + '<h2>On the board</h2>' +
     `<div><p class="lab">Tonight</p><div class="table">${bouts.map((b) => `<p class="${[b.a, b.b].includes('you') ? 'me' : ''}"><b>${b.title ? '★' : S.card.bouts.indexOf(b) + 1}</b><span>${N(b.a)} against ${obj(b.b)}${b.third ? ' and ' + obj(b.third) : ''}<br><span class="dim">${N(b.win)} ${b.win === 'you' ? 'are' : 'is'} booked to win${[b.a, b.b].includes('you') && kindOf(S, 'you') ? '. ' + KIND[kindOf(S, 'you')] : ''}</span></span><em></em></p>`).join('')}${S.off && S.off !== 'you' ? `<p><b></b><span class="dim">${N(S.off)} isn’t on tonight</span><em></em></p>` : ''}</div></div>` +
-    `<div><p class="lab">Next for the belt</p><div class="table">${five.map((l) => `<p class="${l.id === 'you' ? 'me' : ''}"><b>${l.i}</b><span>${N(l.id)}<br><span class="dim">${REASON[reason(S, l.id)]}</span></span><em></em></p>`).join('')}</div></div>` +
+    `<div><p class="lab">Next for the belt</p><p class="small">Over and Office. A win, a call out, a return match and waiting your turn help. Asking the booker helps for one card. A call out carries most weight in January. Refusing to lose costs two shows in the line.</p>${ps(raceCard(S))}<div class="table">${line.map((l) => `<p class="${l.id === 'you' ? 'me' : ''}"><b>${l.i}</b><span>${N(l.id)}<br><span class="dim">${(l.why || [reason(S, l.id)]).map(k => REASON[k]).join('. ')}</span></span><em></em></p>`).join('')}</div></div>` +
     `<div><p class="lab">Nights as champion this year</p>${race(S)}</div>` +
-    `<div><p class="lab">The tour</p><div class="table">${SHOWS.slice(firstOf(S.show) - 1, firstOf(S.show) - 1 + TOUR).map((s, i) => `<p class="${s === SHOWS[S.show - 1] ? 'me' : ''}"><b>${i + 1}</b><span>${TOWNS[s.town].n}${s.big ? `, the last night. ${s.snow ? 'One fall. The belt can change hands on a count out or disqualification' : s.falls ? KIND.falls : s.collar ? 'Dog collars' : 'The cage'}` : `${s.royal ? '. Battle royal' : s.mine ? '. ' + POSTED[s.mine] : ''}${s.scout ? '. There’s a scout in' : ''}`}</span><em></em></p>`).join('')}</div></div>`, { home }, 'full');
+    `<div><p class="lab">The tour</p><div class="table">${SHOWS.slice(firstOf(S.show) - 1, firstOf(S.show) - 1 + TOUR).map((s, i) => `<p class="${s === SHOWS[S.show - 1] ? 'me' : ''}"><b>${i + 1}</b><span>${TOWNS[s.town].n}${s.big ? `, the last night. ${s.snow ? 'One fall. The belt can change hands on a count out or disqualification' : s.falls ? KIND.falls : s.collar ? 'Dog collars' : 'The cage'}` : `${s.guest ? '. Guest referee' : s.royal ? '. Battle royal' : s.mine ? '. ' + POSTED[s.mine] : ''}${s.scout ? '. There’s a scout in' : ''}`}</span><em></em></p>`).join('')}</div></div>`, { home }, 'full');
 }

@@ -1,4 +1,7 @@
 // One night after another. Everything that anybody does goes through act(), so that a phone, a test and a friend's phone all play the same game.
+import { barred } from './dirt.js';
+import { calls, pickSide } from './guest.js';
+import { stale } from './chase.js';
 import { close, turnPage } from './year.js';
 import { leave, recruit } from './apollo.js';
 import { PLAYER, seats, SHOWS, T, YEAR } from './table.js';
@@ -36,7 +39,12 @@ function open(S) {
   S.mic = null;
   S.promises = S.promises.filter((p) => p.show >= S.show);
   // A champion who can't get there, or can't stand up, isn't the champion.
-  if (S.champ && !fit(S, S.champ)) strip(S);
+  if (S.champ && (!fit(S, S.champ) || barred(S, S.champ))) strip(S);
+  if (S.champ && S.run) change(S, S.champ, 'office', -stale(S));
+  if (S.finalist && barred(S, S.finalist)) {
+    S.withdrawn = S.finalist;
+    S.finalist = null;
+  }
   book(S);
   spendThings(S);
   plan(S);
@@ -57,16 +65,22 @@ function open(S) {
 export function strip(S) {
   const was = S.champ;
   log(S, { k: 'stripped', who: was });
-  S.lost = { who: was, show: S.show };
+  S.lost = { who: was, show: S.show, report: !!barred(S, was) };
   S.champ = null;
   S.run = 0;
-  if (was === 'you') change(S, 'you', 'office', -8);
+  change(S, was, 'office', -8);
 }
 function bell(S, id) {
+  if (S.card.guest && boutOf(S, id).title) {
+    for (const b of S.card.bouts.slice(0, -1)) {
+      simulate(S, b);
+      b.done = true;
+    }
+    pickSide(S);
+  }
   startMatch(S, id);
   S.stage = 'match';
 }
-// Everybody else's matches happen while you're getting changed.
 function others(S, me = 'you') {
   for (const b of S.card.bouts) if (b.a !== me && b.b !== me && !b.done) simulate(S, b);
   if (royalTonight(S)) silentRoyal(S, me);
@@ -83,7 +97,6 @@ function others(S, me = 'you') {
   S.line = makeLine(S);
   S.stage = 'after';
 }
-// One show's enough.
 function back(S) {
   Object.assign(me(S), { out: 0, slept: 0, away: null });
   others(S);
@@ -131,7 +144,6 @@ export function sitOut(S) {
   S.asks = null;
 }
 
-// `id` is the seat that's acting.
 export function act(S, a, id = 'you') {
   S.delta = null;
   if (a.do === 'ok' && S.said) {
@@ -150,7 +162,8 @@ export function act(S, a, id = 'you') {
       break;
     case 'doctor.strap':
       change(S, 'you', 'body', 6);
-      me(S).word = Math.min(100, me(S).word + 2);
+      me(S).strapped = S.show;
+      change(S, id, 'word', 2);
       S.stage = 'town';
       break;
     case 'town.out':
@@ -214,7 +227,10 @@ export function act(S, a, id = 'you') {
       pill(S);
       break;
     case 'back.bell':
-      bell(S, id);
+      if (S.card.guest?.offer) {
+        S.asks = { who: 'office', k: 'shirt' };
+        S.stage = 'approach';
+      } else bell(S, id);
       break;
     case 'match.round':
       if (['over', 'under', 'cover', 'gift'].includes(S.match.phase)) throw new Error('No more moves');
@@ -226,11 +242,17 @@ export function act(S, a, id = 'you') {
       break;
     case 'match.ok':
       if (S.match.phase !== 'over') throw new Error('It isn’t over');
-      if (!royalTonight(S)) others(S);
+      if (S.card.guest?.ref === id) S.stage = 'shirt';
+      else if (!royalTonight(S)) others(S);
       else {
         startRoyal(S, id);
         S.stage = 'royal';
       }
+      break;
+    case 'shirt.count':
+      if (!calls(S).includes(a.k)) throw new Error('No such count');
+      S.card.guest.call = a.k;
+      others(S);
       break;
     case 'royal.do':
       royal(S, id, a.k);

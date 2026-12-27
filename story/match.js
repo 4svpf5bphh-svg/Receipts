@@ -1,4 +1,6 @@
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
+import { guestBeat } from './guest.js';
+import { quitBeat } from './quit.js';
 import { YEAR } from '../rules/table.js';
 import { SCRAP, scrapBeat } from './scrap.js';
 import { MOVE, PART } from './moves.js';
@@ -13,6 +15,14 @@ const fins = {
 };
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
+  if (e.ref || ['hair', 'foul'].includes(e.k)) return guestBeat(S, e);
+  if (S.card.guest && S.match.title && e.k === 'caught') {
+    const ref = N(S.card.guest.ref);
+    return turn([ref + ' calls for the bell. You’re out.', ref + ' saw it. The bell goes before you can argue.',
+      ref + ' points to the door. You’re disqualified.'], S.first);
+  }
+  if (S.match.kind === 'quit' && e.k !== 'paidBack') return quitBeat(S, e);
+  if (e.k === 'paidBack') return `${N(e.by)} put a knee into ${obj(e.on)}. That’s the receipt settled.`;
   const scrap = scrapBeat(e);
   if (scrap) return scrap;
   if (S.match.kind === 'barn' && e.k === 'bled') return 'There’s blood on your forehead. Teddy checks your eyes.';
@@ -28,7 +38,7 @@ export function beat(S, e) {
     friend: [`There’s somebody at the edge of the ring. It’s ${obj(e.by)}, looking at ${e.by ? WHO[e.by].his : ''} nails. If this goes wrong, you’ve got company.`],
     collects: [`${N(e.by)}’s at the edge of the ring. ${e.by ? cap(WHO[e.by].he) : ''} takes your legs out, quite neatly. “That’s us straight,” says ${obj(e.by)}.`],
     ten: ['You slip out under the bottom rope. Norris gets to ten. He gives the match to {X}.'],
-    thrown: S.show === YEAR ? ['You hit Norris with a chair. He calls for the bell. You’ve lost the match and the belt.'] : ['You hit the referee with a chair. He notices. You’ve lost the match, and you’ve still got the belt.'],
+    thrown: S.show === YEAR ? ['You hit Norris with a chair. He calls for the bell. You’ve lost the match and the belt.'] : ['You hit {X} with a chair. The referee sees it. You’ve lost the match, and you’ve still got the belt.'],
     unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],
     moment: [MOMENT[e.id]?.t], answer: [MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]],
     ...(S.match.where ? {
@@ -58,9 +68,9 @@ export const ending = {
   cover: ['Cover {him}', 'As booked. If {he} does {his} part, you win'], hold: ['Cover {him}, and hold on', 'Harder to kick out of. {He} won’t like it'],
   give: ['Pull {him} on top', 'Let {him} win. The booker won’t like it'], take: ['Cover {him}', 'You win one that you were booked to lose'],
   refuse: ['Shake your head', 'Lose, the way it was booked'], stay: ['Stay down', 'As booked. The booker remembers it'],
-  kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'They’ll help, if the referee doesn’t see'],
+  kick: ['Kick out', 'It’s a real fight from there'], coins: ['Kick out, with the coins', 'Norris finds them nearly half the time. Teddy hardly ever. Risk court'],
   climb: ['Get up, and climb out', 'You’d win without beating {him}. Fall, and it’s your knees'],
-  bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit the referee with a chair', 'If it’s seen, you lose the match and keep the belt']
+  bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit {him} with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
 // The words on the button, and what it says above them. Some matches have their own.
 export const endingText = (S, k) => k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']

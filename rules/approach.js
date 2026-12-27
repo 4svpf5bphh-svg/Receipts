@@ -1,3 +1,5 @@
+import { stripes } from './guest.js';
+import { chasing } from './chase.js';
 // Somebody wants a word with you, before you've even got your coat off. At most one a night, and it's free.
 import { askHelp } from './apollo.js';
 import { chance, pick, roll, shuffle, weighted } from './dice.js';
@@ -15,6 +17,7 @@ export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);
   if (!b || b.third || S.show === 1) return null;
+  if (S.card.guest?.offer) return { who: 'office', k: 'shirt' };
   const p = S.people[id], day = onTour(S);
   // Somebody who heard what you said can't wait to tell you.
   const h = S.hush;
@@ -30,6 +33,7 @@ export function approach(S, id) {
   if (day >= 3 && tourOf(S.show) > 1 && !p.turnAsked && !p.turned && closest(S, id) && chance(S, 0.6)) return { who: 'office', k: p.side === 'heel' ? 'turnface' : 'turnheel', x: closest(S, id) };
   if (tourOf(S.show) > 1 && !p.card && wanted(S, id) && chance(S, 0.7)) return { who: 'norris', k: 'card' };
   const x = rival(b, id), list = [];
+  if (S.card.mine === 'quit') return null;
   const like = (o) => S.like[o][id];
   if (!b.contract && b.win === id && !b.title && S.plans[x] === 'job') list.push([{ who: x, k: 'letme', n: 25 }, S.people[x].agenda.k === 'steal' ? 4 : 1.2]);
   if (b.title && b.lose === id && S.champ === id) list.push([{ who: x, k: 'easy' }, 4]);
@@ -52,7 +56,7 @@ export function approach(S, id) {
     if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
   // And so does a good turn.
   for (const f of S.favours.filter((q) => q.to === id && q.from !== x && S.show - q.show >= 2 && like(q.from) >= 1))
-    if (!SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
+    if (!chasing(S, f.from, id) && !SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
   if (S.people.chip && x === 'chip' && b.win === id) list.push([{ who: 'office', k: 'nephew' }, 4]);
   list.push([null, 1.2]);
   // Nobody comes to you with the same thing twice in a row, and you don't hear the same plot from three people.
@@ -67,6 +71,7 @@ export function approach(S, id) {
 }
 // What you can say back. The first is yes.
 export const REPLIES = {
+  shirt: ['yes', 'no'],
   second: ['yes', 'no'], collect: ['pay', 'owe', 'no'], square: ['word', 'corner', 'keep'],
   letme: ['yes', 'no'], easy: ['yes', 'lie', 'no'], lastnight: ['yes', 'no'], warning: ['sorry', 'no'], told: ['thanks', 'back'],
   dueloss: ['yes', 'no'], duecash: ['yes', 'no'], dueword: ['yes', 'no'], loan: ['yes', 'no'], plot: ['yes', 'tell', 'no'], nephew: ['yes', 'no'], hush: ['pay', 'owe', 'no'],
@@ -78,6 +83,10 @@ export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k 
 export function reply(S, id, a) {
   const { who: x, k, n } = S.asks;
   const said = (good) => { S.said = { who: x, kind: 'approach', k: k + '.' + a, x: S.asks.x, r: Math.floor(roll(S) * 1000), good, n }; };
+  if (k === 'shirt') {
+    if (a === 'no') stripes(S, true);
+    else S.card.guest.offer = false;
+  }
   if (k === 'second') {
     S.invited = S.show;
     askHelp(S, id, x, a === 'yes');

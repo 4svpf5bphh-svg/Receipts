@@ -10,7 +10,7 @@ export function pact(S, b) {
   const likes = (a, c) => S.like[a][c] > 0 ? 'likes' : S.like[a][c] < 0 ? 'dislikes' : 'has no quarrel with';
   const deal = S.did.pair;
   return `${N(x)} ${likes(x, y)} ${obj(y)}. ${N(y)} ${likes(y, x)} ${obj(x)}. ` +
-    (deal ? `${per(trust(S, deal, 'you'))} that ${obj(deal)} keeps the deal.` : `${per(together(S, 'you', x, y))} they’ll work together against you. Try Talk Business.`);
+    (deal ? `${per(trust(S, deal, 'you'))} that ${obj(deal)} keeps the deal.` : !together(S, 'you', x, y) ? 'Those two won’t work together against you.' : `${per(together(S, 'you', x, y))} they’ll work together against you. Try Talk Business.`);
 }
 export const SCRAP = {
   barnBell: ['You’re in your jeans. {X} still has a coat on. Teddy rings the bell.', 'You keep your boots on. {X} rolls up both sleeves. Teddy calls for the bell.', 'The bell goes. {X} hands a set of car keys to Teddy. You’ve left yours in your jeans.'],

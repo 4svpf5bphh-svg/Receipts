@@ -4,7 +4,7 @@ import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
 import { npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
 import { change, grudge, log, warm } from './state.js';
-import { lost } from './debts.js';
+import { has, lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 
 // Who turns up at the start of which tour.
@@ -39,9 +39,11 @@ export function join(S, id) {
 export function nextTour(S) {
   S.show++;
   for (const id of JOINS[tourOf(S.show)] || []) join(S, id);
-  Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
+  if (S.people.apollo) S.people.apollo.loan = S.show + 2;
+  Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1 });
   for (const id of seats(S)) {
     const p = S.people[id];
+    if (!p.lasting?.[p.report]) delete p.report;
     Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, worked: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
   // Everybody goes back towards the middle, and the ones with a name go back towards the name.
@@ -55,9 +57,11 @@ export function nextTour(S) {
     p.agenda = deal(S, id, pick(S, t.agendas));
   }
 }
-const breakChoice = (S, k) => tourOf(S.show) === 4 && k === 'school' ? { ...REST.school, move: 'hammerlock' } : REST[k];
+export const breakChoice = (S, id, k) => k === 'school' ? {
+  ...REST.school, move: tourOf(S.show) === 4 ? 'hammerlock' : 'hook', cash: has(S, id, 'business') ? 0 : REST.school.cash
+} : REST[k];
 export function rest(S, id, k) {
-  const r = breakChoice(S, k), p = S.people[id];
+  const r = breakChoice(S, id, k), p = S.people[id];
   if (!r) throw new Error('No such rest: ' + k);
   for (const s of ['over', 'word', 'body', 'burn', 'cash']) if (r[s]) change(S, id, s, r[s]);
   if (r.move && !p.moves.includes(r.move)) p.moves.push(r.move);
@@ -68,13 +72,14 @@ export function rest(S, id, k) {
   if (k === 'home' && tourOf(S.show) === 4 && p.lasting) {
     const part = Object.keys(p.lasting)[0];
     delete p.lasting[part];
+    if (p.report === part) delete p.report;
     if (p.treated === part) delete p.treated;
   }
   p.rested = k;
 }
 // Not if you can't afford it, or you've done it, or there's nobody there any more.
 export const restGone = (S, id, k) => (k === 'home' && lost(S, id, 'family')) || (k === 'school' && lost(S, id, 'business'));
-export const restOff = (S, id, k) => restGone(S, id, k) || (REST[k].cash < 0 && S.people[id].cash < -REST[k].cash) || (!!breakChoice(S, k).move && S.people[id].moves.includes(breakChoice(S, k).move));
+export const restOff = (S, id, k) => restGone(S, id, k) || (S.people[id].cash < -breakChoice(S, id, k).cash) || (!!breakChoice(S, id, k).move && S.people[id].moves.includes(breakChoice(S, id, k).move));
 // Two reasons to come back, and neither of them's the one that you had before.
 export function aims(S, id) {
   const old = S.people[id].agenda?.k;
