@@ -3,6 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { KINDS, play } from '../tools/bots.js';
+import { options } from '../rules/scrap.js';
+import { scrapLabel } from '../story/scrap.js';
+import { accounts } from '../rules/year.js';
+import { account, lines as report, offerLine, verdict as annual } from '../story/year.js';
 import { endings } from '../rules/match.js';
 import { offers } from '../rules/talk.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
@@ -41,6 +45,8 @@ import { royalChoices } from '../rules/royal.js';
 import { ahead, cornerLabel, floorLabel, mateNote, outLabel, pullLabel, rules } from '../story/kinds.js';
 import { floors, outside as putTo } from '../rules/jacks.js';
 import { corners } from '../rules/tag.js';
+import { routes, choices } from '../rules/falls.js';
+import { board, fallLabel, routeLabel } from '../story/falls.js';
 import { pulls } from '../rules/rope.js';
 import { copyText } from '../story/copy.js';
 
@@ -102,11 +108,18 @@ function read(S) {
     for (const l of S.line) ok(REASON[reason(S, l.id)], 'reason');
   }
   if (S.stage === 'match') {
+    for (const o of options(S)) for (const t of scrapLabel(S, o)) ok(t, S.match.phase, 75);
     ok(entrance(S), 'entrance', 90);
     for (const e of S.match.log) ok(beat(S, e), 'beat ' + e.k, 150);
     if (['cover', 'under', 'gift'].includes(S.match.phase)) for (const e of endings(S)) endingText(S, e.k).forEach((t) => ok(fill(t, { X: S.match.x }), 'ending'));
     if (['cover', 'under', 'gift'].includes(S.match.phase)) ok(fill(askText(S), { X: S.match.x }), 'ask');
-    const own = { pick: () => S.match.four.map((x) => [mateNote(S, x)]), floor: () => floors(S, 'you').map(floorLabel), corner: () => corners(S, 'you').map((o) => cornerLabel(S, o.k)), rope: () => [[ahead(S)], ...pulls(S, 'you').map((o) => pullLabel(S, o.k))] }[S.match.phase];
+    const summer = {
+      market: () => routes(S, 'you').map(routeLabel),
+      firstFall: () => choices(S, 'you').map(k => fallLabel(S.match, k)),
+      secondFall: () => choices(S, 'you').map(k => fallLabel(S.match, k))
+    };
+    if (S.match.pins) ok(board(S.match), 'score');
+    const own = { ...summer, pick: () => S.match.four.map((x) => [mateNote(S, x)]), floor: () => floors(S, 'you').map(floorLabel), corner: () => corners(S, 'you').map((o) => cornerLabel(S, o.k)), rope: () => [[ahead(S)], ...pulls(S, 'you').map((o) => pullLabel(S, o.k))] }[S.match.phase];
     if (own) for (const l of own()) l.forEach((t) => ok(t, S.match.phase, 75));
     if (S.match.kind === 'jacks') outLabel(S, putTo(S, 'you')).forEach((t) => ok(t, 'out', 75));
     if (S.match.res) ok(verdict(S.match.res), 'verdict');
@@ -116,6 +129,10 @@ function read(S) {
     all([tally(S), raceSays(S)], 'race');
     for (const r of S.results) ok(result(S, r), 'result');
     for (const r of S.results.filter((q) => [q.a, q.b].includes('you'))) ok(review(S, r), 'review');
+  }
+  if (S.stage === 'year') {
+    all([annual(S), offerLine(S), ...report(S).text], 'the year');
+    for (const e of accounts(S, 'you')) ok(account(e), e.k);
   }
   if (S.stage === 'royal') {
     royalBeats(S).forEach((t) => ok(t, 'royal', 220));
@@ -156,7 +173,7 @@ test('every road story has its answers, and every answer has what comes of it', 
     for (const t of [].concat(w.t)) ok(t.replace(/\{\w+\}/g, 'Colt'), k, 330);
     assert.ok(s.choices.some((c) => !road({ people: { you: { cash: 0 } } }, c)), k + ' leaves you something to do with no money');
   }
-  for (const x of [...NPCS, 'matron']) assert.ok(DRIVE[x].length >= 3);
+  for (const x of [...NPCS, 'matron', 'apollo']) assert.ok(DRIVE[x].length >= 3);
 });
 test('whatever comes in the post can be read out', () => {
   for (const t of [...['lie', 'shoot', 'dq', 'hurt', 'turn', 'buried', 'favour', 'told', 'tale', 'tales', 'royal', 'road'].map(letter), LETTER_MINE, LETTER_OWED]) for (const X of ['ox', 'matron']) ok(fill(t, { X }), 'post');

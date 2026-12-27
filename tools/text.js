@@ -16,14 +16,14 @@ const game = !again && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8'))
 // Just enough of a browser for the screens to think that they're in one.
 let click;
 const store = {}, els = {}, boxes = {};
-const el = () => ({ dataset: {}, style: {}, hidden: false, innerHTML: '', textContent: '', className: '', classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {}, append() {}, remove() {}, setAttribute() {}, scrollHeight: 0, clientHeight: 0, scrollTop: 0 });
+const el = () => ({ dataset: {}, style: {}, hidden: false, innerHTML: '', textContent: '', className: '', classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {}, append() {}, appendChild(child) { return child; }, remove() {}, setAttribute() {}, scrollHeight: 0, clientHeight: 0, scrollTop: 0 });
 const nothing = () => {};
 Object.assign(globalThis, {
   document: { hidden: false, body: el(), querySelector: (q) => (['#nm', '#fn'].includes(q) ? { value: boxes[q] || '' } : (els[q] ??= el())), querySelectorAll: () => [], createElement: el, addEventListener: (k, f) => { if (k === 'click') click = f; } },
   localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
   matchMedia: () => ({ matches: true }), requestAnimationFrame: nothing, addEventListener: nothing, window: {}, webkitAudioContext: undefined,
   Audio: class { play() { return Promise.resolve(); } pause() {} addEventListener() {} },
-  Image: class { set src(v) { this.onload?.(); } }, setTimeout: (f, ms) => { if (!ms) queueMicrotask(f); return 0; }
+  Image: class { set src(v) { this.onload?.(); } }, setTimeout: (f, ms) => { queueMicrotask(f); return 0; }
 });
 let n = game.seed;
 Math.random = () => ((n = (n * 48271) % 2147483647) / 2147483647);

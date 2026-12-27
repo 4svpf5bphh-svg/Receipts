@@ -1,3 +1,4 @@
+import { past, showYears } from './years.js';
 // The title, and the four things that you choose before the year starts.
 import { load, newSeed, start } from '../solo/game.js';
 import { NPCS, SHOWS, TOUR, TOURS, tourOf } from '../rules/table.js';
@@ -23,23 +24,26 @@ export async function title() {
   snd.tune('theme');
   // A phone keeps quiet until it's been touched, so this is the tap that lets the music in.
   if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; title(); } }, 'title');
-  const at = S && (S.stage === 'end' ? `The ${TOURS[tourOf(S.show) - 1]} tour’s over` : ['home', 'aim'].includes(S.stage) ? 'Between tours' : `${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}, ${TOWNS[SHOWS[S.show - 1].town].n}`);
-  draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div></div>`, {
-    on: go, new: begin, how, sound: () => { snd.toggle(); title(); }
+  const at = S && (S.year ? 'The end of the year' : S.stage === 'end' ? `The ${TOURS[tourOf(S.show) - 1]} tour’s over` : ['home', 'aim'].includes(S.stage) ? 'Between tours' : `${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}, ${TOWNS[SHOWS[S.show - 1].town].n}`);
+  draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}${past()}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div></div>`, {
+    past: () => showYears(title), on: go, new: begin, how, sound: () => { snd.toggle(); title(); }
   }, 'title');
 }
 function how() {
   draw(head('How it works') + `<div class="list">${ps([
-    '<b>The belt.</b> The booker decides who gets a shot, and who’s meant to win. The crowd, the booker and the boys can all move you up the line.',
+    '<b>The belt.</b> The booker decides who gets a shot, and who’s meant to win. Over, Office, wins, a call out, a return match and waiting your turn help. Refuse a finish and you drop back for two shows.',
     '<b>Before the bell.</b> You’ve time for three things. Talk to somebody, see the booker, or get on the microphone. The faces with writing under them have a reason to talk to you.',
     '<b>Turning them on each other.</b> Hang out with people, and they’ll tell you things. Then Stir It Up, and tell whoever it’s about. You can make it up as well.',
     '<b>The match.</b> Choose what to show the crowd. At the end, if you’re booked to lose, you can stay down or kick out. If you kick out, it’s a real fight, and it’ll be remembered.',
+    '<b>Noise.</b> Ten on the crowd meter buys half a star. The nearer you get to five stars, the better the pay. Repeat a move and they’ll give you less.',
+    '<b>A fight.</b> Body, injuries, toughness, moves and the referee count. They’re readier each time you kick out.',
+    '<b>Burnout.</b> Over 65, start five down on noise. Moves are 40% riskier and the microphone’s harder work.',
     '<b>Afterwards.</b> Get paid, pay who you owe, and choose where you sleep and who you ride with.',
-    '<b>Babyfaces and heels.</b> The public think that you hate each other. Don’t get caught being friends.',
+    '<b>Babyfaces and heels.</b> The public think that you hate each other. Being seen together can cost you Over and a night in court. Dirty tricks get a heel more noise. A babyface loses fans.',
     '<b>Keeping it.</b> Being champion wears you out. If you can’t make it to the ring, they take the belt off you.'
   ])}</div>` + btn('back', 'Right'), { back: title }, 'full');
 }
-function begin() {
+export function begin() {
   c = { seed: newSeed(), side: null, burden: null, agenda: null };
   side();
 }

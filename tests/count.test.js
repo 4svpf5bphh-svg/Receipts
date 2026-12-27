@@ -1,4 +1,5 @@
 // The count. Nobody's beaten without a one and a two in front of the three, and nothing that comes before the count gives it away.
+import { result, review } from '../story/after.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from '../tools/bots.js';
@@ -22,6 +23,7 @@ test('there’s never a three without a one and a two', () => {
 });
 test('stealing one ends with somebody being pinned, and either of you might be on top first', () => {
   const ways = new Set();
+  let late = 0;
   let stolen = 0;
   for (let seed = 1; seed <= 60; seed++) {
     play(seed, 'shooter', { shows: 6, each: (S) => {
@@ -30,6 +32,11 @@ test('stealing one ends with somebody being pinned, and either of you might be o
       act(c, { do: 'last', k: 'kick' });
       const l = c.match.log.slice(S.match.log.length), k = l.map((e) => e.k), won = c.match.res.winner === 'you';
       ways.add(k.join());
+      if (k.at(-1) === 'late') {
+        assert.equal(c.match.res.late, true);
+        assert.doesNotMatch(result(c, c.match.res) + review(c, c.match.res), /fight|wouldn’t lie down/);
+        late++;
+      }
       if (won) {
         stolen++;
         assert.deepEqual(k.slice(-2), ['mypin', 'fightwon']);
@@ -37,6 +44,7 @@ test('stealing one ends with somebody being pinned, and either of you might be o
       } else assert.ok(['late', 'fightlost'].includes(k.at(-1)));
     } });
   }
+  assert.ok(late > 0);
   assert.ok(stolen > 10);
   assert.equal(ways.size, 5, [...ways].join(' / '));
 });

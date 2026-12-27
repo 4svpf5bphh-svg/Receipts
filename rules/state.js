@@ -104,7 +104,21 @@ export const promise = (S, by, to, k, n) => {
 export const accuse = (S, who, k, by, weight) => { S.charges.push({ show: S.show, who, k, by, weight }); };
 
 export const fit = (S, id) => !S.people[id].out && (id === 'you' || S.people[id].body >= T.doctor);
-export const isHurt = (S, id, part) => (S.people[id].hurt[part] || 0) > 0;
+export const isHurt = (S, id, part) => !!(S.people[id].hurt[part] || S.people[id].lasting?.[part]);
+export const warnings = p => Object.keys(p.hurt).filter(k => p.hurt[k] && p.worked?.[k] && !p.lasting?.[k]);
+// Count the injury you walked in with. A fresh one starts its own count.
+export function wrestleHurt(S, id) {
+  const p = S.people[id];
+  for (const k of warnings(p)) (p.lasting ??= {})[k] = S.show;
+  for (const k in p.hurt) if (p.hurt[k]) (p.worked ??= {})[k] = true;
+}
+export function heal(p, n) {
+  for (const k in p.hurt) {
+    p.hurt[k] = Math.max(0, p.hurt[k] - n);
+    if (p.report === k && !p.hurt[k] && !p.lasting?.[k]) delete p.report;
+    if (!p.hurt[k] && p.worked) delete p.worked[k];
+  }
+}
 // Somebody who's booked to win tonight has said that they'll lie down. After that, there's nothing left to ask for.
 export const settled = (S, b) => !!promised(S, b.win, b.lose, 'lie');
 // Chip hurts people. He does it less if somebody has shown him how to fall.
@@ -112,6 +126,7 @@ export const careless = (S, id) => (TEMPER[id]?.reckless || 0) * (S.people[id].t
 export function injure(S, id, part, n = 2) {
   const p = S.people[id];
   if (part === 'knees' && p.items.boots) n = 1;
+  if (!p.hurt[part] && p.worked) delete p.worked[part];
   p.hurt[part] = Math.max(p.hurt[part] || 0, n);
   change(S, id, 'body', -10);
   log(S, { k: 'hurt', who: id, part });
@@ -121,8 +136,8 @@ export function injure(S, id, part, n = 2) {
 export const numb = (S, id) => S.burden === 'pills' && !!S.people[id].terms;
 export function power(S, id) {
   const p = S.people[id], pain = !numb(S, id);
-  const tough = id === 'you' ? 12 + (p.moves.length - 4) * 2 : TEMPER[id].tough;
-  return Math.max(p.body, pain ? 0 : T.numb) * 0.45 + tough * 1.3 - Object.values(p.hurt).filter(Boolean).length * (pain ? 6 : 0) + (p.pilled ? 6 : 0);
+  const tough = TEMPER[id]?.tough ?? T.tough;
+  return Math.max(p.body, pain ? 0 : T.numb) * 0.45 + tough * 1.3 - Object.keys({ ...p.hurt, ...p.lasting }).filter(k => p.lasting?.[k] || (pain && p.hurt[k])).length * T.lasting.pain + (p.pilled ? 6 : 0);
 }
 export const odds = (a, b) => clamp(1 / (1 + Math.exp((b - a) / 11)), 0.05, 0.95);
 export { roll };

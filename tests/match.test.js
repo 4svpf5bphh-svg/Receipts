@@ -51,7 +51,7 @@ test('The second half has something in it that the first half didn’t, and noth
 test('Every move and every wrestler has enough to say', () => {
   for (const k in OPENINGS) assert.ok(OPEN[k].t && MOVE[k].n && MOVES[k] && !BASICS.includes(k));
   for (const k of [...BASICS, ...Object.values(first)].filter((k) => MOVES[k].slot !== 'fin')) assert.ok(MOVE[k].hit.length >= 4, k);
-  for (const x of [...NPCS, 'matron']) assert.ok(THEIRS[x].length >= 5 && THEIR_FIN[x].length >= 2, x);
+  for (const x of [...NPCS, 'matron', 'apollo']) assert.ok(THEIRS[x].length >= 5 && THEIR_FIN[x].length >= 2, x);
   for (const l of [...Object.values(BELL), ...Object.values(LIKED), SEEN, HIT.three, HIT.mythree]) assert.ok(l.length >= 5 && new Set(l).size === l.length);
 });
 test('Holding the belt in one tour doesn’t count against anybody in the next', () => {

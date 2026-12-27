@@ -1,4 +1,5 @@
 // What the paper says, who has come for their money, and what you missed.
+import { ruling } from './guest.js';
 import { N, WHO, fill, obj, turn } from './people.js';
 import { finOf } from './match.js';
 import { KIND_SAID, kindResult, kindVerdict } from './kinds.js';
@@ -9,14 +10,30 @@ export const starText = (n) => '★'.repeat(Math.floor(n)) + (n % 1 ? '½' : '')
 const was = (x) => (x === 'you' ? 'were' : 'was');
 // Saves from before the results wrote it down: a lesson bought that night, or later, doesn't count.
 const before = (S, r) => (r.winner !== 'you' && S.log.some((e) => e.k === 'sold' && e.what === 'lesson' && e.who === r.winner && e.show >= r.show) ? null : undefined);
+function apolloSays(S, r) {
+  const n = r.hands.length === 2 ? 'three' : 'two';
+  return turn([
+    ` Apollo shakes hands all round. “It took ${n} of them,” he tells the hall.`,
+    ` Apollo raises the winner’s hand. “Count them,” he says to the front row. “All ${n} of them.”`,
+    ` Apollo calls for a photograph. “I want all ${n} of them in it,” he says.`
+  ], S.results.filter(q => q.show < r.show && q.loser === 'apollo' && q.hands?.length).length);
+}
 export function result(S, r) {
+  const help = r.hands?.includes('you') ? ' You were there for ' + obj(r.a === 'apollo' ? r.b : r.a) + '.' : '';
+  return report(S, r) + help + (ruling(r) ? ' ' + ruling(r) : '');
+}
+function report(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
-  if (kindResult(r)) return kindResult(r);
+  if (r.kind === 'quit') return r.how === 'stop' ? `${N(r.loser)} couldn’t answer. Dot stopped it. ${W} won.` : `“I quit,” ${r.loser === 'you' ? 'you said' : 'said ' + l}. ${W} won.`;
+  if (kindResult(r)) return kindResult(r) + (r.loser === 'apollo' && r.hands?.length ? apolloSays(S, r) : '');
+  if (r.how === 'count') return `${N(r.loser)} ${was(r.loser)} counted out. ${W} ${mine ? 'finish' : 'finishes'} the year with the belt.`;
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
-  if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.`;
+  if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.${r.dethroned ? ` ${W} took the belt. ${N(r.loser)} ${was(r.loser)} promised a return match.` : ''}`;
   if (r.how === 'climb') return r.winner === r.shooter ? `${W} climbed out of the cage, and left ${l} in it.` : `${N(r.shooter)} tried to climb out of the cage, and fell. ${W} beat ${l}.`;
-  const by = r.gave ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
-  const twist = r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
+  if (r.loser === 'apollo' && r.hands?.length) return `${W} pinned Apollo.${apolloSays(S, r)}`;
+  if (r.ref) return `${W} pinned ${l}. ${N(r.ref)} counted.`;
+  const by = r.gave || r.how === 'shoot' && (r.a === 'you' || r.b === 'you') ? '' : ` with ${finOf(S, r.winner, r.fin === undefined ? before(S, r) : r.fin)}`;
+  const twist = r.late ? ' You got a shoulder up too late.' : r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : `${W} wasn’t`} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : '';
   return `${W} beat ${l}${by}.${twist}`;
 }
 // Somebody pinned the champion, on a night when it wasn't for the belt.
@@ -27,8 +44,9 @@ export function claimSays(S) {
 }
 export function verdict(r) {
   if (kindVerdict(r)) return kindVerdict(r);
+  if (r.how === 'count') return r.loser === 'you' ? 'Counted out' : 'You win on a count out';
   if (r.how === 'dq') return r.loser === 'you' ? 'Thrown out' : 'You win. They threw the other one out';
-  if (r.how === 'stop') return 'Stopped';
+  if (r.how === 'stop') return r.dethroned ? `Dot stopped it. ${N(r.winner)} took the belt` : 'Stopped';
   if (r.winner === 'you') return r.booked === 'you' ? 'You win' : r.how === 'climb' ? 'You’re out, and they aren’t' : 'You stole it';
   return r.booked === 'you' ? 'You were meant to win' : 'You lose';
 }
@@ -51,6 +69,11 @@ const ENDED = {
   again: ['“Them again,” says the Courier. He’s fond of you both.', 'The Courier has printed last time’s report, and changed the date.', 'The Courier says that you two know each other’s elbows by now.', '“They ought to get a room and settle it,” says the Courier. He means a hall.']
 };
 export function review(S, r) {
+  if (r.how === 'count') return 'The Courier counted along with Norris. They agreed.';
+  if (r.kind === 'quit') return r.how === 'stop' ? 'The Courier has left a space for the answer.' : 'The Courier got both words down.';
+  if (r.third) return ENDED.triple[0];
+  if (r.late) return 'The Courier says your shoulder came up at three and a bit.';
+  if (r.dethroned) return '“The doctor agreed with Dot,” says the Courier. “That didn’t get the belt back.”';
   const mine = S.results.filter((q) => q.show < r.show && [q.a, q.b].includes(r.a) && [q.a, q.b].includes(r.b)), near = mine.filter((q) => q.show >= r.show - 3).length;
   const won = S.log.some((e) => e.k === 'crown' && e.show === r.show && [r.a, r.b].includes(e.who));
   const k = r.how === 'dq' ? (r.shooter ? 'chair' : 'out') : won ? 'crown' : r.walk ? 'walk' : r.blind ? 'blind' : ['climb', 'corner'].includes(r.how) ? r.how : r.how === 'shoot' && !r.gave ? (r.winner === r.shooter ? 'stole' : 'tried') : r.kind ? r.kind : near > 1 || (near && r.stars < 4) ? 'again' : null;
@@ -92,7 +115,7 @@ export function billSaid(S, s) {
 export function news(S) {
   const out = [], last = S.show - 1;
   const at = (k) => S.log.filter((e) => e.show >= last && e.k === k);
-  if (S.lost?.show === S.show) out.push(S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} can’t wrestle tonight, so the belt’s vacant.`);
+  if (S.lost?.show === S.show) out.push(S.lost.report ? `The booker’s seen the report on ${obj(S.lost.who)}. The belt’s vacant.` : S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} can’t wrestle tonight, so the belt’s vacant.`);
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
   if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
@@ -100,6 +123,8 @@ export function news(S) {
     out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + (S.card.bouts.at(-1).title ? ' for the belt' : ' for the main event') : 'the two of you elsewhere'} tonight.`);
   }
   if (S.feud === null && S.log.some((e) => e.k === 'callout' && e.show === last && S.card.bouts.some((b) => [b.a, b.b].includes('you') && [b.a, b.b].includes(e.who)))) out.push('The booker has given you the match that you asked for.');
+  for (const e of S.log.filter(e => e.show === S.show && e.k === 'wordFromPhoto'))
+    out.push(`${N(e.who)} put in a word for ${obj(e.by)}. That’s the photograph paid for.`);
   if (S.wound && S.card.bouts.some((b) => b.win === S.wound)) out.push(`The booker’s got a new watch. ${N(S.wound)}’s booked to win tonight.`);
   if (S.coach && S.coach !== 'you') out.push(`There’s a coach outside. Everybody on it has come to see ${obj(S.coach)}.`);
   const t = at('turn').filter((e) => e.who !== 'you').at(-1);
@@ -118,6 +143,6 @@ export const turned = (e) => {
   return e.to === 'heel' ? `${W} turned on ${x} after the bell. A boy in row two took ${mine ? 'your' : WHO[e.who].his} badge off. ${mine ? 'You’re' : W + '’s'} a heel now.`
     : `${W} stopped ${x} from hurting a young lad after the bell. It took the crowd a moment to work out that they were cheering. ${mine ? 'You’re' : W + '’s'} a babyface now.`;
 };
-export const REASON = { royal: 'Won the battle royal', pinned: 'Pinned the champion', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'The champion asked for them', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', uncle: 'Has an uncle', crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
+export const REASON = { lobby: 'Asked the booker for the belt', lost: 'Beaten lately', report: "The booker’s seen the doctor’s report", chase: "Close enough to win the year", royal: 'Won the battle royal', pinned: 'Pinned the champion', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'Promised a look in', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', loan: "On loan. Has to wait till Port Calder", crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
 // How you look in the motel mirror.
 export const shape = (n) => (n >= 75 ? 'Your body’s in good shape.' : n >= 55 ? 'You’re sore, but you’ll do.' : n >= 38 ? 'You’re in a bad way.' : 'You can hardly get your coat on.');

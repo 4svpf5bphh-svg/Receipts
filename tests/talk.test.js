@@ -8,10 +8,10 @@ import { plea } from '../story/court.js';
 
 test('nobody that you owe money to asks you for a loan', () => {
   let asked = 0;
-  for (let seed = 1; seed <= 60; seed++)
+  for (let seed = 1; seed <= 120; seed++)
     play(seed, seed % 2 ? 'casual' : 'climber', { shows: 12, each: (S) => {
       if (S.stage === 'back' && S.show === 3 && !S.money.length) owe(S, 'you', npcs(S)[seed % 6], 20);
-      if (S.asks?.k !== 'loan' || S.said) return;
+      if (S.stage !== 'approach' || S.asks?.k !== 'loan' || S.said) return;
       asked++;
       assert.equal(debt(S, 'you', S.asks.who), 0);
     } });

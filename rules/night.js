@@ -1,9 +1,13 @@
 // After the bell: getting paid, the people you owe, where you sleep, who you ride with, and what happens on the way.
+import { cars, journey } from './car.js';
+import { CAR, room, fuel, partner } from './table.js';
+import { papers } from './dirt.js';
+import { DIRT } from './table.js';
 import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
-import { npcs, SHOWS, T } from './table.js';
+import { PLAYER, npcs, SHOWS, T } from './table.js';
 import { dueBack, fits, road, short } from './later.js';
 import {
-  accuse, both, change, debt, even, grudge, injure, log, me, oweFavour, receipt, settle
+  accuse, both, change, heal, debt, even, grudge, injure, log, me, oweFavour, receipt, settle
 } from './state.js';
 import { overnight, whereTonight } from '../seats/mind.js';
 import { SCENES } from './scenes.js';
@@ -23,6 +27,7 @@ export function wages(S) {
   }
   if (r.shooter === 'you' && !r.gave && !r.quiet) w.dock = -Math.round(w.base / 2);
   w.total = w.base + w.stars + w.champ + w.pictures + w.dock;
+  if (r.shooter === PLAYER && r.short) w.total += w.fine = -Math.min(w.total, r.short);
   if (lost(S, 'you', 'ex')) w.total += w.half = -Math.round(w.total * PERK.ex.half);
   change(S, 'you', 'cash', w.total);
   return w;
@@ -33,18 +38,19 @@ export function openNight(S) {
 // How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
 export function wakeUp(S, k) {
   const p = me(S), pill = p.pilled ? T.pill.after - p.pills * 5 : 0, c = (n) => clamp(n, 0, 100), more = bedtime(p, k);
-  return { body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill), burn: c(c(c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
+  return { body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill - (p.strapped === S.show ? DIRT.strap : 0)), burn: c(c(c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
 }
 // A night at the bar is less of a rest when you can't have what everybody else is having.
-const easeOf = (S, k) => (k === 'bar' && S.burden === 'drink' && !lost(S, 'you', 'drink') ? T.sober : T.ease[k]);
+const easeOf = (S, k) => (partner(S) ? -CAR.ease : 0) + (k === 'bar' && S.burden === 'drink' && !lost(S, 'you', 'drink') ? T.sober : T.ease[k]);
 export function sleep(S, k) {
   const p = me(S), n = S.night;
   if (p.dog && k === 'motel') throw new Error('Not with a dog');
   n.where = k;
-  change(S, 'you', 'cash', -T.cost[k]);
+  change(S, 'you', 'cash', -room(S,k));
   const more = bedtime(p, k), extra = nightly(S, 'you');
   change(S, 'you', 'body', T.heal[k] + more.heal + extra.body);
   change(S, 'you', 'burn', easeOf(S, k) + more.ease + extra.burn);
+  if (p.strapped === S.show) change(S, n.id, 'body', -DIRT.strap);
   if (more.own === 'blanket') take(p, 'blanket');
   n.snug = more.own;
   p.hung = 0;
@@ -60,6 +66,11 @@ export function sleep(S, k) {
   // And now and then the only seat left is next to somebody who can't stand you.
   const foe = npcs(S).find((x) => !S.people[x].out && !pool.includes(x));
   if (foe && chance(S, 0.5)) n.rides[Math.min(2, n.rides.length)] = foe;
+  cars(S);
+  const mate = partner(S);
+  if (mate && !S.people[mate].out) n.rides = [...new Set([mate, ...n.rides])].slice(0, 3);
+  const t=S.trips?.at(-1);
+  if(t?.lift && t.end===S.show) n.rides=[...new Set([t.lift,...n.rides])].slice(0,3);
   n.step = 'ride';
 }
 export const crossed = (S, x) => S.people[x].side !== me(S).side;
@@ -69,11 +80,12 @@ export function ride(S, x) {
   // No money for petrol means that somebody else pays, or that you push.
   const broke = short(S, n.mate);
   if (broke && !n.mate) change(S, id, 'body', -6);
-  change(S, id, 'cash', -(n.mate ? T.petrol : T.petrol * 2));
+  change(S, id, 'cash', -fuel(S, n.mate));
   if (n.mate) {
     if (!broke) both(S, id, x, 1);
     change(S, id, 'burn', -2);
   }
+  journey(S);
   n.scene = choose(S);
   if (SCENES[n.scene].who && SCENES[n.scene].who !== 'mate') n.cast = SCENES[n.scene].who;
   S.seen.push(n.scene);
@@ -123,7 +135,7 @@ export function apply(S, fx, mate, n = {}) {
   }
   if (fx.taught) S.people[fx.taught].taught = S.show;
   if (fx.ask && mate) S.heardFrom = { by: mate, to: n.id };
-  if (fx.pills) me(S).pills += fx.pills;
+  if (fx.pills) { me(S).packet = S.show; me(S).pills += fx.pills; }
   if (fx.hurt) injure(S, 'you', fx.hurt, 2);
   if (fx.charge) accuse(S, 'you', fx.charge, mate === 'dutch' ? 'birdie' : 'dutch', 2);
   if (fx.bill) S.bills.push({ who: fx.bill, n: between(S, 22, 34), due: S.show + 2, i: 0 });
@@ -139,6 +151,7 @@ export function apply(S, fx, mate, n = {}) {
 }
 export function morning(S) {
   const p = me(S);
+  papers(S);
   overnight(S);
   if (p.pilled) {
     p.pilled = 0;
@@ -151,6 +164,6 @@ export function morning(S) {
       log(S, { k: 'slept', who: 'you' });
     }
   }
-  for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - (S.night?.where === 'motel' ? 1 : S.show % 2));
+  heal(p, S.night?.where === 'motel' ? 1 : S.show % 2);
   if (p.crew) p.crew--;
 }

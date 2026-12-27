@@ -1,24 +1,51 @@
 // How the tour went, and the same thing in plain words, to paste to somebody.
+import { memories } from './memories.js';
 import { royalResult } from './royal.js';
-import { firstOf, npcs, SHOWS, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { firstOf, scores, SHOWS, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { got, nightsNow } from '../rules/agendas.js';
 import { result, starText } from './after.js';
 import { HERE } from './company.js';
 import { LEVELS } from './end.js';
-import { N } from './people.js';
+import { cap, N } from './people.js';
 import { mischief } from './stir.js';
 import { aim, BURDENS, TOWNS } from './start.js';
+import { CHOICE, holder, lines, notebook, offerLine, verdict, YEAR_LEVEL } from './year.js';
 
 export function level(S) {
-  const belt = nightsNow(S, 'you') > 0, aimed = got(S, 'you');
+  const belt = S.year ? S.year.winner === 'you' : nightsNow(S, 'you') > 0, aimed = got(S, 'you');
   return belt && aimed ? 'major' : belt ? 'victory' : aimed ? 'minor' : 'none';
 }
+const nightsOf = (S) => {
+  const table = scores(S);
+  return 'Nights as champion this year: ' + Object.keys(table).filter((x) => table[x].nights).map((x) => `${N(x)} ${table[x].nights}`).join(', ');
+};
+// Six shows, from the first one of a tour, with a line for each.
+const paper = (S, from) => SHOWS.slice(from - 1, from - 1 + TOUR).map((s, i) => {
+  const r = S.results.find((q) => q.show === from + i && [q.a, q.b, q.third].includes('you')), royal = royalResult(S, from + i);
+  return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}${royal && ' ' + royal}` : 'Missed it.'}`;
+});
+const started = (S) => mischief(S, firstOf(S.show)).map(([, t]) => t);
+const wrestler = (S) => `${S.name}, ${S.people.you.side === 'heel' ? 'a heel' : 'a babyface'}. ${BURDENS[S.burden][0]}.`;
+const goal = (S) => {
+  const [t, d] = aim(S.people.you.agenda);
+  return `${t}: ${d} ${got(S, 'you') ? 'Yes.' : 'No.'}`;
+};
+const numbers = (S) => {
+  const p = S.people.you;
+  return [`Over ${p.over}, Office ${p.office}, Word ${p.word}, Body ${p.body}, Burnout ${p.burn}, $${p.cash}`, `Game number ${S.first}`];
+};
 export function copyText(S) {
-  const p = S.people.you, [t, d] = aim(p.agenda), from = firstOf(S.show), n = nightsNow(S, 'you'), tour = tourOf(S.show);
-  return [`RECEIPTS: the race for the belt. ${HERE.full}, ${TOURS[tour - 1]} tour`, `${S.name}, ${p.side === 'heel' ? 'a heel' : 'a babyface'}. ${BURDENS[S.burden][0]}.`, `${LEVELS[level(S)][0]}. ${n} night${n === 1 ? '' : 's'} as champion${tour > 1 ? `, and ${p.nights} this year` : ''}. ${t}: ${d} ${got(S, 'you') ? 'Yes.' : 'No.'}`, '',
-    ...SHOWS.slice(from - 1, from - 1 + TOUR).map((s, i) => {
-      const r = S.results.find((q) => q.show === from + i && [q.a, q.b].includes('you'));
-      return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}` + (royalResult(S, from + i) && ' ' + royalResult(S, from + i)) : 'Missed it.'}`;
-    }), ...mischief(S, from).map(([, t]) => t), '', 'Nights as champion this year: ' + ['you', ...npcs(S)].filter((x) => S.people[x].nights).map((x) => `${N(x)} ${S.people[x].nights}`).join(', '),
-    `Over ${p.over}, Office ${p.office}, Word ${p.word}, Body ${p.body}, Burnout ${p.burn}, $${p.cash}`, `Game number ${S.first}`].join('\n');
+  const n = nightsNow(S, 'you'), tour = tourOf(S.show);
+  return [`RECEIPTS: the race for the belt. ${HERE.full}, ${TOURS[tour - 1]} tour`, wrestler(S),
+    `${LEVELS[level(S)][0]}. ${n} night${n === 1 ? '' : 's'} as champion${tour > 1 ? `, and ${S.people.you.nights} this year` : ''}. ${goal(S)}`, '',
+    ...paper(S, firstOf(S.show)), ...started(S), '', nightsOf(S), ...numbers(S)].join('\n');
+}
+// All four tours, once the year's over.
+export function yearText(S) {
+  const { h, text } = lines(S);
+  return [`RECEIPTS: the race for the belt. ${HERE.full}, the whole year`, wrestler(S),
+    `${YEAR_LEVEL[level(S)][0]}. ${verdict(S)} At midnight: ${holder(S)}.`, nightsOf(S), `Autumn’s aim. ${goal(S)}`,
+    '', 'The year you had', ...memories(S).map(m => m.text),
+    ...TOURS.flatMap((name, i) => ['', cap(name), ...paper(S, i * TOUR + 1)]), ...started(S), '',
+    `${notebook}: ${h}.`, ...text, offerLine(S), ...(S.year.choice ? [CHOICE[S.year.choice][0] + '.'] : []), '', ...numbers(S)].join('\n');
 }

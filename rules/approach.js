@@ -1,4 +1,8 @@
+import { trip } from './car.js';
+import { stripes } from './guest.js';
+import { chasing } from './chase.js';
 // Somebody wants a word with you, before you've even got your coat off. At most one a night, and it's free.
+import { askHelp } from './apollo.js';
 import { chance, pick, roll, shuffle, weighted } from './dice.js';
 import { npcs, SHOWS, STIR, T, tourOf } from './table.js';
 import {
@@ -13,7 +17,10 @@ const WRONG = ['lie', 'shoot', 'dq', 'turn', 'favour', 'told', 'hurt', 'buried',
 export function approach(S, id) {
   const others = npcs(S).filter((o) => o !== id);
   const b = boutOf(S, id);
-  if (!b || S.show === 1) return null;
+  const t=trip(S);
+  if (b && t?.asked===S.show && t.offer===id) return {who:'office',k:S.people[id].side==='heel'?'turnface':'turnheel',x:t.x};
+  if (!b || b.road || b.third || S.show === 1) return null;
+  if (S.card.guest?.offer) return { who: 'office', k: 'shirt' };
   const p = S.people[id], day = onTour(S);
   // Somebody who heard what you said can't wait to tell you.
   const h = S.hush;
@@ -21,20 +28,24 @@ export function approach(S, id) {
     if (!S.people[h.by].out) return { who: h.by, k: 'hush', x: h.on, n: STIR.hush };
     S.hush = null;
   }
+  const unpaid = S.favours.find(f => f.from === id && f.why === 'help' && f.show < S.show);
+  if (unpaid) return { who: unpaid.to, k: p.cash >= T.borrow ? 'duecash' : 'dueword', n: T.borrow };
+  if (S.did?.invite) return { who: S.did.invite, k: 'second' };
   // Things that only ever happen once.
   if (day === 1 && S.people.matron && !S.people.matron.before && tourOf(S.show) === 2) return { who: 'matron', k: 'meet' };
-  if (day >= 3 && tourOf(S.show) > 1 && !p.turnAsked && !p.turned && closest(S, id) && chance(S, 0.6)) return { who: 'office', k: p.side === 'heel' ? 'turnface' : 'turnheel', x: closest(S, id) };
+  if (!t && day >= 3 && tourOf(S.show) > 1 && !p.turnAsked && !p.turned && closest(S, id) && chance(S, 0.6)) return { who: 'office', k: p.side === 'heel' ? 'turnface' : 'turnheel', x: closest(S, id) };
   if (tourOf(S.show) > 1 && !p.card && wanted(S, id) && chance(S, 0.7)) return { who: 'norris', k: 'card' };
   const x = rival(b, id), list = [];
+  if (S.card.mine === 'quit') return null;
   const like = (o) => S.like[o][id];
-  if (b.win === id && !b.title && S.plans[x] === 'job') list.push([{ who: x, k: 'letme', n: 25 }, S.people[x].agenda.k === 'steal' ? 4 : 1.2]);
+  if (!b.contract && b.win === id && !b.title && S.plans[x] === 'job') list.push([{ who: x, k: 'letme', n: 25 }, S.people[x].agenda.k === 'steal' ? 4 : 1.2]);
   if (b.title && b.lose === id && S.champ === id) list.push([{ who: x, k: 'easy' }, 4]);
-  if (b.title && b.win === id && x === S.champ) list.push([{ who: x, k: 'lastnight', n: 40 }, 3]);
+  if (!b.contract && b.title && b.win === id && x === S.champ) list.push([{ who: x, k: 'lastnight', n: 40 }, 3]);
   if (receipt(S, x, id)) list.push([{ who: x, k: 'warning' }, 2.5]);
   if (S.heard) list.push([{ who: pick(S, others.filter((o) => o !== S.heard && like(o) >= 0 && TEMPER[o].loyal > 0.6)), k: 'told', x: S.heard }, 4]);
   for (const f of S.favours.filter((q) => q.from === id && S.show > q.show)) {
     const o = f.to;
-    if (o === x && b.win === id) list.push([{ who: o, k: 'dueloss' }, 4]);
+    if (!b.contract && o === x && b.win === id) list.push([{ who: o, k: 'dueloss' }, 4]);
     else if (S.people[id].cash >= 20) list.push([{ who: o, k: 'duecash', n: 20 }, 3]);
     else list.push([{ who: o, k: 'dueword' }, 3]);
   }
@@ -45,10 +56,10 @@ export function approach(S, id) {
   if (plotter && target && target !== plotter) list.push([{ who: plotter, k: 'plot', x: target }, 1.2]);
   // A bad enough wrong comes back, whoever you're wrestling. Sooner if it was last night, and it isn't forgotten if it wasn't.
   for (const r of S.receipts.filter((q) => q.on === id && q.by !== x && !q.raised && WRONG.includes(q.why) && !(S.vows || []).some((v) => v.by === q.by)))
-    if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
+    if (!S.people[r.by].out) list.push([{ who: r.by, k: 'collect', cashOK: r.why === 'money', n: 20, why: r.why, paid: r.n }, r.show >= S.show - 1 ? 7 : 3]);
   // And so does a good turn.
   for (const f of S.favours.filter((q) => q.to === id && q.from !== x && S.show - q.show >= 2 && like(q.from) >= 1))
-    if (!SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
+    if (!chasing(S, f.from, id) && !SHOWS[S.show - 1].big) list.push([{ who: f.from, k: 'square' }, 1.6]);
   if (S.people.chip && x === 'chip' && b.win === id) list.push([{ who: 'office', k: 'nephew' }, 4]);
   list.push([null, 1.2]);
   // Nobody comes to you with the same thing twice in a row, and you don't hear the same plot from three people.
@@ -63,17 +74,27 @@ export function approach(S, id) {
 }
 // What you can say back. The first is yes.
 export const REPLIES = {
-  collect: ['pay', 'owe', 'no'], square: ['word', 'corner', 'keep'],
+  shirt: ['yes', 'no'],
+  second: ['yes', 'no'], collect: ['pay', 'owe', 'no'], square: ['word', 'corner', 'keep'],
   letme: ['yes', 'no'], easy: ['yes', 'lie', 'no'], lastnight: ['yes', 'no'], warning: ['sorry', 'no'], told: ['thanks', 'back'],
   dueloss: ['yes', 'no'], duecash: ['yes', 'no'], dueword: ['yes', 'no'], loan: ['yes', 'no'], plot: ['yes', 'tell', 'no'], nephew: ['yes', 'no'], hush: ['pay', 'owe', 'no'],
   meet: ['let', 'take'], turnheel: ['yes', 'no'], turnface: ['yes', 'no'], card: ['keep', 'show', 'give']
 };
 // You can't give somebody money that you haven't got.
 const COSTS = { 'collect.pay': 1, 'loan.yes': 1, 'duecash.yes': 1, 'hush.pay': 1 };
-export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k + '.' + a] || S.people.you.cash >= asks.n);
+export const replies = (S, asks) => REPLIES[asks.k].filter((a) => !COSTS[asks.k + '.' + a] || (asks.cashOK !== false && S.people.you.cash >= asks.n));
 export function reply(S, id, a) {
   const { who: x, k, n } = S.asks;
   const said = (good) => { S.said = { who: x, kind: 'approach', k: k + '.' + a, x: S.asks.x, r: Math.floor(roll(S) * 1000), good, n }; };
+  if (k === 'shirt') {
+    if (a === 'no') stripes(S, true);
+    else S.card.guest.offer = false;
+  }
+  if (k === 'second') {
+    S.invited = S.show;
+    askHelp(S, id, x, a === 'yes');
+    if (a === 'yes') S.plans[x] = 'shoot';
+  }
   if (k === 'letme' || k === 'dueloss') {
     if (a === 'yes') {
       promise(S, id, x, 'lie', k === 'letme' ? n : 0);

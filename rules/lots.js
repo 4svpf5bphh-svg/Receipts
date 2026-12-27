@@ -1,8 +1,9 @@
 // Mrs Lamb's tin. One thing a show, one envelope each, and nobody knows what's in anybody else's until the last match is over.
 // Everything in here takes a seat, and never asks if there's a person in it.
+import { chanceOfFinish, choosePaper, file, handle, interested, price } from './dirt.js';
 import { between, chance, pick, roll, shuffle } from './dice.js';
 import { npcs, seats, tourOf } from './table.js';
-import { change, grudge, log, owe, receipt, warm } from './state.js';
+import { change, favour, grudge, log, owe, receipt, spend, warm } from './state.js';
 import { boutOf, flip } from './booker.js';
 import { COACH, GOODS, LESSONS, LOTS, lotKind } from './shop.js';
 import { TEMPER } from '../seats/temper.js';
@@ -10,19 +11,24 @@ import { TEMPER } from '../seats/temper.js';
 export const take = (p, k) => { if (--p.items[k] < 1) delete p.items[k]; };
 const keep = (p, k) => { p.items[k] = (p.items[k] || 0) + 1; };
 export function openTin(S) {
-  const k = lotKind(S);
+  const slot = lotKind(S);
   S.sold = null;
-  S.lot = k && { k, min: LOTS[k].min, bids: {} };
-  if (!k) return;
-  if (k === 'bill') Object.assign(S.lot, { who: pick(S, npcs(S).filter((x) => x !== S.champ)), n: between(S, 8, 12) * 5 });
-  if (k === 'lesson') S.lot.move = LESSONS[tourOf(S.show) - 1];
-  // Who's had a look. They'll all put something in, and you aren't told how much.
-  const able = npcs(S).filter((x) => x !== S.champ && x !== S.lot.who && !S.people[x].out && S.people[x].cash * 0.8 >= S.lot.min);
-  S.lot.eyes = shuffle(S, able).sort((a, b) => worth(S, b) - worth(S, a)).slice(0, 4).filter(() => chance(S, 0.45)).slice(0, 3);
+  S.lot = null;
+  if (!slot) return;
+  const paper = !['watch', 'coach', 'lesson'].includes(slot) && choosePaper(S, slot);
+  const k = paper?.k || (['watch', 'lesson'].includes(slot) ? slot : 'coach');
+  const l = S.lot = { k, ...paper, min: Math.round(LOTS[k].min * price(S)), bids: {} };
+  if (k === 'bill') l.n = between(S, 8, 12) * 5;
+  if (k === 'lesson') l.move = LESSONS[tourOf(S.show) - 1];
+  const able = npcs(S).filter(x => interested(S, x, l.who) && !S.people[x].out && S.people[x].cash >= l.min);
+  l.eyes = shuffle(S, able).sort((a, b) => worth(S, b) - worth(S, a)).slice(0, 4)
+    .filter(x => x === l.who || chance(S, 0.55)).slice(0, 3);
 }
 // What it's worth to them, in dollars.
 export function worth(S, x) {
-  const l = S.lot, t = TEMPER[x], a = S.people[x].agenda.k, wants = ['belt', 'hold', 'draw'].includes(a), n = LOTS[l.k].worth;
+  const l = S.lot, t = TEMPER[x], a = S.people[x].agenda.k, wants = ['belt', 'hold', 'draw'].includes(a), n = LOTS[l.k].worth * price(S);
+  if (l.who === x) return n * 1.6;
+  if (['page', 'letter', 'report'].includes(l.k)) return n;
   if (l.k === 'watch') return n + (wants ? 10 : 0) + (a === 'steal' ? -6 : 0);
   if (l.k === 'photo') return n + t.scheme * 22 + S.receipts.filter((r) => r.by === x).length * 4;
   if (l.k === 'bill') return l.n * 0.55;
@@ -33,7 +39,7 @@ export function worth(S, x) {
 export const most = (S, id) => S.people[id].cash + (S.lot.bids[id] || 0);
 export function seal(S, id, n) {
   const l = S.lot;
-  if (!l || id === S.champ) throw new Error('Not you');
+  if (!l || (n && !interested(S, id, l.who))) throw new Error('Not you');
   if (n && (!Number.isInteger(n) || n < l.min || n > most(S, id))) throw new Error('Not that much');
   change(S, id, 'cash', (l.bids[id] || 0) - n);
   if (n) l.bids[id] = n;
@@ -45,6 +51,7 @@ export function openEnvelopes(S) {
   if (!l) return;
   S.lot = null;
   for (const x of l.eyes) {
+    if (l.bids[x]) continue;
     const n = Math.min(Math.round(worth({ ...S, lot: l }, x) * (0.55 + roll(S) * 0.6)), Math.floor(S.people[x].cash * 0.8));
     if (n < l.min) continue;
     l.bids[x] = n;
@@ -57,7 +64,15 @@ export function openEnvelopes(S) {
 }
 function hand(S, x) {
   const l = S.sold, p = S.people[x], theirs = !!TEMPER[x];
-  log(S, { k: 'sold', who: x, what: l.k, n: l.bids[0][1] });
+  log(S, { k: 'sold', who: x, what: l.k, subject: l.who, n: l.bids[0][1] });
+  if (l.who === x) return;
+  if (l.who && ['page', 'report', 'letter', 'photo'].includes(l.k)) {
+    if (l.k === 'photo' && theirs) {
+      show(S, x, l.who);
+      l.on = l.who;
+    } else handle(S, x, l);
+    return;
+  }
   if (l.k === 'bill') {
     // Your own bill, bought by you, is only paid.
     if (l.who !== x) owe(S, l.who, x, l.n);
@@ -80,8 +95,12 @@ export function show(S, id, x) {
   warm(S, x, id, -1);
 }
 export function photo(S, id, x) {
-  if (!S.people[id].items.photo) throw new Error('You haven’t got one');
-  take(S.people[id], 'photo');
+  const paper = file(S, id, x, 'photo');
+  if (paper) S.people[id].papers = S.people[id].papers.filter(o => o !== paper);
+  else {
+    if (!S.people[id].items.photo) throw new Error('You haven’t got one');
+    take(S.people[id], 'photo');
+  }
   show(S, id, x);
   S.said = { who: x, kind: 'tin', k: 'photo' };
 }
@@ -100,18 +119,27 @@ export function spendThings(S) {
   for (const x of npcs(S)) {
     const p = S.people[x], b = boutOf(S, x);
     if (!b || p.out) continue;
+    const target = seats(S).find(y => favour(S, y, x)?.why === 'photo');
+    if (target) {
+      spend(S, target, x);
+      change(S, x, 'office', Math.round(5 + S.people[target].office / 18));
+      log(S, { k: 'wordFromPhoto', by: x, who: target });
+    }
     if (p.items.coach && !S.coach) coach(S, x);
-    if (p.items.watch && !S.wound && b.lose === x && (b.title || b.pos >= 2)) {
+    if (!b.contract && p.items.watch && !S.wound && b.lose === x && (b.title || b.pos >= 2)) {
       take(p, 'watch');
-      S.wound = x;
-      flip(b);
+      if (chance(S, chanceOfFinish(S, b, x, true))) {
+        S.wound = x;
+        p.marks.given = (p.marks.given || 0) + 1;
+        flip(b);
+      } else change(S, x, 'office', -2);
     }
   }
 }
 // If the card has to be made again, he's still wearing the watch.
 export function wound(S) {
   const b = S.wound && boutOf(S, S.wound);
-  if (b && b.lose === S.wound) flip(b);
+  if (b && !b.contract && b.lose === S.wound) flip(b);
 }
 // What a coach does to the noise. It's no help to whoever's in with them.
 export const crowd = (S, id) => {

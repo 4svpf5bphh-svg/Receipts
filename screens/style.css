@@ -47,3 +47,4 @@ button:active{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
 .stats u.down{color:#ff8d78}
 @keyframes pop{0%{opacity:0;transform:translateY(8px)}12%,82%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body[data-place="record"] #pane{max-height:60dvh;background:#100e0cec;padding-top:18px}

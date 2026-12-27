@@ -18,11 +18,12 @@ const LIE = {
   colt: ['Say that Colt thought {he}’d retired', 'Say that Colt’s mum feels sorry for {him}'], birdie: ['Say that Birdie has crossed {him} out of her book', 'Say that Birdie says {he}’s finished'],
   ox: ['Say that Ox thinks {he}’s soft', 'Say that Ox could beat {him} asleep, and says so'], presidente: ['Say that El Presidente has never heard of {him}', 'Say that El Presidente won’t sit near {him}'],
   rev: ['Say that Rev’s been praying for {him} to retire', 'Say that Rev did a sermon about {him}'], dutch: ['Say that Dutch does {his} walk for the others', 'Say that Dutch has a name for {him}'],
+  apollo: ['Say Apollo won’t share a bill with {him}', 'Say Apollo asked for {his} name in smaller print'],
   chip: ['Say that Chip wants his uncle to sack {him}', 'Say that Chip offered to buy {his} boots'], matron: ['Say that the Matron tells people {he} cries', 'Say that the Matron says {he} should be in bed']
 };
 const ODDS = { yes: '{X} would believe it', maybe: '{X} might believe it', doubt: 'You’d have to be lucky', no: '{X} wouldn’t believe it from you' };
 export function tellLabel(S, x, o) {
-  const k = o.known, from = k && (k.from === k.by ? '{X} would want to know. {T} asked you to help' : `${ODDS[o.odds]}. You had it from ${obj(k.from)}${k.from === 'silk' ? ', so it might be true' : ''}`);
+  const k = o.known, from = k?.paper ? 'Mrs Lamb’s page. You’ve seen it in writing.' : k && (k.from === k.by ? '{X} would want to know. {T} asked you to help' : `${ODDS[o.odds]}. ${k.from === 'silk' ? 'Silk said it. It might be true' : 'You had it from ' + obj(k.from)}`);
   return (o.k === 'truth' ? [TRUE[k.k], from] : [turn(LIE[o.y], S.show + x.length), 'It isn’t true. ' + ODDS[o.odds]]).map((t) => f(t, x, o.y));
 }
 // What they're like, and who's listening. You're told both before you open your mouth.
@@ -45,6 +46,7 @@ const TAKES = {
   presidente: [['“Nobody does this to El Presidente,” says El Presidente. He’s delighted. He’s got his cape.', '“I will be merciful,” says El Presidente. He goes off to not be merciful.'], '“They speak of me,” says El Presidente. “Naturally.” He pats you on the head.'],
   rev: [['Rev shuts his hymn book on his finger. He doesn’t appear to notice.', '“I’ll pray for them,” says Rev. He takes his collar off first.'], '“There’s a commandment about that,” says Rev. He tells you which number.'],
   dutch: [['Dutch laughs, and then he doesn’t. “Right,” he says. He puts his good teeth in his locker.', '“Did they now,” says Dutch. He cracks his knuckles. He’s only got six that still do it.'], '“That’s one of mine,” says Dutch. “I told that one in 1979.”'],
+  apollo: [['“I’ll ask,” says Apollo. He takes you with him.', 'Apollo pulls up a third chair.'], '“Let’s leave it there,” says Apollo. He stands up.'],
   matron: [['“I see,” says the Matron. She rolls one sleeve up, and then the other one.', 'The Matron puts her watch in her pocket. It’s so that it doesn’t get broken.'], '“Tongue out,” says the Matron. She has a look. “As I thought,” she says.'],
   chip: [['“Do they know who my uncle is?” says Chip. He’s gone a funny colour.', 'Chip goes to find a telephone. He’s got the coins ready.'], '“Everybody likes me,” says Chip. “I asked them.”']
 };
@@ -74,7 +76,7 @@ export function coming(S) {
   }
   if (e?.how === 'booker' && e.show === S.show - 1) {
     const n = place(S, e.on);
-    return S.champ === e.on ? f('{X} has had a word with the booker. He’s wondering if it’s time that somebody else had the belt off {T}.', e.who, e.on) : n > 1 ? f(`{X} has had a word with the booker. {T}’s ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'][n]} in line for the belt now.`, e.who, e.on) : '';
+    return S.champ === e.on ? f('{X} has had a word with the booker. He’s wondering if it’s time that somebody else had the belt off {T}.', e.who, e.on) : n > 1 ? f(`{X} has had a word with the booker. {T}’s ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][n]} in line for the belt now.`, e.who, e.on) : '';
   }
   return '';
 }

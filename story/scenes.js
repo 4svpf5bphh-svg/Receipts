@@ -1,9 +1,13 @@
+import { AUTUMN_WORDS } from './autumn.js';
+import { SUMMER_WORDS } from './summer.js';
 // What happens on the road. The answers are in the same order as in rules/scenes.js. {X} is whoever's in your car.
 // [place, who's in the picture, what happens, [answer, hint], what comes of it (two if it can go either way)]
 import { DRIVE_MATRON, SPRING_WORDS } from './spring.js';
 import { BACK_WORDS } from './back.js';
 
 export const WORDS = {
+  ...AUTUMN_WORDS,
+  ...SUMMER_WORDS,
   boy: { place: 'motel', who: 'mate', t: 'You’re sharing a bag of chips with {X} when a boy stops by the car. He’s got both of you on his wall. In his picture, you’re trying to kill each other.',
     a: [['Hit {X}', 'For the boy'], ['“{He}’s my prisoner.”', 'He might believe it'], ['Offer him a chip', 'It breaks the spell']],
     o: ['You hit {X} with the chips. The boy screams with joy. {X} finds one in {his} ear at Dry Fork, a week later.', ['“I knew it,” says the boy. He asks to see the handcuffs. {X} says that they’re behind {his} back.', '“Then why has {he} got the vinegar?” says the boy. He has told everybody by the morning.'], 'He takes the chip. He looks at it for a long time. “Oh,” he says.'] },
@@ -19,7 +23,7 @@ export const WORDS = {
   punch: { place: 'alley', t: 'You come out of the back door, and there’s a man waiting. You cheated his favourite tonight. He’s brought a chair leg from home.',
     a: [['Hit him first', 'If somebody rings the police, you’ll miss a show'], ['Take one, and go down', 'You know how to fall']],
     o: [['He goes down like a wardrobe. By morning, everybody in town was there.', 'He goes down like a wardrobe. His wife’s the magistrate. There’s a sergeant at the door already.'], 'You sell it so well that he helps you up. The booker hears about it, and he’s never been so proud.'] },
-  keys: { place: 'driveday', who: 'mate', t: '{X}’s had five. You counted, because there was nothing else to do. {He}’s got the keys in {his} hand, and there’s ice from here to the bridge.',
+  keys: { place: 'driveday', who: 'mate', t: '{X}’s been drinking. {He}’s got the keys in {his} hand. You know what the bends are like before the bridge.',
     a: [['Take the keys off {him}', '$10 for a taxi. {He} won’t thank you'], ['Get in', 'It’s forty miles']],
     o: ['It takes a while, and {he} says some things. In the morning, {he} puts a coffee down next to you. {He} doesn’t mention it.', ['Nobody talks. You watch the edge of the road, all forty miles of it. You’re there by two.', 'It’s the last bend before the bridge. You remember the hedge, and how quiet it was. {X} keeps saying your name. There was nobody else on the road. You think about that all night.']] },
   song: { place: 'bar', t: 'It’s one in the morning. Lorraine has gone home, and somebody has left the microphone on. They’re all looking at you.',
@@ -117,6 +121,7 @@ export const WORDS = {
   ...BACK_WORDS
 };
 export const DRIVE = {
+  apollo: ['Apollo knows the name of every petrol pump attendant on this road. One asks after his mother.', 'Apollo reads the map by the light of the passing cars. You miss the turn in the dark.', 'He sleeps with his jacket across his knees. There’s gold thread on the seat when he gets out.'],
   matron: DRIVE_MATRON,
   presidente: ['El Presidente waves at every car that you pass. Some of them wave back.', 'He makes a short speech to the man at the petrol pump. The man claps. You get the stamps.', 'El Presidente’s naming the towns after himself as you go through them.'],
   vic: ['Vic moves the mirror, so that he can see you when he talks. He talks all the way to the lights.', '“Your hands are blue,” says Vic. He takes his gloves off. “She knitted them. There’s a finger too many on the left.”', 'Vic holds his gloves to the heater. The fingers come up one at a time.'],

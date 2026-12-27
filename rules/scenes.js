@@ -1,3 +1,5 @@
+import { AUTUMN } from './autumn.js';
+import { SUMMER } from './summer.js';
 // What a night on the road can do to you. The words are in story/scenes.js, with the answers in the same order.
 // kayfabe: only when you've been seen with somebody from the other side. mate: only with them in your car. where: only if you slept there.
 // who: it's about them, and they aren't in your car. inCar: they are. tour: only in that one.
@@ -7,6 +9,8 @@ import { LATER } from './back.js';
 const heel = (S) => me(S).side === 'heel';
 const face = (S) => !heel(S);
 export const SCENES = {
+  ...AUTUMN,
+  ...SUMMER,
   boy: { kayfabe: 1, pair: 1, choices: [
     { fx: { over: 4, mateBody: -5, like: { mate: -1 } } },
     { odds: 0.6, win: { over: 2, like: { mate: 1 } }, lose: { over: -4, charge: 'kayfabe' } },

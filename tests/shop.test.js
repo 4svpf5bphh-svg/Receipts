@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from '../tools/bots.js';
+import { chanceOfFinish, interested } from '../rules/dirt.js';
 import { act, newGame } from '../rules/flow.js';
 import { seats, SHOWS } from '../rules/table.js';
 import { GOODS, lotKind, LOTS, stock } from '../rules/shop.js';
@@ -27,13 +28,20 @@ function until(ok, kind = 'casual', from = 1, shows = SHOWS.length) {
   }
   throw new Error('It never came up');
 }
-const lot = (k) => (S) => S.lot?.k === k && S.champ !== 'you' && !S.lot.bids.you;
+const lot = (k) => (S) => S.lot?.k === k && S.champ !== 'you' && interested(S, 'you', S.lot.who) && S.lot.who !== 'you' && !S.lot.bids.you;
 
-test('one thing a show from the second, all five in every tour, and the same for everybody', () => {
+test('one thing a show from the second, five different slots in winter and six in each later tour, and the same for everybody', () => {
   for (let first = 1; first <= 40; first++) {
     const at = (show) => lotKind({ first, show });
     assert.equal(at(1), null);
-    for (const from of [2, 8]) assert.deepEqual([0, 1, 2, 3, 4].map((i) => at(from + i)).sort(), Object.keys(LOTS).sort());
+    for (const from of [2, 7, 13, 19]) {
+      const n = from === 2 ? 5 : 6;
+      const list = Array.from({ length: n }, (_, i) => at(from + i));
+      assert.equal(new Set(list).size, n);
+      assert.ok(list.every(k => LOTS[k]));
+      assert.equal(list.filter(k => ['watch', 'coach', 'lesson'].includes(k)).length, 2);
+      assert.deepEqual(list, list.map((_, i) => at(from + i)));
+    }
     for (let show = 1; show <= 12; show++) {
       const s = stock({ first, show });
       assert.equal(new Set(s).size, 5);
@@ -72,14 +80,24 @@ test('your money goes in the envelope, comes back if you lose, and you can chang
   }
   assert.ok(lost);
 });
-test('nobody’s bid is written down before the tin’s opened, and the champion doesn’t get an envelope', () => {
+test('nobody’s bid is written down before the tin’s opened, and the champion can only bury a paper', () => {
   const S = until((q) => lot('photo')(q) && q.lot.eyes.length);
   assert.deepEqual(S.lot.bids, {});
   S.champ = 'you';
   assert.throws(() => act(S, { do: 'bid', n: 20 }));
+  S.lot.who = 'you';
+  S.people.you.cash = 100;
+  act(S, { do: 'bid', n: S.lot.min });
+  S.lot.eyes = [];
+  openEnvelopes(S);
+  assert.equal(S.sold.to, 'you');
+  assert.ok(!S.people.you.items.photo);
   for (let seed = 1; seed <= 20; seed++) play(seed, 'casual', { shows: SHOWS.length, each: (q) => {
-    if (q.lot) assert.ok(!q.lot.eyes.includes(q.lot.who) && Object.keys(q.lot.bids).every((x) => x === 'you'));
-    if (q.stage === 'town' && q.lot) assert.ok(!q.lot.eyes.includes(q.champ));
+    if (q.lot) assert.ok(Object.keys(q.lot.bids).every((x) => x === 'you'));
+    if (q.stage === 'town' && q.lot) {
+      if (q.lot.who !== q.champ) assert.ok(!q.lot.eyes.includes(q.champ));
+      assert.ok(q.lot.eyes.every(x => interested(q, x, q.lot.who)));
+    }
   } });
 });
 test('any seat can bid, not only yours', () => {
@@ -92,16 +110,25 @@ test('any seat can bid, not only yours', () => {
   assert.equal(S.sold.to, x);
   assert.equal(S.people[x].items.coach, 1);
 });
-test('the watch changes the finish, for you or for anybody else', () => {
+test('the watch can change the finish, for you or for anybody else', () => {
   const S = until((q) => boutOf(q, 'you').lose === 'you' && q.time);
   S.people.you.items.watch = 1;
   S.promises = [];
   assert.ok(bookerOffers(S).some((o) => o.k === 'watch'));
+  const b = boutOf(S, 'you');
+  assert.ok(chanceOfFinish(S, b, 'you', true) > chanceOfFinish(S, b, 'you'));
+  const failed = structuredClone(S);
+  failed.rng = 4;
+  act(failed, { do: 'booker', k: 'watch' });
+  assert.equal(boutOf(failed, 'you').lose, 'you');
+  assert.ok(!failed.people.you.items.watch);
+  S.rng = 7;
   act(S, { do: 'booker', k: 'watch' });
   assert.equal(boutOf(S, 'you').win, 'you');
   assert.ok(!S.people.you.items.watch && !bookerOffers(S).some((o) => o.k === 'watch'));
   const T = until((q) => q.card.bouts.at(-1).lose !== 'you'), x = T.card.bouts.at(-1).lose;
   T.people[x].items.watch = 1;
+  T.rng = 7;
   spendThings(T);
   assert.equal(T.card.bouts.at(-1).win, x);
   assert.equal(T.wound, x);
@@ -225,4 +252,14 @@ test('A result says the finisher that was used, and not one that was learnt afte
     }
   }
   assert.equal(n, 5);
+});
+
+test('the big company’s card leaves room for the solicitor’s', () => {
+  const S = until(s => stock(s).includes('card') && !s.people.you.items.card);
+  const p = S.people.you;
+  p.card = true;
+  p.cash = GOODS.card.price;
+  act(S, { do:'buy', item:'card' });
+  assert.ok(p.card && p.items.card);
+  assert.equal(p.cash, 0);
 });

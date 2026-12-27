@@ -1,3 +1,6 @@
+import { hint } from './tricks.js';
+import { keepsCount } from '../rules/guest.js';
+import { remember } from './autumn.js';
 // The four buttons, what they say tonight, and what comes of it. {X} is whoever you're talking to.
 import { MOVE } from './moves.js';
 import { aimSeen } from './start.js';
@@ -14,6 +17,12 @@ export function label(S, x, o) {
   const o2 = o.odds && fill(ODDS[o.odds], { X: x }) + (o.fav ? '. {He} owes you one' : '');
   const why = {
     hang: ['Sit with {him} for a bit', '{He}’ll like you more, and tell you something'],
+    letter: ['Give the letter to the booker', 'Office down 24 for {X}'],
+    tell: ['Mention the letter', '{He}’ll owe you one'],
+    report: ['Show the booker the report', 'No main event till it heals. Give up your edge in a fight'],
+    count: ['Ask for a fast count', 'If {he} agrees, ' + (o.k === 'count' ? Math.round(keepsCount(S, 'you') * 100) : '') + '% to keep it'],
+    pair: ['Work together to start with', 'Until one of you goes for a pin. You can only ask one'],
+    help: ['Come out against Apollo', o2 + '. A favour if {he} comes'],
     lie: ['Ask {him} to lie down for you', '{He}’s booked to beat you. ' + o2],
     pledge: ['Promise you’ll lie down', 'You’re booked to lose. Keep to it, and {he}’ll owe you one'],
     stay: ['Ask {him} to promise to lose', '{He}’s booked to lose tonight. ' + o2],
@@ -22,6 +31,8 @@ export function label(S, x, o) {
     none: ['Nothing to talk about tonight', 'You’ve asked {him} already'],
     shot: ['Ask for a shot at the belt', 'If {he} keeps it, you’re next. ' + o2],
     word: ['Get a word in with the booker', o2],
+    settle: ['Collect your receipt', 'Wait by the car after the match'],
+    press: ['Go to the booker about {him}', 'You can catch {him}. Cost {him} nine Office'],
     rib: ['Play a rib on {him}', 'The boys like it. {X} might not'],
     callout: ['Call {him} out', 'You’ll get {him}, as soon as the booker can spare {him}'],
     challenge: ['Challenge {him} for the belt', 'In front of everybody. It moves you up the line'],
@@ -35,24 +46,32 @@ export function label(S, x, o) {
     gift: ['Give {him} the cigars', '{He}’ll owe you one'],
     owe: ['Nothing doing', 'You’re straight with each other']
   }[o.k];
+  if (o.medical) why[1] = 'The booker has your report. No shot till you mend.';
+  else if (o.blocked) why[1] = 'You’re in front. {He} can still catch you. No favours.';
   return why.map((s) => fill(s || '', { X: x }).replace(/^./, (c) => c.toUpperCase()));
 }
 export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
 
 const says = (x, kind, r) => turn(bench[x][kind], r);
-export const hello = (S, x) => says(x, 'hello', (S.met[x] || 0) + S.show + x.length);
+export function hello(S, x) {
+  const r = S.results.find(r => r.kind === 'quit' && [r.a, r.b].includes(x));
+  if (r && S.show === r.show + 1) return r.how === 'stop' ? '“Do you quit?” says ' + obj(x) + '. Neither of you answers.' : '“I quit,” says ' + obj(x) + '. “That’s what went out over the loudspeaker.”';
+  return remember(S, x) || says(x, 'hello', (S.met[x] || 0) + S.show + x.length);
+}
 // How they feel about you, in words. The number's never shown.
 export function regard(S, x) {
   const n = S.like[x].you;
   return n >= 4 ? 'Would walk through a wall for you' : n >= 2 ? 'Likes you' : n >= 1 ? 'Thinks you’re all right' : n > -1 ? 'Hasn’t made up {his} mind about you' : n > -3 ? 'Doesn’t trust you' : 'Can’t stand you';
 }
 export const WHY = {
-  buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
+  count: 'you cheated {him} in the striped shirt', quit: 'you made {him} say “I quit”', buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
   favour: 'you wouldn’t pay {him} back a favour', road: 'of what happened on the road', court: 'of what you said in court', told: 'you told on {him}', money: 'of money', tale: 'you told {him} something that wasn’t true', tales: 'of what you’ve been saying about {him}', turn: 'you turned on {him}, in front of everybody', royal: 'you did {him} out of the battle royal', walk: 'you walked out on {him}'
 };
 export function between(S, x) {
   const f = (t, n) => fill(t, { X: x, n });
   const out = [], m = S.money;
+  for (const q of S.people.you.papers || []) if (q.who === x)
+    out.push(q.k === 'report' ? 'You’ve got the doctor’s report. The ' + part[q.part] + '.' : q.k === 'photo' ? 'You have the photograph.' : 'You’ve got the letter.');
   const d = m.find((q) => q.from === 'you' && q.to === x), e = m.find((q) => q.from === x && q.to === 'you');
   if (d) out.push(f('You owe {him} ${n}.', d.n));
   if (e) out.push(f('{He} owes you ${n}.', e.n));
@@ -74,7 +93,7 @@ export function rumourText(S, x, r) {
   if (!r) return null;
   return {
     shoot: `${W} isn’t lying down for anybody tonight`, straight: `${W}’s going to do as ${WHO[w].he}’s told tonight`,
-    buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
+    count: 'you cheated {him} in the striped shirt', quit: 'you made {him} say “I quit”', buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
     hurt: `${W}’s hiding a bad ${part[r.part]}`, agenda: r.agenda && aimSeen(w, r.agenda)
   }[r.k];
 }
@@ -88,6 +107,8 @@ export function outcome(S, s) {
   if (s.kind === 'yes') {
     const then = {
       clean: 'You’ll look after each other tonight.', stay: '{He} has promised to stay down.', pledge: 'You’ve promised to stay down. If you do, {he}’ll owe you one.',
+      pair: '“Until the first cover,” says {X}. “Then you’re on your own.”',
+      help: '{He} says {he}’ll be there for the finish. You’ll know when you look round.',
       lie: '{He}’s booked to win, and {he} has promised to lie down. You’ll owe {him} for it.', word: '{He} goes and finds the booker. You can hear your name through the door.',
       shot: '{He} tells the booker that you’re next. It’s as good as done, for as long as {he}’s got the belt.', borrow: '${n}. You’ll have to give it back.'
     }[s.k];
@@ -96,11 +117,21 @@ export function outcome(S, s) {
   if (s.kind === 'no') return [says(x, 'no', r)];
   if (s.kind === 'learnt') return [says(x, 'yes', r), MOVE[s.move].lesson];
   if (s.kind === 'hang') {
+    if (hint(S) && x !== S.trick.by) return [hint(S)];
+    const about = S.people.apollo && x !== 'apollo' && (s.rumour?.who === 'apollo' || !s.rumour?.k) ? turn([
+      '“He knows my mother’s name. She thinks I’ve put him up to it.”',
+      '“I saw Apollo lose once. I’d just left school.”',
+      '“See that thread? My lad’s had it round his wrist since Apollo got here.”'
+    ], r) : '';
     const t = rumourText(S, x, s.rumour);
-    return [t ? '“' + turn(bench[x].lead, r) + '. ' + t + '.”' : says(x, 'quiet', r)];
+    return [about, t ? '“' + turn(bench[x].lead, r) + '. ' + t + '.”' : about ? '' : says(x, 'quiet', r)].filter(Boolean);
   }
   if (s.kind === 'rib') return [f(turn(rib[s.good ? 'good' : 'bad'], r))];
   if (s.kind === 'set') return setSays(s);
+  if (s.kind === 'paper') return [s.k === 'tell' ? '“Keep it to yourself,” says {X}. “I owe you one.”' : s.k === 'report' ? 'The booker reads the report. “When it’s mended,” he says. “Not before.”' : 'The booker reads the letter. “There’s always the first match.”'].map(f);
+  if (s.kind === 'count') return s.good ? ['“Get both shoulders down,” says {X}. “I’ll do the rest.”', `${Math.round(keepsCount(S, 'you') * 100)}% to keep that promise.`].map(f) : ['“I’ve only just got the shirt.”'];
+  if (s.kind === 'settle') return ['You find out where {X} parks.'].map(f);
+  if (s.kind === 'press') return ['You tell the booker how often he’s put {X} on last. He gets his diary out.'].map(f);
   if (s.kind === 'callout') return ['“You and me,” you tell {X}, loud enough for the whole room. Somebody stops chewing. The booker’s already rubbing something off the board.'].map(f);
   if (s.kind === 'challenge') return s.good ? ['You tell {X} that you want the belt, in front of everybody. Nobody laughs. That’s new.'].map(f) : ['You tell {X} that you want the belt, in front of everybody. Dutch asks if you want a biscuit as well.'].map(f);
   if (s.kind === 'repay') return [says(x, 'kept', r), f('That’s you straight.')];

@@ -55,7 +55,7 @@ function clear(S, id, left) {
   while (R.in.length > left) {
     const l = R.in.filter((x) => x !== id && x !== R.pick), who = weighted(S, (l.length ? l : R.in.filter((x) => x !== id)).map((x) => [x, (x === R.ally ? 0.4 : 1) + R.in.filter((y) => receipt(S, y, x)).length]));
     const foes = R.in.filter((x) => x !== who && x !== id), by = foes.find((x) => receipt(S, x, who)) || shuffle(S, foes)[0] || null;
-    if (by) even(S, by, who);
+    if (by && !S.did.receipt && receipt(S, by, who)) { even(S, by, who); S.did.receipt = true; }
     over(S, who, by);
   }
 }
@@ -136,8 +136,8 @@ export function royal(S, id, k) {
   }
   if (chance(S, danger(S, id, k === 'hide'))) {
     const l = R.in.filter((y) => y !== id && y !== R.ally), by = l.find((y) => receipt(S, y, id)) || l.sort((a, b) => S.like[a][id] - S.like[b][id])[0];
-    add(S, receipt(S, by, id) ? 'paid' : 'behind', { who: by });
-    even(S, by, id);
+    add(S, !S.did.receipt && receipt(S, by, id) ? 'paid' : 'behind', { who: by });
+    if (!S.did.receipt && receipt(S, by, id)) { even(S, by, id); S.did.receipt = true; }
     over(S, id, by, 'youout');
     return settle(S, id);
   }

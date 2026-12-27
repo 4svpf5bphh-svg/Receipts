@@ -1,6 +1,6 @@
 // Why each of them is really here. Nobody knows anybody else's until the last page.
 import { pick } from './dice.js';
-import { firstOf, npcs, TOUR } from './table.js';
+import { scores, firstOf, npcs, TOUR } from './table.js';
 
 const friends = { vic: ['colt'], ox: ['colt', 'vic'], rev: ['ox', 'colt'] };
 const foes = { birdie: ['silk', 'chip'], ox: ['silk'], rev: ['silk', 'chip'], dutch: ['rev', 'chip'], matron: ['silk', 'dutch', 'birdie'], presidente: ['silk', 'chip'], you: ['silk', 'chip', 'dutch', 'presidente'] };
@@ -19,9 +19,12 @@ export function deal(S, id, k) {
 const need = (S, id, n) => S.people[id].agenda.n || n;
 // An aim only lasts for a tour, so it only looks at this one.
 const tour = (S) => S.results.filter((r) => r.show >= firstOf(S.show));
-export const nightsNow = (S, id) => S.people[id].nights - (S.people[id].before || 0);
+export function nightsNow(S, id) {
+  const p = S.people[id] || scores(S)[id];
+  return p.show && p.show < firstOf(S.show) ? 0 : p.nights - (p.before || 0);
+}
 const wins = (S, id) => tour(S).filter((r) => r.winner === id);
-const mine = (S, id) => tour(S).filter((r) => r.a === id || r.b === id);
+const mine = (S, id) => tour(S).filter((r) => r.a === id || r.b === id || r.third === id);
 // Did they get it? Every one of them can be answered from what happened, so that nobody has to take the game's word for it.
 export const TEST = {
   hold: (S, id) => nightsNow(S, id) >= 4,
@@ -37,4 +40,4 @@ export const TEST = {
   money: (S, id) => S.people[id].cash >= need(S, id, 100) && !S.money.some((m) => m.from === id) && !S.bills.some((b) => b.late),
   scout: (S, id) => mine(S, id).some((r) => r.scout && r.stars >= need(S, id, 3.5))
 };
-export const got = (S, id) => TEST[S.people[id].agenda.k](S, id);
+export const got = (S, id) => S.departed?.[id]?.got ?? TEST[S.people[id].agenda.k](S, id);

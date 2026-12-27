@@ -13,7 +13,7 @@ const PLAN = {
   family: ['A bit at a time', 'You ring home every night, and it brings your burnout down', 'they’ll leave'],
   drink: ['A bit at a time', 'You wake up with a clear head, and your body heals faster', 'you’ll be drinking again'],
   parents: ['A bit at a time, three times a tour', 'The crowd likes you more after every match', 'your dad will die'],
-  business: ['The least of anybody', 'It does nothing for you. It’s the easy way to start', 'the school will tell everybody why']
+  business: ['The least of anybody', 'The ring school lets you train free between tours', 'the school will tell everybody why']
 };
 export const PLAN_TOP = 'You’ll owe this much by the end of the winter. If you can’t pay, you get one warning, and then it happens.';
 export const plan = (k) => [PLAN[k][0] + '.', PLAN[k][1] + '.', `If you can’t pay, ${PLAN[k][2]}.`];
@@ -47,7 +47,8 @@ const LOST = {
 };
 export function threatSays(S, s) {
   const [t, after] = (s.what === 'warn' ? WARN : LOST)[S.burden];
-  return [t, s.big && s.what === 'lost' && S.burden === 'pills' ? 'Seven weeks won’t be long enough. You’ll miss the first show of the next tour. You still owe him half of it.' : after];
+  if (S.show === SHOWS.length && s.what === 'lost' && S.burden === 'pills') return [t, 'You still owe him half of it.'];
+  return [t, s.big && s.what === 'lost' && S.burden === 'pills' ? 'The break won’t be long enough. You’ll miss the first show of the next tour. You still owe him half of it.' : after];
 }
 export const FUNERAL = {
   h: 'It’s on the same night as the show', t: 'They’ve asked you to help carry him. It’s at two o’clock, and it’s four hours each way.',
@@ -57,6 +58,8 @@ export const funeralSays = (k) => (k === 'go' ? ['You ring the booker. He doesn�
 
 // Nights that you miss. Why, and what you can do with it.
 export const AWAY = {
+  school: ['The school hall', 'Nell finds your face in the third row. She gets every word right.', 'town'],
+  police: ['The police station', 'By the time they let you ring the hall, the caretaker has locked up.', 'police'],
   knees: ['You can’t stand up', 'You’re in a bed with a rail on it, and both your knees are strapped. The man in the alley knows which ward you’re on.', 'hospital'],
   funeral: ['You carry him', 'There are six of you, and you’re the tallest, so you get the weight. The other five worked with him. They all talk about a crane.', 'town']
 };

@@ -1,11 +1,84 @@
 # Handover
 
-**27 December 2026. The newest code isn't on this branch. It's on `codex/road`,** and its own `HANDOVER.md` is the one to read. This branch holds the briefs, and the game as it was after spring.
+## Where it is
+**Everything is on `claude/project-thread-zoc9u0`.** `codex/lamb` at `8f544f7` is merged into it, and Claude is finishing that job here.
+- **Finished** — `codex/road`. Card patch, fixes 8–15, four pictures.
+- **Half done** — Fix 16.
+- **Not started** — One shop at Mrs Lamb's, aims that last half the year, final checks. Sections 3–5 of `spec/7-next.md` await the owner's yes.
+- **Next** — Follow `spec/7-next.md` in order. Nothing is merged into `main`: that waits for the owner.
 
-- **Finished:** `spec/5-plan.md` and fixes 1 to 7 in `spec/6-road-fixes.md`, on `codex/road` at `ef7d724` (pull request 9, on top of 8, 7 and 6). Checked, and in the owner's game with `spec/road-fix.patch` on top.
-- **Half done:** the job in `spec/7-next.md`, on `codex/lamb`. At `8f544f7` the patch, fixes 8 to 15 and the four pictures are in, and have been checked.
-- **Not started:** the rest of that job: fix 16, one shop, and aims that last for half the year. Then playing with friends. A first post office for that is on `antigravity/post-office`.
-- **Next:** carry on from `codex/lamb`, with both specs and the pictures taken from this branch (don't merge it: the two copies of this file would clash). Then a pull request into `codex/road`. Nothing's been merged into `main`: that waits for the owner.
+## codex/road
+- **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.
+- **Half done** — Nothing.
+- **Not started** — Nothing else in the build.
+- **Next** — Review codex/road against codex/chase. Leave it unmerged. See spec/5-plan.md for the remaining balance question.
+
+Patched baseline is `6329497`. Original plan at `0205757`. Road checks use the finished game. The earlier rules for comparison are in the Git history.
+
+## Road checks
+
+The two sides of each arrow are the branch as found at `d6a17d1` and the finished rules at `43f8723`. Same starts 1–400 for each player. Title appearances count all five dates on shows 19–23, including the third wrestler. Check the lead after shows 18 and 23. A tie is still a chance.
+
+| Player | In title match | Settled before 19 | Before 24 | Won | Mean nights | Offers |
+|---|---|---|---|---|---|---|
+| Climber | 51.2 → 47.25% | 0.25 → 0% | 26.75 → 25% | 57.75 → 59% | 5.7975 → 5.7425 | 112 → 127 |
+| Casual | 29.4 → 32.15% | 0 → 0% | 13.5 → 15% | 23.5 → 23% | 3.255 → 3.4025 | 63 → 56 |
+| Idle | 11.25 → 10.9% | 0 → 0% | 7.25 → 11.75% | 3.25 → 2.25% | 1.1475 → 1.105 | 15 → 18 |
+
+The earlier 3.5% idle figure was from part two. We found 13 wins in 400 on arrival. The bell now warns you before two unused full evenings cost one Office, at most once a tour. A stronger charge on every repeat cut too many title appearances.
+
+### Crossing the booker
+
+Wins in 400 years per column. The last two columns are the gaps in percentage points across the first three and across all four. The aims are 6 and 10.
+
+| Starts | Never | Fight | Chair | Both | Single gap | All four |
+|---|---|---|---|---|---|---|
+| 1–400 | 209 → 200 | 231 → 236 | 224 → 211 | 244 → 252 | 5.5 → 9 | 8.75 → 13 |
+| 4001–4400 | 191 → 197 | 209 → 220 | 217 → 215 | 250 → 236 | 6.5 → 5.75 | 14.75 → 9.75 |
+
+The second sample meets both aims. The first misses both. Across 800 the gaps are 7.375 and 11.375. The first switch between a fight and a chair in title matches costs 20 extra Office per tour. A chair after a fight can leave the enforcer ahead of the return match. Tried rewarding a booked title loss as well. Four extra Office took the climber below 45% in autumn and two still missed both gaps on 4001–4400. Left that out. No change to the fight odds or the count in these fixes.
+
+Climber on 1–400, median enforcer chance 40.55 → 37.24%, with 247/298 → 225/310 in the 30–55% band. Office shortfalls cost $1,121 → $1,448 across 55 → 78 envelopes, seven emptied both times. Assignments across the roster were Rev 322, Ox 289, Dutch 268 and the Matron 222. No consecutive repeats. Median on 4001–4400 was 39.56%, 210/292 in range.
+
+### Partners, debts and receipts
+
+Wins out of 400 with no partner 222 → 222, loyal 247 → 245, selling at the first chance 233 → 219, neglect 229 → 227. The first three finish 6.5 points apart. Loyal betrayals 72 → 99 (24.75%), neglected 164 → 217 (54.25%). Loyal partners got 194 → 720 offers. Offers to either partner by tour were 288, 393, 386 and 375. No double offers or betrayals without an earlier clue.
+
+| Debt | Wins out of 400 | Years answering at least one request without refusing | Warnings | Losses at home |
+|---|---|---|---|---|
+| Pills | 196 → 219 | 398 | 181 | 48 |
+| Parents | 223 → 229 | 400 | 0 | 0 |
+| Drink | 234 → 212 | 400 | 4 | 0 |
+| Family | 231 → 228 | 400 | 3 | 1 |
+| Ex | 230 → 230 | 400 | 0 | 0 |
+| Business | 246 → 259 | 400 | 0 | 0 |
+
+Each debt had 1,200 requests. Win rates went from 12.5 points apart to 11.75 without changing the debts.
+
+Climber receipts in the ring 1,667 → 1,686, backstage 1,100 → 1,130, Chip decisions 175 → 164, none at the opening bell. No two in one night. This player pays when asked, so no promised run-ins. The 9,589 climber posters averaged 32.75 words in their notes. Four notes at most for all three styles.
+
+### Earlier checkpoints
+
+After fix 2 on 1–400, partners won 213, 245, 231 and 237. Betrayals 96 loyal and 212 neglected. Booker wins 196, 229, 213 and 242. Climber, casual and idle won 229, 85 and 9. Title appearances 1,021, 668 and 239 out of 2,000. None settled before 19, then 114, 65 and 42 before 24. After fix 6, the partner and booker wins matched the final figures. Climber and casual matched too. Idle won 12 with 241 title appearances, none settled before 19 and 38 before 24.
+
+### Playing through
+
+- 170 → 186 tests passed. All three phone runs and 257 layouts at 390 × 844 passed in Chromium. Checked both warnings, both partings, every tour Board and poster, banner clearance and all 24 selections with their names. No physical phone or personal saves.
+- All 737 saves from the patched chase reached midnight with earlier results intact. All 14 handbacks and 14 old records passed. The old autumn test can still find a partner.
+- Of 147 settled winners still here across 400 idle and 400 climber years, 104 went on last, 40 gave way to an earned or promised shot and three were unavailable. Check fitness before a missed night clears it.
+- Read idle 1 (no nights), 3 (lost by one), 18 (won on the last tie-break), 48 (lost by six), climber 30 (won by four) and casual 14 (took the belt at midnight and won by one). A quiet year means no nights with the belt. Things still happen at home.
+- Read held partnerships 1–3, left 4, 14, 15 and 16, sold 1–3. No repeated story beats within a partnership. The glove box keeps previous entries visible. The last line about the partner uses the town. The extra check on 50 matches with `node tools/bouts.js` passed.
+
+
+## Patched starting figures
+
+Seeds 1–400 per style with `node tools/years.js 400`. Title appearances use shows 19–23. The two leads are measured after shows 18 and 23.
+
+| Style | Title | Before 19 | Before 24 | Won | Mean nights | Offers |
+|---|---|---|---|---|---|---|
+| Climber | 50.95% | 0% | 29% | 60.25% | 6.06 | 140 |
+| Casual | 37.15% | 0% | 13.25% | 27.25% | 3.66 | 63 |
+| Idle | 11.9% | 0% | 10.75% | 3.25% | 1.2175 | 21 |
 
 ## Where things are
 - `rules/`: the game. No words, no screen. Everything goes through `act(S, a)` in `rules/flow.js`. All the numbers are in `rules/table.js`.
@@ -15,66 +88,106 @@
 - `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
 - `rules/tours.js`: the gap between tours, towns that remember, and turning. `rules/spring.js` and `story/spring.js`: the road in spring.
 - `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
-- `rules/shop.js`: what's on sale, and the prices. `rules/lots.js`: Mrs Lamb's tin (sealed bids) and what everything does, with its words in `story/shop.js` and its page in `screens/tin.js`. The others' bids are only worked out when she opens the tin, so there's nothing in the save to look at. For friends, a bid is one more sealed choice.
+- `rules/shop.js` sets the stock. `rules/dirt.js` keeps the evidence, who cares about it and what they can do with it. `rules/lots.js` opens the tin after the last match. The others decide what to bid then. `story/shop.js` and `screens/tin.js` give both shops one door.
+- `rules/booker.js` makes the card. `rules/chase.js` takes the standings before he does it. The board keeps the reasons from that moment. `story/chase.js` names the people who went to see him and the ones who came to collect.
 - `story/eve.js`: the last page of every night (the `eve` stage), the race, and what went on behind your back. The next show is booked before that page is shown, so that what it says is true.
-- `spec/1-rules.md`: the rules on one page. `spec/2-next.md`: what's to be built next.
+- Dry Fork is `rules/quit.js` and `story/quit.js`. Port Calder is `rules/guest.js`, `story/guest.js` and `screens/guest.js`. Both use `screens/count.js`. `rules/scrap.js` still has the triple threat and the barn for old saves.
+- `rules/year.js` settles the year and the contract and turns the last pages. The words are in `story/year.js` and `story/home.js`. The screens are in `screens/year.js`.
+- `solo/years.js` keeps the last thirty finished years by starting seed under `receipts-belt-years`. `screens/years.js` reads them. The rules never see them.
+- `rules/card.js` opens the card and handles the next morning. The Board and the poster share `story/poster.js`. `rules/halls.js` adds the side to the town’s memory, including for the other wrestlers. Keep the side at the bell in mind when reading a result after a turn.
+- `rules/car.js` records the facts and which story to tell. `rules/cross.js` makes the offer. `story/parting.js` tells what it bought. Birdie and Ox never betray their partner. Keep that out of the game’s words. A partner’s expression must never depend on the plan.
+- Keep `paidBack` for old logs. A receipt saves its return stage. A visit only counts as a warning once its page appears. Use `S.first` for the order of the words so reading the glove box leaves the next roll alone.
+- Later work is in `spec/2-next.md`.
 
 ## Running it
-- `node tools/serve.js`, then http://localhost:8000
-- `node tools/text.js`: the same game in a terminal, for anybody without a browser. The top of the file says how
-- `npm test`: about fifteen seconds
-- `npm run tours`: plays hundreds of tours and prints what happened. `node tools/tours.js 200 12` reports on spring
-- `node tools/ui.js 1,2 /tmp/pictures 390 844`: plays in a real browser at phone size, and complains about anything that doesn't fit
+- `node tools/serve.js` serves the files at http://localhost:8000 for a local check. `node tools/text.js` plays the same game in a terminal.
+- `npm test` checks the rules and words. `node tools/ui.js 1`, `node tools/ui.js 3` and `node tools/ui.js 2 "" 375 667` play through in a phone-sized browser. The first two use 390 × 844.
+- `node tools/saves.js path-to-autumn` needs a separate copy of `package.json`, `rules`, `seats`, `story`, `tools` and `solo` from the old branch. Use its own players to make the saves.
+- `node tools/bouts.js` prints twenty I Quit matches, twenty guest matches and ten nights in the shirt. It checks for a missing line, a repeated beat or a repeated match.
+- Use 400 starts per style. Run `node tools/years.js 400`, `node tools/office.js 400`, `node tools/office.js 400 "" 4001`, `node tools/partners.js 400`, `node tools/receipts.js 400`, `node tools/requests.js 400` and `node tools/shop.js 400`.
+- `node tools/pages.js` checks the phone layout without taking pictures. `node tools/endings.js 400` checks the last booking and prints five endings. `node tools/journeys.js` prints ten partnerships and checks for repeated stories. The evidence stays on file.
 
-## What the measurements say
-200 tours of each. In winter, somebody who goes for the belt gets a shot in 88% of tours and wins it in 70%, and holds it for 1.3 nights. Somebody who mostly presses what's lit up: 53%, 45% and 0.6. Somebody who does nothing: 16% and 5%.
+## The chase
+One night is still one night. A run of one, two or three costs four, eight or twelve Office before the next card. A clear leader from spring gets fewer favours. Whoever can still catch them can complain to the booker and use a receipt. By November everybody’s collecting. Keep `b.paid` on the bout. A second receipt has to wait.
 
-In spring, carrying on from the winter that they had: 99%, 87% and 3.6 nights; 92%, 77% and 1.9; 25%, 11% and 0.1. The belt changes hands two to four times. Doing nothing but call the champion out gets a shot by show 4 in 4% of winters or fewer; it used to be 40%. So by spring the race is about keeping it, not getting it. The first version of spring had good players holding it nearly every night, and the section of the rules called “What stops it running away with itself” is what fixed that. Summer will need checking for the same thing.
+The first call out counts most, particularly in January. Asking the booker about the belt counts on the next card. In autumn he looks for the nearest challengers with nights on the board. He can bring them back after a recent shot. Letting the nearest two jump the whole line regardless of what they’d done made it too easy to win without trying.
 
-The shop, over 600 years each way: nothing in it is worth buying every time. Buying the dog, the card or the blanket whenever it's there changes the year by less than 0.3 of a night. Bidding a fair amount wins about one time in three, at about $24. Winning nearly everything at the lowest price, which can't happen in a real game, is worth 0.7 of a night. If you add something, check it the same way: `play()` in `tools/bots.js` takes `buys`, `not`, `keen` and `skint`.
+## Mrs Lamb
+She needs a name and a reason. Motel nights, the bar, the scout, complaints and injuries supply them. If the paper she wants isn’t there, she tries another, then the coach. The champion can only bid to bury their own. Keep the old nameless photograph until it’s used.
 
-The six reasons (`rules/debts.js`, `story/debts.js`), over 200 half-years each. Nights as champion for somebody going for the belt run from 4.8 to 5.4, and for somebody muddling through from 1.9 to 2.4, so none of them is the one to pick. Your dad's began at +2 Over a match, and was miles ahead. Most people find the money from somewhere: about one in five who choose pills and play casually get the warning. Somebody who always says “I haven't got it”, with pills, gets the hammer in 22% of half-years. A year that was started before any of this has no `terms` on the player, and keeps the old bills and the old beating.
+Across 400 climber years 6,000 envelopes named somebody. The player won 858 of 1,986 bids. Mean spend was $84.46 and mean cash after the July main event was $66.86, against $96.10 without bids.
 
-Telling them things about each other (`rules/stir.js`, `story/stir.js`; the numbers are `STIR` in `rules/table.js`), over 300 to 500 half-years each: it makes next to no difference to your own nights as champion, and lying every night without looking costs you more than half a night. What it's for is your aim. Somebody trying to get another wrestler the belt manages it in 25% of winters, against 6% without it. Somebody trying to keep the belt off one of them: 85%, against 68%. They always meet at the next show, because the first version didn't make them, and then you never saw what you'd done.
+Mean nights were 5.7425 with ordinary bids, 5.6275 without and 5.72 bidding twice as much when affordable. Leaving out a single lot gave 5.655 without the report, 5.7075 without the letter, 5.655 without the page, 5.7125 without the watch, 5.695 without the photograph, 5.8175 without the bill, 5.65 without the coach and 5.6575 without the lesson.
+
+## July
+- The break lasts fifteen weeks. `rules/tours.js` handles it. Home exercises halve the extra risk on the first lasting injury. The six bills are in `rules/debts.js` and the six endings in `HOME3`. A loss still takes precedence.
+- `rules/summer.js` and `story/summer.js` have thirteen road stories. Five depend on the year so far. Keep the tag result, the turn, the card given to Colt and the count of nights before July.
+- `rules/apollo.js` handles both corners. Two promises at most. A helper who comes earns a favour or clears one. A refusal to settle earns a receipt. A missing helper earns nothing. The others can ask each other or ask you.
+- A bout marked `contract` can’t be bought. Apollo takes the booking at Halloway. `leave()` clears his business and takes him out of `S.people`. His score and aim stay in `S.departed`. Use `scores(S)` for the race and `seats(S)` for tonight’s card. The paper still has his name.
+- If he hands back the belt, `S.returned` records the date. The next card gives the vacant belt to the first two in line to settle, ahead of a quarrel. That’s the Lakes on 23 November.
+- `rules/state.js` counts matches started hurt in `worked`. Once is a warning. Twice puts the part in `lasting`. Healing clears the warning. One lasting injury can heal at home before November. `STRAIN` in `seats/temper.js` says what the others’ usual finishes cost them.
 
 ## Adding to the matches
 What the others do in the middle of a match is in `rules/moments.js` (numbers) and `story/moments.js` (words), in the same order. A test checks that they match. More of those is the cheapest way to make matches less alike.
 
-What gets said is in `story/ring.js`. `told()` counts how often each kind of thing has happened this year, and the lists are read in order, so nothing comes back until the whole list has been used. Add to any list. Over two tours, about 1 line in 100 has been read before (it was 1 in 5 when they were picked at random).
+What gets said is in `story/ring.js`. `told()` counts how often each kind of thing has happened this year, and the lists are read in order, so nothing comes back until the whole list has been used. Add to any list.
 
 The second half starts with something in front of you, and one move that's only there because of it: `rules/openings.js` (numbers) and `story/openings.js` (words). Moves that everybody knows are only offered once a match. A test checks all of this.
 
 ## New pictures
 Put the file in `art/places`, `art/faces` or `art/items`. A place, or somebody’s second and third face, also needs adding to the list in `screens/art.js`. Clips go in `art/clips`, and are listed in `screens/film.js`. Sixteen of the places have a spring version, saved as `<name>-spring.jpg` and listed in `SPRING` in `screens/art.js`. The night drive has its own rain in spring, and every third time one flash of lightning.
 
+### Places for a summer picture
+July uses the spring versions and the calm night rain. No new pictures. Start with the market floor at Port Calder, the ring at Dry Fork and the boats under the ballroom. The fair and the holiday camp still borrow other places.
+
+- Halls — `hall-harbour`, `hall-barn`, `hall-ballroom`, `hall-armoury`, `hall-gym`, `hall-big`.
+- The road — `driveday`, `drive`, `carnight`, `breakdown`, `roadblock`, `truck`.
+- In town — `town`, `diner`, `alley`, `stagedoor`.
+
 ## Sound on an iPhone
 Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
 
-## Another tour
-Add its shows to `SHOWS` in `rules/table.js`, whoever joins to `JOINS` in `rules/tours.js`, and its words: `ON` and `OFF.t` in `story/end.js`, its towns in `story/start.js`, and its bills in `DEBTS` in `rules/debts.js`. The lists of numbers in `T` that go up through the year already have four entries. Go by `seats(S)` and `npcs(S)`, never by `SEATS`, because people join.
+### Places for an autumn picture
+November borrows the spring places. December borrows winter. No new pictures. Start with the microphone at Dry Fork, the frosted windscreen on the road, the armoury with three in the ring, and the Halloway clock and the closed piano.
 
 ## Friends, later
-The same acts on the same number always give the same year, and there’s a test for that, so a friend’s phone could check it. `rules/tours.js` and `rules/approach.js` take any seat. The rest of `rules/` still says `'you'` about 280 times. A test counts them, file by file, and fails if there are ever more: new rules take a seat’s id. When a file’s count comes down, lower its number in the test. Two people in a match will both have to seal their choices beforehand.
+The same acts on the same number always give the same year, and there’s a test for that, so a friend’s phone could check it. `rules/tours.js` and `rules/approach.js` take any seat. The rest of `rules/` still says `'you'` in several places. A test counts them, file by file, and fails if there are ever more: new rules take a seat’s id. When a file’s count comes down, lower its number in the test. Two people in a match will both have to seal their choices beforehand.
 
 ## The last nights, and the battle royal
-The royal is `rules/royal.js`, `story/royal.js` and `screens/royal.js`; the numbers are `ROYAL` in `rules/table.js`. Any show with `royal: true` has one. Over 150 springs each, somebody going for the belt who takes every chance wins about half of them (they’re often who the booker wants), somebody muddling through about one in five, and somebody who goes when they’re told hardly ever. Hiding all the way and then holding on was the best way to win until it was made harder at the end.
+The royal is `rules/royal.js`, `story/royal.js` and `screens/royal.js`; the numbers are `ROYAL` in `rules/table.js`. Any show with `royal: true` has one. On starts 1–400 the spring royal went to the climber 129 times, casual 84 and idle 29.
 
-`rules/special.js` has what's different about the cage and the collars; the numbers are `CAGE` and `COLLAR` in `rules/table.js`, and the endings are in `rules/endings.js`. Over 300 winters, somebody who climbs whenever it looks better than a real fight does about as well as somebody who never climbs, so it's a choice and not the answer. Pulling the chain wins 6% to 11% more spring main events, and the crowd likes it less.
+`rules/special.js` handles the cage and collars. The numbers are in `CAGE` and `COLLAR` in `rules/table.js`, with endings in `rules/endings.js`. For a climber on the same 400 starts, allowing a climb won 112/148 winter title matches on the last night, staying down 111/148. Pulling the chain in spring won 142/197 on the last night against 127/197 without it.
 
 ## The count
-`screens/count.js` plays the end of a match a bit at a time. It goes by the words: any `One.`, `Two.` or `Three.` in a line gets shouted and waited for, and what follows `Two.` without a `Three.` is a kick-out. So a line with a three in it needs all of them, and there's a test. If two outcomes could follow the same choice, start them with the same words, or it's given away. The wait after two is random, and never goes by what's coming. What happens is `fightIt` in `rules/last.js`, with the numbers in `COUNT`.
+`screens/count.js` reads one beat at a time. Put One, Two and Three in order, each with a full stop. Dot’s question gets the same pause as Two. A tap hurries either. Give both answers the same lead. Keep the names, the cover and everything else on the page the same until the answer arrives. Only the screen decides how long to wait.
 
 ## Nights when your match isn't like the others
-`mine` on a show in `SHOWS` says what your own match is that night: `jacks` (`rules/jacks.js`), `tag` (`rules/tag.js`) or `rope` (`rules/rope.js`). Put it on any show. The words are all in `story/kinds.js`, and the extra bits of screen in `screens/kinds.js`. `rules/match.js` hands over to them where a match would be different, and `rules/last.js` is what happens at the end of any match.
+`mine` on a show in `SHOWS` says what your own match is that night: `jacks` (`rules/jacks.js`), `tag` (`rules/tag.js`) `rope` (`rules/rope.js`) or `anywhere` (`rules/falls.js`). Put it on any show. The words are all in `story/kinds.js`, and the extra bits of screen in `screens/kinds.js`. `rules/match.js` hands over to them where a match would be different, and `rules/last.js` is what happens at the end of any match.
 
 In a tag match, the two others come from the nearest match on the card. That match is still on it, but it's marked `done` when yours is over, and its result has `tagged`, so that nobody's told about it twice.
 
 The belt's never on the line in a tag match, so on tag night (`tagNight` in `rules/booker.js`) the main event has `title: false`, and nobody's shot, promise or battle royal win gets used up. Whoever pins the champion gets `marks.pinned`, which is worth `T.pinned` in the line. `rules/mend.js` puts right a year that was saved under an older rule. `billing()` in `story/kinds.js` is what the poster calls a match.
 
-Over 150 half-years each, somebody going for the belt has about 5.4 nights however they go about any of the three, and it was 5.3 before there were any. Picking the partner who doesn't like you means that they take the win off you on about one night in eight.
+Using `play` for 12 shows, 400 climbers averaged 3.115 nights with the belt. Going outside for noise among the lumberjacks gave 3.0075, taking the less trusted tag partner 3.0425 and always hauling on the rope 2.995. The less trusted partner took the pin for themselves 21 times in 396 tag matches, against three with the usual choice.
 
-## Next
-1. Six shows with “Tell him about somebody” want playing by a person. Did they care about a match that they weren’t in?
-2. Triple threats are for autumn, once, as something the booker’s made up.
-3. The four fixes and summer, in `spec/2-next.md`. Then autumn and the end of the year.
-4. Friends.
+Either partner can save a pin at two. A tag back comes before the next move. In a bull rope match nobody’s thrown out and a broken run clears both counts. In a singles title match Dot can stop the champion. The challenger takes the belt and the old champion gets a return match.
+
+At Port Calder in July, Teddy follows you to one of three places and counts there. At Halloway, `falls: true` is for the main event alone. Norris counts pins only, with a minute between falls. `rules/falls.js` records each pin. The first two choices go through the same count as the finish. Only the deciding fall settles the match.
+
+## November and December
+
+- Seventeen weeks off. A visit home clears the first lasting injury. School teaches the Hammerlock. Nobody joins. The thirteen stories in `rules/autumn.js` include seven that need something from earlier in the year. Keep their names distinct from earlier stories. Two keys the same can change the order of an earlier draw.
+- The poster gives priority to warnings, tonight’s rules and bills. At most four notes stay on the poster. The Board has the rest.
+- At Dry Fork the two holds trade Body for Over. Dot takes the microphone down. A refusal by the booked loser gives the winner a second choice. Keep the answer in the log for later.
+- At Port Calder the referee wrestles earlier. If it’s you, `shirt` comes after your match. A refusal puts another wrestler in the shirt. Resolve any promises once. The guest can change the fall in `settleBout`. Keep `changedBy` on the result so the booker and the scout blame the right person.
+- After Port Calder the booker announces the midnight booking. Reserve the third wrestler before pairing off the rest. A promised shot stands. The doctor can still rule somebody out.
+- At Kettle Point the third name is `b.third`. The booking still has a winner and a loser. The result says who was actually pinned. A cover and the count are separate entries. Norris gets to two before anybody knows if a hand is coming. An unpinned champion gets a claim in the log and a return match counts in the line.
+- A qualifier sets `S.finalist` ahead of quarrels and the usual order. The thirty days before Halloway give everybody 24 Body. No extra nights.
+- At Halloway the belt can go on a count out or disqualification. The holder at midnight wins a tie for most nights. Failing that, the last holder among those tied wins. `scores(S)` includes Apollo.
+- Three ticks qualify for a contract. Four beat three. The player gets a tie. The scout looks for 78 Over, five stars while he was there, keeping the booking from show 19 and passing the medical. Read the results, including old ones.
+- The four grades take the full year’s winner and the aim chosen for autumn. The last pages only give dates and names the save can prove. Older lies have no subject in the log. Later ones do. The answers to the contract don’t change anybody’s nights.
+
+## Saves and checks
+`VERSION` stays at 1. Keep `receipts-belt-1` and `receipts-belt-years`. The reader runs `rules/mend.js` before play. An old barn fight already under way finishes in the yard. An unstarted one gets Dot and the microphone. Leave a conversation in progress alone. The shirt can be offered at the bell.
+
+Use `6329497` for the patched chase saves. Extract package.json, rules, seats, story, tools and solo into a separate folder and pass the folder to `node tools/saves.js`. The old court experiments with crews predate the chase and are in the history. Crews were removed. On 1–400 the player lost 927/972 real cases as climber, 1,378/1,455 as casual and 131/158 as idle. Those include admissions and dismissals.

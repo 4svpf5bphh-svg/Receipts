@@ -1,7 +1,9 @@
 // The last page of the night: who you've got next, what's between you, and what it does to the year.
 // It never says what they mean to do about it, unless somebody in the car told you.
+import { HELP, pursuit } from './race.js';
+import { clinched, order } from '../rules/year.js';
 import { boutOf, met, place, reason, rival } from '../rules/booker.js';
-import { SHOWS, tourOf, YEAR } from '../rules/table.js';
+import { scores, SHOWS, tourOf, YEAR } from '../rules/table.js';
 import { cap, fill, N, num, obj, WHO } from './people.js';
 import { billing } from './kinds.js';
 import { TOWNS } from './start.js';
@@ -17,12 +19,14 @@ export function billed(S) {
   const b = boutOf(S, 'you');
   if (!b) return S.people.you.slept ? 'You shut your eyes for a minute.' : S.log.some((e) => e.k === 'cell' && e.show === S.show - 1) ? 'You won’t be there. You’ll be in a cell.' : 'You won’t be there.';
   const x = rival(b, 'you'), win = b.win === 'you', X = obj(x), how = billing(S, 'you')[1];
+  if (b.third) return `You, ${X} and ${obj(b.third)}. ${b.title ? 'For the belt.' : 'Winner gets the champion at Halloway.'} You’re booked to ${win ? 'win' : 'lose'}.`;
   if (b.vacant) return `The belt’s vacant. It’s you or ${X}${how}, and you’re booked to ${win ? 'win' : 'lose'}.`;
   if (b.title && S.champ === 'you') return `Your belt’s on the line, against ${X}${how}. You’re booked to ${win ? 'keep' : 'lose'} it.`;
   if (b.title) return `It’s you against ${X}, for the belt${how}. You’re booked to ${win ? 'win' : 'lose'}.`;
   return `${met(S, 'you', x, 2) ? 'It’s ' + X + ' again' : 'You’ve got ' + X}${how}. You’re booked to ${win ? 'win' : 'lose'}.`;
 }
 const RECEIPT = {
+  count: 'You were in the striped shirt. {He} hasn’t forgotten your count.', quit: 'You made {him} say “I quit”.',
   lie: 'You gave {him} your word, and you broke it. {He} hasn’t mentioned it.', shoot: 'The last time {he} was meant to beat you, you wouldn’t stay down. {He}’s watched it back in {his} head since.',
   dq: 'You got yourself thrown out to spite {him}. {He}’s asked for it to be done properly this time.', hurt: 'You hurt {him}. It’s still strapped up.',
   buried: 'Somebody has told {him} what you said to the booker.', favour: 'You owed {him} one, and you wouldn’t pay.', told: 'You told on {him}. {He} found out who it was.',
@@ -51,6 +55,8 @@ export function trouble(S) {
   if (owed) return f('{He} owes you ${n}.', { n: owed });
   if (S.favours.some((q) => q.from === x && q.to === 'you')) return f('{He} owes you one.');
   const last = S.results.findLast((q) => [q.a, q.b].includes('you') && [q.a, q.b].includes(x));
+  if (last?.third) return `${N(last.winner)} pinned ${obj(last.loser)} at Kettle Point.`;
+  if (last?.late) return f('You were late getting a shoulder up last time. {He} got the pin.');
   if (last?.shooter && !last.gave && !['climb', 'corner'].includes(last.how)) return f(last.winner === 'you' ? 'You beat {him} last time. It turned into a real fight.' : '{He} beat you last time. It turned into a real fight.');
   const n = S.like[x].you;
   if (n >= 3) return f(Object.keys(S.people).some((o) => o !== x && S.like[o].you > n) ? '{He} likes you. One of you still has to lie down.' : '{He}’s the best friend that you’ve got here.');
@@ -60,8 +66,9 @@ export function trouble(S) {
 }
 // Everybody's nights, most first, and what the next one could do.
 export function standings(S) {
-  const best = Object.keys(S.people).filter((x) => x !== 'you').sort((a, b) => S.people[b].nights - S.people[a].nights || (b === S.champ) - (a === S.champ))[0];
-  return { me: S.people.you.nights, best, top: S.people[best].nights };
+  const table = scores(S);
+  const best = Object.keys(table).filter((x) => x !== 'you').sort((a, b) => table[b].nights - table[a].nights || (b === S.champ) - (a === S.champ))[0];
+  return { me: table.you.nights, best, top: table[best].nights };
 }
 const nights = (n) => `${num(n)} night${n === 1 ? '' : 's'}`;
 export const tally = (S) => {
@@ -70,7 +77,13 @@ export const tally = (S) => {
 };
 // For the envelope, after every show. Nobody has to go and look at the board.
 export function raceSays(S) {
+  return [lead(S), pursuit(S, YEAR - S.show)].filter(Boolean).join(' ');
+}
+function lead(S) {
   const { me, best, top } = standings(S), gap = me - top, left = YEAR - S.show;
+  if (!left) return order(S)[0] === 'you' ? 'You’ve won the year.' : N(order(S)[0]) + ' has won the year.';
+  const safe = clinched(S, left);
+  if (safe) return safe === 'you' ? 'The year’s yours. Nobody can catch you. There’s still the belt at midnight, your aim and the man in the balcony.' : `${N(safe)} has won the year. Nobody can catch ${WHO[safe].him}.`;
   if (S.champ === 'you') return gap > 0 ? `You’re leading the year by ${nights(gap)}.` : gap === 0 ? 'You’re level. Keep the belt one more night, and you’re in front.' : `You’re ${nights(-gap)} behind. Keep the belt for ${num(1 - gap)} more, and you’re in front.`;
   if (gap > 0) return `You’re leading the year by ${nights(gap)}, and you haven’t got the belt.${S.champ === best ? ` ${cap(WHO[best].he)}’s got it, and ${WHO[best].he}’s catching you up.` : ''}`;
   if (gap === 0) return me ? `You’re level${S.champ === best ? `, and ${WHO[best].he}’s got the belt` : S.champ ? ', and somebody else has got the belt' : ', and the belt’s vacant'}.` : 'Nobody’s in front yet.';
@@ -101,15 +114,18 @@ const LINE = {
   pinned: 'You’re {n} in line for the belt. You pinned the champion, and that’s helped.',
   called: 'You’re {n} in line for the belt. Calling out the champion has helped.', asked: 'You’re {n} in line for the belt. The champion’s asked for you, and that’s helped.'
 };
-const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'];
+const PLACES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 export function lineSays(S) {
   const b = boutOf(S, 'you'), n = place(S, 'you');
   if (!b || b.title || n < 1) return '';
-  return (LINE[reason(S, 'you')] || (n < 4 ? 'You’re {n} in line for the belt. Win this, and you’ll be nearer.' : 'You’re {n} in line for the belt.')).replace('{n}', n === S.line.length ? 'last' : PLACES[n]);
+  const l = S.line[n - 1];
+  if (l.block) return 'You’re ' + (n === S.line.length ? 'last' : PLACES[n]) + ' in line. ' + HELP[l.block];
+  return (LINE[l.why?.[0] || reason(S, 'you')] || (n < 4 ? 'You’re {n} in line for the belt. Win this, and you’ll be nearer.' : 'You’re {n} in line for the belt.')).replace('{n}', n === S.line.length ? 'last' : PLACES[n]);
 }
 // Somebody wants a word when you get there. It says who, and it doesn't quite say why.
 const WORD = {
-  collect: '{X}’s been asking which car’s yours.', square: '{X} wants to do something for you. {He} hasn’t said what.', letme: '{X} wants a word before the bell. {He}’s been to the bank.', easy: '{X} wants a word before the bell. {He} hasn’t slept.',
+  shirt: 'The booker’s looking for somebody to referee the main event.',
+  second: '{X} wants a second against Apollo.', collect: '{X}’s been asking which car’s yours.', square: '{X} wants to do something for you. {He} hasn’t said what.', letme: '{X} wants a word before the bell. {He}’s been to the bank.', easy: '{X} wants a word before the bell. {He} hasn’t slept.',
   lastnight: '{X} wants a word before the bell. {He}’s still got the belt on.', warning: '{X} wants a word before the bell. {He} isn’t smiling.', told: '{X} has heard something. It’s about you.',
   dueloss: '{X} says that it’s about that favour.', duecash: '{X} says that it’s about that favour.', dueword: '{X} says that it’s about that favour.', loan: '{X}’s been asking if you’ve been paid yet.',
   hush: '{X} wants a word before the bell. {He}’d like you to know that {he} hears very well.', plot: '{X} wants a word when you get there. You’re not to bring anybody.', nephew: 'The booker wants to talk to you about his nephew.', meet: 'There’s somebody new, waiting at the stage door.', card: 'Norris has got some post for you.',

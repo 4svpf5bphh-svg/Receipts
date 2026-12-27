@@ -2,7 +2,7 @@
 // It's still your match against whoever you were booked with. But somebody else can win it, or lose it.
 // The champion can be in one, and the belt's never on the line. Pin the champion, and you're nearer a shot at it.
 import { chance, clamp } from './dice.js';
-import { accuse, change, fond, grudge, oweFavour, warm } from './state.js';
+import { accuse, change, fond, grudge, oweFavour, warm, wrestleHurt } from './state.js';
 import { TAG } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { boutOf } from './booker.js';
@@ -23,6 +23,7 @@ export function pair(S, id) {
 export function pickMate(S, k, id) {
   const m = S.match;
   if (!m.four.includes(k)) throw new Error('Not one of those two');
+  for (const who of m.four) wrestleHurt(S, who);
   m.mate = k;
   m.foe = m.four.find((o) => o !== k);
   m.meter += (TEMPER[m.mate].work + TEMPER[m.foe].work) * 0.1;
@@ -46,6 +47,7 @@ export function corner(S, k, id) {
   if (k === 'hold') change(S, id, 'body', TAG.hold);
   if (k === 'fight') change(S, good ? m.x : id, 'body', -6);
   if (k === 'tag' && good) {
+    add(S, 'backin', { about: m.mate });
     change(S, id, 'body', TAG.rest);
     change(S, m.x, 'body', -6);
   } else if (k === 'tag') {
@@ -97,7 +99,7 @@ export function walkOut(S, id) {
 export function square(S, r) {
   const m = S.match, c = S.card.bouts.find((b) => b.a !== r.a && [b.a, b.b].includes(m.mate)), mine = r.winner !== m.x;
   c.done = 1;
-  const last = r.how === 'tag' ? { by: r.by, on: r.on } : { by: r.winner, on: r.loser };
+  const last = ['stop', 'dq'].includes(r.how) ? {} : r.how === 'tag' ? { by: r.by, on: r.on } : { by: r.winner, on: r.loser };
   Object.assign(r, { mate: m.mate, foe: m.foe });
   settleBout(S, c, { winner: mine ? m.mate : m.foe, how: 'tag', stars: r.stars, ...last, tagged: 1 });
 }

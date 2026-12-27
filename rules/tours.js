@@ -1,14 +1,15 @@
-// The gap between one tour and the next: who joins, what heals, what doesn't, and what somebody does with seven weeks off.
+// The gap between one tour and the next: who joins, what heals, what doesn't, and what somebody does with the time off.
 // Everything in here takes a seat, and never asks if there's a person in it.
 import { chance, clamp, pick, roll, shuffle } from './dice.js';
 import { deal } from './agendas.js';
-import { npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
+import { split } from './car.js';
+import { partner, npcs, seats, SHOWS, T, TOUR, tourOf } from './table.js';
 import { change, grudge, log, warm } from './state.js';
-import { lost } from './debts.js';
+import { has, lost } from './debts.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 
 // Who turns up at the start of which tour.
-const JOINS = { 2: ['matron'] };
+const JOINS = { 2: ['matron'], 3: ['apollo'] };
 const TURNERS = ['silk', 'colt', 'presidente', 'rev', 'dutch'];
 export const REST = {
   home: { burn: -28, cash: -12, over: -2 },
@@ -16,7 +17,7 @@ export const REST = {
   school: { cash: -20, move: 'hook' },
   adverts: { over: 8, cash: 12, word: -5 }
 };
-// What seven weeks of it would do to somebody, before they choose.
+// What a break would do to somebody, before they choose.
 export function restPreview(S, id, k) {
   const copy = structuredClone(S);
   rest(copy, id, k);
@@ -39,12 +40,14 @@ export function join(S, id) {
 export function nextTour(S) {
   S.show++;
   for (const id of JOINS[tourOf(S.show)] || []) join(S, id);
-  Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1, run: 0 });
+  if (S.people.apollo) S.people.apollo.loan = S.show + 2;
+  Object.assign(S, { promises: [], charges: [], plans: {}, feud: null, called: null, heard: null, lost: null, vows: [], heardFrom: null, tip: null, nod: null, bribe: null, match: null, night: null, court: null, card: null, asks: null, said: null, delta: null, lastCourt: S.show - 1 });
   for (const id of seats(S)) {
     const p = S.people[id];
-    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
+    if (!p.lasting?.[p.report]) delete p.report;
+    Object.assign(p, { before: p.nights, body: 94, burn: Math.round(p.burn * 0.45), hurt: {}, worked: {}, used: {}, marks: p.marks.said ? { said: p.marks.said } : {}, out: p.away === 'knees' ? 1 : 0, crew: 0, hung: 0, pilled: 0, slept: 0, turned: 0, turnAsked: 0, turning: null, pills: Math.max(0, p.pills - 1) });
   }
-  // Seven weeks is a long time. Everybody goes back towards the middle, and the ones with a name go back towards the name.
+  // Everybody goes back towards the middle, and the ones with a name go back towards the name.
   for (const id of seats(S).filter((x) => !TEMPER[x])) for (const [k, [to, by]] of Object.entries(T.fade)) S.people[id][k] = Math.round(S.people[id][k] + (to - S.people[id][k]) * by);
   for (const id of npcs(S)) {
     const p = S.people[id], t = TEMPER[id];
@@ -55,16 +58,29 @@ export function nextTour(S) {
     p.agenda = deal(S, id, pick(S, t.agendas));
   }
 }
+export const breakChoice = (S, id, k) => k === 'school' ? {
+  ...REST.school, move: tourOf(S.show) === 4 ? 'hammerlock' : 'hook', cash: has(S, id, 'business') ? 0 : REST.school.cash
+} : REST[k];
 export function rest(S, id, k) {
-  const r = REST[k], p = S.people[id];
+  const r = breakChoice(S, id, k), p = S.people[id];
   if (!r) throw new Error('No such rest: ' + k);
   for (const s of ['over', 'word', 'body', 'burn', 'cash']) if (r[s]) change(S, id, s, r[s]);
   if (r.move && !p.moves.includes(r.move)) p.moves.push(r.move);
+  if (k === 'home' && tourOf(S.show) === 3 && p.lasting) {
+    // The joint still hurts. The exercises stop it giving way quite so often.
+    p.treated = Object.keys(p.lasting)[0];
+  }
+  if (k === 'home' && tourOf(S.show) === 4 && p.lasting) {
+    const part = Object.keys(p.lasting)[0];
+    delete p.lasting[part];
+    if (p.report === part) delete p.report;
+    if (p.treated === part) delete p.treated;
+  }
   p.rested = k;
 }
 // Not if you can't afford it, or you've done it, or there's nobody there any more.
 export const restGone = (S, id, k) => (k === 'home' && lost(S, id, 'family')) || (k === 'school' && lost(S, id, 'business'));
-export const restOff = (S, id, k) => restGone(S, id, k) || (REST[k].cash < 0 && S.people[id].cash < -REST[k].cash) || (!!REST[k].move && S.people[id].moves.includes(REST[k].move));
+export const restOff = (S, id, k) => restGone(S, id, k) || (S.people[id].cash < -breakChoice(S, id, k).cash) || (!!breakChoice(S, id, k).move && S.people[id].moves.includes(breakChoice(S, id, k).move));
 // Two reasons to come back, and neither of them's the one that you had before.
 export function aims(S, id) {
   const old = S.people[id].agenda?.k;
@@ -72,9 +88,8 @@ export function aims(S, id) {
 }
 
 // What a town remembers about somebody: the last thing that they did there, and how much it helps.
-export function memory(S, id) {
-  const town = SHOWS[S.show - 1].town;
-  const r = S.results.filter((q) => q.show < S.show && SHOWS[q.show - 1].town === town && [q.a, q.b].includes(id)).at(-1);
+export function memory(S, id, town = SHOWS[S.show - 1].town) {
+  const r = S.results.findLast((q) => q.show < S.show && SHOWS[q.show - 1].town === town && [q.a, q.b, q.third].includes(id));
   if (!r) return null;
   const thrown = r.how === 'dq' && r.loser === id;
   const n = thrown ? (S.people[id].side === 'heel' ? 5 : -5) : clamp(Math.round((r.stars - 2.75) * 3), -5, 6);
@@ -85,6 +100,7 @@ export function memory(S, id) {
 export const closest = (S, id) => npcs(S).filter((x) => x !== id && S.people[x].side === S.people[id].side && !S.people[x].out).sort((a, b) => S.like[b][id] - S.like[a][id])[0];
 export function turnNow(S, id) {
   const p = S.people[id], x = p.turning;
+  if (partner(S) && partner(S,id)===x && [id,x].includes(partner(S))) split(S,id);
   p.turning = null;
   p.turned = S.show;
   p.side = p.side === 'heel' ? 'face' : 'heel';
@@ -100,7 +116,7 @@ export function turnNow(S, id) {
 // It isn't only you. Once in a tour, one of the others might do the same.
 export function somebodyTurns(S) {
   if (tourOf(S.show) < 2 || onTour(S) !== 4 || !chance(S, 0.6)) return;
-  const id = pick(S, TURNERS.filter((x) => S.people[x] && x !== S.champ && !S.people[x].out && !S.people[x].turning));
+  const id = pick(S, TURNERS.filter((x) => S.people[x] && x !== S.champ && x !== partner(S) && !S.people[x].out && !S.people[x].turning));
   if (id) S.people[id].turning = closest(S, id);
 }
 // Has the man in the balcony seen enough to want a word?

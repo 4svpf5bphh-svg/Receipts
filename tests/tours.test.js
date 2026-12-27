@@ -15,14 +15,22 @@ import { LATER } from '../rules/back.js';
 import { aims, closest, rest, turnNow } from '../rules/tours.js';
 import { MOMENTS } from '../rules/moments.js';
 import { twoAgendas } from '../rules/state.js';
-import { seats, npcs, SHOWS, T } from '../rules/table.js';
+import { scores, seats, npcs, SHOWS, T } from '../rules/table.js';
 
 for (const kind of Object.keys(KINDS)) {
   test(`${kind}: forty years, as far as they go, finish, and the numbers stay sensible`, () => {
     for (let seed = 1; seed <= 40; seed++) {
-      const S = play(seed, kind, { each: check, shows: SHOWS.length });
+      const held = {};
+      const S = play(seed, kind, { each(q) {
+        check(q);
+        if (q.stage === 'after' && q.champ) held[q.champ] = (held[q.champ] || 0) + 1;
+      }, shows: SHOWS.length });
       assert.equal(S.show, SHOWS.length);
-      const nights = seats(S).reduce((n, x) => n + S.people[x].nights, 0);
+      // A visitor leaves with every night still on the board.
+      const table = scores(S);
+      for (const id of new Set([...Object.keys(held), ...Object.keys(table)]))
+        assert.equal(table[id].nights, held[id] || 0, id);
+      const nights = Object.values(table).reduce((n, p) => n + p.nights, 0);
       assert.ok(nights <= SHOWS.length && nights >= SHOWS.length - 3, 'somebody is champion nearly every night: ' + nights);
     }
   });
@@ -35,7 +43,7 @@ function check(S) {
   }
   for (const x of SEATS) assert.ok(S.people[x].cash >= 0 && Number.isInteger(S.people[x].cash));
   if (!S.card) return;
-  const ids = S.card.bouts.flatMap((b) => [b.a, b.b]);
+  const ids = S.card.bouts.flatMap((b) => b.third ? [b.a, b.b, b.third] : [b.a, b.b]);
   assert.equal(new Set(ids).size, ids.length, 'nobody wrestles twice');
   for (const b of S.card.bouts) assert.ok([b.a, b.b].includes(b.win) && b.win !== b.lose);
 }
@@ -72,7 +80,7 @@ test('a champion who can’t wrestle loses the belt', () => {
   assert.ok(npcs(S).includes(S.champ) || S.champ === null);
 });
 test('trying is worth it: somebody going for the belt gets it far more often than somebody who isn’t', () => {
-  const share = (k) => Array.from({ length: 60 }, (_, i) => play(i + 1, k)).filter((S) => S.people.you.nights).length / 60;
+  const share = (k) => Array.from({ length: 400 }, (_, i) => play(i + 1, k)).filter((S) => S.people.you.nights).length / 400;
   const climb = share('climber'), idle = share('idle');
   assert.ok(climb > 0.55 && climb < 0.92, 'climber ' + climb);
   assert.ok(idle < 0.12, 'idle ' + idle);
@@ -227,7 +235,7 @@ test('a belt that’s vacant is only vacant until somebody wins it, and a champi
 });
 // Friends will sit in these seats one day. Every one of these is a place that would have to change first, so there can be fewer, and never more.
 test('the rules don’t lean on there being one player any more than they did', () => {
-  const most = { 'agendas.js': 1, 'approach.js': 0, 'backstage.js': 47, 'booker.js': 6, 'court.js': 33, 'endings.js': 6, 'flow.js': 13, 'match.js': 16, 'night.js': 34, 'result.js': 2, 'scenes.js': 0, 'spring.js': 1, 'state.js': 9, 'table.js': 2, 'talk.js': 85, 'tours.js': 0 };
+  const most = { 'agendas.js': 1, 'approach.js': 0, 'backstage.js': 46, 'booker.js': 5, 'court.js': 33, 'endings.js': 6, 'flow.js': 0, 'match.js': 15, 'night.js': 34, 'result.js': 1, 'scenes.js': 0, 'spring.js': 1, 'state.js': 8, 'table.js': 2, 'talk.js': 85, 'tours.js': 0 };
   for (const f of readdirSync('rules')) {
     const n = (readFileSync('rules/' + f, 'utf8').match(/'you'/g) || []).length;
     assert.ok(n <= (most[f] || 0), `rules/${f} says 'you' ${n} times, and it’s allowed ${most[f] || 0}. Take a seat’s id instead.`);

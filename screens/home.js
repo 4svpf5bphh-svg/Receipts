@@ -1,7 +1,7 @@
 // Between tours: seven weeks, one thing to do with them, and a new reason to come back.
-import { REST, restGone, restOff, restPreview } from '../rules/tours.js';
+import { breakChoice, REST, restGone, restOff, restPreview } from '../rules/tours.js';
 import { tourOf } from '../rules/table.js';
-import { OFF } from '../story/end.js';
+import { OFF, offWords } from '../story/end.js';
 import { goneFrom } from '../story/debts.js';
 import { letter, LETTER_MINE, LETTER_OWED } from '../story/back.js';
 import { fill, obj } from '../story/people.js';
@@ -29,13 +29,14 @@ stages.home = (S) => {
   const belt = S.champ === 'you' ? 'The belt’s in your kitchen. You’re the champion until somebody beats you.' : S.champ ? `The belt’s gone home with ${obj(S.champ)}.` : '';
   const list = Object.keys(REST).map((k) => {
     const off = restOff(S, 'you', k);
-    const cost = restGone(S, 'you', k) ? goneFrom(k) : off && REST[k].cash < 0 ? `It’s $${-REST[k].cash}, and you haven’t got it` : changes(S, k);
-    return row('k', OFF[k][0], `${OFF[k][1]}<strong>${cost}</strong>`, k, { off });
+    const free = k === 'school' && !breakChoice(S, 'you', k).cash;
+    const cost = restGone(S, 'you', k) ? goneFrom(k) : free ? 'No charge' : off && REST[k].cash < 0 && S.people.you.cash < -REST[k].cash ? `It’s $${-REST[k].cash}, and you haven’t got it` : changes(S, k);
+    return row('k', offWords(tourOf(S.show))[k][0], `${offWords(tourOf(S.show))[k][1]}<strong>${cost}</strong>`, k, { off });
   });
   draw(head('Between tours', `You’ve got $${S.people.you.cash}`) + `<h2>${t}</h2>` + ps([d, belt, post(S)], 'say') + `<div class="list">${list.join('')}</div>`, { k: (k) => did({ do: 'rest', k }) }, 'full');
 };
 stages.aim = (S) => {
   place('locker');
   const list = S.aims.map((a, i) => row('i', ...aim(a), i));
-  draw(`<p class="say">${OFF[S.people.you.rested][2]}</p><h2>What have you come back for?</h2><p class="dim">Keep one, for this tour. Nobody else knows. They’ve all got new ones as well.</p><div class="list">${list.join('')}</div>`, { i: (i) => did({ do: 'keep', i: +i }) }, 'full');
+  draw(`<p class="say">${offWords(tourOf(S.show))[S.people.you.rested][2]}</p><h2>What have you come back for?</h2><p class="dim">Keep one, for this tour. Nobody else knows. They’ve all got new ones as well.</p><div class="list">${list.join('')}</div>`, { i: (i) => did({ do: 'keep', i: +i }) }, 'full');
 };

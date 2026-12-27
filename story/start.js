@@ -11,10 +11,28 @@ export const TOWNS = {
   kettle: { n: 'Kettle Point', hall: 'The armoury', art: 'hall-armoury', line: ['Everybody has to sign in. Under Occupation, Colt has put “Yes”.', 'The echo comes back a second late. It sounds like a bigger crowd than it is.'], spring: ['The heating’s been turned off for spring. It isn’t spring in here.', 'They’ve painted the armoury. They’ve painted the windows as well.'] },
   halloway: { n: 'Halloway', hall: 'The Auditorium', art: 'hall-big', line: ['Two thousand seats, and somebody in all of them. The cage came on its own lorry.', 'Your name’s outside, in lights. One of the bulbs has gone, so it’s nearly your name.'], spring: ['Two thousand seats. There are two dog collars on a hook by the curtain, and eight feet of chain.', 'Your name’s outside, in lights. They’ve mended the bulb.'] }
 };
-export const lines = (town, tour) => (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
+const JULY = {
+  kettle: ['All the windows are open. The queue goes round the armoury twice.', 'They’ve taken the doors off to let the air in.'],
+  fork: ['The ring’s in the shade. The cheap seats are in the sun.', 'They’ve brought the seats over from the fair. Half of them still go round.'],
+  calder: ['Ice melts under the fish stalls. Watch your feet.', 'They’ve cleared a space for the ring. The scales are still up.'],
+  lakes: ['A boat ties up under the dance floor. Six more for the front.', 'There’s sand on the boards and a queue in bathing suits.'],
+  fallow: ['School’s out. The caretaker’s selling ice poles through the hatch.', 'The gym smells of hot varnish. The benches stick.'],
+  halloway: ['They sold the last seat on Tuesday. Today they sold it again.', 'The fans in the ceiling turn very slowly. The ones downstairs are stamping.']
+};
+const AUTUMN = {
+  lakes: ['The dance floor has a list to port. The band have put books under the piano.', 'The windows have steamed up. Someone’s written the prices backwards.'],
+  fork: ['They’ve put boards over the trough. The press sit there.', 'Mrs Pruitt has sold the loft as a balcony.'],
+  calder: ['The boats are in early. There’s a queue in oilskins.', 'They’ve hung the coats where the nets go.'],
+  fallow: ['The caretaker has put the clock back in its wire cage.', 'The school has lent the booker a whistle. He likes it.'],
+  kettle: ['There’s salt on the steps and a drift against the fire door.', 'The sentry has changed twice since the queue started.'],
+  halloway: ['The band have got till midnight to learn one tune.', 'The clock over the exit is five minutes fast. The booker knows.']
+};
+export const lines = (town, tour) => tour === 4 ? AUTUMN[town] : tour === 3 ? JULY[town] : (tour === 2 ? TOWNS[town].spring : TOWNS[town].line);
 // What they remember about the last time that you were here.
 export function remembers({ r, n, thrown }) {
   const when = 'in ' + SHOWS[r.show - 1].date.split(' ').at(-1), x = obj(r.a === 'you' ? r.b : r.a);
+  if (r.where) return `They still point out the spot where you and ${x} finished ${when}. They’ll start ${n > 0 ? 'loud' : 'quiet'}.`;
+  if (r.pins) return `They remember every fall against ${x} ${when}. They’ll start ${n > 0 ? 'loud' : 'quiet'}.`;
   if (thrown) return n > 0 ? `They threw you out of here ${when}, and they’ve been looking forward to booing you. It’ll be loud.` : `They saw you thrown out ${when}, and they haven’t forgiven you. It’ll start quietly.`;
   if (n >= 3) return `They’re still talking about you and ${x} ${when}. It’ll be loud before you start.`;
   return n > 0 ? `They remember you and ${x} ${when}. It’ll help a bit.` : `They remember you and ${x} ${when}. Somebody’s brought a book. It’ll start quietly.`;
@@ -66,6 +84,6 @@ export const STATS = {
   office: ['Office', 'What the booker thinks of you. He chooses who gets a shot, and who’s meant to win.'],
   word: ['Word', 'What the boys think of you. It decides court, and who’ll do you a favour.'],
   body: ['Body', `What’s left of you. Under 22, nobody will let you in the ring, and a champion who misses a show loses the belt.`],
-  burn: ['Burnout', 'How tired of all this you are. Over 65, you get careless and people get hurt.'],
+  burn: ['Burnout', 'How tired of all this you are. Over 65, the hall starts five quieter. Moves are 40% riskier. You’re less sure on the microphone.'],
   cash: ['Money', 'Boots, beds, and the people you owe.']
 };

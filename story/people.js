@@ -9,6 +9,7 @@ export const WHO = {
   rev: { n: 'Rev', full: 'Rev', he: 'he', him: 'him', his: 'his' },
   dutch: { n: 'Dutch', full: 'Dutch', he: 'he', him: 'him', his: 'his' },
   chip: { n: 'Chip', full: 'Chip Mercer', he: 'he', him: 'him', his: 'his' },
+  apollo: { n: 'Apollo', full: 'Apollo Grant', he: 'he', him: 'him', his: 'his' },
   matron: { n: 'the Matron', full: 'The Matron', he: 'she', him: 'her', his: 'her' },
   you: { n: 'you', full: 'You', he: 'you', him: 'you', his: 'your' },
   office: { n: 'the booker', full: 'The booker', he: 'he', him: 'him', his: 'his' },
@@ -45,6 +46,7 @@ export const ABOUT = {
   presidente: { gimmick: 'El Presidente', line: 'Elected by a landslide. Nobody knows who’s under the mask.', style: 'Everything starts with a wave to the crowd' },
   rev: { gimmick: 'He wears the collar', line: 'Never says which church. Runs wrestlers’ court, because nobody argues with him.', style: 'Gentle, and very hard to move' },
   dutch: { gimmick: 'He laughs all the way to the ring', line: 'Nobody has told him why. If your boots are nailed down, it was him.', style: 'Heavy, cheerful and a second late' },
+  apollo: { gimmick: 'The man in the gold jacket', line: 'Fifty or thereabouts. He knows your mother’s name. He hasn’t lain down for anybody in nine years.', style: 'He’ll give you every inch of the ring except the last one' },
   matron: { gimmick: 'She was a ward sister, and still is', line: 'Twenty-two years of nights. She’ll have you in bed by ten, one way or the other.', style: 'Firm, clean, and always just about to hurt' },
   chip: { gimmick: '“The Future” Chip Mercer', line: 'The promoter’s nephew. He’s been wrestling for eleven weeks, and it shows.', style: 'Can’t, and doesn’t know. People get hurt' }
 };
@@ -53,3 +55,4 @@ export const REFS = {
   teddy: { line: 'Teddy Pike counts tonight. He likes a drink.', eye: 'He misses nearly everything. Somebody could buy him.' },
   dot: { line: 'Dot Finch counts tonight. She’ll stop it if you’re hurt.', eye: 'She lets most things go, but not an injury.' }
 };
+export const look = (S, x) => (S.like[x]?.you >= 1 ? 'friendly' : S.like[x]?.you <= -1 ? 'guarded' : '');

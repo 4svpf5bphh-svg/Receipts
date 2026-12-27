@@ -1,7 +1,8 @@
 // Everything before the bell that isn't talking to a wrestler: the booker, the microphone, the referee, the cupboard and the fire door.
-import { chance, clamp, roll } from './dice.js';
+import { chanceOfFinish } from './dirt.js';
+import { chance, roll } from './dice.js';
 import { MOVES } from './moves.js';
-import { T } from './table.js';
+import { PLAYER, T, TOUR } from './table.js';
 import { GOODS, stock } from './shop.js';
 import { take } from './lots.js';
 import { accuse, change, even, log, me, settled, warm } from './state.js';
@@ -14,8 +15,8 @@ export function bookerOffers(S) {
   const p = me(S), b = boutOf(S, 'you'), did = S.did || {};
   const list = [];
   if (S.champ !== 'you') list.push({ k: 'belt', n: place(S, 'you'), off: !!did.belt, hot: !did.belt && place(S, 'you') <= 3 ? 1 : 0 });
-  if (b.lose === 'you' && !settled(S, b)) {
-    if (p.items.watch) list.push({ k: 'watch', hot: 1 });
+  if (!b.road && !b.contract && b.lose === 'you' && !settled(S, b)) {
+    if (p.items.watch) list.push({ k: 'watch', hot: 1, p: chanceOfFinish(S, b, PLAYER, true) });
     else if (!b.asked) list.push({ k: 'finish', odds: finishOdds(S, b), hot: b.title ? 1 : 0 });
   }
   if (p.items.cigars) list.push({ k: 'cigars', n: p.marks.smoked || 0, hot: p.marks.smoked ? 0 : 1 });
@@ -27,15 +28,13 @@ function finishOdds(S, b) {
   const p = finishChance(S, b);
   return p > 0.6 ? 'yes' : p > 0.35 ? 'maybe' : p > 0.15 ? 'doubt' : 'no';
 }
-function finishChance(S, b) {
-  const p = me(S), o = S.people[rival(b, 'you')];
-  return clamp(0.32 + (p.office - 45) / 70 + (p.over - o.over) / 90 - (b.title ? 0.22 : 0) - (p.marks.given || 0) * 0.3, 0.03, 0.85);
-}
+const finishChance = (S, b) => chanceOfFinish(S, b, PLAYER);
 export function booker(S, k) {
   const p = me(S), b = boutOf(S, 'you');
   if (bookerOffers(S).find((o) => o.k === k)?.off) throw new Error('He’s heard that once tonight');
   (S.did ??= {})[k] = 1;
   if (k === 'belt') {
+    p.marks.lobby = S.show;
     const n = place(S, 'you');
     const need = n === 1 ? 'next' : p.over < 45 && p.over <= p.office ? 'crowd' : p.office < 50 ? 'trust' : 'wait';
     change(S, 'you', 'office', 2);
@@ -48,10 +47,10 @@ export function booker(S, k) {
   if (k === 'finish' || k === 'watch') {
     b.asked = 1;
     if (k === 'watch') take(p, 'watch');
-    if (k === 'watch' || chance(S, finishChance(S, b))) {
+    if (chance(S, chanceOfFinish(S, b, PLAYER, k === 'watch'))) {
       flip(b);
       S.promises = S.promises.filter((q) => q.show !== S.show || q.k === 'clean' || ![b.a, b.b].includes(q.by)); // it's all off
-      if (k === 'finish') p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
+      p.marks.given = (p.marks.given || 0) + 1; // he won't keep doing it
       // They had one plan, and now they've got to make another.
       const old = S.plans;
       plan(S);
@@ -123,10 +122,11 @@ export function mic(S, k) {
 export function callOut(S) {
   const m = me(S).marks;
   m.calls = (m.calls || 0) + 1;
-  S.called = { who: 'you', show: S.show, n: Math.round(T.callout / (0.5 + m.calls / 2)) };
+  S.called = { who: 'you', show: S.show, n: Math.round((S.show <= TOUR ? T.january : T.callout) / (0.5 + m.calls / 2)) };
 }
 export function referee(S) {
   const r = S.card.ref, p = me(S);
+  if (S.card.guest && boutOf(S, PLAYER)?.title) throw new Error('Wrong referee');
   if (r === 'teddy') {
     if (S.bribe && S.bribe !== 'you') return say(S, 'teddy', 'ref', 'taken');
     if (p.cash < 15) throw new Error('He’s dearer than that');
@@ -145,10 +145,9 @@ export function referee(S) {
 }
 export function buy(S, item) {
   const p = me(S), g = GOODS[item];
-  if (!g || p.cash < g.price || p.items[item] || p[item] || !stock(S).includes(item)) return false;
+  if (!g || item === 'strap' && p.strapped === S.show || p.cash < g.price || p.items[item] || item === 'dog' && p.dog || !stock(S).includes(item)) return false;
   change(S, 'you', 'cash', -g.price);
   if (item === 'strap') {
-    for (const k in p.hurt) p.hurt[k] = Math.max(0, p.hurt[k] - 1);
     change(S, 'you', 'body', 6);
     p.strapped = S.show;
   } else if (item === 'dog') p.dog = S.show;
@@ -162,6 +161,7 @@ export function pill(S) {
   const p = me(S);
   change(S, 'you', 'cash', -T.pill.cost);
   p.pilled = 1;
+  p.packet = S.show;
   p.pills++;
   change(S, 'you', 'body', Math.max(12, T.pill.lift - p.pills * 4));
   say(S, 'pills', 'pill', 'took', { n: p.pills });

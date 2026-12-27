@@ -72,6 +72,15 @@ export const bench = {
     broke: ['“That’s a good one,” says Dutch. It’s the first time that you’ve seen him not laugh.', 'Dutch has put your chair back in the cupboard.'],
     kept: ['“Well, I’ll be,” says Dutch. He looks behind you for the joke.', 'Dutch shakes your hand. There’s a biscuit in it.']
   },
+  apollo: {
+    hello: ['“How’s your mother?” He remembers her name.', 'Apollo’s mending the cuff of his jacket. He makes room on the bench.', '“I saved you a seat.” His bag’s on it. He puts it on his lap.', 'Apollo’s writing to a boy who missed the show. He asks you to sign.', '“You’ve got a minute?” He gives you ten.', 'Apollo looks up. There’s that enormous smile.', 'Apollo’s sewing a gold button on with black cotton.'],
+    yes: ['“I’d like that.”', '“Of course,” says Apollo.', '“That’s a deal.” He offers you his hand.', '“Glad you asked.”'],
+    no: ['“I can’t do that for you.”', '“No,” says Apollo. He stays to hear the rest.', '“I gave my word to somebody else.”', '“You’d be better off asking somebody else.”'],
+    quiet: ['“You’d have to ask them.”', '“That was told to me in private.”', '“I’d sooner hear how you’re getting on.”'],
+    lead: ['Listen', 'Just so you know', 'Mind how you go', 'I heard this myself', 'There’s something you should know'],
+    broke: ['“I was counting on you,” says Apollo.'],
+    kept: ['“I knew you’d come.” He shakes your hand.']
+  },
   matron: {
     hello: ['The Matron looks at your fingernails before she looks at you.', '“Sit,” says the Matron. The chair’s already behind you.', 'The Matron is making the bench up, with corners.', 'The Matron has opened a window. Nobody else has dared to shut it.', '“You’re late,” says the Matron. You hadn’t arranged anything.', 'The Matron’s writing on a chart. It has your name at the top. She turns it over.', 'The Matron is ironing her cap. It’s the only thing in the building without a crease in it.'],
     yes: ['“Very well,” says the Matron. She looks at her watch, and writes the time down.', '“I’ll do it properly, or I won’t do it.” She means that she’ll do it.', '“Yes. Now stand up straight.”', 'The Matron nods. You find that you’ve said thank you.'],

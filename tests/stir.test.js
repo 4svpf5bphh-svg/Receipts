@@ -19,7 +19,7 @@ const nights = (n, ok = () => true, kind = 'casual') => {
   return out;
 };
 const onTo = (S, stage) => {
-  for (let i = 0; i < 60 && S.stage !== stage; i++) act(S, S.said ? { do: 'ok' } : { town: { do: 'in' }, approach: S.asks && { do: 'reply', v: replies(S, S.asks).at(-1) }, back: { do: 'bell' }, doctor: { do: 'strap' }, after: { do: 'ok' }, eve: { do: 'ok' }, missed: { do: 'ok' }, match: next(S), court: next(S), bill: { do: 'pay', k: 'cannot' }, night: next(S) }[S.stage]);
+  for (let i = 0; i < 60 && S.stage !== stage; i++) act(S, S.said ? { do: 'ok' } : { receipt: { do: 'answer', k: S.returning?.where === 'chip' ? 'accident' : S.returning?.by === 'you' ? 'stiff' : 'take' }, town: { do: 'in' }, approach: S.asks && { do: 'reply', v: replies(S, S.asks).at(-1) }, back: { do: 'bell' }, doctor: { do: 'strap' }, after: { do: 'ok' }, eve: { do: 'ok' }, missed: { do: 'ok' }, match: next(S), court: next(S), bill: { do: 'pay', k: 'cannot' }, night: next(S) }[S.stage]);
   return S;
 };
 const next = (S) => {
@@ -58,7 +58,7 @@ test('the truth is easier to believe, and you can only tell it if you know it', 
 });
 test('when somebody settles it in the ring, they get them at the very next show, and you’re told how it went', () => {
   let met = 0, belts = 0, seen = 0;
-  for (const S of nights(80)) {
+  for (const S of nights(120)) {
     const x = npcs(S).filter((o) => TEMPER[o].way === 'ring' && !S.people[o].out && S.people[o].body > 60)[S.first % 3];
     if (!x) continue;
     act(S, { do: 'talk', who: x, k: 'tale' });
@@ -67,6 +67,11 @@ test('when somebody settles it in the ring, they get them at the very next show,
     const { a, b } = set, show = S.show;
     onTo(S, 'eve');
     if (!boutOf(S, a) || !boutOf(S, b) || S.eve.to === 'missed') continue;
+    const main = S.card.bouts.at(-1);
+    if ((main.enforcer || main.noDQ) && [main.a,main.b].some(id => [a,b].includes(id))) {
+      assert.ok([main.a,main.b].includes(S.champ));
+      continue;
+    }
     seen++;
     if (rival(boutOf(S, a), a) === b) met++;
     if (boutOf(S, a).title) belts++;

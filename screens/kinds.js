@@ -1,8 +1,10 @@
 // The parts of a match that only some matches have: who's in your corner, who's round the ring, and the rope.
+import { choices, routes } from '../rules/falls.js';
+import { fallLabel, routeLabel } from '../story/falls.js';
 import { floorPop, floors, outside } from '../rules/jacks.js';
 import { corners } from '../rules/tag.js';
 import { pulls } from '../rules/rope.js';
-import { ahead, cornerLabel, floorLabel, KIND, mateNote, outLabel, pullLabel } from '../story/kinds.js';
+import { cornerLabel, floorLabel, KIND, mateNote, outLabel, pullLabel } from '../story/kinds.js';
 import { SLOTTED } from '../story/match.js';
 import { cap, N, obj, WHO } from '../story/people.js';
 import { draw, head, mug, place, row } from './ui.js';
@@ -18,9 +20,11 @@ export function pick(S) {
 export const four = (S) => (S.match.mate ? `<div class="two small dim"><div>With ${obj(S.match.mate)}</div><div>With ${obj(S.match.foe)}</div></div>` : '');
 export function own(S, loud, inTen) {
   const m = S.match, odds = (o) => (o.p ? `${inTen(o.p)} that it works. ` : '');
+  if (m.phase === 'market') return list('Where to?', 'Noise', routes(S, 'you').map(o => row('m', ...routeLabel(o), o.k, { end: loud(o.pop) })));
+  if (m.phase === 'firstFall' || m.phase === 'secondFall') return list(m.pins.length ? 'Second fall' : 'First fall', '', choices(S, 'you').map(k => row('m', ...fallLabel(m, k), k)));
   if (m.phase === 'floor') return list('Which side?', 'Noise', floors(S, 'you').map((o) => row('m', ...floorLabel(o), o.k, { end: loud(floorPop(o)) })));
   if (m.phase === 'corner') return list('What do you do?', 'Noise', corners(S, 'you').map((o) => { const [t, s] = cornerLabel(S, o.k); return row('m', t, odds(o) + s, o.k, { end: loud(o.pop) }); }));
-  if (m.phase === 'rope') return list(m.go > 1 ? 'And the next one?' : 'The first corner', ahead(S), pulls(S, 'you').map((o) => { const [t, s] = pullLabel(S, o.k); return row('m', t, odds(o) + s, o.k, { end: loud(o.pop) }); }));
+  if (m.phase === 'rope') return list(m.go > 1 ? 'And the next one?' : 'The first corner', '', pulls(S, 'you').map((o) => { const [t, s] = pullLabel(S, o.k); return row('m', t, odds(o) + s, o.k, { end: loud(o.pop) }); }));
   return '';
 }
 export const outRow = (S, loud) => { const o = outside(S, 'you'); return row('m', ...outLabel(S, o), 'out', { hot: o.foes.length > 1, end: loud(o.pop) }); };

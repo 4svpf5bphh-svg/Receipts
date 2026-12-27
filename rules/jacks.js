@@ -20,7 +20,7 @@ export function land(S, k, id) {
   if (!f) throw new Error('No such side');
   for (const o of f.who) {
     change(S, id, 'body', f.owed.includes(o) ? -JACKS.owed : f.foes.includes(o) ? -JACKS.boot : f.pals.includes(o) ? JACKS.friend : 0);
-    even(S, o, id); // that was the receipt
+    if (!S.did.receipt && f.owed.includes(o)) { even(S, o, id); S.did.receipt = true; }
   }
   S.match.meter += floorPop(f) * known(S);
   const [x, l] = f.owed.length ? [f.owed[0], 'owed'] : f.foes.length ? [f.foes[0], 'boots'] : f.pals.length ? [f.pals[0], 'catch'] : [f.who[0], 'putback'];
@@ -35,7 +35,8 @@ export function outside(S, id) {
 export function putOut(S, id) {
   const m = S.match, o = outside(S, id);
   change(S, m.x, 'body', -JACKS.out - o.foes.length * JACKS.hit);
-  for (const f of o.foes) even(S, f, m.x);
+  const owed = o.foes.find(f => receipt(S, f, m.x));
+  if (owed && !S.did.receipt) { even(S, owed, m.x); S.did.receipt = true; }
   m.meter += o.pop * known(S);
   add(S, o.foes.length ? 'outto' : 'outno', { and: o.foes[0] || o.who[0] });
 }

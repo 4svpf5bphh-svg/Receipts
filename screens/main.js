@@ -1,3 +1,4 @@
+import './guest.js';
 // Turns the lights on.
 import './town.js';
 import './said.js';

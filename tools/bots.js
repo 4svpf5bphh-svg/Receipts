@@ -1,4 +1,10 @@
 // Players for testing with. Each one plays the winter, or as many shows as you ask for, the way that a certain sort of person would.
+import { carChoices } from '../rules/car.js';
+import { interested, price } from '../rules/dirt.js';
+import { boutOf } from '../rules/booker.js';
+import { holds } from '../rules/quit.js';
+import { fightOdds } from '../rules/endings.js';
+import { options } from '../rules/scrap.js';
 import { act, newGame, offers } from '../rules/flow.js';
 import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
 import { replies } from '../rules/approach.js';
@@ -17,6 +23,7 @@ import { ear, tellings } from '../rules/stir.js';
 import { TEMPER } from '../seats/temper.js';
 import { floorPop, floors } from '../rules/jacks.js';
 import { corners, trust } from '../rules/tag.js';
+import { choices, routes } from '../rules/falls.js';
 import { pulls } from '../rules/rope.js';
 import { royalChoices } from '../rules/royal.js';
 import { REST, restOff } from '../rules/tours.js';
@@ -31,7 +38,7 @@ function acts(S) {
     }
     for (const o of bookerOffers(S)) if (!o.off) list.push({ do: 'booker', k: o.k, o });
     for (const o of micOffers(S)) if (!o.off) list.push({ do: 'mic', k: o.k, o });
-    if (S.card.ref !== 'teddy' || p.cash >= 15) list.push({ do: 'ref' });
+    if ((!S.card.guest || ![S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you')) && (S.card.ref !== 'teddy' || p.cash >= 15)) list.push({ do: 'ref' });
   }
   return list;
 }
@@ -42,6 +49,7 @@ function climber(S, r) {
   return acts(S).map((a) => {
     let w = r() * 0.8;
     const od = a.o?.odds ? O[a.o.odds] : 2;
+    if (a.k === 'help') w += 8 + od;
     if (a.k === 'learn') w += od * 1.2;
     if (a.k === 'word') w += od;
     if (a.k === 'hang') w += 1.6;
@@ -84,7 +92,7 @@ export function play(seed, kind, more = {}) {
   const r = () => ((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   const K = KINDS[kind], random = kind === 'random';
   const burden = more.burden || ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
-  const S = newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
+  const S = more.resume || newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: twoAgendas(seed)[0] });
   const trail = [];
   let asked = 0;
   for (let i = 0; S.stage !== 'end' || S.show < (more.shows || 6); i++) {
@@ -99,6 +107,19 @@ export function play(seed, kind, more = {}) {
   return S;
   function answer(S) {
     const p = me(S);
+    if (S.stage === 'request') {
+      const q=S.request;
+      const k=q.to==='missed' ? 'visit' : ({pills:!boutOf(S,'you')?.title && !boutOf(S,'you')?.contract ? 'rewrite' : q.beat==='you' ? 'no':'change',ex:p.items.card?'card':'late',family:'late',business:'show',drink:'shift',parents:'drive'})[q.k];
+      return {do:'answer',k:more.refuse || kind==='idle' ? 'no' : k};
+    }
+    if (S.stage === 'car') {
+      const k = S.car === 'clue' ? 'ask' : S.car === 'agree' ? 'mine' : S.car === 'offer' ? more.partner && more.partner !== 'never' ? 'yes' : 'no'
+        : S.car === 'police' ? S.stopped.owner === 'you' ? 'watch' : 'quiet'
+        : S.car === 'box' && more.partner === 'turn' ? carChoices(S)[1] || 'onward' : 'onward';
+      return { do: 'drive', k };
+    }
+    if (S.stage === 'receipt') return { do: 'answer', k: S.returning.where === 'chip' ? 'owed' : S.returning.by === 'you' ? 'stiff' : 'take' };
+    if (S.stage === 'offer' && S.year.offer === 'you') return { do: 'sign' };
     if (S.said) return { do: 'ok' };
     if (S.stage === 'end') return { do: 'on' };
     if (S.stage === 'home') {
@@ -109,8 +130,9 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'doctor') return p.cash >= T.pill.cost && r() < 0.5 ? { do: 'pill' } : r() < 0.7 ? { do: 'strap' } : { do: 'out' };
     if (S.stage === 'missed') return { do: 'pass', k: random ? rnd(r, ['who', 'ring', 'rest']) : 'rest' };
     if (S.stage === 'funeral') return { do: random ? rnd(r, ['go', 'stay']) : S.champ === 'you' ? 'stay' : 'go' };
+    if (S.stage === 'shirt') return { do: 'count', k: random ? rnd(r, ['straight', 'fast', 'slow']) : 'straight' };
     if (S.stage === 'town') return { do: 'in' };
-    if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
+    if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : more.partner && S.asks.k.startsWith('turn') ? more.partner==='turn'?'yes':'no' : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
       if (!random && kind !== 'idle') {
         const extra = (more.buys || []).filter((it) => p.cash >= GOODS[it].price + 15 && !p.items[it] && !p[it]);
@@ -120,10 +142,10 @@ export function play(seed, kind, more = {}) {
         if (p.cash >= GOODS[it].price && !p.items[it] && !p[it]) return { do: 'buy', item: it };
       }
       // An envelope for Mrs Lamb, once a night. Everybody but the one who does nothing.
-      if (S.lot && S.champ !== 'you' && kind !== 'idle' && !more.skint && !(more.not || []).includes(S.lot.k) && asked !== S.show) {
+      if (S.lot && interested(S, 'you', S.lot.who) && kind !== 'idle' && !more.skint && !(more.not || []).includes(S.lot.k) && asked !== S.show) {
         asked = S.show;
         const due = S.bills.filter((b) => b.due <= S.show + 1).reduce((n, b) => n + b.n, 0), max = random ? most(S, 'you') : most(S, 'you') - due / 2 - 10;
-        const n = Math.min(Math.round(random ? S.lot.min + r() * 40 : LOTS[S.lot.k].worth * (more.keen || 1) * (0.85 + r() * 0.6)), Math.floor(max));
+        const n = Math.min(Math.round(random ? S.lot.min + r() * 40 : LOTS[S.lot.k].worth * price(S) * (more.keen || 1) * (0.85 + r() * 0.6)), Math.floor(max));
         if (n >= S.lot.min && (!random || r() < 0.6)) return { do: 'bid', n };
       }
       if (p.items.coach && !S.coach && (random ? r() < 0.2 : S.card.bouts.at(-1).a === 'you' || S.card.bouts.at(-1).b === 'you' || S.card.scout)) return { do: 'coach' };
@@ -137,6 +159,25 @@ export function play(seed, kind, more = {}) {
       if (m.phase === 'over') return { do: 'ok' };
       // Nights that aren't like the others. more.kinds says how to go about them.
       const how = more.kinds || {};
+      if (holds(S).length) {
+        const k = m.phase === 'ask' ? m.booked === 'win' ? 'ask' : !K.honest && m.title && fightOdds(S) > 0.4 ? 'force' : p.body > 65 ? 'silent' : 'say'
+          : m.phase === 'refused' ? K.honest ? 'stop' : 'hurt' : p.body > 70 ? 'endure' : 'turn';
+        return { do: 'round', k: random ? rnd(r, holds(S)) : k };
+      }
+      const opts = options(S);
+      if (opts.length) {
+        const k = m.phase === 'yard' ? (how.barn === 'in' || (!how.barn && (p.body < 55 || m.spent.length)) ? 'in' : opts[1].k)
+          : m.phase === 'rush' ? how.rush || 'save' : m.booked === 'win' || K.honest || opts[1].p < 0.4 ? 'booked' : opts[1].k;
+        return { do: 'round', k: random ? rnd(r, opts).k : k };
+      }
+      if (m.phase === 'market') {
+        const l = routes(S, 'you');
+        return { do: 'round', k: (random ? rnd(r, l) : l.sort((a, b) => b.pop + b.body + b.hit - a.pop - a.body - a.hit)[0]).k };
+      }
+      if (['firstFall', 'secondFall'].includes(m.phase)) {
+        const l = choices(S, 'you');
+        return { do: 'round', k: random ? rnd(r, l) : m.phase === 'firstFall' ? (p.body < 60 ? 'save' : 'press') : l[0] };
+      }
       if (m.phase === 'pick') return { do: 'round', k: random ? rnd(r, m.four) : m.four.slice().sort((a, b) => trust(S, b, 'you') - trust(S, a, 'you'))[how.foe ? 1 : 0] };
       if (m.phase === 'floor') return { do: 'round', k: (random ? rnd(r, floors(S, 'you')) : floors(S, 'you').sort((a, b) => (how.loud ? floorPop(b) - floorPop(a) : a.foes.length * 2 + a.owed.length - a.pals.length - b.foes.length * 2 - b.owed.length + b.pals.length))[0]).k };
       if (m.phase === 'corner') return { do: 'round', k: random ? rnd(r, corners(S, 'you')).k : how.corner || (trust(S, m.mate, 'you') > 0.55 ? 'tag' : 'fight') };
@@ -150,10 +191,16 @@ export function play(seed, kind, more = {}) {
         const chain = S.card.collar && m.title;
         if (random) return { do: 'round', k: rnd(r, [chain ? 'chain' : 'work', 'spot', 'trick']) };
         if (chain && (more.chain ?? (m.booked === 'lose' && K.shoots))) return { do: 'round', k: 'chain' };
-        return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, kit(S)[k]).pop * (1 - preview(S, kit(S)[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
+        const moves = kit(S);
+        return { do: 'round', k: ['work', 'spot', 'trick'].map((k) => [k, preview(S, moves[k]).pop * (1 - preview(S, moves[k]).risk * 1.8)]).sort((a, b) => b[1] - a[1])[0][0] };
       }
       const e = endings(S);
       if (random) return { do: 'last', k: rnd(r, e).k };
+      const call = S.request;
+      if (call?.due === S.show && call.answer === 'change') {
+        const k = call.beat === 'you' ? (m.phase === 'cover' ? 'give' : 'stay') : 'kick';
+        if (e.some(o => o.k === k)) return {do:'last', k};
+      }
       if (m.phase === 'cover') return { do: 'last', k: promised(S, 'you', m.x, 'lie') && e.some((o) => o.k === 'give') ? 'give' : 'cover' };
       if (m.phase === 'gift') return { do: 'last', k: 'take' };
       const kick = e.find((o) => o.k === 'kick');
@@ -161,9 +208,11 @@ export function play(seed, kind, more = {}) {
       if (!K.honest && !more.grounded && climb && climb.p > Math.max(0.4, kick.p - 0.1)) return { do: 'last', k: 'climb' };
       const hand = e.find((o) => o.k === 'hand');
       if (hand && how.end) return { do: 'last', k: how.end };
+      const chair = e.find(o => o.k === 'dq');
+      if (more.chair && chair && (chair.p || 1) >= 0.8 && !S.card.guest) return { do: 'last', k: 'dq' };
       if (!K.honest && hand && S.champ === 'you' && hand.p > (kick?.p || 0)) return { do: 'last', k: 'hand' };
       if (!kick) return { do: 'last', k: 'coins' };
-      if (!K.honest && m.title && kick.p > (K.shoots ? 0.3 : 0.4)) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
+      if (!K.honest && m.title && (m.hands?.length || kick.p > (K.shoots ? 0.3 : 0.4))) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
       if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
       return { do: 'last', k: 'stay' };
     }
@@ -182,7 +231,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'night') {
       const n = S.night;
       if (n.step === 'where') return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= T.cost[k] && !(p.dog && k === 'motel'))) : p.cash < 25 || p.dog || p.items.blanket ? (p.dog && p.burn > 60 && p.cash > 20 ? 'bar' : 'car') : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
-      if (n.step === 'ride') return { do: 'ride', who: random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
+      if (n.step === 'ride') return { do: 'ride', who: more.partner === 'neglect' && S.trips?.at(-1)?.x === n.rides[0] ? n.rides[1] || 'alone' : random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
       if (n.step === 'scene') return { do: 'scene', i: rnd(r, SCENES[n.scene].choices.map((_, i) => i).filter((i) => !road(S, SCENES[n.scene].choices[i]))) };
       return { do: 'ok' };
     }
