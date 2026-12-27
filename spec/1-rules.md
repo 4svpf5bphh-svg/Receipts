@@ -182,10 +182,12 @@ A babyface in a heel town wins them over at four stars or better. A heel in a ba
 Norris is honest and sees most things. Teddy misses nearly everything, and can be bought. Dot will stop a match if you’re hurt. If she stops the champion in a title match, the challenger gets the belt and the old champion gets a return match.
 
 ## At the end of the tour
-For each of the first three tours, a night with the belt and your secret aim make a major victory. The belt alone makes a victory. The aim alone makes a minor victory. Neither leaves you with no victory. Everybody else’s aim is shown.
+The end of winter and the end of summer say how the year stands and how far you’ve got with your aim. Nothing’s settled yet, and the others keep theirs to themselves.
+
+In June, a night with the belt since January and your secret aim make a major victory. The belt alone makes a victory. The aim alone makes a minor victory. Neither leaves you with no victory. Everybody else’s aim is shown.
 
 ## The year
-The race names the last three or fewer challengers and tells you as soon as nobody can catch the leader. At eight nights the record appears. Vic held it for twelve in 1969. Beat twelve to take it. At midnight you see the holder, then the whole table in order. The same four grades apply. Winning the year takes the place of a night with the belt. Your own aim is the one you picked for autumn.
+The race names the last three or fewer challengers and tells you as soon as nobody can catch the leader. At eight nights the record appears. Vic held it for twelve in 1969. Beat twelve to take it. At midnight you see the holder, then the whole table in order. The same four grades apply. Winning the year takes the place of a night with the belt. Your own aim is the one you picked in July.
 
 From show 19 your page shows the scout’s four tests.
 
@@ -198,7 +200,7 @@ Three ticks can get you the only contract. Somebody still here with more ticks g
 
 If nobody can catch the leader before Halloway, they’re in the main event if fit. A promised shot and the place won at Kettle Point come first. Taking a title finish against orders or using a chair in a title match from November costs the leader that privilege. They can still qualify in the usual way. Otherwise they go on just before the main event.
 
-Each of the 24 squares above the table shows who held the belt that night. Tap for the town and result. Home shows the aims recorded at each tour’s end. A loss stands, even if there’s nothing owing. Then come the year you had, everybody else’s aims and promises, and your January numbers beside the ones you finished with. The year remembers the miles you rode together and where the last lift ended or what your partner kept quiet. Copy this year includes the things you’ll remember.
+Each of the 24 squares above the table shows who held the belt that night. Tap for the town and result. Home shows both your aims. A loss stands, even if there’s nothing owing. Then come the year you had, everybody else’s aims and promises, and your January numbers beside the ones you finished with. The year remembers the miles you rode together and where the last lift ended or what your partner kept quiet. Copy this year includes the things you’ll remember.
 
 Past years are on the title page. The phone keeps the last thirty separately from the year you’re playing. Starting another leaves them alone. The book shows the record, ticks off aims from saved years and keeps your memories. Older years may have only the autumn aim.
 
@@ -206,7 +208,8 @@ Past years are on the title page. The phone keeps the last thirty separately fro
 - Seven weeks before spring, fifteen before summer and seventeen before autumn. Choose one thing to do. You can go home, work on the docks, go back to the ring school, or be in an advert. What each would do to you is on the button.
 - Before autumn you can stay home, work in the cold store, learn the Hammerlock at school or sell storm windows on the telly.
 - The belt, money, debts, favours, receipts, moves, friendships and nights all carry on. Fresh injuries heal. Going home before July gives you time for exercises that reduce the risk on one lasting injury. Over, Office and Word go halfway back to the middle, more or less.
-- Everybody gets a new aim. You choose from two, and neither is the one you’ve just had. After the winter, some of them ask for more.
+- An aim lasts from January to June, or from July to New Year. In the break before July everybody gets a new one. You choose from two, and neither is the one you’ve just had. The Matron and Apollo join in with what’s left of a half. Your own page says how far you’ve got.
+- What somebody tells you about an aim stays true until it changes.
 
 ## From spring
 - **The Matron** joins. Eleven wrestlers means that one of the others is off each night.

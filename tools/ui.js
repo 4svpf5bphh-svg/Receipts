@@ -32,7 +32,7 @@ for (const seed of seeds.split(',').map(Number)) {
       for (const e of pane.querySelectorAll('button,b,p,span,h2,h3')) if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push('spills: ' + e.innerText.slice(0, 40));
       for (const b of pane.querySelectorAll('button')) if (b.getBoundingClientRect().height < 43) out.push('small button: ' + b.innerText);
       const kind = pane.querySelector('h1') ? 'title' : S && !pane.querySelector('[data-a=side],[data-a=b],#nm') ? S.stage + '-' + (S.said ? 'said-' + S.said.kind + (S.said.kind === 'pill' ? '' : '') : S.stage === 'night' ? S.night.step : S.stage === 'match' ? (pane.querySelector('[data-a=ring]') ? 'curtain' : S.match.phase) : pane.querySelector('h2,h3')?.innerText.slice(0, 14)) : 'start-' + pane.querySelector('h2')?.innerText.slice(0, 12);
-      return { out, kind, long: Math.round((pane.scrollHeight - pane.clientHeight)), words: t, stage: S?.stage, time: S?.time, buttons: [...pane.querySelectorAll('button:not(:disabled)')].map((b) => [b.dataset.a, b.dataset.v]) };
+      return { out, kind, place: document.body.dataset.place, long: Math.round((pane.scrollHeight - pane.clientHeight)), words: t, stage: S?.stage, time: S?.time, buttons: [...pane.querySelectorAll('button:not(:disabled)')].map((b) => [b.dataset.a, b.dataset.v]) };
     });
     // While the referee's counting, there's nothing to press. A tap hurries him up.
     if (!at.buttons.some(([a]) => a !== 'you')) { await page.evaluate(() => dispatchEvent(new Event('pointerdown'))); i--; if (++idle > 400) { note('stuck with nothing to press', seed + ' ' + at.kind); break; } continue; }
@@ -48,7 +48,8 @@ for (const seed of seeds.split(',').map(Number)) {
       at.buttons = [['on', '']];
     }
     const skip = ['square', 'home', 'back', 'person', 'leave', 'sound', 'how', 'shut', 'copy', ...(at.stage === 'end' ? [] : ['on'])];
-    let list = at.buttons.filter(([a]) => !skip.includes(a));
+    // There's always something else to press at Mrs Lamb's, so going back counts there.
+    let list = at.buttons.filter(([a]) => !skip.includes(a) || a === 'home' && at.place === 'lambs-table');
     if (list.length > 1 && list.some(([a]) => a === 'bell')) list = list.filter(([a]) => (a === 'bell') === (!at.time || !rnd(9)));
     if (!list.length) list = at.buttons;
     const [a, v] = list[rnd(list.length)];

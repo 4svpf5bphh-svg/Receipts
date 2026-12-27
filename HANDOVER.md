@@ -1,11 +1,35 @@
 # Handover
 
 ## Where it is
-**Everything is on `claude/project-thread-zoc9u0`.** `codex/lamb` at `8f544f7` is merged into it, and Claude is finishing that job here.
-- **Finished** — `codex/road`. Card patch, fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`).
+**Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
+- **Finished** — The whole year. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started** — Final checks. Sections 3–5 of `spec/7-next.md` await the owner's yes.
-- **Next** — Follow `spec/7-next.md` in order. Nothing is merged into `main`: that waits for the owner.
+- **Not started** — `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
+- **Next** — Recorded sounds are on `claude/project-thread-yzzyb6` and wait for the recordings. Nothing is merged into `main`: that waits for the owner.
+
+## Checks after one shop and longer aims
+Before is the finished `codex/road`. Crossing the booker is over 1,200 years (starts 1–800 and 8001–8400). The rest are 400, on 8001–8400.
+
+| Player | Won, before | Won, now |
+|---|---|---|
+| Never crosses the booker | 50% | 51.7% |
+| Fights for finishes | 59% | 57.5% |
+| Chair | – | 51.9% |
+| Both | 61% | 62.7% |
+| Never has a partner / loyal / turns / neglects | 53.5 / 57 / – / 55% | 53.3 / 60.5 / 59.3 / 57% |
+| Casual | 21.3% | 22.8% |
+
+Both ways round the booker is 11 points over never doing it, the same as before.
+
+The climber is in the title match in 47% of shows 19–23, and the year's settled before New Year's Eve in 28%. Money's the same as it was: $70 in July against $66.
+
+`node tools/aims.js 200 8001` tries for each aim on purpose. Going for the belt as well, an aim comes off between 42% and 60% of the time, except for these:
+- Winning one you were told to lose, 86% and 73%. It costs you with the booker.
+- Doing as you're told, 71% and 96%. It costs four or five years in a hundred.
+- Keeping the belt off Chip, 66% and 83%.
+- The money, 85% from January and 48% from July. It costs more years than any other aim.
+
+737 saves made by the version before `codex/road` were opened and finished, and so were years saved in all four tours and on each page between them.
 
 ## codex/road
 - **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.
