@@ -236,4 +236,41 @@ test('section 6: gunBonnet and gunTakings rules, pay cap, receipt settlement, an
   assert.ok(sawWin);
 });
 
+test('section 7: coach forced on show 20, Dutch/Chip fallback, and coach court charge', () => {
+  const S = newGame({ seed: 81, side: 'face' });
+  S.show = 20;
+  S.wild.last = 19; // spacing bypassed by forced coach
+  S.people.silk.out = 1;
+  S.people.colt.hurt = { knee: 2 };
+  const ctx = ALL_PAGES.coach.setup(S, 'you');
+  assert.equal(ctx.who, 'dutch');
+  assert.equal(ctx.other, 'chip');
+  const co0 = S.people.chip.over;
+  atWild(S, 'coach', ctx);
+  act(S, { do: 'wild', k: 'front' });
+  assert.equal(S.people.chip.over, co0 - 4);
+  assert.ok(receipt(S, 'chip', 'dutch'));
+
+  let sawCourt = false;
+  for (let seed = 1; seed <= 30; seed++) {
+    const T = newGame({ seed, side: 'heel' });
+    T.show = 20;
+    atWild(T, 'coach', { who: 'silk', other: 'colt' });
+    act(T, { do: 'wild', k: 'back' });
+    assert.ok(receipt(T, 'colt', 'you'));
+    if (T.charges.some(c => c.k === 'coach')) sawCourt = true;
+  }
+  assert.ok(sawCourt);
+  assert.match(charge(S, { k: 'coach', who: 'you', by: 'colt' }).t, /Colt went to sleep on a coach\. You held the torch\./);
+
+  const U = newGame({ seed: 82, side: 'face' });
+  U.show = 20;
+  const coU = U.people.colt.over, lc0 = U.like.colt.you, ls0 = U.like.silk.you;
+  atWild(U, 'coach', { who: 'silk', other: 'colt' });
+  act(U, { do: 'wild', k: 'scissors' });
+  assert.equal(U.people.colt.over, coU);
+  assert.ok(U.like.colt.you > lc0 && U.like.silk.you < ls0);
+});
+
+
 

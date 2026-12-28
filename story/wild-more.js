@@ -133,5 +133,23 @@ export const MORE_PAGES = {
         ? 'You ask him his name. He tells you. You tell him yours, and he says that he knows, he’s got the poster. He puts it down on the desk, and starts to cry.'
         : 'You ask him his name. He says to shut up. He takes the box, and holds his hand out for your envelope. You can’t feel your legs until you’re back at the car.';
     }
+  },
+  coach: {
+    place: () => 'coach',
+    face: (S, w) => w.who,
+    view: () => ({
+      h: 'The coach',
+      lines: ['The booker’s hired a coach to take everybody for a steak and back. There’s a bar on it. It was meant to be a treat. That was four hours ago. Somebody’s singing, somebody’s crying, and the driver’s stopped looking in the mirror. {T}’s asleep by the window. {X}’s got Mrs Lamb’s scissors.']
+    }),
+    choice(S, w, c) {
+      if (c.k === 'front') return ['Sit at the front with the booker', `${join(statText(c.cost))} {T}’s Over down ${-c.hair}.`];
+      if (c.k === 'back') return ['Go to the back', `${join(statText(c.cost))} Receipt from {T}. ${Math.round(c.courtOdds * 100)}% that you’re up in court for it.`];
+      return ['Take the scissors off him', `${join(statText(c.cost))} {T} likes you more, {X} less.`];
+    },
+    outcome(S, w) {
+      if (w.answer === 'front') return 'He talks about drains, all the way back. You look straight ahead. You can hear it, behind you: it sounds like somebody cutting a rope. When the lights go on, {T} puts his hand up to his head.';
+      if (w.answer === 'back') return '“Hold the torch,” says {X}. You hold the torch. It’s very funny. Then the lights go on, and {T} puts his hand up to his head, and it’s the least funny thing that you’ve ever seen.';
+      return 'It takes two goes, and you’ve got a cut on your hand. The driver brakes, and everybody falls over. {T} wakes up. “What did I miss?” he says.';
+    }
   }
 };

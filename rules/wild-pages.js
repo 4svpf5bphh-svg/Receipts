@@ -1,7 +1,7 @@
 // Wild night pages registry. Every number comes from WILD in rules/table.js.
 import { chance, clamp } from './dice.js';
-import { BURNOUT, partner, SHOWS, tourOf, WILD, YEAR } from './table.js';
-import { change, even, fit, grudge, log, oweFavour, receipt, warm } from './state.js';
+import { BURNOUT, npcs, partner, SHOWS, tourOf, WILD, YEAR } from './table.js';
+import { accuse, both, change, even, fit, grudge, log, oweFavour, receipt, warm } from './state.js';
 
 export const PAGES = {};
 
@@ -239,5 +239,46 @@ PAGES.gunTakings = {
     applyFx(S, id, lucky ? c.win : c.lose);
     if (lucky) S.wild.talkedGun = true;
     return { lucky };
+  }
+};
+
+const coachFit = (S, x) => !!S.people[x] && !S.people[x].out && !Object.values(S.people[x].hurt).some(Boolean);
+
+PAGES.coach = {
+  when: 'yard',
+  forced: (S) => S.show === WILD.coach.show,
+  setup(S, id) {
+    const who = coachFit(S, 'silk') ? 'silk' : coachFit(S, 'dutch') ? 'dutch'
+      : S.people.silk ? 'silk' : npcs(S).find(x => x !== id && x !== 'apollo');
+    const other = coachFit(S, 'colt') && who !== 'colt' ? 'colt' : coachFit(S, 'chip') && who !== 'chip' ? 'chip'
+      : S.people.colt && who !== 'colt' ? 'colt' : npcs(S).find(x => x !== id && x !== who && x !== 'apollo');
+    return who && other ? { who, other } : null;
+  },
+  choices(S, w) {
+    const C = WILD.coach;
+    return [
+      { k: 'front', safe: true, climber: true, cost: { ...C.front }, hair: C.hair },
+      { k: 'back', wild: true, cost: { ...C.back }, hair: C.hair, receipt: w.other, courtOdds: C.court },
+      { k: 'scissors', cost: { ...C.scissors } }
+    ];
+  },
+  resolve(S, w, c, id) {
+    applyFx(S, id, c.cost);
+    if (c.k === 'front') {
+      grudge(S, w.other, w.who, 'wild');
+      change(S, w.other, 'over', c.hair);
+      return {};
+    }
+    if (c.k === 'back') {
+      grudge(S, w.other, w.who, 'wild');
+      grudge(S, w.other, id, 'wild');
+      change(S, w.other, 'over', c.hair);
+      const court = chance(S.wild, c.courtOdds);
+      if (court) accuse(S, id, 'coach', w.other, 2);
+      return { court };
+    }
+    both(S, id, w.other, 2);
+    warm(S, w.who, id, -2);
+    return {};
   }
 };
