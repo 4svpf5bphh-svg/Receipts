@@ -15,6 +15,12 @@ The owner's rule, for every builder. Usage can run out without warning, and anot
 - Keep a short list at the top of `HANDOVER.md`: what's finished, half done and not started, and what to do next. Update it with every push.
 - Work that's only on your machine doesn't count as done. If you're running low, stop building, push, and bring the list up to date.
 
+## Who does what
+The owner's rule, 28 December.
+- The builder runs every check and fixes what fails before saying that it's finished. `spec/10-five.md` lists them.
+- Claude reads the result and doesn't repair it. Faults go back to the builder as a short list in `spec/`.
+- Only Claude can update the game that people play. The page is private to the owner, so a builder never tries.
+
 ## How it's written
 - British spelling. Short, dry and exact. The narrator never lies.
 - The joke stands next to the dark thing, never on top of it. Pills and drink are written straight: no jokes, and no amounts.

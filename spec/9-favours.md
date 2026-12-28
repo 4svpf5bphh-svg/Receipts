@@ -2,7 +2,7 @@
 
 The owner's decision, 28 December. When you lead the year and somebody owes you a favour, it shouldn't be a blanket no. It's 50/50, so you can still try it when you're desperate.
 
-Work on a new branch, `codex/favours`, from `claude/project-thread-zoc9u0`. Push it before you start. Do the sections in order. After each one: tests pass, commit, push, and bring the list at the top of `HANDOVER.md` up to date. Don't merge anything.
+This is section 1 of `spec/10-five.md`, which says which branch to use, how to push and how it all gets checked.
 
 The words given here are the ones to use, unless they turn out not to be true. If one isn't, say so in the handover.
 
