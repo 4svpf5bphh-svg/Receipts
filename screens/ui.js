@@ -60,6 +60,7 @@ export function draw(html, on = {}, cls = '') {
   void pane.offsetWidth;
   pane.style.animation = '';
   pane.scrollTop = 0;
+  moreNow();
   more();
 }
 export const always = {};
@@ -74,7 +75,13 @@ document.addEventListener('click', async (e) => {
     busy = false;
   }
 });
-const more = () => requestAnimationFrame(() => { $('#more').hidden = pane.scrollHeight - pane.clientHeight - pane.scrollTop < 30; });
+const moreNow = () => {
+  const left = pane.scrollHeight - pane.clientHeight - pane.scrollTop;
+  $('#more').hidden = left < 30;
+  pane.classList.toggle('more', left >= 30);
+  pane.classList.toggle('scrolls', left > 2);
+};
+const more = () => requestAnimationFrame(moreNow);
 pane.addEventListener('scroll', more, { passive: true });
 addEventListener('resize', more);
 

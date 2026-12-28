@@ -8,8 +8,8 @@
 - **Finished** — Section 3. July’s contract goes up on show 14. Fallow Cross books the two highest eligible wrestlers outside the title match for the final shot, unless the champion’s promised it. The scout is there. Added 20 line points for visits about the belt on shows 14–16 and 26 for a July call out, through Fallow Cross. On 480 tuning starts the solo climber was in either match on 60.2% of show 17s and in the title match on 26.7% of show 18s. The notice describes the booking. At `e3a79b4`, year 109 can still give Apollo a win at Halloway if his opponent is disqualified in a non-title bout.
 - **Finished** — Section 4. The cage notice is on the show 4 poster and Board. The Board forecasts the two names on shows 4 and 5, and the road gives the forecast and then the booking. Checked 1,187 winters. Of 1,089 with a champion at booking time, 1,034 went to the first challenger. The 55 exceptions were fitness (35), a return (16), a repeat (3) and a quarrel (1). The belt was vacant in 98. The old Board already listed the cage on the tour schedule.
 - **Finished** — Section 5. Frayed starts at 50 and Careless at 70. Ring noise, move risk, the microphone and both screens use the same step. The sleep forecast shows crossings. One extra point of overnight recovery keeps the yearly penalties closer to the old rule. Numeric boundaries and both phone sizes checked. The winter smoke test now uses 1,200 starts, keeping its original cutoffs.
-- **Half done** — The first integrated run landed on the old winter cut-off at 220 of 400. The same strict cut-off passes at 670 of 1,200. Upstream `claude/project-thread-zoc9u0` was current at `5366b9b` when it started.
-- **Not started, and next** — Record the result of `node tools/check.js e3a79b4` below, then push the report.
+- **Half done** — Fixed sticky main-button overlap on non-scrolling `keep-action` pages (`screens/parts.css`, `screens/ui.js`) and mid-sentence name/pronoun casing (`story/july.js`, `story/car-help.js`). Visually inspected all 26 changed pages at 390×844 and 375×667.
+- **Not started, and next** — Run `node tools/check.js e3a79b4` once more on these fixes, record the report below, and push.
 - **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
@@ -64,7 +64,7 @@ The climber is in the title match in 47% of shows 19–23, and the year's settle
 
 ## codex/road
 - **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.
-- **Half done** — The first integrated run landed on the old winter cut-off at 220 of 400. The same strict cut-off passes at 670 of 1,200. Upstream `claude/project-thread-zoc9u0` was current at `5366b9b` when it started.
+- **Half done** — Nothing.
 - **Not started** — Nothing else in the build.
 - **Next** — Review codex/road against codex/chase. Leave it unmerged. See spec/5-plan.md for the remaining balance question.
 

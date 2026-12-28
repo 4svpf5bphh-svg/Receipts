@@ -101,4 +101,10 @@ test('Apollo’s contract goes up at Dry Fork and the Fallow Cross scout sees th
       assert.ok(S.results.filter(r => r.show === JULY.announce + 2).every(r => !r.scout));
     }
   } });
+  const S = before();
+  S.card = { summer: {}, bouts: [{ a: 'ox', b: 'you', qualifier: true }, { a: 'vic', b: 'silk', title: true }] };
+  assert.equal(qualifierCard(S), 'Ox and you wrestle for the last shot at Halloway.');
+  S.show = JULY.last;
+  S.results.push({ show: JULY.qualifier, qualifier: true, winner: 'ox' });
+  assert.equal(qualifierRoad(S), 'Ox won the last shot. He can’t take it.');
 });

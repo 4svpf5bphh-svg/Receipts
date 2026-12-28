@@ -37,6 +37,7 @@ test('a fit, booked partner pays just the shortfall before the bill is offered',
   assert.equal(S.people[x].cash, 58);
   assert.match(helpWords(S.paid[0].helped), /paid the remaining \$22/);
   assert.match(roadYear(S.trips[0]), /Dutch paid the bill for you/);
+  assert.match(roadYear({ ...S.trips[0], x: 'matron' }), /At Kettle Point, the Matron paid the bill for you/);
   assert.deepEqual([S.favours, S.money, S.like, S.rng], [[], [], like, rng]);
   assert.equal(carHelp(S, 'you', 'body', 3), null);
   S.show += CAR_HELP.gap;

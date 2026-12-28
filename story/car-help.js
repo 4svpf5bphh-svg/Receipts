@@ -1,4 +1,4 @@
-import { fill, N, num } from './people.js';
+import { fill, num, obj } from './people.js';
 import { SHOWS } from '../rules/table.js';
 import { TOWNS } from './start.js';
 
@@ -101,6 +101,6 @@ export const helpWords = e => e ? fill(help[e.who][index[e.kind]], { X: e.who, n
 export const helpOn = (S, kind) => S.log.find(e => e.show === S.show && e.k === 'carHelp' && e.kind === kind);
 export const homeWords = (S, t) => t?.home === S.show ? home[t.x]?.[S.burden] || '' : '';
 export function helpMemory(t) {
-  return (t.help || []).map(e => `At ${TOWNS[SHOWS[e.show - 1].town].n}, ${N(t.x)} ${
+  return (t.help || []).map(e => `At ${TOWNS[SHOWS[e.show - 1].town].n}, ${obj(t.x)} ${
     { cash: 'paid the bill for you', body: 'took a receipt for you', office: 'spoke to the booker for you' }[e.kind]}.`).join(' ');
 }

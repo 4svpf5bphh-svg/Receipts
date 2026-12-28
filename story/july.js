@@ -5,7 +5,7 @@ import { favour } from '../rules/state.js';
 import { JULY, npcs } from '../rules/table.js';
 import { barred } from '../rules/dirt.js';
 import { summerCandidates, summerPromise } from '../rules/summer-shot.js';
-import { N, nth, WHO } from './people.js';
+import { cap, N, nth, obj, WHO } from './people.js';
 
 export function seconds(S) {
   return npcs(S).filter(x => x !== 'apollo').map(x => {
@@ -25,7 +25,7 @@ export function closing(S) {
 export const qualifierTitle = 'For the last shot at Halloway';
 export const qualifierPlan = 'The last night’s shot gets decided at Fallow Cross. The best two without a match for the belt wrestle for it.';
 const promised = 'The last night’s shot has been promised.';
-const pair = b => `${N(b.a)} and ${N(b.b)}`;
+const pair = b => `${N(b.a)} and ${obj(b.b)}`;
 export function qualifierCard(S) {
   if (!S.card.summer) return '';
   if (S.card.summer.promise) return promised;
@@ -35,13 +35,13 @@ export function qualifierCard(S) {
 export function qualifierPreview(S) {
   if (!JULY.enabled || S.show < JULY.announce || S.show >= JULY.qualifier) return '';
   const main = S.card.bouts.at(-1), title = [main.a, main.b, main.third], held = summerPromise(S);
-  if (held) return `If it were decided tonight, ${held === 'you' ? 'you’d' : N(held) + ' would'} have the promised shot.`;
+  if (held) return `If it were decided tonight, ${held === 'you' ? 'you’d' : obj(held) + ' would'} have the promised shot.`;
   const [a, b] = summerCandidates(S, title);
   if (!b) return 'There wouldn’t be two free for the last shot tonight.';
   const inIt = [a, b].includes('you');
   const where = title.includes('you') ? 'You’re in the title match already.' : inIt ? 'You’d have a place.'
     : barred(S, 'you') ? 'The booker has your report.' : S.people.you.out ? 'You’re off tonight.' : `You’re ${nth(place(S, 'you'))} in line.`;
-  return `Tonight the two for Fallow Cross would be ${N(a)} and ${N(b)}. ${where}`;
+  return `Tonight the two for Fallow Cross would be ${obj(a)} and ${obj(b)}. ${where}`;
 }
 export function qualifierWin(r) {
   return `${N(r.winner)} won the last shot at Halloway.`;
@@ -52,6 +52,6 @@ export function qualifierRoad(S) {
   const winner = S.results.find(r => r.qualifier)?.winner;
   if (!winner) return '';
   const main = S.card.bouts.at(-1);
-  if (![main.a, main.b].includes(winner)) return `${N(winner)} won the last shot. ${winner === 'you' ? 'You can’t' : WHO[winner].he + ' can’t'} take it.`;
+  if (![main.a, main.b].includes(winner)) return `${N(winner)} won the last shot. ${cap(WHO[winner].he)} can’t take it.`;
   return `${N(winner)} won at Fallow Cross. ${winner === 'you' ? 'You’re' : N(winner) + ' is'} in the main event at Halloway.`;
 }
