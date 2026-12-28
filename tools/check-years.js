@@ -10,6 +10,8 @@ import { cageNotice, cageRoad } from '../story/cage.js';
 import { visitor } from '../story/kinds.js';
 import { outcome } from '../story/talk.js';
 import { wildOutcomeText, wildView } from '../story/wild.js';
+import { askWords, workBeat } from '../story/work.js';
+import { layBeat } from '../story/lay.js';
 import { act, newGame } from '../rules/flow.js';
 import { play } from './bots.js';
 
@@ -157,6 +159,17 @@ function newLines(S) {
   if (S.stage === 'wild' && S.night?.wild) {
     const w = S.night.wild;
     return w.step === 'done' ? wildOutcomeText(S, w) : wildView(S, w).lines;
+  }
+  if (S.stage === 'match' && S.match) {
+    const m = S.match, last = m.log.at(-1);
+    if (m.phase === 'plan') return [askWords(S)];
+    if (m.phase === 'one' && last?.k === 'workNo') return [workBeat(S, last)];
+    if (m.phase === 'due' && last?.k === 'workDue') return [workBeat(S, last)];
+    if (m.phase === 'two' || (m.phase === 'over' && m.log.at(-2)?.k === 'stopped')) {
+      const w = m.log.find(e => ['workKept', 'workYouBroke', 'workTheyBroke', 'workBothBroke'].includes(e.k));
+      if (w) return [workBeat(S, w)];
+    }
+    if (m.phase === 'over' && m.res?.laid) return m.log.filter(e => e.k.startsWith('lay') || e.k === 'npcLayDown').map(e => layBeat(S, e));
   }
   if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
   if (S.stage === 'after') return [helpWords(helpOn(S, 'body'), S), ...(S.paid || []).map(b => helpWords(b.helped, S)),

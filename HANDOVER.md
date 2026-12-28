@@ -2,9 +2,9 @@
 
 ## Where it is
 **Current job: `spec/14-work.md`, working the match and lying down on purpose.** Branch `codex/work`, from `claude/project-thread-zoc9u0` (`29d17cd`). Check against `a09b47f`.
-- **Finished** — Section 0 (bonnet gun long-wait sentence gated at 4+ shows), Section 1 (match plan behind the curtain), Section 2 (halfway keep-or-liberty decision by seat, `m.hand` edge, `plan` court charge, El Presidente 100% keep, NPC history facts, road/year integration), and Section 3 (ordinary title match `give`, triple-threat `pinme` with rat detection and hidden warning, `lay` in `three` with real odds, costs, favour, receipt, `lay` court charge, Courier review, sums on button and Board, Kettle Point year memory, and NPC champion lying down with true rumour). Earlier: the wild side (`spec/11-wild.md`) joined at `a09b47f`.
+- **Finished** — Sections 0–4: bonnet gun age gate; match plan behind the curtain; halfway keep-or-liberty decision by seat; lying down in ordinary and triple-threat matches (sums, rat detection, hidden warning, NPC lay-down, Kettle Point memory); expanded British-voice copy across `story/work.js`, `story/work-lines.js`, `story/work-breaks.js`, `story/lay.js` with zero repeats across 200 years (`repeats` wired in `tools/check-years.js`). Earlier: the wild side (`spec/11-wild.md`) joined at `a09b47f`.
 - **Half done** — Nothing.
-- **Not started, and next** — Section 4 (the words and zero-repeat enforcement), then Section 5 (bots and tuning), and checks 1–9 in `spec/14-work.md`.
+- **Not started, and next** — Section 5 (`keeper`, `breaker`, `layer` bots in `tools/bots.js` and 1,200-year tuning), then checks 1–9 in `spec/14-work.md` and final report.
 - **Not started, later** — Playing with friends, and a second year (`spec/7-next.md`).
 
 ## Wild side report for `codex/wild`

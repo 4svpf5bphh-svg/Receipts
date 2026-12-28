@@ -3,7 +3,8 @@ import { MOVE, PART } from './moves.js';
 import { TOWNS } from './start.js';
 import { cap, fill, N, num, obj, poss, turn, WHO } from './people.js';
 import { WORK } from '../rules/table.js';
-import { BOTH_BROKE, DUE, KEPT, PRES_KEPT, THEY_BROKE, YOU_BROKE } from './work-lines.js';
+import { ASK_AGAIN, DUE, KEPT, PRES_KEPT, WORK_NO } from './work-lines.js';
+import { BOTH_BROKE, THEY_BROKE, YOU_BROKE } from './work-breaks.js';
 
 const ODDS = { yes: '{He}’d probably say yes', maybe: '{He} might', doubt: 'You’d have to be lucky', no: 'Not a chance yet' };
 
@@ -77,7 +78,7 @@ export const ASKS = {
     house: '“Wake this hall up,” says the Matron. “Half of them are still in their coats.”',
     long: '“Make it a proper bout,” says the Matron. “Twenty minutes, and let the booker watch.”',
     knee: '“Play the {P},” says the Matron. “They’ll buy every grimace. Keep your boots off it.”',
-    strong: '“No squashes,” says the Matron. “Make the finish mean something.”'
+    strong: '“No walkovers,” says the Matron. “Make the finish mean something.”'
   },
   chip: {
     safe: '“Take it easy on me,” says Chip. “My uncle’s watching, and I’ve got a dinner tomorrow.”',
@@ -114,7 +115,7 @@ export function planEffect(S, plan) {
 
 export function askWords(S) {
   const m = S.match, w = m.work, x = m.x;
-  const line = ASKS[x]?.[w.theirs] || ASKS.vic[w.theirs];
+  const line = w.askN ? turn(ASK_AGAIN[w.theirs], w.askN - 1) : (ASKS[x]?.[w.theirs] || ASKS.vic[w.theirs]);
   return fill(line.replace(/\{P\}/g, singular(w.part || 'knees')), { X: x });
 }
 
@@ -163,10 +164,13 @@ function pickLine(table, m, e) {
 }
 
 export function workBeat(S, e) {
-  const m = S.match, x = m.x;
-  const f = t => fill(t.replace(/\{P\}/g, singular(e.part || m.work?.part || 'knees')), { X: x }).replace(/^./, c => c.toUpperCase());
-  if (e.k === 'workNo') return f('{X} shakes {his} head. You’ll call it out there.');
-  if (e.k === 'workDue') return f(pickLine(DUE, m, e));
+  const m = S.match, x = m.x, part = e.part || m.work?.part || 'knees';
+  const f = t => fill(t.replace(/\{L\}/g, part === 'knees' ? 'leg' : singular(part)).replace(/\{P\}/g, singular(part)), { X: x }).replace(/^./, c => c.toUpperCase());
+  if (e.k === 'workNo') return f(turn(WORK_NO, e.r || 0));
+  if (e.k === 'workDue') {
+    const raw = pickLine(DUE, m, e);
+    return f(part !== 'knees' && raw.includes('puts the {L}') ? '{X} turns {his} bad {P} towards you, and looks away. {He}’s trusting you with it.' : raw);
+  }
   if (e.k === 'workKept') return f(e.pres ? turn(PRES_KEPT, e.r || 0) : pickLine(KEPT, m, e));
   if (e.k === 'workYouBroke') return f(pickLine(YOU_BROKE, m, e));
   if (e.k === 'workTheyBroke') return f(pickLine(THEY_BROKE, m, e));

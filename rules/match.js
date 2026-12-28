@@ -66,7 +66,7 @@ export function ring(S, id) {
   add(S, 'bell', { v: m.title ? 'belt' : !was ? 'new' : was.winner === m.x ? 'lost' : 'beat' });
 }
 export function add(S, k, more = {}) {
-  S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (more.pres ? 'pres' : more.plan) || (/^their/.test(k) ? S.match.x : '')}`), ...more });
+  S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (more.pres ? 'pres' : more.plan ? more.plan + (more.sub || '') : '') || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
 import { danger, dirt, kit, known, preview } from './kit.js';
 export { kit, known, noDQ, preview };

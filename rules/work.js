@@ -12,10 +12,11 @@ export const PLANS = ['safe', 'house', 'long', 'knee', 'strong'];
 const PARTS = ['knees', 'back', 'neck'];
 
 export function ensureWork(S) {
-  if (!S.work) S.work = { rng: (S.first ^ WORK.salt) | 0, hist: [], counts: {}, used: {} };
+  if (!S.work) S.work = { rng: (S.first ^ WORK.salt) | 0, hist: [], counts: {}, used: {}, asked: {} };
   S.work.hist ??= [];
   S.work.counts ??= {};
   S.work.used ??= {};
+  S.work.asked ??= {};
   if (S.work.rng === undefined) S.work.rng = (S.first ^ WORK.salt) | 0;
   return S.work;
 }
@@ -54,7 +55,9 @@ function pickTheirs(S, m, id, hurt) {
   if (m.booked === 'win' || S.like[x][id] >= 1 || ['shepherd', 'maker'].includes(px.agenda?.k) || (t.loyal || 0) >= 0.9)
     list.push(['strong', cap('strong', m.booked === 'win' ? 1.7 : 0.9)]);
   if (!list.length) list.push(['house', 1], ['long', 1]);
-  return weighted(w, list);
+  const fresh = list.filter(([k]) => !w.asked[`${x}:${k}`] && (counts[k] || 0) < 6);
+  const under = list.filter(([k]) => (counts[k] || 0) < 6);
+  return weighted(w, fresh.length ? fresh : under.length ? under : list);
 }
 function pickYours(S, m, id, theirs, hurt) {
   const pi = S.people[id], x = m.x, ok = k => k !== theirs && (k !== 'knee' || !!hurt), scores = [];
@@ -93,17 +96,19 @@ export function gatherFacts(S, x, id = PLAYER) {
 export function initWork(S, id = PLAYER) {
   const m = S.match;
   if (!canPlan(S, m)) return;
-  ensureWork(S);
+  const work = ensureWork(S);
   if (m.clean) {
     m.work = { plan: 'safe', agreed: true, by: id, pre: true, choices: {} };
     return;
   }
   const hurt = hurtOf(S, m.x, id);
   const theirs = pickTheirs(S, m, id, hurt), yours = pickYours(S, m, id, theirs, hurt);
+  const askKey = `${m.x}:${theirs}`, askN = work.asked[askKey] || 0;
+  work.asked[askKey] = askN + 1;
   const price = planPrice(S, m, id, yours), p = agreement(S, m.x, price, id), odds = likely(S, m.x, price, id);
   m.phase = 'plan';
   m.work = {
-    theirs, yours, target: hurt?.target || null, part: hurt?.part || null,
+    theirs, yours, askN, target: hurt?.target || null, part: hurt?.part || null,
     price, p, odds, facts: gatherFacts(S, m.x, id), plan: null, agreed: false, refused: false, choices: {}
   };
 }
@@ -142,9 +147,10 @@ export function keepOdds(S, x, other) {
 }
 export function openDue(S, addBeat) {
   const m = S.match, w = m.work;
+  const sub = w.plan === 'knee' ? (w.target === m.id ? 'you' : 'them') : w.plan === 'strong' ? m.booked : '';
   m.meter += WORK.mid;
   m.phase = 'due';
-  addBeat(S, 'workDue', { plan: w.plan, target: w.target, part: w.part });
+  addBeat(S, 'workDue', { plan: w.plan, sub, target: w.target, part: w.part });
 }
 export function dueChoices(S) {
   const m = S.match, w = m?.work;
@@ -164,6 +170,7 @@ function hurtOneStep(S, who, part) {
 export function resolveDue(S, k, id, openSecond, endMatch, tooHurt, addBeat) {
   if (k !== 'keep' && k !== 'break') throw new Error('Not that choice');
   const m = S.match, w = m.work, x = m.x, work = ensureWork(S), plan = w.plan;
+  const sub = plan === 'knee' ? (w.target === id ? 'you' : 'them') : plan === 'strong' ? m.booked : '';
   const them = chance(work, keepOdds(S, x, id)) ? 'keep' : 'break';
   w.choices = { [id]: k, [x]: them };
   w.done = true;
@@ -185,7 +192,7 @@ export function resolveDue(S, k, id, openSecond, endMatch, tooHurt, addBeat) {
       warm(S, loser, winner, 1);
       change(S, winner, 'word', WORK.strong.word);
     }
-    addBeat(S, 'workKept', { plan, target: w.target, part: w.part, pres: x === 'presidente' });
+    addBeat(S, 'workKept', { plan, sub, target: w.target, part: w.part, pres: x === 'presidente' });
   } else if (k === 'keep' && them === 'break') {
     if (plan === 'safe') m.clean = false;
     m.hand = (m.hand || 0) - WORK.edge;
@@ -194,7 +201,7 @@ export function resolveDue(S, k, id, openSecond, endMatch, tooHurt, addBeat) {
     if (squash) { change(S, id, 'over', WORK.strongLoss); change(S, x, 'over', WORK.strongWin); }
     else if (plan === 'knee' && w.target === id) hurtOneStep(S, id, w.part);
     else change(S, id, 'body', -WORK.hit);
-    addBeat(S, 'workTheyBroke', { plan, target: w.target, part: w.part, squash });
+    addBeat(S, 'workTheyBroke', { plan, sub, target: w.target, part: w.part, squash });
   } else if (k === 'break' && them === 'keep') {
     if (plan === 'safe') m.clean = false;
     m.hand = (m.hand || 0) + WORK.edge;
@@ -205,7 +212,7 @@ export function resolveDue(S, k, id, openSecond, endMatch, tooHurt, addBeat) {
     if (squash) { change(S, x, 'over', WORK.strongLoss); change(S, id, 'over', WORK.strongWin); }
     else if (plan === 'knee' && w.target === x) hurtOneStep(S, x, w.part);
     else change(S, x, 'body', -WORK.hit);
-    addBeat(S, 'workYouBroke', { plan, target: w.target, part: w.part, squash });
+    addBeat(S, 'workYouBroke', { plan, sub, target: w.target, part: w.part, squash });
   } else {
     if (plan === 'safe') m.clean = false;
     change(S, id, 'body', -WORK.both);
