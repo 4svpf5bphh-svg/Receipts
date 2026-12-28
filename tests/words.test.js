@@ -158,10 +158,10 @@ function read(S) {
   }
   if (S.stage === 'wild' && S.night?.wild) {
     const w = S.night.wild;
-    if (w.step === 'done') all(wildOutcomeText(S, w), 'wild.' + w.k + '.out');
+    if (w.step === 'done') wildOutcomeText(S, w).forEach(t => ok(t, 'wild.' + w.k + '.out', 350));
     else {
       const v = wildView(S, w);
-      all([v.h, ...v.lines].filter(Boolean), 'wild.' + w.k);
+      [v.h, ...v.lines].filter(Boolean).forEach(t => ok(t, 'wild.' + w.k, 350));
       for (const c of wildChoices(S, 'you')) all(wildChoiceText(S, w, c), 'wild.' + w.k + '.' + c.k);
     }
   }

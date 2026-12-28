@@ -74,7 +74,10 @@ export function words(S) {
     return ['The answer', [clue(4, answer)]];
   }
   if (S.car === 'offer') return ['Same car?', [say('“We’ve done this twice,” says {X}. “Shall we make it a regular thing?”'), 'Half the petrol. Half the room. If somebody wants paying back, either of you will do.']];
-  if (S.car === 'police') return ['The police', [say('A torch at the window. “Open the glove box.”'), s.owner === 'you' ? say('The pills are yours. They ask {X} whose they are.') : say('The pills are {his}. They ask you whose they are.')]];
+  if (S.car === 'police') {
+    if (s.kind === 'wild' && s.owner === 'you') return ['The police', ['He puts two fingers in your top pocket. You’d forgotten. You’d have sworn that you hadn’t, and you’d have been wrong.', say('They ask {X} whose it is.')]];
+    return ['The police', [say('A torch at the window. “Open the glove box.”'), s.owner === 'you' ? say('The pills are yours. They ask {X} whose they are.') : say('The pills are {his}. They ask you whose they are.')]];
+  }
   if (S.car === 'result') return ['The police', [N(s.by) + (s.k === 'quiet' ? ' said nothing.' : ' said, “' + (s.k === 'mine' ? 'Mine.' : 'They’re not mine.') + '”'), s.misses ? N(s.misses) + ' will miss the next show.' : 'They let you both go.']];
   if (S.car === 'parted') return ['The spare key', [say('“It could only have been you.” {He} leaves the key on the counter. The whole room hears it.')]];
   const pages = t.pages?.map(i => letters[x][i]) ?? [letters[x][t.rides - 1]];

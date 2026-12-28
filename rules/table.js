@@ -225,5 +225,20 @@ export const WILD = {
   yard: 0.3,
   late: { bar: 0.7, motel: 0.18, car: 0.08 },
   tiredBonus: 0.1,
-  brawl: { base: 0.35, body: 0.005, min: 0.4, max: 0.8 }
+  brawl: { base: 0.35, body: 0.005, min: 0.4, max: 0.8 },
+  room: {
+    body: -6,
+    steps: [
+      { burn: -25, owe: [5, 5], wake: 0 },
+      { burn: -20, owe: [7, 7], wake: 0 },
+      { burn: -14, owe: [8, 8], wake: 0.15 },
+      { burn: -8, owe: [10, 10], wake: 0.3 }
+    ],
+    photo: 0.5,
+    packet: 0.4,
+    one: { burn: -5, word: 1 },
+    sit: { burn: 6, word: 4 },
+    hospital: 0.6,
+    photoBurn: 6
+  }
 };

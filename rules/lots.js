@@ -2,7 +2,7 @@
 // Everything in here takes a seat, and never asks if there's a person in it.
 import { chanceOfFinish, choosePaper, file, handle, interested, price } from './dirt.js';
 import { between, chance, pick, roll, shuffle } from './dice.js';
-import { npcs, seats, tourOf } from './table.js';
+import { npcs, PLAYER, seats, tourOf, WILD } from './table.js';
 import { change, favour, grudge, log, owe, receipt, spend, warm } from './state.js';
 import { boutOf, flip } from './booker.js';
 import { COACH, GOODS, LESSONS, LOTS, lotKind } from './shop.js';
@@ -18,6 +18,7 @@ export function openTin(S) {
   const paper = !['watch', 'coach', 'lesson'].includes(slot) && choosePaper(S, slot);
   const k = paper?.k || (['watch', 'lesson'].includes(slot) ? slot : 'coach');
   const l = S.lot = { k, ...paper, min: Math.round(LOTS[k].min * price(S)), bids: {} };
+  if (WILD.on && k === 'photo' && l.who === PLAYER && S.wild) S.wild.photoOut = true;
   if (k === 'bill') l.n = between(S, 8, 12) * 5;
   if (k === 'lesson') l.move = LESSONS[tourOf(S.show) - 1];
   const able = npcs(S).filter(x => interested(S, x, l.who) && !S.people[x].out && S.people[x].cash >= l.min);
@@ -65,6 +66,7 @@ export function openEnvelopes(S) {
 function hand(S, x) {
   const l = S.sold, p = S.people[x], theirs = !!TEMPER[x];
   log(S, { k: 'sold', who: x, what: l.k, subject: l.who, n: l.bids[0][1] });
+  if (WILD.on && l.k === 'photo' && l.who === PLAYER && S.wild) S.wild.photoOut = true;
   if (l.who === x) return;
   if (l.who && ['page', 'report', 'letter', 'photo'].includes(l.k)) {
     if (l.k === 'photo' && theirs) {

@@ -1,5 +1,5 @@
 // A call the night before. An answer after the card is made, before the door opens.
-import { CALL, PLAYER, firstOf, tourOf } from './table.js';
+import { CALL, PLAYER, firstOf, tourOf, WILD } from './table.js';
 import { change, log } from './state.js';
 import { boutOf, flip } from './booker.js';
 import { doctorAt, missedRequest } from './debts.js';
@@ -9,6 +9,11 @@ export function callHome(S) {
   if (tourOf(S.show) < 2 || !p.terms || p.terms.lost || day > 1) return;
   if (!day) {
     S.request = { k:S.burden, due:S.show+1, to:S.stage };
+    if (WILD.on && ['family', 'ex'].includes(S.burden) && S.wild?.photoOut && !S.wild.photoCall) {
+      S.wild.photoCall = true;
+      S.request.photo = true;
+      change(S, PLAYER, 'burn', WILD.room.photoBurn);
+    }
     log(S,{k:'notice',what:S.burden,due:S.request.due});
     S.stage = 'notice';
   } else if (S.request?.due === S.show) {

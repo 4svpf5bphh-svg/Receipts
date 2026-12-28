@@ -16,9 +16,13 @@ const offers = {
   show:['Give her a long match','You’ll feel it when you go on again'],
   no:['Say no','It’ll weigh on you']
 };
+const PHOTO_CALL = {
+  family: 'Somebody’s sent a photograph to the house. Nell got to the post first. “She thinks that it’s from work,” says Frankie. Then Frankie waits for you to say something.',
+  ex: '“I’ve had a photograph through the door,” says your ex. “I’m not even angry. I thought that I’d be angry.” The solicitor’s had one as well.'
+};
 export function requestText(S) {
   const q=S.request;
-  if(S.stage==='notice') return [SHOWS[q.due-1].date, notice(S,q.k)];
+  if(S.stage==='notice') return [SHOWS[q.due-1].date, notice(S,q.k), ...(q.photo && PHOTO_CALL[q.k] ? [PHOTO_CALL[q.k]] : [])];
   if(q.to==='missed') return ['Off the card','They know you aren’t wrestling. They want you there in person instead.'];
   const text = q.k !== 'pills' ? door(S,q.k) : q.beat==='you'?'You’re booked to win. He wants you to lose.':'You’re booked to lose. He wants you to beat '+obj(q.beat)+'.';
   return ['The answer',text];

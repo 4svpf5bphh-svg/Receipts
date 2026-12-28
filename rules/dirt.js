@@ -1,4 +1,4 @@
-import { DIRT, PLAYER, seats, tourOf } from './table.js';
+import { DIRT, PLAYER, seats, tourOf, WILD } from './table.js';
 import { chance, clamp, pick } from './dice.js';
 import { change, isHurt, log, oweFavour, receipt, warm } from './state.js';
 
@@ -9,7 +9,7 @@ export function papers(S) {
   for (const id of seats(S)) {
     const where = id === n.id ? n.where : n.motel?.includes(id) ? 'motel' : n.bar?.includes(id) ? 'bar' : 'car';
     if (where === 'bar') log(S, { k: 'bill', who: id });
-    if (where === 'motel' && chance(S, DIRT.room)) log(S, { k: 'photo', who: id });
+    if (where === 'motel' && chance(S, DIRT.room) && !(WILD.on && id === PLAYER)) log(S, { k: 'photo', who: id });
     if (S.card.scout && ['scout', 'money', 'draw'].includes(S.people[id].agenda.k) && chance(S, DIRT.write))
       log(S, { k: 'letter', who: id });
   }

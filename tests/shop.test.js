@@ -237,7 +237,7 @@ test('how you’d wake up is how you wake up, whatever you’ve brought with you
     let due = null;
     play(seed, 'casual', { buys, shows: 12, each: (S) => {
       if (S.stage === 'night' && S.night.step === 'where') due = { car: wakeUp(S, 'car'), bar: wakeUp(S, 'bar'), motel: wakeUp(S, 'motel') };
-      if (S.stage === 'night' && S.night.step === 'ride' && due) {
+      if ((S.stage === 'night' || S.stage === 'wild') && S.night?.step === 'ride' && due) {
         const p = S.people.you, want = due[S.night.where];
         assert.equal(p.burn + (p.pilled ? 8 : 0) + (p.dog ? GOODS.dog.ease : 0) > 0 && !p.pilled ? p.burn + (p.dog ? GOODS.dog.ease : 0) : want.burn, want.burn);
         if (!p.pilled) assert.equal(p.body, want.body);

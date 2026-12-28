@@ -24,6 +24,8 @@ function startWild(S, k, ctx, page) {
   S.night.wildDone = true;
   if (!w.seen.includes(k)) w.seen.push(k);
   if (page.counts !== false) w.last = S.show;
+  if (ctx.pillsLine) w.pillsLine = true;
+  if (k.startsWith('room')) w.doors = (w.doors || 0) + 1;
   S.night.wild = { k, when: page.when, step: 'ask', ...ctx };
   S.stage = 'wild';
   return true;

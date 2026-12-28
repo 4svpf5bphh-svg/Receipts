@@ -125,3 +125,92 @@ test('missLine quotes real next town and belt warning when champion', () => {
   S.champ = 'you';
   assert.equal(missLine(S, 0.3), '30% that you don’t wake up, and you’d miss the Lakes, and lose the belt.');
 });
+
+import { papers } from '../rules/dirt.js';
+import { callHome } from '../rules/requests.js';
+import { requestText } from '../story/requests.js';
+import { words as carWords } from '../story/car.js';
+import { wildChoiceText, wildOutcomeText, wildView } from '../story/wild.js';
+import { favour } from '../rules/state.js';
+
+test('corridor room steps escalate burnout payback and wake risk, skip wake on show 23, and use Colt if Chip unavailable', () => {
+  const S = newGame({ seed: 17, burden: 'pills' });
+  S.show = 2;
+  S.people.you.burn = 60;
+  S.night = { id: 'you', where: 'motel', bar: [], motel: [], car: [], step: 'ride' };
+  const ctx1 = PAGES.room1.setup(S, 'you');
+  assert.equal(ctx1.who, 'silk');
+  assert.equal(ctx1.weight, 2);
+  assert.equal(ctx1.pillsLine, true);
+  S.night.wild = { k: 'room1', when: 'late', step: 'ask', ...ctx1 };
+  S.stage = 'wild';
+  assert.ok(wildView(S, S.night.wild).lines.some(l => l.includes('meetings on it')));
+  const c1 = wildChoices(S, 'you').find(c => c.k === 'in');
+  assert.equal(c1.cost.burn, -25);
+  assert.equal(c1.cost.body, -6);
+  assert.equal(c1.missShow, 0);
+  act(S, { do: 'wild', k: 'in' });
+  assert.deepEqual(S.wild.owe, [5, 5]);
+  assert.equal(S.wild.rooms, 1);
+
+  // Third time on show 23 must NOT roll or show wake risk.
+  S.wild.rooms = 2;
+  S.show = YEAR - 1;
+  S.champ = 'chip';
+  const ctx4 = PAGES.room4.setup(S, 'you');
+  assert.equal(ctx4.who, 'colt', 'Colt replaces champion Chip in autumn');
+  S.night.wild = { k: 'room4', when: 'late', step: 'ask', ...ctx4 };
+  S.stage = 'wild';
+  const c4 = wildChoices(S, 'you').find(c => c.k === 'in');
+  assert.equal(c4.missShow, 0);
+  assert.ok(!wildChoiceText(S, S.night.wild, c4)[1].includes('wake up'));
+
+  // On show 20, third time quotes 15% and real next town.
+  S.show = 20;
+  const c4Early = wildChoices(S, 'you').find(c => c.k === 'in');
+  assert.equal(c4Early.missShow, 0.15);
+  assert.match(wildChoiceText(S, S.night.wild, c4Early)[1], /15%.*Port Calder/);
+
+  // Sitting with him earns a favour and Burnout +6, Word +4.
+  const b0 = S.people.you.burn, w0 = S.people.you.word;
+  act(S, { do: 'wild', k: 'sit' });
+  assert.equal(S.people.you.burn, b0 + 6);
+  assert.ok(S.people.you.word > w0);
+  assert.ok(favour(S, 'colt', 'you'));
+  assert.equal(S.wild.satWith, 'colt');
+
+  // Drink burden turns one drink into lemonade.
+  const D = newGame({ seed: 5, burden: 'drink' });
+  D.show = 8;
+  D.night = { id: 'you', where: 'motel', bar: [], motel: [], car: [], step: 'ride' };
+  D.night.wild = { k: 'room2', when: 'late', step: 'ask', ...PAGES.room2.setup(D, 'you') };
+  D.stage = 'wild';
+  const one = wildChoices(D, 'you').find(c => c.k === 'one');
+  assert.equal(wildChoiceText(D, D.night.wild, one)[0], 'A lemonade, and go');
+  act(D, { do: 'wild', k: 'one' });
+  assert.match(wildOutcomeText(D, D.night.wild)[0], /lemonade/);
+});
+
+test('motel papers never log player photo under WILD.on, coat packet uses police copy, and photo triggers one home call', () => {
+  const S = newGame({ seed: 9, burden: 'family' });
+  S.night = { id: 'you', where: 'motel', bar: [], motel: ['vic'], car: [] };
+  for (let i = 0; i < 40; i++) papers(S);
+  assert.ok(!S.log.some(e => e.k === 'photo' && e.who === 'you'));
+
+  S.car = 'police';
+  S.stopped = { owner: 'you', show: 4, x: 'dutch', kind: 'wild' };
+  assert.match(carWords(S)[1][0], /two fingers in your top pocket/);
+
+  S.wild.photoOut = true;
+  S.show = 7;
+  const burn0 = S.people.you.burn;
+  callHome(S);
+  assert.equal(S.people.you.burn, burn0 + 6);
+  assert.ok(requestText(S).some(l => l.includes('Nell got to the post first')));
+  // Only once a year.
+  S.show = 13;
+  const burn1 = S.people.you.burn;
+  callHome(S);
+  assert.equal(S.people.you.burn, burn1);
+  assert.ok(!requestText(S).some(l => l.includes('Nell got to the post first')));
+});

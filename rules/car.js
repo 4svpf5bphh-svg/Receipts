@@ -100,7 +100,7 @@ function share(S, t) {
   const owner = [PLAYER, x].find(id => S.people[id].packet);
   const stop = owner && !S.stopped;
   if (stop) {
-    S.stopped = { owner, show: S.show, x };
+    S.stopped = { owner, show: S.show, x, ...(S.people[owner].packetKind ? { kind: S.people[owner].packetKind } : {}) };
     if (!t.box.some(q => q.k === 'pills' && q.who === owner)) record(S, t, owner);
   }
   const read = conversation(S, t);
@@ -140,6 +140,7 @@ function stop(S, k) {
   if (misses) S.people[misses].out = misses === PLAYER ? 1 : 2;
   if (misses === PLAYER) S.people[PLAYER].away = 'police';
   delete S.people[q.owner].packet;
+  delete S.people[q.owner].packetKind;
   Object.assign(q, { by, k, misses });
   log(S, { ...q, answer: k, k: 'stopped' });
   if (k === 'mine') both(S, by, q.owner, CAR.wrong);
