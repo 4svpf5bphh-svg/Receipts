@@ -4,9 +4,10 @@ import { cap, fill, N, obj } from './people.js';
 import { TOWNS } from './start.js';
 import { ROOM_PAGES } from './wild-room.js';
 import { NIGHT_PAGES } from './wild-nights.js';
-import { MORE_PAGES } from './wild-more.js';
+import { MORE_PAGES, wildMemory } from './wild-more.js';
 
 export const WILD_PAGES = { ...ROOM_PAGES, ...NIGHT_PAGES, ...MORE_PAGES };
+export { wildMemory };
 
 export const townName = (show) => (TOWNS[SHOWS[show - 1]?.town]?.n || '').replace(/^The /, 'the ');
 export const nextName = (S) => townName(S.show + 1);

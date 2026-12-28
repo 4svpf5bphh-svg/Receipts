@@ -1,4 +1,5 @@
 // Words for section 5 (Connie), section 6 (the gun), and section 7 (the coach).
+import { N } from './people.js';
 import { statText } from './wild.js';
 
 const join = (list) => list.filter(Boolean).join('. ') + (list.filter(Boolean).length ? '.' : '');
@@ -153,3 +154,17 @@ export const MORE_PAGES = {
     }
   }
 };
+
+export function wildMemory(S) {
+  const w = S.wild;
+  if (!w) return null;
+  if (w.talkedGun) return { who: 'you', text: 'You asked a boy his name, and he told you.' };
+  if (w.connie === 'helped') return { who: 'you', text: 'There’s a stool at Connie’s with nobody on it. It’s yours.' };
+  if (w.satWith) return { who: w.satWith, text: `Somebody sat up with ${N(w.satWith)}. He’s never said who.` };
+  if (w.rooms >= 4) return { who: 'you', text: 'You went through every door that was open. You can’t remember what was behind most of them.' };
+  if (w.rooms >= 2) return { who: 'you', text: 'There’s a photograph of you laughing. You don’t know what at.' };
+  if (w.doors > 0 && !w.rooms && w.shut === w.doors) {
+    return { who: 'you', text: 'Every time the door was open, you shut it. You heard some good songs.' };
+  }
+  return null;
+}
