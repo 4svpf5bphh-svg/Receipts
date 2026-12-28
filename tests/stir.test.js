@@ -12,6 +12,7 @@ import { SCENES } from '../rules/scenes.js';
 import { receipt } from '../rules/state.js';
 import { npcs } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
+import { wildChoices } from '../rules/wild.js';
 
 const nights = (n, ok = () => true, kind = 'casual') => {
   const out = [];
@@ -19,12 +20,13 @@ const nights = (n, ok = () => true, kind = 'casual') => {
   return out;
 };
 const onTo = (S, stage) => {
-  for (let i = 0; i < 60 && S.stage !== stage; i++) act(S, S.said ? { do: 'ok' } : { receipt: { do: 'answer', k: S.returning?.where === 'chip' ? 'accident' : S.returning?.by === 'you' ? 'stiff' : 'take' }, town: { do: 'in' }, approach: S.asks && { do: 'reply', v: replies(S, S.asks).at(-1) }, back: { do: 'bell' }, doctor: { do: 'strap' }, after: { do: 'ok' }, eve: { do: 'ok' }, missed: { do: 'ok' }, match: next(S), court: next(S), bill: { do: 'pay', k: 'cannot' }, night: next(S) }[S.stage]);
+  for (let i = 0; i < 60 && S.stage !== stage; i++) act(S, S.said ? { do: 'ok' } : { receipt: { do: 'answer', k: S.returning?.where === 'chip' ? 'accident' : S.returning?.by === 'you' ? 'stiff' : 'take' }, town: { do: 'in' }, approach: S.asks && { do: 'reply', v: replies(S, S.asks).at(-1) }, back: { do: 'bell' }, doctor: { do: 'strap' }, after: { do: 'ok' }, eve: { do: 'ok' }, missed: { do: 'ok' }, match: next(S), court: next(S), bill: { do: 'pay', k: 'cannot' }, night: next(S), wild: next(S) }[S.stage]);
   return S;
 };
 const next = (S) => {
   if (S.stage === 'match') return S.match.phase === 'over' ? { do: 'ok' } : S.match.phase === 'answer' ? { do: 'round', k: 0 } : ['one', 'two'].includes(S.match.phase) ? { do: 'round', k: 'work' } : { do: 'last', k: { under: 'stay', cover: 'cover', gift: 'take' }[S.match.phase] };
   if (S.stage === 'court') return S.court.step === 'done' ? { do: 'ok' } : { do: 'plead', k: S.court.silly ? 'guilty' : S.court.who === 'you' ? 'own' : S.court.judge === 'you' ? 'let' : 'quiet' };
+  if (S.stage === 'wild') return S.night.wild.step === 'done' ? { do: 'ok' } : { do: 'wild', k: wildChoices(S).find((c) => !c.off).k };
   if (S.stage === 'night') return S.night.step === 'where' ? { do: 'sleep', k: 'car' } : S.night.step === 'ride' ? { do: 'ride', who: 'alone' } : { do: 'scene', i: SCENES[S.night.scene].choices.findIndex((c) => !road(S, c)) };
 };
 

@@ -53,6 +53,7 @@ test('the last champion goes down in two or three. Only the second pin changes t
   let S;
   play(1, 'climber', { shows: 18, each(q) {
     if (q.show === 17 && q.stage === 'night' && q.night.step === 'scene') {
+      for (const p of Object.values(q.people)) delete p.marks.summer;
       q.champ = 'apollo';
       q.people.you.marks.said = q.champ;
       q.people.you.body = q.people.apollo.body = 100;

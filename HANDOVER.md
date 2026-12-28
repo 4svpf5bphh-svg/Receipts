@@ -2,9 +2,9 @@
 
 ## Where it is
 **Current job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from `claude/project-thread-zoc9u0` (`170c0e8`). Check it against `fdd7bf8`.
-- **Finished** — Section 0 (three small faults). Section 1 (wild night engine, `S.wild`, `WILD.on`, `mend.js`, `wild`/`clean` bots). Section 2 (corridor room pages, player photo rule, coat packet, photo phone call). Section 3 (heel heat: man by your car, crowd round the car + glass bill, man in the ring moment + Drink variant).
+- **Finished** — Section 0 (three small faults). Section 1 (wild night engine, `S.wild`, `WILD.on`, `mend.js`, `wild`/`clean` bots). Section 2 (corridor room pages, player photo rule, coat packet, photo phone call). Section 3 (heel heat: man by your car, crowd round the car + glass bill, man in the ring moment + Drink variant). Section 4 (bar & motel: "Is it fake?" + `laughed` charge, hotel bill, wrong door, snake in the bath, call from the cells + champion fetch + El Presidente).
 - **Half done** — Nothing.
-- **Not started, and next** — Section 4 of `spec/11-wild.md` (bar & motel pages: "Is it fake?" + `laughed` charge, hotel bill, wrong door, snake in the bath, call from the cells + El Presidente), then sections 5–8, checks, and rules update.
+- **Not started, and next** — Section 5 of `spec/11-wild.md` (Connie: ice machine, the film, autumn diner/Courier), then sections 6–8, checks, and rules update.
 - **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 
 ### What codex/favours did

@@ -2,7 +2,12 @@
 import { chance, weighted } from './dice.js';
 import { BURNOUT, PLAYER, WILD, YEAR } from './table.js';
 import { change, log } from './state.js';
-import { PAGES } from './wild-pages.js';
+import { PAGES as BASE_PAGES } from './wild-pages.js';
+import { EXTRA_PAGES } from './wild-extra.js';
+
+export const ALL_PAGES = { ...BASE_PAGES, ...EXTRA_PAGES };
+const getPage = (k) => BASE_PAGES[k] || EXTRA_PAGES[k];
+const allEntries = () => [...Object.entries(BASE_PAGES), ...Object.entries(EXTRA_PAGES)];
 
 export function initWild(S) {
   const seen = [];
@@ -33,7 +38,7 @@ function startWild(S, k, ctx, page) {
 function tryOpen(S, when, id, rate) {
   if (!WILD.on || S.show <= 1 || !S.night || S.night.wildDone) return false;
   const w = ensureWild(S);
-  const entries = Object.entries(PAGES).filter(([, p]) => p.when === when);
+  const entries = allEntries().filter(([, p]) => p.when === when);
   for (const [k, page] of entries) {
     if (w.seen.includes(k) || !page.forced?.(S, id)) continue;
     const ctx = page.setup(S, id);
@@ -65,8 +70,9 @@ export function openLate(S, id = PLAYER) {
 }
 export function wildChoices(S, id = PLAYER) {
   const w = S.night?.wild;
-  if (!w || !PAGES[w.k]) return [];
-  return PAGES[w.k].choices(S, w, id).map(c => ({
+  const page = w && getPage(w.k);
+  if (!page) return [];
+  return page.choices(S, w, id).map(c => ({
     ...c,
     off: !!c.off || (c.need > 0 && S.people[id].cash < c.need)
   }));
@@ -84,7 +90,7 @@ export function wildAct(S, a, id = PLAYER) {
   const c = wildChoices(S, id).find(o => o.k === a.k && !o.off);
   if (!c) throw new Error('Not that choice');
   ensureWild(S);
-  const res = PAGES[w.k].resolve(S, w, c, id) || {};
+  const res = getPage(w.k).resolve(S, w, c, id) || {};
   log(S, { k: 'wild', page: w.k, choice: c.k, ...(res.lucky !== undefined ? { lucky: res.lucky } : {}) });
   if (c.instant) {
     S.night.wild = null;

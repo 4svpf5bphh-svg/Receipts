@@ -248,10 +248,10 @@ export const WILD = {
     mate: { body: -10, receipt: 0.5 },
     wait: { burn: 4, word: -3 }
   },
-  carCrowd: {
-    towns: ['lakes', 'kettle'],
-    pay: 20,
-    drive: { odds: 0.55, over: 3, bill: 35, due: 2 },
-    sit: { burn: 9, body: -2 }
-  }
+  carCrowd: { towns: ['lakes', 'kettle'], pay: 20, drive: { odds: 0.55, over: 3, bill: 35, due: 2 }, sit: { burn: 9, body: -2 } },
+  fake: { win: { over: 5, word: 4 }, lose: { over: -6, office: -8, word: -4, body: -5 }, drink: 6, seen: 0.35 },
+  hotel: { who: ['dutch', 'silk', 'colt', 'chip'], pay: 60, word: 6, tell: { office: 2, word: -5 }, win: { body: -5, over: -2 } },
+  door: { who: ['vic', 'silk', 'colt', 'birdie', 'dutch', 'chip', 'matron'], shut: 0.6, film: 15 },
+  snake: { leave: { body: -2 }, odds: 0.7, win: { word: 4, burn: -8 }, lose: { burn: 6 }, desk: { burn: 2 } },
+  cells: { pay: 40, booker: { office: 3, them: -10 }, champ: { body: -15, office: -8 }, weight: 50 }
 };
