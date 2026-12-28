@@ -43,7 +43,8 @@ button:active{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
 .stats span{display:block;font-size:11.5px;line-height:1;color:var(--dim);letter-spacing:.1px}
 .stats b{display:block;font:25px/1 var(--g);margin-top:2px}
 .stats i{font-style:normal;position:relative}
-.stats .bad b{color:#ff8d78}
+.stats .bad b,.stats .careless b{color:#ff8d78}
+.stats .frayed b{color:var(--lamp)}
 .stats u{position:absolute;left:0;right:0;top:37px;text-decoration:none;font:17px/1 var(--g);color:var(--lamp);animation:pop 3.4s both;text-shadow:0 0 6px #000,0 0 3px #000}
 .stats u.down{color:#ff8d78}
 @keyframes pop{0%{opacity:0;transform:translateY(8px)}12%,82%{opacity:1;transform:none}100%{opacity:0}}

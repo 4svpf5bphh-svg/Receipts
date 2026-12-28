@@ -6,15 +6,26 @@ import assert from 'node:assert/strict';
 import { before } from '../story/officeCost.js';
 import { play } from './bots.js';
 import { act, newGame } from '../rules/flow.js';
-import { CAGE, JULY } from '../rules/table.js';
+import { BURNOUT, CAGE, JULY } from '../rules/table.js';
 import { roll } from '../rules/dice.js';
 import { helpOn, homeWords } from '../story/car-help.js';
+import { openNight } from '../rules/night.js';
 import { oweFavour } from '../rules/state.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [width = 390, height = 844, dir = '', subset = ''] = process.argv.slice(2);
 const states = new Map();
 const changed = new Map();
 const saveChanged = (key, S) => { if (!changed.has(key)) changed.set(key, JSON.stringify(S)); };
+const tired = newGame({ seed: 7, burden: 'business' });
+tired.people.you.burn = BURNOUT.frayed.at;
+saveChanged('burnout-frayed', tired);
+saveChanged('burnout-help', tired);
+tired.people.you.burn = BURNOUT.careless.at;
+saveChanged('burnout-careless', tired);
+tired.stage = 'night';
+tired.people.you.burn = BURNOUT.careless.at - 1;
+openNight(tired);
+saveChanged('burnout-sleep', tired);
 const leader = newGame({ seed: 7 });
 leader.show = 8;
 leader.stage = 'back';
@@ -109,12 +120,33 @@ try {
         const { open } = await import('/screens/back.js');
         open('group', { who: 'dutch', group: key.endsWith('money') ? 'money' : 'business' });
       }
+      if (['burnout-frayed', 'burnout-careless'].includes(key)) {
+        const { you } = await import('/screens/you.js');
+        you();
+      }
+      if (key === 'burnout-help') {
+        const { title } = await import('/screens/start.js');
+        title();
+        document.querySelector('#pane [data-a=in]')?.click();
+        await new Promise(r => setTimeout(r, 0));
+        document.querySelector('#pane [data-a=how]').click();
+        await new Promise(r => setTimeout(r, 0));
+        [...document.querySelectorAll('#pane p')].find(e => e.textContent.startsWith('Burnout.')).scrollIntoView({ block: 'center' });
+      }
       const pane = document.querySelector('#pane'), issues = [];
       if (key.startsWith('favours-')) {
         const main = pane.querySelector(key === 'favours-no' ? '.tk' : '.row:not(:disabled)');
         if (main && main.getBoundingClientRect().bottom > innerHeight) issues.push('main button below the screen');
         if (key === 'favours-business' && (!pane.querySelector('.goal') || pane.querySelectorAll('.list button').length !== 3 || pane.querySelector('.list button:last-child').getBoundingClientRect().bottom > innerHeight)) issues.push('advice or buttons missing');
         if (key === 'favours-tried' && !pane.querySelector('[data-v=lie]')?.disabled) issues.push('repeat allowed');
+      }
+      if (key.startsWith('burnout-')) {
+        const label = key === 'burnout-frayed' ? 'Frayed' : key === 'burnout-careless' ? 'Careless' : '';
+        if (label && (!pane.innerText.includes(label) || !document.querySelector(`#top .${label.toLowerCase()}`))) issues.push('burnout label or colour');
+        if (key === 'burnout-help' && (!pane.innerText.includes('At 50') || !pane.innerText.includes('At 70'))) issues.push('burnout help');
+        if (key === 'burnout-sleep' && !pane.innerText.includes('You’d wake up careless.')) issues.push('missing sleep forecast');
+        const main = pane.querySelector(label ? '.link' : key === 'burnout-help' ? '.tk' : '.row:not(:disabled)');
+        if (!main || main.getBoundingClientRect().bottom > innerHeight) issues.push('main button below the screen');
       }
       if (key.startsWith('partner-') || key.startsWith('july-') || key.startsWith('cage-')) {
         const main = pane.querySelector((key.startsWith('july-board-') || key.startsWith('cage-board')) ? '.link' : '.tk:not(:disabled)');

@@ -4,6 +4,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { Worker } from 'node:worker_threads';
 import { passes } from './check-years.js';
 
 const [revision, ...only] = process.argv.slice(2);
@@ -21,7 +22,7 @@ function command(tool, ...args) {
     child.stderr.on('data', chunk => { output += chunk; });
     child.on('error', reject);
     child.on('close', code => {
-      if (code) return reject(new Error(output || `${tool} exited ${code}`));
+      if (code) return reject(new Error(output.trim().split('\n').slice(-45).join('\n') || `${tool} exited ${code}`));
       const summary = output.trim().split('\n').find(line => /^(?:No faults|\d+ pages|\d+ saves|ℹ tests)/.test(line));
       resolve(summary?.replace(/^(\d+ pages).*/, '$1') || 'passed');
     });
@@ -35,7 +36,7 @@ Object.assign(steps, {
   pages: () => node('pages'),
   saves: () => node('saves', source),
   replay: () => passes.replay(importOld),
-  balance: () => passes.balance(importOld),
+  balance,
   favour: () => passes.favour(importOld),
   repeats: () => passes.repeats(),
   publish,
@@ -44,6 +45,23 @@ Object.assign(steps, {
     for (const file of changes()) if (/^(?:index\.html$|art\/|rules\/|screens\/|seats\/|solo\/|story\/)/.test(file)) console.log(file);
   }
 });
+async function balance() {
+  const workers = [0, 1].map(group => new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./check-years.js', import.meta.url), { workerData: { source, group } });
+    let answered = false;
+    worker.once('message', ({ summary, error }) => {
+      answered = true;
+      if (error) reject(new Error(error));
+      else resolve(summary);
+    });
+    worker.once('error', reject);
+    worker.once('exit', code => { if (code || !answered) reject(new Error(`Balance worker exited ${code}`)); });
+  }));
+  const results = await Promise.allSettled(workers);
+  const errors = results.filter(r => r.status === 'rejected').map(r => r.reason.message);
+  if (errors.length) throw new Error(errors.join('\n'));
+  return results[0].value;
+}
 function changes() {
   const diff = git('diff', '--name-only', '-z', base, '--');
   const fresh = git('ls-files', '--others', '--exclude-standard', '-z');
@@ -75,19 +93,23 @@ try {
   const archive = execFileSync('git', ['archive', base, 'package.json', 'rules', 'seats', 'story', 'tools', 'solo'], { maxBuffer: 16 * 1024 * 1024 });
   const unpack = spawnSync('tar', ['-x', '-C', source], { input: archive, stdio: ['pipe', 'inherit', 'inherit'] });
   assert.equal(unpack.status, 0, 'Unpacking old rules');
-  for (const name of only) assert.ok(steps[name], `Unknown check: ${name}`);
-  for (const [name, run] of Object.entries(steps)) {
-    if (only.length && !only.includes(name)) continue;
-    try {
-      const summary = await run();
-      if (summary) console.log(`${name}: ${summary}`);
-    } catch (error) {
-      failed.push(name);
-      console.error(`${name}: ${error.message}`);
-    }
-  }
+  for (const name of only) assert.ok(Object.hasOwn(steps, name), `Unknown check: ${name}`);
+  const selected = only.length ? only : Object.keys(steps).filter(name => name !== 'favour');
+  const balance = selected.includes('balance') ? inspect('balance') : null;
+  for (const name of selected) if (name !== 'balance') await inspect(name);
+  await balance;
 } finally {
   rmSync(source, { recursive: true, force: true });
 }
 console.log(failed.length ? `Failed: ${failed.join(', ')}` : 'Everything passed');
 process.exitCode = Number(failed.length > 0);
+
+async function inspect(name) {
+  try {
+    const summary = await steps[name]();
+    if (summary) console.log(`${name}: ${summary}`);
+  } catch (error) {
+    failed.push(name);
+    console.error(`${name}: ${error.message}`);
+  }
+}

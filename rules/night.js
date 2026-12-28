@@ -1,6 +1,6 @@
 // After the bell: getting paid, the people you owe, where you sleep, who you ride with, and what happens on the way.
 import { cars, journey } from './car.js';
-import { CAR, room, fuel, partner } from './table.js';
+import { BURNOUT, CAR, room, fuel, partner } from './table.js';
 import { papers } from './dirt.js';
 import { DIRT } from './table.js';
 import { between, chance, clamp, pick, roll, shuffle } from './dice.js';
@@ -41,7 +41,7 @@ export function wakeUp(S, k) {
   return { body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill - (p.strapped === S.show ? DIRT.strap : 0)), burn: c(c(c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
 }
 // A night at the bar is less of a rest when you can't have what everybody else is having.
-const easeOf = (S, k) => (partner(S) ? -CAR.ease : 0) + (k === 'bar' && S.burden === 'drink' && !lost(S, 'you', 'drink') ? T.sober : T.ease[k]);
+const easeOf = (S, k) => -BURNOUT.rest + (partner(S) ? -CAR.ease : 0) + (k === 'bar' && S.burden === 'drink' && !lost(S, 'you', 'drink') ? T.sober : T.ease[k]);
 export function sleep(S, k) {
   const p = me(S), n = S.night;
   if (p.dog && k === 'motel') throw new Error('Not with a dog');

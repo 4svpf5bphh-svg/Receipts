@@ -81,7 +81,7 @@ There’s one shop, and it’s hers. It doesn’t cost time. The button says wha
 - The gold watch improves the odds of changing a finish. The booker keeps it either way. A coachload makes one night louder. A lesson gives you a finisher nobody else will be taught.
 
 ## The scores
-Over and Office get you up the line. Word helps with the others. Under 22 Body you see the doctor. Over 65 Burnout costs five noise at the bell and raises the risk of a move going wrong by two fifths. Ten noise is half a star, rounded to the nearest half, up to five. Money pays for boots, beds and debts.
+Over and Office get you up the line. Word helps with the others. Under 22 Body you see the doctor. At 50 Burnout you’re Frayed. The hall starts two quieter, moves are 10% riskier and the microphone is five points less sure. At 70 you’re Careless. It’s five quieter, moves are 40% riskier and the microphone is 20 points less sure. The sleeping choices tell you when you’d cross a line. Ten noise is half a star, rounded to the nearest half, up to five. Money pays for boots, beds and debts.
 
 ## Why you need the money
 

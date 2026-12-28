@@ -89,6 +89,17 @@ export const T = {
   fine: 15,
   drinks: 25
 };
+export const BURNOUT = {
+  steady: { key: 'steady', noise: 0, risk: 1, mic: 0 },
+  frayed: { key: 'frayed', at: 50, noise: 2, risk: 1.1, mic: 0.05 },
+  careless: { key: 'careless', at: 70, noise: 5, risk: 1.4, mic: 0.2 },
+  rest: 1,
+  oldAt: 66
+};
+export function burnout(n) {
+  if (n >= BURNOUT.careless.at) return BURNOUT.careless;
+  return n >= BURNOUT.frayed.at ? BURNOUT.frayed : BURNOUT.steady;
+}
 // Setting one of them on another.
 export const STIR = {
   believe: 0.6, // how likely somebody is to believe a lie from a stranger

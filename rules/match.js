@@ -1,4 +1,4 @@
-import { TRICK } from './table.js';
+import { burnout, TRICK } from './table.js';
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
 import { intervene } from './guest.js';
 import { noDQ, sight } from './referee.js';
@@ -37,7 +37,7 @@ export function startMatch(S, id) {
   if (b.enforcer) m.enforcer = b.b;
   if (b.noDQ) m.noDQ = true;
   if (b.qualifier) m.qualifier = true;
-  m.meter = T.noise - (S.guard === 'safe' ? TRICK.quiet : 0) + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - (p.burn > 65 ? 5 : 0) - (p.hung ? 5 : 0);
+  m.meter = T.noise - (S.guard === 'safe' ? TRICK.quiet : 0) + (p.over + S.people[x].over) * 0.12 + b.pos * 1.5 + (p.items.robe ? 4 : 0) + (p.items.tape ? 3 : 0) - burnout(p.burn).noise - (p.hung ? 5 : 0);
   m.meter += welcome(S, id) + crowd(S, rival(b, x));
   m.clean = !!promised(S, x, id, 'clean') || !!promised(S, id, x, 'clean');
   m.reckless = careless(S, x);

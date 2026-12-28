@@ -3,10 +3,10 @@ import { marks } from './year.js';
 import { permanent } from '../story/injury.js';
 // Everything about you: what the scores mean, what you know, who you owe, and what you came for.
 import { BASICS, MOVES, SLOTS } from '../rules/moves.js';
-import { firstOf, TOUR } from '../rules/table.js';
+import { burnout, firstOf, TOUR } from '../rules/table.js';
 import { G, play } from '../solo/game.js';
 import { MOVE, PART, SLOT } from '../story/moves.js';
-import { aim, BURDENS, soFar, STATS, STYLE } from '../story/start.js';
+import { aim, BURNOUT_NAME, BURDENS, soFar, STATS, STYLE } from '../story/start.js';
 import { perk } from '../story/debts.js';
 import { lost } from '../rules/debts.js';
 import { billWho } from '../story/after.js';
@@ -35,6 +35,7 @@ export function you(again) {
     call('');
     top(S);
   }
+  const level = BURNOUT_NAME[burnout(p.burn).key];
   const hurt = Object.keys(p.hurt).filter(k => p.hurt[k] && !p.lasting?.[k]);
   const moves = SLOTS.map((s) => {
     const own = [...p.moves, ...BASICS].filter((m) => MOVES[m].slot === s), choose = s === 'fin' && own.length > 1;
@@ -42,7 +43,7 @@ export function you(again) {
   }).join('');
   const [t, d] = aim(p.agenda), items = Object.keys(p.items).map((k) => GOOD[k][0]), l = owed(S);
   for (const q of p.papers || []) items.push(lotText(S, q)[0]);
-  draw(back('Back', 'shut') + face('you', `<h2>${esc(cap(S.name))}</h2><p class="dim">${p.side === 'heel' ? 'A heel. Dirty tricks get more noise' : 'A babyface. Dirty tricks cost you fans'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p><button class="link" data-a="looks">${p.face ? 'Change your face' : 'Pick a face'}</button>`) +
+  draw(back('Back', 'shut') + face('you', `<h2>${esc(cap(S.name))}</h2><p class="dim">${p.side === 'heel' ? 'A heel. Dirty tricks get more noise' : 'A babyface. Dirty tricks cost you fans'}. Champion for ${p.nights} night${p.nights === 1 ? '' : 's'} this year.</p>${level ? `<p class="lab">${level}</p>` : ''}<button class="link" data-a="looks">${p.face ? 'Change your face' : 'Pick a face'}</button>`) +
     `<div class="goal"><p class="lab">What you came for</p><b>${t}</b><p>${d}</p><p>${soFar(S)}</p></div>` +
     (S.show >= 19 ? marks(S) : '') +
     permanent(p).map(t => `<p class="lab">${t}</p>`).join('') +

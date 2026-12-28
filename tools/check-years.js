@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
-import { CAR_HELP, CHASE, JULY } from '../rules/table.js';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { BURNOUT, burnout, CAR_HELP, CHASE, JULY } from '../rules/table.js';
 import { helpOn, helpWords, homeWords } from '../story/car-help.js';
 import { qualifierWin } from '../story/july.js';
 import { cageNotice, cageRoad } from '../story/cage.js';
@@ -17,24 +20,37 @@ const replayStyles = ['climber', 'random', 'casual', 'idle'];
 const counter = () => Object.fromEntries(july.map(show => [show, 0]));
 const percent = (n, total = runs) => +(n * 100 / total).toFixed(2);
 
-function tally(run, kind, partner, seed) {
-  const title = counter();
-  const S = run(seed, kind, { shows: 24, partner });
+function tally(run, kind, partner, seed, legacy = false) {
+  const title = counter(), open = new Set(), wear = { frayed: 0, careless: 0, noise: 0, risk: 0, mic: 0 };
+  const S = run(seed, kind, { shows: 24, partner, each(q) {
+    if (q.stage !== 'match' || open.has(q.show)) return;
+    open.add(q.show);
+    const n = q.people.you.burn;
+    const step = legacy ? n >= BURNOUT.oldAt ? BURNOUT.careless : BURNOUT.steady : burnout(n);
+    if (step.key !== 'steady') wear[step.key]++;
+    wear.noise += step.noise;
+    wear.risk += step.risk - 1;
+    wear.mic += step.mic;
+  } });
   for (const day of july) title[day] = Number(S.results.some(r => r.show === day && r.title && [r.a, r.b, r.third].includes('you')));
   const help = S.log.filter(e => e.k === 'carHelp');
   const qualifier = S.results.find(r => r.qualifier);
   const mine = qualifier && [qualifier.a, qualifier.b].includes('you');
   const apollo = S.results.find(r => r.show === JULY.last && [r.a, r.b].includes('apollo'));
-  return { title, help, qualifier, mine, apollo: apollo?.winner || '',
+  return { title, help, qualifier, mine, wear, apollo: apollo?.winner || '',
     won: Number(S.year.winner === 'you'), betrayed: Number(S.trips?.some(t => t.by === t.x) ?? false) };
 }
 function compare(oldPlay, kind, partner) {
   let wonBefore = 0, wonAfter = 0, betrayedBefore = 0, betrayedAfter = 0, discordant = 0;
-  let qualifiers = 0, inQualifier = 0, apolloWon = 0, apolloMissed = 0;
+  let qualifiers = 0, inQualifier = 0, apolloWon = 0, apolloMissed = 0, oldApolloWon = 0, oldApolloMissed = 0;
   const qualifiersBy = {};
   const oldTitle = counter(), nowTitle = counter(), help = { cash: 0, body: 0, office: 0 };
+  const oldWear = { frayed: 0, careless: 0, noise: 0, risk: 0, mic: 0 }, nowWear = { ...oldWear };
   for (let seed = first; seed < first + runs; seed++) {
-    const before = tally(oldPlay, kind, partner, seed), after = tally(play, kind, partner, seed);
+    const before = tally(oldPlay, kind, partner, seed, true), after = tally(play, kind, partner, seed);
+    for (const key of Object.keys(oldWear)) { oldWear[key] += before.wear[key]; nowWear[key] += after.wear[key]; }
+    oldApolloWon += Number(before.apollo === 'apollo');
+    oldApolloMissed += Number(!before.apollo);
     if (after.qualifier) {
       qualifiers++;
       inQualifier += Number(after.mine);
@@ -54,7 +70,8 @@ function compare(oldPlay, kind, partner) {
     }
   }
   console.log(`${kind}/${partner}: wins ${percent(wonBefore)}% → ${percent(wonAfter)}%, July title ${Object.values(oldTitle).map(n => percent(n)).join('/')}% → ${Object.values(nowTitle).map(n => percent(n)).join('/')}%`);
-  console.log(`Fallow Cross qualifiers ${qualifiers}; entrants ${Object.entries(qualifiersBy).sort().map(([id, n]) => `${id} ${n}`).join(', ')}. At Halloway Apollo won ${apolloWon} and missed ${apolloMissed}.`);
+  console.log(`Fallow Cross qualifiers ${qualifiers}; entrants ${Object.entries(qualifiersBy).sort().map(([id, n]) => `${id} ${n}`).join(', ')}. At Halloway Apollo won ${oldApolloWon} → ${apolloWon} and missed ${oldApolloMissed} → ${apolloMissed}.`);
+  console.log(`Burnout: ${nowWear.frayed} frayed and ${nowWear.careless} careless match openings (${oldWear.careless} above 65 before). Annual loss: ${(oldWear.noise / runs).toFixed(2)} → ${(nowWear.noise / runs).toFixed(2)} noise, ${(oldWear.risk / runs).toFixed(2)} → ${(nowWear.risk / runs).toFixed(2)} summed move-risk multipliers, ${(oldWear.mic / runs).toFixed(2)} → ${(nowWear.mic / runs).toFixed(2)} summed microphone penalties.`);
   if (kind === 'climber' && partner === 'never') {
     const together = nowTitle[JULY.qualifier] + inQualifier;
     console.log(`Climber at Fallow Cross: ${percent(together)}% in the title match or qualifier. Halloway: ${percent(nowTitle[JULY.last])}% in the title match.`);
@@ -74,29 +91,24 @@ export const passes = {
   async replay(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
     const favour = CHASE.favour;
-    const help = CAR_HELP.chance, july = JULY.enabled;
-    CHASE.favour = CAR_HELP.chance = 0;
-    JULY.enabled = false;
-    try { return replay(oldPlay); }
-    finally { CHASE.favour = favour; CAR_HELP.chance = help; JULY.enabled = july; }
+    CHASE.favour = 0;
+    try { return otherOldRules(() => replay(oldPlay)); }
+    finally { CHASE.favour = favour; }
   },
-  async balance(importOld) {
+  async balance(importOld, group) {
     const { play: oldPlay } = await importOld('tools/bots.js');
     const failures = [];
-    for (const [kind, partner] of styles) {
+    for (const [kind, partner] of styles.filter((_, i) => i % 2 === group)) {
       try { compare(oldPlay, kind, partner); }
       catch (error) { failures.push(error.message); }
+      await new Promise(resolve => setImmediate(resolve));
     }
     assert.deepEqual(failures, []);
     return `${runs} years per style on starts ${first}–${first + runs - 1}`;
   },
   async favour(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
-    const help = CAR_HELP.chance, july = JULY.enabled;
-    CAR_HELP.chance = 0;
-    JULY.enabled = false;
-    try { return measureFavour(oldPlay); }
-    finally { CAR_HELP.chance = help; JULY.enabled = july; }
+    return otherOldRules(() => measureFavour(oldPlay));
   },
   repeats() {
     let pages = 0;
@@ -113,6 +125,23 @@ export const passes = {
     return `${pages} page states across 200 years`;
   }
 };
+
+function otherOldRules(run) {
+  const help = CAR_HELP.chance, july = JULY.enabled, rest = BURNOUT.rest;
+  const frayed = BURNOUT.frayed.at, careless = BURNOUT.careless.at;
+  CAR_HELP.chance = BURNOUT.rest = 0;
+  JULY.enabled = false;
+  BURNOUT.frayed.at = Infinity;
+  BURNOUT.careless.at = BURNOUT.oldAt;
+  try { return run(); }
+  finally {
+    CAR_HELP.chance = help;
+    JULY.enabled = july;
+    BURNOUT.rest = rest;
+    BURNOUT.frayed.at = frayed;
+    BURNOUT.careless.at = careless;
+  }
+}
 
 function newLines(S) {
   if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
@@ -162,4 +191,10 @@ function replay(oldPlay) {
     actions += trail.length;
   }
   return `200 years, ${actions} identical choices and end states`;
+}
+
+if (!isMainThread && workerData?.source) {
+  const importOld = file => import(pathToFileURL(join(workerData.source, file)));
+  try { parentPort.postMessage({ summary: await passes.balance(importOld, workerData.group) }); }
+  catch (error) { parentPort.postMessage({ error: error.message }); }
 }
