@@ -17,7 +17,7 @@ The owner's rule, for every builder. Usage can run out without warning, and anot
 
 ## Who does what
 The owner's rule, 28 December.
-- The builder runs every check and fixes what fails before saying that it's finished. `spec/11-wild.md` lists them.
+- The builder runs every check and fixes what fails before saying that it's finished. `spec/14-work.md` lists them.
 - Claude reads the result and doesn't repair it. Faults go back to the builder as a short list in `spec/`.
 - Only Claude can update the game that people play. The page is private to the owner, so a builder never tries.
 

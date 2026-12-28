@@ -1,9 +1,16 @@
 # Handover
 
+## Where it is
+**Next job: `spec/14-work.md`, working the match and lying down on purpose.** Branch `codex/work`, from the latest `claude/project-thread-zoc9u0`. Check it against `a09b47f`.
+- **Finished** — The wild side (`spec/11-wild.md`) is reviewed, passed and joined into `claude/project-thread-zoc9u0` at `a09b47f`. It’s in the game that people play, updated on 28 December. Everything is in pull request 5, and nothing is merged into `main`.
+- **Half done** — Nothing.
+- **Not started, and next** — `spec/14-work.md`.
+- **Not started, later** — Playing with friends, and a second year (`spec/7-next.md`).
+
 ## Wild side report for `codex/wild`
 
 - **Finished** — Parts 1–5 implementation and verification. Reviewed 320 states per phone size across 755 screenshots and rechecked 64 captures after the final copy edits. `spec/1-rules.md` describes the wild nights.
-- **Half done** — None. **Not started** — None in this build. **Next** — Branch review before release. Balance shortfall below.
+- **Half done** — None. **Not started** — None in this build. **Reviewed** — Passed. The shortfall below is accepted: nearly all of it is the bar’s bad night’s sleep, which was there before.
 - **Checks** — `node tools/check.js 8c3be05` passed. 271 tests, both phone runs, 259 general pages, 818 old saves, 200 replayed years with 97,882 identical choices and end states, 111,165 page states checked for repeats, and clean asset and credential checks. Climber, loyal climber and casual moved by +0.25, −1.09 and 0.00 points. `fdd7bf8` also passed with 818 saves, including nights that had seen `real` and `punch`. Each save run verified 14 handbacks and 14 old records. Choice costs, random outcomes, page reloads and El Presidente’s exclusions passed their tests.
 - **Shortfall** — Wild trails clean by 8.58 points against a five-point target. More nights produced more third and fourth rooms and reduced wins on the tuning sample. The photograph call is a line on an existing page and peaked at 3.67% of years. Either gun appeared in 33.67% of the 4,800 years. No two guns in a year or two rooms in a tour. Misses include wrestlers in the cells or hospital.
 
