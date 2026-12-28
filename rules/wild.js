@@ -118,7 +118,7 @@ export function wildMorning(S, id = PLAYER) {
     if (S.show < YEAR - 1 && !S.people[id].out && chance(w, p)) {
       S.people[id].out = 1;
       S.people[id].slept = 1;
-      log(S, { k: 'slept', who: id });
+      log(S, { k: 'slept', who: id, from: 'room' });
     }
   }
 }

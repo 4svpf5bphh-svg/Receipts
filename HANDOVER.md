@@ -5,9 +5,11 @@
 Branch `codex/wild`. Sections 0–8 of `spec/11-wild.md` were built before this finish pass.
 - **Finished** — Part 1. Merged the pictures, wired Connie’s portrait and the phonebox and station scenes, and shaded the text on the party and diner pictures.
 - **Finished** — Part 2. Sleep forecasts include the queued room Burnout and leave the queue intact. Bonnet eligibility now requires a receipt at least two shows old and a relationship of −1 or less. On starts 97001–97300, bonnet appeared in 28 casual, 8 wild and 5 clean years. Either gun appeared in 110, 88 and 86 years, respectively.
+- **Finished** — Part 3 tuning. The wild bot still goes to the bar every other night and joins every room. It pays a hotel bill if it can spare the money, lets Connie in, and takes the safer way out at the bonnet and the crowd when available. The first two rooms cost less Body and morning Burnout, and a win outside the ring pays more.
+- **Balance shortfall** — 300 loyal years each, starts 97001–97300. Wins: clean 190/300 (63.3%), climber 177 (59.0%), casual 67 (22.3%), wild 156 (52.0%). Counted night pages/year: 4.89, 5.07, 4.98, 7.89. With the Connie follow-up included: 5.22, 5.47, 5.30, 8.50. The wild win gap is 11.3 points. Raising the page rate further gave the wild bot more third and fourth rooms and lower wins.
 - **Half done** — Nothing.
-- **Not started** — Parts 3–5 of `spec/13-wild-finish.md`.
-- **Next** — Audit the wild bot’s choices, then tune the first two rooms and wild page frequency.
+- **Not started** — Parts 4–5 of `spec/13-wild-finish.md`.
+- **Next** — Add and inspect the phone screenshots, then run the final checks and update the rules and report. Repeat check passed on 111,165 page states.
 
 ### What codex/favours did
 - **Finished** — Section 0 adds `node tools/check.js e3a79b4`. The replay matched 200 years and 97,771 choices against `e3a79b4`. It also checks old saves, repeat lines, balance and the files used by the page.

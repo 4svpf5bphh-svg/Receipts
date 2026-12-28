@@ -257,7 +257,15 @@ export function play(seed, kind, more = {}) {
         if (w.k === 'connie1' && opts.some(o => o.k === 'in')) return { do: 'wild', k: 'in' };
         return { do: 'wild', k: (opts.find(o => o.safe) || opts.at(-1)).k };
       }
-      if (K.wild) return { do: 'wild', k: (opts.find(o => o.wild) || opts[0]).k };
+      if (K.wild) {
+        // Join in, but use another way out when the risk buys nothing.
+        const prefer = {
+          hotelBill: opts.find(o => o.k === 'pay' && o.climber) ? 'pay' : 'tell',
+          connie1: 'in', gunBonnet: 'say', carCrowd: 'pay'
+        }[w.k];
+        const choice = opts.find(o => o.k === prefer) || opts.find(o => o.wild) || opts[0];
+        return { do: 'wild', k: choice.k };
+      }
       return { do: 'wild', k: (opts.find(o => o.climber) || opts.find(o => o.safe) || opts.at(-1)).k };
     }
     if (S.stage === 'night') {

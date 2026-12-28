@@ -223,14 +223,14 @@ export const WILD = {
   salt: 0x3b7a91c5,
   gap: 2,
   yard: 0.3,
-  late: { bar: 0.7, motel: 0.18, car: 0.08 },
-  tiredBonus: 0.1,
+  late: { bar: 0.96, motel: 0.2, car: 0.08 },
+  tiredBonus: 0.13,
   brawl: { base: 0.35, body: 0.005, min: 0.4, max: 0.8 },
   room: {
     body: -6,
     steps: [
-      { burn: -25, owe: [5, 5], wake: 0 },
-      { burn: -20, owe: [7, 7], wake: 0 },
+      { body: 0, burn: -25, owe: [1, 1], wake: 0 },
+      { body: -2, burn: -20, owe: [2, 2], wake: 0 },
       { burn: -14, owe: [8, 8], wake: 0.15 },
       { burn: -8, owe: [10, 10], wake: 0.3 }
     ],
@@ -244,12 +244,12 @@ export const WILD = {
   tough: ['ox', 'dutch', 'vic', 'matron'],
   carMan: {
     over: 55,
-    hit: { win: { over: 5, word: 2, body: -3 }, lose: { body: -14 } },
+    hit: { win: { over: 9, word: 4, office: 7 }, lose: { body: -14 } },
     mate: { body: -10, receipt: 0.5 },
     wait: { burn: 4, word: -3 }
   },
   carCrowd: { towns: ['lakes', 'kettle'], pay: 20, drive: { odds: 0.55, over: 3, bill: 35, due: 2 }, sit: { burn: 9, body: -2 } },
-  fake: { win: { over: 5, word: 4 }, lose: { over: -6, office: -8, word: -4, body: -5 }, drink: 6, seen: 0.35 },
+  fake: { win: { over: 9, word: 7, office: 9 }, lose: { over: -6, office: -8, word: -4, body: -5 }, drink: 6, seen: 0.35 },
   hotel: { who: ['dutch', 'silk', 'colt', 'chip'], pay: 60, word: 6, tell: { office: 2, word: -5 }, win: { body: -5, over: -2 } },
   door: { who: ['vic', 'silk', 'colt', 'birdie', 'dutch', 'chip', 'matron'], shut: 0.6, film: 15 },
   snake: { leave: { body: -2 }, odds: 0.7, win: { word: 4, burn: -8 }, lose: { burn: 6 }, desk: { burn: 2 } },

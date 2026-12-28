@@ -147,10 +147,10 @@ test('corridor room steps escalate burnout payback and wake risk, skip wake on s
   assert.ok(wildView(S, S.night.wild).lines.some(l => l.includes('meetings on it')));
   const c1 = wildChoices(S, 'you').find(c => c.k === 'in');
   assert.equal(c1.cost.burn, -25);
-  assert.equal(c1.cost.body, -6);
+  assert.equal(c1.cost.body, 0);
   assert.equal(c1.missShow, 0);
   act(S, { do: 'wild', k: 'in' });
-  assert.deepEqual(S.wild.owe, [5, 5]);
+  assert.deepEqual(S.wild.owe, [1, 1]);
   assert.equal(S.wild.rooms, 1);
 
   // Third time on show 23 must NOT roll or show wake risk.

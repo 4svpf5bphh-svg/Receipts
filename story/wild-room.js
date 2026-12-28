@@ -16,8 +16,8 @@ function roomChoice(S, w, c) {
   if (c.k === 'in') {
     const label = w.tour === 4 ? 'Sit down and join him' : 'Go in';
     const sub = [
-      `Body down ${-c.cost.body}.`,
-      `Burnout down ${-c.cost.burn} tonight. It comes back over two mornings.`,
+      c.cost.body < 0 ? `Body down ${-c.cost.body}.` : '',
+      `Burnout down ${-c.cost.burn} tonight. It comes back over two mornings (+${c.owe[0]}, +${c.owe[1]}).`,
       c.missShow ? missLine(S, c.missShow) : ''
     ].filter(Boolean).join(' ');
     return [label, sub];

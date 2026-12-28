@@ -36,7 +36,7 @@ function roomChoices(S, w, id) {
   const join = {
     k: 'in', wild: true,
     climber: S.people[id].burn >= BURNOUT.frayed.at && !missShow,
-    cost: { body: WILD.room.body, burn: step.burn },
+    cost: { body: step.body ?? WILD.room.body, burn: step.burn },
     owe: step.owe, missShow
   };
   const mid = autumn
