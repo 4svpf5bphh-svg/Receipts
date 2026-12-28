@@ -10,13 +10,13 @@ export const season = (n) => { tour = n; };
 // The player's own face, once they've picked one. go() keeps this right. Without one, they're a plain square with You on it.
 export const wear = (k) => { own = isFace(k) ? k : ''; };
 export const ownArt = (k) => `art/faces/${k}.jpg`;
-export const hasFace = (id) => LOOKS.includes(id);
+export const hasFace = (id) => id === 'connie' || LOOKS.includes(id);
 export const faceArt = (id, look) => {
   if (id === 'you') return own && ownArt(own);
   if (id === 'pills') return 'art/stand-ins/shadow.svg';
   return `art/faces/${id}${look && LOOKS.includes(id) ? '-' + look : ''}.jpg`;
 };
-const FALLBACK = { party: 'corridor', cells: 'phonebox', carcrowd: 'carnight', coach: 'carnight', connies: 'diner' };
+const FALLBACK = { party: 'corridor', carcrowd: 'carnight', coach: 'carnight', connies: 'diner' };
 export const placeArt = (k) => {
   const base = PLACES.includes(k) ? k : FALLBACK[k] || 'locker';
   const again = tour >= 2 && SPRING.includes(base);

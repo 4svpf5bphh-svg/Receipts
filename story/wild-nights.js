@@ -149,7 +149,7 @@ export const NIGHT_PAGES = {
     }
   },
   cells: {
-    place: () => 'cells',
+    place: (S, w) => w.step === 'done' && w.answer === 'pay' ? 'police' : 'phonebox',
     face: (S, w) => w.who,
     view: (S, w) => ({
       h: 'The call from the cells',

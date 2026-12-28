@@ -1,11 +1,12 @@
 # Handover
 
-## Where it is
-**Current job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from `claude/project-thread-zoc9u0` (`170c0e8`). Check it against `fdd7bf8`.
-- **Finished** — Section 0 (three small faults). Section 1 (wild night engine, `S.wild`, `WILD.on`, `mend.js`, `wild`/`clean` bots). Section 2 (corridor room pages, player photo rule, coat packet, photo phone call). Section 3 (heel heat: man by your car, crowd round the car + glass bill, man in the ring moment + Drink variant). Section 4 (bar & motel: "Is it fake?" + `laughed` charge, hotel bill, wrong door, snake in the bath, call from the cells + champion fetch + El Presidente). Section 5 (Connie: ice machine, the film, autumn diner/Courier + `learn()` tip). Section 6 (the gun: on the bonnet, the takings, once a year). Section 7 (the coach on show 20, Dutch/Chip fallback, `coach` court charge). Section 8 (year-end memory line in `memories(S)` and New Year’s Day page, plus Checks 7–9 tests).
+## Wild side progress
+
+Branch `codex/wild`. Sections 0–8 of `spec/11-wild.md` were built before this finish pass.
+- **Finished** — Part 1. Merged the pictures, wired Connie’s portrait and the phonebox and station scenes, and shaded the text on the party and diner pictures.
 - **Half done** — Nothing.
-- **Not started, and next** — Balance tuning, full `node tools/check.js fdd7bf8`, `tools/pages.js wild` visual inspection at both phone sizes, `spec/1-rules.md` update, and final report.
-- **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
+- **Not started** — Parts 2–5 of `spec/13-wild-finish.md`.
+- **Next** — Fix the morning Burnout forecast and tune bonnet gun frequency.
 
 ### What codex/favours did
 - **Finished** — Section 0 adds `node tools/check.js e3a79b4`. The replay matched 200 years and 97,771 choices against `e3a79b4`. It also checks old saves, repeat lines, balance and the files used by the page.

@@ -27,6 +27,7 @@ button:active{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
 
 #ui{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;max-width:560px;margin:auto;pointer-events:none}
 #pane{pointer-events:auto;padding:64px 18px max(18px,env(safe-area-inset-bottom));display:grid;grid-auto-rows:max-content;gap:12px;background:linear-gradient(#07060500,#070605d9 84px,#070605f5 56%);max-height:calc(100dvh - 52px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;animation:up .35s}
+body:is([data-place="party"],[data-place="connies"]) #pane{background:linear-gradient(#07060500,#070605ed 62px,#070605f7 50%)}
 #pane.full{padding-top:40px;background:linear-gradient(#07060500,#070605c4 70px,#070605f2 52%)}
 #pane.title{max-height:none;height:100dvh;padding-top:max(28px,env(safe-area-inset-top));align-content:space-between;background:linear-gradient(#070605c4,#07060533 34%,#0000 46%,#070605d9 72%,#070605)}
 #pane.title h1{font-size:clamp(96px,30vw,150px);line-height:.92}
