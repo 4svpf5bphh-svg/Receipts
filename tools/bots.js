@@ -28,6 +28,8 @@ import { choices, routes } from '../rules/falls.js';
 import { pulls } from '../rules/rope.js';
 import { royalChoices } from '../rules/royal.js';
 import { REST, restOff } from '../rules/tours.js';
+import { wildChoices } from '../rules/wild.js';
+import { room } from '../rules/table.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
 function acts(S) {
@@ -87,6 +89,8 @@ export const KINDS = {
   casual: { pick: (S, r) => acts(S).map((a) => [a, r() * 2 + (a.o?.hot ? 1.5 : 0) + (a.o?.odds ? O[a.o.odds] * 0.4 : 0.4)]).sort((a, b) => b[1] - a[1])[0]?.[0] },
   company: { pick: climber, honest: 1 },
   shooter: { pick: climber, shoots: 1 },
+  wild: { pick: climber, wild: 1 },
+  clean: { pick: climber, clean: 1 },
   idle: { pick: () => null, honest: 1 }
 };
 export function play(seed, kind, more = {}) {
@@ -97,7 +101,7 @@ export function play(seed, kind, more = {}) {
   const burden = more.burden || ['family', 'parents', 'ex', 'pills', 'drink', 'business'][seed % 6];
   const S = more.resume || newGame({ seed, burden, side: seed % 2 ? 'face' : 'heel', agenda: more.aim ? deal({ rng: seed ^ 0x5bd1e995, show: 1 }, 'you', more.aim) : twoAgendas(seed)[0] });
   const trail = [];
-  let asked = 0;
+  let asked = 0, nights = 0;
   for (let i = 0; S.stage !== 'end' || S.show < (more.shows || 6); i++) {
     if (i > 1700) throw new Error('Stuck at ' + S.stage);
     more.each?.(S);
@@ -243,9 +247,26 @@ export function play(seed, kind, more = {}) {
       const o = billOffers(S, dueNow(S), 'you').filter((x) => !x.off);
       return { do: 'pay', k: more.wont ? o.at(-1).k : random ? rnd(r, o).k : o[0].k };
     }
+    if (S.stage === 'wild') {
+      const w = S.night.wild;
+      if (w.step === 'done') return { do: 'ok' };
+      const opts = wildChoices(S, 'you').filter(o => !o.off);
+      if (opts.length === 1) return { do: 'wild', k: opts[0].k };
+      if (random || kind === 'casual') return { do: 'wild', k: rnd(r, opts).k };
+      if (K.clean || kind === 'idle') {
+        if (w.k === 'connie1' && opts.some(o => o.k === 'in')) return { do: 'wild', k: 'in' };
+        return { do: 'wild', k: (opts.find(o => o.safe) || opts.at(-1)).k };
+      }
+      if (K.wild) return { do: 'wild', k: (opts.find(o => o.wild) || opts[0]).k };
+      return { do: 'wild', k: (opts.find(o => o.climber) || opts.find(o => o.safe) || opts.at(-1)).k };
+    }
     if (S.stage === 'night') {
       const n = S.night;
-      if (n.step === 'where') return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= T.cost[k] && !(p.dog && k === 'motel'))) : p.cash < 25 || saving && p.body > 45 && p.burn < 60 || p.dog || p.items.blanket ? (p.dog && p.burn > 60 && p.cash > 20 ? 'bar' : 'car') : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
+      if (n.step === 'where') {
+        if (K.wild) return { do: 'sleep', k: ++nights % 2 && p.cash >= room(S, 'bar') ? 'bar' : p.cash < room(S, 'motel') || p.dog || p.items.blanket ? 'car' : 'motel' };
+        if (K.clean) return { do: 'sleep', k: p.cash < 25 || saving && p.body > 45 && p.burn < 60 || p.dog || p.items.blanket ? 'car' : 'motel' };
+        return { do: 'sleep', k: random ? rnd(r, ['bar', 'motel', 'car'].filter((k) => p.cash >= room(S, k) && !(p.dog && k === 'motel'))) : p.cash < 25 || saving && p.body > 45 && p.burn < 60 || p.dog || p.items.blanket ? (p.dog && p.burn > 60 && p.cash > 20 ? 'bar' : 'car') : p.burn > 60 && p.body > 55 ? 'bar' : 'motel' };
+      }
       if (n.step === 'ride') return { do: 'ride', who: more.partner === 'neglect' && S.trips?.at(-1)?.x === n.rides[0] ? n.rides[1] || 'alone' : random ? rnd(r, [...n.rides, 'alone']) : n.rides[0] || 'alone' };
       if (n.step === 'scene') return { do: 'scene', i: rnd(r, SCENES[n.scene].choices.map((_, i) => i).filter((i) => !road(S, SCENES[n.scene].choices[i]))) };
       return { do: 'ok' };

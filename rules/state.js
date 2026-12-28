@@ -1,9 +1,10 @@
 // What a year is made of, and the few ways that it's allowed to change.
 import { clamp, pick, roll, shuffle } from './dice.js';
-import { CAR_HELP, isFace, NPCS, partner, PLAYER, SEATS, start, T } from './table.js';
+import { CAR_HELP, isFace, NPCS, partner, PLAYER, SEATS, start, T, WILD } from './table.js';
 import { first } from './moves.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 import { deal } from './agendas.js';
+import { initWild } from './wild.js';
 
 export const VERSION = 1;
 export function newYear({ seed, name = 'You', side = 'face', burden = 'family', agenda, fin = '', face }) {
@@ -28,6 +29,7 @@ export function newYear({ seed, name = 'You', side = 'face', burden = 'family', 
   S.people.you.terms = { warned: 0, lost: 0 };
   for (const id of NPCS) S.people[id].agenda = deal(S, id, pick(S, TEMPER[id].agendas));
   S.people.you.agenda = agenda || deal(S, 'you', 'steal');
+  if (WILD.on) S.wild = initWild(S);
   return S;
 }
 // The two that you're offered at the start. The same number always offers the same two.

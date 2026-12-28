@@ -50,6 +50,8 @@ import { routes, choices } from '../rules/falls.js';
 import { board, fallLabel, routeLabel } from '../story/falls.js';
 import { pulls } from '../rules/rope.js';
 import { copyText } from '../story/copy.js';
+import { wildChoices } from '../rules/wild.js';
+import { wildChoiceText, wildOutcomeText, wildView } from '../story/wild.js';
 
 const bad = /[{}]|undefined|NaN|\bnull\b|\[object|\byou (is|was|has|does|wants)\b|\bfor he\b/;
 const ok = (t, where, max = 260) => {
@@ -153,6 +155,15 @@ function read(S) {
     const b = dueNow(S);
     all([...billText(S, b), billWho(S, b)], 'bill');
     for (const o of billOffers(S, b, 'you')) all(billLabel(S, o), 'bill');
+  }
+  if (S.stage === 'wild' && S.night?.wild) {
+    const w = S.night.wild;
+    if (w.step === 'done') all(wildOutcomeText(S, w), 'wild.' + w.k + '.out');
+    else {
+      const v = wildView(S, w);
+      all([v.h, ...v.lines].filter(Boolean), 'wild.' + w.k);
+      for (const c of wildChoices(S, 'you')) all(wildChoiceText(S, w, c), 'wild.' + w.k + '.' + c.k);
+    }
   }
 }
 for (const kind of Object.keys(KINDS)) {

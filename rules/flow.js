@@ -23,6 +23,7 @@ import { royal, royalTonight, silentRoyal, startRoyal } from './royal.js';
 import { missed } from './missed.js';
 import { openNight, ride, scene, sleep, wages } from './night.js';
 import { open, dawn, next, sitOut, strip, backstage } from './card.js';
+import { wildAct } from './wild.js';
 export { strip, sitOut };
 
 export const newGame = (setup) => {
@@ -102,6 +103,7 @@ export function act(S, a, id = PLAYER) {
   }
   S.said = null;
   if (S.year) { turnPage(S, a, id); return S; }
+  if (S.stage === 'wild') return wildAct(S, a, id);
   switch (S.stage + '.' + a.do) {
     case 'notice.ok': S.stage = S.request.to; break;
     case 'request.answer':

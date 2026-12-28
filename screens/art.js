@@ -15,8 +15,9 @@ export const faceArt = (id, look) => {
   if (id === 'pills') return 'art/stand-ins/shadow.svg';
   return `art/faces/${id}${look && LOOKS.includes(id) ? '-' + look : ''}.jpg`;
 };
+const FALLBACK = { party: 'corridor', cells: 'phonebox', carcrowd: 'carnight', coach: 'carnight', connies: 'diner' };
 export const placeArt = (k) => {
-  const base = PLACES.includes(k) ? k : 'locker';
+  const base = PLACES.includes(k) ? k : FALLBACK[k] || 'locker';
   const again = tour >= 2 && SPRING.includes(base);
   return { base, again, src: `art/places/${base}${again ? '-spring' : ''}.jpg` };
 };

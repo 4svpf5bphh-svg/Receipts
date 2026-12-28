@@ -14,6 +14,7 @@ import { SCENES } from './scenes.js';
 import { bedtime, take } from './lots.js';
 import { GOODS } from './shop.js';
 import { has, lost, nightly, PERK } from './debts.js';
+import { openLate, openYard, wildMorning } from './wild.js';
 
 export function wages(S) {
   const r = S.results.find((q) => q.show === S.show && (q.a === 'you' || q.b === 'you'));
@@ -34,6 +35,7 @@ export function wages(S) {
 }
 export function openNight(S) {
   S.night = { ...whereTonight(S), id: 'you', step: 'where' };
+  openYard(S, PLAYER);
 }
 // How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
 export function wakeUp(S, k) {
@@ -72,6 +74,7 @@ export function sleep(S, k) {
   const t=S.trips?.at(-1);
   if(t?.lift && t.end===S.show) n.rides=[...new Set([t.lift,...n.rides])].slice(0,3);
   n.step = 'ride';
+  openLate(S, PLAYER);
 }
 export const crossed = (S, x) => S.people[x].side !== me(S).side;
 export function ride(S, x) {
@@ -166,4 +169,5 @@ export function morning(S) {
   }
   heal(p, S.night?.where === 'motel' ? 1 : S.show % 2);
   if (p.crew) p.crew--;
+  wildMorning(S, PLAYER);
 }

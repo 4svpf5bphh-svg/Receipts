@@ -1,7 +1,7 @@
 // What fits tonight, what's come back from before, and what somebody in the car has heard about tomorrow.
 import { chance } from './dice.js';
 import { SCENES } from './scenes.js';
-import { fuel, partner, tourOf } from './table.js';
+import { fuel, partner, tourOf, WILD } from './table.js';
 import { log, me } from './state.js';
 import { boutOf } from './booker.js';
 
@@ -11,6 +11,7 @@ function started(S, n, s) {
   return S.log.some((e) => e.k === 'scene' && e.scene === scene && e.i === i && e.lucky !== false && e.show <= S.show - 2 && (!s.same || (e.mate && e.mate === n.mate)));
 }
 export function fits(S, n, k) {
+  if (WILD.on && (k === 'real' || k === 'punch')) return false;
   const s = SCENES[k], m = n.mate;
   if (s.tour && s.tour !== tourOf(S.show)) return false;
   if (s.again ? S.seen.slice(-5).includes(k) : S.seen.includes(k)) return false;

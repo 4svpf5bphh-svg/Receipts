@@ -3,12 +3,13 @@ import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { BURNOUT, burnout, CAR_HELP, CHASE, JULY } from '../rules/table.js';
+import { BURNOUT, burnout, CAR_HELP, CHASE, JULY, WILD } from '../rules/table.js';
 import { helpOn, helpWords, homeWords } from '../story/car-help.js';
 import { qualifierWin } from '../story/july.js';
 import { cageNotice, cageRoad } from '../story/cage.js';
 import { visitor } from '../story/kinds.js';
 import { outcome } from '../story/talk.js';
+import { wildOutcomeText, wildView } from '../story/wild.js';
 import { act, newGame } from '../rules/flow.js';
 import { play } from './bots.js';
 
@@ -40,14 +41,14 @@ function tally(run, kind, partner, seed, legacy = false) {
   return { title, help, qualifier, mine, wear, apollo: apollo?.winner || '',
     won: Number(S.year.winner === 'you'), betrayed: Number(S.trips?.some(t => t.by === t.x) ?? false) };
 }
-function compare(oldPlay, kind, partner) {
+function compare(oldPlay, kind, partner, legacy) {
   let wonBefore = 0, wonAfter = 0, betrayedBefore = 0, betrayedAfter = 0, discordant = 0;
   let qualifiers = 0, inQualifier = 0, apolloWon = 0, apolloMissed = 0, oldApolloWon = 0, oldApolloMissed = 0;
   const qualifiersBy = {};
   const oldTitle = counter(), nowTitle = counter(), help = { cash: 0, body: 0, office: 0 };
   const oldWear = { frayed: 0, careless: 0, noise: 0, risk: 0, mic: 0 }, nowWear = { ...oldWear };
   for (let seed = first; seed < first + runs; seed++) {
-    const before = tally(oldPlay, kind, partner, seed, true), after = tally(play, kind, partner, seed);
+    const before = tally(oldPlay, kind, partner, seed, legacy), after = tally(play, kind, partner, seed);
     for (const key of Object.keys(oldWear)) { oldWear[key] += before.wear[key]; nowWear[key] += after.wear[key]; }
     oldApolloWon += Number(before.apollo === 'apollo');
     oldApolloMissed += Number(!before.apollo);
@@ -90,16 +91,15 @@ function compare(oldPlay, kind, partner) {
 export const passes = {
   async replay(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
-    const favour = CHASE.favour;
-    CHASE.favour = 0;
-    try { return otherOldRules(() => replay(oldPlay)); }
-    finally { CHASE.favour = favour; }
+    const oldTable = await importOld('rules/table.js');
+    return otherOldRules(() => replay(oldPlay), oldTable);
   },
   async balance(importOld, group) {
     const { play: oldPlay } = await importOld('tools/bots.js');
+    const oldTable = await importOld('rules/table.js');
     const failures = [];
     for (const [kind, partner] of styles.filter((_, i) => i % 2 === group)) {
-      try { compare(oldPlay, kind, partner); }
+      try { compare(oldPlay, kind, partner, !oldTable.BURNOUT); }
       catch (error) { failures.push(error.message); }
       await new Promise(resolve => setImmediate(resolve));
     }
@@ -108,13 +108,15 @@ export const passes = {
   },
   async favour(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
-    return otherOldRules(() => measureFavour(oldPlay));
+    const oldTable = await importOld('rules/table.js');
+    return otherOldRules(() => measureFavour(oldPlay), oldTable);
   },
   repeats() {
     let pages = 0;
     for (let seed = 1; seed <= 200; seed++) {
       const seen = new Set();
-      play(seed, seed % 4 ? replayStyles[seed % replayStyles.length] : 'favours', { shows: 24, partner: 'loyal', each(S) {
+      const styles = ['climber', 'wild', 'clean', 'casual', 'random', 'favours'];
+      play(seed, styles[seed % styles.length], { shows: 24, partner: 'loyal', each(S) {
         pages++;
         for (const line of newLines(S).filter(Boolean)) {
           assert.ok(!seen.has(line), `Seed ${seed} repeats ${line}`);
@@ -126,24 +128,34 @@ export const passes = {
   }
 };
 
-function otherOldRules(run) {
-  const help = CAR_HELP.chance, july = JULY.enabled, rest = BURNOUT.rest;
-  const frayed = BURNOUT.frayed.at, careless = BURNOUT.careless.at;
-  CAR_HELP.chance = BURNOUT.rest = 0;
-  JULY.enabled = false;
-  BURNOUT.frayed.at = Infinity;
-  BURNOUT.careless.at = BURNOUT.oldAt;
+function otherOldRules(run, oldTable = {}) {
+  const favour = CHASE.favour, help = CAR_HELP.chance, july = JULY.enabled, rest = BURNOUT.rest;
+  const frayed = BURNOUT.frayed.at, careless = BURNOUT.careless.at, wild = WILD.on;
+  if (!oldTable.WILD) WILD.on = false;
+  if (!oldTable.CAR_HELP) {
+    CHASE.favour = 0;
+    CAR_HELP.chance = BURNOUT.rest = 0;
+    JULY.enabled = false;
+    BURNOUT.frayed.at = Infinity;
+    BURNOUT.careless.at = BURNOUT.oldAt;
+  }
   try { return run(); }
   finally {
+    CHASE.favour = favour;
     CAR_HELP.chance = help;
     JULY.enabled = july;
     BURNOUT.rest = rest;
     BURNOUT.frayed.at = frayed;
     BURNOUT.careless.at = careless;
+    WILD.on = wild;
   }
 }
 
 function newLines(S) {
+  if (S.stage === 'wild' && S.night?.wild) {
+    const w = S.night.wild;
+    return w.step === 'done' ? wildOutcomeText(S, w) : wildView(S, w).lines;
+  }
   if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
   if (S.stage === 'after') return [helpWords(helpOn(S, 'body'), S), ...(S.paid || []).map(b => helpWords(b.helped, S)),
     ...S.results.filter(r => r.show === S.show && r.qualifier).map(qualifierWin)];

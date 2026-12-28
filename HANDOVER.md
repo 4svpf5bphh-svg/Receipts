@@ -2,9 +2,9 @@
 
 ## Where it is
 **Current job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from `claude/project-thread-zoc9u0` (`170c0e8`). Check it against `fdd7bf8`.
-- **Finished** — Section 0 (three small faults: partner help moved out of the paper to the money area with collector named on receipts, sticky button bottom gap closed, Fallow Cross road line names the winner once). Earlier: `codex/favours` (`spec/10-five.md`) joined at `fdd7bf8`.
+- **Finished** — Section 0 (three small faults). Section 1 (wild night engine: `rules/wild.js`, `rules/wild-pages.js`, `story/wild.js`, `screens/wild.js`, `WILD` table, `S.wild`, `mend.js` migration, `real`/`punch` switch, `wild`/`clean` bots, `replay` against `fdd7bf8` matching 97,882 choices).
 - **Half done** — Nothing.
-- **Not started, and next** — Section 1 of `spec/11-wild.md` (how the wild night engine works), then sections 2–8, checks, and rules update.
+- **Not started, and next** — Section 2 of `spec/11-wild.md` (the room at the end of the corridor, photographs, police stop and telephone line), then sections 3–8, checks, and rules update.
 - **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 
 ### What codex/favours did

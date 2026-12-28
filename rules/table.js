@@ -217,3 +217,13 @@ export const HALL = {
   side: { calder: 'heel', fork: 'heel', lakes: 'face', kettle: 'face' },
   noise: 4, cheer: 4, walk: 2.5, over: 3, rest: 2
 };
+
+export const WILD = {
+  on: true,
+  salt: 0x3b7a91c5,
+  gap: 2,
+  yard: 0.3,
+  late: { bar: 0.7, motel: 0.18, car: 0.08 },
+  tiredBonus: 0.1,
+  brawl: { base: 0.35, body: 0.005, min: 0.4, max: 0.8 }
+};
