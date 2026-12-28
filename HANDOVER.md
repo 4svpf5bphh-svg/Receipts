@@ -4,7 +4,7 @@
 **Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/clear`, `codex/lamb`, `codex/road` and everything under them in it.
 - **Finished** — Every special match explained at the ring, what the person in the car says when you're facing them, and tag night as one match on the board (`story/board.js`, `story/referee.js`, `rules/referee.js`). Recorded bumps that change with the move, booing, a real punch and a car door (`screens/bumps.js`, `screens/sound.js`). Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started, and next** — Favours when you’re in front, half the time. The brief is being written: `spec/9-favours.md`.
+- **Not started, and next** — `spec/9-favours.md`, on a new branch, `codex/favours`: somebody who owes you a favour says yes half the time when you're in front, and the game says how to get round a no.
 - **Not started, later** — `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
@@ -27,7 +27,7 @@
 
 ### After joining it to the new sounds
 - 300 more years (starts 60001–60100, three kinds of player, one of them random) replayed choice for choice against the game before it: 158,957 choices, and every year ended the same.
-- 823 saves from the game before it open and finish. 223 tests, `tools/ui.js 1` and all 245 pages pass with the recordings in place. No new line from the road came up three times in a year.
+- 823 saves from the game before it open and finish. 223 tests, `tools/ui.js 1` and all 245 pages pass with the recordings in place. In another 300, the new line from the road that repeated most was the short one about a favour you owe: more than once in 6 of those years.
 
 ## Checks after one shop and longer aims
 Before is the finished `codex/road`. Crossing the booker is over 1,200 years (starts 1–800 and 8001–8400). The rest are 400, on 8001–8400.
