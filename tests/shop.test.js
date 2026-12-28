@@ -80,8 +80,10 @@ test('a year saved before there was only one shop gets tonight’s thing, and bu
 });
 test('your money goes in the envelope, comes back if you lose, and you can change your mind', () => {
   const S = until(lot('watch')), had = (S.people.you.cash = 60);
-  act(S, { do: 'bid', n: 20 });
-  assert.equal(S.people.you.cash, had - 20);
+  const opening = S.lot.min;
+  assert.throws(() => act(S, { do: 'bid', n: opening - 1 }), /Not that much/);
+  act(S, { do: 'bid', n: opening });
+  assert.equal(S.people.you.cash, had - opening);
   act(S, { do: 'bid', n: 60 });
   assert.equal(S.people.you.cash, 0);
   assert.throws(() => act(S, { do: 'bid', n: 61 }));
@@ -90,7 +92,7 @@ test('your money goes in the envelope, comes back if you lose, and you can chang
   assert.throws(() => act(S, { do: 'bid', n: -20 }));
   act(S, { do: 'bid', n: 0 });
   assert.equal(S.people.you.cash, had);
-  act(S, { do: 'bid', n: 15 });
+  act(S, { do: 'bid', n: opening });
   S.lot.eyes = ['ox'];
   S.people.ox.cash = 160;
   let lost = 0, won = 0;
@@ -101,8 +103,8 @@ test('your money goes in the envelope, comes back if you lose, and you can chang
     const [who, n] = c.sold.bids[0];
     assert.equal(c.sold.to, who);
     assert.ok(c.sold.bids.every(([, m]) => m <= n));
-    assert.equal(c.people.you.cash, who === 'you' ? had - 15 : had);
-    assert.equal(money(c), all + 15 - n, 'only the winner pays');
+    assert.equal(c.people.you.cash, who === 'you' ? had - opening : had);
+    assert.equal(money(c), all + opening - n, 'only the winner pays');
     who === 'you' ? won++ : lost++;
   }
   assert.ok(lost);

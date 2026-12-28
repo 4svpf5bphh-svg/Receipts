@@ -1,11 +1,12 @@
 # Handover
 
 ## Where it is
-**Current job: `spec/14-work.md`, working the match and lying down on purpose.** Branch `codex/work`, from `claude/project-thread-zoc9u0` (`29d17cd`). Check against `a09b47f`.
-- **Finished** — Sections 0–4: bonnet gun age gate; match plan behind the curtain; halfway keep-or-liberty decision by seat; lying down in ordinary and triple-threat matches (sums, rat detection, hidden warning, NPC lay-down, Kettle Point memory); expanded British-voice copy across `story/work.js`, `story/work-lines.js`, `story/work-breaks.js`, `story/lay.js` with zero repeats across 200 years (`repeats` wired in `tools/check-years.js`). Earlier: the wild side (`spec/11-wild.md`) joined at `a09b47f`.
-- **Half done** — Nothing.
-- **Not started, and next** — Section 5 (`keeper`, `breaker`, `layer` bots in `tools/bots.js` and 1,200-year tuning), then checks 1–9 in `spec/14-work.md` and final report.
-- **Not started, later** — Playing with friends, and a second year (`spec/7-next.md`).
+
+**Current job** — `spec/14-work.md` and `spec/17-work-finish.md` on `codex/work`, checked against `a09b47f`. Planning merge `4788a88`.
+- **Finished** — Sections 0–4 of spec 14 were inherited. Spec 17 part 1 is fixed. On seed 1 the receipt now settles before the lumberjack landing. The fixture sets and checks both cases. Seed 1’s first eligible watch moved from show 6 ($15 minimum) to 23 ($30). The envelope fixture bids the actual minimum and checks that one below it is refused. The work narration now keys the player’s injury by seat ID.
+- **Rechecked** — The three earlier test changes still exercise the second pin changing the belt, ringside support changing the real-fight odds, and Norris’s disqualification exception for the rope.
+- **Half done** — None.
+- **Not started, next** — Spec 17 part 2 (balance), then part 3 (the three page fixes), then part 4 (bots, 1,200-year tuning, all checks and the final report).
 
 ## Wild side report for `codex/wild`
 

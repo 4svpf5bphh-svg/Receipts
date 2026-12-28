@@ -29,10 +29,11 @@ test('with everybody round the ring, it matters which side you land on', () => {
   const S = until(9, 'floor'), side = floors(S, 'you')[0], x = side.who[0];
   assert.equal(S.match.sides.flat().length, new Set(S.match.sides.flat()).size);
   assert.ok(!S.match.sides.flat().some((o) => o === 'you' || o === S.match.x));
-  const land = (like, owed) => {
+  const land = (like, owed, settled = false) => {
     const c = structuredClone(S);
     // Leave room to measure both a catch and a kick, even after a good night’s sleep.
     c.people.you.body = 50;
+    c.did.receipt = settled;
     c.receipts = owed ? [{ by: x, on: 'you', why: 'hurt', show: 8 }] : [];
     c.favours = [];
     for (const o of side.who) c.like[o].you = 0;
@@ -46,6 +47,7 @@ test('with everybody round the ring, it matters which side you land on', () => {
   assert.ok(friend.body > 0 && foe.body < 0 && owed.body < foe.body);
   assert.ok(foe.loud > friend.loud, 'the hall likes it better when they don’t like you');
   assert.equal(owed.owed, 0, 'that was the receipt');
+  assert.equal(land(0, true, true).owed, 1, 'only one receipt settles in a match');
 });
 test('and at the end, they help whoever they like', () => {
   const S = until(9, 'under'), k = (c) => endings(c).find((o) => o.k === 'kick').p;

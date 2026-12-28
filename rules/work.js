@@ -147,7 +147,7 @@ export function keepOdds(S, x, other) {
 }
 export function openDue(S, addBeat) {
   const m = S.match, w = m.work;
-  const sub = w.plan === 'knee' ? (w.target === m.id ? 'you' : 'them') : w.plan === 'strong' ? m.booked : '';
+  const sub = w.plan === 'knee' ? (w.target === m.id ? m.id : 'them') : w.plan === 'strong' ? m.booked : '';
   m.meter += WORK.mid;
   m.phase = 'due';
   addBeat(S, 'workDue', { plan: w.plan, sub, target: w.target, part: w.part });
@@ -170,7 +170,7 @@ function hurtOneStep(S, who, part) {
 export function resolveDue(S, k, id, openSecond, endMatch, tooHurt, addBeat) {
   if (k !== 'keep' && k !== 'break') throw new Error('Not that choice');
   const m = S.match, w = m.work, x = m.x, work = ensureWork(S), plan = w.plan;
-  const sub = plan === 'knee' ? (w.target === id ? 'you' : 'them') : plan === 'strong' ? m.booked : '';
+  const sub = plan === 'knee' ? (w.target === id ? id : 'them') : plan === 'strong' ? m.booked : '';
   const them = chance(work, keepOdds(S, x, id)) ? 'keep' : 'break';
   w.choices = { [id]: k, [x]: them };
   w.done = true;
