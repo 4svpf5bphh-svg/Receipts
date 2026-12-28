@@ -3,6 +3,7 @@
 ## Where it is
 **Next job: `spec/14-work.md`, working the match and lying down on purpose.** Branch `codex/work`, from the latest `claude/project-thread-zoc9u0`. Check it against `a09b47f`.
 - **Finished** — The wild side (`spec/11-wild.md`) is reviewed, passed and joined into `claude/project-thread-zoc9u0` at `a09b47f`. It’s in the game that people play, updated on 28 December. Everything is in pull request 5, and nothing is merged into `main`.
+- **Finished, for the owner's page** — Three tracks for the big nights (`screens/tunes.js`, `tests/tunes.test.js`).
 - **Half done** — Nothing.
 - **Not started, and next** — `spec/14-work.md`.
 - **Not started, later** — Playing with friends, and a second year (`spec/7-next.md`).
@@ -201,7 +202,7 @@ Seeds 1–400 per style with `node tools/years.js 400`. Title appearances use sh
 - `seats/`: how the computer wrestlers decide, and what each one is like.
 - `story/`: every word. The company names are in `story/company.js` and nowhere else.
 - `story/homes.js`: what you hear from home, from whoever wants paying, and the morning after. Nothing from home comes round twice in a year, and `tests/homes.test.js` checks it. `terms.times` counts who's been paid and who's had to ask.
-- `screens/`: what you see and hear. `music.js` plays what's in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night.
+- `screens/`: what you see and hear. `music.js` plays what's in `art/music`, and `sound.js` makes everything else. `play.js` picks the screen from the stage of the night, and `tunes.js` picks the music.
 - `solo/game.js`: saving, on the phone only, under `receipts-belt-1`.
 - `rules/tours.js`: the gap between tours, towns that remember, and turning. `rules/spring.js` and `story/spring.js`: the road in spring.
 - `rules/later.js` and `rules/back.js`: what comes back some shows later, with its words in `story/back.js`. To add one, add it to `LATER` and to `BACK_WORDS`. `rules/callers.js`: who turns up in the middle of a match.
@@ -264,7 +265,7 @@ July uses the spring versions and the calm night rain. No new pictures. Start wi
 - In town — `town`, `diner`, `alley`, `stagedoor`.
 
 ## Music
-`LISTS` in `screens/music.js` has five lists: `title`, `locker`, `ring`, `road` and `finale`. `LIST` in `screens/play.js` says which stage uses which, and anything not named there is the locker room's. The finale is only for New Year's Eve, from the bell, and only the winner of the year hears it on the last pages. A list goes round its tracks, one after the other. A track picks up where it left off when you come back to it, and one that's in two lists doesn't stop between them. To add one, put it in `art/music` and write its name in a list.
+`LISTS` in `screens/music.js` has eight lists: `title`, `locker`, `ring`, `road`, `belt`, `grudge`, `brood` and `finale`. `screens/tunes.js` says what plays when, and anything not named there is the locker room's. `belt` is for a title match you're in on the last night of a tour. `grudge` is for I Quit, the triple threat, and anybody sent by the office. `brood` is for the road to that title match, and for court when you're the one who's up and it's serious. None of them goes by a result. The finale is only for New Year's Eve, from the bell, and only the winner of the year hears it on the last pages. A list goes round its tracks, one after the other. A track picks up where it left off when you come back to it, and one that's in two lists doesn't stop between them. To add one, put it in `art/music` and write its name in a list.
 
 Under the music, the only noise from the browser is the crowd at ringside. Rain and engines made there are only hiss.
 
@@ -291,7 +292,7 @@ The wait after “two” is silent: music, crowd and any roar still going. It st
 `art/places/ring-blood.jpg` is `ring.jpg` with stains, lined up so that one fades into the other. It's shown once your match is over, if you used the razor, and never before the page has said so. The cage and the collar match have pictures of their own, so they don't change.
 
 ## Sound on an iPhone
-Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop about -25). Strip the tags from any new music.
+Two rules. Nothing plays until the page has been touched, which is why the title says “Tap to start”. And sound made in the browser is muted by the phone’s silent switch, but an ordinary audio element isn’t, so the music uses one and `sound.js` asks for the same treatment. The phone ignores volume set by a page: set it in the file (the theme is about -17 LUFS, the loop and anything you read over about -25, the big matches about -20). Strip the tags from any new music.
 
 ### Places for an autumn picture
 November borrows the spring places. December borrows winter. No new pictures. Start with the microphone at Dry Fork, the frosted windscreen on the road, the armoury with three in the ring, and the Halloway clock and the closed piano.
