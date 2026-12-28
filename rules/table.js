@@ -108,7 +108,7 @@ export const STIR = {
   angry: 0.25 // how much likelier the one that you told is to refuse to lose it
 };
 // The cage: how likely somebody is to get over the top of it, and what it costs them if they don't.
-export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7 };
+export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7, posted: 4, last: 6 };
 // The count. late: how often you lose a real fight by not getting your shoulder up at all. near, belt: how often somebody gets out at two before it's settled.
 export const COUNT = { late: 0.4, near: 0.3, belt: 0.6 };
 // The dog collars: what pulling the chain takes out of each of you, and how much being worn out counts at the end.

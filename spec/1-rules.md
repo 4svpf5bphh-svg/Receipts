@@ -171,7 +171,7 @@ If the champion’s in it, the two nearest challengers still in the race get fir
 
 ## The last night of each tour
 These rules are for the main event. Nobody can be disqualified in the first three.
-- **Winter: the cage.** If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.
+- **Winter: the cage.** The booker posts it at Dry Fork. The board shows which two would go in on that night’s card, and the road gives the actual booking once it’s made. A promise, a return, a quarrel, fitness and recent meetings can change which challenger gets it. If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.
 - **Spring: the dog collars.** Instead of wrestling, you can pull the chain. It takes 13 off their body and 5 off yours, and isn’t much to look at. If it turns into a real fight, whoever has more left in their body has a better chance than usual.
 - **Summer.** The best of three falls. Norris counts pins and gives you a minute between falls. Press for the first or let it go. If the booked winner leads, you can go for two straight or split the first two. Otherwise you can make the second quick or wear each other out. The booking is for the match. Whoever gets two pins takes the belt. Kick out a fall down and you still need two.
 

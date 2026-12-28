@@ -3,6 +3,7 @@ import { local } from '../story/halls.js';
 import { guardLabels, hint } from '../story/tricks.js';
 import { tonightOnly } from '../rules/tricks.js';
 // The booker's office, the microphone, the referee, and the board on the wall.
+import { cageNotice, cagePreview } from '../story/cage.js';
 import { posterNotes } from '../story/poster.js';
 import { HELP, pursuit, wall } from '../story/race.js';
 import { JULY, RECORD, YEAR } from '../rules/table.js';
@@ -60,7 +61,7 @@ export function board(S) {
   place('board');
   const bouts = boardRows(S);
   const line = S.line.map((l, i) => ({ ...l, i: i + 1 }));
-  draw(back('Everybody', 'home') + '<h2>On the board</h2>' + ps([...visitorNotes(S), qualifierPreview(S), qualifierCard(S), ...posterNotes(S).extra].filter((line, i, all) => line && all.indexOf(line) === i)) +
+  draw(back('Everybody', 'home') + '<h2>On the board</h2>' + ps([cageNotice(S), cagePreview(S), ...visitorNotes(S), qualifierPreview(S), qualifierCard(S), ...posterNotes(S).extra].filter((line, i, all) => line && all.indexOf(line) === i)) +
     `<div><p class="lab">Tonight</p><div class="table">${bouts.map(({ mine, number, title, note }) => `<p class="${mine ? 'me' : ''}"><b>${number}</b><span>${title}<br><span class="dim">${note}</span></span><em></em></p>`).join('')}${S.off && S.off !== 'you' ? `<p><b></b><span class="dim">${N(S.off)} isn’t on tonight</span><em></em></p>` : ''}</div></div>` +
     `<div><p class="lab">Next for the belt</p><p class="small">Over and Office. A win, a call out, a return match and waiting your turn help. ${julyBoost(S.show) ? 'Asking the booker helps through Fallow Cross.' : 'Asking the booker helps for one card.'} A call out carries most weight in January. Refusing to lose costs two shows in the line.</p>${ps(raceCard(S))}<div class="table">${line.map((l) => `<p class="${l.id === 'you' ? 'me' : ''}"><b>${l.i}</b><span>${N(l.id)}<br><span class="dim">${l.block ? HELP[l.block] : (l.why || [reason(S, l.id)]).map(k => REASON[k]).join('. ')}</span></span><em></em></p>`).join('')}</div></div>` +
     `<div><p class="lab">Nights as champion this year</p>${race(S)}<p>${pursuit(S, YEAR + 1 - S.show)}</p></div>` +

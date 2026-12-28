@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { CAR_HELP, CHASE, JULY } from '../rules/table.js';
 import { helpOn, helpWords, homeWords } from '../story/car-help.js';
 import { qualifierWin } from '../story/july.js';
+import { cageNotice, cageRoad } from '../story/cage.js';
 import { visitor } from '../story/kinds.js';
 import { outcome } from '../story/talk.js';
 import { act, newGame } from '../rules/flow.js';
@@ -117,7 +118,11 @@ function newLines(S) {
   if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
   if (S.stage === 'after') return [helpWords(helpOn(S, 'body')), ...(S.paid || []).map(b => helpWords(b.helped)),
     ...S.results.filter(r => r.show === S.show && r.qualifier).map(qualifierWin)];
-  if (S.show === JULY.announce && ['town', 'missed'].includes(S.stage)) return [visitor(S)];
+  if (['town', 'missed'].includes(S.stage)) {
+    const announcement = cageNotice(S) || (S.show === JULY.announce && visitor(S));
+    if (announcement) return [announcement];
+  }
+  if (S.stage === 'eve' && cageRoad(S)) return [cageRoad(S)];
   if (S.stage === 'car' && S.car === 'box') return [homeWords(S, S.trips.at(-1))];
   const office = helpOn(S, 'office');
   if (office && (office.road ? S.stage === 'eve' : ['town', 'missed'].includes(S.stage))) return [helpWords(office)];

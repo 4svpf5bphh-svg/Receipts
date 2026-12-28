@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { before } from '../story/officeCost.js';
 import { play } from './bots.js';
 import { act, newGame } from '../rules/flow.js';
-import { JULY } from '../rules/table.js';
+import { CAGE, JULY } from '../rules/table.js';
 import { roll } from '../rules/dice.js';
 import { helpOn, homeWords } from '../story/car-help.js';
 import { oweFavour } from '../rules/state.js';
@@ -34,6 +34,9 @@ for (let seed = 1; seed <= 24; seed++) {
   const S = play(seed,seed % 2 || seed === 4 ? 'climber' : 'random',{shows:24,partner:seed % 3 ? "loyal" : "turn",each(q){
     let key = q.stage;
     if (q.said) return;
+    if (q.stage === 'town' && q.show === CAGE.posted) saveChanged('cage-poster', q);
+    if (q.stage === 'back' && [CAGE.posted, CAGE.posted + 1].includes(q.show)) saveChanged('cage-board' + q.show, q);
+    if (q.stage === 'eve' && [CAGE.posted + 1, CAGE.last].includes(q.show)) saveChanged('cage-road' + q.show, q);
     if (q.stage === 'town' && q.show === JULY.announce) saveChanged('july-contract', q);
     if (q.stage === 'town' && q.show === JULY.qualifier) saveChanged(q.card.bouts.some(b => b.qualifier && [b.a,b.b].includes('you')) ? 'july-own' : 'july-poster', q);
     if (q.stage === 'back' && q.show === JULY.qualifier - 1) saveChanged('july-board-preview', q);
@@ -98,7 +101,7 @@ try {
       home();
       view.seen = 0;
       await go();
-      if (key.startsWith('board') || key.startsWith('july-board-')) {
+      if (key.startsWith('board') || key.startsWith('july-board-') || key.startsWith('cage-board')) {
         const { board } = await import('/screens/rooms.js');
         board(G.S);
       }
@@ -113,8 +116,8 @@ try {
         if (key === 'favours-business' && (!pane.querySelector('.goal') || pane.querySelectorAll('.list button').length !== 3 || pane.querySelector('.list button:last-child').getBoundingClientRect().bottom > innerHeight)) issues.push('advice or buttons missing');
         if (key === 'favours-tried' && !pane.querySelector('[data-v=lie]')?.disabled) issues.push('repeat allowed');
       }
-      if (key.startsWith('partner-') || key.startsWith('july-')) {
-        const main = pane.querySelector(key.startsWith('july-board-') ? '.link' : '.tk:not(:disabled)');
+      if (key.startsWith('partner-') || key.startsWith('july-') || key.startsWith('cage-')) {
+        const main = pane.querySelector((key.startsWith('july-board-') || key.startsWith('cage-board')) ? '.link' : '.tk:not(:disabled)');
         if (!main || main.getBoundingClientRect().bottom > innerHeight) issues.push('main button below the screen');
       }
       if (key.startsWith('board') && (pane.innerText.match(/start louder|go by last time/g) || []).length !== 6) issues.push('tour');

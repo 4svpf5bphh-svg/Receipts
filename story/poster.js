@@ -1,6 +1,7 @@
 import { local as crowd } from './halls.js';
 import { due as receipts } from './chase.js';
 import { news } from './after.js';
+import { cageNotice } from './cage.js';
 import { raceCard } from './chase.js';
 import { sheet } from './guest.js';
 import { quarrel } from './quit.js';
@@ -25,7 +26,7 @@ export function posterNotes(S) {
   const last = S.show === YEAR && 'One fall. The belt can change on a count out or disqualification.';
   const cage = S.card.cage && (S.card.collar ? 'Dog collars. Body counts for more in a fight.' : 'In the cage. Climb out to win.');
   const office = notice(S, boutOf(S, 'you'));
-  const announced = visitorNotes(S), qualifier = qualifierCard(S);
+  const announced = [...visitorNotes(S), cageNotice(S)].filter(Boolean), qualifier = qualifierCard(S);
   const extra = [
 
     S.show === 19 && [receipts],
