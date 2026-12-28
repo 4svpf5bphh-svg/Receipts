@@ -53,5 +53,5 @@ export function qualifierRoad(S) {
   if (!winner) return '';
   const main = S.card.bouts.at(-1);
   if (![main.a, main.b].includes(winner)) return `${N(winner)} won the last shot. ${cap(WHO[winner].he)} can’t take it.`;
-  return `${N(winner)} won at Fallow Cross. ${winner === 'you' ? 'You’re' : N(winner) + ' is'} in the main event at Halloway.`;
+  return `${N(winner)} won at Fallow Cross. ${winner === 'you' ? 'You’re' : cap(WHO[winner].he) + '’s'} in the main event at Halloway.`;
 }

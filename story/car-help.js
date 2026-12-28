@@ -3,16 +3,16 @@ import { SHOWS } from '../rules/table.js';
 import { TOWNS } from './start.js';
 
 const help = {
-  vic: ['Vic covered the missing ${n}. He counted it out before the bill got to you.', 'Vic stepped between you. He took the blow. His Body down {n}.', 'Vic sat beside the booker until he listened. Your Office up {n}, his down {n}.'],
-  silk: ['Silk got there first. The balance was ${n}. He paid it in notes.', 'Silk stepped in. For once he didn’t duck. His Body down {n}.', 'Silk stayed behind with the booker. It put your Office up {n} and took {n} off his.'],
-  colt: ['Colt paid the ${n} that you hadn’t got. The bill’s settled.', 'Colt put himself in the way. He took the receipt for you. His Body down {n}.', 'Colt went looking for the booker. Your Office up {n}, his down {n}.'],
-  birdie: ['Birdie paid the last ${n}. She’s marked the bill paid in her book.', 'Birdie stepped between you and took the blow. Her Body down {n}.', 'Birdie’s been in with the booker. She did most of the talking. Your Office up {n}, hers down {n}.'],
-  ox: ['Ox paid the other ${n}. He’s left the bill folded in your coat.', 'Ox was standing there first. He took it for you. His Body down {n}.', 'Ox asked the booker to hear you out. Your Office up {n}, his down {n}.'],
-  presidente: ['El Presidente paid the last ${n}. He brought you the receipt with both hands.', 'El Presidente stepped forward and took the blow himself. His Body down {n}.', 'El Presidente had a word behind the office door. Your Office up {n}, his down {n}.'],
-  rev: ['Rev put the last ${n} in with yours. The bill’s paid.', 'Rev stood in front of you and took the blow. His Body down {n}.', 'Rev had a quiet word with the booker. Your Office up {n}, his down {n}.'],
-  dutch: ['Dutch paid the remaining ${n}. He gave you the bill back, folded small.', 'Dutch stepped across and took the blow. His Body down {n}.', 'Dutch got the booker to give you another look. Your Office up {n}, his down {n}.'],
-  matron: ['The Matron paid the ${n} you were short. The account’s closed.', 'The Matron moved you back and took the blow. Her Body down {n}.', 'The Matron kept the office door open until she’d been heard. Your Office up {n}, hers down {n}.'],
-  chip: ['Chip put down the missing ${n}. He waited while it was counted.', 'Chip started to say something, then stood in the way. His Body down {n}.', 'Chip went to the booker himself. Your Office up {n}, his down {n}.']
+  vic: ['Vic covered the missing ${n}. He counted it out before the bill got to you.', 'Vic stepped between you. He took the blow. {T} went home. Vic’s Body down {n}.', 'Vic sat beside the booker until he listened. Your Office up {n}, his down {n}.'],
+  silk: ['Silk got there first. The balance was ${n}. He paid it in notes.', 'Silk stepped in. For once he didn’t duck. {T} went home. Silk’s Body down {n}.', 'Silk stayed behind with the booker. It put your Office up {n} and took {n} off his.'],
+  colt: ['Colt paid the ${n} that you hadn’t got. The bill’s settled.', 'Colt put himself in the way. He took the receipt for you. {T} went home. Colt’s Body down {n}.', 'Colt went looking for the booker. Your Office up {n}, his down {n}.'],
+  birdie: ['Birdie paid the last ${n}. She’s marked the bill paid in her book.', 'Birdie stepped between you and took the blow. {T} went home. Birdie’s Body down {n}.', 'Birdie’s been in with the booker. She did most of the talking. Your Office up {n}, hers down {n}.'],
+  ox: ['Ox paid the other ${n}. He’s left the bill folded in your coat.', 'Ox was standing there first. He took it for you. {T} went home. Ox’s Body down {n}.', 'Ox asked the booker to hear you out. Your Office up {n}, his down {n}.'],
+  presidente: ['El Presidente paid the last ${n}. He brought you the receipt with both hands.', 'El Presidente stepped forward and took the blow himself. {T} went home. El Presidente’s Body down {n}.', 'El Presidente had a word behind the office door. Your Office up {n}, his down {n}.'],
+  rev: ['Rev put the last ${n} in with yours. The bill’s paid.', 'Rev stood in front of you and took the blow. {T} went home. Rev’s Body down {n}.', 'Rev had a quiet word with the booker. Your Office up {n}, his down {n}.'],
+  dutch: ['Dutch paid the remaining ${n}. He gave you the bill back, folded small.', 'Dutch stepped across and took the blow. {T} went home. Dutch’s Body down {n}.', 'Dutch got the booker to give you another look. Your Office up {n}, his down {n}.'],
+  matron: ['The Matron paid the ${n} you were short. The account’s closed.', 'The Matron moved you back and took the blow. {T} went home. The Matron’s Body down {n}.', 'The Matron kept the office door open until she’d been heard. Your Office up {n}, hers down {n}.'],
+  chip: ['Chip put down the missing ${n}. He waited while it was counted.', 'Chip started to say something, then stood in the way. {T} went home. Chip’s Body down {n}.', 'Chip went to the booker himself. Your Office up {n}, his down {n}.']
 };
 const home = {
   vic: {
@@ -97,7 +97,12 @@ const home = {
   }
 };
 const index = { cash: 0, body: 1, office: 2 };
-export const helpWords = e => e ? fill(help[e.who][index[e.kind]], { X: e.who, n: e.kind === 'office' ? num(e.n) : e.n }) : '';
+export function helpWords(e, S) {
+  if (!e) return '';
+  const T = e.by || (e.kind === 'body' && S?.log.find(q => q.show === e.show && q.k === 'paidBack' && q.answer === 'helped')?.by);
+  const line = help[e.who][index[e.kind]].replace(T ? '' : ' {T} went home.', '');
+  return fill(line, { X: e.who, T, n: e.kind === 'office' ? num(e.n) : e.n });
+}
 export const helpOn = (S, kind) => S.log.find(e => e.show === S.show && e.k === 'carHelp' && e.kind === kind);
 export const homeWords = (S, t) => t?.home === S.show ? home[t.x]?.[S.burden] || '' : '';
 export function helpMemory(t) {

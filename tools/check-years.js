@@ -145,7 +145,7 @@ function otherOldRules(run) {
 
 function newLines(S) {
   if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
-  if (S.stage === 'after') return [helpWords(helpOn(S, 'body')), ...(S.paid || []).map(b => helpWords(b.helped)),
+  if (S.stage === 'after') return [helpWords(helpOn(S, 'body'), S), ...(S.paid || []).map(b => helpWords(b.helped, S)),
     ...S.results.filter(r => r.show === S.show && r.qualifier).map(qualifierWin)];
   if (['town', 'missed'].includes(S.stage)) {
     const announcement = cageNotice(S) || (S.show === JULY.announce && visitor(S));

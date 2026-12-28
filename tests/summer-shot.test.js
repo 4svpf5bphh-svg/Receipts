@@ -107,4 +107,7 @@ test('Apollo’s contract goes up at Dry Fork and the Fallow Cross scout sees th
   S.show = JULY.last;
   S.results.push({ show: JULY.qualifier, qualifier: true, winner: 'ox' });
   assert.equal(qualifierRoad(S), 'Ox won the last shot. He can’t take it.');
+  S.card.bouts = [{ a: 'matron', b: 'vic', title: true }];
+  S.results.at(-1).winner = 'matron';
+  assert.equal(qualifierRoad(S), 'The Matron won at Fallow Cross. She’s in the main event at Halloway.');
 });

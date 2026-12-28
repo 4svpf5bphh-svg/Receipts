@@ -1,10 +1,10 @@
 # Handover
 
 ## Where it is
-**Next job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from the latest `claude/project-thread-zoc9u0`. Check it against `fdd7bf8`.
-- **Finished** — `codex/favours` (`spec/10-five.md`) is reviewed, passed and joined into `claude/project-thread-zoc9u0` at `fdd7bf8`. It’s in the game that people play, updated on 28 December. Everything is in pull request 5, and nothing is merged into `main`.
+**Current job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from `claude/project-thread-zoc9u0` (`170c0e8`). Check it against `fdd7bf8`.
+- **Finished** — Section 0 (three small faults: partner help moved out of the paper to the money area with collector named on receipts, sticky button bottom gap closed, Fallow Cross road line names the winner once). Earlier: `codex/favours` (`spec/10-five.md`) joined at `fdd7bf8`.
 - **Half done** — Nothing.
-- **Not started, and next** — `spec/11-wild.md`, starting with the three small faults in its section 0.
+- **Not started, and next** — Section 1 of `spec/11-wild.md` (how the wild night engine works), then sections 2–8, checks, and rules update.
 - **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 
 ### What codex/favours did

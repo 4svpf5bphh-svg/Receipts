@@ -74,7 +74,7 @@ test('a partner can take a receipt outside, and it consumes the night’s collec
   assert.equal(receipt(S, 'ox', 'you'), undefined);
   assert.equal(S.did.receipt, true);
   assert.deepEqual([p.body, mate.body, p.word], [before[0], before[1] - CHASE.collect, before[2]]);
-  assert.match(helpWords(S.trips[0].help[0]), /Dutch.*Body down 14/);
+  assert.match(helpWords(S.trips[0].help[0], S), /Dutch.*Ox went home\. Dutch’s Body down 14\./);
 });
 
 test('a word in the office transfers five and leaves the later offer and decision alone on the same start', () => {
