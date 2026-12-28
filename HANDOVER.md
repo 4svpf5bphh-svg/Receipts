@@ -3,9 +3,10 @@
 ## Where it is
 **Work for `spec/10-five.md` is on `codex/favours`,** based on `claude/project-thread-zoc9u0` at `5366b9b`. The earlier work is in pull request 5.
 - **Finished** — Section 0 adds `node tools/check.js e3a79b4`. The replay matched 200 years and 97,771 choices against `e3a79b4`. The checker’s feature counts and new story checks will be filled in with the sections they cover.
+- **Finished** — Section 1. The four big favours use one chance for the button and the answer. The favour survives a refusal, and the save records the attempt. The lead box and buttons fit at both phone sizes. The old-rules replay still matches all 200 years.
 - **Earlier work** — Every special match explained at the ring, what the person in the car says when you're facing them, and tag night as one match on the board (`story/board.js`, `story/referee.js`, `rules/referee.js`). Recorded bumps that change with the move, booing, a real punch and a car door (`screens/bumps.js`, `screens/sound.js`). Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
-- **Half done** — Nothing.
-- **Not started, and next** — Section 1, favours when you’re in front. Then the partner’s help, July, January’s cage notice and the two Burnout steps.
+- **Half done** — Section 1’s 1,200-start comparison is running. Run `node tools/check.js e3a79b4 favour` to repeat it.
+- **Not started, and next** — Section 2, help from a regular road partner. Then July, January’s cage notice and the two Burnout steps.
 - **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
@@ -56,7 +57,7 @@ The climber is in the title match in 47% of shows 19–23, and the year's settle
 
 ## codex/road
 - **Finished** — Sections 0–9, all seven fixes, final checks and rules. The two booker gaps remain over target on starts 1–400.
-- **Half done** — Nothing.
+- **Half done** — Section 1’s 1,200-start comparison is running. Run `node tools/check.js e3a79b4 favour` to repeat it.
 - **Not started** — Nothing else in the build.
 - **Next** — Review codex/road against codex/chase. Leave it unmerged. See spec/5-plan.md for the remaining balance question.
 

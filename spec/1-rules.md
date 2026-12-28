@@ -12,7 +12,7 @@ Everybody picks a face when they start, from thirteen. Any of them can have any 
 
 ## The chase
 - One night in a row with the belt costs four Office before the next card. Two cost eight, three cost twelve, and so on. The longer the run, the more the booker wants a change. His warning comes after the show.
-- From March, a clear leader has trouble getting favours. Those still in it can complain to the booker and collect receipts. Use Stir It Up on the leader. The night’s account names names.
+- From March, somebody who can still catch the clear leader refuses big favours unless they owe one. Even then the chance is at most half, and the leader can ask them once per show. A refusal leaves the favour owed. A photograph still buys a yes. Those still in it can complain to the booker and collect receipts. Use Stir It Up on the leader. The night’s account names names.
 - In autumn the booker goes back to the nearest challengers who’ve held the belt and can still win. He’ll let them face the champion again. When somebody’s catching up he may give them time with the belt.
 - In November and December receipts come due whoever’s in front. One a night. A receipt in your match waits till you’ve started wrestling. Take it for Word, say “Easy” if they respect you, or give one back. That hurts both of you and spoils the match.
 - Otherwise they wait behind the curtain or by the car. Take it, owe a favour or hit back. Cash only settles a receipt about money. Hit back and it stays open. You might go to court. Refuse an earlier demand and they can still come out at the finish.

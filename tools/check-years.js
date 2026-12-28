@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
+import { CHASE } from '../rules/table.js';
+import { outcome } from '../story/talk.js';
 import { act, newGame } from '../rules/flow.js';
 import { play } from './bots.js';
 
@@ -46,24 +48,10 @@ function compare(oldPlay, kind, partner) {
 export const passes = {
   async replay(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
-    let actions = 0;
-    for (let seed = 1; seed <= 200; seed++) {
-      let current, i = 0;
-      const past = oldPlay(seed, replayStyles[seed % replayStyles.length], { shows: 24, partner: seed % 2 ? 'loyal' : 'never', each(S) {
-        if (i++ === 0) current = newGame({ seed: S.first, burden: S.burden, side: S.people.you.side, agenda: structuredClone(S.people.you.agenda), face: S.people.you.face });
-      } });
-      const { trail, ...expected } = past;
-      for (const [i, action] of trail.entries()) {
-        try { act(current, action); }
-        catch (error) { throw new Error(`Seed ${seed}, action ${i + 1} (${JSON.stringify(action)}): ${error.message}`); }
-      }
-      if (!isDeepStrictEqual(current, expected)) {
-        const keys = new Set([...Object.keys(current), ...Object.keys(expected)]);
-        throw new Error(`Seed ${seed} ended differently in ${[...keys].filter(k => !isDeepStrictEqual(current[k], expected[k])).join(', ')}`);
-      }
-      actions += trail.length;
-    }
-    return `200 years, ${actions} identical choices and end states`;
+    const favour = CHASE.favour;
+    CHASE.favour = 0;
+    try { return replay(oldPlay); }
+    finally { CHASE.favour = favour; }
   },
   async balance(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
@@ -75,11 +63,55 @@ export const passes = {
     assert.deepEqual(failures, []);
     return `${runs} years per style on starts ${first}–${first + runs - 1}`;
   },
+  async favour(importOld) {
+    const { play: oldPlay } = await importOld('tools/bots.js');
+    const kinds = ['climber', 'favours', 'oldClimber', 'casual', 'oldCasual'];
+    const wins = Object.fromEntries(kinds.map(kind => [kind, 0]));
+    const start = 44001;
+    for (const kind of kinds) {
+      const run = kind.startsWith('old') ? oldPlay : play;
+      const style = kind.startsWith('old') ? kind.slice(3).toLowerCase() : kind;
+      for (let seed = start; seed < start + runs; seed++) wins[kind] += run(seed, style, { shows: 24, partner: 'never' }).year.winner === 'you';
+      console.log(`${kind}: ${percent(wins[kind])}% on starts ${start}–${start + runs - 1}`);
+    }
+    for (const kind of ['climber', 'favours']) assert.ok(wins[kind] - wins.oldClimber <= runs * 0.03, `${kind} gained more than three percentage points`);
+    return `${runs} years with each approach`;
+  },
   repeats() {
     let pages = 0;
     for (let seed = 1; seed <= 200; seed++) {
-      play(seed, replayStyles[seed % replayStyles.length], { shows: 24, partner: 'loyal', each() { pages++; } });
+      const lines = new Set();
+      play(seed, seed % 4 ? replayStyles[seed % replayStyles.length] : 'favours', { shows: 24, partner: 'loyal', each(S) {
+        pages++;
+        if (!S.said?.lead) return;
+        const words = outcome(S, S.said).slice(0, -1);
+        for (const line of words) {
+          assert.ok(!lines.has(line), `Seed ${seed} repeats ${line}`);
+          lines.add(line);
+        }
+      } });
     }
-    return `${pages} page states across 200 years`; // New story lines are added as each section is built.
+    return `${pages} page states across 200 years`;
   }
 };
+
+function replay(oldPlay) {
+  let actions = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    let current, i = 0;
+    const past = oldPlay(seed, replayStyles[seed % replayStyles.length], { shows: 24, partner: seed % 2 ? 'loyal' : 'never', each(S) {
+      if (i++ === 0) current = newGame({ seed: S.first, burden: S.burden, side: S.people.you.side, agenda: structuredClone(S.people.you.agenda), face: S.people.you.face });
+    } });
+    const { trail, ...expected } = past;
+    for (const [i, action] of trail.entries()) {
+      try { act(current, action); }
+      catch (error) { throw new Error(`Seed ${seed}, action ${i + 1} (${JSON.stringify(action)}): ${error.message}`); }
+    }
+    if (!isDeepStrictEqual(current, expected)) {
+      const keys = new Set([...Object.keys(current), ...Object.keys(expected)]);
+      throw new Error(`Seed ${seed} ended differently in ${[...keys].filter(k => !isDeepStrictEqual(current[k], expected[k])).join(', ')}`);
+    }
+    actions += trail.length;
+  }
+  return `200 years, ${actions} identical choices and end states`;
+}

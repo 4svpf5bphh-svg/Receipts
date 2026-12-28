@@ -82,6 +82,7 @@ function schemer(S, r) {
 export const KINDS = {
   random: { pick: (S, r) => (r() < 0.15 ? null : rnd(r, acts(S))) },
   climber: { pick: climber },
+  favours: { pick: (S, r) => acts(S).find(a => a.o?.lead === 'owed') || climber(S, r) },
   schemer: { pick: schemer },
   casual: { pick: (S, r) => acts(S).map((a) => [a, r() * 2 + (a.o?.hot ? 1.5 : 0) + (a.o?.odds ? O[a.o.odds] * 0.4 : 0.4)]).sort((a, b) => b[1] - a[1])[0]?.[0] },
   company: { pick: climber, honest: 1 },

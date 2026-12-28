@@ -53,6 +53,12 @@
 .pips{display:inline-flex;gap:5px;vertical-align:1px}.pips i{width:11px;height:11px;border:2px solid var(--lamp)}.pips i.on{background:var(--lamp)}
 .rem{border-left:2px solid var(--lamp);padding:1px 0 1px 12px;display:grid;gap:4px}.rem p{font:16.5px/1.3 var(--n)}
 
+@media(max-height:740px){
+  #pane.favour-advice{padding-top:14px}
+  .favour-advice .face{width:68px;height:84px}
+  .favour-advice .goal{padding-block:8px}
+}
+
 /* the match */
 .bars{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
 .meter{height:12px;border:1px solid #efe4c866;background:#070605a0;margin-top:5px}.meter i{display:block;height:100%;background:var(--lamp);transition:width .8s}

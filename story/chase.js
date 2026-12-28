@@ -24,7 +24,7 @@ export function pressure(S) {
 export function raceCard(S) {
   const r = S.race, out = [];
   if (!r) return out;
-  if (r.leader) out.push(`${N(r.leader)} in front. The booker wants somebody to catch up. No favours from anyone still in it.`);
+  if (r.leader) out.push(`${N(r.leader)} in front. The booker wants somebody to catch up. No big favours from anyone still in it, unless they owe one.`);
   if (r.hot.length) out.push(r.hot.map(N).join(' and ') + (r.hot.length > 1 ? ' get' : ' gets') + ' another look at the belt. Close enough to win the year.');
   return out;
 }

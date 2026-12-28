@@ -11,6 +11,7 @@ import { boutOf, makeLine, place, rival } from './booker.js';
 import { endings, last, round, startMatch } from './match.js';
 import { simulate } from './result.js';
 import { offers, talk } from './talk.js';
+import { refusedAsk } from './favours.js';
 import { booker, buy, mic, pill, referee, swap } from './backstage.js';
 import { approach, replies, reply } from './approach.js';
 import { plead, session } from './court.js';
@@ -139,6 +140,7 @@ export function act(S, a, id = PLAYER) {
     case 'back.talk':
       // Telling somebody something only takes a minute. You can do it once a night.
       if (!['truth', 'tale'].includes(a.k)) {
+        if (refusedAsk(S, a.who, a.k, id)) break;
         if (S.time < 1) throw new Error('No time left');
         S.time--;
       }

@@ -1,12 +1,33 @@
 // Inspect the actual DOM without writing pictures.
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { before } from '../story/officeCost.js';
 import { play } from './bots.js';
+import { act, newGame } from '../rules/flow.js';
+import { roll } from '../rules/dice.js';
+import { oweFavour } from '../rules/state.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
+const [width = 390, height = 844, dir = '', subset = ''] = process.argv.slice(2);
 const states = new Map();
+const changed = new Map();
+const saveChanged = (key, S) => { if (!changed.has(key)) changed.set(key, JSON.stringify(S)); };
+const leader = newGame({ seed: 7 });
+leader.show = 8;
+leader.stage = 'back';
+leader.race = { leader: 'you', live: ['you', 'dutch'], hot: [] };
+leader.like.dutch.you = 4;
+leader.time = 3;
+oweFavour(leader, 'dutch', 'you', 'lent');
+saveChanged('favours-business', leader);
+saveChanged('favours-money', leader);
+while (roll({ rng: leader.rng }) < 0.5) leader.rng++;
+act(leader, { do: 'talk', who: 'dutch', k: 'lie' });
+saveChanged('favours-no', leader);
+act(leader, { do: 'ok' });
+saveChanged('favours-tried', leader);
+
 for (let seed = 1; seed <= 24; seed++) {
   const S = play(seed,seed % 2 || seed === 4 ? 'climber' : 'random',{shows:24,partner:seed % 3 ? "loyal" : "turn",each(q){
     let key = q.stage;
@@ -39,18 +60,21 @@ for (let seed=25; seed<=300 && !states.has('partingFallow'); seed++) {
   }});
 }
 for (const k of ['fight','chair','partingoffice','partingFallow']) assert.ok(states.has(k),k);
+if (dir) mkdirSync(dir, { recursive: true });
 const port = 9000 + process.pid % 900;
 const server = spawn('node',['tools/serve.js'],{env:{...process.env,PORT:port}});
 await new Promise(r=>server.stdout.once('data',r));
 let browser;
 try {
   browser = await chromium.launch(existsSync('/usr/bin/chromium') && !existsSync(chromium.executablePath()) ? {executablePath:'/usr/bin/chromium'} : {});
-  const page = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const page = await browser.newPage({viewport:{width:+width,height:+height},reducedMotion:'reduce'});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://localhost:'+port+'/');
   await page.evaluate(() => document.fonts.ready);
-  for (const [key,text] of states) {
+  const selected = subset ? [...changed].filter(([key]) => key.startsWith(subset)) : [...states, ...changed];
+  assert.ok(selected.length, 'No pages selected');
+  for (const [key,text] of selected) {
     const problems = await page.evaluate(async ({text,key}) => {
       const { G } = await import('/solo/game.js');
       const { go, home, view } = await import('/screens/play.js');
@@ -62,7 +86,17 @@ try {
         const { board } = await import('/screens/rooms.js');
         board(G.S);
       }
+      if (key.startsWith('favours-') && key !== 'favours-no') {
+        const { open } = await import('/screens/back.js');
+        open('group', { who: 'dutch', group: key.endsWith('money') ? 'money' : 'business' });
+      }
       const pane = document.querySelector('#pane'), issues = [];
+      if (key.startsWith('favours-')) {
+        const main = pane.querySelector(key === 'favours-no' ? '.tk' : '.row:not(:disabled)');
+        if (main && main.getBoundingClientRect().bottom > innerHeight) issues.push('main button below the screen');
+        if (key === 'favours-business' && (!pane.querySelector('.goal') || pane.querySelectorAll('.list button').length !== 3 || pane.querySelector('.list button:last-child').getBoundingClientRect().bottom > innerHeight)) issues.push('advice or buttons missing');
+        if (key === 'favours-tried' && !pane.querySelector('[data-v=lie]')?.disabled) issues.push('repeat allowed');
+      }
       if (key.startsWith('board') && (pane.innerText.match(/start louder|go by last time/g) || []).length !== 6) issues.push('tour');
       if (/undefined|NaN|\[object|[{}]/.test(pane.innerText)) issues.push('words');
       if (pane.scrollWidth > pane.clientWidth) issues.push('wide');
@@ -96,11 +130,15 @@ try {
       return issues.map(e => key + ' ' + e);
     }, {text,key});
     errors.push(...problems);
+    if (dir && changed.has(key)) {
+      await page.waitForTimeout(120);
+      await page.screenshot({ path: `${dir}/${key}.png` });
+    }
   }
   for (let show=1; show<=24; show++) {
     assert.ok(states.has('town'+show+'holder') || states.has('town'+show+'other'));
     assert.ok(states.has('board'+show));
   }
-  console.log(states.size, 'pages', [...states.keys()].filter(k=>!k.startsWith('town')).join(' '));
+  console.log(selected.length, 'pages', selected.map(([key]) => key).filter(k=>!k.startsWith('town')).join(' '));
   assert.deepEqual(errors,[]);
 } finally { await browser?.close(); server.kill(); }

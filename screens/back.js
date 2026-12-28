@@ -11,7 +11,7 @@ import { flag, offers } from '../rules/talk.js';
 import { ear, tellings } from '../rules/stir.js';
 import { hurting } from '../rules/backstage.js';
 import { ABOUT, cap, fill, N, num, WHO } from '../story/people.js';
-import { BUTTONS, FLAGS, between, hello, label, regard } from '../story/talk.js';
+import { BUTTONS, FLAGS, between, hello, label, leadAdvice, regard } from '../story/talk.js';
 import { earText, tellLabel, wayText } from '../story/stir.js';
 import { PILL } from '../story/office.js';
 import { carLine, fileNotes } from '../story/car.js';
@@ -53,8 +53,10 @@ function person(S) {
   place('locker');
   const buttons = Object.entries(all).map(([g, list]) => {
     const o = (!S.time && list.find((q) => q.k === 'set')) || lead(list), [t, why] = label(S, x, o), more = list.filter((q) => q !== o).length;
-    const sub = g === 'money' ? (list.every((q) => q.off) && o.k === 'owe' ? why : o.k === 'borrow' || o.k === 'gift' ? t : why) : g === 'hang' ? why : t;
-    return row('g', BUTTONS[g].replace('&', '&amp;'), sub, g, { end: more ? `${more + 1} choices` : '', hot: o.hot && !o.off, off: (!S.time && !(g === 'stir' && list.some((q) => q.k === 'set' && !q.off))) || (list.length === 1 && o.off) });
+    const sub = g === 'money' ? (list.every((q) => q.off) && o.k === 'owe' ? why : o.k === 'borrow' || o.k === 'gift' ? t : why) : g === 'hang' || o.lead ? why : t;
+    const noTime = !S.time && !(g === 'stir' && list.some(q => q.k === 'set' && !q.off));
+    const off = noTime || list.every(q => q.off) && (g !== 'business' || !leadAdvice(S, x, list).length);
+    return row('g', BUTTONS[g].replace('&', '&amp;'), sub, g, { end: more ? `${more + 1} choices` : '', hot: o.hot && !o.off, off });
   }).join('');
   const notes = [carLine(S,x), ...(S.card.guest?.ref === x ? sheet(S) : []), ...between(S, x), ...fileNotes(S,x)].filter(Boolean);
   draw(back('Everybody', 'home') + face(x, `<h3>${WHO[x].full}</h3><p class="small">${ABOUT[x].line}</p><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
@@ -65,10 +67,12 @@ function person(S) {
 }
 function group(S) {
   const x = view.who, g = view.group, list = offers(S, x)[g];
+  const advice = g === 'business' ? leadAdvice(S, x, list) : [];
   draw(back(N(x), 'person') + face(x, `<h3>${BUTTONS[g].replace('&', '&amp;')}</h3><p class="small dim">${fill(regard(S, x), { X: x })}</p>`, look(S, x)) +
+    (advice.length ? `<div class="goal"><b>You’re in front</b>${ps(advice, 'small')}</div>` : '') +
     `<div class="list">${list.map((o) => row('k', ...label(S, x, o), o.k, { hot: o.hot && !o.off, off: o.off || (!S.time && o.k !== 'set') })).join('')}</div>`, {
     person: () => open('person'), k: (k) => (k === 'callin' ? open('group', { group: 'business' }) : k === 'set' ? open('set') : did({ do: 'talk', who: x, k }))
-  }, 'full');
+  }, advice.length ? 'full favour-advice' : 'full');
 }
 // What to tell them, and what would come of it. Nothing's hidden except whether it works.
 function set(S) {

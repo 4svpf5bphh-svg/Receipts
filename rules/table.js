@@ -147,7 +147,12 @@ export const SCOUT = { from: 19, over: 78, stars: 5, need: 3 };
 export const EVE = { leave: 0.18, page: 4 };
 export const CHASE = {
   lobby: 12, stale: 4, complaint: 9, press: 0.27, shot: 42, second: 12, catch: 0.75,
-  refused: 28, collect: 14, hold: 1.1
+  refused: 28, collect: 14, hold: 1.1, favour: 0.5
+};
+export const ASK = {
+  clean: -8, stay: -4, maker: 10, title: 25, lesson: 10, trust: 5,
+  word: 13, repeat: 16, shot: 26, near: 6, place: 4, broke: 99,
+  favour: 30, photo: 200, spread: 22
 };
 export const QUIT = {
   endure: { body: -12, over: 4, noise: 23 }, turn: { body: -6, over: 1, noise: 16 }, crawl: { body: 2, over: -3, noise: 8 },

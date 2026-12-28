@@ -5,7 +5,8 @@ import { remember } from './autumn.js';
 // The four buttons, what they say tonight, and what comes of it. {X} is whoever you're talking to.
 import { MOVE } from './moves.js';
 import { aimSeen } from './start.js';
-import { bench } from './voices.js';
+import { bench, leadNo } from './voices.js';
+import { leadFavour, BIG } from '../rules/favours.js';
 import { setLabel, setSays } from './stir.js';
 import { N, fill, obj, turn, WHO } from './people.js';
 
@@ -53,8 +54,18 @@ export function label(S, x, o) {
     if (o.k === 'pledge') why[1] = 'Your side’s booked to lose. Keep to it, and {he}’ll owe you one';
   }
   if (o.medical) why[1] = 'The booker has your report. No shot till you mend.';
-  else if (o.blocked) why[1] = 'You’re in front. {He} can still catch you. No favours.';
+  else if (o.lead === 'tried') why[1] = '{He}’s said no tonight. {He} still owes you one';
+  else if (o.lead === 'asked') why[1] = 'You’ve asked {him} already tonight';
+  else if (o.k === 'callin' && o.lead) why[1] = '{He} owes you one. You’re in front, so it’s 50/50 at best';
+  else if (o.lead === 'blocked') why[1] = 'You’re in front, and {he} can still catch you';
+  else if (o.lead === 'owed') why[1] = (o.p === 0.5 ? '50/50' : `${Math.round(o.p * 100)}% chance`) + '. {He} owes you one, but you’re in front';
   return why.map((s) => fill(s || '', { X: x }).replace(/^./, (c) => c.toUpperCase()));
+}
+export function leadAdvice(S, x, list) {
+  if (!leadFavour(S, x) || !list.some(o => BIG.includes(o.k))) return [];
+  return ['Anybody who can still catch you says no to the big favours, unless they owe you one. Then it’s 50/50 at best.',
+    'A compromising photograph from Mrs Lamb gets you one certain yes.',
+    'If you’re only level with somebody, or they can’t catch you any more, they’ll help as usual.'];
 }
 export const FLAGS = { owed: 'You owe {him}', owes: 'Owes you', match: 'Your match', tag: 'Tag match', receipt: 'Has it in for you', tell: 'Hasn’t heard', favour: 'Owes you one', teach: 'Would teach you', short: 'Is broke' };
 
@@ -120,7 +131,12 @@ export function outcome(S, s) {
     }[s.k];
     return [says(x, 'yes', r), f(then)];
   }
-  if (s.kind === 'no') return [says(x, 'no', r)];
+  if (s.kind === 'no') {
+    if (!s.lead) return [says(x, 'no', r)];
+    const count = S.log.filter(e => e.k === 'refused' && e.b === x && e.lead).length;
+    return [leadNo(x, count) || f(`“No,” says {X}. That makes ${count} refusals this year.`),
+      f('You’re in front, and {he} can still catch you. {He} still owes you one.')];
+  }
   if (s.kind === 'learnt') return [says(x, 'yes', r), MOVE[s.move].lesson];
   if (s.kind === 'hang') {
     if (hint(S) && x !== S.trick.by) return [hint(S)];

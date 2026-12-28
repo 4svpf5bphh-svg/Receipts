@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { passes } from './check-years.js';
 
 const [revision, ...only] = process.argv.slice(2);
-if (!revision) throw new Error('Usage: node tools/check.js BASE [tests ui small pages saves replay balance repeats publish files]');
+if (!revision) throw new Error('Usage: node tools/check.js BASE [tests ui small pages saves replay balance favour repeats publish files]');
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 const base = git('rev-parse', '--verify', `${revision}^{commit}`).trim();
 const source = mkdtempSync(join(process.cwd(), '.check-'));
@@ -36,6 +36,7 @@ Object.assign(steps, {
   saves: () => node('saves', source),
   replay: () => passes.replay(importOld),
   balance: () => passes.balance(importOld),
+  favour: () => passes.favour(importOld),
   repeats: () => passes.repeats(),
   publish,
   files() {
