@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
+import { act, newGame } from '../rules/flow.js';
+import { play } from './bots.js';
+
+const runs = 1200;
+const first = 57101;
+const july = [13, 14, 15, 16, 17, 18];
+const styles = [['climber', 'never'], ['climber', 'loyal'], ['casual', 'never'], ['idle', 'never']];
+const replayStyles = ['climber', 'random', 'casual', 'idle'];
+const counter = () => Object.fromEntries(july.map(show => [show, 0]));
+const percent = (n, total = runs) => +(n * 100 / total).toFixed(2);
+
+function tally(run, kind, partner, seed) {
+  const title = counter();
+  const S = run(seed, kind, { shows: 24, partner, each(q) {
+    if (q.stage !== 'town' || !Object.hasOwn(title, q.show)) return;
+    const main = q.card.bouts.find(b => b.title);
+    title[q.show] = Number(!!main && [main.a, main.b, main.third].includes('you'));
+  } });
+  return { title, won: Number(S.year.winner === 'you'), betrayed: Number(S.trips?.some(t => t.by === t.x) ?? false) };
+}
+function compare(oldPlay, kind, partner) {
+  let wonBefore = 0, wonAfter = 0, betrayedBefore = 0, betrayedAfter = 0, discordant = 0;
+  const oldTitle = counter(), nowTitle = counter();
+  for (let seed = first; seed < first + runs; seed++) {
+    const before = tally(oldPlay, kind, partner, seed), after = tally(play, kind, partner, seed);
+    wonBefore += before.won;
+    wonAfter += after.won;
+    betrayedBefore += before.betrayed;
+    betrayedAfter += after.betrayed;
+    discordant += Number(before.betrayed !== after.betrayed);
+    for (const show of july) {
+      oldTitle[show] += before.title[show];
+      nowTitle[show] += after.title[show];
+    }
+  }
+  console.log(`${kind}/${partner}: wins ${percent(wonBefore)}% → ${percent(wonAfter)}%, July title ${Object.values(oldTitle).map(n => percent(n)).join('/')}% → ${Object.values(nowTitle).map(n => percent(n)).join('/')}%`);
+  if (partner === 'loyal') {
+    console.log(`loyal betrayals: ${betrayedBefore} → ${betrayedAfter} of ${runs}`);
+    assert.ok(Math.abs(betrayedBefore - betrayedAfter) <= 1 + 1.96 * Math.sqrt(discordant), 'Partner betrayal moved beyond paired sampling variation');
+  }
+  assert.ok(Math.abs(wonBefore - wonAfter) <= runs * 0.04, `${kind}/${partner} moved more than four percentage points`);
+}
+
+export const passes = {
+  async replay(importOld) {
+    const { play: oldPlay } = await importOld('tools/bots.js');
+    let actions = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      let current, i = 0;
+      const past = oldPlay(seed, replayStyles[seed % replayStyles.length], { shows: 24, partner: seed % 2 ? 'loyal' : 'never', each(S) {
+        if (i++ === 0) current = newGame({ seed: S.first, burden: S.burden, side: S.people.you.side, agenda: structuredClone(S.people.you.agenda), face: S.people.you.face });
+      } });
+      const { trail, ...expected } = past;
+      for (const [i, action] of trail.entries()) {
+        try { act(current, action); }
+        catch (error) { throw new Error(`Seed ${seed}, action ${i + 1} (${JSON.stringify(action)}): ${error.message}`); }
+      }
+      if (!isDeepStrictEqual(current, expected)) {
+        const keys = new Set([...Object.keys(current), ...Object.keys(expected)]);
+        throw new Error(`Seed ${seed} ended differently in ${[...keys].filter(k => !isDeepStrictEqual(current[k], expected[k])).join(', ')}`);
+      }
+      actions += trail.length;
+    }
+    return `200 years, ${actions} identical choices and end states`;
+  },
+  async balance(importOld) {
+    const { play: oldPlay } = await importOld('tools/bots.js');
+    const failures = [];
+    for (const [kind, partner] of styles) {
+      try { compare(oldPlay, kind, partner); }
+      catch (error) { failures.push(error.message); }
+    }
+    assert.deepEqual(failures, []);
+    return `${runs} years per style on starts ${first}–${first + runs - 1}`;
+  },
+  repeats() {
+    let pages = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      play(seed, replayStyles[seed % replayStyles.length], { shows: 24, partner: 'loyal', each() { pages++; } });
+    }
+    return `${pages} page states across 200 years`; // New story lines are added as each section is built.
+  }
+};
