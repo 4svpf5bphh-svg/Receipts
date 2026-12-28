@@ -1,3 +1,4 @@
+import { tagLineup } from './tag.js';
 import { partner } from './table.js';
 import { advantage, barred, file, usePaper } from './dirt.js';
 import { askCount } from './guest.js';
@@ -12,7 +13,7 @@ import {
 } from './state.js';
 import { boutOf, place, rival } from './booker.js';
 import { callOut } from './backstage.js';
-import { about, known, learn, tell } from './stir.js';
+import { about, tellable, learn, tell } from './stir.js';
 import { agrees, likely } from '../seats/mind.js';
 import { TEMPER } from '../seats/temper.js';
 
@@ -58,7 +59,7 @@ export function offers(S, x, id = 'you') {
   const stir = [{ k: 'rib' }];
   if (S.champ === x && !mine && S.called?.who !== 'you') stir.unshift({ k: 'challenge', hot: place(S, 'you') <= 4 ? 1 : 0 });
   else if (!mine && !S.feud) stir.unshift({ k: 'callout', hot: receipt(S, 'you', x) || (p.agenda.k === 'receipt' && p.agenda.who === x) ? 1 : 0 });
-  stir.push({ k: 'set', y: about(S, id, x), hot: known(S, id, x) ? 1 : 0, off: !!S.did?.told });
+  stir.push({ k: 'set', y: about(S, id, x), hot: tellable(S, id, x) ? 1 : 0, off: !!S.did?.told });
   if (chasing(S, id, x) && !S.did.press) stir.splice(stir.findIndex(o => o.k === 'rib'), 1, { k: 'press' });
   const claim = receipt(S, id, x);
   if (claim && !S.did.collect && !mine && boutOf(S, x) && !boutOf(S, x).contract)
@@ -84,8 +85,9 @@ export function flag(S, x, id = 'you') {
   if (debt(S, 'you', x)) return 'owed';
   if (debt(S, x, 'you')) return 'owes';
   if (b && (b.third === x || rival(b, 'you') === x)) return 'match';
+  if (tagLineup(S, id)?.partners.includes(x)) return 'tag';
   if (receipt(S, x, 'you')) return 'receipt';
-  if (known(S, id, x) && !S.did?.told) return 'tell';
+  if (tellable(S, id, x) && !S.did?.told) return 'tell';
   if (favour(S, x, 'you')) return 'favour';
   const mv = taughtBy(x);
   if (mv && !me(S).moves.includes(mv) && ['yes'].includes(likely(S, x, cost(S, x, 'learn')))) return 'teach';

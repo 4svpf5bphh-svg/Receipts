@@ -1,12 +1,33 @@
 # Handover
 
 ## Where it is
-**Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/lamb`, `codex/road` and everything under them in it.
-- **Finished** — Recorded bumps that change with the move, booing, a real punch and a car door (`screens/bumps.js`, `screens/sound.js`). Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
+**Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/clear`, `codex/lamb`, `codex/road` and everything under them in it.
+- **Finished** — Every special match explained at the ring, what the person in the car says when you're facing them, and tag night as one match on the board (`story/board.js`, `story/referee.js`, `rules/referee.js`). Recorded bumps that change with the move, booing, a real punch and a car door (`screens/bumps.js`, `screens/sound.js`). Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 - **Half done** — Nothing.
-- **Not started, and next** — `spec/8-clear.md`, on a new branch, `codex/clear`: say what sort of match it is at the ring, what the person in the car says when you're facing them, and tag night on the board.
+- **Not started, and next** — Favours when you’re in front, half the time. The brief is being written: `spec/9-favours.md`.
 - **Not started, later** — `spec/7-next.md`, which waits for the owner's yes. Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
+
+## What codex/clear did
+- **Finished** — Section 1 explains special matches at the curtain and before picking a tag partner. Lumberjack buttons show the actual Body change and whether a receipt will settle. The referee’s odds and the reasons for early finishes come from the rules and match log.
+- **Finished** — Section 2 lets the passenger give the next booking if they’re in it, including the third wrestler. A passenger who wants a word says so without saying why. A later lift uses the date and leaves out a story beat that could have been heard already.
+- **Finished** — Section 3 uses one set of four for the Board, the road and the poster. The unused singles row comes off the Board and the remaining rows are renumbered. The card still carries the bout the rules use to settle the other two’s results.
+
+### What the rules actually do
+
+- The Bare Corner really is 12% under Teddy. A lumberjack landing can be skipped if a trick ends the match or a stiff shot or mishap takes it into the second half. Body depends on who is waiting, their order and how much Body is left. Only the first due receipt settles, and only if nobody has collected already.
+- Liking you improves the chance of taking the tag. Even a friend can miss it. A cage match can end in a pin as well as a climb. The cage and dog collars only apply to a title match.
+- A real-fight tip about the cancelled singles match is absent, including the option to pass it on as truth under Stir It Up. The watch can still change your own tag booking. Ordinary promises about the actual match and collecting a receipt by the car still have an effect. A watch used by somebody in the cancelled booking can still appear in the news, without announcing a winner of that singles match.
+
+### Clear checks
+
+- Replayed 102,281 actions across 200 full years against `27d240a`. End states were identical. The removed Stir It Up option has its own test. Checked 4,000 road pages from those runs for repeated new dialogue and story beats.
+- `node tools/saves.js` opened and finished 823 saves from `27d240a`, including part-way matches, and checked 14 handbacks and 14 old records. That revision made no barn saves.
+- `npm test`, `node tools/ui.js 1` and `node tools/pages.js` passed. The last one checked 245 pages. Looked at the changed pages in Chromium at 390 × 844 and 375 × 667. Walk Out was visible at 390 × 844.
+
+### After joining it to the new sounds
+- 300 more years (starts 60001–60100, three kinds of player, one of them random) replayed choice for choice against the game before it: 158,957 choices, and every year ended the same.
+- 823 saves from the game before it open and finish. 223 tests, `tools/ui.js 1` and all 245 pages pass with the recordings in place. No new line from the road came up three times in a year.
 
 ## Checks after one shop and longer aims
 Before is the finished `codex/road`. Crossing the booker is over 1,200 years (starts 1–800 and 8001–8400). The rest are 400, on 8001–8400.

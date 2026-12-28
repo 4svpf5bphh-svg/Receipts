@@ -1,6 +1,7 @@
 // Setting one of them on another: what you can say, what they do about it, who else heard, and what came of it.
 // {X} is whoever you're telling, {T} is whoever it's about, and {E} is whoever's near enough to hear.
-import { known } from '../rules/stir.js';
+import { tellable } from '../rules/stir.js';
+import { tagLineup } from '../rules/tag.js';
 import { boutOf, place, rival } from '../rules/booker.js';
 
 import { tonight } from '../rules/state.js';
@@ -9,7 +10,7 @@ import { cap, fill, N, obj, turn, WHO } from './people.js';
 
 const f = (t, X, T, E) => fill(t.replaceAll('{E}', obj(E)).replaceAll('{Ehe}', E ? WHO[E].he : '').replaceAll('{EHe}', E ? cap(WHO[E].he) : '').replaceAll('{Ehis}', E ? WHO[E].his : '').replaceAll('{t}', T ? WHO[T].him : '').replaceAll('{this}', T ? WHO[T].his : ''), { X, T }).replace(/^./, (c) => c.toUpperCase());
 // The button, before you've decided what to say.
-export const setLabel = (S, x, o) => [f('Tell {him} about {T}', x, o.y), o.off ? 'You’ve said enough for one night' : known(S, 'you', x) ? 'You know something that {he} doesn’t' : 'You’d have to make something up'].map((t) => f(t, x, o.y));
+export const setLabel = (S, x, o) => [f('Tell {him} about {T}', x, o.y), o.off ? 'You’ve said enough for one night' : tellable(S, 'you', x) ? 'You know something that {he} doesn’t' : 'You’d have to make something up'].map((t) => f(t, x, o.y));
 
 const TRUE = { dig: 'Say that {T} has been to the booker about {him}', shoot: 'Say that {T} won’t lie down for {him} tonight', aim: 'Say that {T} is out to get {him}' };
 // Something that nobody said, about whoever it is.
@@ -71,6 +72,7 @@ export function coming(S) {
   if (q && S.card) {
     const b = boutOf(S, q.a);
     if (!b || rival(b, q.a) !== q.b) return f('{X} wanted {T} tonight. The booker couldn’t do it.', q.a, q.b);
+    if (b === tagLineup(S, 'you')?.other) return f('{X} asked for {T}. They’re both in your tag match. You pick the partners.', q.a, q.b);
     const belt = b.title && S.champ;
     return belt ? f(q.a === S.champ ? 'And for the belt, {X} against {T}. {X} asked for {t}, because of what you said.' : 'And for the belt, {T} against {X}. {X} asked for it, because of what you said.', q.a, q.b) : f('{X} has got {T}. {He} asked for {t}, because of what you said.', q.a, q.b);
   }
@@ -80,12 +82,13 @@ export function coming(S) {
   }
   return '';
 }
+const foldedResult = (S, e) => S.results.some(r => r.show === e.met && r.tagged && [r.a, r.b].includes(e.who) && [r.a, r.b].includes(e.on));
 // The page with the paper on it, on the night that they meet.
 export function cameText(S) {
   const e = S.log.findLast((o) => o.k === 'set' && o.met === S.show);
   if (!e) return null;
   const won = e.won === e.who, owes = S.favours.some((q) => q.from === e.who && q.to === e.by);
-  const t = e.belt === 2 && won ? `{X}’s got the belt.${owes ? ' {He} got it because of you, and {he} still owes you one.' : ' {He} got it because of you. {He} hasn’t mentioned it.'}`
+  const t = foldedResult(S, e) ? '{X} asked for {T}. They ended up in your tag match.' : e.belt === 2 && won ? `{X}’s got the belt.${owes ? ' {He} got it because of you, and {he} still owes you one.' : ' {He} got it because of you. {He} hasn’t mentioned it.'}`
     : e.belt === 2 ? '{T}’s got the belt, and it was {X} that you sent. It’s the sort of thing that could happen to anybody.'
     : won ? '{X} beat {T}. {He} nods to you, on {his} way to put some ice on it.' : '{T} beat {X}. {X}’s holding {his} ribs. {He}’s looking at you while {he} does it.';
   const out = e.out ? 'Afterwards, they had a talk. Your name came up. It turns out that nobody ever said it, and they’ve each got a receipt for you.' : e.lie && e.said === 'tale' ? 'They haven’t spoken since. So neither of them knows that you made it up.' : '';
@@ -95,7 +98,7 @@ export function cameText(S) {
 export function mischief(S, from) {
   return S.log.filter((e) => e.k === 'set' && e.by === 'you' && e.show >= from).map((e) => {
     const said = e.said === 'tale' ? 'You told {X} a lie about {T}.' : e.lie ? 'You told {X} what you’d heard about {T}. It wasn’t true.' : 'You told {X} the truth about {T}.';
-    const then = e.how === 'no' ? '{He} didn’t believe you.' : e.how === 'ask' ? '{He} went and asked.' : e.how === 'booker' ? '{He} went to the booker.' : !e.met ? 'They never got to settle it.' : `${N(e.won)} won${e.belt === 2 ? ' the belt' : ''}.`;
+    const then = e.how === 'no' ? '{He} didn’t believe you.' : e.how === 'ask' ? '{He} went and asked.' : e.how === 'booker' ? '{He} went to the booker.' : !e.met ? 'They never got to settle it.' : foldedResult(S, e) ? 'They were both in your tag match.' : `${N(e.won)} won${e.belt === 2 ? ' the belt' : ''}.`;
     return [e.who, f(`${said} ${then}${e.out && e.how !== 'ask' ? ' They both found out.' : e.back ? ' {T} heard that it was you.' : ''}`, e.who, e.on)];
   });
 }

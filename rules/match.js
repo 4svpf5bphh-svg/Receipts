@@ -1,6 +1,7 @@
 import { TRICK } from './table.js';
 // A match. You show them something, the other one does something that needs an answer, you show them something else, and then somebody has to lie down.
-import { eye, intervene } from './guest.js';
+import { intervene } from './guest.js';
+import { noDQ, sight } from './referee.js';
 import { quit } from './quit.js';
 import { scramble, scrap } from './scrap.js';
 import { chance, clamp, pick, weighted } from './dice.js';
@@ -14,7 +15,7 @@ import { jacks, land, lean, putOut } from './jacks.js';
 import { fall, market, outside, score } from './falls.js';
 import { fourth, pull } from './rope.js';
 import { blind, corner, pair, pickMate, square } from './tag.js';
-import { COLLAR, ROPE, SHOWS, T, tourOf } from './table.js';
+import { COLLAR, DIRT, ROPE, SHOWS, T, tourOf } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
   accuse, careless, change, even, grudge, injure, log, me, promised, receipt, warm, wrestleHurt
@@ -65,7 +66,7 @@ export function add(S, k, more = {}) {
   S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
 import { danger, dirt, kit, known, preview } from './kit.js';
-export { kit, known, preview };
+export { kit, known, noDQ, preview };
 // The second half, and what's in front of you.
 function opening(S, up) {
   if (S.match.kind === 'anywhere') return market(S, S.match.id);
@@ -108,13 +109,12 @@ export const answers = (S) => MOMENTS[S.match.moment].a.map((o) => {
   const pop = o.style === 'dirty' ? dirt(S, o.pop * (liked ? T.taste : 1), liked) : o.pop * (liked ? T.taste : 1);
   return { ...o, liked, hurt, risk, pop: Math.round(pop * less), p: o.odds && clamp(o.odds + (p.body - S.people[S.match.x].body) / 250 - (p.hung ? 0.1 : 0), 0.15, 0.95) };
 });
-export const noDQ = S => S.match.noDQ || caged(S) || ['quit', 'rope', 'anywhere', 'falls', 'barn', 'triple'].includes(S.match.kind);
 export const caged = (S) => shut(S, S.match.title);
 // The referee's looking, or he isn't.
 function caught(S, dq) {
   S.match.dirty = 1;
   if (me(S).side === 'face') change(S, 'you', 'over', -2);
-  const seen = S.card.guest && S.match.title ? eye(S) : { norris: 0.3, dot: 0.12, teddy: 0.03 }[S.card.ref] + (dq - 0.05);
+  const seen = sight(S, dq, true);
   if (noDQ(S) || S.bribe === 'you' || !chance(S, seen)) return false;
   add(S, 'caught');
   return true;
@@ -136,7 +136,7 @@ function answer(S, k) {
       if (o.hit) change(S, x, 'body', -o.hit);
     }
     if (o.like) warm(S, x, 'you', o.like);
-    if (o.style === 'dirty' && caught(S, 0.08)) return end(S, { winner: x, how: 'dq' });
+    if (o.style === 'dirty' && caught(S, DIRT.answer)) return end(S, { winner: x, how: 'dq' });
   }
   if (tooHurt(S)) return end(S, { winner: x, how: 'stop' });
   opening(S, good && !slip);

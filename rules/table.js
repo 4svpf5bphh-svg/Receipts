@@ -163,6 +163,7 @@ export const SHELF = { gap: 4 };
 export const HALF = 13;
 export const AIM = { stars: [7, 3], draw: [3, 2], hold: [3, 3], scout: 4, times: 3, office: 60, january: 130, money: 60 };
 export const DIRT = {
+  ref: { norris: 0.3, dot: 0.12, teddy: 0.03 }, ordinary: 0.05, answer: 0.08, chair: { norris: 1, dot: 0.8, teddy: 0.4 },
   report: 14, letter: 24, watch: 0.4, strap: 12, room: 0.4, write: 0.32, runaway: 0.8, near: 2,
   price: [1, 1.2, 1.8, 2], coins: { norris: 0.45, dot: 0.2, teddy: 0.05 }
 };

@@ -2,7 +2,9 @@ import { booked, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { onTour } from '../rules/tours.js';
-import { boutOf, kindOf, rival } from '../rules/booker.js';
+import { boutOf, rival } from '../rules/booker.js';
+import { tagLineup } from '../rules/tag.js';
+import { tagPick } from '../story/board.js';
 import { replies } from '../rules/approach.js';
 import { approachText } from '../story/office.js';
 import { cap, N, turn, WHO } from '../story/people.js';
@@ -24,12 +26,12 @@ export { look };
 function poster(S) {
   const b = boutOf(S, 'you'), x = rival(b, 'you'), win = b.win === 'you';
   const belt = !b.title ? '' : b.vacant ? 'The belt’s vacant. One of you leaves with it.' : S.champ === 'you' ? 'Your belt’s on the line.' : 'It’s for the belt.';
-  const me = esc(S.name), kind = billing(S, 'you')[0], tag = kindOf(S, 'you') === 'tag';
-  // Nobody's picked yet, so each side has a gap in it.
-  const who = b.third ? `<div class="trio">${[['you', me], [x, N(x)], [b.third, N(b.third)]].map(([id, name]) => `<div>${mug(id)}<b>${name}</b></div>`).join('')}</div>` : tag ? `<div class="teams">${[['you', me, 'and a partner'], [x, N(x), 'and somebody']].map(([id, n, and]) => `<div><p>${mug(id)}<i class="mug gap">?</i></p><b>${n}</b><span>${and}</span></div>`).join('<span class="v">against</span>')}</div>`
+  const me = esc(S.name), kind = billing(S, 'you')[0], tag = tagLineup(S, 'you');
+  // Show the two possible partners together until the player picks one.
+  const who = b.third ? `<div class="trio">${[['you', me], [x, N(x)], [b.third, N(b.third)]].map(([id, name]) => `<div>${mug(id)}<b>${name}</b></div>`).join('')}</div>` : tag ? `<div class="teams">${[['you', me], [tag.opponent, N(tag.opponent)]].map(([id, n]) => `<div><p>${mug(id)}</p><b>${n}</b><span>and a partner</span></div>`).join('<span class="v">against</span>')}</div><div class="tag-pick"><p>${tag.partners.map(id => mug(id)).join('')}</p><span>${tagPick(tag)}</span></div>`
     : `<div class="bout">${mug('you')}<div><b>${me}</b><span>against</span><b>${N(x)}</b></div>${mug(x)}</div>`;
   const under = b.third ? prize(b) : tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
-  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}${S.card.guest && b.title ? `<div class="stripes">${mug(S.card.guest.ref)}${N(S.card.guest.ref)} to referee</div>` : ''}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
+  return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}${S.card.guest && b.title ? `<div class="stripes">${mug(S.card.guest.ref)}${N(S.card.guest.ref)} to referee</div>` : ''}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : tag ? `Your side’s booked to ${win ? 'win' : 'lose'}` : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
 }
 stages.town = (S) => {
   home();

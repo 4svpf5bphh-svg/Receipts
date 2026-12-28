@@ -1,8 +1,8 @@
 // The matches that aren't like the others: everybody round the ring, four of you in it, and a bull rope.
 import { FALL_HIT, SPOT } from './falls.js';
 import { counted, quiet } from '../rules/rope.js';
-import { sides } from '../rules/jacks.js';
-import { near } from '../rules/tag.js';
+import { floorBody, sides, squareWith } from '../rules/jacks.js';
+import { tagLineup } from '../rules/tag.js';
 import { fond, receipt } from '../rules/state.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { and, cap, fill, N, num, obj } from './people.js';
@@ -23,34 +23,75 @@ export const POSTED = { quit: KIND.quit, barn: KIND.barn, triple: KIND.triple, a
 const BILLED = { quit: [KIND.quit, ', in an I Quit match'], barn: [KIND.barn, ', in a barn fight'], triple: [KIND.triple, ', in a triple threat'], anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
 export function billing(S, id) {
   const b = boutOf(S, id);
-  return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : kindOf(S, id)] || ['', ''];
+  return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : S.card.mine === 'tag' ? tagLineup(S, id) && 'tag' : kindOf(S, id)] || ['', ''];
 }
 // Nobody defends the belt on tag night.
 export function noBelt(S) {
-  const top = S.card.bouts.at(-1), c = S.champ, b = boutOf(S, 'you'), four = near(S, 'you');
+  const top = S.card.bouts.at(-1), c = S.champ, b = boutOf(S, 'you'), tag = tagLineup(S, 'you');
   if (top.title !== false || !c) return '';
   if (c === 'you') return 'The belt’s not on the line. Whoever pins you will be nearer a shot at it, though.';
   if (b && rival(b, 'you') === c) return `The belt’s not on the line. Pin ${obj(c)}, though, and you’ll be nearer a shot at it.`;
-  return `Nobody’s defending the belt tonight.${b && four && [four.a, four.b].includes(c) ? ` ${N(c)}’s in your match, as one of the four.` : ''}`;
+  return `Nobody’s defending the belt tonight.${tag?.partners.includes(c) ? ` ${N(c)}’s in your match, as one of the four.` : ''}`;
 }
-// What it means, for the poster, before you've got your coat off.
+const BRIEF = {
+  jacks: ['Everybody else is standing round the ring.',
+    'You can go over the top and choose which side. Friends let you rest. Grudges hurt, and they’re louder.',
+    'It’s won with a pin, like any other match.', 'There’s no count out. You can still be thrown out for cheating.'],
+  tag: ['There are four of you. You choose your partner, and {X} gets the other one.',
+    'If they trap you in the wrong corner, reach for your partner. Better friends are more likely to take the tag.',
+    'Any of the four can be pinned. A partner who doesn’t like you might take the win.',
+    'You can still be thrown out for cheating.'],
+  rope: ['You’re tied together by a bull rope.',
+    'Drag {him}, touch the corners on the way past, or use the cowbell. Break the run and both counts go back to none.',
+    'First to touch all four corners in a row wins.',
+    'There’s no count out or disqualification.'],
+  anywhere: ['Teddy follows you round the market.',
+    'Pick where to go. Who’s standing there can help or hurt.',
+    'One pin wins, wherever you are.', 'There’s no count out or disqualification.'],
+  falls: ['There’s a minute between falls. The booker’s only picked the winner.',
+    'Choose how hard to go for the early falls, and what to leave for the last.',
+    'First to two falls wins.', 'There’s no count out or disqualification.'],
+  quit: ['Dot has a microphone and there are no pins.',
+    'Choose how to take the holds and what to do when the microphone comes down.',
+    'Say “I quit” and you lose. Dot can stop it if there’s no answer.',
+    'There’s no count out or disqualification.'],
+  triple: ['All three of you wrestle at once.',
+    'Choose who to go for or what to do when a cover starts. Anyone can break it up.',
+    'First pin wins.', 'There’s no count out or disqualification.'],
+  barn: ['You start in the yard.',
+    'Choose how to get back to the ring. That’s where a pin counts.',
+    'One pin wins.', 'There’s no count out or disqualification.'],
+  cage: ['There’s a cage round the ring.',
+    'If you’re underneath at the finish, you can try to climb out.',
+    'A pin or a climb over the top wins.', 'There’s no count out or disqualification.'],
+  collar: ['There’s a chain between your necks.',
+    'Pull the chain to wear {him} out and take a little out of yourself.',
+    'One pin wins. Body counts for more in a fight.', 'There’s no count out or disqualification.']
+};
+export function matchBrief(S) {
+  const m = S.match;
+  const k = m.title && S.card.cage ? S.card.collar ? 'collar' : 'cage' : m.kind;
+  if (!BRIEF[k]) return m.noDQ ? ['No disqualification', ['It’s won with a pin. You can’t be thrown out for cheating.']] : null;
+  const lines = BRIEF[k].map(t => fill(t, { X: m.x }));
+  if (m.noDQ && ['jacks', 'tag'].includes(k)) lines[3] = 'There’s no count out or disqualification.';
+  return [BILLED[k][0], lines];
+}
+const POSTER_RULE = {
+  quit: 'Dot brings a microphone for I Quit.', barn: 'The barn fight starts in the yard.',
+  triple: 'Three wrestlers at once, and the first pin wins.',
+  anywhere: 'One pin, anywhere in the market.', falls: 'First to two falls wins.',
+  jacks: 'Everybody else is round the ring tonight, so it matters who likes you.', rope: 'You’re tied together, and the first to touch four corners in a row wins.'
+};
 export function rules(S) {
-  const b = boutOf(S, 'you'), k = kindOf(S, 'you');
-  if (!b || !k) return '';
-  if (k === 'quit') return 'No pins, count out or disqualification. Say “I quit” into the microphone or Dot stops it when you can’t answer.';
-  if (k === 'barn') return 'Come as you are. Fight anywhere. Pin in the ring only. No count out or disqualification.';
-  if (k === 'triple') return 'All three at once. First pin wins. Anyone can break it up. No count out or disqualification.';
-  if (k === 'anywhere') return 'One pin, anywhere in the market. Teddy follows you. No count out and no disqualification.';
-  if (k === 'falls') return 'The first to two pins wins the belt. A minute between falls. No count out or disqualification. The booker’s only picked the winner.';
-  if (k === 'jacks') return 'Yours is a lumberjack match. Everybody else is standing round the ring, and if you go out, they put you back. It matters who likes you.';
-  if (k === 'rope') return fill('You and {X} are on a bull rope. The first to touch all four corners in a row wins. Stop a run and you both start again.', { X: rival(b, 'you') });
-  const c = near(S, 'you');
-  return c ? `It’s a tag match, and you get first pick of a partner: ${obj(c.a)} or ${obj(c.b)}.` : '';
+  const k = kindOf(S, 'you');
+  return POSTER_RULE[k] || '';
 }
+export const floorHeading = 'Which side do you land on?';
+export const floorHint = 'Friends let you rest. Grudges hurt, and they’re louder.';
 export const KIND_HIT = {
   ...FALL_HIT,
   floor: ['{X} throws you at the ropes, and you aren’t stopping. You’ve got about a second to pick a side.', 'You’re going over the top. You can see who’s waiting. You’ve just got time to choose.'],
-  owed: ['You land at {X}’s feet. {He}’s been carrying that receipt around with {him}. You’re square now, and it hurts.', '{X} helps you up, by the hair. “That’s for before,” {he} says. Then {he} puts you back in.'],
+  owed: ['You land at {X}’s feet. {He}’s been carrying that receipt around with {him}. It hurts.', '{X} helps you up, by the hair. “That’s for before,” {he} says. Then {he} puts you back in.'],
   boots: ['You land by {X}. {He} looks to see where the referee is. Then {he} looks for somewhere soft.', '{X} rolls you back in, and it takes {him} three kicks. One would have done it.'],
   catch: ['{X} breaks your fall. “Take your time,” {he} says. {He} stands in front of you while you do.', 'You land on {X}. {He} fusses with your boot until you’ve got your breath back.'],
   putback: ['{X} picks you up, and puts you back. {He} does it as if you were a parcel.', '{X} rolls you in under the bottom rope. {He} hasn’t got anything against you. {He} hasn’t got anything for you, either.'],
@@ -130,17 +171,18 @@ export function mateNote(S, x) {
   const n = fond(S, x, 'you');
   return f(n >= 4 ? '{He}’d do anything for you' : n >= 1 ? '{He} likes you' : n >= 0 ? '{He} might be there when you need {him}' : '{He} doesn’t like you, and might want it for {himself}', x);
 }
-export function floorLabel(o) {
+const bodyNote = (n, body = 'Body') => `<strong>${body} ${n ? (n > 0 ? 'up ' : 'down ') + Math.abs(n) : 'stays the same'}</strong>`;
+export function floorLabel(S, o) {
   const { foes, pals, owed, who } = o, rest = who.length - foes.length - pals.length;
-  const bits = [owed.length && `${N(owed[0])}’s got a receipt for you`, foes.length > owed.length && !owed.length && (foes.length === 1 ? `${N(foes[0])} can’t stand you` : `${cap(num(foes.length))} of them can’t stand you`), pals.length && (pals.length === 1 ? `${N(pals[0])} will look after you` : `${cap(num(pals.length))} of them will look after you`), !foes.length && !pals.length && rest && 'They’ll just put you back in'];
-  return [cap(and(who.map(obj))), bits.filter(Boolean).join('. ')];
+  const bits = [owed.length && `${N(owed[0])}’s got a receipt for you${squareWith(S, o) ? ', and you’ll be square' : ''}`, foes.length > owed.length && !owed.length && (foes.length === 1 ? `${N(foes[0])} can’t stand you` : `${cap(num(foes.length))} of them can’t stand you`), pals.length && (pals.length === 1 ? `${N(pals[0])} will look after you` : `${cap(num(pals.length))} of them will look after you`), !foes.length && !pals.length && rest && 'They’ll just put you back in'];
+  return [cap(and(who.map(obj))), [...bits.filter(Boolean), bodyNote(floorBody(S, o, S.match.id))].join('. ')];
 }
 export const outLabel = (S, o) => {
   const who = o.foes.length ? o.foes : o.who.slice(0, 1);
-  return [f('Put {him} out, by ', S.match.x) + and(who.slice(0, 2).map(obj)), o.foes.length ? f(`${who.length > 1 ? 'They' : cap(obj(who[0]))} can’t stand {him}`, S.match.x) : f('Nobody there has anything against {him}', S.match.x)];
+  return [f('Put {him} out, by ', S.match.x) + and(who.slice(0, 2).map(obj)), bodyNote(o.body, f('{His} Body', S.match.x))];
 };
 const CORNER = {
-  tag: ['Reach for {X}', '{He} has to take it. Gets your breath back'], fight: ['Fight your way out', 'If it doesn’t work, you’ll feel it'], hold: ['Take a bit more of it', 'They’ll go mad when you get out. It’ll hurt']
+  tag: ['Reach for {X}', 'Get your breath back if {he} takes it'], fight: ['Fight your way out', 'If it doesn’t work, you’ll feel it'], hold: ['Take a bit more of it', 'They’ll go mad when you get out. It’ll hurt']
 };
 export const cornerLabel = (S, k) => CORNER[k].map((t) => f(t, S.match.mate));
 const PULL = {
@@ -154,18 +196,18 @@ export const ahead = (S) => {
 // And afterwards.
 export function kindResult(r) {
   const mine = r.winner === 'you';
+  if (['dq', 'count', 'stop'].includes(r.how)) return '';
   if (r.third) return `${N(r.winner)} pinned ${obj(r.loser)}.` + (r.claim ? ` ${N(r.claim)} went to the booker. “Nobody pinned me.” There’s a claim for a return match.` : !r.title ? ` ${N(r.winner)} ${mine ? 'get' : 'gets'} the champion at Halloway.` : '');
   if (r.pins) return `${N(r.winner)} beat ${obj(r.loser)} by two falls to ${r.pins.length === 2 ? 'none' : 'one'}.${r.late ? ' You got a shoulder up too late.' : r.shooter && !r.gave ? ' The last fall was a fight.' : ''}`;
   if (r.where) return `${N(r.winner)} pinned ${obj(r.loser)} ${SPOT[r.where]}.`;
-  if (r.kind === 'rope' && r.how !== 'stop' && r.how !== 'dq') {
+  if (r.kind === 'rope') {
     const did = `${N(r.winner)} touched all four corners before ${obj(r.loser)} did.`;
     return did + (!r.shooter || r.gave ? '' : r.quiet && r.shooter === r.winner ? ' It looked like an accident.' : r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} tried to get there first.`);
   }
   if (r.kind !== 'tag' || !r.mate) return '';
   const us = `You and ${obj(r.mate)}`, them = `${obj(r.a === 'you' ? r.b : r.a)} and ${obj(r.foe)}`;
   if (r.walk) return `${cap(them)} beat ${obj(r.mate)}. You’d gone.`;
-  if (r.how === 'dq') return `You were thrown out, so ${them} beat ${mine ? '' : 'you and ' + obj(r.mate)}.`;
-  const by = r.by || r.winner, on = r.on || r.loser, how = r.how === 'stop' ? ' Dot stopped it.' : ` ${N(by)} pinned ${obj(on)}.`;
+  const by = r.by || r.winner, on = r.on || r.loser, how = ` ${N(by)} pinned ${obj(on)}.`;
   const twist = r.late ? ' You were late getting out.' : r.shooter && !r.gave ? (r.shooter === r.winner ? ` ${mine ? 'You weren’t' : N(r.winner) + ' wasn’t'} supposed to.` : ` ${N(r.shooter)} wouldn’t lie down.`) : r.blind ? ' It was meant to be you.' : '';
   return (mine ? `${us} beat ${them}.` : `${cap(them)} beat you and ${obj(r.mate)}.`) + how + twist;
 }

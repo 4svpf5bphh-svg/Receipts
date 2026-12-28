@@ -5,6 +5,7 @@ import { onTable } from '../story/shop.js';
 import { interested } from '../rules/dirt.js';
 import { sheet } from '../story/guest.js';
 import { npcs, SHOWS, T } from '../rules/table.js';
+import { tagLineup } from '../rules/tag.js';
 import { boutOf, place as inLine } from '../rules/booker.js';
 import { flag, offers } from '../rules/talk.js';
 import { ear, tellings } from '../rules/stir.js';
@@ -41,7 +42,7 @@ function room(S) {
     `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}">${t}</button>`).join('')}</div>` +
     row('go', 'Mrs Lamb', onTable(S), 'lamb', { hot: S.lot && interested(S, 'you', S.lot.who) && !S.lot.bids.you }) +
     (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
-    btn('bell', 'Ring the bell', S.time ? `You’re booked to ${b.win === 'you' ? 'win' : 'lose'}` + skipped(S) : '', S.time ? 'alt' : ''), {
+    btn('bell', 'Ring the bell', S.time ? `${tagLineup(S, 'you') ? 'Your side’s' : 'You’re'} booked to ${b.win === 'you' ? 'win' : 'lose'}` + skipped(S) : '', S.time ? 'alt' : ''), {
     who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })
   }, 'full');
 }

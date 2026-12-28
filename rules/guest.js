@@ -67,12 +67,10 @@ export function intervene(S, m, first) {
   change(S, on, 'body', -G.pull);
   m.log.push({ k: first ? 'hair' : 'foul', by: g.ref, on });
 }
+export const eyeOdds = (S) => !S.card.guest.side ? G.neutral : S.card.guest.side === PLAYER ? 0 : G.eye;
 export function eye(S) {
-  const g = S.card.guest;
-  if (!g.side) return G.neutral;
-  if (g.side !== PLAYER) return G.eye;
-  wrong(S, other(S, PLAYER));
-  return 0;
+  if (S.card.guest.side === PLAYER) wrong(S, other(S, PLAYER));
+  return eyeOdds(S);
 }
 export function calls(S) {
   return ['straight', 'slow', 'fast', 'slowOther', 'fastOther'];

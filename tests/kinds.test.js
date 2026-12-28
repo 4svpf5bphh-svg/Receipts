@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import { play } from '../tools/bots.js';
 import { act } from '../rules/flow.js';
 import { endings } from '../rules/match.js';
-import { floors, sides } from '../rules/jacks.js';
+import { floors, outside, putOut, sides } from '../rules/jacks.js';
 import { corners, handOdds, near } from '../rules/tag.js';
 import { dashOdds, pulls } from '../rules/rope.js';
 import { boutOf, claims, kindOf, standing } from '../rules/booker.js';
 import { mend } from '../rules/mend.js';
 import { claimSays, result, review, verdict } from '../story/after.js';
 import { billed } from '../story/eve.js';
-import { billing, noBelt } from '../story/kinds.js';
+import { billing, floorLabel, matchBrief, noBelt, outLabel } from '../story/kinds.js';
 
 const until = (show, phase, ok = () => true) => {
   for (let seed = 1; seed < 500; seed++) {
@@ -206,4 +206,47 @@ test('Dot can cost you the belt in singles. A stoppage in a tag is no pin', () =
       assert.ok(!claims(S, r.winner));
     }
   }
+});
+
+test('the rules box covers every special match, with cages and collars only for the belt', () => {
+  const names = {
+    jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match',
+    anywhere: 'Falls count anywhere', falls: 'Best of three falls', quit: 'I Quit',
+    triple: 'Triple threat', barn: 'Barn fight'
+  };
+  for (const [kind, name] of Object.entries(names)) {
+    const [title, lines] = matchBrief({ match: { kind, x: 'birdie' }, card: {} });
+    assert.equal(title, name);
+    assert.equal(lines.length, 4);
+    assert.ok(!lines.join(' ').includes('{'));
+  }
+  for (const collar of [false, true]) {
+    const S = { match: { x: 'birdie' }, card: { cage: true, collar } };
+    assert.equal(matchBrief(S), null);
+    S.match.title = true;
+    assert.equal(matchBrief(S)[0], collar ? 'Dog collar match' : 'Cage match');
+  }
+});
+
+test('every lumberjack button shows the Body that actually changes and when a receipt settles', () => {
+  const S = until(9, 'floor');
+  const bodyNote = (n, who = 'Body') => n ? who + (n < 0 ? ' down ' : ' up ') + Math.abs(n) : who + ' stays the same';
+  const owed = S.match.sides[0][0];
+  S.receipts = [{ by: owed, on: 'you', why: 'hurt', show: 8 }];
+  for (const body of [0, 50, 100]) for (const spent of [false, true]) {
+    S.people.you.body = body;
+    S.did.receipt = spent;
+    for (const floor of floors(S, 'you')) {
+      const copy = structuredClone(S), note = floorLabel(S, floor)[1];
+      act(copy, { do: 'round', k: floor.k });
+      assert.ok(note.includes(bodyNote(copy.people.you.body - body)), note);
+      assert.equal(note.includes('you’ll be square'), !copy.receipts.some(r => r.by === owed && r.on === 'you'));
+    }
+  }
+  const T = until(9, 'two');
+  T.people[T.match.x].body = 2;
+  const outsideMove = outside(T, 'you');
+  putOut(T, 'you');
+  assert.equal(T.people[T.match.x].body, 0);
+  assert.match(outLabel(T, outsideMove)[1], /Body down 2/);
 });

@@ -1,3 +1,7 @@
+import { cardBouts } from './board.js';
+import { tagLineup } from '../rules/tag.js';
+import { caughtLabel } from './referee.js';
+import { noDQ } from '../rules/referee.js';
 import { finishLine, trickLabels } from './tricks.js';
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
 import { collected } from './chase.js';
@@ -77,7 +81,9 @@ export const ending = {
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit {him} with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
 // The words on the button, and what it says above them. Some matches have their own.
-export const endingText = (S, k) => k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
+export const endingText = (S, k) => k === 'coins' && !noDQ(S) && S.bribe !== S.match.id
+  ? [ending.coins[0], caughtLabel(S, k) + '. Risk court']
+  : k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
   : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : trickLabels[k] || kindEnding(S, k) || ending[k];
 export const askText = (S) => (ASK[S.match.kind] || ask)[S.match.phase];
 const ask = {
@@ -87,7 +93,15 @@ export const chained = 'It’s a real fight, and it’s whoever has more left in
 export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
 
 export const SLOTTED = ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'];
-export const slot = (S, b) => b.pos === 3 && S.card.bouts.indexOf(b) === 4 ? 'Fifth match' : SLOTTED[b.pos];
+export function slot(S, b) {
+  const tag = tagLineup(S, 'you');
+  if (tag) {
+    const card = cardBouts(S, tag), i = card.indexOf(b);
+    if (b === card.at(-1)) return SLOTTED.at(-1);
+    if (i >= 0) return i === 4 ? 'Fifth match' : SLOTTED[i];
+  }
+  return b.pos === 3 && S.card.bouts.indexOf(b) === 4 ? 'Fifth match' : SLOTTED[b.pos];
+}
 export function entrance(S) {
   const p = S.people.you;
   return turn(ENTRANCE[p.side][p.over < 35 ? 0 : p.over < 60 ? 1 : 2], S.show);

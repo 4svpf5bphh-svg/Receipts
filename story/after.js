@@ -1,4 +1,5 @@
 // What the paper says, who has come for their money, and what you missed.
+import { tagLineup } from '../rules/tag.js';
 import { ruling } from './guest.js';
 import { N, WHO, fill, obj, turn } from './people.js';
 import { finOf } from './match.js';
@@ -107,19 +108,24 @@ export function billSaid(S, s) {
 
 // Two things at most that happened while you were on the road.
 export function news(S) {
-  const out = [], last = S.show - 1;
+  const out = [], last = S.show - 1, tag = tagLineup(S, 'you');
   const at = (k) => S.log.filter((e) => e.show >= last && e.k === k);
   if (S.lost?.show === S.show) out.push(S.lost.report ? `The booker’s seen the report on ${obj(S.lost.who)}. The belt’s vacant.` : S.lost.who === 'you' ? 'You couldn’t make it to the ring, so they’ve taken the belt off you. It’s vacant.' : `${N(S.lost.who)} can’t wrestle tonight, so the belt’s vacant.`);
   const c = at('crown').at(-1);
   if (c && c.who !== 'you' && S.champ === c.who && S.card.bouts.at(-1).b === 'you') out.push(`${N(c.who)} is the champion.`);
   if (S.feud && S.card && [S.feud.a, S.feud.b].includes('you')) {
     const x = S.feud.a === 'you' ? S.feud.b : S.feud.a;
-    out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + (S.card.bouts.at(-1).title ? ' for the belt' : ' for the main event') : 'the two of you elsewhere'} tonight.`);
+    if (tag?.partners.includes(x)) out.push(`You called ${obj(x)} out. ${N(x)} is one of the two partners you can pick tonight.`);
+    else out.push(`You called ${obj(x)} out, and you’ll get ${WHO[x].him}. The booker needs ${S.card.bouts.at(-1).a === x || S.card.bouts.at(-1).b === x ? WHO[x].him + (S.card.bouts.at(-1).title ? ' for the belt' : ' for the main event') : 'the two of you elsewhere'} tonight.`);
   }
   if (S.feud === null && S.log.some((e) => e.k === 'callout' && e.show === last && S.card.bouts.some((b) => [b.a, b.b].includes('you') && [b.a, b.b].includes(e.who)))) out.push('The booker has given you the match that you asked for.');
   for (const e of S.log.filter(e => e.show === S.show && e.k === 'wordFromPhoto'))
     out.push(`${N(e.who)} put in a word for ${obj(e.by)}. That’s the photograph paid for.`);
-  if (S.wound && S.card.bouts.some((b) => b.win === S.wound)) out.push(`The booker’s got a new watch. ${N(S.wound)}’s booked to win tonight.`);
+  if (S.wound && S.card.bouts.some(b => b.win === S.wound)) {
+    const line = tag?.partners.includes(S.wound) ? '' : tag?.bout.win === S.wound
+      ? ` ${N(S.wound)}’s side is booked to win tonight.` : ` ${N(S.wound)}’s booked to win tonight.`;
+    out.push('The booker’s got a new watch.' + line);
+  }
   if (S.coach && S.coach !== 'you') out.push(`There’s a coach outside. Everybody on it has come to see ${obj(S.coach)}.`);
   const t = at('turn').filter((e) => e.who !== 'you').at(-1);
   if (t) out.push(`${N(t.who)} turned on ${obj(t.on)}, and ${WHO[t.who].he}’s a ${t.to === 'heel' ? 'heel' : 'babyface'} now.`);

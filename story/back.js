@@ -34,6 +34,8 @@ export const BACK_WORDS = {
     a: [['“What have you heard?”', 'About the next show'], ['Talk about something else', '']],
     o: ['“You didn’t get it from me,” says {X}.', 'You talk about cows for thirty miles. You hadn’t known how much you both had to say.'] }
 };
+export const heardFromOpponent = '“Well, there’s you,” says {X}. “And there’s me.”';
+export const heardFromTag = '“Well, there’s you,” says {X}. “And I’m one of the other two.”';
 // What's waiting for you at home, between tours, when something hasn't been settled. By what you did to them.
 const LETTER = {
   lie: 'There’s an envelope from {X}. {He}’s sent you your own promise, written out in capitals, with the date on it.', shoot: 'There’s a parcel from {X}. It’s a pillow. “For next time you’re asked to lie down,” says the card.',

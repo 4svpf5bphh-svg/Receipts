@@ -57,7 +57,7 @@ export function posterNotes(S) {
   const b = boutOf(S, 'you');
   const red = extra.filter(l => l[1]).map(l => l[0]).join(' ');
   const special = [office, b.title && last, b.title && cage, b.win === 'apollo' && friends,
-    noBelt(S) || rules(S) || (show.royal && POSTER)].filter(Boolean).join(' ');
+    rules(S), noBelt(S), !rules(S) && !noBelt(S) && show.royal && POSTER].filter(Boolean).join(' ');
   const race = lineSays(S) || pursuit(S, YEAR + 1 - S.show) || raceCard(S)[0];
   const local = HALL.side[show.town] ? crowd(S, show.town) : b.noDQ || ['quit', 'rope', 'falls', 'anywhere', 'triple'].includes(kindOf(S, 'you')) ? STYLE[show.style].likes + '.' : past?.n ? remembers(past) : S.card.guest ? sheet(S)[0] : REFS[S.card.ref].line;
   const tags = [[red, 1], [special], [race], [local]].filter(([t]) => t);
