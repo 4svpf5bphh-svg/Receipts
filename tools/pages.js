@@ -1,7 +1,8 @@
-// Inspect the actual DOM without writing pictures.
+// Inspect the actual DOM. Use "wild [folder]" to capture both phone sizes.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { before } from '../story/officeCost.js';
 import { play } from './bots.js';
@@ -11,11 +12,24 @@ import { roll } from '../rules/dice.js';
 import { helpOn, homeWords } from '../story/car-help.js';
 import { openNight } from '../rules/night.js';
 import { oweFavour } from '../rules/state.js';
+import { wildScreens } from './wild-screens.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [width = 390, height = 844, dir = '', subset = ''] = process.argv.slice(2);
+if (width === 'wild') {
+  const folder = process.argv[3] || '.check-wild-pages';
+  let failed = false;
+  for (const [w, h] of [[390, 844], [375, 667]]) {
+    const result = spawnSync(process.execPath, [import.meta.filename, w, h, join(folder, `${w}x${h}`), 'wild'], { stdio: 'inherit' });
+    if (result.error) throw result.error;
+    if (result.status !== 0) failed = true;
+  }
+  process.exit(Number(failed));
+}
 const states = new Map();
 const changed = new Map();
 const saveChanged = (key, S) => { if (!changed.has(key)) changed.set(key, JSON.stringify(S)); };
+const wild = subset.startsWith('wild');
+if (wild) wildScreens(saveChanged);
 const tired = newGame({ seed: 7, burden: 'business' });
 tired.people.you.burn = BURNOUT.frayed.at;
 saveChanged('burnout-frayed', tired);
@@ -100,9 +114,10 @@ try {
   const page = await browser.newPage({viewport:{width:+width,height:+height},reducedMotion:'reduce'});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  if (wild) page.on('response', r => { if (r.status() >= 400) errors.push(`Missing ${r.url()}`); });
   await page.goto('http://localhost:'+port+'/');
   await page.evaluate(() => document.fonts.ready);
-  const selected = subset ? [...changed].filter(([key]) => key.startsWith(subset)) : [...states, ...changed];
+  const selected = subset ? [...changed].filter(([key]) => subset.split(',').some(prefix => key.startsWith(prefix))) : [...states, ...changed];
   assert.ok(selected.length, 'No pages selected');
   for (const [key,text] of selected) {
     const problems = await page.evaluate(async ({text,key}) => {
@@ -154,6 +169,16 @@ try {
       }
       if (key.startsWith('board') && (pane.innerText.match(/start louder|go by last time/g) || []).length !== 6) issues.push('tour');
       if (/undefined|NaN|\[object|[{}]/.test(pane.innerText)) issues.push('words');
+      if (key.startsWith('wild-')) {
+        const words = [...pane.querySelectorAll('.say, .receipt p')];
+        if (words.some(p => /^(?:[“"‘]\s*)?[a-z]/.test(p.innerText.trim()))) issues.push('sentence casing');
+        for (const b of pane.querySelectorAll('button')) {
+          b.scrollIntoView({ block: 'center' });
+          const { top, bottom } = b.getBoundingClientRect();
+          if (top < pane.getBoundingClientRect().top - 1 || bottom > innerHeight + 1) issues.push('clipped ' + b.innerText);
+        }
+        pane.scrollTop = 0;
+      }
       if (pane.scrollWidth > pane.clientWidth) issues.push('wide');
       if (pane.querySelectorAll('.tags>p').length > 4) issues.push('notes');
       for (const btn of pane.querySelectorAll('button')) if (btn.getBoundingClientRect().height < 43) issues.push(btn.outerHTML.slice(0,90));
@@ -186,14 +211,29 @@ try {
     }, {text,key});
     errors.push(...problems);
     if (dir && changed.has(key)) {
-      await page.waitForTimeout(120);
+      if (wild) {
+        await page.evaluate(async () => {
+          const { place } = await import('/screens/ui.js');
+          await place(document.body.dataset.place);
+          await document.fonts.ready;
+        });
+      } else {
+        await page.waitForTimeout(120);
+      }
       await page.screenshot({ path: `${dir}/${key}.png` });
+      if (wild && await page.locator('#pane').evaluate(pane => {
+        if (pane.scrollHeight - pane.clientHeight <= 2) return false;
+        pane.scrollTop = pane.scrollHeight;
+        return true;
+      })) {
+        await page.screenshot({ path: `${dir}/${key}-bottom.png` });
+      }
     }
   }
   for (let show=1; show<=24; show++) {
     assert.ok(states.has('town'+show+'holder') || states.has('town'+show+'other'));
     assert.ok(states.has('board'+show));
   }
-  console.log(selected.length, 'pages', selected.map(([key]) => key).filter(k=>!k.startsWith('town')).join(' '));
+  console.log(selected.length, 'pages', wild ? `at ${width}×${height}` : selected.map(([key]) => key).filter(k=>!k.startsWith('town')).join(' '));
   assert.deepEqual(errors,[]);
 } finally { await browser?.close(); server.kill(); }
