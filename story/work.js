@@ -106,8 +106,8 @@ export function planName(S, plan, target, part) {
 
 export function planEffect(S, plan) {
   const m = S.match, loser = m.booked === 'win' ? N(m.x) : 'You', winner = m.booked === 'win' ? 'Your' : cap(poss(m.x));
-  if (plan === 'safe') return `Risk halved all night. Body down ${WORK.safe.body} less each. Noise down ${-WORK.safe.noise}.`;
-  if (plan === 'house') return `Noise up ${WORK.house.noise}. Body down ${-WORK.house.body} for both.`;
+  if (plan === 'safe') return `Risk down ${m.work?.pre ? 50 : Math.round((1 - WORK.safe.risk) * 100)}%. Body down ${WORK.safe.body} less each. Noise down ${-WORK.safe.noise}.`;
+  if (plan === 'house') return `Noise up ${WORK.house.noise}. Body down ${-WORK.house.body} for both. Moves are ${Math.round((WORK.house.risk - 1) * 100)}% riskier.`;
   if (plan === 'long') return `Noise up ${WORK.long.noise}, Office up ${WORK.long.office} each. Body down ${-WORK.long.body}, Burnout up ${WORK.long.burn}.`;
   if (plan === 'knee') return `Noise up ${WORK.knee.noise}, and nobody’s touched.`;
   return `${loser} ${loser === 'You' ? 'lose' : 'loses'} no Over and ${loser === 'You' ? 'like' : 'likes'} the winner more. ${winner} Word up ${WORK.strong.word}.`;

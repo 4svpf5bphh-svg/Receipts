@@ -45,7 +45,7 @@ function pickTheirs(S, m, id, hurt) {
   const share = k => (counts[k] || 0) / total;
   const cap = (k, base) => Math.max(0.25, base * (share(k) > 0.28 ? 0.35 : share(k) < 0.14 ? 1.5 : 1));
   const list = [];
-  if (hurt) list.push(['knee', cap('knee', 3.4)]);
+  if (hurt) list.push(['knee', cap('knee', WORK.knee.weight)]);
   if (px.body < 68 || px.burn >= 45 || (t.wears || 1) >= 1.1 || pi.body < 55 || hurtOf(S, x))
     list.push(['safe', cap('safe', px.body < 55 || isHurt(S, x, 'knees') ? 1.9 : 1.2)]);
   if (S.card.scout || m.title || ['air', 'power', 'dirty'].includes(S.card.style) || (t.work || 0) >= 14)
@@ -135,9 +135,10 @@ export function workRound(S, k, id, runRound, addBeat) {
   const plan = k === 'theirs' ? w.theirs : w.yours;
   Object.assign(w, { plan, agreed: true, by: k === 'theirs' ? m.x : id });
   ensureWork(S).counts[plan] = (S.work.counts[plan] || 0) + 1;
-  if (plan === 'safe') { m.offered = Object.values(kit(S)); m.clean = true; }
+  const have = kit(S);
+  if (plan === 'safe') m.clean = true;
   m.phase = 'one';
-  runRound(S, WORK[plan].slot, id);
+  runRound(S, WORK[plan].slot, id, have);
 }
 export function keepOdds(S, x, other) {
   if (x === 'presidente') return 1;

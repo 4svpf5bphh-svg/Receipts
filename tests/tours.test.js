@@ -15,7 +15,7 @@ import { LATER } from '../rules/back.js';
 import { aims, closest, rest, turnNow } from '../rules/tours.js';
 import { MOMENTS } from '../rules/moments.js';
 import { twoAgendas } from '../rules/state.js';
-import { scores, seats, npcs, SHOWS, T } from '../rules/table.js';
+import { JULY, scores, seats, npcs, SHOWS, T } from '../rules/table.js';
 
 for (const kind of Object.keys(KINDS)) {
   test(`${kind}: forty years, as far as they go, finish, and the numbers stay sensible`, () => {
@@ -141,6 +141,12 @@ test('a champion who promises you a shot, and keeps the belt, gives you it', () 
       if (S.stage === 'back' && by) sworn = { by, show: S.show };
       if (S.stage === 'town' && sworn?.show === S.show - 1) {
         if (S.champ === sworn.by && S.results.at(-1).show === S.show - 1) {
+          if (S.show === JULY.qualifier && S.card.summer?.promise === 'you') {
+            assert.equal(by, sworn.by, 'the promise carries over to Halloway');
+            assert.ok(!S.card.bouts.some(b => b.qualifier), 'the promise replaces the qualifier');
+            sworn.show = S.show;
+            return;
+          }
           assert.ok((S.card.bouts.at(-1).title || tagNight(S.show)) && [S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you'));
           n++;
         }

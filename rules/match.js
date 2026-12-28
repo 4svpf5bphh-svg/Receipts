@@ -68,7 +68,7 @@ export function ring(S, id) {
 export function add(S, k, more = {}) {
   S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (more.pres ? 'pres' : more.plan ? more.plan + (more.sub || '') : '') || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
-import { danger, dirt, kit, known, preview } from './kit.js';
+import { danger, dirt, kit, known, mishapRisk, preview } from './kit.js';
 export { kit, known, noDQ, preview };
 // The second half, and what's in front of you.
 function opening(S, up) {
@@ -162,7 +162,8 @@ function theirTurn(S, n) {
     log(S, { k: 'stiff', by: x, on: 'you' });
     return opening(S, false);
   }
-  if (m.reckless && !m.clean && chance(S, m.reckless)) {
+  const risk = m.reckless * mishapRisk(m);
+  if (risk && chance(S, risk)) {
     add(S, 'clumsy');
     if (x === 'chip' && !S.did.receipt) m.accident = true;
     hurtMe(S, pick(S, ['back', 'neck', 'knees']));
@@ -178,7 +179,7 @@ export function hurtMe(S, part) {
   injure(S, 'you', part, chance(S, 0.3) ? 3 : 2);
   add(S, 'hurt', { part });
 }
-export function round(S, k, id) {
+export function round(S, k, id, planned) {
   const m = S.match, x = m.x;
   if (m.phase === 'plan') return workRound(S, k, id, round, add);
   if (m.phase === 'due') return resolveDue(S, k, id, opening, end, tooHurt, add);
@@ -193,7 +194,7 @@ export function round(S, k, id) {
     m.meter += COLLAR.pop * known(S);
   } else if (k === 'out' && m.kind === 'jacks' && m.phase === 'two') putOut(S, id);
   else {
-    const have = kit(S), move = have[k], mv = MOVES[move], v = preview(S, move);
+    const have = planned || kit(S), move = have[k], mv = MOVES[move], v = preview(S, move);
     // What everybody knows is only offered once a match. What you've been taught can wait for the second half.
     if (m.phase === 'one') m.offered = [...new Set([...(m.offered || []), ...Object.values(have)].filter((o) => BASICS.includes(o) || Object.values(first).includes(o)))];
     m.used.push(move);
@@ -207,7 +208,8 @@ export function round(S, k, id) {
       if (mv.rest) change(S, id, 'body', mv.rest);
       if (mv.office) change(S, id, 'office', mv.office);
       if (mv.hit) change(S, x, 'body', -mv.hit);
-      if (mv.bad && !m.clean && chance(S, mv.bad)) {
+      const risk = (mv.bad || 0) * mishapRisk(m);
+      if (risk && chance(S, risk)) {
         injure(S, x, mv.part || 'back');
         grudge(S, x, id, 'hurt');
         accuse(S, id, 'reckless', x, 2);
