@@ -16,6 +16,7 @@ import { callOut } from './backstage.js';
 import { about, tellable, learn, tell } from './stir.js';
 import { ask, asking, leadFavour, shown } from './favours.js';
 import { TEMPER } from '../seats/temper.js';
+import { qualifierTonight } from './summer-shot.js';
 
 export function offers(S, x, id = 'you') {
   const p = me(S), b = boutOf(S, 'you'), mine = b && rival(b, 'you') === x;
@@ -42,7 +43,7 @@ export function offers(S, x, id = 'you') {
     const offer = talkable('learn');
     business.push({ ...offer, move, hot: !offer.off && offer.odds === 'yes' });
   }
-  if (!S.finalist && S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !b.third && S.show < SHOWS.length && !SHOWS[S.show - 1].royal) {
+  if (!S.finalist && !qualifierTonight(S) && S.champ === x && !mine && place(S, 'you') > 1 && !p.marks.said && !b.third && S.show < SHOWS.length && !SHOWS[S.show - 1].royal) {
     const offer = talkable('shot'), medical = !!barred(S, id);
     business.push({ ...offer, medical, off: medical || offer.off });
   }
@@ -205,6 +206,7 @@ export function talk(S, x, k, id = 'you') {
     return said('yes');
   }
   if (k === 'shot') {
+    if (qualifierTonight(S)) throw new Error('The last shot’s decided tonight');
     if (barred(S, id)) throw new Error('The booker has the report');
     if (!agree(k)) return said('no');
     p.marks.said = x; // for as long as it's theirs to promise

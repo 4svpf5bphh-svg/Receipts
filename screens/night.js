@@ -1,6 +1,6 @@
 import { helpOn, helpWords } from '../story/car-help.js';
 import { hint } from '../story/tricks.js';
-import { closing } from '../story/july.js';
+import { closing, qualifierRoad } from '../story/july.js';
 // Where you sleep, who you ride with, and what happens on the way.
 import './car.js';
 import { sleeping } from '../story/car.js';
@@ -92,8 +92,8 @@ stages.eve = (S) => {
   place(WORDS[n.scene].place);
   const car = tagRoad(S, tag) || carBooking(S, b), word = seatWord(S), between = trouble(S);
   const helped = helpOn(S, 'office');
-  const more = [helped?.road && helpWords(helped), word, mate && between, !mate && partner(S) && n.mate === partner(S) && hint(S), closing(S), bailed(S), coming(S), !mate && between, stake(S), lineSays(S),
+  const more = [helped?.road && helpWords(helped), !b?.qualifier && qualifierRoad(S), word, mate && between, !mate && partner(S) && n.mate === partner(S) && hint(S), closing(S), bailed(S), coming(S), !mate && between, stake(S), lineSays(S),
     ...waitingThere(S).filter(t => t !== word), lastNight(S)].filter(Boolean).slice(0, 3);
   const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${car ? car[0] : billed(S)}</h3>${car ? `<p><strong>${car[1]}</strong></p>${ps(car.slice(2))}` : ''}${ps(more)}`;
-  draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) });
+  draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) }, qualifierRoad(S) ? 'keep-action' : '');
 };

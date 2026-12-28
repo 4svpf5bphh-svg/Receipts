@@ -141,7 +141,9 @@ Kettle Point on Friday 13, Dry Fork on Saturday 14, Port Calder on Tuesday 17, t
 - **Talk Business** with somebody else when you’re facing him. Ask up to two people to come out for the finish. Friends and people who owe you are more likely to say yes. Somebody with a receipt might come out for Apollo. One helper puts you near three chances in ten, two near evens. Someone on his side cancels one on yours.
 - **The favour** is due when they turn up. If they owed you, you’re square. Refuse to pay up and they’ve a receipt. They can ask each other, and you.
 - **Port Calder.** Falls count anywhere in your match. Choose the scales, the ice or the tea hatch. The noise, the knocks and who’s standing there all matter. Teddy follows you. No count out or disqualification. One pin wins it, for the belt if it’s the main event.
-- **The last booking.** By the fourth show everybody knows Apollo has to lose at Halloway. If he’s champion, the challenger takes the belt. If he still has it when he goes, he hands it back. The first two in line wrestle for it at the next show. His nights still count.
+- **The last booking.** Apollo’s contract goes up at Dry Fork. He’s booked to lose at Halloway, for the belt if he has it. If he still has it when he goes, he hands it back. The first two in line wrestle for it at the next show. His nights still count.
+- **Fallow Cross.** The two highest eligible wrestlers outside the title match and apart from Apollo go on before it. The winner gets the last shot at Halloway even if the belt changes hands or is vacant. A promised shot takes the place of the qualifier. A call out waits, and nobody can ask the champion for a shot that night. The scout watches.
+- Calling out the champion in July stays in the booker’s mind through Fallow Cross. A visit about the belt at Dry Fork, Port Calder or the Lakes counts extra through Fallow Cross.
 
 ## Autumn
 Nobody joins. The towns remember the last time you came. The others can bring up a match you had together in January, March or July.

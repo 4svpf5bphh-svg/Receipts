@@ -27,7 +27,8 @@ const nightsOf = (S) => {
 // Six shows, from the first one of a tour, with a line for each.
 const paper = (S, from) => SHOWS.slice(from - 1, from - 1 + TOUR).map((s, i) => {
   const r = S.results.find((q) => q.show === from + i && [q.a, q.b, q.third].includes('you')), royal = royalResult(S, from + i);
-  return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}${royal && ' ' + royal}` : 'Missed it.'}`;
+  const qualifier = S.results.find(q => q.show === from + i && q.qualifier && q !== r);
+  return `${i + 1}. ${TOWNS[s.town].n}: ${r ? `${r.title ? 'For the belt. ' : ''}${result(S, r)} ${starText(r.stars)}${royal && ' ' + royal}` : 'Missed it.'}${qualifier ? ' ' + result(S, qualifier) : ''}`;
 });
 const started = (S) => mischief(S, firstOf(S.show)).map(([, t]) => t);
 const wrestler = (S) => `${S.name}, ${S.people.you.side === 'heel' ? 'a heel' : 'a babyface'}. ${BURDENS[S.burden][0]}.`;

@@ -94,6 +94,7 @@ export const inTen = (p) => `About ${Math.round(p * 10)} in 10`;
 
 export const SLOTTED = ['First match', 'Second match', 'Third match', 'Fourth match', 'Main event'];
 export function slot(S, b) {
+  if (b.qualifier) return 'Just before the main event';
   const tag = tagLineup(S, 'you');
   if (tag) {
     const card = cardBouts(S, tag), i = card.indexOf(b);

@@ -227,7 +227,7 @@ export function play(seed, kind, more = {}) {
       if (more.chair && chair && (chair.p || 1) >= 0.8 && !S.card.guest) return { do: 'last', k: 'dq' };
       if (!K.honest && hand && S.champ === 'you' && hand.p > (kick?.p || 0)) return { do: 'last', k: 'hand' };
       if (!kick) return { do: 'last', k: 'coins' };
-      if (!K.honest && m.title && (m.hands?.length || kick.p > (K.shoots ? 0.3 : 0.4))) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
+      if (!K.honest && (m.title || m.qualifier) && (m.hands?.length || kick.p > (K.shoots ? 0.3 : 0.4))) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
       if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
       return { do: 'last', k: 'stay' };
     }

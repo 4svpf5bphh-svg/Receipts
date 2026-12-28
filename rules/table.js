@@ -122,6 +122,8 @@ export const TAG = { trust: 0.6, fond: 0.07, last: 0.2, rest: 9, let: 5, fight: 
 // The bull rope. by: how much being worn out counts. lead: what each corner's worth at the end. sly: and each one that nobody noticed.
 export const ROPE = { haul: 0.6, by: 140, tired: -3, sly: 0.75, dash: 0.33, lead: 0.15, touched: 0.06, bell: 9, end: 17, quiet: -3 };
 
+export const JULY = { enabled: true, announce: 14, qualifier: 17, last: 18, lobby: 20, call: 26 };
+
 export const APOLLO = {
   alone: 0.04, one: 0.3, two: 0.51, edge: 0.12, max: 2, tries: 3,
   yes: 0.62, like: 0.16, show: 0.84, loyal: 0.04, enemy: 0.32, wait: 40
@@ -182,7 +184,7 @@ export const OFFICE = {
   hard: ['ox', 'rev', 'matron', 'dutch'], lift: 0, centre: 0.4, spread: 0.46, fan: 8, point: 4, soft: 7, hardCost: 11, both: 20
 };
 export const RECORD = { nights: 12, year: 1969, who: 'vic', near: 8 };
-export const LINE = { over: 0.55, office: 0.45, recent: 18, second: 6 };
+export const LINE = { over: 0.55, office: 0.45, recent: 18, second: 6, earned: 100 };
 
 export const CAR = {
   ease: 4, quiet: 0.65, cover: 0.35, keeps: 0.28, ask: 2, talk: 2, pages: 12,

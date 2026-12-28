@@ -96,6 +96,12 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .royal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}.royal span{display:grid;justify-items:center;gap:3px;text-align:center}.royal b{font:15px/1 var(--g);font-weight:400}.royal .out{opacity:.28;filter:grayscale(1)}.royal .pal .mug{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}
 
 #pane.town{gap:9px;padding-top:30px}
+@media(max-height:740px){
+  #pane.posted-contract{padding-top:12px;gap:6px}
+  .posted-contract .poster{gap:6px}
+  .posted-contract .bout{grid-template-columns:62px 1fr 62px}
+  .posted-contract .bout .mug{width:62px;height:74px}
+}
 .town .tags{gap:4px}
 .tags summary{cursor:pointer;color:var(--lamp);line-height:44px}
 .tags details p{margin-bottom:5px}

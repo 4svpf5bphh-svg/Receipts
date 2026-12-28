@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
-import { CAR_HELP, CHASE } from '../rules/table.js';
+import { CAR_HELP, CHASE, JULY } from '../rules/table.js';
 import { helpOn, helpWords, homeWords } from '../story/car-help.js';
+import { qualifierWin } from '../story/july.js';
+import { visitor } from '../story/kinds.js';
 import { outcome } from '../story/talk.js';
 import { act, newGame } from '../rules/flow.js';
 import { play } from './bots.js';
@@ -16,19 +18,29 @@ const percent = (n, total = runs) => +(n * 100 / total).toFixed(2);
 
 function tally(run, kind, partner, seed) {
   const title = counter();
-  const S = run(seed, kind, { shows: 24, partner, each(q) {
-    if (q.stage !== 'town' || !Object.hasOwn(title, q.show)) return;
-    const main = q.card.bouts.find(b => b.title);
-    title[q.show] = Number(!!main && [main.a, main.b, main.third].includes('you'));
-  } });
+  const S = run(seed, kind, { shows: 24, partner });
+  for (const day of july) title[day] = Number(S.results.some(r => r.show === day && r.title && [r.a, r.b, r.third].includes('you')));
   const help = S.log.filter(e => e.k === 'carHelp');
-  return { title, help, won: Number(S.year.winner === 'you'), betrayed: Number(S.trips?.some(t => t.by === t.x) ?? false) };
+  const qualifier = S.results.find(r => r.qualifier);
+  const mine = qualifier && [qualifier.a, qualifier.b].includes('you');
+  const apollo = S.results.find(r => r.show === JULY.last && [r.a, r.b].includes('apollo'));
+  return { title, help, qualifier, mine, apollo: apollo?.winner || '',
+    won: Number(S.year.winner === 'you'), betrayed: Number(S.trips?.some(t => t.by === t.x) ?? false) };
 }
 function compare(oldPlay, kind, partner) {
   let wonBefore = 0, wonAfter = 0, betrayedBefore = 0, betrayedAfter = 0, discordant = 0;
+  let qualifiers = 0, inQualifier = 0, apolloWon = 0, apolloMissed = 0;
+  const qualifiersBy = {};
   const oldTitle = counter(), nowTitle = counter(), help = { cash: 0, body: 0, office: 0 };
   for (let seed = first; seed < first + runs; seed++) {
     const before = tally(oldPlay, kind, partner, seed), after = tally(play, kind, partner, seed);
+    if (after.qualifier) {
+      qualifiers++;
+      inQualifier += Number(after.mine);
+      for (const id of [after.qualifier.a, after.qualifier.b]) qualifiersBy[id] = (qualifiersBy[id] || 0) + 1;
+    }
+    apolloWon += Number(after.apollo === 'apollo');
+    apolloMissed += Number(!after.apollo);
     for (const e of after.help) help[e.kind]++;
     wonBefore += before.won;
     wonAfter += after.won;
@@ -41,6 +53,13 @@ function compare(oldPlay, kind, partner) {
     }
   }
   console.log(`${kind}/${partner}: wins ${percent(wonBefore)}% → ${percent(wonAfter)}%, July title ${Object.values(oldTitle).map(n => percent(n)).join('/')}% → ${Object.values(nowTitle).map(n => percent(n)).join('/')}%`);
+  console.log(`Fallow Cross qualifiers ${qualifiers}; entrants ${Object.entries(qualifiersBy).sort().map(([id, n]) => `${id} ${n}`).join(', ')}. At Halloway Apollo won ${apolloWon} and missed ${apolloMissed}.`);
+  if (kind === 'climber' && partner === 'never') {
+    const together = nowTitle[JULY.qualifier] + inQualifier;
+    console.log(`Climber at Fallow Cross: ${percent(together)}% in the title match or qualifier. Halloway: ${percent(nowTitle[JULY.last])}% in the title match.`);
+    assert.ok(together >= runs * 0.4, 'Fallow Cross fell below 40%');
+    assert.ok(nowTitle[JULY.last] >= runs * 0.25, 'Halloway fell below 25%');
+  }
   if (partner === 'loyal') {
     console.log(`partner help: ${help.cash} bills, ${help.body} receipts, ${help.office} words in the office`);
     assert.ok(Object.values(help).every(Boolean), 'A kind of help never happened');
@@ -54,10 +73,11 @@ export const passes = {
   async replay(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
     const favour = CHASE.favour;
-    const help = CAR_HELP.chance;
+    const help = CAR_HELP.chance, july = JULY.enabled;
     CHASE.favour = CAR_HELP.chance = 0;
+    JULY.enabled = false;
     try { return replay(oldPlay); }
-    finally { CHASE.favour = favour; CAR_HELP.chance = help; }
+    finally { CHASE.favour = favour; CAR_HELP.chance = help; JULY.enabled = july; }
   },
   async balance(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
@@ -71,10 +91,11 @@ export const passes = {
   },
   async favour(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
-    const help = CAR_HELP.chance;
+    const help = CAR_HELP.chance, july = JULY.enabled;
     CAR_HELP.chance = 0;
+    JULY.enabled = false;
     try { return measureFavour(oldPlay); }
-    finally { CAR_HELP.chance = help; }
+    finally { CAR_HELP.chance = help; JULY.enabled = july; }
   },
   repeats() {
     let pages = 0;
@@ -94,7 +115,9 @@ export const passes = {
 
 function newLines(S) {
   if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
-  if (S.stage === 'after') return [helpWords(helpOn(S, 'body')), ...(S.paid || []).map(b => helpWords(b.helped))];
+  if (S.stage === 'after') return [helpWords(helpOn(S, 'body')), ...(S.paid || []).map(b => helpWords(b.helped)),
+    ...S.results.filter(r => r.show === S.show && r.qualifier).map(qualifierWin)];
+  if (S.show === JULY.announce && ['town', 'missed'].includes(S.stage)) return [visitor(S)];
   if (S.stage === 'car' && S.car === 'box') return [homeWords(S, S.trips.at(-1))];
   const office = helpOn(S, 'office');
   if (office && (office.road ? S.stage === 'eve' : ['town', 'missed'].includes(S.stage))) return [helpWords(office)];

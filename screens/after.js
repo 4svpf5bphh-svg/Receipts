@@ -44,7 +44,7 @@ stages.after = (S) => {
     (tin ? `<div class="goal${S.sold.to === 'you' ? ' yes' : ''}"><p class="lab">Mrs Lamb opens the tin</p><b>${tin.h}</b>${ps([tin.bids, tin.t])}</div>` : '') +
     `<div class="goal"><p class="lab">Nights as champion this year</p><b>${tally(S)}</b><p>${raceSays(S)}</p>${ps(pressure(S))}</div>` +
     btn('ok', sum.length ? 'Take the envelope' : 'Go on'), { ok: () => did({ do: 'ok' }) },
-    helped ? 'keep-action' : '');
+    helped || all.some(r => r.qualifier) ? 'keep-action' : '');
 };
 stages.court = (S) => {
   const c = S.court, ch = charge(S, c);

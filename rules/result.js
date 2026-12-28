@@ -29,6 +29,10 @@ export function settleBout(S, b, result) {
   const { winner, how, stars, shooter, gave, ...more } = result;
   const loser = b.third ? more.on : winner === b.a ? b.b : b.a, big = SHOWS[S.show - 1].big ? 1.5 : 1;
   const res = { show: S.show, a: b.a, b: b.b, winner, loser, booked: b.win, how, stars, title: !!b.title, pos: b.pos, shooter, gave, scout: S.card.scout, ...more };
+  if (b.qualifier) {
+    res.qualifier = true;
+    S.people[winner].marks.summer = S.show;
+  }
   if (b.third) {
     res.third = b.third;
     if (b.title && S.champ && ![winner, loser].includes(S.champ)) {

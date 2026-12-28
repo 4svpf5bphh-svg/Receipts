@@ -40,6 +40,8 @@ function bell(S, id) {
     }
     pickSide(S);
   }
+  const qualifier = boutOf(S, id).title && S.card.bouts.find(b => b.qualifier && !b.done);
+  if (qualifier) { simulate(S, qualifier); qualifier.done = true; }
   startMatch(S, id);
   S.stage = 'match';
 }
@@ -84,7 +86,7 @@ import { cars, drive } from './car.js';
 import { answer, inside, outside } from './receipts.js';
 
 export function act(S, a, id = PLAYER) {
-  // Only the picture. It can be changed on any page, and nothing else moves. An empty one means that you were asked, and stayed as you were.
+  // A face can be changed on any page. An empty one keeps the default.
   if (a.do === 'face') {
     if (a.k === '' || isFace(a.k)) S.people[id].face = a.k;
     S.delta = null;

@@ -1,5 +1,6 @@
 import { tagLineup } from '../rules/tag.js';
 import { kindOf } from '../rules/booker.js';
+import { qualifierTitle } from './july.js';
 import { KIND } from './kinds.js';
 import { N, obj } from './people.js';
 
@@ -16,7 +17,7 @@ export function boardRows(S) {
       return { mine, number, title: tagTeams(tag), note: `${N(a)} or ${obj(c)} with you, and the other with ${obj(tag.opponent)}. You pick. ${side} is booked to win. Tag match` };
     }
     const title = `${N(b.a)} against ${obj(b.b)}${b.third ? ' and ' + obj(b.third) : ''}`;
-    const note = `${N(b.win)} ${b.win === 'you' ? 'are' : 'is'} booked to win${mine && kind && kind !== 'tag' ? '. ' + KIND[kind] : ''}`;
+    const note = `${N(b.win)} ${b.win === 'you' ? 'are' : 'is'} booked to win${mine && kind && kind !== 'tag' ? '. ' + KIND[kind] : ''}${b.qualifier ? '. ' + qualifierTitle : ''}`;
     return { mine, number, title, note };
   }).reverse();
 }
