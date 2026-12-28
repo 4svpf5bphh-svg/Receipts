@@ -264,7 +264,7 @@ export const WILD = {
     refused: { over: -4, word: -2 }
   },
   gun: {
-    from: 8, to: 22, who: ['vic', 'silk', 'dutch'], age: 4, like: -3,
+    from: 8, to: 22, who: ['vic', 'silk', 'dutch'], age: 2, like: -1,
     bonnet: { say: { word: -6, burn: 8 }, odds: 0.5, win: { word: 5 }, car: 20, body: -8, burn: 15 },
     takings: { rate: 0.34, office: 8, still: { burn: 8, office: -2 }, odds: 0.45, win: { office: 10, over: 5 }, burn: 15 }
   },

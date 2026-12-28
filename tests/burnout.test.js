@@ -5,6 +5,7 @@ import { act, newGame } from '../rules/flow.js';
 import { danger } from '../rules/kit.js';
 import { startMatch } from '../rules/match.js';
 import { openNight, wakeUp } from '../rules/night.js';
+import { next } from '../rules/card.js';
 import { burnout } from '../rules/table.js';
 import { sleepBurnout } from '../story/start.js';
 
@@ -53,4 +54,28 @@ test('the bed choices say when you’d cross a line in either direction', () => 
     act(q, { do: 'sleep', k: where });
     assert.equal(q.people.you.burn, next.burn);
   }
+});
+
+test('the bed forecast includes just the next room debt without spending it', () => {
+  const S = newGame({ seed: 4, burden: 'business' });
+  S.people.you.burn = 48;
+  S.wild.owe = [4, 9];
+  S.stage = 'night';
+  openNight(S);
+  const first = wakeUp(S, 'car');
+  assert.equal(sleepBurnout(48, first.burn), 'You’d wake up frayed.');
+  assert.deepEqual(S.wild.owe, [4, 9]);
+  act(S, { do: 'sleep', k: 'car' });
+  next(S);
+  assert.equal(S.people.you.burn, first.burn);
+  assert.deepEqual(S.wild.owe, [9]);
+
+  S.stage = 'night';
+  openNight(S);
+  const second = wakeUp(S, 'car');
+  assert.deepEqual(S.wild.owe, [9]);
+  act(S, { do: 'sleep', k: 'car' });
+  next(S);
+  assert.equal(S.people.you.burn, second.burn);
+  assert.deepEqual(S.wild.owe, []);
 });

@@ -104,10 +104,13 @@ export function wildAct(S, a, id = PLAYER) {
   w.step = 'done';
   return S;
 }
+export const wildBurnDue = (S) => WILD.on ? S.wild?.owe?.[0] || 0 : 0;
+
 export function wildMorning(S, id = PLAYER) {
   if (!WILD.on || !S.wild) return;
   const w = ensureWild(S);
-  const due = w.owe.shift();
+  const due = wildBurnDue(S);
+  w.owe.shift();
   if (due) change(S, id, 'burn', due);
   if (w.wake) {
     const p = w.wake;

@@ -4,9 +4,10 @@
 
 Branch `codex/wild`. Sections 0–8 of `spec/11-wild.md` were built before this finish pass.
 - **Finished** — Part 1. Merged the pictures, wired Connie’s portrait and the phonebox and station scenes, and shaded the text on the party and diner pictures.
+- **Finished** — Part 2. Sleep forecasts include the queued room Burnout and leave the queue intact. Bonnet eligibility now requires a receipt at least two shows old and a relationship of −1 or less. On starts 97001–97300, bonnet appeared in 28 casual, 8 wild and 5 clean years. Either gun appeared in 110, 88 and 86 years, respectively.
 - **Half done** — Nothing.
-- **Not started** — Parts 2–5 of `spec/13-wild-finish.md`.
-- **Next** — Fix the morning Burnout forecast and tune bonnet gun frequency.
+- **Not started** — Parts 3–5 of `spec/13-wild-finish.md`.
+- **Next** — Audit the wild bot’s choices, then tune the first two rooms and wild page frequency.
 
 ### What codex/favours did
 - **Finished** — Section 0 adds `node tools/check.js e3a79b4`. The replay matched 200 years and 97,771 choices against `e3a79b4`. It also checks old saves, repeat lines, balance and the files used by the page.

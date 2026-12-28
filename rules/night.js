@@ -14,7 +14,7 @@ import { SCENES } from './scenes.js';
 import { bedtime, take } from './lots.js';
 import { GOODS } from './shop.js';
 import { has, lost, nightly, PERK } from './debts.js';
-import { openLate, openYard, wildMorning } from './wild.js';
+import { openLate, openYard, wildBurnDue, wildMorning } from './wild.js';
 
 export function wages(S) {
   const r = S.results.find((q) => q.show === S.show && (q.a === 'you' || q.b === 'you'));
@@ -40,7 +40,12 @@ export function openNight(S) {
 // How you'd wake up after each, before anything happens on the road. The screen shows this, so it has to be right.
 export function wakeUp(S, k) {
   const p = me(S), pill = p.pilled ? T.pill.after - p.pills * 5 : 0, c = (n) => clamp(n, 0, 100), more = bedtime(p, k);
-  return { body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill - (p.strapped === S.show ? DIRT.strap : 0)), burn: c(c(c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn) + (p.pilled ? 8 : 0)) + (p.dog ? GOODS.dog.ease : 0)) };
+  const bedBurn = c(p.burn + easeOf(S, k) + more.ease + nightly(S, 'you').burn);
+  const morningBurn = c(c(bedBurn + (p.pilled ? 8 : 0)) + wildBurnDue(S));
+  return {
+    body: c(c(p.body + T.heal[k] + more.heal + nightly(S, 'you').body) + pill - (p.strapped === S.show ? DIRT.strap : 0)),
+    burn: c(morningBurn + (p.dog ? GOODS.dog.ease : 0))
+  };
 }
 // A night at the bar is less of a rest when you can't have what everybody else is having.
 const easeOf = (S, k) => -BURNOUT.rest + (partner(S) ? -CAR.ease : 0) + (k === 'bar' && S.burden === 'drink' && !lost(S, 'you', 'drink') ? T.sober : T.ease[k]);
