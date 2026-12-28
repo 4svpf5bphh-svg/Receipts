@@ -2,17 +2,17 @@
 
 ## Wild side report for `codex/wild`
 
-- **Finished** — Parts 1–4. The rules and choice-cost fixes for Part 5 are in place. Reviewed 320 states per phone size across 755 screenshots and rechecked 64 captures after the final copy edits.
-- **Half done** — Part 5 verification. **Not started** — None. **Next** — Finish the full check and old-rules samples, then record the results here.
-- **Checks** — 271 tests and the 390×844 phone run passed. `fdd7bf8` passed with 818 saves, including nights that had seen `real` and `punch`. Earlier repeats passed on 111,165 states. The remainder of `node tools/check.js 8c3be05` is in progress.
+- **Finished** — Parts 1–5 implementation and verification. Reviewed 320 states per phone size across 755 screenshots and rechecked 64 captures after the final copy edits. `spec/1-rules.md` describes the wild nights.
+- **Half done** — None. **Not started** — None in this build. **Next** — Branch review before release. Balance shortfall below.
+- **Checks** — `node tools/check.js 8c3be05` passed. 271 tests, both phone runs, 259 general pages, 818 old saves, 200 replayed years with 97,882 identical choices and end states, 111,165 page states checked for repeats, and clean asset and credential checks. Climber, loyal climber and casual moved by +0.25, −1.09 and 0.00 points. `fdd7bf8` also passed with 818 saves, including nights that had seen `real` and `punch`. Each save run verified 14 handbacks and 14 old records. Choice costs, random outcomes, page reloads and El Presidente’s exclusions passed their tests.
 - **Shortfall** — Wild trails clean by 8.58 points against a five-point target. More nights produced more third and fourth rooms and reduced wins on the tuning sample. The photograph call is a line on an existing page and peaked at 3.67% of years. Either gun appeared in 33.67% of the 4,800 years. No two guns in a year or two rooms in a tour. Misses include wrestlers in the cells or hospital.
 
-| Loyal player, 1,200 years each from 97001 | Wins, old rules / before tuning / final | Counted pages, before / final |
+| Loyal player, 1,200 years each from 97001 | Wins, old rules (switch off) / `bf02d86` / final | Counted pages, before / final |
 |---|---|---|
 | Clean | 63.42% / 62.50% / 62.08% | 4.59 / 4.88 |
 | Climber | 62.83% / 61.00% / 60.25% | 4.76 / 5.11 |
 | Casual | 22.50% / 22.17% / 23.08% | 4.61 / 5.01 |
-| Wild | pending / 49.92% / 53.50% | 6.81 / 8.02 |
+| Wild | 54.50% / 49.92% / 53.50% | 6.81 / 8.02 |
 
 | Page, years out of 1,200 | Clean | Casual | Climber | Wild | Shows missed (same order) |
 |---|---:|---:|---:|---:|---|
