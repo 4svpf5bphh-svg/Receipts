@@ -1,7 +1,13 @@
 # Handover
 
 ## Where it is
-**Work for `spec/10-five.md` is on `codex/favours`,** based on `claude/project-thread-zoc9u0` at `5366b9b`. The earlier work is in pull request 5.
+**Next job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from the latest `claude/project-thread-zoc9u0`. Check it against `fdd7bf8`.
+- **Finished** — `codex/favours` (`spec/10-five.md`) is reviewed, passed and joined into `claude/project-thread-zoc9u0` at `fdd7bf8`. It’s in the game that people play, updated on 28 December. Everything is in pull request 5, and nothing is merged into `main`.
+- **Half done** — Nothing.
+- **Not started, and next** — `spec/11-wild.md`, starting with the three small faults in its section 0.
+- **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
+
+### What codex/favours did
 - **Finished** — Section 0 adds `node tools/check.js e3a79b4`. The replay matched 200 years and 97,771 choices against `e3a79b4`. It also checks old saves, repeat lines, balance and the files used by the page.
 - **Finished** — Section 1. The four big favours use one chance for the button and the answer. The favour survives a refusal, and the save records the attempt. The lead box and buttons fit at both phone sizes. The old-rules replay still matches all 200 years. On starts 44001–45200, the old climber won 53.92%, the new climber 51.92%, and the player who tried every favour 54.08%. Casual won 18% both ways.
 - **Finished** — Section 2. A regular partner can cover a short bill, take a receipt or put in a word. The cost comes from the partner. The glove box has sixty lines about home, and the year remembers the help. The old-rules replay and both phone layouts passed. On 400 loyal starts, there were 52 bills, 128 receipts and 193 words with the booker. Betrayals went from 101 to 106.
@@ -9,9 +15,6 @@
 - **Finished** — Section 4. The cage notice is on the show 4 poster and Board. The Board forecasts the two names on shows 4 and 5, and the road gives the forecast and then the booking. Checked 1,187 winters. Of 1,089 with a champion at booking time, 1,034 went to the first challenger. The 55 exceptions were fitness (35), a return (16), a repeat (3) and a quarrel (1). The belt was vacant in 98. The old Board already listed the cage on the tour schedule.
 - **Finished** — Section 5. Frayed starts at 50 and Careless at 70. Ring noise, move risk, the microphone and both screens use the same step. The sleep forecast shows crossings. One extra point of overnight recovery keeps the yearly penalties closer to the old rule. Numeric boundaries and both phone sizes checked. The winter smoke test now uses 1,200 starts, keeping its original cutoffs.
 - **Finished** — Full check (`node tools/check.js e3a79b4`) passed after fixing sticky main-button overlap on non-scrolling `keep-action` pages (`screens/parts.css`, `screens/ui.js`) and mid-sentence casing (`story/july.js`, `story/car-help.js`). Visually inspected all 26 changed pages at 390×844 and 375×667. `spec/1-rules.md` matches the game.
-- **Half done** — Nothing.
-- **Not started, and next** — Ready for review on `codex/favours` (unmerged; `claude/project-thread-zoc9u0` at `5366b9b` is already in it).
-- **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
 
 ## Five checks (`node tools/check.js e3a79b4`)
