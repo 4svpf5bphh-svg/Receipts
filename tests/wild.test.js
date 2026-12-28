@@ -214,3 +214,54 @@ test('motel papers never log player photo under WILD.on, coat packet uses police
   assert.equal(S.people.you.burn, burn1);
   assert.ok(!requestText(S).some(l => l.includes('Nell got to the post first')));
 });
+
+import { MOMENTS } from '../rules/moments.js';
+import { beat } from '../story/match.js';
+import { billPaid, billText, billWho } from '../story/after.js';
+import { billPlace } from '../story/debts.js';
+
+test('heel heat pages: carMan tough vs non-tough partner, carCrowd glass bill, and ringMan Drink variant', () => {
+  const S = newGame({ seed: 13, side: 'heel' });
+  S.show = 3; // The Lakes
+  S.people.you.over = 60;
+  S.pairs = [['you', 'ox']];
+  S.night = { id: 'you', where: 'motel', bar: [], motel: [], car: [], step: 'where' };
+  const ctx = PAGES.carMan.setup(S, 'you');
+  assert.equal(ctx.who, 'ox');
+  S.night.wild = { k: 'carMan', when: 'yard', step: 'ask', ...ctx };
+  S.stage = 'wild';
+  const mateOpt = wildChoices(S, 'you').find(c => c.k === 'mate');
+  assert.equal(mateOpt.tough, true);
+  assert.match(wildChoiceText(S, S.night.wild, mateOpt)[1], /You owe Ox one/);
+  act(S, { do: 'wild', k: 'mate' });
+  assert.ok(favour(S, 'you', 'ox'));
+
+  // Non-tough partner loses 10 Body.
+  S.pairs = [['you', 'colt']];
+  S.night.wild = { k: 'carMan', when: 'yard', step: 'ask', ...PAGES.carMan.setup(S, 'you') };
+  S.stage = 'wild';
+  const bodyBefore = S.people.colt.body;
+  const coltOpt = wildChoices(S, 'you').find(c => c.k === 'mate');
+  assert.equal(coltOpt.tough, false);
+  assert.match(wildChoiceText(S, S.night.wild, coltOpt)[1], /Body down 10.*50%/);
+  act(S, { do: 'wild', k: 'mate' });
+  assert.equal(S.people.colt.body, bodyBefore - 10);
+
+  // carCrowd only fits heel at the Lakes or Kettle Point, and glass bill has words/name/place.
+  assert.ok(PAGES.carCrowd.setup(S, 'you'));
+  S.show = 2; // Port Calder
+  assert.equal(PAGES.carCrowd.setup(S, 'you'), null);
+  assert.equal(billWho(S, { who: 'glass' }), 'The garage');
+  assert.ok(billText(S, { who: 'glass' })[0].includes('window'));
+  assert.ok(billPaid(S, { who: 'glass' })[1].includes('brick'));
+  assert.equal(billPlace(S, 'glass'), 'carnight');
+
+  // ringMan fits heel anywhere, babyface only at Port Calder / Dry Fork, and Drink burden pours it out.
+  const F = newGame({ seed: 14, side: 'face', burden: 'drink' });
+  F.show = 1; // Fallow Cross
+  assert.equal(MOMENTS.ringMan.when(F), false);
+  F.show = 2; // Port Calder
+  assert.equal(MOMENTS.ringMan.when(F), true);
+  F.match = { x: 'vic', log: [{ k: 'answer', id: 'ringMan', i: 2, good: true }] };
+  assert.match(beat(F, F.match.log[0]), /pour it out slowly/);
+});

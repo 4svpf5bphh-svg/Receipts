@@ -21,7 +21,7 @@ export const plan = (k) => [PLAN[k][0] + '.', PLAN[k][1] + '.', `If you can’t 
 export const perk = (S) => (S.people.you.terms ? [PLAN[S.burden][1] + '.', lost(S, 'you', S.burden) ? '' : `${S.people.you.terms.warned ? 'You’ve had your warning' : 'You’ll get one warning'}. If you still can’t pay, ${PLAN[S.burden][2]}.`] : []);
 
 // Only one of them has a hammer. [where they find you, where you hear the worst of it]
-const PLACE = { pills: ['collector', 'collector'], family: ['town', 'phonebox'], parents: ['phonebox', 'hospital'], ex: ['stagedoor', 'office'], drink: ['stagedoor', 'bar'], business: ['corridor', 'phonebox'], booker: ['office'], bar: ['bar'], bail: ['police'], ditch: ['breakdown'], doctor: ['hospital'] };
+const PLACE = { pills: ['collector', 'collector'], family: ['town', 'phonebox'], parents: ['phonebox', 'hospital'], ex: ['stagedoor', 'office'], drink: ['stagedoor', 'bar'], business: ['corridor', 'phonebox'], booker: ['office'], bar: ['bar'], bail: ['police'], ditch: ['breakdown'], doctor: ['hospital'], glass: ['carnight'] };
 export const billPlace = (S, who, what) => PLACE[who === 'burden' ? S.burden : who]?.[what ? 1 : 0] || 'collector';
 
 // The last thing on the list, when you're short.

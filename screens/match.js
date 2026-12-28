@@ -44,7 +44,8 @@ function answer(S) {
       o.p && Math.round(o.p * 100) + '% to work. Miss and lose 4 Body',
       o.risk && word(o), o.hurt && already(o.part), o.like && f(o.like > 0 ? '{He}’ll like you more' : '{He}’ll like you less'),
       o.style === 'dirty' && caughtLabel(S, DIRT.answer), o.style === 'dirty' && side === 'face' && 'Over down 2'].filter(Boolean);
-    return row('m', f(words[i][0]), notes.join('. ') || 'Safe', i, { hot: o.liked, end: loud(o.pop) });
+    const label = S.match.moment === 'ringMan' && i === 2 && S.burden === 'drink' ? 'Pour his drink out' : words[i][0];
+    return row('m', f(label), notes.join('. ') || 'Safe', i, { hot: o.liked, end: loud(o.pop) });
   });
   return `<div class="head later"><b>What do you do?</b><span>10 noise for half a star</span></div><div class="list later move">${list.join('')}</div>`;
 }

@@ -89,12 +89,13 @@ export function review(S, r) {
 
 export const BILLS = {
   bar: ['The landlord wants paying for the table. He’s brought a leg of it with him.', 'He gives you the leg.'], bail: ['There’s the matter of a fine. The sergeant’s been very patient. He’s a fan.', 'He asks you to sign the form, and then he asks you to sign something else.'],
-  ditch: ['The man with the tow truck has added it up. It was a long way down.', 'You pay him. He says that you were lucky. He’s seen that bend before.'], doctor: ['The doctor has sent his bill.', 'That’s the doctor paid.']
+  ditch: ['The man with the tow truck has added it up. It was a long way down.', 'You pay him. He says that you were lucky. He’s seen that bend before.'], doctor: ['The doctor has sent his bill.', 'That’s the doctor paid.'],
+  glass: ['The man from the garage has fitted the back window. He’s waiting with the invoice.', 'You pay him. He sweeps the last of the brick out of the footwell.']
 };
 // What they say when they come for it, and what they say once they've got it.
 export const billText = (S, b) => [asks(S, b) || BILLS[b.who][0]];
 export const billPaid = (S, b) => (pays(S, b) ? [pays(S, b)] : BILLS[b.who]);
-export const billWho = (S, b) => (b.who === 'burden' ? BURDENS[S.burden][3] : { booker: 'The booker', bar: 'The landlord', bail: 'The sergeant', ditch: 'The tow truck', doctor: 'The doctor' }[b.who]);
+export const billWho = (S, b) => (b.who === 'burden' ? BURDENS[S.burden][3] : { booker: 'The booker', bar: 'The landlord', bail: 'The sergeant', ditch: 'The tow truck', doctor: 'The doctor', glass: 'The garage' }[b.who]);
 export function billLabel(S, o) {
   return { pay: [`Pay the $${o.n}`, o.off ? 'You’re short' : ''], part: [`Give what you’ve got, $${o.n}`, 'The rest goes up, and it’s due next show'], booker: ['Ask the booker for it', `He’ll pay it. You’ll owe him $${o.n}`], mate: [`Ask ${obj(o.who)} for $${o.n}`, 'You’ll owe the money, and a favour'], cannot: ['“I haven’t got it.”', cannot(S, o)] }[o.k];
 }

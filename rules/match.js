@@ -15,7 +15,7 @@ import { jacks, land, lean, putOut } from './jacks.js';
 import { fall, market, outside, score } from './falls.js';
 import { fourth, pull } from './rope.js';
 import { blind, corner, pair, pickMate, square } from './tag.js';
-import { COLLAR, DIRT, ROPE, SHOWS, T, tourOf } from './table.js';
+import { COLLAR, DIRT, ROPE, SHOWS, T, tourOf, WILD } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import {
   accuse, careless, change, even, grudge, injure, log, me, promised, receipt, warm, wrestleHurt
@@ -96,6 +96,7 @@ function moment(S) {
   const fits = (k) => {
     const w = MOMENTS[k];
     if (k === 'belt' && m.title && S.card.cage && !S.card.collar) return false;
+    if (w.wild && (!WILD.on || seen.includes(k) || !w.when(S))) return false;
     return (!w.who || w.who === m.x) && (!w.town || w.town === show.town) && (!w.ref || !(m.title && S.card.guest) && w.ref === S.card.ref) && (!w.cage || (S.card.cage && !S.card.collar && m.title)) && (!w.collar || (S.card.collar && m.title)) && (!w.tour || w.tour <= tourOf(S.show)) && (!w.title || m.title);
   };
   const list = Object.keys(MOMENTS).filter(fits), fresh = list.filter((k) => !seen.includes(k));

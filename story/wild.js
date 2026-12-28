@@ -3,8 +3,9 @@ import { SHOWS } from '../rules/table.js';
 import { cap, fill, N, obj } from './people.js';
 import { TOWNS } from './start.js';
 import { ROOM_PAGES } from './wild-room.js';
+import { NIGHT_PAGES } from './wild-nights.js';
 
-export const WILD_PAGES = { ...ROOM_PAGES };
+export const WILD_PAGES = { ...ROOM_PAGES, ...NIGHT_PAGES };
 
 export const townName = (show) => (TOWNS[SHOWS[show - 1]?.town]?.n || '').replace(/^The /, 'the ');
 export const nextName = (S) => townName(S.show + 1);

@@ -240,5 +240,18 @@ export const WILD = {
     sit: { burn: 6, word: 4 },
     hospital: 0.6,
     photoBurn: 6
+  },
+  tough: ['ox', 'dutch', 'vic', 'matron'],
+  carMan: {
+    over: 55,
+    hit: { win: { over: 5, word: 2, body: -3 }, lose: { body: -14 } },
+    mate: { body: -10, receipt: 0.5 },
+    wait: { burn: 4, word: -3 }
+  },
+  carCrowd: {
+    towns: ['lakes', 'kettle'],
+    pay: 20,
+    drive: { odds: 0.55, over: 3, bill: 35, due: 2 },
+    sit: { burn: 9, body: -2 }
   }
 };

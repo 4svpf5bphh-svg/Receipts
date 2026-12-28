@@ -2,9 +2,9 @@
 
 ## Where it is
 **Current job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from `claude/project-thread-zoc9u0` (`170c0e8`). Check it against `fdd7bf8`.
-- **Finished** — Section 0 (three small faults). Section 1 (wild night engine, `S.wild`, `WILD.on`, `mend.js`, `wild`/`clean` bots). Section 2 (corridor room pages in all four tours, Drink/Pills variants, Chip/Colt fallback, player photo rule in `rules/dirt.js`, coat packet police words, Family/Ex photo telephone call).
+- **Finished** — Section 0 (three small faults). Section 1 (wild night engine, `S.wild`, `WILD.on`, `mend.js`, `wild`/`clean` bots). Section 2 (corridor room pages, player photo rule, coat packet, photo phone call). Section 3 (heel heat: man by your car, crowd round the car + glass bill, man in the ring moment + Drink variant).
 - **Half done** — Nothing.
-- **Not started, and next** — Section 3 of `spec/11-wild.md` (heel heat: man by your car, crowd round the car, man in the ring moment), then sections 4–8, checks, and rules update.
+- **Not started, and next** — Section 4 of `spec/11-wild.md` (bar & motel pages: "Is it fake?" + `laughed` charge, hotel bill, wrong door, snake in the bath, call from the cells + El Presidente), then sections 5–8, checks, and rules update.
 - **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 
 ### What codex/favours did

@@ -48,7 +48,9 @@ export function beat(S, e) {
     ten: ['You slip out under the bottom rope. Norris gets to ten. He gives the match to {X}.'],
     thrown: S.show === YEAR ? ['You hit Norris with a chair. He calls for the bell. You’ve lost the match and the belt.'] : ['You hit {X} with a chair. The referee sees it. You’ve lost the match, and you’ve still got the belt.'],
     unseen: ['You hit {X} with a chair, right in front of the referee. The referee’s looking at the clock.'],
-    moment: [MOMENT[e.id]?.t], answer: [MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]],
+    moment: [MOMENT[e.id]?.t], answer: [e.id === 'ringMan' && e.i === 2 && S.burden === 'drink'
+      ? 'You pour it out slowly, on his good shoe. The whole place wants you dead. You wash your hands afterwards, twice.'
+      : MOMENT[e.id]?.a?.[e.i]?.[e.good ? 1 : 2]],
     ...(S.match.where ? {
       myfin: [HIT.myfin[0]], theirfin: [HIT.theirfin[0]], ikick: KIND_HIT.marketkick, late: [HIT.late[0]],
       fight: [HIT.fight[3]], three: KIND_HIT.marketwon, mythree: KIND_HIT.marketlost,

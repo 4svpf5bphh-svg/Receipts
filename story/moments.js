@@ -167,5 +167,9 @@ export const MOMENT = {
     ['“Two”', '“Two,” you say. She looks a bit disappointed, and lets you get on with it.'],
     ['“Tuesday”', '“Tuesday,” you say. It gets a laugh. She’s written it down.'],
     ['Hold up two of your own', 'You hold up two of your own, the other way round. The old men in row two are delighted.']] },
+  ringMan: { t: 'There’s a man in the ring who wasn’t there before. One shoe, and a drink he hasn’t spilt. He’d like a word about how you’ve been behaving.', a: [
+    ['Put him back over the ropes', 'You lower him over like a wardrobe. He finishes his drink on the way.'],
+    ['Let {X} have him', '{X} shakes his hand, and turns him round to face the door. He gets a bigger cheer than either of you.'],
+    ['Take his drink off him', 'You drink it. It’s gin. The whole place wants you dead.']] },
   ...MOMENT_SPRING
 };

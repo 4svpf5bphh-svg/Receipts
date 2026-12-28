@@ -1,12 +1,16 @@
 // Wild night pages registry. Every number comes from WILD in rules/table.js.
 import { chance, clamp } from './dice.js';
-import { BURNOUT, tourOf, WILD, YEAR } from './table.js';
-import { change, log, oweFavour, warm } from './state.js';
+import { BURNOUT, partner, SHOWS, tourOf, WILD, YEAR } from './table.js';
+import { change, fit, grudge, log, oweFavour, warm } from './state.js';
 
 export const PAGES = {};
 
 export const brawlOdds = (S, id) =>
   clamp(WILD.brawl.base + S.people[id].body * WILD.brawl.body, WILD.brawl.min, WILD.brawl.max);
+
+export function applyFx(S, id, fx = {}) {
+  for (const k of ['over', 'office', 'word', 'body', 'burn', 'cash']) if (fx[k]) change(S, id, k, fx[k]);
+}
 
 const roomStep = (S) => WILD.room.steps[Math.min(S.wild?.rooms || 0, WILD.room.steps.length - 1)];
 const okHost = (S, x) => !!S.people[x] && !S.people[x].out && S.champ !== x && !Object.values(S.people[x].hurt).some(Boolean);
@@ -92,3 +96,78 @@ for (const tour of [1, 2, 3, 4]) {
     setup: roomSetup(tour), choices: roomChoices, resolve: roomResolve
   };
 }
+
+PAGES.carMan = {
+  when: 'yard',
+  setup(S, id) {
+    const p = S.people[id];
+    if (p.side !== 'heel') return null;
+    const won = S.results.some(r => r.show === S.show && r.winner === id);
+    if (!won && p.over < WILD.carMan.over) return null;
+    const mate = partner(S, id);
+    const who = mate && fit(S, mate) ? mate : null;
+    return { who, weight: 1 };
+  },
+  choices(S, w, id) {
+    const C = WILD.carMan;
+    const list = [{ k: 'hit', wild: true, odds: brawlOdds(S, id), win: C.hit.win, lose: C.hit.lose }];
+    if (w.who) {
+      const tough = WILD.tough.includes(w.who);
+      list.push({
+        k: 'mate', climber: tough, tough,
+        ...(tough ? { owe: w.who } : { mateBody: C.mate.body, receiptOdds: C.mate.receipt })
+      });
+    }
+    list.push({ k: 'wait', safe: true, climber: !w.who || !WILD.tough.includes(w.who), cost: { ...C.wait } });
+    return list;
+  },
+  resolve(S, w, c, id) {
+    if (c.k === 'hit') {
+      const lucky = chance(S.wild, c.odds);
+      applyFx(S, id, lucky ? c.win : c.lose);
+      return { lucky };
+    }
+    if (c.k === 'mate') {
+      if (c.tough) {
+        oweFavour(S, id, w.who, 'wild');
+        return { tough: true };
+      }
+      change(S, w.who, 'body', c.mateBody);
+      const gotReceipt = chance(S.wild, c.receiptOdds);
+      if (gotReceipt) grudge(S, w.who, id, 'wild');
+      return { tough: false, receipt: gotReceipt };
+    }
+    applyFx(S, id, c.cost);
+    return {};
+  }
+};
+
+PAGES.carCrowd = {
+  when: 'yard',
+  setup(S, id) {
+    if (S.people[id].side !== 'heel' || !WILD.carCrowd.towns.includes(SHOWS[S.show - 1].town)) return null;
+    return { weight: 1.4 };
+  },
+  choices(S) {
+    const C = WILD.carCrowd;
+    return [
+      { k: 'pay', climber: true, need: C.pay, cost: { cash: -C.pay } },
+      { k: 'drive', wild: true, odds: C.drive.odds, win: { over: C.drive.over }, loseBill: C.drive.bill, due: C.drive.due },
+      { k: 'sit', safe: true, cost: { ...C.sit } }
+    ];
+  },
+  resolve(S, w, c, id) {
+    if (c.k === 'pay') {
+      applyFx(S, id, c.cost);
+      return {};
+    }
+    if (c.k === 'drive') {
+      const lucky = chance(S.wild, c.odds);
+      if (lucky) applyFx(S, id, c.win);
+      else S.bills.push({ who: 'glass', n: c.loseBill, due: S.show + c.due, i: 0 });
+      return { lucky };
+    }
+    applyFx(S, id, c.cost);
+    return {};
+  }
+};

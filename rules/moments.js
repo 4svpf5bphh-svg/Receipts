@@ -2,6 +2,7 @@
 // pop: how much the crowd likes it. body, office, word: yours. hit: takes it out of them. like: what they think of you afterwards.
 // risk and part: how often it hurts you, and where. odds: how often it works at all. style: some towns like it more, and a dirty one can get you thrown out.
 // often: how likely it is to turn up, next to the others that could.
+import { PLAYER, SHOWS } from './table.js';
 const dirty = 'dirty';
 export const MOMENTS = {
   vicArm: { who: 'vic', often: 3, a: [{ pop: 10, body: -2, like: 1 }, { pop: 15, odds: 0.6 }, { pop: 10, hit: 8, style: dirty }] },
@@ -54,5 +55,10 @@ export const MOMENTS = {
   belt: { title: true, often: 6, a: [{ pop: 12 }, { pop: 15, hit: 10, like: -1, style: dirty }, { pop: 10, like: 1 }] },
   norris: { ref: 'norris', often: 2, a: [{ pop: 5, office: 1 }, { pop: 12 }, { pop: 14, hit: 8, style: dirty }] },
   teddy: { ref: 'teddy', often: 2, a: [{ pop: 14, hit: 10, style: dirty }, { pop: 10 }, { pop: 6, word: 1 }] },
-  dot: { ref: 'dot', often: 2, a: [{ pop: 6, body: 2 }, { pop: 12 }, { pop: 14, office: -1 }] }
+  dot: { ref: 'dot', often: 2, a: [{ pop: 6, body: 2 }, { pop: 12 }, { pop: 14, office: -1 }] },
+  ringMan: {
+    wild: true, often: 5,
+    when: (S) => S.people[PLAYER].side === 'heel' || ['calder', 'fork'].includes(SHOWS[S.show - 1].town),
+    a: [{ pop: 12, word: 1, office: 1 }, { pop: 14, like: 1, body: 2 }, { pop: 16, style: dirty }]
+  }
 };
