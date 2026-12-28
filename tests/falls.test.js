@@ -56,6 +56,7 @@ test('the last champion goes down in two or three. Only the second pin changes t
       for (const p of Object.values(q.people)) delete p.marks.summer;
       q.champ = 'apollo';
       q.people.you.marks.said = q.champ;
+      delete q.people.you.report;
       q.people.you.body = q.people.apollo.body = 100;
     }
     if (!S && q.stage === 'match' && q.match.phase === 'firstFall') S = structuredClone(q);

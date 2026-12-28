@@ -197,9 +197,9 @@ export function act(S, a, id = PLAYER) {
     case 'match.round':
       if (['over', 'under', 'cover', 'gift'].includes(S.match.phase)) throw new Error('No more moves');
       {
-        const first = ['one', 'arm'].includes(S.match.phase);
+        const was = S.match.phase;
         round(S, a.k, id);
-        if (first) inside(S, id);
+        if (['one', 'arm'].includes(was) || (was === 'plan' && S.match.phase !== 'one')) inside(S, id);
       }
       break;
     case 'receipt.answer':

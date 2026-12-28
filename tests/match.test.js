@@ -40,7 +40,7 @@ test('The second half has something in it that the first half didn’t, and noth
     play(seed, 'casual', { shows: 12, each: (S) => {
       const m = S.match;
       if (S.stage !== 'match' || !m) return;
-      if (m.phase === 'one') one = SLOTS.slice(0, 3).map((k) => kit(S)[k]);
+      if (['one', 'plan'].includes(m.phase)) one = SLOTS.slice(0, 3).map((k) => kit(S)[k]);
       if (m.phase !== 'two' || !one) return;
       const two = SLOTS.slice(0, 3).map((k) => kit(S)[k]), known = [...BASICS, ...Object.values(first)];
       assert.ok(OPENINGS[m.open] && two.includes(m.open));

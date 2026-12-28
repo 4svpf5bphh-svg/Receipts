@@ -17,6 +17,7 @@ import { about, tellable, learn, tell } from './stir.js';
 import { ask, asking, leadFavour, shown } from './favours.js';
 import { TEMPER } from '../seats/temper.js';
 import { qualifierTonight } from './summer-shot.js';
+import { canPlanBout } from './work.js';
 
 export function offers(S, x, id = 'you') {
   const p = me(S), b = boutOf(S, 'you'), mine = b && rival(b, 'you') === x;
@@ -35,7 +36,7 @@ export function offers(S, x, id = 'you') {
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });
     } else if (!promised(S, x, 'you', 'stay')) business.push({ ...talkable('stay'), hot: 1 });
   }
-  if (mine && !b.third) {
+  if (mine && !b.third && !canPlanBout(S, b, id)) {
     if (!promised(S, x, 'you', 'clean')) business.push({ ...talkable('clean'), hot: receipt(S, x, 'you') ? 1 : 0 });
   }
   const move = taughtBy(x);

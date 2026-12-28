@@ -23,6 +23,7 @@ import { count } from './count.js';
 import { crowd, heel, landing } from './bumps.js';
 import { G, play } from '../solo/game.js';
 import { did, go, stages, view } from './play.js';
+import { planScreen } from './work.js';
 
 const ticks = (n) => `<span class="ticks" aria-label="Noise ${n} out of 5">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 const word = (p) => (p.risk <= 0 ? 'Safe' : p.risk < 0.09 ? `A small risk to your ${PART[p.part]}` : p.risk < 0.25 ? `Could hurt your ${PART[p.part]}` : `Likely to hurt your ${PART[p.part]}`);
@@ -103,6 +104,7 @@ async function act(S, a) {
 stages.match = (S) => {
   const m = S.match, over = m.phase === 'over';
   if (m.phase === 'pick') return pick(S);
+  if (m.phase === 'plan') return planScreen(S);
   if (m.log.length === 1 && view.out !== S.show) return walkOut(S);
   place(m.phase === 'yard' ? 'hall-barn' : m.where ? 'hall-harbour' : S.card.cage && m.title ? (S.card.collar ? 'collar' : 'cage') : over && m.log.some((e) => e.k === 'bled') ? 'ring-blood' : 'ring');
   if (view.seen > m.log.length) view.seen = 0;

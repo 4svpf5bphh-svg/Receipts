@@ -273,3 +273,15 @@ export const WILD = {
     court: 0.4, hair: -4, scissors: { body: -5, word: 5 }
   }
 };
+export const WORK = {
+  on: true, salt: 0x6d2b79f5, ask: 2, edge: 8, hit: 10, both: 8, clash: -10,
+  word: -4, court: 0.4, strongLoss: -4, strongWin: 3, keep: 0.85,
+  safe: { slot: 'work', body: 4, noise: -6 },
+  house: { slot: 'spot', noise: 14, body: -5 },
+  long: { slot: 'work', noise: 9, office: 3, body: -3, burn: 4 },
+  knee: { slot: 'trick', noise: 12 },
+  strong: { slot: 'spot', word: 3 },
+  keepBy: { vic: 0.65, silk: 0.65, colt: 0.95, matron: 0.95, presidente: 1 },
+  lay: { asked: 0.95, cold: 0.55, rat: 0.4, save: 0.25, warned: 0.5, out: 0.1,
+    warn: 0.4, court: 0.5, noise: -12, npc: 0.35 }
+};

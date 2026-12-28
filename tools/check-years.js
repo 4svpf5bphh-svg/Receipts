@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { BURNOUT, burnout, CAR_HELP, CHASE, JULY, WILD } from '../rules/table.js';
+import { BURNOUT, burnout, CAR_HELP, CHASE, JULY, WILD, WORK } from '../rules/table.js';
 import { helpOn, helpWords, homeWords } from '../story/car-help.js';
 import { qualifierWin } from '../story/july.js';
 import { cageNotice, cageRoad } from '../story/cage.js';
@@ -130,8 +130,9 @@ export const passes = {
 
 function otherOldRules(run, oldTable = {}) {
   const favour = CHASE.favour, help = CAR_HELP.chance, july = JULY.enabled, rest = BURNOUT.rest;
-  const frayed = BURNOUT.frayed.at, careless = BURNOUT.careless.at, wild = WILD.on;
+  const frayed = BURNOUT.frayed.at, careless = BURNOUT.careless.at, wild = WILD.on, work = WORK.on;
   if (!oldTable.WILD) WILD.on = false;
+  if (!oldTable.WORK) WORK.on = false;
   if (!oldTable.CAR_HELP) {
     CHASE.favour = 0;
     CAR_HELP.chance = BURNOUT.rest = 0;
@@ -148,6 +149,7 @@ function otherOldRules(run, oldTable = {}) {
     BURNOUT.frayed.at = frayed;
     BURNOUT.careless.at = careless;
     WILD.on = wild;
+    WORK.on = work;
   }
 }
 

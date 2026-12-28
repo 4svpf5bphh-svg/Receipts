@@ -52,6 +52,8 @@ import { pulls } from '../rules/rope.js';
 import { copyText } from '../story/copy.js';
 import { wildChoices } from '../rules/wild.js';
 import { wildChoiceText, wildOutcomeText, wildView } from '../story/wild.js';
+import { planChoices } from '../rules/work.js';
+import { askWords, factLines, planChoiceLabel } from '../story/work.js';
 
 const bad = /[{}]|undefined|NaN|\bnull\b|\[object|\byou (is|was|has|does|wants)\b|\bfor he\b/;
 const ok = (t, where, max = 260) => {
@@ -112,6 +114,11 @@ function read(S) {
     for (const l of S.line) ok(REASON[reason(S, l.id)], 'reason');
   }
   if (S.stage === 'match') {
+    if (S.match.phase === 'plan') {
+      ok(askWords(S), 'work.ask', 200);
+      for (const l of factLines(S)) ok(l, 'work.fact', 140);
+      for (const o of planChoices(S)) planChoiceLabel(S, o).forEach(t => ok(t, 'work.plan.' + o.k, 160));
+    }
     for (const o of options(S)) for (const t of scrapLabel(S, o)) ok(t, S.match.phase, 75);
     ok(entrance(S), 'entrance', 90);
     for (const e of S.match.log) ok(beat(S, e), 'beat ' + e.k, 150);

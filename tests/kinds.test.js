@@ -53,7 +53,7 @@ test('and at the end, they help whoever they like', () => {
   const c = structuredClone(until(9, 'two', (q) => q.match.booked === 'lose'));
   c.vows = [];
   c.promises = [];
-  const ending = (n) => { const d = structuredClone(c); for (const o of d.match.sides.flat()) { d.like[o].you = n; d.like[o][d.match.x] = -n; } d.receipts = []; act(d, { do: 'round', k: 'spot' }); return d; };
+  const ending = (n) => { const d = structuredClone(c); d.people.you.body = d.people[d.match.x].body = 80; d.people.you.marks.times = 0; for (const o of d.match.sides.flat()) { d.like[o].you = n; d.like[o][d.match.x] = -n; } d.receipts = []; act(d, { do: 'round', k: 'spot' }); return d; };
   const loved = ending(5), hated = ending(-5);
   assert.ok(sides(loved, 'you').mine > 6 && sides(hated, 'you').theirs > 6);
   assert.ok(k(loved) > k(hated));
@@ -152,6 +152,7 @@ test('on a rope, you can get ahead by force, or without anybody noticing', () =>
 test('even under Norris, a dirty move on a rope never gets you thrown out', () => {
   const S = until(11, 'one');
   S.card.ref = 'norris';
+  S.bribe = null;
   const dirty = { do: 'round', k: 'trick' };
   assert.ok(tries(S, dirty).every(c => c.match.res?.how !== 'dq'));
   S.match.kind = null;

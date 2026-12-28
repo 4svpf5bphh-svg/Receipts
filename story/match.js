@@ -15,6 +15,7 @@ import { ASK, inKind, KIND_HIT, kindEnding } from './kinds.js';
 import { cap, fill, N, obj, turn, WHO } from './people.js';
 import { OPEN } from './openings.js';
 import { BELL, ENTRANCE, HIT, LIKED, SEEN, THEIR_FIN, THEIRS } from './ring.js';
+import { workBeat } from './work.js';
 
 const fins = {
   apollo: 'the Gold Clasp', vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business', matron: 'Lights Out'
@@ -22,6 +23,8 @@ const fins = {
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
   if (finishLine(e)) return finishLine(e);
+  const wb = workBeat(S, e);
+  if (wb) return wb;
   if (e.k === 'thrown' && S.people.you.side === 'face' && S.show < YEAR) return 'The referee sees the chair. You keep the belt. A boy tears your picture in half.';
   if (e.ref || ['hair', 'foul'].includes(e.k)) return guestBeat(S, e);
   if (S.card.guest && S.match.title && e.k === 'caught') {

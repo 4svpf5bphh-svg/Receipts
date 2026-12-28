@@ -26,6 +26,7 @@ import { effort, settleBout } from './result.js';
 import { welcome } from './halls.js';
 import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
+import { initWork, workRound } from './work.js';
 
 const work = (id) => TEMPER[id].work;
 export function startMatch(S, id) {
@@ -58,6 +59,7 @@ export function startMatch(S, id) {
     m.pins = [];
     m.phase = 'firstFall';
   }
+  initWork(S, id);
 }
 export function ring(S, id) {
   const m = S.match, on = (r) => [r.a, r.b].includes(id) && [r.a, r.b].includes(m.x), was = S.results.findLast(on);
@@ -177,6 +179,7 @@ export function hurtMe(S, part) {
 }
 export function round(S, k, id) {
   const m = S.match, x = m.x;
+  if (m.phase === 'plan') return workRound(S, k, id, round, add);
   if (m.kind === 'quit') return quit(S, k);
   if (['one', 'two'].includes(m.phase)) intervene(S, m, m.phase === 'one');
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
