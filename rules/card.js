@@ -1,5 +1,6 @@
 import { morning } from './night.js';
 import { callHome } from './requests.js';
+import { officeHelp } from './car-help.js';
 import { scheme } from './tricks.js';
 import { beforeEve, meeting } from './cross.js';
 import { barred } from './dirt.js';
@@ -16,7 +17,7 @@ import { doctorAt } from './debts.js';
 import { putOut } from './shop.js';
 
 // The start of a show: the booker makes the card, and everybody makes their minds up.
-export function open(S) {
+export function open(S, onRoad = false) {
   S.royal = null;
   if (S.vows) S.vows = S.vows.filter(v => !v.asked || v.show >= S.show);
   S.kept = {};
@@ -31,6 +32,7 @@ export function open(S) {
     S.withdrawn = S.finalist;
     S.finalist = null;
   }
+  officeHelp(S, onRoad);
   book(S);
   spendThings(S);
   plan(S);
@@ -64,19 +66,19 @@ export function strip(S) {
 // The booker makes the next card before you've gone to bed, so the last thing you hear about tonight is who you've got tomorrow.
 export function dawn(S) {
   const { scene, mate, with: bar, answer, lucky } = S.night;
-  next(S);
+  next(S, true);
   S.eve = { scene, mate, with: bar, answer, lucky, to: S.stage };
   S.stage = 'eve';
   beforeEve(S);
 }
-export function next(S) {
+export function next(S, onRoad = false) {
   morning(S);
   // A month between Kettle Point and Halloway. Everyone gets the same rest.
   if (S.show === T.december.from) for (const x of seats(S)) change(S, x, 'body', T.december.rest);
   walkies(S);
   S.show++;
   S.night = null;
-  open(S);
+  open(S, onRoad);
 }
 export function sitOut(S) {
   me(S).out = 1;

@@ -3,6 +3,7 @@ import { change, even, fit, grudge, injure, log, oweFavour, promised, receipt, a
 import { chance } from './dice.js';
 import { due } from './chase.js';
 import { told } from './openings.js';
+import { carHelp } from './car-help.js';
 
 const waiting = (S, r) => S.vows?.some(v => !v.help && v.by === r.by && v.on === r.on);
 function offer(S, r, x, where) {
@@ -33,7 +34,11 @@ export function outside(S, id) {
   claims.sort((a,b) => (b.weight || 0) - (a.weight || 0));
   const r = claims.find(q => q.by === id && S.did.collect === q.on) ||
     claims.find(q => q.show < S.show && (q.weight || due(S, q) || chance(S, R.outside)));
-  if (r) offer(S, r, other(r), 'back');
+  if (r?.on === id && carHelp(S, id, 'body', Math.min(S.people[id].body, CHASE.collect))) {
+    S.did.receipt = true;
+    even(S, r.by, id);
+    log(S, { k: 'paidBack', by: r.by, who: id, where: 'back', answer: 'helped', why: r.why });
+  } else if (r) offer(S, r, other(r), 'back');
 }
 export function options(S, id) {
   const r = S.returning;

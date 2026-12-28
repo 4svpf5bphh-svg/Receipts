@@ -7,6 +7,7 @@ import { before } from '../story/officeCost.js';
 import { play } from './bots.js';
 import { act, newGame } from '../rules/flow.js';
 import { roll } from '../rules/dice.js';
+import { helpOn, homeWords } from '../story/car-help.js';
 import { oweFavour } from '../rules/state.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [width = 390, height = 844, dir = '', subset = ''] = process.argv.slice(2);
@@ -32,6 +33,10 @@ for (let seed = 1; seed <= 24; seed++) {
   const S = play(seed,seed % 2 || seed === 4 ? 'climber' : 'random',{shows:24,partner:seed % 3 ? "loyal" : "turn",each(q){
     let key = q.stage;
     if (q.said) return;
+    if (q.stage === 'after') for (const kind of ['cash', 'body']) if (helpOn(q, kind)) saveChanged('partner-' + kind, q);
+    if (q.stage === 'eve' && helpOn(q, 'office')?.road) saveChanged('partner-office', q);
+    if (q.stage === 'car' && q.car === 'box' && homeWords(q, q.trips.at(-1))) saveChanged('partner-home', q);
+    if (q.stage === 'memories' && q.trips?.some(t => t.help?.length)) saveChanged('partner-memory', q);
     if (['notice','request'].includes(key)) key+=q.burden;
     else if (q.stage === 'parting') key += q.trips.at(-1).broken ? 'Fallow' : 'office';
     else if (q.stage === 'car') key += q.car + (q.stopped?.owner === 'you') + (q.trips?.at(-1)?.rides || 0);
@@ -46,6 +51,9 @@ for (let seed = 1; seed <= 24; seed++) {
   }});
   states.set('end' + seed, JSON.stringify(S));
 }
+play(3, 'climber', { shows: 24, partner: 'loyal', each(q) {
+  if (q.stage === 'after' && helpOn(q, 'cash')) saveChanged('partner-cash', q);
+} });
 for (let seed=1; seed<=100 && !(states.has('fight') && states.has('chair')); seed++) {
   play(seed,'climber',{shows:24,chair:true,each(q) {
     if (q.stage !== 'match' || q.match.phase !== 'under' || !q.match.title) return;
@@ -96,6 +104,10 @@ try {
         if (main && main.getBoundingClientRect().bottom > innerHeight) issues.push('main button below the screen');
         if (key === 'favours-business' && (!pane.querySelector('.goal') || pane.querySelectorAll('.list button').length !== 3 || pane.querySelector('.list button:last-child').getBoundingClientRect().bottom > innerHeight)) issues.push('advice or buttons missing');
         if (key === 'favours-tried' && !pane.querySelector('[data-v=lie]')?.disabled) issues.push('repeat allowed');
+      }
+      if (key.startsWith('partner-')) {
+        const main = pane.querySelector('.tk:not(:disabled)');
+        if (!main || main.getBoundingClientRect().bottom > innerHeight) issues.push('main button below the screen');
       }
       if (key.startsWith('board') && (pane.innerText.match(/start louder|go by last time/g) || []).length !== 6) issues.push('tour');
       if (/undefined|NaN|\[object|[{}]/.test(pane.innerText)) issues.push('words');

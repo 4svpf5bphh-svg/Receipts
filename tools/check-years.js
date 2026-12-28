@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
-import { CHASE } from '../rules/table.js';
+import { CAR_HELP, CHASE } from '../rules/table.js';
+import { helpOn, helpWords, homeWords } from '../story/car-help.js';
 import { outcome } from '../story/talk.js';
 import { act, newGame } from '../rules/flow.js';
 import { play } from './bots.js';
@@ -20,13 +21,15 @@ function tally(run, kind, partner, seed) {
     const main = q.card.bouts.find(b => b.title);
     title[q.show] = Number(!!main && [main.a, main.b, main.third].includes('you'));
   } });
-  return { title, won: Number(S.year.winner === 'you'), betrayed: Number(S.trips?.some(t => t.by === t.x) ?? false) };
+  const help = S.log.filter(e => e.k === 'carHelp');
+  return { title, help, won: Number(S.year.winner === 'you'), betrayed: Number(S.trips?.some(t => t.by === t.x) ?? false) };
 }
 function compare(oldPlay, kind, partner) {
   let wonBefore = 0, wonAfter = 0, betrayedBefore = 0, betrayedAfter = 0, discordant = 0;
-  const oldTitle = counter(), nowTitle = counter();
+  const oldTitle = counter(), nowTitle = counter(), help = { cash: 0, body: 0, office: 0 };
   for (let seed = first; seed < first + runs; seed++) {
     const before = tally(oldPlay, kind, partner, seed), after = tally(play, kind, partner, seed);
+    for (const e of after.help) help[e.kind]++;
     wonBefore += before.won;
     wonAfter += after.won;
     betrayedBefore += before.betrayed;
@@ -39,6 +42,8 @@ function compare(oldPlay, kind, partner) {
   }
   console.log(`${kind}/${partner}: wins ${percent(wonBefore)}% → ${percent(wonAfter)}%, July title ${Object.values(oldTitle).map(n => percent(n)).join('/')}% → ${Object.values(nowTitle).map(n => percent(n)).join('/')}%`);
   if (partner === 'loyal') {
+    console.log(`partner help: ${help.cash} bills, ${help.body} receipts, ${help.office} words in the office`);
+    assert.ok(Object.values(help).every(Boolean), 'A kind of help never happened');
     console.log(`loyal betrayals: ${betrayedBefore} → ${betrayedAfter} of ${runs}`);
     assert.ok(Math.abs(betrayedBefore - betrayedAfter) <= 1 + 1.96 * Math.sqrt(discordant), 'Partner betrayal moved beyond paired sampling variation');
   }
@@ -49,9 +54,10 @@ export const passes = {
   async replay(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
     const favour = CHASE.favour;
-    CHASE.favour = 0;
+    const help = CAR_HELP.chance;
+    CHASE.favour = CAR_HELP.chance = 0;
     try { return replay(oldPlay); }
-    finally { CHASE.favour = favour; }
+    finally { CHASE.favour = favour; CAR_HELP.chance = help; }
   },
   async balance(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
@@ -65,35 +71,49 @@ export const passes = {
   },
   async favour(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
-    const kinds = ['climber', 'favours', 'oldClimber', 'casual', 'oldCasual'];
-    const wins = Object.fromEntries(kinds.map(kind => [kind, 0]));
-    const start = 44001;
-    for (const kind of kinds) {
-      const run = kind.startsWith('old') ? oldPlay : play;
-      const style = kind.startsWith('old') ? kind.slice(3).toLowerCase() : kind;
-      for (let seed = start; seed < start + runs; seed++) wins[kind] += run(seed, style, { shows: 24, partner: 'never' }).year.winner === 'you';
-      console.log(`${kind}: ${percent(wins[kind])}% on starts ${start}–${start + runs - 1}`);
-    }
-    for (const kind of ['climber', 'favours']) assert.ok(wins[kind] - wins.oldClimber <= runs * 0.03, `${kind} gained more than three percentage points`);
-    return `${runs} years with each approach`;
+    const help = CAR_HELP.chance;
+    CAR_HELP.chance = 0;
+    try { return measureFavour(oldPlay); }
+    finally { CAR_HELP.chance = help; }
   },
   repeats() {
     let pages = 0;
     for (let seed = 1; seed <= 200; seed++) {
-      const lines = new Set();
+      const seen = new Set();
       play(seed, seed % 4 ? replayStyles[seed % replayStyles.length] : 'favours', { shows: 24, partner: 'loyal', each(S) {
         pages++;
-        if (!S.said?.lead) return;
-        const words = outcome(S, S.said).slice(0, -1);
-        for (const line of words) {
-          assert.ok(!lines.has(line), `Seed ${seed} repeats ${line}`);
-          lines.add(line);
+        for (const line of newLines(S).filter(Boolean)) {
+          assert.ok(!seen.has(line), `Seed ${seed} repeats ${line}`);
+          seen.add(line);
         }
       } });
     }
     return `${pages} page states across 200 years`;
   }
 };
+
+function newLines(S) {
+  if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
+  if (S.stage === 'after') return [helpWords(helpOn(S, 'body')), ...(S.paid || []).map(b => helpWords(b.helped))];
+  if (S.stage === 'car' && S.car === 'box') return [homeWords(S, S.trips.at(-1))];
+  const office = helpOn(S, 'office');
+  if (office && (office.road ? S.stage === 'eve' : ['town', 'missed'].includes(S.stage))) return [helpWords(office)];
+  return [];
+}
+
+function measureFavour(oldPlay) {
+  const kinds = ['climber', 'favours', 'oldClimber', 'casual', 'oldCasual'];
+  const wins = Object.fromEntries(kinds.map(kind => [kind, 0]));
+  const start = 44001;
+  for (const kind of kinds) {
+    const run = kind.startsWith('old') ? oldPlay : play;
+    const style = kind.startsWith('old') ? kind.slice(3).toLowerCase() : kind;
+    for (let seed = start; seed < start + runs; seed++) wins[kind] += run(seed, style, { shows: 24, partner: 'never' }).year.winner === 'you';
+    console.log(`${kind}: ${percent(wins[kind])}% on starts ${start}–${start + runs - 1}`);
+  }
+  for (const kind of ['climber', 'favours']) assert.ok(wins[kind] - wins.oldClimber <= runs * 0.03, `${kind} gained more than three percentage points`);
+  return `${runs} years with each approach`;
+}
 
 function replay(oldPlay) {
   let actions = 0;

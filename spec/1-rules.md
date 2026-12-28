@@ -37,6 +37,8 @@ Everybody picks a face when they start, from thirteen. Any of them can have any 
 Two rides together on one tour and somebody who doesn’t dislike you can offer a regular seat. Apollo goes home in July and has his own car. The other regular cars are on the faces backstage. You can take a different lift. Your partner notices. A break between tours doesn’t end it.
 
 - The motel is $6, petrol together $2, and a night takes another four off Burnout. Your partner votes your way in court and will second you against Apollo. Even Silk tells the truth about tomorrow’s card.
+- After three rides, a fit, booked partner who likes you and whom you haven’t let down may pay what you’re short on a bill, take a receipt by the car or give you five of their Office before a card. Each kind can happen once. Two in a year at most, at least six shows apart. You owe nothing for it.
+- After three rides the glove box has a word about what brought you here. They bring it up once.
 - A receipt for either of you can be collected on the other in the ring. A babyface and a heel sharing a car can be seen together.
 - Their three stories come in the first week, the night they confide in you and the next shared ride after they learn something about you. The other twelve come in a different order each year.
 - In the glove box you keep what you learnt, dated to the show. Goals, injuries, pills, lies and a word against somebody with the booker. Pass a confidence on and the partnership ends. A doctor can act on an injury while it still hurts.

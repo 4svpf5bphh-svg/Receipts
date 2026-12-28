@@ -1,6 +1,6 @@
 // What a year is made of, and the few ways that it's allowed to change.
 import { clamp, pick, roll, shuffle } from './dice.js';
-import { isFace, NPCS, SEATS, start, T } from './table.js';
+import { CAR_HELP, isFace, NPCS, partner, PLAYER, SEATS, start, T } from './table.js';
 import { first } from './moves.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 import { deal } from './agendas.js';
@@ -89,6 +89,8 @@ export function grudge(S, by, on, why, n) {
   if (by === on) return;
   warm(S, by, on, -2);
   if (!receipt(S, by, on)) S.receipts.push({ by, on, why, show: S.show, n });
+  const t = CAR_HELP.chance && on === PLAYER && partner(S, on) === by && S.trips?.at(-1);
+  if (t?.x === by) t.letDown ??= S.show;
 }
 export function even(S, by, on) {
   S.receipts = S.receipts.filter((r) => !(r.by === by && r.on === on));
