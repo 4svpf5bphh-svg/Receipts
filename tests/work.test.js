@@ -7,7 +7,7 @@ import { kit } from '../rules/match.js';
 import { canPlan, canPlanBout, planChoices } from '../rules/work.js';
 import { promise } from '../rules/state.js';
 import { WORK } from '../rules/table.js';
-import { askWords, factLines, planChoiceLabel, planName } from '../story/work.js';
+import { askWords, dueLabel, factLines, planChoiceLabel, planName } from '../story/work.js';
 import { MOVE } from '../story/moves.js';
 import { play } from '../tools/bots.js';
 
@@ -176,6 +176,7 @@ function forceNpcKeep(S, wantKeep) {
 test('section 2: both keep pays out each of the five plans and records choices by seat', () => {
   const H = atDue('house');
   forceNpcKeep(H, true);
+  assert.match(dueLabel(H, dueChoices(H)[0])[1], /^If he does too: Noise up/);
   const m0 = H.match.meter, b0 = H.people.you.body, bx0 = H.people[H.match.x].body, l0 = H.like[H.match.x].you;
   act(H, { do: 'round', k: 'keep' });
   assert.deepEqual([H.match.work.kept, H.match.work.choices, H.match.meter, H.people.you.body, H.people[H.match.x].body, H.like[H.match.x].you, H.match.phase],
@@ -209,6 +210,7 @@ test('section 2: liberty quadrants apply body, m.hand edge, receipts, word, cour
   assert.match(cText.t, /was promised one thing, and you did another\. In front of everybody\./);
   const B = atDue('house', { seed: 11 }), xB = B.match.x, by0 = B.people.you.body;
   forceNpcKeep(B, false);
+  assert.match(dueLabel(B, dueChoices(B)[0])[1], /^If he does too: Noise up/);
   act(B, { do: 'round', k: 'keep' });
   assert.deepEqual([B.match.work.choices, B.match.hand, B.people.you.body, !!receipt(B, 'you', xB)],
     [{ you: 'keep', [xB]: 'break' }, -WORK.edge, by0 - WORK.hit, true]);

@@ -146,12 +146,12 @@ export function planChoiceLabel(S, o) {
 
 export function dueLabel(S, o) {
   const m = S.match, x = m.x, f = t => fill(t, { X: x }).replace(/^./, c => c.toUpperCase());
-  if (o.k === 'keep') return ['Keep to it', `${planEffect(S, o.plan)} You like each other a bit more.`];
+  if (o.k === 'keep') return ['Keep to it', `If ${WHO[x].he} does too: ${planEffect(S, o.plan)} You like each other a bit more.`];
   const court = `${Math.round(WORK.court * 100)}% court.`;
   const tail = `Edge if it turns real. Receipt from {him}. Word down ${-WORK.word}. ${court}`;
-  if (o.squash) return ['Take a liberty', f(`Don’t let {him} up. {His} Over down ${-WORK.strongLoss}, yours up ${WORK.strongWin}. ${tail}`)];
-  if (o.onKnee) return ['Take a liberty', f(`Hurt {his} ${singular(o.part)} for real. {His} Body down ${WORK.hit}. ${tail}`)];
-  return ['Take a liberty', f(`Hit {him} for real. {His} Body down ${WORK.hit}. ${tail}`)];
+  if (o.squash) return ['Take a liberty', f(`Don’t let {him} up. If {he} keeps to it: {his} Over down ${-WORK.strongLoss}, yours up ${WORK.strongWin}. ${tail}`)];
+  if (o.onKnee) return ['Take a liberty', f(`Hurt {his} ${singular(o.part)} for real. If {he} keeps to it: {his} Body down ${WORK.hit}. ${tail}`)];
+  return ['Take a liberty', f(`Hit {him} for real. If {he} keeps to it: {his} Body down ${WORK.hit}. ${tail}`)];
 }
 
 function pickLine(table, m, e) {

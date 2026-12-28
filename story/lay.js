@@ -1,27 +1,31 @@
 // Words for lying down in the triple threat, the sums, and the year's memory.
 import { WORK } from '../rules/table.js';
 import { laySum } from '../rules/lay.js';
-import { cap, fill, N, num, obj, WHO } from './people.js';
+import { cap, fill, N, num, obj, v, WHO } from './people.js';
 
 export function laySumText(sum) {
   if (!sum) return '';
   const { kind, leader, target, other, gap } = sum;
-  const T = N(target), O = obj(other);
+  const holder = id => `${obj(id)} ${v(id, 'has', 'have')} it`;
   if (kind === 'safe') {
     const ahead = leader === 'you'
       ? `You’re ${num(gap)} nights ahead.`
       : `${N(leader)}’s ${num(gap)} nights ahead.`;
     const whom = leader === 'you' ? 'you' : WHO[leader].him;
-    return `${ahead} If ${T} has it after tonight, ${O} can’t catch ${whom}.`;
+    return `${ahead} If ${holder(target)} after tonight, ${obj(other)} can’t catch ${whom}.`;
   }
-  const needs = other === 'you' ? 'you need the last night, and you’d only draw level.' : `${O} needs the last night, and ${WHO[other].he}’d only draw level.`;
-  return `If ${T} has it, ${needs}`;
+  const needs = `${obj(other)} ${v(other, 'needs', 'need')} the last night`;
+  const level = v(other, `${WHO[other].he}’s`, 'you’re');
+  return `If ${holder(target)}, ${needs}. If ${holder(other)}, ${level} level tonight.`;
 }
 
 export function layLabel(S, o) {
   const p = Math.round(o.pVisible * 100);
-  const cost = o.bookedThis ? 'As booked' : 'Office down 7';
-  return [`Lie down for ${obj(o.target)}`, `${p}%. ${cost}. Favour, receipt, ${Math.round(WORK.lay.court * 100)}% court, noise down ${-WORK.lay.noise}`];
+  const office = o.bookedThis ? '' : `Office down ${-WORK.lay.office}, `;
+  const court = Math.round(WORK.lay.court * 100);
+  const stakes = `${p}%. If it works${o.bookedThis ? ' as booked' : ''}, ${office}Noise down ${-WORK.lay.noise} and ${court}% for court.`;
+  const debts = `${N(o.other)} gets a receipt, and ${obj(o.target)} owes you one on a pin.`;
+  return [`Lie down for ${obj(o.target)}`, stakes, debts];
 }
 
 export function layNote(S, o) {

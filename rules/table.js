@@ -283,5 +283,5 @@ export const WORK = {
   strong: { slot: 'spot', word: 3 },
   keepBy: { vic: 0.65, silk: 0.65, colt: 0.95, matron: 0.95, presidente: 1 },
   lay: { asked: 0.95, cold: 0.55, rat: 0.4, save: 0.25, warned: 0.5, out: 0.1,
-    warn: 0.4, court: 0.5, noise: -12, npc: 0.35 }
+    warn: 0.4, court: 0.5, office: -7, noise: -12, npc: 0.35 }
 };

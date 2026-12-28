@@ -6,8 +6,9 @@
 - **Finished** — Sections 0–4 of spec 14 were inherited. Spec 17 part 1 is fixed. On seed 1 the receipt now settles before the lumberjack landing. The fixture sets and checks both cases. Seed 1’s first eligible watch moved from show 6 ($15 minimum) to 23 ($30). The envelope fixture bids the actual minimum and checks that one below it is refused. The work narration now keys the player’s injury by seat ID.
 - **Rechecked** — The three earlier test changes still exercise the second pin changing the belt, ringside support changing the real-fight odds, and Norris’s disqualification exception for the rope.
 - **Finished** — Spec 17 part 2’s first tuning pass. On 400 loyal starts from 310001, climber wins 59.00% → 60.75%, stars 3.91 → 3.96, injuries 3.45 → 3.26. Casual wins 25.00% → 30.75%, stars 3.71 → 3.74, injuries 3.41 → 3.21. Work on an injury was agreed in 30% / 34% and offered in over a third. The 1,200-year check still has to settle the casual win-rate target. The first candidate gave climbers a winter belt in 53.08% of starts and failed the existing 55% floor. The selected tuning gives them one in 56.75%. Seed 53 exposed the existing July exception in the tour test. It now checks the promise replaces the qualifier and carries over to Halloway.
+- **Finished** — Spec 17 part 3. The Board and ring use the midnight tie-break, the halfway buttons state their conditions, and the lay-down button gives its odds and plain-language costs. Played out both Kettle Point forecasts through the last night with the usual result rules.
 - **Half done** — Verification. Switch-off replay matches all 200 years (100,100 actions). The first repeat check found a repeated rooms line on one tuning candidate and a repeated safe-plan line on the selected candidate. Full checks are due in part 4.
-- **Not started, next** — Spec 17 part 3 (the three page fixes), then part 4 (bots, 1,200-year tuning, all checks and the final report).
+- **Not started, next** — Spec 17 part 4 (bots, 1,200-year tuning, all checks and the final report).
 
 ## Wild side report for `codex/wild`
 

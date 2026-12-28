@@ -12,6 +12,8 @@ import { charge } from '../story/court.js';
 import { memories } from '../story/memories.js';
 import { yearText } from '../story/copy.js';
 import { WORK } from '../rules/table.js';
+import { settleBout } from '../rules/result.js';
+import { order } from '../rules/year.js';
 import { grudge, favour, receipt, log, promise } from '../rules/state.js';
 
 function setupTriple(seed = 7, { you = 6, matron = 5, chip = 3, champ = 'you', title = true, show = 23 } = {}) {
@@ -114,7 +116,7 @@ test('laySum and boardLaySum match exact wording and only show when true', () =>
   const S2 = setupTriple(17, { you: 6, matron: 5, chip: 3, show: 23 });
   const sum2 = laySum(S2, 'you', 'chip', 'matron');
   assert.equal(sum2.kind, 'level');
-  assert.equal(laySumText(sum2), 'If Chip has it, the Matron needs the last night, and she’d only draw level.');
+  assert.equal(laySumText(sum2), 'If Chip has it, the Matron needs the last night. If the Matron has it, she’s level tonight.');
 
   // Already clinched (8 vs 5 on show 23): no need to show sum
   const S3 = setupTriple(18, { you: 8, matron: 5, chip: 3, show: 23 });
@@ -129,6 +131,47 @@ test('laySum and boardLaySum match exact wording and only show when true', () =>
   assert.equal(laySumText(boardLaySum(S5)), 'The Matron’s two nights ahead. If Chip has it after tonight, you can’t catch her.');
 });
 
+// Set the finish, then let the normal result and end-of-show rules count the night.
+function countNight(S, show, winner, loser, third) {
+  const b = { a: winner, b: loser, third, title: true, pos: 4, win: winner, lose: loser, done: true };
+  Object.assign(S, { show, stage: 'match', match: { phase: 'over', id: 'you' }, card: { ref: 'norris', bouts: [b] } });
+  settleBout(S, b, { winner, on: loser, how: 'pin', stars: 3 });
+  act(S, { do: 'ok' });
+}
+
+test('the two forecasts agree with the finish and the midnight tie-break', () => {
+  for (const [leader, other] of [['you', 'matron'], ['matron', 'you']]) {
+    for (const level of [false, true]) {
+      const S = setupTriple(23, {
+        champ: leader,
+        you: leader === 'you' ? 6 + Number(!level) : 5,
+        matron: leader === 'matron' ? 6 + Number(!level) : 5
+      });
+      const sum = boardLaySum(S);
+      assert.equal(sum.kind, level ? 'level' : 'safe');
+      assert.equal(sum.other, other);
+      const text = laySumText(sum);
+      if (level) assert.match(text, other === 'you' ? /you need the last night. If you have it, you’re level tonight/ : /the Matron needs the last night. If the Matron has it, she’s level tonight/);
+      else assert.match(text, /can’t catch/);
+
+      const chipWins = structuredClone(S);
+      countNight(chipWins, 23, 'chip', leader, other);
+      assert.equal(order(chipWins)[0], leader);
+      const chipKeeps = structuredClone(chipWins);
+      countNight(chipKeeps, 24, 'chip', other);
+      assert.equal(order(chipKeeps)[0], leader);
+      countNight(chipWins, 24, other, 'chip');
+      assert.equal(order(chipWins)[0], level ? other : leader);
+
+      countNight(S, 23, other, leader, 'chip');
+      assert.equal(S.people[other].nights === S.people[leader].nights, level);
+      assert.equal(order(S)[0], level ? other : leader);
+    }
+  }
+  const target = setupTriple(24, { you: 3, chip: 5, matron: 6, champ: 'matron' });
+  assert.match(laySumText(boardLaySum(target)), /^If you have it, Chip needs the last night/);
+});
+
 test('triple threat lay down applies exact costs, favour, receipt, court, Courier, memory, and 1 go limit', () => {
   let wonS = null, failedS = null;
   for (let seed = 1; seed <= 80 && (!wonS || !failedS); seed++) {
@@ -137,10 +180,10 @@ test('triple threat lay down applies exact costs, favour, receipt, court, Courie
     if (!toThree(S)) continue;
     const opt = options(S).find(o => o.k === 'lay');
     assert.ok(opt);
-    const [h, sub] = layLabel(S, opt);
+    const [h, stakes, debts] = layLabel(S, opt);
     assert.equal(h, 'Lie down for Chip');
-    assert.match(sub, /Office down 7/);
-    assert.match(sub, /Favour/);
+    assert.match(stakes, /Office down 7, Noise down 12 and 50% for court/);
+    assert.equal(debts, 'The Matron gets a receipt, and Chip owes you one on a pin.');
     assert.match(layNote(S, opt), /If Chip has it, the Matron needs the last night/);
     const offBefore = S.people.you.office;
     const meterBefore = S.match.meter;
