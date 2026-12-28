@@ -23,7 +23,7 @@ import { count } from './count.js';
 import { crowd, heel, landing } from './bumps.js';
 import { G, play } from '../solo/game.js';
 import { did, go, stages, view } from './play.js';
-import { planScreen } from './work.js';
+import { dueBox, planScreen } from './work.js';
 
 const ticks = (n) => `<span class="ticks" aria-label="Noise ${n} out of 5">${Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 const word = (p) => (p.risk <= 0 ? 'Safe' : p.risk < 0.09 ? `A small risk to your ${PART[p.part]}` : p.risk < 0.25 ? `Could hurt your ${PART[p.part]}` : `Likely to hurt your ${PART[p.part]}`);
@@ -125,7 +125,7 @@ stages.match = (S) => {
   const end = over ? `<div class="later"><p class="wide">${verdict(m.res)}</p>${early ? `<p>${early}</p>` : m.res.title && S.champ === 'you' ? '<p class="lab">You’re the champion.</p>' : ''}</div>` + btn('ok', 'Back through the curtain') : '';
   const opts = options(S);
   const choice = holds(S).length ? `<h3>${holdTitle(m)}</h3><p>${warning(S)}</p><div class="list">${holds(S).map(k => row('m', ...holdLabel(S, k), k)).join('')}</div>` : opts.length && `<h3>${heading(m)}</h3><div class="list">${opts.map(o => row('m', ...scrapLabel(S, o), o.k)).join('')}</div>`;
-  draw(bars(S) + beats + (choice || (over ? end : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
+  draw(bars(S) + beats + (choice || (over ? end : m.phase === 'due' ? dueBox(S) : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
     m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });
 };

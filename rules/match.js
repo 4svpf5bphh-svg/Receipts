@@ -26,7 +26,7 @@ import { effort, settleBout } from './result.js';
 import { welcome } from './halls.js';
 import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
-import { initWork, workRound } from './work.js';
+import { initWork, openDue, resolveDue, workRound } from './work.js';
 
 const work = (id) => TEMPER[id].work;
 export function startMatch(S, id) {
@@ -66,7 +66,7 @@ export function ring(S, id) {
   add(S, 'bell', { v: m.title ? 'belt' : !was ? 'new' : was.winner === m.x ? 'lost' : 'beat' });
 }
 export function add(S, k, more = {}) {
-  S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (/^their/.test(k) ? S.match.x : '')}`), ...more });
+  S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (more.pres ? 'pres' : more.plan) || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
 import { danger, dirt, kit, known, preview } from './kit.js';
 export { kit, known, noDQ, preview };
@@ -85,6 +85,7 @@ function corners(S) {
 // In the middle, the other one does something that you've got to answer. Tonight's sort of match might have its own idea of what.
 function middle(S) {
   const m = S.match;
+  if (m.work?.agreed && m.work.plan && !m.work.done) return openDue(S, add);
   if (m.kind !== 'jacks' && m.kind !== 'tag') return moment(S);
   m.phase = m.kind === 'jacks' ? 'floor' : 'corner';
   add(S, m.phase, m.kind === 'tag' ? { about: m.mate } : {});
@@ -180,6 +181,7 @@ export function hurtMe(S, part) {
 export function round(S, k, id) {
   const m = S.match, x = m.x;
   if (m.phase === 'plan') return workRound(S, k, id, round, add);
+  if (m.phase === 'due') return resolveDue(S, k, id, opening, end, tooHurt, add);
   if (m.kind === 'quit') return quit(S, k);
   if (['one', 'two'].includes(m.phase)) intervene(S, m, m.phase === 'one');
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
@@ -193,7 +195,7 @@ export function round(S, k, id) {
   else {
     const have = kit(S), move = have[k], mv = MOVES[move], v = preview(S, move);
     // What everybody knows is only offered once a match. What you've been taught can wait for the second half.
-    if (m.phase === 'one') m.offered = Object.values(have).filter((o) => BASICS.includes(o) || Object.values(first).includes(o));
+    if (m.phase === 'one') m.offered = [...new Set([...(m.offered || []), ...Object.values(have)].filter((o) => BASICS.includes(o) || Object.values(first).includes(o)))];
     m.used.push(move);
     if (chance(S, v.risk)) {
       add(S, 'wrong', { id: move });

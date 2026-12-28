@@ -44,6 +44,7 @@ const LETTER = {
   favour: 'There’s a letter from {X}. “Dear friend,” it says, and then the rest of the page is blank.', tale: 'There’s a letter from {X}. It’s everything that you told {him}, copied out neatly, and marked. You got nothing out of ten.', tales: 'There’s a letter from {X}. “I hear that I’ve been saying things,” it says. “Here’s another one.” You read it twice, and burn it.', told: 'There’s a letter from {X}. It’s been opened, and stuck down again. “Thought that you’d want everybody to know,” it says.',
   walk: '{X} has sent you a drawing of a hand. There’s nothing in it.',
   royal: '{X} has sent you a length of rope. It’s the top one.',
+  plan: '{X} has sent you a torn-up running order. {He}’s circled the middle in red.',
   any: 'There’s a Christmas card from {X}, two months late. {He} hasn’t signed it. {He}’s written “soon”.'
 };
 export const letter = (why) => LETTER[why] || LETTER.any;

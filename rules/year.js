@@ -38,6 +38,10 @@ export function accounts(S, id) {
   for (const e of S.log) {
     if (e.k === 'deal' && e.a === id && e.what === 'clean' && S.results.some(r => r.show === e.show && [r.a, r.b].includes(e.b) && [r.a, r.b].includes(id)) &&
       !S.log.some(q => q.show === e.show && q.k === 'stiff' && q.by === e.b)) list.push({ k: 'clean', by: e.b, show: e.show });
+    if (e.k === 'work' && e.choices?.[id] === 'keep') {
+      const other = e.a === id ? e.b : e.a;
+      if (e.choices[other] === 'break') list.push({ k: 'brokePlan', by: other, show: e.show });
+    }
     if (e.by !== id && (e.k === 'fib' || (['stoodBy', 'doubleCross', 'lied', 'keptWord'].includes(e.k) && e.to === id)
       || (e.k === 'caller' && e.on === id && e.help) || (e.k === 'buried' && e.who === id))) list.push(e);
   }

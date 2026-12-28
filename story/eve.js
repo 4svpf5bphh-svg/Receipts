@@ -79,7 +79,8 @@ const RECEIPT_IN_CAR = {
   hurt: 'You hurt {him}.',
   tale: 'You told {him} something that wasn’t true.',
   tales: '{He} knows what you’ve been saying about {him}.',
-  royal: 'You did {him} out of the battle royal.', turn: 'You turned on {him}, in front of everybody.'
+  royal: 'You did {him} out of the battle royal.', turn: 'You turned on {him}, in front of everybody.',
+  plan: 'You broke what you’d agreed behind the curtain.'
 };
 const RECEIPT = {
   count: 'You were in the striped shirt. {He} hasn’t forgotten your count.', quit: 'You made {him} say “I quit”.',
@@ -88,7 +89,8 @@ const RECEIPT = {
   buried: 'Somebody has told {him} what you said to the booker.', favour: 'You owed {him} one, and you wouldn’t pay.', told: 'You told on {him}. {He} found out who it was.',
   turn: 'You turned on {him}, in front of everybody. They’ll all have come to see this.', court: '{He} remembers what you said in court.', road: '{He} hasn’t forgotten what happened on the road.', money: 'It’s about the money.',
   tale: 'You told {him} something, and it wasn’t true. {He} fought somebody over it.', tales: '{He} knows what you’ve been saying about {him}. {He} never said any of it.',
-  royal: 'You did {him} out of the battle royal. {He} landed on a photographer.', walk: 'You walked out on {him}, with a hand out and two of them coming.'
+  royal: 'You did {him} out of the battle royal. {He} landed on a photographer.', walk: 'You walked out on {him}, with a hand out and two of them coming.',
+  plan: 'You agreed how to work it behind the curtain, and you broke it in the ring.'
 };
 // What's between the two of you, worst first.
 export function trouble(S) {

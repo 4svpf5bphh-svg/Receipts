@@ -20,7 +20,7 @@ export function nightText(S, { show, who, r }) {
   const how = r ? result(S,r) : who ? N(who) + ' kept the belt. No defence.' : 'The belt was vacant.';
   return SHOWS[show - 1].date + ', ' + town(show) + '. ' + how;
 }
-const fault = { doubleCross: 6, broke: 5, lied: 4, buried: 3, absent: 2, fib: 1 };
+const fault = { doubleCross: 6, broke: 5, lied: 4, brokePlan: 4, buried: 3, absent: 2, fib: 1 };
 export const debts = S => accounts(S, 'you').sort((a,b) => (fault[b.k] || 0) - (fault[a.k] || 0));
 export function memories(S) {
   const moments = [], add = (who, text) => moments.push({ who, text });
@@ -51,7 +51,8 @@ export function memories(S) {
   if (worst) {
     const pain = {
       doubleCross:'went back on the deal', broke:'got a shoulder up after giving you their word',
-      lied:'wouldn’t go down for you as agreed', buried:'had a word against you in the office',
+      lied:'wouldn’t go down for you as agreed', brokePlan:'broke what you’d agreed halfway through',
+      buried:'had a word against you in the office',
       absent:'left you on your own after promising help', fib:'gave you a story that wasn’t true'
     };
     add(worst.by, town(worst.show) + '. ' + N(worst.by) + ' ' + pain[worst.k] + '.');

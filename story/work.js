@@ -1,8 +1,9 @@
-// Words for working the match: asking behind the curtain, facts, and outcomes.
+// Words for working the match: asking behind the curtain, facts, halfway choices, and beats.
 import { MOVE, PART } from './moves.js';
 import { TOWNS } from './start.js';
-import { cap, fill, N, num, obj, poss, WHO } from './people.js';
+import { cap, fill, N, num, obj, poss, turn, WHO } from './people.js';
 import { WORK } from '../rules/table.js';
+import { BOTH_BROKE, DUE, KEPT, PRES_KEPT, THEY_BROKE, YOU_BROKE } from './work-lines.js';
 
 const ODDS = { yes: '{He}’d probably say yes', maybe: '{He} might', doubt: 'You’d have to be lucky', no: 'Not a chance yet' };
 
@@ -142,7 +143,33 @@ export function planChoiceLabel(S, o) {
   return [`Your way: ${name}`, `${odds} ${start} ${fx}`];
 }
 
+export function dueLabel(S, o) {
+  const m = S.match, x = m.x, f = t => fill(t, { X: x }).replace(/^./, c => c.toUpperCase());
+  if (o.k === 'keep') return ['Keep to it', `${planEffect(S, o.plan)} You like each other a bit more.`];
+  const court = `${Math.round(WORK.court * 100)}% court.`;
+  const tail = `Edge if it turns real. Receipt from {him}. Word down ${-WORK.word}. ${court}`;
+  if (o.squash) return ['Take a liberty', f(`Don’t let {him} up. {His} Over down ${-WORK.strongLoss}, yours up ${WORK.strongWin}. ${tail}`)];
+  if (o.onKnee) return ['Take a liberty', f(`Hurt {his} ${singular(o.part)} for real. {His} Body down ${WORK.hit}. ${tail}`)];
+  return ['Take a liberty', f(`Hit {him} for real. {His} Body down ${WORK.hit}. ${tail}`)];
+}
+
+function pickLine(table, m, e) {
+  const plan = e.plan;
+  let pool = table[plan];
+  if (pool && !Array.isArray(pool)) {
+    pool = plan === 'knee' ? pool[e.target === m.id ? 'you' : 'them'] : pool[m.booked === 'win' ? 'win' : 'lose'];
+  }
+  return turn(pool, e.r || 0);
+}
+
 export function workBeat(S, e) {
-  if (e.k === 'workNo') return fill('{X} shakes {his} head. You’ll call it out there.', { X: S.match.x }).replace(/^./, c => c.toUpperCase());
+  const m = S.match, x = m.x;
+  const f = t => fill(t.replace(/\{P\}/g, singular(e.part || m.work?.part || 'knees')), { X: x }).replace(/^./, c => c.toUpperCase());
+  if (e.k === 'workNo') return f('{X} shakes {his} head. You’ll call it out there.');
+  if (e.k === 'workDue') return f(pickLine(DUE, m, e));
+  if (e.k === 'workKept') return f(e.pres ? turn(PRES_KEPT, e.r || 0) : pickLine(KEPT, m, e));
+  if (e.k === 'workYouBroke') return f(pickLine(YOU_BROKE, m, e));
+  if (e.k === 'workTheyBroke') return f(pickLine(THEY_BROKE, m, e));
+  if (e.k === 'workBothBroke') return f(pickLine(BOTH_BROKE, m, e));
   return null;
 }

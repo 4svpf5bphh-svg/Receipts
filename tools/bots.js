@@ -180,6 +180,7 @@ export function play(seed, kind, more = {}) {
         const bad = m.work.theirs === 'knee' && (p.side === 'face' || S.card.ref === 'norris');
         return { do: 'round', k: kind === 'idle' ? 'call' : random ? rnd(r, ['theirs', 'yours', 'call']) : bad ? (['yes', 'maybe'].includes(m.work.odds) ? 'yours' : 'call') : m.work.odds === 'yes' && r() < 0.3 ? 'yours' : 'theirs' };
       }
+      if (m.phase === 'due') return { do: 'round', k: K.breaks ? 'break' : K.keeps ? 'keep' : random ? rnd(r, ['keep', 'break']) : (K.shoots && m.title && m.booked === 'lose') ? 'break' : 'keep' };
       // Nights that aren't like the others. more.kinds says how to go about them.
       const how = more.kinds || {};
       if (holds(S).length) {

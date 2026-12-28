@@ -2,9 +2,9 @@
 
 ## Where it is
 **Current job: `spec/14-work.md`, working the match and lying down on purpose.** Branch `codex/work`, from `claude/project-thread-zoc9u0` (`29d17cd`). Check against `a09b47f`.
-- **Finished** — Section 0 (bonnet gun long-wait sentence gated at 4+ shows) and Section 1 (match plan behind the curtain: `WORK` table, `rules/work.js`, `story/work.js`, `screens/work.js`, `clean` takeover, `WORK.on` replay switch). Earlier: the wild side (`spec/11-wild.md`) joined at `a09b47f`.
+- **Finished** — Section 0 (bonnet gun long-wait sentence gated at 4+ shows), Section 1 (match plan behind the curtain), and Section 2 (halfway keep-or-liberty decision by seat, `m.hand` edge, `plan` court charge, El Presidente 100% keep, NPC history facts, road/year integration). Earlier: the wild side (`spec/11-wild.md`) joined at `a09b47f`.
 - **Half done** — Nothing.
-- **Not started, and next** — Section 2 (keeping it / taking a liberty halfway), then Section 3 (lying down), Section 4 (the words), Section 5 (bots and tuning), and checks 1–9 in `spec/14-work.md`.
+- **Not started, and next** — Section 3 (lying down in ordinary matches and the triple threat), then Section 4 (the words), Section 5 (bots and tuning), and checks 1–9 in `spec/14-work.md`.
 - **Not started, later** — Playing with friends, and a second year (`spec/7-next.md`).
 
 ## Wild side report for `codex/wild`

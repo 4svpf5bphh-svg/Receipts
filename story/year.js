@@ -54,7 +54,7 @@ export function account(e) {
     keptWord: 'gave you the title match you were promised', caller: 'turned up in your corner',
     absent: 'said you’d have help and never came', buried: 'ran you down to the booker',
     stoodBy: 'kept the deal till the first cover', doubleCross: 'broke the deal at Kettle Point',
-    clean: 'kept it clean as agreed'
+    clean: 'kept it clean as agreed', brokePlan: 'broke the plan halfway through'
   };
   return `${SHOWS[e.show - 1].date}. ${x} ${what[e.k]}.`;
 }

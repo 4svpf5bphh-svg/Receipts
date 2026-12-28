@@ -1,6 +1,6 @@
 // Behind the curtain: agreeing a plan before you walk out, and halfway when it comes due.
-import { planChoices } from '../rules/work.js';
-import { askWords, factLines, planChoiceLabel } from '../story/work.js';
+import { dueChoices, planChoices } from '../rules/work.js';
+import { askWords, dueLabel, factLines, planChoiceLabel } from '../story/work.js';
 import { slot } from '../story/match.js';
 import { look, WHO } from '../story/people.js';
 import { draw, face, head, place, ps, row, snd, warm } from './ui.js';
@@ -20,4 +20,9 @@ export function planScreen(S) {
     { p: (k) => { view.out = S.show; snd.hit('bell'); return did({ do: 'round', k }); } },
     'full'
   );
+}
+
+export function dueBox(S) {
+  const list = dueChoices(S).map(o => row('m', ...dueLabel(S, o), o.k, { hot: o.k === 'keep' }));
+  return `<div class="head later"><b>The plan comes due</b><span>Neither of you knows</span></div><div class="list later">${list.join('')}</div>`;
 }
