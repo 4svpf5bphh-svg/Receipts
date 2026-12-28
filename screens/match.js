@@ -72,8 +72,14 @@ function finish(S) {
   const x = S.match.x, f = (t) => fill(t, { X: x }).replace(/^./, (c) => c.toUpperCase());
   const special = ['jacks', 'rope'].includes(S.match.kind);
   const belt = S.match.title ? (S.champ === 'you' ? ' It’s your belt.' : ' It’s for the belt.') : '';
-  const odds = endings(S).some(o => ['coins', 'kick'].includes(o.k)) ? '<p class="small">Body, injuries, toughness, moves and the referee count. Each refusal this tour makes it harder.</p>' : '';
-  return `<div class="later"><h3>${f(askText(S))}${belt}</h3>${odds}<p>${warning(S)}</p></div><div class="list later">${endings(S).map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'dq' ? caughtLabel(S, o.k) + '. ' + f(endingText(S, o.k)[1]) : o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times && !S.match.enforcer ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p && o.k !== 'dq' ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}</div>`;
+  const all = endings(S);
+  const odds = all.some(o => ['coins', 'kick'].includes(o.k)) ? '<p class="small">Body, injuries, toughness, moves and the referee count. Each refusal this tour makes it harder.</p>' : '';
+  const canSplit = all.length > 4 && all.some(o => o.k === 'give');
+  const tricks = o => ['frame', 'ankle'].includes(o.k);
+  const extra = canSplit && view.finishTricks;
+  const choices = canSplit ? all.filter(o => tricks(o) === !!extra) : all;
+  const toggle = canSplit ? row('finishTricks', extra ? 'Back to the finish' : 'Try a trick') : '';
+  return `<div class="later"><h3>${f(askText(S))}${belt}</h3>${odds}<p>${warning(S)}</p></div><div class="list later">${choices.map((o) => row('l', f(endingText(S, o.k)[0]), o.k === 'dq' ? caughtLabel(S, o.k) + '. ' + f(endingText(S, o.k)[1]) : o.k === 'kick' && !special ? collared(S, S.match.title) ? chained : S.people.you.marks.times && !S.match.enforcer ? ready : !S.match.title ? cost : f(endingText(S, o.k)[1]) : f(endingText(S, o.k)[1]), o.k, { end: o.p && o.k !== 'dq' ? x === 'apollo' ? Math.round(o.p * 100) + '%' : inTen(o.p).replace('About ', '') : '' })).join('')}${toggle}</div>`;
 }
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {
@@ -89,6 +95,7 @@ const cry = (S) => { const r = S.match.res; return r.title && S.champ === 'you' 
 // If that was the end of it, nobody's told how it came out until it's been counted.
 async function act(S, a) {
   const from = S.match.log.length, before = bars(S), sure = ['stay', 'bleed', 'take', 'refuse', 'give'].includes(a.k);
+  view.finishTricks = false;
   play(a);
   if (G.S.match.phase !== 'over') {
     if (G.S.match.phase === 'refused' || S.match.phase === 'rush' || a.k === 'lay' || G.S.match.pins?.length > S.match.pins?.length) await count(G.S, before, from, false);
@@ -131,7 +138,7 @@ stages.match = (S) => {
   }).join('');
   const choice = holds(S).length ? `<h3>${holdTitle(m)}</h3><p>${warning(S)}</p><div class="list">${holds(S).map(k => row('m', ...holdLabel(S, k), k)).join('')}</div>` : opts.length && `<h3>${heading(m)}</h3><div class="list">${scrapRows()}</div>${sum ? `<p class="small">${sum}</p>` : ''}`;
   draw(bars(S) + beats + (choice || (over ? end : m.phase === 'due' ? dueBox(S) : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
-    m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
+    m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), finishTricks: () => { view.finishTricks = !view.finishTricks; return go(); }, ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });
 };
 

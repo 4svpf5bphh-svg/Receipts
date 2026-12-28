@@ -148,6 +148,7 @@ import { receipt } from '../rules/state.js';
 import { roll } from '../rules/dice.js';
 import { charge } from '../story/court.js';
 import { beat } from '../story/match.js';
+import { look } from '../story/people.js';
 
 function atDue(plan, { seed = 5, booked = 'win', x = null, hurtWho = null, part = 'knees' } = {}) {
   const S = toBell(seed), b = boutOf(S, 'you');
@@ -241,4 +242,27 @@ test('section 2: El Presidente always keeps and boasts; keepOdds follows wrestle
   assert.ok(keepOdds(P, 'colt', 'you') > keepOdds(P, 'silk', 'you'));
   assert.ok(keepOdds(P, 'matron', 'you') > keepOdds(P, 'vic', 'you'));
   assert.ok(dueChoices(P).length === 0);
+});
+
+test('keeping or breaking comes from the hidden draw, with identical words, face and facts', () => {
+  const at = toBell(5);
+  act(at, { do: 'bell' });
+  const { x } = at.match;
+  at.match.work.theirs = 'long';
+  at.card.ref = 'teddy';
+  at.bribe = 'you';
+  at.people.you.body = at.people[x].body = 80;
+  const shown = [];
+  for (const keeps of [true, false]) {
+    const S = structuredClone(at);
+    forceNpcKeep(S, keeps);
+    const curtain = [look(S, x), askWords(S), factLines(S), planChoices(S).map(o => planChoiceLabel(S, o))];
+    act(S, { do: 'round', k: 'theirs' });
+    assert.equal(S.match.phase, 'due');
+    const halfway = [look(S, x), beat(S, S.match.log.at(-1)), dueChoices(S).map(o => dueLabel(S, o))];
+    act(S, { do: 'round', k: 'keep' });
+    assert.equal(S.match.work.choices[x], keeps ? 'keep' : 'break');
+    shown.push({ curtain, halfway });
+  }
+  assert.deepEqual(shown[0], shown[1]);
 });

@@ -32,7 +32,7 @@ export async function count(S, top, from, sure, log = S.match.log) {
       const out = !outside && !word && last === 'Two' && !bits.slice(i).includes('Three');
       if (word && outside) call(bits[i], 'count');
       else if (word) call(bits[i] + (bits[i] === 'Three' ? '!' : ''), bits[i] === 'Three' ? (booed ? 'bad' : 'big') : 'count');
-      else if (out && e.k !== 'shoulder') call(['savepin', 'leg'].includes(e.k) ? 'Saved!' : 'Kick out!', 'big');
+      else if (out && e.k !== 'shoulder') call(['savepin', 'leg', 'laySaved'].includes(e.k) ? 'Saved!' : 'Kick out!', 'big');
       p.append(t);
       $('#pane').scrollTop = 9999;
       if (word) last = bits[i];

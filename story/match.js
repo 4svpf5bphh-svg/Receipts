@@ -1,6 +1,8 @@
 import { cardBouts } from './board.js';
 import { tagLineup } from '../rules/tag.js';
 import { caughtLabel } from './referee.js';
+import { giveOffice } from '../rules/office.js';
+import { promised } from '../rules/state.js';
 import { noDQ } from '../rules/referee.js';
 import { finishLine, trickLabels } from './tricks.js';
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
@@ -86,9 +88,17 @@ export const ending = {
   climb: ['Get up, and climb out', 'You’d win without beating {him}. Fall, and it’s your knees'],
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit {him} with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
+function giveText(S) {
+  const { id, x, title } = S.match;
+  const effect = giveOffice(S), office = `Office ${effect < 0 ? 'down' : 'up'} ${Math.abs(effect)}.`;
+  const debt = promised(S, id, x, 'lie') ? 'You keep your word.' : '{He}’ll owe you one.';
+  const finish = !title ? 'win' : S.champ === x ? 'keep the belt' : 'take the belt';
+  return [ending.give[0], `Let {him} ${finish}. ${office} ${debt}`];
+}
+
 // The words on the button, and what it says above them. Some matches have their own.
 export const endingText = (S, k) => k === 'give' && WORK.on
-  ? [ending.give[0], S.match.title ? 'Let {him} take the belt. Office down 7. {He}’ll owe you one' : 'Let {him} win. Office down 7. {He}’ll owe you one']
+  ? giveText(S)
   : k === 'coins' && !noDQ(S) && S.bribe !== S.match.id
   ? [ending.coins[0], caughtLabel(S, k) + '. Risk court']
   : k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']

@@ -51,6 +51,8 @@ export function layBeat(S, e) {
   if (e.k === 'layRefuse') return fillTrio('{X} stays where {he} is. “What’s the catch?” {he} says. {He}’s got {his} hands up.', x, y);
   if (e.k === 'laySaved') return fillTrio('One. Two. {T} has {him} by the boot. {The} pulls {him} off you the way that {the}’d pull up a carpet.', x, y);
   if (e.k === 'laySaw') return fillTrio('Then {the} looks down at you. {The}’s worked it out.' + (e.warned ? ' {X} had tipped {thim} off.' : ''), x, y);
+  if (e.k === 'layWarned') return fillTrio('{X} had tipped {T} off before the bell.', x, y);
+  if (e.k === 'layNear') return fillTrio('{T} was a second away from getting {him} off you.', x, y);
   if (e.k === 'layWon') {
     const prize = e.title ? 'the belt' : 'the shot at Halloway';
     return fillTrio(`One. Two. Three. {X}’s got ${prize}, and no idea why. {T}’s got {their} arms folded. {The}’s doing the sum.`, x, y);

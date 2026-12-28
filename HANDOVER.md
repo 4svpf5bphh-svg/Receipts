@@ -1,14 +1,20 @@
 # Handover
 
-## Where it is
+## Working the match on `codex/work`
 
-**Current job** — `spec/14-work.md` and `spec/17-work-finish.md` on `codex/work`, checked against `a09b47f`. Planning merge `4788a88`.
-- **Finished** — Sections 0–4 of spec 14 were inherited. Spec 17 part 1 is fixed. On seed 1 the receipt now settles before the lumberjack landing. The fixture sets and checks both cases. Seed 1’s first eligible watch moved from show 6 ($15 minimum) to 23 ($30). The envelope fixture bids the actual minimum and checks that one below it is refused. The work narration now keys the player’s injury by seat ID.
-- **Rechecked** — The three earlier test changes still exercise the second pin changing the belt, ringside support changing the real-fight odds, and Norris’s disqualification exception for the rope.
-- **Finished** — Spec 17 part 2’s first tuning pass. On 400 loyal starts from 310001, climber wins 59.00% → 60.75%, stars 3.91 → 3.96, injuries 3.45 → 3.26. Casual wins 25.00% → 30.75%, stars 3.71 → 3.74, injuries 3.41 → 3.21. Work on an injury was agreed in 30% / 34% and offered in over a third. The 1,200-year check still has to settle the casual win-rate target. The first candidate gave climbers a winter belt in 53.08% of starts and failed the existing 55% floor. The selected tuning gives them one in 56.75%. Seed 53 exposed the existing July exception in the tour test. It now checks the promise replaces the qualifier and carries over to Halloway.
-- **Finished** — Spec 17 part 3. The Board and ring use the midnight tie-break, the halfway buttons state their conditions, and the lay-down button gives its odds and plain-language costs. Played out both Kettle Point forecasts through the last night with the usual result rules.
-- **Half done** — Verification. Switch-off replay matches all 200 years (100,100 actions). The first repeat check found a repeated rooms line on one tuning candidate and a repeated safe-plan line on the selected candidate. Full checks are due in part 4.
-- **Not started, next** — Spec 17 part 4 (bots, 1,200-year tuning, all checks and the final report).
+- **Finished** — Spec 14 sections 0–4 and spec 17 parts 1–3. The three original failures are fixed. The seed fixtures now set the receipt’s collection and bid at the actual minimum. The tour test checks deferred July promises at Halloway. Both Kettle Point forecasts match the midnight tie-break.
+- **Finished** — Keeper, breaker and layer are in `tools/bots.js`. The rules page is current. Reviewed 42 work page states at 390×844 and 375×667, including both courts, the warning after a pin and the two-trick menu. All 297 tests and the seed-1 phone run passed. The 200-year repeat check passed on 112,050 page states after extending the plan copy and varying the rooms’ lemonade line.
+- **Half done** — Balance and the full baseline check. The first 1,200-year sample from 310001 gives solo climber 58.33% → 57.33%, casual 21.33% → 24.67%, loyal climber and keeper 58.75% → 64.08%, and breaker 58.75% → 53.42%. Layer won 111 of 123 paired opportunities against 102 for the control (+7.32 points). The loyal gain is 5.33 points and the keeper/breaker gap is 10.66. The standard balance sample from 57101 also gives loyal climber a gain of 6.67 points. Tuning is still needed. Keep the original thresholds.
+- **Next** — Finish the 1,200-year comparisons and the full `node tools/check.js a09b47f` run. Recheck any pages affected by the last tuning. Put the final figures here.
+- **Not started** — Specs 15 and 16 are later.
+
+| Kettle Point, 2,000 tries each | On the button | Pinned | Refused | Saved at two | Court |
+|---|---:|---:|---:|---:|---:|
+| Asked, trusted | 69% | 1,390 (69.50%) | 170 | 440 | 700 |
+| Never asked | 41% | 817 (40.85%) | 915 | 268 | 413 |
+| Asked after breaking a plan | 30% | 563 (28.15%) | 1,232 | 205 | 275 |
+
+Reproduce with `node tools/work-night.js`, `node tools/work-years.js 1200 310001` and `node tools/work-screens.js`.
 
 ## Wild side report for `codex/wild`
 

@@ -10,7 +10,7 @@ import { play } from './bots.js';
 const old = file => import(pathToFileURL(resolve(process.argv[2], file)));
 const { play: oldPlay } = await old('tools/bots.js');
 const { leave } = await old('rules/apollo.js');
-const { SHOWS } = await old('rules/table.js');
+const { SHOWS, WILD, WORK } = await old('rules/table.js');
 const full = SHOWS.length === 24;
 const seen = new Set();
 let raw, history, barn = 0, total = 0, vacant = 0;
@@ -103,5 +103,35 @@ if (full) {
   } });
   assert.ok(offered);
   if (!((await old('rules/table.js')).WILD)) assert.equal(legacyScenes.size, 0, 'Older night saves cover real and punch');
+}
+if (full && WILD && !WORK) {
+  const { act } = await old('rules/flow.js');
+  const { boutOf, rival } = await old('rules/booker.js');
+  const { promise } = await old('rules/state.js');
+  let room;
+  oldPlay(1, 'climber', { shows: 1, each(S) {
+    if (!room && S.stage === 'back' && !S.said) room = structuredClone(S);
+  } });
+  assert.ok(room);
+  promise(room, rival(boutOf(room, 'you'), 'you'), 'you', 'clean');
+  const beforeBell = JSON.stringify(room);
+  const wait = open(beforeBell);
+  const { act: currentAct } = await import('../rules/flow.js');
+  currentAct(wait, { do: 'bell' });
+  assert.equal(wait.match.work?.plan, 'safe');
+  assert.equal(wait.match.work?.pre, true);
+  assert.equal(wait.match.phase, 'one');
+  finish(beforeBell, 1, 'climber');
+
+  act(room, { do: 'bell' });
+  assert.equal(room.match.clean, true);
+  act(room, { do: 'round', k: 'work' });
+  assert.equal(room.stage, 'match');
+  assert.equal(room.match.work, undefined);
+  const halfway = JSON.stringify(room);
+  const reloaded = open(halfway);
+  assert.equal(reloaded.match.phase, room.match.phase);
+  assert.equal(reloaded.match.clean, true);
+  finish(halfway, 1, 'climber');
 }
 console.log(total, 'saves including', barn, 'in the yard,', vacant, 'handbacks and', years().length, 'old records checked');

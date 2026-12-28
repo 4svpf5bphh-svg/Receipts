@@ -5,8 +5,8 @@ import { officiate } from './guest.js';
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
-import { contest, consequences, officeCost, usedChair } from './office.js';
-import { OFFICE, YEAR, EVE, FALLS, ROPE, seats, SHOWS, STIR, T, WORK } from './table.js';
+import { contest, consequences, giveOffice, officeCost, usedChair } from './office.js';
+import { OFFICE, YEAR, EVE, FALLS, ROPE, seats, SHOWS, STIR, T } from './table.js';
 import { MOVES } from './moves.js';
 import { STRAIN, TEMPER } from '../seats/temper.js';
 import { accuse, careless, change, grudge, injure, log, me, odds, oweFavour, power, promised, warm, wrestleHurt } from './state.js';
@@ -61,7 +61,7 @@ export function settleBout(S, b, result) {
   }
   if (shooter) {
     const other = b.third ? (shooter === b.win ? b.lose : b.win) : shooter === b.a ? b.b : b.a;
-    if (gave) change(S, shooter, 'office', !more.laid && S.asks?.k === 'nephew' ? 2 : WORK.lay.office);
+    if (gave) change(S, shooter, 'office', giveOffice(S, more.laid));
     else {
       const soft = ['dq', 'count', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
       officeCost(S, shooter, more.quiet ? -ROPE.quiet : soft ? OFFICE.soft : OFFICE.hardCost, res);

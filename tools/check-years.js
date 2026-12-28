@@ -116,11 +116,11 @@ export const passes = {
   repeats() {
     let pages = 0;
     for (let seed = 1; seed <= 200; seed++) {
-      const seen = new Set();
+      const seen = new Set(), matchBeats = new WeakMap();
       const styles = ['climber', 'wild', 'clean', 'casual', 'random', 'favours'];
       play(seed, styles[seed % styles.length], { shows: 24, partner: 'loyal', each(S) {
         pages++;
-        for (const line of newLines(S).filter(Boolean)) {
+        for (const line of newLines(S, matchBeats).filter(Boolean)) {
           assert.ok(!seen.has(line), `Seed ${seed} repeats ${line}`);
           seen.add(line);
         }
@@ -155,23 +155,22 @@ function otherOldRules(run, oldTable = {}) {
   }
 }
 
-function newLines(S) {
+function newLines(S, matchBeats) {
   if (S.stage === 'wild' && S.night?.wild) {
     const w = S.night.wild;
     return w.step === 'done' ? wildOutcomeText(S, w) : wildView(S, w).lines;
   }
   if (S.stage === 'match' && S.match) {
-    const m = S.match, last = m.log.at(-1);
+    const m = S.match;
     if (m.phase === 'plan') return [askWords(S)];
-    if (m.phase === 'one' && last?.k === 'workNo') return [workBeat(S, last)];
-    if (m.phase === 'due' && last?.k === 'workDue') return [workBeat(S, last)];
-    if (m.phase === 'two' || (m.phase === 'over' && m.log.at(-2)?.k === 'stopped')) {
-      const w = m.log.find(e => ['workKept', 'workYouBroke', 'workTheyBroke', 'workBothBroke'].includes(e.k));
-      if (w) return [workBeat(S, w)];
-    }
-    if (m.phase === 'over' && m.res?.laid) return m.log.filter(e => e.k.startsWith('lay') || e.k === 'npcLayDown').map(e => layBeat(S, e));
+    const seen = matchBeats.get(m) || 0;
+    matchBeats.set(m, m.log.length);
+    return m.log.slice(seen).map(e => workBeat(S, e) || layBeat(S, e));
   }
-  if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
+  if (S.said) {
+    if (S.said.kind === 'pinme') return outcome(S, S.said);
+    return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
+  }
   if (S.stage === 'after') return [helpWords(helpOn(S, 'body'), S), ...(S.paid || []).map(b => helpWords(b.helped, S)),
     ...S.results.filter(r => r.show === S.show && r.qualifier).map(qualifierWin)];
   if (['town', 'missed'].includes(S.stage)) {

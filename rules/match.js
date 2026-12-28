@@ -26,6 +26,7 @@ import { effort, settleBout } from './result.js';
 import { welcome } from './halls.js';
 import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
+import { hearWarning } from './lay.js';
 import { initWork, openDue, resolveDue, workRound } from './work.js';
 
 const work = (id) => TEMPER[id].work;
@@ -267,6 +268,7 @@ export function end(S, r) {
   const stars = Math.round(clamp(m.meter, 5, 100) / 10) / 2;
   if (m.kind === 'rope' && r.how !== 'stop') fourth(m, r.winner !== m.x);
   m.phase = 'over';
+  if (m.third) hearWarning(S, add);
   if (m.late) r.late = true;
   if (m.pins) score(S, r);
   if (m.where) r.where = m.where;

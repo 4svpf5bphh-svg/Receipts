@@ -7,7 +7,13 @@ export const DUE = {
     'You meet in the middle, slow and open. {X} gives you {his} shoulder, trusting you to guide {him} down.',
     'You’re both against the ropes, catching your wind. {X} nods once: easy does it.',
     '{X} offers {his} wrist in the centre of the ring, wide open. Time for the quiet stretch.',
-    'You roll to your knees beside {X}. Two breaths each, just as you drew it up behind the curtain.'
+    'You roll to your knees beside {X}. Two breaths each, just as you drew it up behind the curtain.',
+    'You take a wrist apiece. For a minute the only thing moving is the clock.',
+    'You sit back on your heels. {X} keeps a hand on your shoulder for the people at the front.',
+    'You lean into {X} without pushing. There’s time to feel the boards move under you.',
+    '{X} gives you a hold you can breathe in. You leave {him} room to do the same.',
+    'You’ve both stopped looking at the crowd. {X} puts a palm out and waits for you to take it.',
+    'You take the weight off each other in the corner. It looks like a struggle from the seats.'
   ],
   house: [
     'You’re on the top rope with your back to {him}. {X}’s meant to be under you. You can’t look.',
@@ -16,7 +22,12 @@ export const DUE = {
     'You climb to the second turnbuckle and turn round. {X} has {his} arms open to take the fall with you.',
     'You’re perched on the corner post with the balcony shouting. {X}’s lined up below, hands ready.',
     '{X} whips you hard towards the ringside chairs. This is the big crash you agreed on.',
-    'You step out onto the apron above {X}. One leap, and you’re both trusting the other’s hands.'
+    'You step out onto the apron above {X}. One leap, and you’re both trusting the other’s hands.',
+    'You get one foot up on the rope. {X} moves into the gap you agreed on.',
+    'The front row pushes back its chairs. {X} puts {his} hands up to catch you.',
+    'You take a step along the apron. {X} gives you enough room to come down beside {him}.',
+    'You feel for the second rope with your heel. {X} puts {his} shoulder where you can reach it.',
+    'You run to the far corner. You’re going to come back faster, and {X} knows where to stand.'
   ],
   long: [
     'It’s been eighteen minutes. You’re both supposed to have another ten.',
@@ -25,7 +36,11 @@ export const DUE = {
     'Sweat’s pooling by the ropes. {X} taps your shoulder once: ten more minutes, the way you drew it up.',
     'You’re twenty minutes in and the front row’s quiet, watching every hold. Time to open the last stretch.',
     '{X} circles slowly in the middle, hands low, ready to take it deep into the half-hour.',
-    'Your lungs are burning at the quarter-hour mark. {X} settles in for the slow build you agreed on.'
+    'Your lungs are burning at the quarter-hour mark. {X} settles in for the slow build you agreed on.',
+    'The bell still feels a good way off. {X} holds out a wrist and waits for you to take it.',
+    'The timekeeper turns a page. {X} puts {his} shoulder back into the hold.',
+    'You stop looking for the finish. {X} leads you back towards the ropes.',
+    'You’ve been through the first stretch. {X} puts a hand out for the next hold.'
   ],
   knee: {
     them: [
@@ -56,7 +71,11 @@ export const DUE = {
       'You come back swinging. {X}’s supposed to feed into your best shot.',
       'You catch {X} clean in the middle. This is where {he}’s meant to sell it to the rafters.',
       'You hook {X}’s leg after your big run. {He}’s supposed to give you the close count.',
-      'You corner {X} with your best rally. This is where {he}’s meant to give you the whole hall.'
+      'You corner {X} with your best rally. This is where {he}’s meant to give you the whole hall.',
+      'You get both hands round {X}’s arm. This is the first hold {he} agreed to struggle in.',
+      'You come off the ropes with the move you called. {X} is supposed to take it all the way down.',
+      'You get a knee over {X}’s shoulder. The next count is the one {he} said you could have.',
+      'You get back to your feet before {X}. You’ve got one run at it before the finish.'
     ]
   }
 };
@@ -69,7 +88,13 @@ export const KEPT = {
     'Soft shoulders, open hands, nobody rushed. You’ll both make the drive tomorrow without ice.',
     'You roll cleanly through the exchange. Not a mark on either of you, and the ref never blinks.',
     '{X} cushions your fall and you return the favour. Two old hands getting through a Tuesday.',
-    'Easy holds, flat landings, both of you breathing steady when you break from the corner.'
+    'Easy holds, flat landings, both of you breathing steady when you break from the corner.',
+    'You get a full breath for the first time since the bell. {X} takes one too.',
+    'You take each other down softly. There’s a scuff from the canvas and little else.',
+    'You let the hold go one finger at a time. {X} waits till you’re ready before you stand.',
+    'You go back to the middle with enough left to make the rest look hard.',
+    'You both get up with what you came in with. {X} straightens {his} boots.',
+    'You lean on the rope a little less when you stand. {X} gives you a nod.'
   ],
   house: [
     '{He}’s there. {He} catches you, and nobody in the building knows that {he} did.',
@@ -78,7 +103,13 @@ export const KEPT = {
     'Boards rattle, rails shake, and neither of you drops a finger out of place. The roof nearly lifts.',
     'You come down together with a crack that reaches the foyer. People are on their chairs.',
     '{X} takes the whole crash with you and rolls out clean. The hall roars for thirty seconds straight.',
-    'You both land flush on the big fall. Somebody in the second row drops their programme.'
+    'You both land flush on the big fall. Somebody in the second row drops their programme.',
+    'You come down on the boards together. For a second you can’t hear {X} getting up.',
+    '{X} takes your weight on the way down. The front row scrambles back from the rail.',
+    'The rope goes slack as you land. {X} is right where {he} said {he} would be.',
+    'You both hit the corner at once. The balcony answers before you’ve got your feet under you.',
+    '{X} steadies you with one hand on the way down. The crowd only sees the fall.',
+    'The ring shakes under both of you. Somebody at the back starts clapping on their own.'
   ],
   long: [
     'You stretch it another ten minutes, hold for hold. The booker’s watching from the curtain, nodding.',
@@ -87,7 +118,11 @@ export const KEPT = {
     'Half an hour of proper wrestling. By the last stretch even the boys behind the curtain are peeking out.',
     'You build it brick by brick until the balcony is stamping. The booker writes something down.',
     'Every hold earns the next. Nobody checks a watch, and the applause carries through the ropes.',
-    'You take it all the way to the bell’s edge. Sweaty, slow, and exactly what the office pays for.'
+    'You take it all the way to the bell’s edge. Sweaty, slow, and exactly what the office pays for.',
+    'You go back to the first hold, and this time the front row sees you turn it.',
+    'You give each other time to get up. The people at the back are still watching.',
+    '{X} goes another round of holds with you. The timekeeper stops looking towards the curtain.',
+    'You take the long way to the next fall. Half the hall counts it with the referee.'
   ],
   knee: {
     them: [
@@ -111,14 +146,21 @@ export const KEPT = {
       'You sell {X}’s comeback all the way to the corner. The hall’s on {his} side before the finish.',
       'You stagger across the ring for {him}. {X} gives you a small tap on the arm as you lock back up.',
       'You take {X}’s best shot flat on your back and barely get a shoulder up. The hall gasps.',
-      'You feed into {X}’s rally until people are on their feet for {him}. Proper business.'
+      'You feed into {X}’s rally until people are on their feet for {him}. Proper business.',
+      'You let {X} turn the hold. A woman in the front row starts counting before the referee does.',
+      'You reach for the rope and come up short. {X} makes the last step towards it look like work.',
+      'You give {X} the whole ring for {his} comeback. They’re still shouting when you get up.'
     ],
     lose: [
       '{X} lets you get to two and three-quarters. Half the hall thinks you’ve won it.',
       '{X} bumps across the canvas for your comeback. People are shouting your name.',
       '{X} sells every shot like it’s a hammer. When {he} rolls through, {he} gives you a quiet nod.',
       '{X} barely gets a shoulder off the mat after your best move. The balcony stays with you.',
-      '{X} staggers from corner to corner for your rally. You come out looking twice your size.'
+      '{X} staggers from corner to corner for your rally. You come out looking twice your size.',
+      '{X} lets you turn the hold and stays in it till somebody in the front row stands.',
+      'You get an arm over {X}’s chest. {He} waits for the hand to come down twice.',
+      'You drive {X} to the ropes. {He} goes the whole way with you, and the seats come up.',
+      '{X} takes the fall with both feet off the floor. It’s the biggest sound you’ve made all night.'
     ]
   }
 };

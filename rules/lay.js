@@ -15,6 +15,8 @@ export function smellsRat(S, x, id = PLAYER) {
   return S.results.some(r => r.lied && r.shooter === id && [r.a, r.b, r.third].includes(x));
 }
 
+const refusals = S => [].concat(S.did?.pinmeRefused || []);
+
 export function layOffers(S, x, id, b, business) {
   if (!WORK.on || !b?.third || ![b.a, b.b, b.third].includes(x)) return;
   if (S.did?.pinme && !S.did.pinme.refused) {
@@ -22,7 +24,7 @@ export function layOffers(S, x, id, b, business) {
     if (i >= 0) business.splice(i, 1);
     return;
   }
-  if (!S.did?.pair && S.did?.pinmeRefused !== x) business.push({ k: 'pinme', hot: 1 });
+  if (!S.did?.pair && !refusals(S).includes(x)) business.push({ k: 'pinme', hot: 1 });
 }
 
 export function askPinMe(S, x, id = PLAYER) {
@@ -32,12 +34,13 @@ export function askPinMe(S, x, id = PLAYER) {
   const promisedOther = S.promises.some(p => p.show === S.show && [p.by, p.to].includes(x) && [p.by, p.to].includes(other));
   const likesMuchMore = (S.like[x]?.[other] || 0) - (S.like[x]?.[id] || 0) >= 3;
   if (promisedOther || likesMuchMore) {
-    S.did.pinmeRefused = x;
+    S.did.pinmeRefused = [...refusals(S), x];
     return { yes: false };
   }
   const rat = smellsRat(S, x, id);
   const likesOther = (S.like[x]?.[other] || 0) > (S.like[x]?.[id] || 0);
-  S.did.pinme = { who: x, other, rat, likesOther };
+  const warned = likesOther && chance(ensureWork(S), WORK.lay.warn);
+  S.did.pinme = { who: x, other, rat, likesOther, warned };
   return { yes: true, rat };
 }
 
@@ -93,17 +96,25 @@ export function boardLaySum(S) {
   return laySum(S, trio[0], trio[2], trio[1]);
 }
 
+export function hearWarning(S, addBeat) {
+  const deal = S.did?.pinme;
+  if (deal?.warned && !S.match.log.some(e => e.k === 'layWarned'))
+    addBeat(S, 'layWarned', { about: deal.who, and: deal.other });
+}
+
 export function doLay(S, id, addBeat, endMatch) {
   const m = S.match, b = boutOf(S, id), work = ensureWork(S);
   const info = layOdds(S, m, id);
   const { target, other, asked, sentOut, pCover, bookedThis } = info;
-  const warned = asked && !sentOut && (S.did.pinme.warned ?? (!!S.did.pinme.likesOther && chance(work, WORK.lay.warn)));
+  if (asked) S.did.pinme.warned ??= !!S.did.pinme.likesOther && chance(work, WORK.lay.warn);
+  const warned = asked && S.did.pinme.warned;
   const pSave = sentOut ? WORK.lay.out : warned ? WORK.lay.warned : WORK.lay.save;
   m.layTried = true;
   addBeat(S, 'layDown', { about: target, and: other });
   addBeat(S, 'layLook', { about: target, and: other });
   if (!chance(work, pCover)) {
     addBeat(S, 'layRefuse', { about: target, and: other });
+    hearWarning(S, addBeat);
     grudge(S, other, id, 'lay');
     warm(S, other, id, -1);
     return;
@@ -111,13 +122,15 @@ export function doLay(S, id, addBeat, endMatch) {
   addBeat(S, 'layCover', { about: target, and: other });
   if (chance(work, pSave)) {
     addBeat(S, 'laySaved', { about: target, and: other });
-    addBeat(S, 'laySaw', { about: target, and: other, warned });
+    addBeat(S, 'laySaw', { about: target, and: other });
+    hearWarning(S, addBeat);
     grudge(S, other, id, 'lay');
     warm(S, other, id, -1);
     return;
   }
   const close = !sentOut;
   addBeat(S, 'layWon', { about: target, and: other, title: !!b.title });
+  if (close) addBeat(S, 'layNear', { about: target, and: other });
   m.meter += WORK.lay.noise;
   oweFavour(S, target, id, 'lay');
   grudge(S, other, id, 'lay');

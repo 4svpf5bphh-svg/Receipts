@@ -14,45 +14,12 @@ import { yearText } from '../story/copy.js';
 import { WORK } from '../rules/table.js';
 import { settleBout } from '../rules/result.js';
 import { order } from '../rules/year.js';
+import { endingText } from '../story/match.js';
+import { ensureWork } from '../rules/work.js';
+import { roll } from '../rules/dice.js';
 import { grudge, favour, receipt, log, promise } from '../rules/state.js';
 
-function setupTriple(seed = 7, { you = 6, matron = 5, chip = 3, champ = 'you', title = true, show = 23 } = {}) {
-  const S = newGame({ seed });
-  if (!S.people.matron) S.people.matron = { ...S.people.vic, nights: 0, hurt: {}, lasting: {}, used: {}, worked: {}, marks: {}, agenda: { k: 'belt' } };
-  if (!S.like.matron) {
-    S.like.matron = {};
-    for (const k of Object.keys(S.people)) { S.like.matron[k] = 0; S.like[k].matron = 0; }
-  }
-  S.show = show;
-  S.stage = 'back';
-  S.time = 3;
-  S.did = {};
-  S.champ = champ;
-  for (const p of Object.values(S.people)) p.nights = 0;
-  S.people.you.nights = you;
-  S.people.matron.nights = matron;
-  S.people.chip.nights = chip;
-  S.card = {
-    ref: 'norris', mine: 'triple',
-    bouts: [{ a: 'you', b: 'matron', third: 'chip', win: 'matron', lose: 'you', title, pos: 4 }]
-  };
-  S.plans = { you: 'job', matron: 'job', chip: 'job' };
-  S.like.chip.you = 1;
-  S.like.chip.matron = 0;
-  S.like.matron.you = -1;
-  return S;
-}
-
-function toThree(S) {
-  act(S, { do: 'bell' });
-  while (S.stage === 'match' && S.match.phase !== 'three' && S.match.phase !== 'over') {
-    if (S.match.phase === 'one') act(S, { do: 'round', k: 'work' });
-    else if (S.match.phase === 'rush') act(S, { do: 'round', k: 'save' });
-    else break;
-  }
-  if (S.match.phase === 'over') return false;
-  return S.match.phase === 'three';
-}
+import { setupTriple, toThree } from '../tools/work-night.js';
 
 test('ordinary title match offers give ("Pull him on top") when you win, never for Apollo contract', () => {
   const S = newGame({ seed: 11 });
@@ -237,4 +204,72 @@ test('sentOut reduces save odds to 10% and NPC champion can lie down with true r
   assert.equal(S2.match.res.winner, 'chip');
   assert.equal(S2.champ, 'chip');
   assert.ok(receipt(S2, 'you', 'matron'));
+});
+
+test('the booked and ordinary give buttons describe the actual Office and favour', () => {
+  for (const champ of ['you', 'vic']) for (const asked of [false, true]) {
+    const S = newGame({ seed: 11 });
+    const b = { a: 'you', b: 'vic', win: 'you', lose: 'vic', title: true, pos: 4 };
+    Object.assign(S, { stage: 'match', champ, card: { ...S.card, bouts: [b] },
+      match: { id: 'you', x: 'vic', booked: 'win', title: true, phase: 'cover', log: [], used: [], meter: 60 } });
+    if (asked) {
+      S.asks = { k: 'nephew' };
+      promise(S, 'you', 'vic', 'lie');
+    }
+    const before = S.people.you.office;
+    const [, label] = endingText(S, 'give');
+    assert.match(label, asked ? /Office up 2.*keep your word/ : /Office down 7.*owe you one/);
+    assert.match(label, champ === 'you' ? /take the belt/ : /keep the belt/);
+    act(S, { do: 'last', k: 'give' });
+    assert.equal(S.champ, 'vic');
+    assert.equal(S.people.you.office - before, asked ? 2 : -7);
+    assert.equal(!!favour(S, 'vic', 'you'), !asked);
+  }
+});
+
+test('a hidden warning only comes out after the try and never alters the visible chance', () => {
+  const shown = [];
+  for (const warned of [false, true]) {
+    const S = setupTriple(2);
+    S.like.chip.matron = 2;
+    let rng = 1;
+    while ((roll({ rng }) < WORK.lay.warn) !== warned) rng++;
+    ensureWork(S).rng = rng;
+    act(S, { do: 'talk', who: 'chip', k: 'pinme' });
+    assert.equal(S.did.pinme.warned, warned);
+    assert.ok(!Object.hasOwn(S.said, 'warned'));
+    assert.ok(toThree(S));
+    shown.push(layLabel(S, options(S).find(o => o.k === 'lay')));
+    assert.ok(!S.match.log.some(e => e.k === 'layWarned'));
+    act(S, { do: 'round', k: 'lay' });
+    assert.equal(S.match.log.filter(e => e.k === 'layWarned').length, Number(warned));
+  }
+  assert.deepEqual(shown[0], shown[1]);
+});
+
+test('a booked lay-down has no Office penalty, for the belt or the Halloway place', () => {
+  for (const title of [true, false]) {
+    const S = setupTriple(2, { title });
+    S.card.bouts[0].win = 'chip';
+    assert.ok(toThree(S));
+    const o = options(S).find(q => q.k === 'lay');
+    const [, stakes] = layLabel(S, o);
+    assert.equal(o.bookedThis, true);
+    assert.match(stakes, /as booked/);
+    assert.doesNotMatch(stakes, /Office down/);
+    let rng = 1;
+    while (true) {
+      const draw = { rng };
+      if (roll(draw) < o.pCover && roll(draw) >= o.pSaveVisible) break;
+      rng++;
+    }
+    ensureWork(S).rng = rng;
+    const before = S.people.you.office;
+    act(S, { do: 'round', k: 'lay' });
+    assert.equal(S.match.res.how, 'pin');
+    assert.equal(S.match.res.laid, 'chip');
+    assert.equal(S.people.you.office - before, S.match.res.stars >= 3.5 ? 5 : 3);
+    assert.equal(title ? S.champ : S.finalist, 'chip');
+    if (!title) assert.equal(S.champ, 'you');
+  }
 });

@@ -128,8 +128,17 @@ In the middle of the match, the other one does something of their own. There are
 
 After that, there's something in front of you: they're outside, or caught in the ropes, or you're flat on your back. One of your three moves is only there because of it. There are 14, and which one you get depends on how the middle went.
 
+## Working the match
+
+- In an ordinary match you can agree a plan behind the curtain. Take their plan, ask for yours or call it in the ring. An agreement picks your first move from what you know. If they turn yours down, you choose in the ring. A clean promise made earlier goes straight into the match. Special matches, enforcers and the last match with Apollo have their own rules.
+- Halfway through, each of you keeps the plan or takes a liberty without knowing what the other chose. Their face shows how they feel about you. The words below it tell you what they’ve done before and what’s between you.
+- Both keep it and you like each other more. Taking care lowers the risk and saves some Body. A big fall makes more noise and takes more out of you. Going long gains Noise and Office and adds Burnout. If somebody’s hurt you can work round the injury for the crowd. Work to make the booked loser look strong and they can keep their Over even if they lose.
+- One liberty earns the other wrestler a receipt and gives the one who took it an edge if the finish turns real. A liberty you take on your own costs Word and can go to court. If you both take one, you both lose Body and the hall goes quiet. The booker only cares how the match finishes.
+
 ## The count
 Every pin is counted: one, two, and then you wait. The words and the result come after it, and what you’re shown up to two is the same whether they stay down or not. Go against the booker, and you’ve got to win it properly. Either you don’t get your shoulder up in time, and that’s that, or you do, and it’s a real fight. Then somebody gets covered, and it might be you. In three title matches out of five, whoever’s covered first gets out at two. The button gives your chance in a fight. In a tag match a partner can still break up the pin. Tap to hurry the referee up.
+
+If you’ve got somebody beaten in an ordinary match, you can pull them on top for the belt or for the match. It goes down as giving the finish away. The booker usually docks seven Office. They owe you one if you hadn’t already promised it.
 
 ## The battle royal
 On the first night of spring, after the matches, everybody but the champion is in the ring at once. The last one left gets the champion at the next show, ahead of everybody else in the line.
@@ -179,6 +188,12 @@ The booker announces Halloway after Port Calder. The place at midnight goes to t
 **The triple threat.** All three start. One fall. No disqualification or count out. Whoever gets the first pin wins. Anybody can take the fall. The third can get a hand on a leg at two. The poster says who’s meant to pin whom. What the other two think of each other and of you affects whether they’ll work together. Talk Business with either one before the bell. They can break their word.
 
 If the champion’s in it, the two nearest challengers still in the race get first call, subject to fitness and a promised shot. The belt goes to the winner. A champion who loses it without being pinned has a claim to a return match. Otherwise the winner goes straight into the main event against the champion at Halloway. Everybody gets 24 Body back in the month between the two dates.
+
+At Kettle Point, **Pin me tonight** under Talk Business takes the place of working together once you agree. They might refuse, or agree without believing you if there’s bad blood. They can warn the other wrestler. You find out afterwards.
+
+When all three are up, you can lie down whether or not you asked first. The button shows the chance of both getting covered and making it to three. If it fails, there’s a receipt and the match carries on. You get one try. If it works, the other wrestler gets the belt or the shot, owes you one, and the hall goes quiet. The wrestler you did out of it gets a receipt either way. A finish against the booking costs seven Office and counts against an aim about doing as you’re told. It doesn’t cost you the automatic place at Halloway. There’s an even chance of court on a successful try.
+
+The Board and the ring say when giving one wrestler the belt leaves a rival needing Halloway or unable to catch the leader. If a rival ties at midnight and has the belt, they win. A champion who wants to stop you can lie down for the other wrestler. You get one chance to break it up. The year and its copied account remember a successful finish you gave away at Kettle Point.
 
 ## The last night of each tour
 These rules are for the main event. Nobody can be disqualified in the first three.
