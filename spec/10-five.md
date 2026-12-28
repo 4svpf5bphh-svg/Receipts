@@ -77,7 +77,7 @@ Claude reads the result afterwards and doesn't repair it. So it isn't finished u
 3. **Nothing else moved.** With the new numbers set back to the old rules (no help from partners, no match for the last shot, Burnout at 65), it replays 200 old years, choice for choice. Every one ends the same.
 4. **How hard it is.** 1,200 years each, before and after, on starts that you haven't used for tuning: going for the belt alone, going for it with a loyal partner, casual, and doing nothing. Before, it's about 56%, 60%, 21% and under 5%. None of them moves by more than 4 points. If one does, adjust the numbers in this job and nothing else, and say what you changed.
 5. **How often.** Help from a partner, by kind. The match for the last shot, and who's in it. Title matches by show in July. Nights frayed and careless. Betrayals by a partner, before and after, which should be the same within luck.
-6. **Repeats.** Read every page of 200 years. None of the new lines comes up twice in a year. He's complained about that three times.
+6. **Repeats.** Read every page of 200 years. None of the new lines of story comes up twice in a year. Buttons, numbers and explanations of a rule can. He's complained about that three times.
 7. **Fit to publish.** `art/sounds/list.json` is still `[]`. No sound or picture has been added. No keys, email addresses or real names. No code file is over 300 lines, apart from the ones that already were.
 8. **What to update.** A list of every file that the page uses and that's different from the old commit, one to a line.
 
