@@ -120,7 +120,7 @@ A woman who works the motels on the route. She’s a person with a plan. She isn
    - *Give her the money for it.* $25. The same as winning.
    - *Stay out of it.* She does it on her own. If it was yours, she burns it, and you owe her nothing. She remembers.
 3. **Autumn.** What happened to her depends on you.
-   - If you helped her, even once: she’s got the diner at Dry Fork. Breakfast. Body up 8, Burnout down 10, and she tells you one true thing that she’s heard, through `learn()`. If you gave her the $25, you get it back.
+   - If you helped her, even once: she’s got the diner on the Halloway road. Breakfast. Body up 8, Burnout down 10, and she tells you one true thing that she’s heard, through `learn()`. If you gave her the $25, you get it back.
    - If you told her to try the desk: she tells the Courier exactly that, with your name in it. It’s true. Over down 4, Word down 2.
    - If you never met her, there’s nothing.
    - This one has one button. It doesn’t count towards how many pages you get.
@@ -152,12 +152,12 @@ Every year, on the night of show 20, in the yard, whoever you are. The booker’
 - El Presidente is never in anything with drugs, sex or a gun, and never takes the mask off.
 - Drugs are written straight. No amounts, no prices, nothing on how. “Cocaine” is said once in winter, and after that everybody knows.
 - What sex the player is never comes up.
-- No real names, and nothing that points at a real night. No pictures: the owner makes them. Until they’re there, use the ones named in the words file. These names are kept for the new ones, so that each can be dropped in later: places `party`, `cells`, `carcrowd`, `coach` and `connies`, and the face `connie`.
+- No real names, and nothing that points at a real night. The owner’s made the pictures, and they’re in `art/` and listed in `screens/art.js`: places `party`, `carcrowd`, `coach` and `connies`, and one face for Connie, `connie`. The words file says which goes where. Don’t make any others.
 - Not agreeing how to work the match, not mates, not a second year.
 
 ## Checks
 You run these and fix what fails, before you say that it’s finished.
-1. `node tools/check.js fdd7bf8`. All of it. The replay turns `WILD.on` off as well as the others, and has to match every choice.
+1. `node tools/check.js 8c3be05`. All of it. That’s `fdd7bf8` with the new pictures in, and no change to the rules. Against `fdd7bf8` itself, the check stops at the pictures. The replay turns `WILD.on` off as well as the others, and has to match every choice.
 2. Two new players in `tools/bots.js`: **wild** (goes for the belt, the bar every other night, joins in every time) and **clean** (goes for the belt, never the bar, always the safe way out. It lets Connie in: staying clean isn’t the same as being unkind).
 3. 1,200 years of each, before and after. The climber, the loyal climber and casual win within 4 points of now. **Wild and clean are within 5 points of each other.** If wild wins by more, make the mornings worse. If clean does, make them better. Don’t touch the odds in the ring.
 4. A table of how often each page turns up, for clean, casual, climber and wild, and shows missed because of it. Every page turns up for somebody in at least 5% of years. No year has two guns, or two rooms in a tour.

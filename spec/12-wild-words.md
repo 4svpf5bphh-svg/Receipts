@@ -5,13 +5,13 @@ These go with `spec/11-wild.md`. Use them as they are, unless one turns out not 
 Speech in the game goes in “these”, so where it’s in ‘these’ here, change it. The small line under each button gives the cost, from the rules. Where there’s a line here as well, the cost comes after it.
 
 ## The room
-**Winter. Silk.** `corridor`
+**Winter. Silk.** `party`
 > There’s a towel along the bottom of the last door, on the inside. Silk opens it before you knock. The mirror’s off the wall and on the bed. It’s cocaine. Somebody’s girlfriend has a camera. “Shut the door,” says Silk. “You’re letting the heating out.”
 - *Go in.* “For an hour you’re the best company in {town}, and so’s everybody else. Then it’s ten past five. You can hear the man next door shaving.” {town} is tonight’s.
 - *One drink, and go.* “You have one, standing up. Nobody asks you to stay twice. It was warm in there.”
 - *Shut the door.* “‘Suit yourself,’ says Silk, through it. You lie there and listen to people having a nice time.”
 
-**Spring. Dutch.** `corridor`
+**Spring. Dutch.** `party`
 > Dutch has filled the bath with ice and put the beer in it. The room’s full, and nobody’s slept since Tuesday. The mirror’s gone round twice. A man that nobody knows is taking pictures. “Nobody’s making you,” says Dutch. He’s holding the door quite wide.
 - *Go in.* “It’s as good as the last time, for not as long. In the morning you’ve got somebody else’s shirt on, and your heart’s going.”
 - *One drink, and go.* “Dutch hands you a wet bottle. You tell one story, and get out while they’re laughing.”
@@ -48,7 +48,7 @@ If Colt’s in it, use his name. The eggs stay.
 - *Let {X} have a word.* **A tough one:** “{X} walks over, and says something quietly. The man looks at the handle as if somebody else had put it there. Then he goes home.” **Anybody else:** “{X} gets as far as ‘Now then.’ You both get him off in the end. {X} holds a handkerchief to it, all the way to the motel.”
 - *Go back in and wait.* “You sit on a crate till he gives up. The lads taking the ring down say goodnight to you, one at a time. They’re all very polite.”
 
-**The crowd round the car.** `carnight`
+**The crowd round the car.** `carcrowd`
 > There are sixty of them round your car, and it’s rocking. They paid to see you lose, and they’d like it in person. A policeman’s watching with his arms folded. He’s enjoying it. “I could have a word,” he says, and looks at your coat pocket.
 - *$20 to the policeman.* “He says ‘Home, please,’ once, in an ordinary voice. They all go home. You could have had that for nothing, if they’d liked you.”
 - *Drive.* **Good:** “They hold on till second gear. The last one off is a woman of about seventy. She’s still shouting in the mirror.” **Bad:** “Half a brick comes in through the back window, and sits next to you like a passenger.”
@@ -91,7 +91,7 @@ The charge, `laughed`: “letting it go”. “A man in a bar said that it was f
 
 If Dutch isn’t there, it’s the bed of somebody who is.
 
-**The call from the cells.** `phonebox`
+**The call from the cells.** `phonebox`, and `police` for what happens if you drive over
 > It’s ten to four. “It’s me,” says {X}. {He}’s ringing from the station at {town}. There was a man, and a car, and it’s the man’s car. They want forty dollars, or they’ll keep {him} for the judge. The judge isn’t in a hurry.
 - *Drive over and pay.* “{He} comes out with no laces in. {He} doesn’t say a word till the bridge. ‘I’ll remember that,’ {he} says. {He} looks as though {he} will.”
 - *Ring the booker.* “The booker says one word, and puts the phone down. {X} is out by six. The booker drove {him} himself, and talked all the way.”
@@ -104,6 +104,8 @@ If Dutch isn’t there, it’s the bed of somebody who is.
 - *Go back to sleep.* “He stays, and he tells everybody that he was inspecting it. He knows that it was you who was asked.”
 
 ## Connie
+Her face, `connie`, is on her first two pages and in the diner. It’s the only look she’s got. The new pictures are bright halfway down, so put the usual shading behind the words on `party` and `connies`.
+
 **The ice machine.** `corridor`
 > There’s a woman sitting on the ice machine with her shoes in her hand. Further down, a man’s trying the doors, one at a time. “Can I stand in yours for ten minutes?” she says. “I’m Connie. I’m not working. I was, and I’ve stopped, and he hasn’t.”
 - *Let her in.* “She stands with her back to the door until he’s gone. She does nine clues of your crossword, in pen. ‘Eleven down’s wrong,’ she says. ‘Thank you.’” **If there’s a photograph, add:** “There’s a flash in the corridor when she goes.”
@@ -120,7 +122,7 @@ If it isn’t you on there: “So’s half the card. You aren’t. {X} is.”
 
 After a good one, yours: “She burns it in the sink, a foot at a time. You’re on about four inches of it.” Somebody else’s: “She cuts out a strip, and gives it to you. ‘That’s {X},’ she says. ‘I don’t want it in the house.’”
 
-**Autumn, if you helped her.** `diner`
+**Autumn, if you helped her.** `connies`
 > It’s Connie’s now, the diner on the Halloway road. She’s bought it. It took her nine years. There’s a crossword on the counter, in pen. “Sit down,” she says. “You look terrible. It’s on the house, and don’t tell the others.” While you eat, she tells you what she heard at the next table.
 
 **Autumn, if you didn’t.** `town`
@@ -142,7 +144,7 @@ After a good one, yours: “She burns it in the sink, a foot at a time. You’re
 - *Talk to him.* **Good:** “You ask him his name. He tells you. You tell him yours, and he says that he knows, he’s got the poster. He puts it down on the desk, and starts to cry.” **Bad:** “You ask him his name. He says to shut up. He takes the box, and holds his hand out for your envelope. You can’t feel your legs until you’re back at the car.”
 
 ## The coach
-`carnight`
+`coach`
 > The booker’s hired a coach to take everybody for a steak and back. There’s a bar on it. It was meant to be a treat. That was four hours ago. Somebody’s singing, somebody’s crying, and the driver’s stopped looking in the mirror. Colt’s asleep by the window. Silk’s got Mrs Lamb’s scissors.
 - *Sit at the front with the booker.* “He talks about drains, all the way back. You look straight ahead. You can hear it, behind you: it sounds like somebody cutting a rope. When the lights go on, Colt puts his hand up to his head.”
 - *Go to the back.* “‘Hold the torch,’ says Silk. You hold the torch. It’s very funny. Then the lights go on, and Colt puts his hand up to his head, and it’s the least funny thing that you’ve ever seen.”

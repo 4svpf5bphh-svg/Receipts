@@ -1,7 +1,7 @@
 # Handover
 
 ## Where it is
-**Next job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from the latest `claude/project-thread-zoc9u0`. Check it against `fdd7bf8`.
+**Next job: `spec/11-wild.md`, the wild side of 1984,** with its words in `spec/12-wild-words.md`. Branch `codex/wild`, from the latest `claude/project-thread-zoc9u0`. Check it against `8c3be05`, which is `fdd7bf8` with the owner’s new pictures in.
 - **Finished** — `codex/favours` (`spec/10-five.md`) is reviewed, passed and joined into `claude/project-thread-zoc9u0` at `fdd7bf8`. It’s in the game that people play, updated on 28 December. Everything is in pull request 5, and nothing is merged into `main`.
 - **Half done** — Nothing.
 - **Not started, and next** — `spec/11-wild.md`, starting with the three small faults in its section 0.
