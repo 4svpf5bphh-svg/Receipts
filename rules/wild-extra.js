@@ -2,7 +2,8 @@
 import { chance } from './dice.js';
 import { npcs, partner, tourOf, WILD } from './table.js';
 import { accuse, both, change, grudge, log, owe, oweFavour, receipt } from './state.js';
-import { handle } from './dirt.js';
+import { evidence, handle } from './dirt.js';
+import { learn } from './stir.js';
 import { applyFx, brawlOdds } from './wild-pages.js';
 
 const rankOf = (S, x) => {
@@ -10,6 +11,22 @@ const rankOf = (S, x) => {
   const i = S.line.findIndex(l => l.id === x);
   return i < 0 ? 99 : i;
 };
+
+function pickTip(S, id) {
+  const fit = (x) => x && x !== id && x !== 'apollo' && S.people[x] && !S.people[x].out;
+  for (const x of npcs(S)) {
+    if (!fit(x)) continue;
+    const a = S.people[x].agenda;
+    if (['stop', 'receipt'].includes(a?.k) && fit(a.who) && a.who !== x) {
+      return { k: 'agenda', who: x, agenda: a, other: a.who, kind: a.k };
+    }
+  }
+  const dig = S.log.findLast(e => e.k === 'buried' && S.show - e.show <= 3 && fit(e.by) && fit(e.who) && e.by !== e.who);
+  if (dig) return { k: 'dig', who: dig.by, on: dig.who, other: dig.who, kind: 'dig' };
+  const rec = S.receipts.find(r => fit(r.by) && fit(r.on) && r.by !== r.on);
+  if (rec) return { k: 'agenda', who: rec.by, agenda: { k: 'receipt', who: rec.on }, other: rec.on, kind: 'receipt' };
+  return null;
+}
 
 export const EXTRA_PAGES = {
   fake: {
@@ -160,6 +177,103 @@ export const EXTRA_PAGES = {
       const r = receipt(S, w.who, id);
       if (r) r.weight = WILD.cells.weight;
       return { champ };
+    }
+  },
+  connie1: {
+    when: 'late', where: ['motel', 'bar'],
+    setup(S) {
+      if (tourOf(S.show) > 2) return null;
+      return { weight: 1.5 };
+    },
+    choices(S, w, id) {
+      const C = WILD.connie;
+      return [
+        { k: 'in', climber: true, cost: { word: C.in.word }, photoOdds: C.in.photo },
+        { k: 'man', wild: true, odds: brawlOdds(S, id), win: C.man.win, lose: C.man.lose },
+        { k: 'desk', safe: true }
+      ];
+    },
+    resolve(S, w, c, id) {
+      if (c.k === 'in') {
+        applyFx(S, id, c.cost);
+        const photo = chance(S.wild, c.photoOdds);
+        if (photo) log(S, { k: 'photo', who: id });
+        S.wild.connie = 'helped';
+        S.wild.connieAt = S.show;
+        return { photo };
+      }
+      if (c.k === 'man') {
+        const lucky = chance(S.wild, c.odds);
+        applyFx(S, id, lucky ? c.win : c.lose);
+        S.wild.connie = 'helped';
+        S.wild.connieAt = S.show;
+        return { lucky };
+      }
+      S.wild.connie = 'refused';
+      S.wild.connieAt = S.show;
+      return {};
+    }
+  },
+  connie2: {
+    when: 'late', where: ['bar', 'motel', 'car'],
+    setup(S, id) {
+      if (S.wild?.connie !== 'helped' || S.show < (S.wild.connieAt || 0) + WILD.connie.gap) return null;
+      const tour = tourOf(S.show);
+      if (tour !== 2 && tour !== 3) return null;
+      const photos = evidence(S).filter(e => e.k === 'photo' && e.who !== 'apollo' && e.who !== 'presidente');
+      const mine = photos.some(e => e.who === id);
+      const who = mine ? id : photos.map(e => e.who).sort((a, b) => rankOf(S, a) - rankOf(S, b))[0];
+      return who ? { who, mine, weight: 2.2 } : null;
+    },
+    choices(S, w, id) {
+      const C = WILD.connie;
+      const loseCash = Math.min(S.people[id].cash, -C.talk.lose.cash);
+      const lose = { over: C.talk.lose.over, ...(loseCash ? { cash: -loseCash } : {}) };
+      return [
+        { k: 'talk', wild: true, climber: true, odds: C.talk.odds, lose, mine: w.mine },
+        { k: 'pay', need: C.pay, cost: { cash: -C.pay }, mine: w.mine },
+        { k: 'out', safe: true, mine: w.mine }
+      ];
+    },
+    resolve(S, w, c, id) {
+      const takeFilm = () => {
+        log(S, { k: 'sold', who: id, what: 'photo', subject: w.who, burned: true });
+        if (!w.mine) handle(S, id, { k: 'photo', who: w.who });
+      };
+      if (c.k === 'talk') {
+        const lucky = chance(S.wild, c.odds);
+        if (lucky) takeFilm();
+        else applyFx(S, id, c.lose);
+        return { lucky };
+      }
+      if (c.k === 'pay') {
+        applyFx(S, id, c.cost);
+        S.wild.connieLoan = true;
+        takeFilm();
+        return {};
+      }
+      if (w.mine) log(S, { k: 'sold', who: id, what: 'photo', subject: id, burned: true });
+      return {};
+    }
+  },
+  connie3: {
+    when: 'yard', counts: false,
+    forced: (S) => S.show >= 19 && S.show !== 20 && !!S.wild?.connie,
+    setup(S, id) {
+      const helped = S.wild?.connie === 'helped';
+      if (!helped) return { helped: false };
+      const tip = pickTip(S, id);
+      return { helped: true, loan: !!S.wild.connieLoan, ...(tip ? { tip, who: tip.who, other: tip.other } : {}) };
+    },
+    choices(S, w) {
+      const C = WILD.connie;
+      const cost = w.helped ? { ...C.helped, ...(w.loan ? { cash: C.pay } : {}) } : { ...C.refused };
+      return [{ k: 'ok', safe: true, wild: true, climber: true, instant: true, cost }];
+    },
+    resolve(S, w, c, id) {
+      applyFx(S, id, c.cost);
+      if (w.helped && w.tip) learn(S, id, w.tip, 'connie', true);
+      return {};
     }
   }
 };

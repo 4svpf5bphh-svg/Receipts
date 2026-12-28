@@ -10,6 +10,7 @@ export const season = (n) => { tour = n; };
 // The player's own face, once they've picked one. go() keeps this right. Without one, they're a plain square with You on it.
 export const wear = (k) => { own = isFace(k) ? k : ''; };
 export const ownArt = (k) => `art/faces/${k}.jpg`;
+export const hasFace = (id) => LOOKS.includes(id);
 export const faceArt = (id, look) => {
   if (id === 'you') return own && ownArt(own);
   if (id === 'pills') return 'art/stand-ins/shadow.svg';

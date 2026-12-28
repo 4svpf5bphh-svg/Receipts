@@ -135,3 +135,60 @@ test('section 4: cells handles regular wrestler, champion fetch, and El Presiden
   act(P, { do: 'wild', k: 'pay' });
   assert.match(wildOutcomeText(P, P.night.wild)[0], /El Presidente/);
 });
+
+test('section 5: Connie arc (ice machine, film burn/photo, autumn diner/Courier and loan repayment)', () => {
+  const S = newGame({ seed: 61, side: 'face' });
+  S.show = 3;
+  atWild(S, 'connie1', {});
+  const w0 = S.people.you.word;
+  act(S, { do: 'wild', k: 'in' });
+  assert.equal(S.wild.connie, 'helped');
+  assert.equal(S.wild.connieAt, 3);
+  assert.equal(S.people.you.word, w0 + 2);
+
+  // connie2 requires >= 4 shows gap and an unsold photo
+  S.show = 6;
+  S.log.push({ show: 4, k: 'photo', who: 'you' });
+  assert.equal(ALL_PAGES.connie2.setup(S, 'you'), null);
+  S.show = 8;
+  const ctx = ALL_PAGES.connie2.setup(S, 'you');
+  assert.equal(ctx.mine, true);
+  S.people.you.cash = 40;
+  atWild(S, 'connie2', ctx);
+  act(S, { do: 'wild', k: 'pay' });
+  assert.equal(S.people.you.cash, 15);
+  assert.equal(S.wild.connieLoan, true);
+  assert.equal(ALL_PAGES.connie2.setup(S, 'you'), null, 'burnt photo is no longer unsold');
+
+  // Autumn diner pays back $25, restores Body/Burnout, teaches one true thing via learn()
+  S.show = 19;
+  S.people.you.body = 60;
+  S.people.you.burn = 40;
+  const c3 = ALL_PAGES.connie3.setup(S, 'you');
+  assert.equal(c3.helped, true);
+  assert.equal(c3.loan, true);
+  atWild(S, 'connie3', c3);
+  assert.equal(wildChoices(S).length, 1);
+  assert.match(wildView(S, S.night.wild).lines.join(' '), /envelope under the plate/);
+  act(S, { do: 'wild', k: 'ok' });
+  assert.equal(S.stage, 'night');
+  assert.equal(S.people.you.body, 68);
+  assert.equal(S.people.you.burn, 30);
+  assert.equal(S.people.you.cash, 40);
+  if (c3.tip) assert.ok(S.known.some(q => q.from === 'connie' && q.fact === true));
+
+  // Refused path: Courier piece in autumn
+  const R = newGame({ seed: 62, side: 'face' });
+  R.show = 4;
+  atWild(R, 'connie1', {});
+  act(R, { do: 'wild', k: 'desk' });
+  assert.equal(R.wild.connie, 'refused');
+  R.show = 19;
+  const o0 = R.people.you.over, wd0 = R.people.you.word;
+  atWild(R, 'connie3', ALL_PAGES.connie3.setup(R, 'you'));
+  assert.match(wildView(R, R.night.wild).lines[0], /Courier/);
+  act(R, { do: 'wild', k: 'ok' });
+  assert.equal(R.people.you.over, o0 - 4);
+  assert.equal(R.people.you.word, wd0 - 2);
+});
+

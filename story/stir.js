@@ -24,7 +24,7 @@ const LIE = {
 };
 const ODDS = { yes: '{X} would believe it', maybe: '{X} might believe it', doubt: 'You’d have to be lucky', no: '{X} wouldn’t believe it from you' };
 export function tellLabel(S, x, o) {
-  const k = o.known, from = k?.paper ? 'Mrs Lamb’s page. You’ve seen it in writing.' : k && (k.from === k.by ? '{X} would want to know. {T} asked you to help' : `${ODDS[o.odds]}. ${k.from === 'silk' ? 'Silk said it. It might be true' : 'You had it from ' + obj(k.from)}`);
+  const k = o.known, from = k?.paper ? 'Mrs Lamb’s page. You’ve seen it in writing.' : k && (k.from === k.by ? '{X} would want to know. {T} asked you to help' : `${ODDS[o.odds]}. ${k.from === 'silk' ? 'Silk said it. It might be true' : k.from === 'connie' ? 'You had it from Connie' : 'You had it from ' + obj(k.from)}`);
   return (o.k === 'truth' ? [TRUE[k.k], from] : [turn(LIE[o.y], S.show + x.length), 'It isn’t true. ' + ODDS[o.odds]]).map((t) => f(t, x, o.y));
 }
 // What they're like, and who's listening. You're told both before you open your mouth.

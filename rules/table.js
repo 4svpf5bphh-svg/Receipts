@@ -253,5 +253,14 @@ export const WILD = {
   hotel: { who: ['dutch', 'silk', 'colt', 'chip'], pay: 60, word: 6, tell: { office: 2, word: -5 }, win: { body: -5, over: -2 } },
   door: { who: ['vic', 'silk', 'colt', 'birdie', 'dutch', 'chip', 'matron'], shut: 0.6, film: 15 },
   snake: { leave: { body: -2 }, odds: 0.7, win: { word: 4, burn: -8 }, lose: { burn: 6 }, desk: { burn: 2 } },
-  cells: { pay: 40, booker: { office: 3, them: -10 }, champ: { body: -15, office: -8 }, weight: 50 }
+  cells: { pay: 40, booker: { office: 3, them: -10 }, champ: { body: -15, office: -8 }, weight: 50 },
+  connie: {
+    in: { word: 2, photo: 0.35 },
+    man: { win: { word: 5 }, lose: { body: -8 } },
+    gap: 4,
+    talk: { odds: 0.65, lose: { over: -3, cash: -15 } },
+    pay: 25,
+    helped: { body: 8, burn: -10 },
+    refused: { over: -4, word: -2 }
+  }
 };
