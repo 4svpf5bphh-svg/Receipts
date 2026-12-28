@@ -73,7 +73,7 @@ export const NIGHT_PAGES = {
       }
       if (c.k === 'tough') return ['Ask {X} to show him', 'You owe {X} one.'];
       const pay = c.cost?.cash ? `$${-c.cost.cash}. ` : '';
-      return ['Buy him a drink', `${pay}${Math.round(c.courtOdds * 100)}% that one of the boys sees, and you’re up in court.`];
+      return ['Buy him a drink', `${pay}${Math.round(c.courtOdds * 100)}% that one of the boys sees and brings a charge.`];
     },
     outcome(S, w) {
       if (w.answer === 'hold') {

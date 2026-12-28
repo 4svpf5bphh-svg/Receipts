@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, newGame } from '../rules/flow.js';
+import { roll } from '../rules/dice.js';
 import { mend } from '../rules/mend.js';
 import { WILD } from '../rules/table.js';
 import { ALL_PAGES, ensureWild, wildChoices } from '../rules/wild.js';
@@ -105,6 +106,44 @@ test('check 8: button cost, odds and miss-show text match real effects on every 
               assert.equal(Q.people.you[stat], exp, `${k}.${c.k} real ${stat} matches button`);
             }
           }
+        }
+      }
+    }
+  }
+});
+
+test('check 8: both rolls and the button agree after score limits', () => {
+  const labels = { over: 'Over', office: 'Office', word: 'Word', body: 'Body', burn: 'Burnout' };
+  for (const k of Object.keys(ALL_PAGES)) for (const champ of [false, true]) {
+    const S = makeWildState(k, { champ, cash: 100, show: k === 'coach' ? 20 : 14 });
+    if (k === 'cells' && champ) S.champ = S.night.wild.who;
+    Object.assign(S.people.you, { over: 80, office: 80, word: 80, body: 95, burn: 97 });
+    for (const c of wildChoices(S).filter(o => !o.off)) {
+      for (const lucky of c.odds === undefined ? [null] : [true, false]) {
+        const Q = structuredClone(S);
+        if (lucky !== null) {
+          let rng = 1;
+          while ((roll({ rng }) < c.odds) !== lucky) rng++;
+          Q.wild.rng = rng;
+        }
+        const [, sub] = wildChoiceText(Q, Q.night.wild, c);
+        act(Q, { do: 'wild', k: c.k });
+        if (lucky !== null) assert.equal(Q.night.wild.lucky, lucky);
+        const fx = { ...c.cost, ...(lucky === null ? {} : lucky ? c.win : c.lose) };
+        const text = lucky === null ? sub : lucky ? sub.split('Lose:')[0] : sub.split('Lose:').at(-1);
+        for (const [stat, label] of Object.entries(labels)) {
+          if (!fx[stat]) continue;
+          const before = S.people.you[stat];
+          const factor = before > 50 && fx[stat] > 0 && ['over', 'office', 'word'].includes(stat)
+            ? Math.max(0, 1 - (before - 50) / 42) : 1;
+          const expected = Math.max(0, Math.min(100, before + Math.round(fx[stat] * factor))) - before;
+          assert.equal(Q.people.you[stat] - before, expected, `${k}.${c.k} ${stat}`);
+          if (expected) assert.ok(text.includes(`${label} ${expected > 0 ? 'up' : 'down'} ${Math.abs(expected)}`), `${k}.${c.k} ${stat}: ${text}`);
+        }
+        if (fx.cash) {
+          const paid = Q.people.you.cash - S.people.you.cash;
+          assert.equal(paid, fx.cash);
+          assert.ok(text.includes(`$${Math.abs(paid)}`), `${k}.${c.k} cash: ${text}`);
         }
       }
     }

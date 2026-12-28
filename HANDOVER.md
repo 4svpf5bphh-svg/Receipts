@@ -1,16 +1,42 @@
 # Handover
 
-## Wild side progress
+## Wild side report for `codex/wild`
 
-Branch `codex/wild`. Sections 0–8 of `spec/11-wild.md` were built before this finish pass.
-- **Finished** — Part 1. Merged the pictures, wired Connie’s portrait and the phonebox and station scenes, and shaded the text on the party and diner pictures.
-- **Finished** — Part 2. Sleep forecasts include the queued room Burnout and leave the queue intact. Bonnet eligibility now requires a receipt at least two shows old and a relationship of −1 or less. On starts 97001–97300, bonnet appeared in 28 casual, 8 wild and 5 clean years. Either gun appeared in 110, 88 and 86 years, respectively.
-- **Finished** — Part 3 tuning. The wild bot still goes to the bar every other night and joins every room. It pays a hotel bill if it can spare the money, lets Connie in, and takes the safer way out at the bonnet and the crowd when available. The first two rooms cost less Body and morning Burnout, and a win outside the ring pays more.
-- **Balance shortfall** — 300 loyal years each, starts 97001–97300. Wins: clean 190/300 (63.3%), climber 177 (59.0%), casual 67 (22.3%), wild 156 (52.0%). Counted night pages/year: 4.89, 5.07, 4.98, 7.89. With the Connie follow-up included: 5.22, 5.47, 5.30, 8.50. The wild win gap is 11.3 points. Raising the page rate further gave the wild bot more third and fourth rooms and lower wins.
-- **Finished** — Part 4. `node tools/pages.js wild` covers 320 states at each phone size, plus bottom captures on scrolling pages. Inspected 340 screenshots at 390×844 and 415 at 375×667. The first runs covered 302 and 318 states, and the separate reruns verified the added court, glass, roadblock and missed-show fixtures.
-- **Half done** — Nothing.
-- **Not started** — Part 5 of `spec/13-wild-finish.md`.
-- **Next** — Update the rules, check against `8c3be05` and `fdd7bf8`, and put the report here. The repeat check passed on 111,165 states. The 1,200-year runs found 62.08% clean and 53.50% wild wins, with 4.88 and 8.02 counted pages a year.
+- **Finished** — Parts 1–4. The rules and choice-cost fixes for Part 5 are in place. Reviewed 320 states per phone size across 755 screenshots and rechecked 64 captures after the final copy edits.
+- **Half done** — Part 5 verification. **Not started** — None. **Next** — Finish the full check and old-rules samples, then record the results here.
+- **Checks** — 271 tests and the 390×844 phone run passed. `fdd7bf8` passed with 818 saves, including nights that had seen `real` and `punch`. Earlier repeats passed on 111,165 states. The remainder of `node tools/check.js 8c3be05` is in progress.
+- **Shortfall** — Wild trails clean by 8.58 points against a five-point target. More nights produced more third and fourth rooms and reduced wins on the tuning sample. The photograph call is a line on an existing page and peaked at 3.67% of years. Either gun appeared in 33.67% of the 4,800 years. No two guns in a year or two rooms in a tour. Misses include wrestlers in the cells or hospital.
+
+| Loyal player, 1,200 years each from 97001 | Wins, old rules / before tuning / final | Counted pages, before / final |
+|---|---|---|
+| Clean | 63.42% / 62.50% / 62.08% | 4.59 / 4.88 |
+| Climber | 62.83% / 61.00% / 60.25% | 4.76 / 5.11 |
+| Casual | 22.50% / 22.17% / 23.08% | 4.61 / 5.01 |
+| Wild | pending / 49.92% / 53.50% | 6.81 / 8.02 |
+
+| Page, years out of 1,200 | Clean | Casual | Climber | Wild | Shows missed (same order) |
+|---|---:|---:|---:|---:|---|
+| Winter room | 161 | 181 | 185 | 288 | — |
+| Spring room | 204 | 200 | 216 | 392 | — |
+| Summer room | 224 | 258 | 233 | 865 | 0 / 0 / 0 / 5 |
+| Autumn room | 263 | 225 | 242 | 732 | 161 / 43 / 0 / 31 |
+| Man by the car | 569 | 560 | 555 | 529 | — |
+| Crowd round the car | 484 | 499 | 483 | 438 | — |
+| Man in the ring | 1077 | 1078 | 1073 | 1090 | — |
+| Is it fake? | 0 | 209 | 172 | 1086 | — |
+| Hotel bill | 492 | 476 | 537 | 1065 | — |
+| Wrong door | 538 | 390 | 501 | 168 | — |
+| Snake | 231 | 182 | 206 | 13 | — |
+| Cells | 584 | 683 | 616 | 1059 | 464 / 232 / 0 / 0 |
+| Ice machine | 390 | 393 | 441 | 775 | — |
+| Film | 131 | 97 | 140 | 635 | — |
+| Diner or Courier | 390 | 393 | 441 | 775 | — |
+| Bonnet | 49 | 116 | 54 | 31 | — |
+| Takings | 330 | 339 | 350 | 347 | — |
+| Coach | 1200 | 1200 | 1200 | 1200 | — |
+| Coat packet stop / photograph call | 0 / 13 | 49 / 7 | 36 / 16 | 211 / 44 | 0 / 36 / 20 / 125 |
+
+- **Page files** — `rules/` car.js, dirt.js, flow.js, later.js, lots.js, match.js, mend.js, moments.js, night.js, requests.js, state.js, table.js, wild-extra.js, wild-pages.js, wild.js. `screens/` after.js, art.js, main.js, match.js, parts.css, play.js, requests.js, style.css, ui.js, wild.js, year.js. `story/` after.js, car-help.js, car.js, court.js, debts.js, july.js, match.js, memories.js, moments.js, requests.js, stir.js, wild-more.js, wild-nights.js, wild-room.js, wild.js. The five picture files are already in `8c3be05`.
 
 ### What codex/favours did
 - **Finished** — Section 0 adds `node tools/check.js e3a79b4`. The replay matched 200 years and 97,771 choices against `e3a79b4`. It also checks old saves, repeat lines, balance and the files used by the page.

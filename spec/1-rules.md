@@ -32,6 +32,17 @@ Everybody picks a face when they start, from thirteen. Any of them can have any 
 5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for. If you’ve got the money, a bill comes out of your envelope.
 6. **Before you turn the light out.** Who you've got tomorrow, how it's booked, what's due, and who wants a word.
 
+## The wild nights
+
+- One encounter can come after the bills by the car, or after you pick a bed and before you pick a lift. They start after show 1 and leave at least one show between ordinary encounters. The coach on show 20 takes the night's place. Connie’s autumn visit uses the night it falls on without delaying the next encounter.
+- There’s one room per tour. The first two times you go in, Burnout comes down by 25 and 20. The first costs no Body and adds one Burnout on each of two mornings. The second costs two Body and adds two on each morning. The third and fourth cost six Body, take off 14 and eight Burnout, and add eight and ten on each morning. The chance of sleeping through the next show is 15% and 30%, respectively. There is no room wake-up roll for New Year’s Eve. Where you sleep shows the Burnout already due in the morning.
+- A photo of you can come from entering a room or letting Connie in. A room can leave a packet in your coat. The police can find it if you share a car. A photo that comes out can add six Burnout to the next telephone call if your burden is Family or the ex, once in the year.
+- A heel can meet a man at the car or a crowd around it. A brick through the glass brings a bill two shows later. A spectator can get into the ring, with a different answer about the drink if it’s your burden.
+- At the bar or motel, a challenge about wrestling can lead to court. There’s a television bill, a wrong door and a snake in July. You can pay to get somebody out of the cells, call the booker or go back to sleep. The booker fetches a champion who would otherwise miss a show.
+- Let Connie in or distract the man and she can call in spring or summer about some film. In autumn she gives you a meal, can tell you something she heard, and repays a loan if you made one. Turn her away and the Courier remembers.
+- One gun scene at most, from shows 8 to 22. For the bonnet, Vic, Silk or Dutch must have held a receipt for you for at least two shows and dislike you. The other scene is the takings. El Presidente can call from the station. He can’t be the wrestler on the bonnet, in the room or wrong door, or behind the television bill.
+- The end of the year remembers one wild night if there’s a line for it. Both the choice and the outcome of an encounter are saved.
+
 ## The same car
 
 Two rides together on one tour and somebody who doesn’t dislike you can offer a regular seat. Apollo goes home in July and has his own car. The other regular cars are on the faces backstage. You can take a different lift. Your partner notices. A break between tours doesn’t end it.

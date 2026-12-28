@@ -1,9 +1,11 @@
-// node tools/wild-years.js [runs] [first seed] [style]
+// node tools/wild-years.js [runs] [first seed] [style] [--old-rules]
 import assert from 'node:assert/strict';
 import { play } from './bots.js';
-import { tourOf } from '../rules/table.js';
+import { tourOf, WILD } from '../rules/table.js';
 
-const [runs = 1200, first = 97001, only] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const [runs = 1200, first = 97001, only] = args.filter(arg => arg !== '--old-rules');
+if (args.includes('--old-rules')) WILD.on = false;
 const add = (table, key) => { table[key] = (table[key] || 0) + 1; };
 for (const kind of only ? [only] : ['clean', 'climber', 'casual', 'wild']) {
   const counts = {}, missed = {}, choices = {};

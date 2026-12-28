@@ -14,6 +14,7 @@ const { SHOWS } = await old('rules/table.js');
 const full = SHOWS.length === 24;
 const seen = new Set();
 let raw, history, barn = 0, total = 0, vacant = 0;
+const legacyScenes = new Map([['real', 'fake'], ['punch', 'carMan']]);
 globalThis.localStorage = { setItem(key, value) { assert.equal(key, 'receipts-belt-years'); history = value; },
   getItem(key) { if (key === 'receipts-belt-years') return history ?? null;
     assert.equal(key, 'receipts-belt-1'); return raw; } };
@@ -60,6 +61,13 @@ for (let seed = 1; seed <= 14; seed++) {
       seen.add(key);
       saves.push(JSON.stringify(S));
     }
+    if (S.stage === 'night') for (const [oldScene, newPage] of legacyScenes) {
+      if (!S.seen.includes(oldScene)) continue;
+      const text = JSON.stringify(S);
+      assert.ok(open(text).wild.seen.includes(newPage), `Old ${oldScene} maps to ${newPage}`);
+      saves.push(text);
+      legacyScenes.delete(oldScene);
+    }
     if (S.show === 18 && S.stage === 'after') last = structuredClone(S);
   } });
   if (full) {
@@ -94,5 +102,6 @@ if (full) {
     }
   } });
   assert.ok(offered);
+  if (!((await old('rules/table.js')).WILD)) assert.equal(legacyScenes.size, 0, 'Older night saves cover real and punch');
 }
 console.log(total, 'saves including', barn, 'in the yard,', vacant, 'handbacks and', years().length, 'old records checked');

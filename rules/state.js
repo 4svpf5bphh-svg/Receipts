@@ -40,14 +40,18 @@ export function twoAgendas(seed) {
 }
 
 export const me = (S) => S.people.you;
-// Changes a score, and remembers it if it was yours, so that the screen can show you.
-export function change(S, id, k, d) {
-  const p = S.people[id], was = p[k];
+export function nextScore(p, k, d) {
+  const was = p[k];
   // The higher the booker already thinks of you, the harder it is to go up. The same goes for the boys.
   if (d > 0 && ['office', 'word', 'over'].includes(k) && was > 50) d *= Math.max(0, 1 - (was - 50) / 42);
   d = Math.round(d);
-  if (!d) return 0;
-  p[k] = k === 'cash' ? Math.max(0, was + d) : clamp(was + d, 0, 100);
+  if (!d) return was;
+  return k === 'cash' ? Math.max(0, was + d) : clamp(was + d, 0, 100);
+}
+// Changes a score, and remembers it if it was yours, so that the screen can show you.
+export function change(S, id, k, d) {
+  const p = S.people[id], was = p[k];
+  p[k] = nextScore(p, k, d);
   const real = p[k] - was;
   if (id === 'you' && real) (S.delta ??= {})[k] = (S.delta?.[k] || 0) + real;
   return real;

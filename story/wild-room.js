@@ -1,5 +1,5 @@
 // Words for section 2: the room at the end of the corridor.
-import { missLine, N } from './wild.js';
+import { missLine, N, statText } from './wild.js';
 
 const PILLS_LINE = 'You know how this goes. You’ve got a card at home with the meetings on it.';
 const LEMONADE_OUT = 'They give you a lemonade, and nobody says anything. You can smell everybody else’s.';
@@ -17,16 +17,16 @@ function roomChoice(S, w, c) {
     const label = w.tour === 4 ? 'Sit down and join him' : 'Go in';
     const sub = [
       c.cost.body < 0 ? `Body down ${-c.cost.body}.` : '',
-      `Burnout down ${-c.cost.burn} tonight. It comes back over two mornings (+${c.owe[0]}, +${c.owe[1]}).`,
+      `${c.cost.burn ? `Burnout down ${-c.cost.burn}` : 'Burnout stays the same'} tonight. It comes back over two mornings (+${c.owe[0]}, +${c.owe[1]}).`,
       c.missShow ? missLine(S, c.missShow) : ''
     ].filter(Boolean).join(' ');
     return [label, sub];
   }
   if (c.k === 'one') {
-    return [c.drink ? 'A lemonade, and go' : 'One drink, and go', `Burnout down ${-c.cost.burn}. Word up ${c.cost.word}.`];
+    return [c.drink ? 'A lemonade, and go' : 'One drink, and go', statText(c.cost).join('. ') + '.'];
   }
   if (c.k === 'sit') {
-    return ['Sit with him till it’s light', `Burnout up ${c.cost.burn}. Word up ${c.cost.word}. {X} owes you one.`];
+    return ['Sit with him till it’s light', statText(c.cost).join('. ') + '. {X} owes you one.'];
   }
   if (w.tour === 3) return ['Leave them to it', 'Nothing lost.'];
   if (w.tour === 4) return ['Shut the door', c.hospitalOdds ? `${Math.round(c.hospitalOdds * 100)}% that {X} misses {next}.` : 'Nothing lost.'];

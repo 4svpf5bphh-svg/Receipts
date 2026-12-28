@@ -1,5 +1,6 @@
 // Words and button cost summaries for wild night pages.
 import { SHOWS } from '../rules/table.js';
+import { nextScore } from '../rules/state.js';
 import { cap, fill, N, obj } from './people.js';
 import { TOWNS } from './start.js';
 import { ROOM_PAGES } from './wild-room.js';
@@ -31,7 +32,7 @@ export function statText(fx = {}) {
     if (fx[k] > 0) parts.push(`${label} up ${fx[k]}`);
     if (fx[k] < 0) parts.push(`${label} down ${-fx[k]}`);
   }
-  return parts;
+  return parts.length || !Object.keys(fx).length ? parts : ['Your scores stay the same'];
 }
 export function wildView(S, w) {
   const def = WILD_PAGES[w.k], v = def.view(S, w);
@@ -39,7 +40,12 @@ export function wildView(S, w) {
 }
 export function wildChoiceText(S, w, c) {
   const def = WILD_PAGES[w.k];
-  const [label, note] = def.choice(S, w, c);
+  const p = S.people.you;
+  const shown = { ...c };
+  if (!c.off) for (const key of ['cost', 'win', 'lose']) {
+    if (c[key]) shown[key] = Object.fromEntries(Object.entries(c[key]).map(([stat, delta]) => [stat, nextScore(p, stat, delta) - p[stat]]));
+  }
+  const [label, note] = def.choice(S, w, shown);
   return [wildFill(S, label, w), note ? wildFill(S, note, w) : ''];
 }
 export function wildOutcomeText(S, w) {
