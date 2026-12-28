@@ -1,4 +1,6 @@
 // The matches that aren't like the others: everybody round the ring, four of you in it, and a bull rope.
+import { qualifierPlan, qualifierTitle } from './july.js';
+import { JULY } from '../rules/table.js';
 import { FALL_HIT, SPOT } from './falls.js';
 import { counted, quiet } from '../rules/rope.js';
 import { floorBody, sides, squareWith } from '../rules/jacks.js';
@@ -8,14 +10,15 @@ import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { and, cap, fill, N, num, obj } from './people.js';
 
 export const freeHand = 'Nobody can be disqualified';
-export function visitor(S, b) {
+export function visitor(S) {
   if (!S.people.apollo) return '';
-  if (S.show === 16) return 'The booker pins up Apollo’s contract. At Halloway he loses. If he’s champion, whoever faces him is booked to take the belt.';
+  if (S.show === JULY.announce) return 'The booker pins up Apollo’s contract. He’s booked to lose at Halloway. If he’s champion, whoever faces him is booked to take the belt.';
+
   if (S.show === 13) return 'The big company’s lent us Apollo Grant for the summer. Vic says he’s been a star everywhere. Nobody’s booked to beat him before Halloway.';
-  if (S.show === 17) return '“I’ve asked for Apollo at Halloway,” says Vic. So has everybody else.';
-  if (S.show === 18 && S.champ === 'apollo') return 'Apollo’s last night. He’s giving up the belt in the ring.';
+  if (S.show === JULY.last && S.champ === 'apollo') return 'Apollo’s last night. Whoever faces him is booked to take the belt.';
   return '';
 }
+export const visitorNotes = S => [visitor(S), S.show === JULY.announce && JULY.enabled && qualifierPlan].filter(Boolean);
 export const friends = 'Alone against Apollo you’ve a four per cent chance in a fight. Ask two friends under Talk Business. Each costs a favour.';
 export const KIND = { quit: 'I Quit', barn: 'Barn fight', triple: 'Triple threat', anywhere: 'Falls count anywhere', falls: 'Best of three falls', jacks: 'Lumberjack match', tag: 'Tag match', rope: 'Bull rope match' };
 export const POSTED = { quit: KIND.quit, barn: KIND.barn, triple: KIND.triple, anywhere: KIND.anywhere, jacks: 'Everybody round the ring', tag: 'Tag match', rope: 'Bull rope' };
@@ -23,6 +26,7 @@ export const POSTED = { quit: KIND.quit, barn: KIND.barn, triple: KIND.triple, a
 const BILLED = { quit: [KIND.quit, ', in an I Quit match'], barn: [KIND.barn, ', in a barn fight'], triple: [KIND.triple, ', in a triple threat'], anywhere: [KIND.anywhere, ', with falls counting anywhere'], falls: [KIND.falls, ', the best of three falls'], jacks: [KIND.jacks, ', in a lumberjack match'], tag: [KIND.tag, ', in a tag match'], rope: [KIND.rope, ', in a bull rope match'], cage: ['Cage match', ', in the cage'], collar: ['Dog collar match', ', in dog collars'] };
 export function billing(S, id) {
   const b = boutOf(S, id);
+  if (b?.qualifier) return [qualifierTitle, ', for the last shot at Halloway'];
   return BILLED[b?.title && S.card.cage ? (S.card.collar ? 'collar' : 'cage') : S.card.mine === 'tag' ? tagLineup(S, id) && 'tag' : kindOf(S, id)] || ['', ''];
 }
 // Nobody defends the belt on tag night.

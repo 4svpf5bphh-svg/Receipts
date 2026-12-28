@@ -9,7 +9,7 @@ import { onTour } from '../rules/tours.js';
 import { twoAgendas } from '../rules/state.js';
 import { HERE, BIG } from '../story/company.js';
 import { plan, PLAN_TOP } from '../story/debts.js';
-import { BURDENS, TOWNS, aim } from '../story/start.js';
+import { BURNOUT_WORDS, BURDENS, TOWNS, aim } from '../story/start.js';
 import { wear } from './art.js';
 import { change, pick, warmFaces } from './faces.js';
 import { $, back, btn, call, draw, esc, face, head, place, ps, row, snd } from './ui.js';
@@ -40,11 +40,11 @@ function how() {
     '<b>The match.</b> Choose what to show the crowd. At the end, if you’re booked to lose, you can stay down or kick out. If you kick out, it’s a real fight, and it’ll be remembered.',
     '<b>Noise.</b> Ten on the crowd meter buys half a star. The nearer you get to five stars, the better the pay. Repeat a move and they’ll give you less.',
     '<b>A fight.</b> Body, injuries, toughness, moves and the referee count. They’re readier each time you kick out.',
-    '<b>Burnout.</b> Over 65, start five down on noise. Moves are 40% riskier and the microphone’s harder work.',
+    `<b>Burnout.</b> ${BURNOUT_WORDS}`,
     '<b>Afterwards.</b> Get paid, pay who you owe, and choose where you sleep and who you ride with.',
     '<b>Babyfaces and heels.</b> The public think that you hate each other. Being seen together can cost you Over and a night in court. Dirty tricks get a heel more noise. A babyface loses fans.',
     '<b>Keeping it.</b> Being champion wears you out. If you can’t make it to the ring, they take the belt off you.'
-  ])}</div>` + btn('back', 'Right'), { back: title }, 'full');
+  ])}</div>` + btn('back', 'Right'), { back: title }, 'full keep-action');
 }
 export function begin() {
   c = { seed: newSeed(), side: null, burden: null, agenda: null, face: null };

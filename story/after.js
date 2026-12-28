@@ -1,4 +1,5 @@
 // What the paper says, who has come for their money, and what you missed.
+import { qualifierWin } from './july.js';
 import { tagLineup } from '../rules/tag.js';
 import { ruling } from './guest.js';
 import { N, WHO, fill, obj, turn } from './people.js';
@@ -22,12 +23,13 @@ function apolloSays(S, r) {
 }
 export function result(S, r) {
   const help = r.hands?.includes('you') ? ' You were there for ' + obj(r.a === 'apollo' ? r.b : r.a) + '.' : '';
-  return report(S, r) + help + (ruling(r) ? ' ' + ruling(r) : '');
+  return report(S, r) + (r.qualifier ? ' ' + qualifierWin(r) : '') + help + (ruling(r) ? ' ' + ruling(r) : '');
 }
 function report(S, r) {
   const W = N(r.winner), l = obj(r.loser), mine = r.winner === 'you';
   if (r.kind === 'quit') return r.how === 'stop' ? `${N(r.loser)} couldn’t answer. Dot stopped it. ${W} won.` : `“I quit,” ${r.loser === 'you' ? 'you said' : 'said ' + l}. ${W} won.`;
   if (kindResult(r)) return kindResult(r) + (r.loser === 'apollo' && r.hands?.length ? apolloSays(S, r) : '');
+  if (r.how === 'count' && r.qualifier) return `${N(r.loser)} ${was(r.loser)} counted out.`;
   if (r.how === 'count') return `${N(r.loser)} ${was(r.loser)} counted out. ${W} ${mine ? 'finish' : 'finishes'} the year with the belt.`;
   if (r.how === 'dq') return `${N(r.loser)} ${was(r.loser)} thrown out against ${obj(r.winner)}.${(r.fin === undefined ? r.title && S.champ === r.loser : r.held) ? ` ${N(r.loser)} ${r.loser === 'you' ? 'keep' : 'keeps'} the belt.` : ''}`;
   if (r.how === 'stop') return `Dot stopped it. ${W} beat ${l}.${r.dethroned ? ` ${W} took the belt. ${N(r.loser)} ${was(r.loser)} promised a return match.` : ''}`;
@@ -143,6 +145,6 @@ export const turned = (e) => {
   return e.to === 'heel' ? `${W} turned on ${x} after the bell. A boy in row two took ${mine ? 'your' : WHO[e.who].his} badge off. ${mine ? 'You’re' : W + '’s'} a heel now.`
     : `${W} stopped ${x} from hurting a young lad after the bell. It took the crowd a moment to work out that they were cheering. ${mine ? 'You’re' : W + '’s'} a babyface now.`;
 };
-export const REASON = { lobby: 'Asked the booker for the belt', lost: 'Beaten lately', report: "The booker’s seen the doctor’s report", chase: "Close enough to win the year", royal: 'Won the battle royal', pinned: 'Pinned the champion', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'Promised a look in', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', loan: "On loan. Has to wait till Port Calder", crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
+export const REASON = { lobby: 'Asked the booker for the belt', lost: 'Beaten lately', report: "The booker’s seen the doctor’s report", chase: "Close enough to win the year", royal: 'Won the battle royal', summer: 'Won the last shot at Fallow Cross', pinned: 'Pinned the champion', called: 'Called the champion out', rematch: 'Is owed a return match', asked: 'Promised a look in', refused: 'Wouldn’t do as they were told', had: 'Has had a go already', talked: 'Somebody has said something', loan: "On loan. Has to wait till Port Calder", crowd: 'The crowd wants it', office: 'The booker wants it', new: 'Has it all to do', steady: 'Waiting for a turn' };
 // How you look in the motel mirror.
 export const shape = (n) => (n >= 75 ? 'Your body’s in good shape.' : n >= 55 ? 'You’re sore, but you’ll do.' : n >= 38 ? 'You’re in a bad way.' : 'You can hardly get your coat on.');

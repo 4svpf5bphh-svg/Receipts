@@ -1,3 +1,4 @@
+import { helpMemory, homeWords } from './car-help.js';
 import { secret } from './parting.js';
 import { shuffle } from '../rules/dice.js';
 import { N, obj, fill, cap } from './people.js';
@@ -78,7 +79,7 @@ export function words(S) {
   if (S.car === 'parted') return ['The spare key', [say('“It could only have been you.” {He} leaves the key on the counter. The whole room hears it.')]];
   const pages = t.pages?.map(i => letters[x][i]) ?? [letters[x][t.rides - 1]];
   const shared = t.line && order(S, 1, road)[t.line - 1];
-  return ['In the glove box', [...pages, shared, t.seen === S.show && 'Show ' + S.show + ' · Somebody saw you together. Word down two.', t.box.some(q => q.who === x) && 'You know about ' + obj(x), ...t.box.filter(q => q.who === x).map(fact), t.box.some(q => q.who !== x) && N(x) + ' knows about you', ...t.box.filter(q => q.who !== x).map(fact)].filter(Boolean)];
+  return ['In the glove box', [...pages, homeWords(S, t), shared, t.seen === S.show && 'Show ' + S.show + ' · Somebody saw you together. Word down two.', t.box.some(q => q.who === x) && 'You know about ' + obj(x), ...t.box.filter(q => q.who === x).map(fact), t.box.some(q => q.who !== x) && N(x) + ' knows about you', ...t.box.filter(q => q.who !== x).map(fact)].filter(Boolean)];
 }
 export function option(S,k) {
   if(S.car==='agree') return [k==='mine'?'I win':N(partner(S))+' wins'];
@@ -94,7 +95,7 @@ function price(v) {
 }
 const at = show => TOWNS[SHOWS[show - 1].town].n;
 export function roadYear(t) {
-  const x = N(t.x), miles = x + ' travelled ' + t.miles + ' miles with you. ';
+  const x = N(t.x), helped = helpMemory(t), miles = x + ' travelled ' + t.miles + ' miles with you. ' + (helped ? helped + ' ' : '');
   if (t.end) {
     const by = N(t.by), town = at(t.end);
     if (t.broken) return miles + by + ' broke the promise at ' + town + '.';

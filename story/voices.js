@@ -100,3 +100,11 @@ export const bench = {
     kept: ['“You’re all right, champ,” says Chip. He looks surprised.']
   }
 };
+
+// These refusals still fit when the favour is owed, whatever was asked.
+const leadReplies = {
+  presidente: [0, 1, 2, 3, 5], vic: [0, 2, 3, 4], silk: [2, 3, 5], colt: [1, 3, 5],
+  birdie: [0, 3, 5], ox: [0, 2, 3, 4, 5], rev: [0, 2, 3, 4], dutch: [0, 3, 4],
+  apollo: [0, 1, 3], matron: [1, 2, 4], chip: [0, 2, 4]
+};
+export const leadNo = (x, count) => bench[x].no[leadReplies[x][count - 1]];

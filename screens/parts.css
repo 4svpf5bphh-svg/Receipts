@@ -5,6 +5,8 @@
 .head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:22px/1.1 var(--g)}.head b{font-weight:400}.head span{color:var(--dim)}
 .tk{display:block;width:100%;background:var(--bone);color:var(--ink);font:26px/1 var(--g);padding:13px 18px 11px;text-align:center;min-height:52px;-webkit-mask:radial-gradient(7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
 .tk small{display:block;font:14.5px/1.3 "Libre Franklin",sans-serif;margin-top:4px}
+#pane.keep-action.scrolls>.tk:last-child{position:sticky;bottom:0;z-index:1}
+#pane.keep-action.more>.tk:last-child{bottom:28px}
 .tk.alt{background:#a89878}.tk.red{background:var(--ox);color:#fff}
 .row{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;width:100%;background:#0d0a08d9;border:1px solid var(--line);padding:9px 13px;min-height:50px}
 .row b{font:23px/1.05 var(--g);font-weight:400}.row span{grid-column:1;font-size:14.5px;line-height:1.3;color:var(--dim);margin-top:2px}
@@ -53,6 +55,12 @@
 .pips{display:inline-flex;gap:5px;vertical-align:1px}.pips i{width:11px;height:11px;border:2px solid var(--lamp)}.pips i.on{background:var(--lamp)}
 .rem{border-left:2px solid var(--lamp);padding:1px 0 1px 12px;display:grid;gap:4px}.rem p{font:16.5px/1.3 var(--n)}
 
+@media(max-height:740px){
+  #pane.favour-advice{padding-top:14px}
+  .favour-advice .face{width:68px;height:84px}
+  .favour-advice .goal{padding-block:8px}
+}
+
 /* the match */
 .bars{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
 .meter{height:12px;border:1px solid #efe4c866;background:#070605a0;margin-top:5px}.meter i{display:block;height:100%;background:var(--lamp);transition:width .8s}
@@ -89,6 +97,12 @@ textarea{width:100%;height:150px;background:#15100d;color:var(--bone);border:1px
 .royal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 4px}.royal span{display:grid;justify-items:center;gap:3px;text-align:center}.royal b{font:15px/1 var(--g);font-weight:400}.royal .out{opacity:.28;filter:grayscale(1)}.royal .pal .mug{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}
 
 #pane.town{gap:9px;padding-top:30px}
+@media(max-height:740px){
+  #pane.posted-contract{padding-top:12px;gap:6px}
+  .posted-contract .poster{gap:6px}
+  .posted-contract .bout{grid-template-columns:62px 1fr 62px}
+  .posted-contract .bout .mug{width:62px;height:74px}
+}
 .town .tags{gap:4px}
 .tags summary{cursor:pointer;color:var(--lamp);line-height:44px}
 .tags details p{margin-bottom:5px}

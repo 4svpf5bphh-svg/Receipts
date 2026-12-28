@@ -1,6 +1,7 @@
 import { local as crowd } from './halls.js';
 import { due as receipts } from './chase.js';
 import { news } from './after.js';
+import { cageNotice } from './cage.js';
 import { raceCard } from './chase.js';
 import { sheet } from './guest.js';
 import { quarrel } from './quit.js';
@@ -11,11 +12,12 @@ import { memory, onTour } from '../rules/tours.js';
 import { boutOf, kindOf, rival } from '../rules/booker.js';
 import { N, REFS, WHO } from './people.js';
 import { remembers, STYLE } from './start.js';
-import { friends, visitor, freeHand, noBelt, rules } from './kinds.js';
+import { friends, visitorNotes, freeHand, noBelt, rules } from './kinds.js';
 import { POSTER } from './royal.js';
 import { BIG } from './company.js';
 import { notice } from './officeCost.js';
 import { lineSays } from './eve.js';
+import { qualifierCard, qualifierPreview } from './july.js';
 import { pursuit } from './race.js';
 
 export function posterNotes(S) {
@@ -24,6 +26,7 @@ export function posterNotes(S) {
   const last = S.show === YEAR && 'One fall. The belt can change on a count out or disqualification.';
   const cage = S.card.cage && (S.card.collar ? 'Dog collars. Body counts for more in a fight.' : 'In the cage. Climb out to win.');
   const office = notice(S, boutOf(S, 'you'));
+  const announced = [...visitorNotes(S), cageNotice(S)].filter(Boolean), qualifier = qualifierCard(S);
   const extra = [
 
     S.show === 19 && [receipts],
@@ -32,7 +35,9 @@ export function posterNotes(S) {
     S.withdrawn && [N(S.withdrawn) + ' won at Kettle Point. The doctor’s report has cost ' + (S.withdrawn === 'you' ? 'you' : 'them') + ' the shot.'],
     last && [last],
     warning(p) && [warning(p), 1],
-    visitor(S, boutOf(S, 'you')) && [visitor(S, boutOf(S, 'you'))],
+    ...announced.map(t => [t]),
+    qualifier && [qualifier],
+    qualifierPreview(S) && [qualifierPreview(S)],
     boutOf(S, 'you').win === 'apollo' && [friends],
     kindOf(S, 'you') === 'quit' && [quarrel(S, rival(boutOf(S, 'you'), 'you'))],
     rules(S) && [rules(S)],
@@ -56,7 +61,7 @@ export function posterNotes(S) {
   ].filter(Boolean);
   const b = boutOf(S, 'you');
   const red = extra.filter(l => l[1]).map(l => l[0]).join(' ');
-  const special = [office, b.title && last, b.title && cage, b.win === 'apollo' && friends,
+  const special = [...announced, qualifier, office, b.title && last, b.title && cage, b.win === 'apollo' && friends,
     rules(S), noBelt(S), !rules(S) && !noBelt(S) && show.royal && POSTER].filter(Boolean).join(' ');
   const race = lineSays(S) || pursuit(S, YEAR + 1 - S.show) || raceCard(S)[0];
   const local = HALL.side[show.town] ? crowd(S, show.town) : b.noDQ || ['quit', 'rope', 'falls', 'anywhere', 'triple'].includes(kindOf(S, 'you')) ? STYLE[show.style].likes + '.' : past?.n ? remembers(past) : S.card.guest ? sheet(S)[0] : REFS[S.card.ref].line;

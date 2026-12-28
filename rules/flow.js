@@ -11,6 +11,7 @@ import { boutOf, makeLine, place, rival } from './booker.js';
 import { endings, last, round, startMatch } from './match.js';
 import { simulate } from './result.js';
 import { offers, talk } from './talk.js';
+import { refusedAsk } from './favours.js';
 import { booker, buy, mic, pill, referee, swap } from './backstage.js';
 import { approach, replies, reply } from './approach.js';
 import { plead, session } from './court.js';
@@ -39,6 +40,8 @@ function bell(S, id) {
     }
     pickSide(S);
   }
+  const qualifier = boutOf(S, id).title && S.card.bouts.find(b => b.qualifier && !b.done);
+  if (qualifier) { simulate(S, qualifier); qualifier.done = true; }
   startMatch(S, id);
   S.stage = 'match';
 }
@@ -83,7 +86,7 @@ import { cars, drive } from './car.js';
 import { answer, inside, outside } from './receipts.js';
 
 export function act(S, a, id = PLAYER) {
-  // Only the picture. It can be changed on any page, and nothing else moves. An empty one means that you were asked, and stayed as you were.
+  // A face can be changed on any page. An empty one keeps the default.
   if (a.do === 'face') {
     if (a.k === '' || isFace(a.k)) S.people[id].face = a.k;
     S.delta = null;
@@ -139,6 +142,7 @@ export function act(S, a, id = PLAYER) {
     case 'back.talk':
       // Telling somebody something only takes a minute. You can do it once a night.
       if (!['truth', 'tale'].includes(a.k)) {
+        if (refusedAsk(S, a.who, a.k, id)) break;
         if (S.time < 1) throw new Error('No time left');
         S.time--;
       }

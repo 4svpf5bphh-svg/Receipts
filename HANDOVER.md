@@ -1,12 +1,41 @@
 # Handover
 
 ## Where it is
-**Everything is on `claude/project-thread-zoc9u0`,** pull request 5. It has `codex/clear`, `codex/lamb`, `codex/road` and everything under them in it.
-- **Finished** — Every special match explained at the ring, what the person in the car says when you're facing them, and tag night as one match on the board (`story/board.js`, `story/referee.js`, `rules/referee.js`). Recorded bumps that change with the move, booing, a real punch and a car door (`screens/bumps.js`, `screens/sound.js`). Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
+**Work for `spec/10-five.md` is on `codex/favours`,** based on `claude/project-thread-zoc9u0` at `5366b9b`. The earlier work is in pull request 5.
+- **Finished** — Section 0 adds `node tools/check.js e3a79b4`. The replay matched 200 years and 97,771 choices against `e3a79b4`. It also checks old saves, repeat lines, balance and the files used by the page.
+- **Finished** — Section 1. The four big favours use one chance for the button and the answer. The favour survives a refusal, and the save records the attempt. The lead box and buttons fit at both phone sizes. The old-rules replay still matches all 200 years. On starts 44001–45200, the old climber won 53.92%, the new climber 51.92%, and the player who tried every favour 54.08%. Casual won 18% both ways.
+- **Finished** — Section 2. A regular partner can cover a short bill, take a receipt or put in a word. The cost comes from the partner. The glove box has sixty lines about home, and the year remembers the help. The old-rules replay and both phone layouts passed. On 400 loyal starts, there were 52 bills, 128 receipts and 193 words with the booker. Betrayals went from 101 to 106.
+- **Finished** — Section 3. July’s contract goes up on show 14. Fallow Cross books the two highest eligible wrestlers outside the title match for the final shot, unless the champion’s promised it. The scout is there. Added 20 line points for visits about the belt on shows 14–16 and 26 for a July call out, through Fallow Cross. On 480 tuning starts the solo climber was in either match on 60.2% of show 17s and in the title match on 26.7% of show 18s. The notice describes the booking. At `e3a79b4`, year 109 can still give Apollo a win at Halloway if his opponent is disqualified in a non-title bout.
+- **Finished** — Section 4. The cage notice is on the show 4 poster and Board. The Board forecasts the two names on shows 4 and 5, and the road gives the forecast and then the booking. Checked 1,187 winters. Of 1,089 with a champion at booking time, 1,034 went to the first challenger. The 55 exceptions were fitness (35), a return (16), a repeat (3) and a quarrel (1). The belt was vacant in 98. The old Board already listed the cage on the tour schedule.
+- **Finished** — Section 5. Frayed starts at 50 and Careless at 70. Ring noise, move risk, the microphone and both screens use the same step. The sleep forecast shows crossings. One extra point of overnight recovery keeps the yearly penalties closer to the old rule. Numeric boundaries and both phone sizes checked. The winter smoke test now uses 1,200 starts, keeping its original cutoffs.
+- **Finished** — Full check (`node tools/check.js e3a79b4`) passed after fixing sticky main-button overlap on non-scrolling `keep-action` pages (`screens/parts.css`, `screens/ui.js`) and mid-sentence casing (`story/july.js`, `story/car-help.js`). Visually inspected all 26 changed pages at 390×844 and 375×667. `spec/1-rules.md` matches the game.
 - **Half done** — Nothing.
-- **Not started, and next** — `spec/10-five.md`, on `codex/favours`: favours when you're in front, a road partner who helps without being asked, a busier July, January's cage pinned up early, and Burnout in two steps. It starts with one command that checks everything.
+- **Not started, and next** — Ready for review on `codex/favours` (unmerged; `claude/project-thread-zoc9u0` at `5366b9b` is already in it).
 - **Not started, later** — Agreeing how to work the match (`spec/7-next.md`). Playing with friends: a first post office for that is on `antigravity/post-office`.
 - **Afterwards** — The owner plays it. When you update the game people play, never send the empty `art/sounds/list.json` over the full one, which is in `sounds/game` in the project's files. Nothing is merged into `main`: that waits for the owner.
+
+## Five checks (`node tools/check.js e3a79b4`)
+
+Everything passed on `384899c` against `e3a79b4` (`claude/project-thread-zoc9u0` up to date at `5366b9b`).
+
+- **Suite & pages** — `npm test` (245 tests), `ui` (390×844) and `small` (375×667): no faults. `pages`: 270 pages passed at both phone sizes.
+- **Saves, replay & repeats** — `saves`: 823 saves (0 in the yard), 14 handbacks and 14 old records. `replay`: 200 years, 97,771 identical choices and end states under old rules. `repeats`: 99,827 page states across 200 years, no new line of story repeated. `publish`: `art/sounds/list.json` is `[]`, no added assets, file lengths and credential patterns clean.
+- **Balance** — 1,200 years per style on starts 57101–58300 (before → after):
+
+| Style | Wins | July title (shows 13–18) | Burnout openings (frayed / careless; >65 before) | Annual loss (noise / risk / mic) |
+|---|---|---|---|---|
+| Climber / never | 55.25 → 55.5% | 28.67/40.5/27.5/20/15.5/13.83 → 29.42/57.5/50.25/48.25/38.42/29.17% | 5,971 / 2,605 (4,067) | 16.95→20.81 / 1.36→1.37 / 0.68→0.68 |
+| Climber / loyal | 61.42 → 60.92% | 32.17/41.33/28.75/19.83/15.42/16.42 → 32.33/56.75/52.42/46.92/37.92/25% | 3,598 / 659 (1,419) | 5.91→8.74 / 0.47→0.52 / 0.24→0.26 |
+| Casual / never | 18.42 → 19.92% | 24.83/26.75/16.33/18.58/22.92/21.92 → 25.08/32/31.42/31.42/32.33/23.92% | 7,058 / 5,332 (7,371) | 30.71→33.98 / 2.46→2.37 / 1.23→1.18 |
+| Idle / never | 0.83 → 1.42% | 7.58/6.75/2.75/4.58/7/10.75 → 6.5/6.08/3.08/3.75/8.67/14% | 6,477 / 2,691 (4,281) | 17.84→22.01 / 1.43→1.44 / 0.71→0.72 |
+
+- **July & Fallow Cross** — 1,200 qualifiers in each style. Climber/never was in the title match or qualifier on 61.08% of show 17s (entrants: Birdie 248, Chip 170, Colt 209, Dutch 121, Matron 200, Ox 143, El Presidente 312, Rev 187, Silk 233, Vic 305, you 272) and in the title match on 29.17% of show 18s. At Halloway, Apollo won 10→2 (climber/never), 4→2 (loyal), 3→5 (casual), 10→10 (idle) and missed 0→1 / 0→0 / 0→2 / 0→0.
+- **Partner help (climber/loyal)** — 134 bills, 336 receipts, 601 words in the office. Loyal betrayals: 290 → 276 of 1,200.
+- **Page files to update (43)** — `rules/`: `backstage.js`, `booker.js`, `car-help.js`, `car.js`, `card.js`, `debts.js`, `favours.js`, `flow.js`, `kit.js`, `match.js`, `night.js`, `receipts.js`, `result.js`, `state.js`, `summer-shot.js`, `table.js`, `talk.js`. `screens/`: `after.js`, `back.js`, `night.js`, `parts.css`, `play.js`, `rooms.js`, `start.js`, `style.css`, `town.js`, `ui.js`, `you.js`. `seats/`: `mind.js`. `story/`: `after.js`, `board.js`, `cage.js`, `car-help.js`, `car.js`, `chase.js`, `copy.js`, `july.js`, `kinds.js`, `match.js`, `poster.js`, `start.js`, `talk.js`, `voices.js`.
+
+## Earlier work
+
+Every special match explained at the ring, what the person in the car says when you're facing them, and tag night as one match on the board (`story/board.js`, `story/referee.js`, `rules/referee.js`). Recorded bumps that change with the move, booing, a real punch and a car door (`screens/bumps.js`, `screens/sound.js`). Thirteen faces for the player to pick from (`screens/faces.js`, `story/faces.js`, `tests/faces.test.js`), at the start of a year or from the page about you. Different words from home for every show, bill and telephone call (`story/homes.js`). Lists of music for each part of the game (`LISTS` in `screens/music.js`), and no more hiss under it. The whole year, with the first four recorded sounds (`screens/samples.js`): the count, the bell, the telephone and the crowd. Fixes 8–16, four pictures, one shop at Mrs Lamb's (`screens/lamb.js`), aims that last half the year (`rules/agendas.js`, `tests/aims.test.js`), final checks.
 
 ## What codex/clear did
 - **Finished** — Section 1 explains special matches at the curtain and before picking a tag partner. Lumberjack buttons show the actual Body change and whether a receipt will settle. The referee’s odds and the reasons for early finishes come from the rules and match log.

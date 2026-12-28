@@ -89,6 +89,17 @@ export const T = {
   fine: 15,
   drinks: 25
 };
+export const BURNOUT = {
+  steady: { key: 'steady', noise: 0, risk: 1, mic: 0 },
+  frayed: { key: 'frayed', at: 50, noise: 2, risk: 1.1, mic: 0.05 },
+  careless: { key: 'careless', at: 70, noise: 5, risk: 1.4, mic: 0.2 },
+  rest: 1,
+  oldAt: 66
+};
+export function burnout(n) {
+  if (n >= BURNOUT.careless.at) return BURNOUT.careless;
+  return n >= BURNOUT.frayed.at ? BURNOUT.frayed : BURNOUT.steady;
+}
 // Setting one of them on another.
 export const STIR = {
   believe: 0.6, // how likely somebody is to believe a lie from a stranger
@@ -108,7 +119,7 @@ export const STIR = {
   angry: 0.25 // how much likelier the one that you told is to refuse to lose it
 };
 // The cage: how likely somebody is to get over the top of it, and what it costs them if they don't.
-export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7 };
+export const CAGE = { climb: 0.4, by: 110, knees: 0.15, fall: -8, cross: -7, posted: 4, last: 6 };
 // The count. late: how often you lose a real fight by not getting your shoulder up at all. near, belt: how often somebody gets out at two before it's settled.
 export const COUNT = { late: 0.4, near: 0.3, belt: 0.6 };
 // The dog collars: what pulling the chain takes out of each of you, and how much being worn out counts at the end.
@@ -121,6 +132,8 @@ export const JACKS = { friend: 3, boot: 5, owed: 9, pop: 9, more: 6, out: 3, hit
 export const TAG = { trust: 0.6, fond: 0.07, last: 0.2, rest: 9, let: 5, fight: 0.5, hold: -8, steal: 0.14, champ: 0.28, office: -5, walk: { office: -9, word: -7, over: -4 } };
 // The bull rope. by: how much being worn out counts. lead: what each corner's worth at the end. sly: and each one that nobody noticed.
 export const ROPE = { haul: 0.6, by: 140, tired: -3, sly: 0.75, dash: 0.33, lead: 0.15, touched: 0.06, bell: 9, end: 17, quiet: -3 };
+
+export const JULY = { enabled: true, announce: 14, qualifier: 17, last: 18, lobby: 20, call: 26 };
 
 export const APOLLO = {
   alone: 0.04, one: 0.3, two: 0.51, edge: 0.12, max: 2, tries: 3,
@@ -147,7 +160,12 @@ export const SCOUT = { from: 19, over: 78, stars: 5, need: 3 };
 export const EVE = { leave: 0.18, page: 4 };
 export const CHASE = {
   lobby: 12, stale: 4, complaint: 9, press: 0.27, shot: 42, second: 12, catch: 0.75,
-  refused: 28, collect: 14, hold: 1.1
+  refused: 28, collect: 14, hold: 1.1, favour: 0.5
+};
+export const ASK = {
+  clean: -8, stay: -4, maker: 10, title: 25, lesson: 10, trust: 5,
+  word: 13, repeat: 16, shot: 26, near: 6, place: 4, broke: 99,
+  favour: 30, photo: 200, spread: 22
 };
 export const QUIT = {
   endure: { body: -12, over: 4, noise: 23 }, turn: { body: -6, over: 1, noise: 16 }, crawl: { body: 2, over: -3, noise: 8 },
@@ -177,12 +195,13 @@ export const OFFICE = {
   hard: ['ox', 'rev', 'matron', 'dutch'], lift: 0, centre: 0.4, spread: 0.46, fan: 8, point: 4, soft: 7, hardCost: 11, both: 20
 };
 export const RECORD = { nights: 12, year: 1969, who: 'vic', near: 8 };
-export const LINE = { over: 0.55, office: 0.45, recent: 18, second: 6 };
+export const LINE = { over: 0.55, office: 0.45, recent: 18, second: 6, earned: 100 };
 
 export const CAR = {
   ease: 4, quiet: 0.65, cover: 0.35, keeps: 0.28, ask: 2, talk: 2, pages: 12,
   heat: 0.22, word: 4, wrong: 2, hurt: 50, miles: [92, 113, 87, 154, 121]
 };
+export const CAR_HELP = { rides: 3, gap: 6, max: 2, chance: 0.6, low: 30, office: 5, salt: 0x57c00a4d };
 export const partner = (S, id = PLAYER) => S.pairs?.find(pair => pair.includes(id))?.find(x => x !== id);
 export const room = (S, k) => T.cost[k] / (k === 'motel' && partner(S) ? 2 : 1);
 export const fuel = (S, x) => T.petrol * (!x ? 2 : x === partner(S) ? 0.5 : 1);

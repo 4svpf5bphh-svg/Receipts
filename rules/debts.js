@@ -1,6 +1,7 @@
 // Why you do this for a living: what each reason costs, what it gives you, and what happens when you can't pay.
 // Everything in here takes a seat. A year that was started before the threats were real keeps its old ones: `terms` says which it is.
 import { roll } from './dice.js';
+import { carHelp } from './car-help.js';
 import { firstOf, npcs, SHOWS, T, tourOf } from './table.js';
 import { change, injure, log, oweFavour } from './state.js';
 
@@ -53,11 +54,12 @@ export function settleUp(S, id) {
   const p = S.people[id];
   S.paid = [];
   for (const b of S.bills.filter((q) => q.due <= S.show)) {
+    const helped = p.cash < b.n && carHelp(S, id, 'cash', b.n - p.cash);
     if (p.cash < b.n) continue;
     change(S, id, 'cash', -b.n);
     if (b.who === 'booker') change(S, id, 'office', 4);
     S.bills = S.bills.filter((q) => q !== b);
-    S.paid.push({ who: b.who, n: b.n, i: b.i || 0, c: tick(S, id, 'pay ' + b.who) });
+    S.paid.push({ who: b.who, n: b.n, i: b.i || 0, c: tick(S, id, 'pay ' + b.who), ...(helped ? { helped } : {}) });
   }
 }
 export function billOffers(S, b, id) {

@@ -2,12 +2,13 @@
 import { chanceOfFinish } from './dirt.js';
 import { chance, roll } from './dice.js';
 import { MOVES } from './moves.js';
-import { PLAYER, T, TOUR } from './table.js';
+import { burnout, JULY, PLAYER, T, TOUR } from './table.js';
 import { GOODS, putOut, stock } from './shop.js';
 import { take } from './lots.js';
 import { accuse, change, even, log, me, settled, warm } from './state.js';
 import { boutOf, flip, place, rival } from './booker.js';
 import { plan } from '../seats/mind.js';
+import { julyBoost } from './summer-shot.js';
 
 const say = (S, who, kind, k, more = {}) => { S.said = { who, kind, k, r: Math.floor(roll(S) * 1000), ...more }; };
 
@@ -35,6 +36,7 @@ export function booker(S, k) {
   (S.did ??= {})[k] = 1;
   if (k === 'belt') {
     p.marks.lobby = S.show;
+    if (JULY.lobby && julyBoost(S.show)) p.marks.julyLobby = S.show;
     const n = place(S, 'you');
     const need = n === 1 ? 'next' : p.over < 45 && p.over <= p.office ? 'crowd' : p.office < 50 ? 'trust' : 'wait';
     change(S, 'you', 'office', 2);
@@ -96,7 +98,7 @@ export function mic(S, k) {
   const o = micOffers(S).find((q) => q.k === k), p = me(S);
   if (!o || o.off) throw new Error('You’ve had your go');
   (S.did ??= {}).mic = 1;
-  const good = chance(S, 0.55 + p.over / 220 - (p.burn > 65 ? 0.2 : 0));
+  const good = chance(S, 0.55 + p.over / 220 - burnout(p.burn).mic);
   log(S, { k: 'mic', by: 'you', who: o.who, how: k });
   if (k === 'sell') {
     change(S, 'you', 'over', good ? 5 : 1);

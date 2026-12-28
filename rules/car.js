@@ -1,5 +1,5 @@
 import { agree, collectPrice, giveLift } from './cross.js';
-import { CROSS, CAR, PLAYER, partner, tourOf } from './table.js';
+import { CROSS, CAR, CAR_HELP, PLAYER, partner, tourOf } from './table.js';
 import { both, change, even, grudge, isHurt, log, receipt, warm } from './state.js';
 import { chance } from './dice.js';
 import { disclose } from './dirt.js';
@@ -62,6 +62,8 @@ export function sell(S, by, i) {
 function conversation(S, t) {
   const fresh = t.box.filter(q => q.date === S.show);
   const pages = t.pages = [];
+  const home = CAR_HELP.chance && t.rides >= CAR_HELP.rides && !t.home;
+  if (home) t.home = S.show;
   if (t.rides === 1) pages.push(0);
   if (!t.confided && fresh.some(q => q.who === t.x)) {
     t.confided = S.show;
@@ -76,7 +78,7 @@ function conversation(S, t) {
     S.roadLines = (S.roadLines || 0) + 1;
     t.line = S.roadLines;
   } else delete t.line;
-  return pages.length || t.line || fresh.length || t.seen === S.show;
+  return home || pages.length || t.line || fresh.length || t.seen === S.show;
 }
 
 function share(S, t) {

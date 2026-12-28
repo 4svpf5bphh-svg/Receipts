@@ -1,3 +1,4 @@
+import { helpOn, helpWords } from '../story/car-help.js';
 import { booked, prize } from '../story/scrap.js';
 import { warning, sit } from '../story/injury.js';
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
@@ -11,11 +12,13 @@ import { cap, N, turn, WHO } from '../story/people.js';
 import { slot } from '../story/match.js';
 import { lines, TOWNS } from '../story/start.js';
 import { AWAY, missedLabel, whyAway } from '../story/debts.js';
-import { visitor, billing } from '../story/kinds.js';
+import { visitorNotes, billing } from '../story/kinds.js';
 import { HERE } from '../story/company.js';
 import { btn, draw, esc, face, head, mug, place, ps, row, warm } from './ui.js';
 import { ready } from './film.js';
 import { did, home, stages, view } from './play.js';
+import { qualifierCard } from '../story/july.js';
+import { cageNotice } from '../story/cage.js';
 import { posterNotes } from '../story/poster.js';
 // Getting there: the poster, the doctor, the shows that you miss, and whoever wants a word before you've got your coat off.
 
@@ -33,6 +36,10 @@ function poster(S) {
   const under = b.third ? prize(b) : tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
   return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}${S.card.guest && b.title ? `<div class="stripes">${mug(S.card.guest.ref)}${N(S.card.guest.ref)} to referee</div>` : ''}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : tag ? `Your side’s booked to ${win ? 'win' : 'lose'}` : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
 }
+const helpHere = S => {
+  const e = helpOn(S, 'office');
+  return e && !e.road ? helpWords(e) : '';
+};
 stages.town = (S) => {
   home();
   view.seen = 0;
@@ -42,8 +49,12 @@ stages.town = (S) => {
   place(t.art);
   warm(['locker', 'ring']);
   const { tags } = posterNotes(S);
-  const list = tags.map(([l, red]) => `<p class="${red ? 'red' : ''}">${l}</p>`).join('');
-  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + poster(S) + `<div class="tags">${list}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, 'town');
+  const announced = visitorNotes(S);
+  const list = tags.map(([l, red]) => {
+    const text = announced.slice(1).reduce((line, next) => line.replace(next, '<br>' + next), l);
+    return `<p class="${red ? 'red' : ''}"><span>${text}</span></p>`;
+  }).join('');
+  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + ps([helpHere(S)], 'small') + poster(S) + `<div class="tags">${list}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, announced.length || cageNotice(S) ? 'town keep-action posted-contract' : qualifierCard(S) || helpHere(S) ? 'town keep-action' : 'town');
 };
 stages.doctor = (S) => {
   home();
@@ -62,7 +73,7 @@ stages.missed = (S) => {
   place(AWAY[p.away] ? AWAY[p.away][2] : p.slept ? 'motelroom' : cell ? 'police' : 'hospital');
   const why = whyAway(S, p.away) || (p.slept ? ['You didn’t wake up', 'The curtains are open, and it’s dark outside. It was dark when you shut your eyes, too. The show started an hour ago.'] : cell ? ['You’re in a cell', 'They’ve taken your laces. The sergeant’s got the wrestling results on the wireless. He turns it up for you.'] : ['You’re not on tonight', 'You sit in the back with your coat on, and listen to it through the wall.']);
   const lost = S.lost?.who === 'you' && S.lost.show === S.show ? 'They’ve taken the belt off you. There’ll be a new champion tonight, and it won’t be you.' : '';
-  draw(showHead(S) + `<h2>${why[0]}</h2>` + ps([why[1], lost, visitor(S)], 'say') + `<h3>What do you do with the night?</h3><div class="list">${['who', 'ring', 'rest'].map((k) => row('k', ...missedLabel(S, k), k)).join('')}</div>`, { k: (k) => did({ do: 'pass', k }) });
+  draw(showHead(S) + `<h2>${why[0]}</h2>` + ps([why[1], lost, ...visitorNotes(S), cageNotice(S), helpHere(S)], 'say') + `<h3>What do you do with the night?</h3><div class="list">${['who', 'ring', 'rest'].map((k) => row('k', ...missedLabel(S, k), k)).join('')}</div>`, { k: (k) => did({ do: 'pass', k }) });
 };
 stages.approach = (S) => {
   const a = S.asks;

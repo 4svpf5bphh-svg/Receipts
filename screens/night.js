@@ -1,5 +1,7 @@
+import { helpOn, helpWords } from '../story/car-help.js';
+import { cageRoad } from '../story/cage.js';
 import { hint } from '../story/tricks.js';
-import { closing } from '../story/july.js';
+import { closing, qualifierRoad } from '../story/july.js';
 // Where you sleep, who you ride with, and what happens on the way.
 import './car.js';
 import { sleeping } from '../story/car.js';
@@ -15,6 +17,7 @@ import { bailed, billed, carBooking, facingMate, lastNight, lineSays, seatWord, 
 import { coming } from '../story/stir.js';
 import { bedside, slept } from '../story/homes.js';
 import { shape } from '../story/after.js';
+import { sleepBurnout } from '../story/start.js';
 import { PART } from '../story/moves.js';
 import { tagLineup } from '../rules/tag.js';
 import { heardFromOpponent, heardFromTag } from '../story/back.js';
@@ -32,8 +35,8 @@ function where(S) {
   const n = S.night, p = S.people.you;
   place('motel');
   const opt = (k, t, sub) => {
-    const w = wakeUp(S, k), low = w.body < doctorAt(S, 'you');
-    return row('k', t, `${sub}<strong class="${low ? 'bad' : ''}">Body ${p.body} to ${w.body}. Burnout ${p.burn} to ${w.burn}</strong>`, k, { off: p.cash < room(S,k) || (p.dog && k === 'motel'), end: room(S,k) ? '$' + room(S,k) : 'Free' });
+    const w = wakeUp(S, k), low = w.body < doctorAt(S, 'you'), warn = sleepBurnout(p.burn, w.burn);
+    return row('k', t, `${sub}${warn ? `<strong>${warn}</strong>` : ''}<strong class="${low ? 'bad' : ''}">Body ${p.body} to ${w.body}. Burnout ${p.burn} to ${w.burn}</strong>`, k, { off: p.cash < room(S,k) || (p.dog && k === 'motel'), end: room(S,k) ? '$' + room(S,k) : 'Free' });
   };
   const hurt = Object.keys(p.hurt).filter((k) => p.hurt[k]).map((k) => PART[k]);
   draw(head('After the show', `You’ve got $${p.cash}`) + `<h2>Where are you sleeping?</h2><div class="shape"><p class="small">${shape(p.body)}${hurt.length ? ` Your ${and(hurt)} ${hurt.length > 1 || hurt[0] === 'knees' ? 'are' : 'is'} hurt.` : ''}${p.pilled ? ' The pill wears off by the morning.' : ''}</p><div class="meter body"><i style="width:${Math.max(2, p.body)}%"></i></div><p class="small dim">A match takes 10 to 20 off your body. Under ${doctorAt(S, 'you')}, the doctor stops you.</p>${bedside(S) ? `<p class="small">${bedside(S)}</p>` : ''}</div><div class="list">` +
@@ -90,8 +93,10 @@ stages.eve = (S) => {
   const x = mate || (b && rival(b, 'you'));
   place(WORDS[n.scene].place);
   const car = tagRoad(S, tag) || carBooking(S, b), word = seatWord(S), between = trouble(S);
-  const more = [word, mate && between, !mate && partner(S) && n.mate === partner(S) && hint(S), closing(S), bailed(S), coming(S), !mate && between, stake(S), lineSays(S),
-    ...waitingThere(S).filter(t => t !== word), lastNight(S)].filter(Boolean).slice(0, 3);
+  const helped = helpOn(S, 'office');
+  const cage = cageRoad(S);
+  const more = [cage, helped?.road && helpWords(helped), !b?.qualifier && qualifierRoad(S), word, mate && between, !mate && partner(S) && n.mate === partner(S) && hint(S), closing(S), bailed(S), coming(S), !mate && between, stake(S), lineSays(S),
+    ...waitingThere(S).filter(t => t !== word), !cage && lastNight(S)].filter(Boolean).slice(0, 3);
   const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${car ? car[0] : billed(S)}</h3>${car ? `<p><strong>${car[1]}</strong></p>${ps(car.slice(2))}` : ''}${ps(more)}`;
-  draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) });
+  draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) }, cage || qualifierRoad(S) ? 'keep-action' : '');
 };

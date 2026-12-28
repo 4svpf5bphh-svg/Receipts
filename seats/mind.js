@@ -1,7 +1,7 @@
 // How the nine decide. They only go by what somebody in their boots would know.
 import { chance, clamp, pick, roll, weighted } from '../rules/dice.js';
 import { chasing, complain } from '../rules/chase.js';
-import { CHASE, npcs, SHOWS, STIR } from '../rules/table.js';
+import { ASK, CHASE, npcs, SHOWS, STIR } from '../rules/table.js';
 import { both, change, heal, grudge, log, odds, power, receipt, tonight, warm } from '../rules/state.js';
 import { got } from '../rules/agendas.js';
 import { TEMPER } from './temper.js';
@@ -40,9 +40,10 @@ export function keeps(S, x) {
 }
 // How much somebody wants to say yes to you, before the price.
 export const goodwill = (S, x, to = 'you') => S.like[x][to] * 8 + S.people[to].word * 0.12 + TEMPER[x].loyal * 4 - (receipt(S, x, to) ? 18 : 0);
-export const agrees = (S, x, price) => goodwill(S, x) + (roll(S) - 0.5) * 22 >= price;
-export function likely(S, x, price) {
-  const d = goodwill(S, x) - price;
+export const agreement = (S, x, price, id) => clamp(0.5 + (goodwill(S, x, id) - price) / ASK.spread, 0, 1);
+export const agrees = (S, x, price, id = 'you') => goodwill(S, x, id) + (roll(S) - 0.5) * ASK.spread >= price;
+export function likely(S, x, price, id = 'you') {
+  const d = goodwill(S, x, id) - price;
   return d >= 7 ? 'yes' : d >= -4 ? 'maybe' : d >= -11 ? 'doubt' : 'no';
 }
 

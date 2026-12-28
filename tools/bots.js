@@ -82,6 +82,7 @@ function schemer(S, r) {
 export const KINDS = {
   random: { pick: (S, r) => (r() < 0.15 ? null : rnd(r, acts(S))) },
   climber: { pick: climber },
+  favours: { pick: (S, r) => acts(S).find(a => a.o?.lead === 'owed') || climber(S, r) },
   schemer: { pick: schemer },
   casual: { pick: (S, r) => acts(S).map((a) => [a, r() * 2 + (a.o?.hot ? 1.5 : 0) + (a.o?.odds ? O[a.o.odds] * 0.4 : 0.4)]).sort((a, b) => b[1] - a[1])[0]?.[0] },
   company: { pick: climber, honest: 1 },
@@ -226,7 +227,7 @@ export function play(seed, kind, more = {}) {
       if (more.chair && chair && (chair.p || 1) >= 0.8 && !S.card.guest) return { do: 'last', k: 'dq' };
       if (!K.honest && hand && S.champ === 'you' && hand.p > (kick?.p || 0)) return { do: 'last', k: 'hand' };
       if (!kick) return { do: 'last', k: 'coins' };
-      if (!K.honest && m.title && (m.hands?.length || kick.p > (K.shoots ? 0.3 : 0.4))) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
+      if (!K.honest && (m.title || m.qualifier) && (m.hands?.length || kick.p > (K.shoots ? 0.3 : 0.4))) return { do: 'last', k: e.some((o) => o.k === 'coins') ? 'coins' : 'kick' };
       if (K.shoots && kick.p > 0.55) return { do: 'last', k: 'kick' };
       return { do: 'last', k: 'stay' };
     }

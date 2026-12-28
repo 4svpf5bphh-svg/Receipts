@@ -12,7 +12,7 @@ Everybody picks a face when they start, from thirteen. Any of them can have any 
 
 ## The chase
 - One night in a row with the belt costs four Office before the next card. Two cost eight, three cost twelve, and so on. The longer the run, the more the booker wants a change. His warning comes after the show.
-- From March, a clear leader has trouble getting favours. Those still in it can complain to the booker and collect receipts. Use Stir It Up on the leader. The night’s account names names.
+- From March, somebody who can still catch the clear leader refuses big favours unless they owe one. Even then the chance is at most half, and the leader can ask them once per show. A refusal leaves the favour owed. A photograph still buys a yes. Those still in it can complain to the booker and collect receipts. Use Stir It Up on the leader. The night’s account names names.
 - In autumn the booker goes back to the nearest challengers who’ve held the belt and can still win. He’ll let them face the champion again. When somebody’s catching up he may give them time with the belt.
 - In November and December receipts come due whoever’s in front. One a night. A receipt in your match waits till you’ve started wrestling. Take it for Word, say “Easy” if they respect you, or give one back. That hurts both of you and spoils the match.
 - Otherwise they wait behind the curtain or by the car. Take it, owe a favour or hit back. Cash only settles a receipt about money. Hit back and it stays open. You might go to court. Refuse an earlier demand and they can still come out at the finish.
@@ -37,6 +37,8 @@ Everybody picks a face when they start, from thirteen. Any of them can have any 
 Two rides together on one tour and somebody who doesn’t dislike you can offer a regular seat. Apollo goes home in July and has his own car. The other regular cars are on the faces backstage. You can take a different lift. Your partner notices. A break between tours doesn’t end it.
 
 - The motel is $6, petrol together $2, and a night takes another four off Burnout. Your partner votes your way in court and will second you against Apollo. Even Silk tells the truth about tomorrow’s card.
+- After three rides, a fit, booked partner who likes you and whom you haven’t let down may pay what you’re short on a bill, take a receipt by the car or give you five of their Office before a card. Each kind can happen once. Two in a year at most, at least six shows apart. You owe nothing for it.
+- After three rides the glove box has a word about what brought you here. They bring it up once.
 - A receipt for either of you can be collected on the other in the ring. A babyface and a heel sharing a car can be seen together.
 - Their three stories come in the first week, the night they confide in you and the next shared ride after they learn something about you. The other twelve come in a different order each year.
 - In the glove box you keep what you learnt, dated to the show. Goals, injuries, pills, lies and a word against somebody with the booker. Pass a confidence on and the partnership ends. A doctor can act on an injury while it still hurts.
@@ -79,7 +81,7 @@ There’s one shop, and it’s hers. It doesn’t cost time. The button says wha
 - The gold watch improves the odds of changing a finish. The booker keeps it either way. A coachload makes one night louder. A lesson gives you a finisher nobody else will be taught.
 
 ## The scores
-Over and Office get you up the line. Word helps with the others. Under 22 Body you see the doctor. Over 65 Burnout costs five noise at the bell and raises the risk of a move going wrong by two fifths. Ten noise is half a star, rounded to the nearest half, up to five. Money pays for boots, beds and debts.
+Over and Office get you up the line. Word helps with the others. Under 22 Body you see the doctor. At 50 Burnout you’re Frayed. The hall starts two quieter, moves are 10% riskier and the microphone is five points less sure. At 70 you’re Careless. It’s five quieter, moves are 40% riskier and the microphone is 20 points less sure. The sleeping choices tell you when you’d cross a line. Ten noise is half a star, rounded to the nearest half, up to five. Money pays for boots, beds and debts.
 
 ## Why you need the money
 
@@ -139,7 +141,9 @@ Kettle Point on Friday 13, Dry Fork on Saturday 14, Port Calder on Tuesday 17, t
 - **Talk Business** with somebody else when you’re facing him. Ask up to two people to come out for the finish. Friends and people who owe you are more likely to say yes. Somebody with a receipt might come out for Apollo. One helper puts you near three chances in ten, two near evens. Someone on his side cancels one on yours.
 - **The favour** is due when they turn up. If they owed you, you’re square. Refuse to pay up and they’ve a receipt. They can ask each other, and you.
 - **Port Calder.** Falls count anywhere in your match. Choose the scales, the ice or the tea hatch. The noise, the knocks and who’s standing there all matter. Teddy follows you. No count out or disqualification. One pin wins it, for the belt if it’s the main event.
-- **The last booking.** By the fourth show everybody knows Apollo has to lose at Halloway. If he’s champion, the challenger takes the belt. If he still has it when he goes, he hands it back. The first two in line wrestle for it at the next show. His nights still count.
+- **The last booking.** Apollo’s contract goes up at Dry Fork. He’s booked to lose at Halloway, for the belt if he has it. If he still has it when he goes, he hands it back. The first two in line wrestle for it at the next show. His nights still count.
+- **Fallow Cross.** The two highest eligible wrestlers outside the title match and apart from Apollo go on before it. The winner gets the last shot at Halloway even if the belt changes hands or is vacant. A promised shot takes the place of the qualifier. A call out waits, and nobody can ask the champion for a shot that night. The scout watches.
+- Calling out the champion in July stays in the booker’s mind through Fallow Cross. A visit about the belt at Dry Fork, Port Calder or the Lakes counts extra through Fallow Cross.
 
 ## Autumn
 Nobody joins. The towns remember the last time you came. The others can bring up a match you had together in January, March or July.
@@ -167,7 +171,7 @@ If the champion’s in it, the two nearest challengers still in the race get fir
 
 ## The last night of each tour
 These rules are for the main event. Nobody can be disqualified in the first three.
-- **Winter: the cage.** If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.
+- **Winter: the cage.** The booker posts it at Dry Fork. The board shows which two would go in on that night’s card, and the road gives the actual booking once it’s made. A promise, a return, a quarrel, fitness and recent meetings can change which challenger gets it. If you’re booked to lose, you can climb out. The odds go by who has more left in their body, not by who’s stronger, and bad knees don’t help. Get out, and you win without beating them: no receipt, and the booker minds less, but an old champion is owed another go. Fall, and it’s your knees. The others do it too.
 - **Spring: the dog collars.** Instead of wrestling, you can pull the chain. It takes 13 off their body and 5 off yours, and isn’t much to look at. If it turns into a real fight, whoever has more left in their body has a better chance than usual.
 - **Summer.** The best of three falls. Norris counts pins and gives you a minute between falls. Press for the first or let it go. If the booked winner leads, you can go for two straight or split the first two. Otherwise you can make the second quick or wear each other out. The booking is for the match. Whoever gets two pins takes the belt. Kick out a fall down and you still need two.
 

@@ -1,7 +1,7 @@
 // The six reasons to need the money, the towns, and what you came for.
 import { cap, N, num, obj } from './people.js';
 import { BIG } from './company.js';
-import { HALF, SHOWS } from '../rules/table.js';
+import { burnout, HALF, SHOWS } from '../rules/table.js';
 import { COUNT, got, refusals } from '../rules/agendas.js';
 
 export const TOWNS = {
@@ -95,11 +95,18 @@ export const aimSeen = (who, a) => {
     company: `${x} does whatever the booker says`, money: `${x} is saving up to get out`, scout: `${x} is trying to get noticed by ${BIG.short}`
   }[a.k];
 };
+export const BURNOUT_NAME = { frayed: 'Frayed', careless: 'Careless' };
+export function sleepBurnout(before, after) {
+  const was = burnout(before).key, now = burnout(after).key;
+  if (was === now) return '';
+  return now === 'steady' ? 'You’d wake up below the frayed line.' : `You’d wake up ${BURNOUT_NAME[now].toLowerCase()}.`;
+}
+export const BURNOUT_WORDS = 'At 50 you’re frayed. The hall starts two quieter, moves are 10% riskier and the microphone is five points less sure. At 70 you’re careless. It’s five quieter, 40% riskier and 20 points less sure.';
 export const STATS = {
   over: ['Over', 'How much the crowd wants to see you. It gets you up the line, and better pay.'],
   office: ['Office', 'What the booker thinks of you. He chooses who gets a shot, and who’s meant to win.'],
   word: ['Word', 'What the boys think of you. It decides court, and who’ll do you a favour.'],
   body: ['Body', `What’s left of you. Under 22, nobody will let you in the ring, and a champion who misses a show loses the belt.`],
-  burn: ['Burnout', 'How tired of all this you are. Over 65, the hall starts five quieter. Moves are 40% riskier. You’re less sure on the microphone.'],
+  burn: ['Burnout', BURNOUT_WORDS],
   cash: ['Money', 'Boots, beds, and the people you owe.']
 };
