@@ -204,7 +204,13 @@ test('section 6: gunBonnet and gunTakings rules, pay cap, receipt settlement, an
   assert.equal(ctx.town, 'lakes');
   assert.equal(ctx.moneyWhy, true);
   atWild(S, 'gunBonnet', ctx);
-  assert.match(wildView(S, S.night.wild).lines[0], /“The Lakes,” he says\. “You said that you’d see me right\.”/);
+  assert.match(wildView(S, S.night.wild).lines[0], /“The Lakes,” he says\. “You said that you’d see me right\.” He’s waited a long time to say it, and he says it very quietly\.$/);
+  const shortCtx = ALL_PAGES.gunBonnet.setup({ ...S, receipts: [{ by: 'vic', on: 'you', why: 'shoot', show: 8 }] }, 'you');
+  assert.equal(shortCtx.age, 2);
+  assert.doesNotMatch(wildView(S, { k: 'gunBonnet', ...shortCtx }).lines[0], /waited a long time/);
+  const threeCtx = ALL_PAGES.gunBonnet.setup({ ...S, receipts: [{ by: 'vic', on: 'you', why: 'shoot', show: 7 }] }, 'you');
+  assert.equal(threeCtx.age, 3);
+  assert.doesNotMatch(wildView(S, { k: 'gunBonnet', ...threeCtx }).lines[0], /waited a long time/);
   const cs = wildChoices(S);
   assert.equal(cs[0].cost.cash, -18);
   assert.equal(cs[2].lose.body, -8, 'cash < 20 uses Body down 8');

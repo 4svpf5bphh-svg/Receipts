@@ -183,7 +183,7 @@ PAGES.gunBonnet = {
       if (!S.people[x] || S.people[x].out || S.like[x][id] > G.like) continue;
       const r = receipt(S, x, id);
       if (r && r.show && S.show - r.show >= G.age && SHOWS[r.show - 1]) {
-        return { who: x, town: SHOWS[r.show - 1].town, moneyWhy: ['money', 'favour', 'lie'].includes(r.why), weight: 3 };
+        return { who: x, town: SHOWS[r.show - 1].town, age: S.show - r.show, moneyWhy: ['money', 'favour', 'lie'].includes(r.why), weight: 3 };
       }
     }
     return null;

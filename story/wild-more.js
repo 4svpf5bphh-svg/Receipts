@@ -98,10 +98,15 @@ export const MORE_PAGES = {
   gunBonnet: {
     place: () => 'carnight',
     face: (S, w) => w.who,
-    view: (S, w) => ({
-      h: 'On the bonnet',
-      lines: [`{X}’s sitting on the bonnet of your car. He’s got a gun on his knee. It isn’t pointing at anything. He’s sober. “{town},” he says. “${w.moneyWhy ? 'You said that you’d see me right.' : 'You know what you did.'}” He’s waited a long time to say it, and he says it very quietly.`]
-    }),
+    view: (S, w) => {
+      const r = S.receipts.find(q => q.by === w.who && q.on === 'you');
+      const age = w.age ?? (r?.show ? S.show - r.show : 0);
+      const wait = age >= 4 ? ' He’s waited a long time to say it, and he says it very quietly.' : '';
+      return {
+        h: 'On the bonnet',
+        lines: [`{X}’s sitting on the bonnet of your car. He’s got a gun on his knee. It isn’t pointing at anything. He’s sober. “{town},” he says. “${w.moneyWhy ? 'You said that you’d see me right.' : 'You know what you did.'}”${wait}`]
+      };
+    },
     choice(S, w, c) {
       if (c.k === 'pay') return ['Give him tonight’s money', c.off ? 'You haven’t got tonight’s pay left.' : `$${-c.cost.cash}. The receipt’s settled.`];
       if (c.k === 'say') return ['Say what you did', `The receipt’s settled. ${join(statText(c.cost))}`];
