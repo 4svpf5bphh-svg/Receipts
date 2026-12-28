@@ -192,3 +192,48 @@ test('section 5: Connie arc (ice machine, film burn/photo, autumn diner/Courier 
   assert.equal(R.people.you.word, wd0 - 2);
 });
 
+test('section 6: gunBonnet and gunTakings rules, pay cap, receipt settlement, and once-per-year limit', () => {
+  const S = newGame({ seed: 71, side: 'heel' });
+  S.show = 10;
+  S.pay = { total: 30 };
+  S.people.you.cash = 18; // heldPay is 18
+  S.like.vic.you = -4;
+  S.receipts.push({ by: 'vic', on: 'you', why: 'money', show: 3 });
+  const ctx = ALL_PAGES.gunBonnet.setup(S, 'you');
+  assert.equal(ctx.who, 'vic');
+  assert.equal(ctx.town, 'lakes');
+  assert.equal(ctx.moneyWhy, true);
+  atWild(S, 'gunBonnet', ctx);
+  assert.match(wildView(S, S.night.wild).lines[0], /“The Lakes,” he says\. “You said that you’d see me right\.”/);
+  const cs = wildChoices(S);
+  assert.equal(cs[0].cost.cash, -18);
+  assert.equal(cs[2].lose.body, -8, 'cash < 20 uses Body down 8');
+  act(S, { do: 'wild', k: 'pay' });
+  assert.equal(S.people.you.cash, 0);
+  assert.equal(receipt(S, 'vic', 'you'), undefined);
+
+  // Once a year: gun flag blocks second gun
+  S.wild.gun = true;
+  assert.equal(ALL_PAGES.gunBonnet.setup(S, 'you'), null);
+  assert.equal(ALL_PAGES.gunTakings.setup(S, 'you'), null);
+
+  // gunTakings talk win sets talkedGun
+  let sawWin = false;
+  for (let seed = 1; seed <= 30; seed++) {
+    const T = newGame({ seed, side: 'face' });
+    T.show = 12;
+    T.pay = { total: 25 };
+    T.people.you.cash = 40;
+    atWild(T, 'gunTakings', {});
+    act(T, { do: 'wild', k: 'talk' });
+    if (T.night.wild.lucky) {
+      sawWin = true;
+      assert.equal(T.wild.talkedGun, true);
+    } else {
+      assert.equal(T.people.you.cash, 15);
+    }
+  }
+  assert.ok(sawWin);
+});
+
+

@@ -93,5 +93,45 @@ export const MORE_PAGES = {
       return [w.helped ? 'Thank her' : 'Fold the paper', join(statText(c.cost))];
     },
     outcome: () => ''
+  },
+  gunBonnet: {
+    place: () => 'carnight',
+    face: (S, w) => w.who,
+    view: (S, w) => ({
+      h: 'On the bonnet',
+      lines: [`{X}’s sitting on the bonnet of your car. He’s got a gun on his knee. It isn’t pointing at anything. He’s sober. “{town},” he says. “${w.moneyWhy ? 'You said that you’d see me right.' : 'You know what you did.'}” He’s waited a long time to say it, and he says it very quietly.`]
+    }),
+    choice(S, w, c) {
+      if (c.k === 'pay') return ['Give him tonight’s money', c.off ? 'You haven’t got tonight’s pay left.' : `$${-c.cost.cash}. The receipt’s settled.`];
+      if (c.k === 'say') return ['Say what you did', `The receipt’s settled. ${join(statText(c.cost))}`];
+      return ['Tell him to put it away', `${Math.round(c.odds * 100)}%. Win: ${statText(c.win).join(', ')}, and the receipt stays. Lose: ${statText(c.lose).join(', ')}.`];
+    },
+    outcome(S, w) {
+      if (w.answer === 'pay') return 'He doesn’t count it. He puts it in one pocket and the gun in the other. “That’s that, then,” he says. His hands are shaking. So are yours.';
+      if (w.answer === 'say') return 'You say it. There are four people by the stage door, and they all hear. It’s shorter than you thought it would be. He gets down off the car.';
+      return w.lucky
+        ? 'He looks at it for a while. Then he wraps it in his towel, and puts it in his bag. Neither of you ever tells anybody.'
+        : 'He holds his other hand out for your keys. You give him your keys.';
+    }
+  },
+  gunTakings: {
+    place: () => 'office',
+    face: () => '',
+    view: () => ({
+      h: 'The takings',
+      lines: ['The office door’s open. The lady who does the tickets is standing against the wall, with her hands up. There’s a boy with a gun, and he’s about nineteen. The cash box is open. He looks round and sees you, and now it’s pointing at you.']
+    }),
+    choice(S, w, c) {
+      if (c.k === 'pay') return ['Give him your envelope', c.off ? 'You haven’t got tonight’s pay left.' : join(statText(c.cost))];
+      if (c.k === 'still') return ['Stand still', join(statText(c.cost))];
+      return ['Talk to him', `${Math.round(c.odds * 100)}%. Win: ${statText(c.win).join(', ')}. Lose: ${statText(c.lose).join(', ')}.`];
+    },
+    outcome(S, w) {
+      if (w.answer === 'pay') return 'You put it on the desk, and slide it over. He takes it, and he goes. He leaves the box. The lady sits down on the floor. It’s a while before she’ll let go of your sleeve.';
+      if (w.answer === 'still') return 'He takes the box, and walks out backwards. The door bangs. Nobody moves for about a minute. Then the telephone rings, and you all jump.';
+      return w.lucky
+        ? 'You ask him his name. He tells you. You tell him yours, and he says that he knows, he’s got the poster. He puts it down on the desk, and starts to cry.'
+        : 'You ask him his name. He says to shut up. He takes the box, and holds his hand out for your envelope. You can’t feel your legs until you’re back at the car.';
+    }
   }
 };

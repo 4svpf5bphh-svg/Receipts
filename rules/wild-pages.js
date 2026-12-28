@@ -1,7 +1,7 @@
 // Wild night pages registry. Every number comes from WILD in rules/table.js.
 import { chance, clamp } from './dice.js';
 import { BURNOUT, partner, SHOWS, tourOf, WILD, YEAR } from './table.js';
-import { change, fit, grudge, log, oweFavour, warm } from './state.js';
+import { change, even, fit, grudge, log, oweFavour, receipt, warm } from './state.js';
 
 export const PAGES = {};
 
@@ -169,5 +169,75 @@ PAGES.carCrowd = {
     }
     applyFx(S, id, c.cost);
     return {};
+  }
+};
+
+const heldPay = (S, id) => Math.max(0, Math.min(S.people[id].cash, S.pay?.total || 0));
+
+PAGES.gunBonnet = {
+  when: 'yard',
+  setup(S, id) {
+    const G = WILD.gun;
+    if (S.wild?.gun || S.show < G.from || S.show > G.to) return null;
+    for (const x of G.who) {
+      if (!S.people[x] || S.people[x].out || S.like[x][id] > G.like) continue;
+      const r = receipt(S, x, id);
+      if (r && r.show && S.show - r.show >= G.age && SHOWS[r.show - 1]) {
+        return { who: x, town: SHOWS[r.show - 1].town, moneyWhy: ['money', 'favour', 'lie'].includes(r.why), weight: 3 };
+      }
+    }
+    return null;
+  },
+  choices(S, w, id) {
+    const B = WILD.gun.bonnet, pay = heldPay(S, id);
+    const lose = S.people[id].cash >= B.car ? { cash: -B.car, burn: B.burn } : { body: B.body, burn: B.burn };
+    return [
+      { k: 'pay', climber: pay > 0 && pay <= 35, off: pay <= 0, cost: pay ? { cash: -pay } : {}, settles: w.who },
+      { k: 'say', safe: true, climber: pay <= 0 || pay > 35, cost: { ...B.say }, settles: w.who },
+      { k: 'away', wild: true, odds: B.odds, win: B.win, lose }
+    ];
+  },
+  resolve(S, w, c, id) {
+    if (c.k === 'pay') {
+      applyFx(S, id, c.cost);
+      even(S, w.who, id);
+      return {};
+    }
+    if (c.k === 'say') {
+      applyFx(S, id, c.cost);
+      even(S, w.who, id);
+      return {};
+    }
+    const lucky = chance(S.wild, c.odds);
+    applyFx(S, id, lucky ? c.win : c.lose);
+    return { lucky };
+  }
+};
+
+PAGES.gunTakings = {
+  when: 'yard',
+  setup(S) {
+    const G = WILD.gun;
+    if (S.wild?.gun || S.show < G.from || S.show > G.to) return null;
+    if (S.wild.gunTakings === undefined) S.wild.gunTakings = chance(S.wild, G.takings.rate);
+    return S.wild.gunTakings ? { weight: 1.5 } : null;
+  },
+  choices(S, w, id) {
+    const T = WILD.gun.takings, pay = heldPay(S, id);
+    return [
+      { k: 'pay', climber: pay > 0, off: pay <= 0, cost: { ...(pay ? { cash: -pay } : {}), office: T.office } },
+      { k: 'still', safe: true, climber: pay <= 0, cost: { ...T.still } },
+      { k: 'talk', wild: true, odds: T.odds, win: T.win, lose: { ...(pay ? { cash: -pay } : {}), burn: T.burn } }
+    ];
+  },
+  resolve(S, w, c, id) {
+    if (c.k === 'pay' || c.k === 'still') {
+      applyFx(S, id, c.cost);
+      return {};
+    }
+    const lucky = chance(S.wild, c.odds);
+    applyFx(S, id, lucky ? c.win : c.lose);
+    if (lucky) S.wild.talkedGun = true;
+    return { lucky };
   }
 };
