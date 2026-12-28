@@ -154,7 +154,7 @@ It comes before the town page. One page and what happened. The buttons say what 
 - If it would put you under the doctor’s line, the button says that, and then it’s the doctor’s page as usual.
 
 ## 5. Pictures
-The owner’s making these. Each has a name, and something to use until it’s in `art/places`. Put the names in `FALLBACK` in `screens/art.js`. If a picture’s already there when you start, put it in `PLACES`. Don’t make or download any.
+The owner’s made all of these. They’re put in `art/places` before you start. Add their names to `PLACES` in `screens/art.js`. If one isn’t there, put its name in `FALLBACK` with what it uses now, and say so in the report. Don’t make or download any.
 
 | Name | Where it goes | Until then |
 |---|---|---|
@@ -172,14 +172,15 @@ The owner’s making these. Each has a name, and something to use until it’s i
 | `tagmatch`, `bullrope`, `iquit`, `royal` | Tag night, the bull rope, I Quit and the battle royal | What they use now |
 | `market` | Falls count anywhere, when it’s in the fish market | What it uses now |
 | `threecount` | The wait after “two”. `count` is already the takings, so it isn’t that | What it uses now |
-| `chair` | After you’ve used the chair | What it uses now |
+| `chair` | After you’ve used the chair in a match for the belt. The belt’s in the picture | What it uses now |
 | `lights` | After you’ve lost | What it uses now |
 
 From `eve` down, they’re for pages that are already in the game.
 
 - **`threecount` comes up on every count, whoever wins.** A picture mustn’t give the result away before the words do. `chair` and `lights` only come after the page has said so.
-- **July has its own.** Ten places are being painted again for summer, as `<name>-summer.jpg`: the six halls, `driveday`, `drive`, `town` and `truck`. Do it the way that `SPRING` is done, with a list of which ones there are. Anything that isn’t in it keeps its spring picture in July. The clip of the road at night is in the rain, so July uses the still picture once `drive-summer.jpg` is there.
-- A picture that hasn’t come yet changes nothing. Test it with a name in the list and without.
+- **July has its own.** Eleven places have been painted again for summer, as `<name>-summer.jpg`: the six halls, `driveday`, `drive`, `carnight`, `town` and `truck`. Do it the way that `SPRING` is done, with a list of which ones there are. Anything that isn’t in it keeps its spring picture in July. The clip of the road at night is in the rain, so July uses the still picture, `drive-summer.jpg`. Don’t fade it into the clip, or into any other road: it’s the other car.
+- **Read the words over every one of them, at both sizes.** `afternoon`, `fair`, `threecount`, `funeral` and `driveday-summer` are bright where the words go. Shade them the way that the pages do now, and never by changing the picture.
+- There are red stains on the floor in `market`, among the fish. Don’t put a line over it that says nobody was hurt.
 
 ## 6. What it should do
 - The four you know (clean, climber, casual and wild) stay within 4 points of where they are at BASE.
