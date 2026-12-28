@@ -5,7 +5,7 @@ import { grantOdds } from './apollo.js';
 import { BASICS, MOVES, SLOTS } from './moves.js';
 import { climbOdds, roofless, shut, weight } from './special.js';
 import { contest, usedChair } from './office.js';
-import { T, YEAR, OFFICE, DIRT } from './table.js';
+import { T, YEAR, OFFICE, DIRT, WORK } from './table.js';
 import { TEMPER } from '../seats/temper.js';
 import { dashOdds } from './rope.js';
 import { handOdds } from './tag.js';
@@ -29,7 +29,7 @@ export function endings(S, id = 'you') {
   if (m.kind === 'quit') return [];
   if (m.phase === 'gift') return [{ k: 'take' }, { k: 'refuse' }];
   if (m.phase === 'cover')
-    return [...tricks(S,id), { k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(m.x !== 'apollo' && (!m.title || promised(S, id, m.x, 'lie')) ? [{ k: 'give' }] : [])];
+    return [...tricks(S,id), { k: 'cover' }, ...(m.kind === 'rope' ? [] : [{ k: m.kind === 'tag' ? 'hand' : 'hold' }]), ...(m.x !== 'apollo' && (WORK.on || !m.title || promised(S, id, m.x, 'lie')) ? [{ k: 'give' }] : [])];
   if (m.kind === 'rope') return [{ k: 'stay' }, { k: 'kick', p: dashOdds(S, id) }];
   // Four's enough. Whoever has the coins in their hand would use them.
   if (m.kind === 'tag') return [{ k: 'stay' }, p.items.coins ? { k: 'coins', p: fightOdds(S, 18) } : { k: 'kick', p: fightOdds(S) }, { k: 'hand', p: handOdds(S, id) }, { k: 'walk' }];

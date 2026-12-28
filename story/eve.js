@@ -80,7 +80,8 @@ const RECEIPT_IN_CAR = {
   tale: 'You told {him} something that wasn’t true.',
   tales: '{He} knows what you’ve been saying about {him}.',
   royal: 'You did {him} out of the battle royal.', turn: 'You turned on {him}, in front of everybody.',
-  plan: 'You broke what you’d agreed behind the curtain.'
+  plan: 'You broke what you’d agreed behind the curtain.',
+  lay: 'You lay down to keep {him} from the belt.'
 };
 const RECEIPT = {
   count: 'You were in the striped shirt. {He} hasn’t forgotten your count.', quit: 'You made {him} say “I quit”.',
@@ -90,7 +91,8 @@ const RECEIPT = {
   turn: 'You turned on {him}, in front of everybody. They’ll all have come to see this.', court: '{He} remembers what you said in court.', road: '{He} hasn’t forgotten what happened on the road.', money: 'It’s about the money.',
   tale: 'You told {him} something, and it wasn’t true. {He} fought somebody over it.', tales: '{He} knows what you’ve been saying about {him}. {He} never said any of it.',
   royal: 'You did {him} out of the battle royal. {He} landed on a photographer.', walk: 'You walked out on {him}, with a hand out and two of them coming.',
-  plan: 'You agreed how to work it behind the curtain, and you broke it in the ring.'
+  plan: 'You agreed how to work it behind the curtain, and you broke it in the ring.',
+  lay: 'You lay down in the middle of the ring so that {he} couldn’t have it.'
 };
 // What's between the two of you, worst first.
 export function trouble(S) {

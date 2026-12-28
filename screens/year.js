@@ -1,6 +1,7 @@
 import { goals, strip } from '../rules/history.js';
 import { memories, nightText, debts } from '../story/memories.js';
 import { wildMemory } from '../story/wild.js';
+import { layMemory } from '../story/lay.js';
 import { wall } from '../story/race.js';
 import { showYears } from './years.js';
 import { order } from '../rules/year.js';
@@ -85,7 +86,7 @@ export function finishYear(S) {
   place(record ? 'record' : 'driveday');
   draw(`<p class="lab">New Year’s Day</p><h2 class="wide">${h}</h2>` + ps([t], 'say') +
     '<table class="change"><tr><th></th><th>January</th><th>Now</th></tr>' + stats + '</table>' +
-    ps([record ? wall(n,id) : p.nights >= RECORD.near ? wall(p.nights,'you') : '', wildMemory(S)?.text || '', last].filter(Boolean), 'say') +
+    ps([record ? wall(n,id) : p.nights >= RECORD.near ? wall(p.nights,'you') : '', wildMemory(S)?.text || '', layMemory(S)?.text || '', last].filter(Boolean), 'say') +
     btn('copy', 'Copy this year', 'All four tours, to paste in the project') + btn('new', 'Start another year', '', 'alt') +
     btn('past', 'Past years', '', 'alt') + pasted,
     { copy: () => copy(yearText(S)), new: begin, past: () => showYears(title) }, 'full');

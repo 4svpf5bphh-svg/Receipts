@@ -6,6 +6,7 @@ import { TOWNS } from './start.js';
 import { N, obj } from './people.js';
 import { starText, result } from './after.js';
 import { wildMemory } from './wild.js';
+import { layMemory } from './lay.js';
 const losses = {
   family: 'They left. There was no going home between tours.',
   parents: 'Your dad died.',
@@ -71,8 +72,7 @@ export function memories(S) {
   if (moments.length < 4 && first && first !== lastWin && first !== best) add(foe(first), 'Your first night, at ' + town(first.show) + '. ' + result(S,first));
   if (moments.length < 4 && last && last !== best && last !== first && last !== lastWin) add(foe(last), 'Your last match. ' + result(S,last));
   if (moments.length < 4 && matches.length) add('you', matches.length + ' bookings. You won ' + matches.filter(r => r.winner === 'you').length + '.');
-  const wild = wildMemory(S);
-  const out = moments.slice(0, wild ? 5 : 6);
-  if (wild) out.push(wild);
-  return out;
+  const wild = wildMemory(S), lay = layMemory(S);
+  const extra = [wild, lay].filter(Boolean);
+  return [...moments.slice(0, Math.max(0, 6 - extra.length)), ...extra];
 }

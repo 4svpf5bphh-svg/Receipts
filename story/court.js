@@ -9,7 +9,8 @@ const CHARGE = {
   kayfabe: ['being seen', '{X} was seen being friendly with the wrong side. In public. By a child.'], truth: ['telling the truth', '{X} told the paying public something true about {T}, through a microphone.'], tales: ['telling tales', '{X} told people what {T} had said. {T} hadn’t said it.'], walk: ['walking out', '{T} put a hand out for a tag, and {X} had gone home. The other two hadn’t.'], rib: ['a rib', 'It was funny, and it went too far. {T} has brought the boots.'],
   laughed: ['letting it go', 'A man in a bar said that it was fake, and {X} bought him a drink.'],
   coach: ['holding the torch', '{T} went to sleep on a coach. {X} held the torch.'],
-  plan: ['changing it halfway', '{T} was promised one thing, and {X} did another. In front of everybody.']
+  plan: ['changing it halfway', '{T} was promised one thing, and {X} did another. In front of everybody.'],
+  lay: ['lying down', '{X} lay down for {T}. {X} picked who to lie down for.']
 };
 const SILLY = [
   ['one toasted sandwich', 'It was {X}’s turn to pay, and {he} ate it in front of the man who’d paid. There are crumbs. The crumbs are here.'], ['the last of the hot water', 'Forty minutes, says the charge. {X} says it was thirty. Somebody has drawn a graph.'],
@@ -23,7 +24,7 @@ export function charge(S, c) {
     const [h, t] = turn(SILLY, c.n);
     return { h: 'In the matter of ' + h, t: fill(t, { X: c.who }) };
   }
-  const f = (t) => fill(t.replace('{himself}', self[c.who] || (he(c.who) === 'she' ? 'herself' : 'himself')), { X: c.who, T: c.by });
+  const f = (t) => fill(t.replace('{himself}', self[c.who] || (he(c.who) === 'she' ? 'herself' : 'himself')), { X: c.who, T: c.forWho || c.by });
   const [h, t] = CHARGE[c.k];
   return { h: (c.who === 'you' ? 'You’re' : N(c.who) + '’s') + ' up for ' + f(h), t: youIs(f(t)) };
 }

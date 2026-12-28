@@ -24,6 +24,7 @@ export function label(S, x, o) {
     report: ['Show the booker the report', 'No main event till it heals. Give up your edge in a fight'],
     count: ['Ask for a fast count', 'If {he} agrees, ' + (o.k === 'count' ? Math.round(keepsCount(S, 'you') * 100) : '') + '% to keep it'],
     pair: ['Work together to start with', 'Until one of you goes for a pin. You can only ask one'],
+    pinme: ['Pin me tonight', 'Tell {him} that you’ll lie down. Takes the place of working together'],
     help: ['Come out against Apollo', o2 + '. A favour if {he} comes'],
     lie: ['Ask {him} to lie down for you', '{He}’s booked to beat you. ' + o2],
     pledge: ['Promise you’ll lie down', 'You’re booked to lose. Keep to it, and {he}’ll owe you one'],
@@ -82,7 +83,7 @@ export function regard(S, x) {
 }
 export const WHY = {
   count: 'you cheated {him} in the striped shirt', quit: 'you made {him} say “I quit”', buried: 'you ran {him} down to the booker', shoot: 'you wouldn’t stay down', dq: 'you got yourself thrown out', lie: 'you said that you’d lie down, and didn’t', hurt: 'you hurt {him}',
-  favour: 'you wouldn’t pay {him} back a favour', road: 'of what happened on the road', court: 'of what you said in court', told: 'you told on {him}', money: 'of money', tale: 'you told {him} something that wasn’t true', tales: 'of what you’ve been saying about {him}', turn: 'you turned on {him}, in front of everybody', royal: 'you did {him} out of the battle royal', walk: 'you walked out on {him}', plan: 'you broke what you’d agreed behind the curtain'
+  favour: 'you wouldn’t pay {him} back a favour', road: 'of what happened on the road', court: 'of what you said in court', told: 'you told on {him}', money: 'of money', tale: 'you told {him} something that wasn’t true', tales: 'of what you’ve been saying about {him}', turn: 'you turned on {him}, in front of everybody', royal: 'you did {him} out of the battle royal', walk: 'you walked out on {him}', plan: 'you broke what you’d agreed behind the curtain', lay: 'you lay down to keep {him} from the belt'
 };
 export function between(S, x) {
   const f = (t, n) => fill(t, { X: x, n });
@@ -111,7 +112,8 @@ export function rumourText(S, x, r) {
   return {
     shoot: `${W} isn’t lying down for anybody tonight`, straight: `${W}’s going to do as ${WHO[w].he}’s told tonight`,
     count: 'you cheated {him} in the striped shirt', quit: 'you made {him} say “I quit”', buried: `${W} has been in with the booker, talking about you`, dig: r.on && `${W} has been in with the booker, talking about ${obj(r.on)}. ${N(r.on)} doesn’t know`, bent: `Teddy’s wearing a new watch. ${W} bought it for him`,
-    hurt: `${W}’s hiding a bad ${part[r.part]}`, agenda: r.agenda && aimSeen(w, r.agenda)
+    hurt: `${W}’s hiding a bad ${part[r.part]}`, agenda: r.agenda && aimSeen(w, r.agenda),
+    npcLay: r.on && `${W}’s going to lie down for ${obj(r.on)} tonight, so that you don’t get it`
   }[r.k];
 }
 const rib = {
@@ -121,6 +123,7 @@ const rib = {
 // Lines for whatever just happened: a picture of somebody, and what they said.
 export function outcome(S, s) {
   const x = s.who, f = (t) => fill(t, { X: x, n: s.n }), r = s.r;
+  if (s.kind === 'pinme') return s.yes ? [f(s.rat ? '{X} says yes. {He} says it to the door.' : '{X} says yes. {He} doesn’t ask twice.')] : [says(x, 'no', r)];
   if (s.kind === 'yes') {
     const then = {
       clean: 'You’ll look after each other tonight.', stay: '{He} has promised to stay down.', pledge: 'You’ve promised to stay down. If you do, {he}’ll owe you one.',

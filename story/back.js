@@ -45,6 +45,7 @@ const LETTER = {
   walk: '{X} has sent you a drawing of a hand. There’s nothing in it.',
   royal: '{X} has sent you a length of rope. It’s the top one.',
   plan: '{X} has sent you a torn-up running order. {He}’s circled the middle in red.',
+  lay: '{X} has sent you a postcard of a ceiling. “Thought you’d like another look,” says the back.',
   any: 'There’s a Christmas card from {X}, two months late. {He} hasn’t signed it. {He}’s written “soon”.'
 };
 export const letter = (why) => LETTER[why] || LETTER.any;

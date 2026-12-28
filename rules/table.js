@@ -274,7 +274,7 @@ export const WILD = {
   }
 };
 export const WORK = {
-  on: true, salt: 0x6d2b79f5, ask: 2, edge: 8, hit: 10, both: 8, clash: -10,
+  on: true, salt: 0x6d2b79f5, mid: 7, ask: 2, edge: 8, hit: 10, both: 8, clash: -10,
   word: -4, court: 0.4, strongLoss: -4, strongWin: 3, keep: 0.85,
   safe: { slot: 'work', body: 4, noise: -6 },
   house: { slot: 'spot', noise: 14, body: -5 },

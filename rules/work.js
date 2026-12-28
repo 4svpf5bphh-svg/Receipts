@@ -142,6 +142,7 @@ export function keepOdds(S, x, other) {
 }
 export function openDue(S, addBeat) {
   const m = S.match, w = m.work;
+  m.meter += WORK.mid;
   m.phase = 'due';
   addBeat(S, 'workDue', { plan: w.plan, target: w.target, part: w.part });
 }

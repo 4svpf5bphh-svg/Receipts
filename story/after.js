@@ -75,6 +75,7 @@ const ENDED = {
 export function review(S, r) {
   if (r.how === 'count') return 'The Courier counted along with Norris. They agreed.';
   if (r.kind === 'quit') return r.how === 'stop' ? 'The Courier has left a space for the answer.' : 'The Courier got both words down.';
+  if (r.laid) return 'The Courier says that he’s seen better acting at the school.';
   if (r.third) return ENDED.triple[0];
   if (r.late) return 'The Courier says your shoulder came up at three and a bit.';
   if (r.dethroned) return '“The doctor agreed with Dot,” says the Courier. “That didn’t get the belt back.”';
