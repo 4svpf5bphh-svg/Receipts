@@ -14,6 +14,9 @@ The owner asked for the belt, the cards and the television. He chose the shape o
 
 **The save.** One new field, `S.plus`. An old year gets an empty one when it’s loaded, and carries on from wherever it was.
 
+## 0. One small repair first
+From the review of `codex/work`. In `PRES_KEPT` in `story/work-lines.js`, “El Presidente keeps the agreement cleanly, and informs Norris…” names Norris whoever has the shirt that night. Use tonight’s referee, or no name. Check the other lines that name a referee while you’re there, and test it. It’s a change of words and nothing else. Commit it on its own.
+
 ## Where they go in the year
 The year has a rhythm already. These fit in the gaps, and never two of them on the same day.
 
@@ -154,7 +157,7 @@ It comes before the town page. One page and what happened. The buttons say what 
 - If it would put you under the doctor’s line, the button says that, and then it’s the doctor’s page as usual.
 
 ## 5. Pictures
-The owner’s made all of these. They’re put in `art/places` before you start. Add their names to `PLACES` in `screens/art.js`. If one isn’t there, put its name in `FALLBACK` with what it uses now, and say so in the report. Don’t make or download any.
+The owner’s made all of these. They’re in `art/places` already, and nothing shows them yet. Add their names to `PLACES` in `screens/art.js`. If one isn’t there, put its name in `FALLBACK` with what it uses now, and say so in the report. Don’t make or download any.
 
 | Name | Where it goes | Until then |
 |---|---|---|
@@ -167,7 +170,6 @@ The owner’s made all of these. They’re put in `art/places` before you start.
 | `stable` | The locker room at Dry Fork | `locker` |
 | `fair` | `shade`, `stub` and `imitation` in July, and July’s afternoon show | What they use now |
 | `funeral` | The funeral pages | What they use now |
-
 | `jacks` | The lumberjack match, once you’re in the ring | What it uses now |
 | `tagmatch`, `bullrope`, `iquit`, `royal` | Tag night, the bull rope, I Quit and the battle royal | What they use now |
 | `market` | Falls count anywhere, when it’s in the fish market | What it uses now |
