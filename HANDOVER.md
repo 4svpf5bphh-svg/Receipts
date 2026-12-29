@@ -2,11 +2,28 @@
 
 ## Working the match on `codex/work`
 
-- **Finished** — Spec 14 sections 0–4 and spec 17 parts 1–3. The fixtures set the receipt’s collection, minimum bid, market injury and Bare Corner move kit explicitly. The tour test checks deferred July promises at Halloway. The Board and ring forecasts match the midnight tie-break.
-- **Finished** — Keeper, breaker and layer are in `tools/bots.js`. The rules page is current. Reviewed 42 work page states at 390×844 and 375×667, then rechecked the plan choices after retuning. All 297 tests passed. The repeat check passed on 111,997 page states across 200 years after extending El Presidente’s agreement lines.
-- **Half done** — The full baseline run and the 1,200-year comparisons. On starts from 310001 the solo climber moved 58.33% → 58.67%, and the loyal climber and keeper moved 58.75% → 62.58%. The standard loyal sample from 57101 moved 59.83% → 62.83%. The winter test kept its 55% floor.
-- **Next** — Finish `node tools/check.js a09b47f` and `node tools/work-years.js 1200 310001`. Check the remaining balances, including the comparison from the same in-ring save for Layer, and put the final figures here.
-- **Not started** — Specs 15 and 16 are later.
+- **Finished** — Spec 17’s test fixes, the working and lay-down flows, the three players, and `spec/1-rules.md`. The Board and ring forecasts were played out through midnight. The new pages and endings were reloaded and visually reviewed at 390×844 and 375×667, with the longest names.
+- **Half done** — Breaker averaged 2.879 injuries a year versus 3.466 for the work-off loyal climber, 16.9% fewer against the 10% limit. The three existing styles stayed within 10%.
+- **Next** — Recheck Breaker’s injury rate before review. Changing the cost of both breaking or raising the house-plan risk gave 2.80–2.91 injuries a year in 350-start trials. The comparison needs at least 3.12.
+- **Not started** — Specs 15 and 16 are the next build.
+- **Test fixes** — Seed 1’s lumberjack receipt had already settled, and its first watch went from show 6 ($15 minimum) to show 23 ($30). The fixtures now assert the relevant state. The July promise test checks the replacement qualifier and the promise at Halloway. The market and Bare Corner fixtures now set the injury and move kit explicitly.
+- **Tuning** — In the winter sample, 679 of 1,200 climbers took the belt at least once (56.58%, above the 55% floor). A single liberty adds twelve Noise and costs two Word. The real-fight formula is the same, with a ten-point agreed-plan edge. A trusted ask has a 92% cover chance. At midnight the holder wins a tie.
+
+The work-off comparison for Keeper, Breaker and Layer uses the loyal climber on the same starts.
+
+| 1,200 starts from 310001 | Wins | Stars | Injuries/year | Court/year | You kept/broke | Opponents kept/broke |
+|---|---:|---:|---:|---:|---:|---:|
+| Climber | 58.33% → 58.67% | 3.852 → 3.832 | 3.341 → 3.111 | 2.743 → 2.783 | 18,227/0 | 15,883/2,344 |
+| Loyal climber | 58.75% → 62.58% | 3.906 → 3.897 | 3.466 → 3.126 | 2.815 → 2.819 | 18,201/0 | 15,786/2,415 |
+| Casual | 21.33% → 22.58% | 3.649 → 3.587 | 3.406 → 3.426 | 3.816 → 4.184 | 18,266/0 | 15,870/2,396 |
+| Keeper | 58.75% → 62.58% | 3.906 → 3.897 | 3.466 → 3.126 | 2.815 → 2.819 | 18,201/0 | 15,786/2,415 |
+| Breaker | 58.75% → 59.58% | 3.906 → 4.013 | 3.466 → 2.879 | 2.815 → 4.615 | 0/17,573 | 14,974/2,599 |
+| Layer | 58.75% → 63.42% | 3.906 → 3.896 | 3.466 → 3.127 | 2.815 → 2.828 | 18,203/0 | 15,782/2,421 |
+
+- **Keeper and breaker** — Real-fight wins 1,601/2,754 and 2,082/3,361. Friends 8.51/6.25 per year and open receipts against you 0.15/1.81.
+- **Opponent decisions with Keeper** — Kept/broke by seat over 1,200 years. apollo 579/61, birdie 1660/142, chip 1133/234, colt 2004/58, dutch 1778/258, matron 1042/33, ox 1539/113, presidente 1735/0, rev 1489/157, silk 1371/577, vic 1456/782.
+- **Layer** — Won 117 of 130 eligible starts versus 107 for the same climber (+7.69 points). Asked 130 times and made 46 tries, of which 25 worked. From the identical in-ring save, the layer won 36 of 46 and the control won 29 (+15.22 points).
+- **Plans** — The amended offer target is one third for the injury plan. It was offered in 79.33% of solo climber years and 89.08% of casual years. Agreed in 30.08% and 37.25%. The other plans appeared in every year. The largest share of agreements in any style was 27.94%.
 
 | Kettle Point, 2,000 tries each | On the button | Pinned | Refused | Saved at two | Court |
 |---|---:|---:|---:|---:|---:|
@@ -14,7 +31,11 @@
 | Never asked | 41% | 817 (40.85%) | 915 | 268 | 413 |
 | Asked after breaking a plan | 30% | 563 (28.15%) | 1,232 | 205 | 275 |
 
-Reproduce with `node tools/work-night.js`, `node tools/work-years.js 1200 310001` and `node tools/work-screens.js`.
+- **Baseline checks** — `node tools/check.js a09b47f` passed. 297 tests, 289 general pages, both phone runs, 851 saved states, 14 handbacks and 14 old records. With work off, 100,100 identical actions and end states over 200 years. The repeat check covered 111,997 page states. Asset and credential checks passed.
+- **Reproduce** — `node tools/work-night.js`, `node tools/work-years.js 1200 310001` and `node tools/work-screens.js`.
+- **Page files** — `rules/` card.js, endings.js, flow.js, kit.js, lay.js, match.js, mend.js, office.js, result.js, scrap.js, state.js, table.js, talk.js, wild-pages.js, work.js, year.js.
+- **Page files** — `screens/` bumps.js, count.js, match.js, rooms.js, work.js, year.js.
+- **Page files** — `story/` after.js, back.js, court.js, eve.js, lay.js, match.js, memories.js, scrap.js, talk.js, wild-more.js, wild-room.js, work-breaks.js, work-lines.js, work.js, year.js.
 
 ## Wild side report for `codex/wild`
 
