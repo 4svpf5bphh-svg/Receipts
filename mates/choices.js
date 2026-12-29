@@ -3,6 +3,7 @@ import { chance } from '../rules/dice.js';
 import { ASK, burnout, T } from '../rules/table.js';
 import { debt, favour, receipt } from '../rules/state.js';
 import { boutOf, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
+import { backstageFact, claimOf } from './facts.js';
 import { checkSheetPayload } from './post.js';
 
 export function envKey(env) {
@@ -34,7 +35,8 @@ export function npcInstantAnswer(S, seat, act) {
     return { ok };
   }
   if (act.do === 'npc') {
-    if (act.k === 'hang' || act.k === 'repay') return { ok: true };
+    if (act.k === 'hang') return { ok: true, fact: backstageFact(S, seat, act.who) };
+    if (act.k === 'repay') return { ok: true };
     if (act.k === 'borrow') {
       const can = S.doors?.lend?.[act.who] === seat && S.people[act.who].cash >= T.borrow;
       return { ok: can && chance(rng, npcAskOdds(S, seat, act.who, 'borrow')) };
@@ -101,7 +103,6 @@ export function envelopeConflicts(envA, envB) {
   if ((a.k === 'stay' && b.k === 'lie') || (a.k === 'lie' && b.k === 'stay')) return true;
   if (a.k === 'shot' && b.k === 'shot' && envA.from !== envB.from) return true;
   if (a.k === 'vote' && b.k === 'vote' && a.val !== b.val) return true;
-  if (a.k === 'ride' && b.k === 'ride' && envA.from !== envB.from) return true;
   return false;
 }
 
@@ -138,15 +139,16 @@ export function validateVisit1(S, seat, sheet) {
   checkSheetPayload(sheet);
   if (sheet.visit !== 1) throw new Error('Expected visit 1 sheet');
   const p = S.people[seat];
-  const needsDoc = p.body < doctorThreshold(S, seat);
-  if (needsDoc) {
-    if (!['pill', 'strap', 'out'].includes(sheet.doctor)) throw new Error('Doctor choice required');
+  const needsDoc = !p.out && p.body < doctorThreshold(S, seat);
+  if (p.terms.funeral ? !['go', 'stay'].includes(sheet.funeral) : sheet.funeral) throw new Error('Bad funeral choice');
+  if (needsDoc && sheet.funeral !== 'go') {
+    if (!['pill', 'out'].includes(sheet.doctor)) throw new Error('Doctor choice required');
     if (sheet.doctor === 'pill' && p.cash < T.pill.cost) throw new Error('Not enough cash for pills');
   } else if (sheet.doctor) {
     throw new Error('No doctor visit needed');
   }
-  if (sheet.doctor === 'out') {
-    if ((sheet.things || []).length || sheet.bid || sheet.strap) throw new Error('Cannot act while sitting out');
+  if (sheet.doctor === 'out' || p.out || sheet.funeral === 'go') {
+    if ((sheet.things || []).length || sheet.bid || sheet.strap || sheet.stir) throw new Error('Cannot act while sitting out');
     return;
   }
   let cash = p.cash - (sheet.doctor === 'pill' ? T.pill.cost : 0);
@@ -213,7 +215,7 @@ export function validateVisit1(S, seat, sheet) {
     const targets = [...S.humans, ...S.npcs].filter(id => id !== seat);
     if (!targets.includes(st.who) || !targets.includes(st.about) || st.who === st.about) throw new Error('Bad stir target');
     if (!['truth', 'kick', 'booker', 'paid'].includes(st.k)) throw new Error('Bad stir story');
-    if (st.k === 'truth' && !(S.facts[seat] || []).some(f => f.about === st.about)) throw new Error('No known truth on target');
+    if (st.k === 'truth' && !(S.facts[seat] || []).some(f => f.about === st.about && claimOf(f))) throw new Error('No known truth on target');
   }
   const bid = sheet.bid || 0;
   if (bid < 0 || !Number.isInteger(bid) || bid > cash || (bid > 0 && S.show < 2)) throw new Error('Invalid bid');
@@ -240,7 +242,7 @@ export function validateVisit2(S, seat, sheet) {
   const locked = lockedFromReplies(S, seat, replies);
   if (S.court) {
     if (S.court.who === seat) {
-      if (!['own', 'deny', 'drinks'].includes(sheet.vote)) throw new Error('Invalid accused plea');
+      if (!['own', 'deny', 'drinks', ...(p.items?.card ? ['card'] : [])].includes(sheet.vote)) throw new Error('Invalid accused plea');
       if (sheet.vote === 'drinks' && p.cash < T.drinks) throw new Error('Not enough cash for drinks');
     } else if (S.court.by !== seat) {
       if (!['guilty', 'not'].includes(sheet.vote)) throw new Error('Invalid court vote');
@@ -260,7 +262,6 @@ export function validateVisit2(S, seat, sheet) {
   if (!['motel', 'car', 'bar'].includes(sheet.bed || 'car')) throw new Error('Bad bed choice');
   if (sheet.ride && (!isHuman(S, sheet.ride) && !S.npcs.includes(sheet.ride))) throw new Error('Bad ride');
   if (sheet.ride === seat) throw new Error('Cannot ride with self');
-  if (locked.ride && sheet.ride !== locked.ride) throw new Error('Ride must match accepted promise');
   if (sheet.bill && !['part', 'booker', 'cannot'].includes(sheet.bill)) throw new Error('Bad bill fallback');
 }
 

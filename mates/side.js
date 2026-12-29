@@ -1,10 +1,10 @@
 // Section 8 resolvers for six shows: court, Mrs Lamb's tin, pay & bills, beds/cars, and tour end.
-import { chance, pick, shuffle } from '../rules/dice.js';
+import { chance, pick, roll, shuffle } from '../rules/dice.js';
 import { PERK } from '../rules/debts.js';
-import { change, heal, injure, receipt } from '../rules/state.js';
+import { change, injure, receipt } from '../rules/state.js';
 import { SHOWS, T } from '../rules/table.js';
 import { envKey } from './choices.js';
-import { allSeats, hasPerk, isHuman, lostPerk, MT } from './table.js';
+import { allSeats, GOODS, hasPerk, isHuman, lostPerk, MT } from './table.js';
 
 export function resolveCourt(S, eff, rng) {
   if (!S.court) return null;
@@ -13,6 +13,13 @@ export function resolveCourt(S, eff, rng) {
   const plea = isHuman(S, accused)
     ? (eff[accused]?.vote || 'deny')
     : (S.people[accused].cash >= T.drinks && chance(rng, 0.3) ? 'drinks' : 'deny');
+  if (plea === 'card') {
+    delete S.people[accused].items.card;
+    const paid = Math.min(S.people[c.by].cash, GOODS.card.costs);
+    change(S, c.by, 'cash', -paid);
+    change(S, accused, 'cash', paid);
+    return { who: accused, k: c.k, plea, guilty: false, forGuilty: 0, forNot: 0 };
+  }
   if (plea === 'drinks') {
     change(S, accused, 'cash', -T.drinks);
     change(S, accused, 'word', 2);
@@ -66,9 +73,9 @@ export function resolveTin(S, rng) {
   const bidders = shuffle(rng, S.npcs).slice(0, 2);
   const hot = item === 'watch' || item === 'lesson';
   for (const npc of bidders) {
-    const max = Math.min(S.people[npc].cash, hot ? 34 : 28);
-    const floor = hot ? 14 : 10;
-    if (max >= floor) bids.push({ who: npc, n: floor + (chance(rng, 0.5) ? 6 : 0) + Math.floor((max - floor) * 0.4) });
+    const limit = hot ? MT.tinBid.npcWanted : MT.tinBid.npcOther;
+    const maximum = Math.min(S.people[npc].cash, limit);
+    if (maximum > 0) bids.push({ who: npc, n: 1 + Math.floor(roll(rng) * maximum) });
   }
   if (!bids.length) return { item, sold: false, price: 0, winner: null, diaryFact: null };
   const top = Math.max(...bids.map(b => b.n));
@@ -80,7 +87,8 @@ export function resolveTin(S, rng) {
   }
   if (!isHuman(S, win.who)) change(S, win.who, 'cash', -win.n);
   let diaryFact = null;
-  if (isHuman(S, win.who)) {
+  if (item === 'coach') S.coachNext = win.who;
+  if (isHuman(S, win.who) && item !== 'coach') {
     if (item === 'photo') {
       S.people[win.who].items.photo = S.tin.target || pick(rng, S.npcs);
     } else if (item === 'diary') {
@@ -122,6 +130,8 @@ export function resolvePayAndBills(S, showResults, eff) {
         S.bills[seat] = S.bills[seat].filter(x => x !== b);
         billsPaid[seat].push({ who: b.who, n: b.n, how: 'paid' });
       } else {
+        if (!S.bills[seat].includes(b)) continue;
+        const due = b.n;
         const fb = eff[seat].bill || 'cannot';
         if (fb === 'part' && p.cash >= Math.ceil(b.n / 3) && !b.part) {
           const paid = p.cash;
@@ -144,7 +154,17 @@ export function resolvePayAndBills(S, showResults, eff) {
             } else {
               p.terms.lost = S.show;
               S.bills[seat] = S.bills[seat].filter(x => x.who !== 'burden');
-              if (p.burden === 'pills') { injure(S, seat, 'knees', 3); p.out = 1; }
+              if (p.burden === 'pills') {
+                injure(S, seat, 'knees', 4);
+                change(S, seat, 'body', -20);
+                p.awayUntil = S.show + 1;
+                p.away = 'knees';
+                S.bills[seat].push({ who: 'hammer', n: Math.round(due / 2), due: S.show + 3 });
+              }
+              if (p.burden === 'parents') {
+                change(S, seat, 'burn', 15);
+                if (S.show < 6) p.terms.funeral = 1;
+              }
               if (p.burden === 'family') change(S, seat, 'burn', 25);
               if (p.burden === 'drink') { change(S, seat, 'word', -10); change(S, seat, 'body', -10); }
               if (p.burden === 'business') { change(S, seat, 'word', -10); change(S, seat, 'office', -10); }
@@ -159,51 +179,6 @@ export function resolvePayAndBills(S, showResults, eff) {
     }
   }
   return { pay, billsPaid };
-}
-
-export function resolveNights(S, eff) {
-  const nights = {};
-  for (const seat of S.humans) {
-    const p = S.people[seat];
-    const ride = eff[seat].ride;
-    const mutual = ride && isHuman(S, ride) && eff[ride].ride === seat;
-    let bed = eff[seat].bed || 'car';
-    const roomCost = bed === 'motel' ? (mutual ? MT.mateMotel : T.cost.motel) : T.cost[bed];
-    const petrol = mutual ? MT.matePetrol : ride ? T.petrol : T.petrol * 2;
-    if (p.cash < roomCost) bed = 'car';
-    const paidRoom = bed === 'motel' ? (mutual ? MT.mateMotel : T.cost.motel) : T.cost[bed];
-    change(S, seat, 'cash', -Math.min(p.cash, paidRoom + petrol));
-    const pillAfter = p.pilled ? T.pill.after : 0;
-    const strapLoss = p.strapped === S.show ? 12 : 0;
-    const drinkBody = hasPerk(S, seat, 'drink') ? PERK.drink.heal : lostPerk(S, seat, 'drink') ? PERK.drink.gone : 0;
-    const famBurn = hasPerk(S, seat, 'family') ? PERK.family.ease : lostPerk(S, seat, 'family') ? PERK.family.gone : 0;
-    change(S, seat, 'body', T.heal[bed] + pillAfter - strapLoss + drinkBody);
-    change(S, seat, 'burn', T.ease[bed] + famBurn + (mutual ? -4 : 0));
-    heal(p, 1);
-    p.pilled = 0; p.out = 0; p.marks = {};
-    if (p.items?.coach) delete p.items.coach;
-    let learned = null;
-    if (mutual) {
-      const secret = S.audit.lies.filter(l => l.show === S.show && l.by === ride && shareableLie(l) && (l.to === seat || l.about === seat)).at(-1)
-        || S.audit.lies.filter(l => l.show === S.show && l.by === ride && shareableLie(l)).at(-1)
-        || S.audit.changes.filter(c => c.show === S.show && c.by === ride).at(-1)
-        || (S.refBought === ride ? { show: S.show, kind: 'ref', by: ride } : null);
-      if (secret) {
-        learned = { kind: 'secret', about: ride, detail: secret };
-        S.facts[seat].push({ show: S.show, about: ride, k: 'car', detail: secret });
-      } else {
-        learned = { kind: 'asleep', about: ride };
-      }
-    }
-    nights[seat] = { bed, ride: mutual ? ride : null, cost: paidRoom + petrol, learned };
-  }
-  for (const npc of S.npcs) {
-    change(S, npc, 'body', T.heal.motel);
-    change(S, npc, 'burn', T.ease.motel);
-    heal(S.people[npc], 1);
-    S.people[npc].out = 0;
-  }
-  return nights;
 }
 
 export function settleEnd(S) {

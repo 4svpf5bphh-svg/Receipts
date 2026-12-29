@@ -41,6 +41,7 @@ export function view(S, seat) {
         refusals: p.refusals || 0,
         items: { ...(p.items || {}) },
         terms: { ...(p.terms || {}) },
+        away: p.away || null,
         needsDoctor: p.body < doctorThreshold(S, seat)
       });
     }
@@ -72,7 +73,8 @@ export function view(S, seat) {
     ref: S.card.ref,
     cage: S.card.cage,
     bouts: S.card.bouts.map(b => ({ a: b.a, b: b.b, win: b.win, lose: b.lose, title: b.title, pos: b.pos, changed: !!b.changed })),
-    why: { ...S.card.why }
+    why: { ...S.card.why },
+    withdrawals: [...(S.card.withdrawals || [])]
   } : null;
 
   // Last show playback: public results + private work agreement details ONLY for own bout.

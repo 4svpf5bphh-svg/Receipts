@@ -1,7 +1,7 @@
 // The booker for six shows: rankings, title match fairness, winner booking and real reasons.
 import { chance, clamp, shuffle } from '../rules/dice.js';
 import { LINE, SHOWS } from '../rules/table.js';
-import { allSeats, humanLeaders, isFit, isHuman, MT } from './table.js';
+import { allSeats, humanLeaders, isHuman, MT } from './table.js';
 
 export function lineScore(S, id) {
   const p = S.people[id];
@@ -24,6 +24,8 @@ export function rankLine(S, rng) {
     .sort((a, b) => b.score - a.score || a.tie - b.tie)
     .map(({ id, score }) => ({ id, score }));
 }
+
+const isFit = (S, id) => !S.people[id].out;
 
 function samePair(p1, p2) {
   return !!p1 && !!p2 && ((p1[0] === p2[0] && p1[1] === p2[1]) || (p1[0] === p2[1] && p1[1] === p2[0]));
@@ -110,7 +112,7 @@ function pickChallenger(S, champ, line, rng) {
 
 function chooseWinner(S, a, b, champ, line, rng) {
   const scores = Object.fromEntries(line.map(q => [q.id, q.score]));
-  scores[champ] = lineScore(S, champ);
+  if (champ) scores[champ] = lineScore(S, champ);
 
   if (S.mustDefend && S.mustDefend === champ && (a === champ || b === champ)) {
     const challenger = a === champ ? b : a;
@@ -161,6 +163,7 @@ function chooseWinner(S, a, b, champ, line, rng) {
 
 export function bookCard(S, rng) {
   const show = SHOWS[S.show - 1];
+  if (S.champ && S.people[S.champ].out) { S.champ = null; S.run = 0; }
   const line = rankLine(S, rng);
   S.line = line;
   const bouts = [];
@@ -223,4 +226,46 @@ export function bookCard(S, rng) {
     bouts: bouts.sort((x, y) => x.pos - y.pos),
     why: titleWhy
   };
+}
+
+// Keep the surviving bookings. The title match gets first call on an available replacement.
+export function repairCard(S, rng) {
+  const old = S.card.bouts;
+  const removed = old.filter(b => S.people[b.a].out || S.people[b.b].out);
+  S.card.withdrawals = removed.flatMap(b => [b.a, b.b].filter(id => S.people[id].out));
+  if (!removed.length) return;
+  const intact = old.filter(b => !removed.includes(b));
+  const free = allSeats(S).filter(id => !S.people[id].out && !intact.some(b => b.a === id || b.b === id));
+  const title = removed.find(b => b.title);
+  const replacements = [];
+  if (title) {
+    if (S.champ && S.people[S.champ].out) { S.champ = null; S.run = 0; }
+    const survivor = [title.a, title.b].find(id => free.includes(id));
+    const a = S.champ || survivor || pickFrom(S, free.filter(id => isHuman(S, id)), S.line, rng) || free[0];
+    const available = allSeats(S).filter(id => id !== a && !S.people[id].out);
+    const priority = candidates => a === S.champ && isHuman(S, a) ? candidates.filter(id => !blockedThird(S, a, id)) : candidates;
+    const inLine = ids => pickFrom(S, ids, S.line, rng);
+    const b = inLine(priority(free.filter(id => id !== a && isHuman(S, id))))
+      || inLine(priority(available.filter(id => isHuman(S, id))))
+      || inLine(free.filter(id => id !== a)) || inLine(available);
+    if (a && b) {
+      const moved = intact.findIndex(m => m.a === b || m.b === b);
+      if (moved >= 0) {
+        const [bout] = intact.splice(moved, 1);
+        free.push(bout.a === b ? bout.b : bout.a);
+      }
+      const decided = chooseWinner(S, a, b, S.champ, S.line, rng);
+      replacements.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: title.pos, changed: true });
+      S.card.why = { challenger: b, challengerWhy: S.champ ? 'replacement' : 'vacant', winner: decided.win, winnerWhy: decided.why };
+      for (const id of [a, b]) if (free.includes(id)) free.splice(free.indexOf(id), 1);
+    }
+  }
+  const positions = old.filter(b => !b.title && !intact.includes(b)).map(b => b.pos);
+  const order = shuffle(rng, free);
+  while (order.length >= 2 && positions.length) {
+    const [a, b] = order.splice(0, 2);
+    const win = chance(rng, 0.5) ? a : b;
+    replacements.push({ a, b, win, lose: win === a ? b : a, title: false, pos: positions.shift(), changed: true });
+  }
+  S.card.bouts = [...intact, ...replacements].sort((a, b) => a.pos - b.pos);
 }

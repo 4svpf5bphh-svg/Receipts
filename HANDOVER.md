@@ -4,10 +4,10 @@
 
 BASE: `2f39572825eea5f186abc0b654a5cf014eb5120f`
 
-- **Finished** — Merged the review into `codex/six` at `51a09c0`. The four solo lines from §4.1 and the original tour rules from §§4.2–4.3 are in place. Privacy fixes from `spec/22-six-faults.md` §1 have regression tests.
+- **Finished** — Merged the review into `codex/six` at `51a09c0`. The four solo lines from §4.1 and the original tour rules from §§4.2–4.3 are in place. Review §§1–2 have regression tests for secrecy, booking, agreements, cars, doctor and missed shows, strapping, the coach, court, gossip and the tin.
 - **Half done** — The tour rules still need the remaining fixes and new balance run.
-- **Not started** — Review §§2–4, save, screens, words, and final checks.
-- **Next** — Fix §2 in order, then §3 and §4. Run `node tools/mates.js` with the new kingmaker comparison before drawing screens.
+- **Not started** — Review §§3–4, save, screens, words, and final checks.
+- **Next** — Fix §3, then §4. Run `node tools/mates.js` with the new kingmaker comparison before drawing screens.
 
 ## Last four things, report for `codex/last`
 

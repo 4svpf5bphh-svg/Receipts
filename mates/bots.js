@@ -16,6 +16,7 @@ function leaderId(v) {
 }
 
 export function fillVisit1(v, style = 'mate', opts = {}) {
+  if (v.me.out || v.me.terms.funeral) return { visit: 1, ...(v.me.terms.funeral ? { funeral: 'go' } : {}) };
   if (style === 'idle') return { visit: 1, doctor: v.me.needsDoctor ? (v.me.cash >= T.pill.cost ? 'pill' : 'out') : null, things: [], stir: null, bid: 0, strap: false };
   const rng = botRng(v, style);
   const sort = style === 'mate' ? (opts.sort || 'straight') : style;
@@ -23,7 +24,8 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   let cash = me.cash;
   let doctor = null;
   if (me.needsDoctor) {
-    doctor = cash >= T.pill.cost ? 'pill' : 'strap';
+    doctor = cash >= T.pill.cost ? 'pill' : 'out';
+    if (doctor === 'out') return { visit: 1, doctor };
     if (doctor === 'pill') cash -= T.pill.cost;
   }
   const strap = Object.values(me.hurt || {}).some(Boolean) && cash >= MT.strapPrice && style !== 'casual';
@@ -130,8 +132,8 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   let bid = 0;
   if (v.show >= 2 && v.tin && style !== 'casual' && cash >= 25) {
     const hot = v.tin.item === 'watch' || v.tin.item === 'lesson';
-    if (chance(rng, hot ? 0.7 : 0.35)) {
-      bid = Math.min(cash - 10, hot ? 26 : 16);
+    if (chance(rng, hot ? 0.7 : MT.tinBid.otherChance)) {
+      bid = Math.min(cash - 10, hot ? MT.tinBid.wanted : MT.tinBid.other);
       if (bid < 10) bid = 0;
     }
   }
@@ -206,7 +208,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   // Court vote
   let vote = null;
   if (v.court) {
-    if (v.court.who === v.seat) vote = me.cash >= T.drinks + 20 && chance(rng, 0.4) ? 'drinks' : 'deny';
+    if (v.court.who === v.seat) vote = me.items.card ? 'card' : me.cash >= T.drinks + 20 && chance(rng, 0.4) ? 'drinks' : 'deny';
     else if (v.court.by !== v.seat) {
       vote = lockVote || (v.court.who === lead ? 'guilty' : style === 'kingmaker' && v.court.who === opts.target ? 'not' : chance(rng, 0.55) ? 'guilty' : 'not');
     }

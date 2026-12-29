@@ -5,7 +5,7 @@ import { MOVES } from '../rules/moves.js';
 import { accuse, change, even, grudge, injure, odds, receipt, warm } from '../rules/state.js';
 import { burnout, COUNT, DIRT, HALL, SHOWS, T } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
-import { canLieDownRule, hasPerk, isHuman, MT, seatPower } from './table.js';
+import { canLieDownRule, COACH, hasPerk, isHuman, MT, seatPower } from './table.js';
 
 const PARTS = ['knees', 'back', 'ribs', 'shoulder'];
 
@@ -89,7 +89,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   if (bothKeptWork) noise += MT.agree.noise;
   if (HALL.side[show.town] === pA.side) noise += HALL.noise;
   if (HALL.side[show.town] === pB.side) noise += HALL.noise;
-  if (pA.items?.coach || pB.items?.coach) noise += 10;
+  if (S.coach === a || S.coach === b) noise += COACH.noise;
   noise -= (burnout(pA.burn).noise + burnout(pB.burn).noise) / 2;
   if (aLied || bLied) noise -= 8;
   const stars = clamp(Math.round((noise / 10)) / 2, 1, 5);
@@ -103,12 +103,16 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   change(S, b, 'burn', T.tired);
 
   // Work plan broken consequences
-  if (aBrokeWork) { grudge(S, b, a, 'plan'); accuse(S, a, 'plan', b, 45); }
-  if (bBrokeWork) { grudge(S, a, b, 'plan'); accuse(S, b, a, 'plan', 45); }
+  const events = [];
+  for (const [broken, by, on] of [[aBrokeWork, a, b], [bBrokeWork, b, a]]) {
+    if (!broken) continue;
+    grudge(S, on, by, 'plan');
+    accuse(S, by, 'plan', on, 45);
+    events.push({ k: 'workBreak', by, on });
+  }
   if (bothKeptWork) { warm(S, a, b, 1); warm(S, b, a, 1); }
 
   // Roughness effects
-  const events = [];
   for (const [atk, def, pAtk] of [[a, b, pa], [b, a, pb]]) {
     if (pAtk.rough === 'stiff') {
       change(S, def, 'body', -MT.stiff.body);

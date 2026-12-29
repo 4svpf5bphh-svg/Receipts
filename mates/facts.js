@@ -1,0 +1,31 @@
+import { pick } from '../rules/dice.js';
+import { allSeats, rngOf } from './table.js';
+
+export function backstageFact(S, seat, who, subject = null) {
+  const facts = [];
+  for (const about of allSeats(S).filter(id => subject ? id === subject : id !== seat && id !== who)) {
+    const p = S.people[about];
+    if (p.marks?.belt || p.lastBooker === S.show - 1) facts.push({ about, k: 'booker' });
+    if (p.cash < 15) facts.push({ about, k: 'short' });
+    if (p.body < 35) facts.push({ about, k: 'hurt' });
+    for (const r of S.receipts) {
+      if (r.by === about) facts.push({ about, k: 'receipt', on: r.on });
+    }
+  }
+  const unheard = facts.filter(f => !S.facts[seat].some(known => known.about === f.about && known.k === f.k && known.on === f.on));
+  const fact = pick(rngOf(S.prevRoll, 'gossip', S.show, seat, who), unheard);
+  return fact ? { ...fact, show: S.show, from: who } : null;
+}
+
+// Turn private records into claims that can be said aloud.
+export function claimOf(fact) {
+  if (!fact) return null;
+  const detail = fact.detail;
+  if (!detail) return { story: fact.k, ...(fact.on ? { on: fact.on } : {}) };
+  if (detail.kind === 'stir') return { story: 'told', on: detail.to, subject: detail.about, said: detail.story };
+  if (detail.kind === 'env') return { story: 'promised', on: detail.to, ask: detail.ask, val: detail.val };
+  if (detail.kind === 'ref') return { story: 'ref' };
+  if (detail.win) return { story: 'finish', on: detail.win };
+  if (detail.item) return { story: 'bid', item: detail.item, n: detail.n };
+  return null;
+}

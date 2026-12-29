@@ -2,6 +2,7 @@
 import { clamp } from '../rules/dice.js';
 import { DEBTS, PERK } from '../rules/debts.js';
 import { ASK, DIRT, LINE, SHOWS, T } from '../rules/table.js';
+import { COACH, GOODS } from '../rules/shop.js';
 import { TEMPER } from '../seats/temper.js';
 
 export const SHOW_COUNT = 6;
@@ -79,6 +80,8 @@ export const MT = {
   // Mrs Lamb's tin
   tinItems: ['watch', 'coach', 'photo', 'lesson', 'diary'],
   strapPrice: 12,
+  strapWear: 12,
+  tinBid: { wanted: 26, other: 16, npcWanted: 26, npcOther: 15, otherChance: 0.5 },
   // Beds & cars with a mate
   mateMotel: 6,
   matePetrol: 2,
@@ -147,7 +150,7 @@ export function seatPower(S, id, extra = 0) {
   const p = S.people[id];
   const numb = hasPerk(S, id, 'pills');
   const tough = TEMPER[id]?.tough ?? T.tough;
-  const hurts = Object.keys(p.hurt || {}).filter(k => p.hurt[k] && !numb).length;
+  const hurts = Object.keys(p.hurt || {}).filter(k => p.hurt[k] && !numb && p.strapped !== S.show).length;
   return Math.max(p.body, numb ? T.numb : 0) * 0.45 + tough * 1.3 - hurts * T.lasting.pain +
     (p.pilled ? 6 : 0) + (p.items?.lesson ? MT.lessonPower : 0) + extra;
 }
@@ -172,4 +175,4 @@ export function canLieDownRule(S, by, to, bout) {
 
 export const showInfo = show => SHOWS[clamp(show, 1, SHOW_COUNT) - 1];
 export const winterBills = burden => DEBTS[burden][0];
-export { ASK, DIRT, LINE, PERK, T };
+export { ASK, COACH, DIRT, GOODS, LINE, PERK, T };

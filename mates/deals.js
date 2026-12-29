@@ -4,19 +4,20 @@ import { accuse, change, debt, grudge, owe, oweFavour, settle, spend } from '../
 import { STIR } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
 import { envKey } from './choices.js';
+import { claimOf } from './facts.js';
 import { DEFAULT_PLAN } from './match.js';
 import { boutOf, isHuman, MT, rival } from './table.js';
 
 export function applyStir(S, seat, st, rng) {
   const truthful = st.k === 'truth';
-  const fact = truthful && S.facts[seat].find(f => f.about === st.about);
-  const story = truthful ? fact.k : st.k;
+  const fact = truthful && S.facts[seat].find(f => f.about === st.about && claimOf(f));
+  const claim = truthful ? claimOf(fact) : { story: st.k };
   if (!truthful) {
     S.audit.lies.push({ show: S.show, kind: 'stir', by: seat, to: st.who, about: st.about, story: st.k });
     S.audit.stats[seat].lies++;
   }
   if (isHuman(S, st.who)) {
-    S.notices[st.who].push({ k: 'stir', from: seat, about: st.about, story });
+    S.notices[st.who].push({ k: 'stir', from: seat, about: st.about, ...claim });
   } else if (chance(rng, truthful ? STIR.believe + STIR.truth : STIR.believe)) {
     const way = TEMPER[st.who]?.way || 'ask';
     if (way === 'ask' && isHuman(S, st.about)) S.notices[st.about].push({ k: 'asked', by: st.who, from: seat });
@@ -84,7 +85,7 @@ export function resolveContested(S, beltReqs, refReqs, finishReqs, rng) {
 
 export function resolveEnvelopes(S, eff) {
   const replyFeed = Object.fromEntries(S.humans.map(id => [id, []]));
-  const agreedWorkByBout = {}, fakeEnvs = [];
+  const agreedWorkByBout = {}, fakeEnvs = [], rides = [];
   for (const env of S.envelopes) {
     const r = eff[env.to].replies?.[env.id] || 'no';
     replyFeed[env.from].push({ id: env.id, to: env.to, ask: env.ask, val: env.val, answer: r === 'no' ? 'no' : 'yes' });
@@ -107,7 +108,9 @@ export function resolveEnvelopes(S, eff) {
     } else if (k === 'repay') {
       const d = debt(S, env.from, env.to);
       change(S, env.to, 'cash', d); settle(S, env.from, env.to);
-    } else if (k === 'work' && r === 'yes') {
+    } else if (k === 'ride' && r === 'yes') {
+      rides.push([env.from, env.to]);
+    } else if (k === 'work') {
       const b = boutOf(S, env.from);
       if (b && rival(b, env.from) === env.to) agreedWorkByBout[`${b.a}|${b.b}`] = val || 'crowd';
     } else if (k === 'shot' && r === 'yes' && S.champ === env.to) {
@@ -116,7 +119,7 @@ export function resolveEnvelopes(S, eff) {
     if (r === 'yes') S.audit.stats[env.to].kept++;
     if (r === 'fake') fakeEnvs.push(env);
   }
-  return { replyFeed, agreedWorkByBout, fakeEnvs };
+  return { replyFeed, agreedWorkByBout, fakeEnvs, rides };
 }
 
 export function auditFakes(S, fakeEnvs, plansUsed, eff) {
@@ -135,7 +138,7 @@ export function auditFakes(S, fakeEnvs, plansUsed, eff) {
       ask: env.ask, val: env.val, cash: env.give.k === 'cash' ? env.give.n : 0, keptAnyway
     });
     S.audit.stats[env.to].lies++;
-    if (!keptAnyway && k !== 'vote') {
+    if (!keptAnyway && k !== 'vote' && k !== 'work') {
       grudge(S, env.from, env.to, 'lie');
       change(S, env.to, 'word', MT.lieWord);
       change(S, env.to, 'office', MT.lieBreakOffice);

@@ -39,7 +39,7 @@ export function checkPublicShow(tour) {
 }
 
 export function checkSealedVariants(seed) {
-  const setup = { seed, players: [{}, {}, {}, {}] };
+  const setup = { seed, players: Array.from({ length: 4 }, () => ({ burden: 'drink' })) };
   let a = begin(setup);
   let b = begin(setup);
   while (!a.done) {
@@ -51,6 +51,11 @@ export function checkSealedVariants(seed) {
       draft.like.p1.p2 = -4;
       for (const id of ['p2', 'p3', 'p4']) assert.deepEqual(view(a, id), view(draft, id));
       const stir = { who: 'p2', about: 'p3' };
+      if (view(a, 'p1').me.needsDoctor || view(a, 'p1').me.out || view(a, 'p1').me.terms.funeral) {
+        a = close(a, {}, roll);
+        b = structuredClone(a);
+        continue;
+      }
       a = close(a, { p1: { visit: 1, stir: { ...stir, k: 'kick' } } }, roll);
       b = close(b, { p1: { visit: 1, stir: { ...stir, k: 'paid' }, bid: b.tin ? Math.min(5, b.people.p1.cash) : 0 } }, roll);
       for (const id of ['p2', 'p3', 'p4']) {
