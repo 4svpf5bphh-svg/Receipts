@@ -21,7 +21,12 @@ const views = [
   ['npc-work', { group: 'hang', who: 'presidente' }],
   ['stir-target', {}],
   ['stir-about', { who: 'p2' }],
-  ['stir-story', { who: 'p2', about: 'presidente' }]
+  ['stir-story', { who: 'p2', about: 'presidente' }],
+  ['reply', { reply: true }],
+  ['crossing', { replay: { kind: 'crossing' } }],
+  ['kick', { replay: { kind: 'kick' } }],
+  ['chair', { replay: { kind: 'chair' } }],
+  ['lie', { replay: { kind: 'lie' } }]
 ];
 try {
   for (const [width, height] of [[390, 844], [375, 667]]) {
@@ -34,13 +39,20 @@ try {
     await page.goto(ORIGIN);
     const dir = join(folder, `${width}x${height}`);
     mkdirSync(dir, { recursive: true });
+    // Photograph the door (two buttons) and solo title (with Back button) at both sizes.
+    await page.locator('#pane button[data-a="in"]').click();
+    await page.waitForSelector('#pane button[data-a="multi"]');
+    await page.screenshot({ path: join(dir, 'door.png'), animations: 'disabled' });
+    await page.locator('#pane button[data-a="single"]').click();
+    await page.waitForSelector('#pane button[data-a="back"]');
+    await page.screenshot({ path: join(dir, 'solo-title.png'), animations: 'disabled' });
     for (const [kind, scenario] of views) {
       await page.evaluate(async ({ kind, scenario }) => {
         const { localTour, TOUR_KEY } = await import('/mates/save.js');
         const game = localTour();
         game.start({ seed: '0011223344556677', players: [{ name: 'W'.repeat(18), face: 'you1', burden: 'ex' }, { bot: true }, { bot: true }] });
         const save = JSON.parse(localStorage.getItem(TOUR_KEY));
-        save.screen = { ...scenario, page: ['doctor', 'funeral'].includes(kind) ? 'first' : kind };
+        save.screen = { ...scenario, page: ['doctor', 'funeral'].includes(kind) ? 'first' : scenario.replay ? 'replay' : kind };
         Object.assign(save.draft, scenario.draft);
         if (scenario.doctor) save.tour.people.p1.body = 16;
         if (scenario.funeral) save.tour.people.p1.terms.funeral = 1;
@@ -48,6 +60,33 @@ try {
           save.tour.court = { who: 'p1', by: 'vic', k: 'plan', show: 0 };
           save.tour.visit = 2;
           save.draft = { visit: 2, replies: {}, plan: {} };
+        }
+        if (scenario.reply) {
+          save.tour.visit = 2;
+          save.tour.envelopes = [{ id: 'e1', from: 'p2', to: 'p1', ask: 'kick', val: null, give: { k: 'cash', n: 20 } }];
+          save.screen = { page: 'reply', i: 0 };
+          save.draft = { visit: 2, replies: {}, plan: {} };
+        }
+        if (scenario.replay) {
+          const k = scenario.replay.kind;
+          const bout = {
+            a: 'p1', b: 'p2', win: 'p2', lose: 'p1', winner: k === 'chair' ? 'p2' : 'p1', loser: k === 'chair' ? 'p1' : 'p2',
+            title: true, pos: 3, stars: 4, how: k === 'kick' ? 'shoot' : k === 'chair' ? 'chairDQ' : k === 'lie' ? 'lie' : 'booked',
+            shooter: k === 'kick' || k === 'chair' ? 'p1' : null, gave: k === 'lie', chairSeen: k === 'chair',
+            beltChanged: k !== 'chair', nearFall: false, agreedWork: null, bothKeptWork: false, aBrokeWork: false, bBrokeWork: false,
+            work: { p1: 'allout', p2: 'crowd' },
+            events: k === 'crossing' ? [{ k: 'stiff', by: 'p2', on: 'p1' }]
+              : k === 'kick' ? [{ k: 'kick', by: 'p1', won: true }]
+              : k === 'chair' ? [{ k: 'chair', by: 'p1', seen: true }]
+              : [{ k: 'lied', by: 'p2', to: 'p1', spotted: true }],
+            injuries: [], moves: ['headlock', 'slam']
+          };
+          save.tour.lastShow = {
+            show: 3, town: 'calder', date: '25 January', ref: 'teddy', results: [bout],
+            court: null, tin: null, pay: { p1: { total: 40 } }, billsPaid: { p1: [] }, nights: {}, replyFeed: { p1: [] },
+            champAfter: 'p1', publicReport: { show: 3, town: 'calder', main: null, tinPrice: 0, nextCourtWho: null, nights: [] }
+          };
+          save.screen = { page: 'replay', step: k === 'crossing' ? 2 : k === 'kick' ? 4 : 3 };
         }
         if (scenario.ref) {
           save.tour.card.ref = 'teddy';
@@ -65,6 +104,6 @@ try {
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await context.close();
-    console.log(`${width}×${height}: ${views.length} additional page kinds`);
+    console.log(`${width}×${height}: ${views.length + 2} additional page kinds`);
   }
 } finally { await browser.close(); }

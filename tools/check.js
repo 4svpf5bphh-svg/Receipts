@@ -23,7 +23,7 @@ function command(tool, ...args) {
     child.on('error', reject);
     child.on('close', code => {
       if (code) return reject(new Error(output.trim().split('\n').slice(-45).join('\n') || `${tool} exited ${code}`));
-      const summary = output.trim().split('\n').find(line => /^(?:No faults|\d+ pages|\d+ saves|ℹ tests)/.test(line));
+      const summary = output.trim().split('\n').find(line => /^(?:No faults|\d+ pages|\d+ saves|ℹ tests|All checks|300 tours|\d+×\d+:)/.test(line));
       resolve(summary?.replace(/^(\d+ pages).*/, '$1') || 'passed');
     });
   });
@@ -39,6 +39,9 @@ Object.assign(steps, {
   balance,
   favour: () => passes.favour(importOld),
   repeats: () => passes.repeats(),
+  mates: () => node('mates'),
+  matesWords: () => node('mates-words'),
+  matesBrowser: () => node('mates-browser', base, join(source, 'shots')),
   publish,
   files() {
     console.log('Page files to update:');

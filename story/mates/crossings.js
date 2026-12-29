@@ -1,7 +1,8 @@
 // Per-crossing match pages for six shows — distinct prose for actor and target, at the moment it happens.
+import { WHO } from '../people.js';
 import { HIT } from '../ring.js';
 import { THEY_BROKE, YOU_BROKE } from '../work-breaks.js';
-import { name, pronoun, REF, seatHash } from './words.js';
+import { cap, name, pronoun, REF, seatHash } from './words.js';
 
 export function fillX(template, v, opp, extra = {}) {
   const pr = pronoun(v, opp);
@@ -71,23 +72,23 @@ const SETTLE_THEM = [
   'Your ears ring from a hard chop that had last week’s date on it. {X} steps back, satisfied.'
 ];
 const DIRTY_YOU_SEEN = [
-  'You reach for the eyes on the blind side, only {R} isn’t blind tonight. He grabs your wrist in front of row one and shouts a warning the whole hall hears.',
+  'You reach for the eyes on the blind side, only {R} isn’t blind tonight. {RHe} grabs your wrist in front of row one and shouts a warning the whole hall hears.',
   'You dig a thumb into {X}’s collar while {he}’s tangled in the ropes. {R} steps straight between you and shakes a finger under your nose.',
-  'You slip a handful of tights on the roll-up, and {R} catches the fabric bunched in your fist. He waves it off and gives you a long look.',
+  'You slip a handful of tights on the roll-up, and {R} catches the fabric bunched in your fist. {RHe} waves it off and gives you a long look.',
   'You rake {X}’s face coming out of the corner. {R} is right beside you, barking at you to keep it clean while the office watches from the curtain.',
   'You lean a forearm across {X}’s throat past the count of four. {R} pries you off by the shoulder and marks it down against you.',
   'You yank {X} down by the hair when the bell’s side turns. {R} spots it at once and reads you the riot act in mid-ring.'
 ];
 const DIRTY_YOU_UNSEEN = [
   'With {R} checking the far turnbuckle, you catch {X} low with a knee nobody in the striped shirt sees. {X} folds over gasping.',
-  'You thumb {X} across the eye while {R}’s back is turned to clear a stray coat. By the time he spins round, your hands are wide and innocent.',
+  'You thumb {X} across the eye while {R}’s back is turned to clear a stray coat. By the time {Rhe} spins round, your hands are wide and innocent.',
   'You jam a boot across {X}’s throat on the bottom rope and step back on three. {R} misses the lot, and the advantage is yours.',
   'You get a fistful of tights out of {R}’s line of sight and whip {X} hard into the exposed corner bolt.',
   'While {R} argues with a loud man in row one, you rake {X}’s face and drop an elbow before {he} can blink.',
   'You hook the middle rope for leverage behind {R}’s shoulder. {X} protests to deaf ears while you take over.'
 ];
 const DIRTY_THEM_SEEN = [
-  '{X} goes straight for your eyes in the corner, but {R} is standing two feet away. He catches {his} wrist and warns {him} in front of the whole room.',
+  '{X} goes straight for your eyes in the corner, but {R} is standing two feet away. {RHe} catches {his} wrist and warns {him} in front of the whole room.',
   '{X} slips a low forearm in while tying you on the ropes. {R} spots it immediately and forces {him} back to the far post.',
   '{X} grabs a handful of your tights on the turn, and {R} slaps {his} hand away with a glare that carries to the curtain.',
   '{X} leans a knee on your throat past four. {R} hauls {him} off by the belt and points a stern finger.',
@@ -252,7 +253,8 @@ export function crossingPage(v, r, step) {
   const byMe = e.by === v.seat;
   const base = seatHash(v) + v.last.show - 1;
   const refName = REF[v.last.ref] || 'the referee';
-  const fill = s => fillX(s, v, opp).replace(/\{R\}/g, refName);
+  const refHe = WHO[v.last.ref]?.he || 'he';
+  const fill = s => fillX(s, v, opp).replace(/\{R\}/g, refName).replace(/\{Rhe\}/g, refHe).replace(/\{RHe\}/g, cap(refHe));
 
   if (step.kind === 'crossing') {
     if (e.k === 'workBreak') {

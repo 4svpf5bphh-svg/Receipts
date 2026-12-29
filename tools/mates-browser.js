@@ -24,7 +24,13 @@ async function soloSave() {
   assert.equal(spawnSync('tar', ['-x', '-C', archive], { input }).status, 0);
   const { play } = await import(pathToFileURL(join(archive, 'tools/bots.js')));
   let found;
-  play(17, 'climber', { shows: 3, each(s) { if (!found && s.show === 2 && s.stage === 'back') found = JSON.stringify(s); } });
+  play(17, 'climber', { shows: 3, each(s) {
+    if (!found && s.show === 2 && s.stage === 'back') {
+      const copy = structuredClone(s);
+      copy.people.you.face = 'you1';
+      found = JSON.stringify(copy);
+    }
+  } });
   assert.ok(found, 'BASE produced a year on show 2 backstage');
   return found;
 }
@@ -63,7 +69,7 @@ async function browserTour(browser, W, H, iteration, save, shots) {
       const before = await load(page, tourKey);
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForFunction(expected => (document.querySelector('[data-six]')?.dataset.six ||
-        (history.state?.setup?.step === 'face' && document.querySelector('[data-a=me]') ? 'face' : '')) === expected, kind);
+        (history.state?.setup?.step === 'face' && document.querySelector('[data-a=me]') ? 'face' : '')) === expected, kind, { polling: 'raf' });
       assert.ok(await load(page, tourKey) === before, `Reload wrote the tour on ${kind}`);
     }
   };
@@ -114,13 +120,14 @@ async function browserTour(browser, W, H, iteration, save, shots) {
     const choose = {
       card: 'next', changed: 'next', reply: 'reply', court: 'vote', work: 'plan', rough: 'plan', finish: 'plan',
       cross: 'plan', bed: 'bed', ride: 'ride', bill: 'bill', review: 'seal', opening: 'next', middle: 'next',
-      agreement: 'next', result: 'next', title: 'next', pay: 'next', board: 'next', doctor: 'doctor', funeral: 'funeral',
+      agreement: 'next', turn: 'next', crossing: 'next', kick: 'next', response: 'next', chair: 'next', lie: 'next',
+      result: 'next', title: 'next', pay: 'next', board: 'next', doctor: 'doctor', funeral: 'funeral',
       'funeral-answer': 'next', booker: 'choose', mic: 'choose', answer: 'next', people: 'who',
       ask: 'ask', value: 'val', give: 'offer', npc: 'act', 'npc-work': 'work', ref: 'choose', tin: 'next',
-      'stir-target': 'target', 'stir-about': 'about', 'stir-story': 'tell', 'cash-offer': 'send'
+      'stir-target': 'target', 'stir-about': 'about', 'stir-story': 'tell', 'cash-offer': 'send', you: 'back'
     };
-    let ended = false, triedTin = false;
-    for (let i = 0; i < 300; i++) {
+    let ended = false, triedTin = false, triedYou = false;
+    for (let i = 0; i < 450; i++) {
       const kind = await current(page);
       assert.ok(kind, `Lost the tour after page ${i}`);
       await mark(kind);
@@ -135,14 +142,22 @@ async function browserTour(browser, W, H, iteration, save, shots) {
       if (counted.has(kind)) taps[show - 1][visit - 1]++;
       if (kind === 'first') {
         const draft = state.draft;
+        if (!triedYou) {
+          triedYou = true;
+          await page.locator('#top button[data-a="six-you"]').click({ timeout: 7000 });
+          await mark('you');
+          await click('back');
+          continue;
+        }
         if (draft.funeral === 'go' || draft.doctor === 'out' || state.tour.people.p1.out) await click('seal');
         else if (show === 2 && !triedTin && !draft.bid && await have(page, 'tin')) {
           triedTin = true;
           await click('tin');
           await mark('tin');
-          const max = Number(await page.getAttribute('#six-bid', 'max'));
+          const max = Number(await page.getAttribute('.bid', 'data-max'));
           if (max >= 1) {
-            await page.fill('#six-bid', String(Math.min(max, 16)));
+            const plus = page.locator('#pane button[data-a="by"][data-v="5"]:not(:disabled)');
+            if (await plus.count()) await plus.click({ timeout: 7000 });
             await click('next');
           } else await click('back');
           taps[show - 1][0]++;
@@ -154,9 +169,10 @@ async function browserTour(browser, W, H, iteration, save, shots) {
       } else if (kind === 'booker') {
         const mine = card.bouts.find(b => b.lose === 'p1');
         await click('choose', mine ? 'finish' : 'belt');
-      } else if (kind === 'cover' || kind === 'title-cover') {
-        const timer = page.locator('#six-count');
-        if (await timer.count()) await timer.waitFor({ state: 'detached', timeout: 7000 });
+      } else if (kind === 'cover' || kind === 'cover-final' || kind === 'title-cover') {
+        for (let b = 0; b < 5 && await page.locator('#six-count').count(); b++) {
+          await page.locator(act('next')).first().click({ timeout: 7000 }).catch(() => {});
+        }
         await click('next');
       } else if (kind === 'board') {
         await click('copy');

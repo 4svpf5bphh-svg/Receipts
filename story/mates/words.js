@@ -113,7 +113,7 @@ export function report(v) {
 function pastClaim(v, fact, listener, pub) {
   const subject = who(v, fact.about, false, pub);
   const person = listener === 'you' && !pub ? 'you' : who(v, listener, false, pub);
-  const target = fact.on ? who(v, fact.on, false, pub) : person;
+  const target = fact.on ? (fact.on === listener ? (listener === 'you' && !pub ? 'you' : pronoun(v, listener, pub).him) : who(v, fact.on, false, pub)) : person;
   const was = vb(subject, 'was', 'were');
   const k = fact.story || fact.k;
   return {
@@ -141,7 +141,7 @@ function lieAction(ask, val) {
     lend: `to lend $${sub}`,
     vote: `to vote ${sub === 'guilty' ? 'guilty' : 'not guilty'}`,
     ride: 'to share a car',
-    work: `to work the match (${(WORK[sub] || sub || '').toLowerCase()})`
+    work: `to ${(WORK[sub] || sub || 'work the match').toLowerCase()}`
   }[k] || `to ${k}`;
 }
 
@@ -173,7 +173,7 @@ export function reckoning(v, pub = false) {
     const win = who(v, x.win, true, pub);
     return `Show ${x.show}. ${who(v, x.by, true, pub)} got the booking changed. ${win} ${vb(win, 'was', 'were')} on to win.`;
   });
-  const stats = Object.entries(e.stats).map(([id, x]) => `${name(v, id)} · ${x.lies} lies · ${x.kept} kept · $${x.cash} changed hands${e.sorts[id] && v.roster[id].bot ? ' · ' + e.sorts[id] : ''}`);
+  const stats = Object.entries(e.stats).map(([id, x]) => `${name(v, id)} · ${x.lies} ${x.lies === 1 ? 'lie' : 'lies'} · ${x.kept} kept · $${x.cash} changed hands${e.sorts[id] && v.roster[id].bot ? ' · ' + e.sorts[id] : ''}`);
   return { lies, votes, bids, changes, stats };
 }
 

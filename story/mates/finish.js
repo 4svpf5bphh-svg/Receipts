@@ -87,6 +87,10 @@ const FIGHT_LOST = [
   ...HIT.fightlost.slice(0, 5).map(stripOneTwo),
   'You stare past the rafters, spent; this time you hadn’t planned on staying down.'
 ];
+const THREE_WON = [
+  'The bell rings cleanly while the front row settles back into its chairs.',
+  ...HIT.three.slice(1).map(stripOneTwo)
+];
 const THREE_LOST = [
   'You lie flat under the warm lamps while the ring stops spinning.',
   ...HIT.mythree.slice(1).map(stripOneTwo)
@@ -174,7 +178,7 @@ export function coverPage(v, r, kind) {
 
   if (r.how === 'lie') {
     const lead = fill(pick(iWon ? COVER_LIE_ME : COVER_LIE_THEM, base));
-    return { title: 'The count', lead, after: fill(iWon ? stripOneTwo(pick(HIT.three, base)) : pick(THREE_LOST, base)) };
+    return { title: 'The count', lead, after: fill(iWon ? pick(THREE_WON, base) : pick(THREE_LOST, base)) };
   }
   if (isFirstShoot || isNear) {
     const topMe = r.win === v.seat;
@@ -192,7 +196,7 @@ export function coverPage(v, r, kind) {
   const pool = kind === 'cover-final'
     ? (iWon ? COVER_FINAL_ME : COVER_FINAL_THEM)
     : (iWon ? COVER_FIRST_ME : COVER_FIRST_THEM);
-  return { title: 'The count', lead: fill(pick(pool, base)), after: fill(iWon ? stripOneTwo(pick(HIT.three, base)) : pick(THREE_LOST, base)) };
+  return { title: 'The count', lead: fill(pick(pool, base)), after: fill(iWon ? pick(THREE_WON, base) : pick(THREE_LOST, base)) };
 }
 
 export function resultPage(v, r) {
@@ -216,7 +220,7 @@ export function resultPage(v, r) {
     ...(oppHurts.length ? [fill(pick(HURT_THEM, base), { P: oppHurts.join(' and ') })] : [])
   ];
   return {
-    title: `${name(v, r.winner)} wins`,
+    title: `${winSubj} ${vb(winSubj, 'wins', 'win')}`,
     lines: [`${winSubj} ${vb(winSubj, 'beats', 'beat')} ${loseObj} ${howText} (${r.stars} stars).`, belt, pick(VERDICT[band], base), ...hurtLines].filter(Boolean)
   };
 }

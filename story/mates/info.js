@@ -38,12 +38,12 @@ export function finishNote(v, k) {
 export const CROSS_NOTE = {
   hit: `+${MT.cross.hit.power} in a real fight. Body −${Math.abs(MT.cross.hit.body)} each, ${Math.round(MT.cross.hit.hurtChance * 100)}% to hurt them, Word −${Math.abs(MT.cross.hit.word)}.`,
   fight: 'Ordinary odds in a fight. No extra wear or Word lost.',
-  take: `${MT.cross.take.power} in a real fight. Word +${MT.cross.take.word}, and their case goes to court for certain.`
+  take: `−${Math.abs(MT.cross.take.power)} in a real fight. Word +${MT.cross.take.word}, and their case goes to court for certain.`
 };
 
 export function bedNote(v, k) {
-  if (k === 'motel') return `$${T.cost.motel} ($${MT.mateMotel} sharing a car). Body +${T.heal.motel}, Burnout ${T.ease.motel} (−4 more with a mate).`;
-  if (k === 'bar') return `$${T.cost.bar}. Body +${T.heal.bar}, Burnout ${T.ease.bar}.`;
+  if (k === 'motel') return `$${T.cost.motel} ($${MT.mateMotel} sharing a car). Body +${T.heal.motel}, Burnout −${Math.abs(T.ease.motel)} (−4 more with a mate).`;
+  if (k === 'bar') return `$${T.cost.bar}. Body +${T.heal.bar}, Burnout −${Math.abs(T.ease.bar)}.`;
   return `Free. Body +${T.heal.car}, Burnout +${T.ease.car}.`;
 }
 
@@ -61,7 +61,7 @@ export const MIC_NOTE = {
 export const REF_NOTE = `$${MT.refCost} if Teddy takes it. +${MT.refPower} in a real fight. He’ll tell you before the bell.`;
 
 export function doctorNote(v, k) {
-  if (k === 'pill') return `$${T.pill.cost}. Lets you wrestle tonight; Body ${T.pill.after} in the morning.`;
+  if (k === 'pill') return `$${T.pill.cost}. Lets you wrestle tonight; Body −${Math.abs(T.pill.after)} in the morning.`;
   return `No pay tonight.${v.champ === v.seat ? ' You lose the belt.' : ''}`;
 }
 
@@ -121,7 +121,7 @@ export function envelopeLine(v, e) {
   const from = name(v, e.from);
   const { k, val } = envKey(e);
   const my = boutAgainst(v, v.seat);
-  const opp = my ? name(v, my.opp) : 'your opponent';
+  const opp = my ? (my.opp === e.from ? pronoun(v, e.from).him : name(v, my.opp)) : 'your opponent';
   const gift = offerText(e.give);
   const pay = e.give.k === 'cash' ? ` $${e.give.n}.` : e.give.k === 'favour' ? ' For a favour.' : '';
   const lead = e.ask === 'favour' ? `${from} is calling in a favour: ` : `${from} wants you to `;

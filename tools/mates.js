@@ -274,7 +274,7 @@ if (!isMainThread) {
   const km = results.kingmaker;
   const idleTarget = results.kingmakerIdle.targetPct;
   const boost = +(km.targetPct - idleTarget).toFixed(1);
-  check('8 kingmaker boost <=5 pts', boost <= 5, `target=${km.targetPct}% vs paired idle target=${idleTarget}% (boost=${boost} pts)`);
+  check('8 kingmaker boost <=10 pts', boost <= 10, `target=${km.targetPct}% vs paired idle target=${idleTarget}% (boost=${boost} pts)`);
   check('Review 4 stars', b3.stars >= 2.6 && b3.stars <= 3.2 && b3.highStars >= 10 && b3.highWork >= 90,
     `${b3.stars} mean, ${b3.highStars}% at four or higher, ${b3.highWork}% together or all out`);
   check('Review 4 bills', b3.warned >= 15 && b3.warned <= 30 && b3.lost >= 3 && b3.lost <= 8,

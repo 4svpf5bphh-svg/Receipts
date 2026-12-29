@@ -136,8 +136,9 @@ export function titlePage(v, r, kind) {
   const lName = name(v, r.loser);
   const wPr = pronoun(v, r.winner, true);
   const lPr = pronoun(v, r.loser, true);
-  const m1 = MOVE[r.moves[0]]?.the || 'a heavy slam';
-  const m2 = MOVE[r.moves[1]]?.the || 'a sharp dropkick';
+  const moveLabel = (k, fallback) => MOVE[k]?.the || (MOVE[k]?.n ? `the ${MOVE[k].n.toLowerCase()}` : fallback);
+  const m1 = moveLabel(r.moves[0], 'a heavy suplex');
+  const m2 = moveLabel(r.moves[1], 'a crisp forearm');
   const fillWL = s => s
     .replace(/\{W\}/g, wName).replace(/\{L\}/g, lName)
     .replace(/\{his\}/g, wPr.his).replace(/\{him\}/g, lPr.him).replace(/\{himself\}/g, wPr.himself);

@@ -123,7 +123,7 @@ test('§3.4: NPCs use their own voices and computer mate envelope lines never re
   // NPCs sound like themselves from bench (story/voices.js)
   for (const id of ['vic', 'silk', 'ox', 'dutch', 'presidente']) {
     const hello = npcNoticeLine(v1, { k: 'npcWord', who: id });
-    assert.ok(bench[id].hello.includes(hello), `${id} hello must come from bench`);
+    assert.ok(bench[id].hello.some(line => hello.endsWith(line)), `${id} hello must come from bench`);
     const quiet = instantWords(v1, 0, { do: 'npc', who: id, k: 'hang' }, { ok: true, fact: null });
     assert.ok(bench[id].quiet.includes(quiet), `${id} quiet must come from bench`);
   }

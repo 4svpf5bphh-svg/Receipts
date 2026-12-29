@@ -200,9 +200,11 @@ export function instantWords(v, slot, action, answer) {
 
 export function npcNoticeLine(v, n) {
   const voice = bench[n.who];
-  if (!voice) return `${name(v, n.who)} nods as you pass in the corridor.`;
+  const label = name(v, n.who);
+  if (!voice) return `${label} nods as you pass in the corridor.`;
   const base = seatHash(v) % voice.hello.length;
-  return pickLine(voice.hello, v.show - 1 + base);
+  const line = pickLine(voice.hello, v.show - 1 + base);
+  return line.includes(label) ? line : `${label} — ${line}`;
 }
 
 export function mateEnvelopeVoice(v, e) {

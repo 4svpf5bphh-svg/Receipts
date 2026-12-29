@@ -140,6 +140,7 @@ try {
         const { title } = await import('/screens/start.js');
         title();
         document.querySelector('#pane [data-a=in]')?.click();
+        await new Promise(r => setTimeout(r, 0));
         document.querySelector('#pane [data-a=single]')?.click();
         await new Promise(r => setTimeout(r, 0));
         document.querySelector('#pane [data-a=how]').click();
