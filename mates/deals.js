@@ -9,12 +9,14 @@ import { boutOf, isHuman, MT, rival } from './table.js';
 
 export function applyStir(S, seat, st, rng) {
   const truthful = st.k === 'truth';
+  const fact = truthful && S.facts[seat].find(f => f.about === st.about);
+  const story = truthful ? fact.k : st.k;
   if (!truthful) {
     S.audit.lies.push({ show: S.show, kind: 'stir', by: seat, to: st.who, about: st.about, story: st.k });
     S.audit.stats[seat].lies++;
   }
   if (isHuman(S, st.who)) {
-    S.notices[st.who].push({ k: 'stir', from: seat, about: st.about, story: st.k });
+    S.notices[st.who].push({ k: 'stir', from: seat, about: st.about, story });
   } else if (chance(rng, truthful ? STIR.believe + STIR.truth : STIR.believe)) {
     const way = TEMPER[st.who]?.way || 'ask';
     if (way === 'ask' && isHuman(S, st.about)) S.notices[st.about].push({ k: 'asked', by: st.who, from: seat });
@@ -133,7 +135,7 @@ export function auditFakes(S, fakeEnvs, plansUsed, eff) {
       ask: env.ask, val: env.val, cash: env.give.k === 'cash' ? env.give.n : 0, keptAnyway
     });
     S.audit.stats[env.to].lies++;
-    if (!keptAnyway) {
+    if (!keptAnyway && k !== 'vote') {
       grudge(S, env.from, env.to, 'lie');
       change(S, env.to, 'word', MT.lieWord);
       change(S, env.to, 'office', MT.lieBreakOffice);

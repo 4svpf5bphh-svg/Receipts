@@ -1,3 +1,4 @@
+import { checkSealedVariants } from './mates-privacy.js';
 // Checks 4 to 8 for six shows with your mates.
 // Run: node tools/mates.js [N]  (default N = 2000 tours per line)
 import assert from 'node:assert/strict';
@@ -15,6 +16,7 @@ function runCheck4And5() {
   // Check 4: 500 tours, mutate hidden state of one seat every turn -> other views & kickOdds unchanged.
   for (let i = 0; i < 500; i++) {
     const seed = hexRoll('c4', i);
+    checkSealedVariants(seed);
     const players = [0, 1, 2].map(s => ({ name: `P${s + 1}`, side: (i + s) % 2 ? 'heel' : 'face', bot: true }));
     let T = begin({ seed, players });
     const post = postOffice(createPost({ seed, players }));

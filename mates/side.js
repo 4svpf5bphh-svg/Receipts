@@ -3,6 +3,7 @@ import { chance, pick, shuffle } from '../rules/dice.js';
 import { PERK } from '../rules/debts.js';
 import { change, heal, injure, receipt } from '../rules/state.js';
 import { SHOWS, T } from '../rules/table.js';
+import { envKey } from './choices.js';
 import { allSeats, hasPerk, isHuman, lostPerk, MT } from './table.js';
 
 export function resolveCourt(S, eff, rng) {
@@ -54,6 +55,10 @@ export function resolveCourt(S, eff, rng) {
   return { who: accused, k: c.k, plea, guilty, forGuilty, forNot };
 }
 
+function shareableLie(lie) {
+  return lie.kind !== 'env' || envKey(lie).k !== 'vote';
+}
+
 export function resolveTin(S, rng) {
   if (!S.tin) return null;
   const item = S.tin.item;
@@ -79,7 +84,7 @@ export function resolveTin(S, rng) {
     if (item === 'photo') {
       S.people[win.who].items.photo = S.tin.target || pick(rng, S.npcs);
     } else if (item === 'diary') {
-      const secret = S.audit.lies.filter(l => l.by !== win.who).at(-1)
+      const secret = S.audit.lies.filter(l => l.by !== win.who && shareableLie(l)).at(-1)
         || S.audit.changes.filter(c => c.by !== win.who).at(-1)
         || S.audit.bids.filter(b => b.who !== win.who && b.won).at(-1);
       diaryFact = secret ? { ...secret } : { kind: 'quiet', show: S.show };
@@ -179,8 +184,8 @@ export function resolveNights(S, eff) {
     if (p.items?.coach) delete p.items.coach;
     let learned = null;
     if (mutual) {
-      const secret = S.audit.lies.filter(l => l.show === S.show && l.by === ride && (l.to === seat || l.about === seat)).at(-1)
-        || S.audit.lies.filter(l => l.show === S.show && l.by === ride).at(-1)
+      const secret = S.audit.lies.filter(l => l.show === S.show && l.by === ride && shareableLie(l) && (l.to === seat || l.about === seat)).at(-1)
+        || S.audit.lies.filter(l => l.show === S.show && l.by === ride && shareableLie(l)).at(-1)
         || S.audit.changes.filter(c => c.show === S.show && c.by === ride).at(-1)
         || (S.refBought === ride ? { show: S.show, kind: 'ref', by: ride } : null);
       if (secret) {

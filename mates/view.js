@@ -1,5 +1,6 @@
 // Strict per-seat projection: everything `seat` is allowed to know, and nothing else.
 import { boutOf, canLieDownRule, doctorThreshold, MT, rival } from './table.js';
+import { publicEvents, publicFinish } from './public.js';
 import { kickOdds } from './match.js';
 import { envelopeAsksFor, replyOptions, validFinishOptions } from './choices.js';
 
@@ -24,9 +25,9 @@ export function view(S, seat) {
       nights: p.nights,
       hurt: { ...(p.hurt || {}) },
       out: p.out,
-      place: id === S.champ ? 0 : (linePos[id] || 99),
-      likeMe: S.like[id]?.[seat] || 0
+      place: id === S.champ ? 0 : (linePos[id] || 99)
     };
+    if (!base.human) base.likeMe = S.like[id]?.[seat] || 0;
     if (id === seat) {
       Object.assign(base, {
         office: p.office,
@@ -82,15 +83,16 @@ export function view(S, seat) {
     ref: S.lastShow.ref,
     results: S.lastShow.results.map(r => {
       const mine = r.a === seat || r.b === seat;
+      const finish = mine ? r : publicFinish(r);
       return {
         a: r.a, b: r.b, win: r.win, lose: r.lose, winner: r.winner, loser: r.loser,
-        title: r.title, pos: r.pos, stars: r.stars, how: r.how, shooter: r.shooter,
-        gave: r.gave, chairSeen: r.chairSeen, beltChanged: r.beltChanged, nearFall: r.nearFall,
+        title: r.title, pos: r.pos, stars: r.stars, how: finish.how, shooter: finish.shooter,
+        gave: finish.gave, chairSeen: finish.chairSeen, beltChanged: r.beltChanged, nearFall: r.nearFall,
         agreedWork: mine ? r.agreedWork : null,
         bothKeptWork: mine ? r.bothKeptWork : false,
         aBrokeWork: mine ? r.aBrokeWork : false,
         bBrokeWork: mine ? r.bBrokeWork : false,
-        events: r.events.map(e => ({ ...e })),
+        events: mine ? r.events.map(e => ({ ...e })) : publicEvents(r.events),
         injuries: r.injuries.map(i => ({ ...i })),
         moves: [...r.moves]
       };

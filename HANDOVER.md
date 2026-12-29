@@ -4,10 +4,10 @@
 
 BASE: `2f39572825eea5f186abc0b654a5cf014eb5120f`
 
-- **Finished** — §4.1 `spec/19-words.md` (4 copy fixes + tests); §§4.2–4.3 `mates/` rules (`table.js`, `post.js`, `booker.js`, `match.js`, `choices.js`, `view.js`, `deals.js`, `side.js`, `tour.js`, `bots.js`), `tests/mates-core.test.js` (Checks 4, 5, 9, 11, 12 + import hygiene), and `tools/mates.js` (Checks 4–8 at N=2,000; 16/17 pass — Check 8 kingmaker sits at +13.3 pts vs +10 target under settled rules).
-- **Half done** — None.
-- **Not started** — §4.4 screens, words & save (`mates/save.js`, `story/mates/`, `screens/mates/`, `screens/start.js` two buttons, `tools/check.js` `mates/` path); §4.5 checks 1–15, visual review at 390×844 & 375×667, `spec/1-rules.md`, final report.
-- **Next** — Build §4.4: `mates/save.js`, `story/mates/` (zero repeats across 6 shows), `screens/mates/`, and the two buttons in `screens/start.js`.
+- **Finished** — Merged the review into `codex/six` at `51a09c0`. The four solo lines from §4.1 and the original tour rules from §§4.2–4.3 are in place. Privacy fixes from `spec/22-six-faults.md` §1 have regression tests.
+- **Half done** — The tour rules still need the remaining fixes and new balance run.
+- **Not started** — Review §§2–4, save, screens, words, and final checks.
+- **Next** — Fix §2 in order, then §3 and §4. Run `node tools/mates.js` with the new kingmaker comparison before drawing screens.
 
 ## Last four things, report for `codex/last`
 

@@ -1,3 +1,4 @@
+import { checkPublicShow, checkSealedVariants } from '../tools/mates-privacy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,6 +22,8 @@ function makeSetup(seed, n = 3, opts = {}) {
   }
   return { seed, players };
 }
+
+const auditStyle = () => 'mate';
 
 function playTour(seed, n = 3, styleFn = () => 'mate', missFn = null) {
   const setup = makeSetup(seed, n);
@@ -50,6 +53,7 @@ function playTour(seed, n = 3, styleFn = () => 'mate', missFn = null) {
     const sheets = sheetsFromClosed(closed);
     sheetLog.push({ show: T.show, visit: T.visit, envelopes: structuredClone(T.envelopes), sheets });
     T = close(T, sheets, closed.roll);
+    if (styleFn === auditStyle && closed.turn % 2 === 0) checkPublicShow(T);
   }
   return { T, post, sheetLog, setup };
 }
@@ -113,6 +117,7 @@ test('Check 5: One result in shuffled sheet order, under 4KB, impossible sheets 
 test('Check 4: Nobody can peek — mutating hidden state of one seat never changes another seat view or kickOdds (500 tours)', () => {
   for (let i = 0; i < 500; i++) {
     const seed = hexRoll('check4', i);
+    checkSealedVariants(seed);
     let T = begin(makeSetup(seed, 3));
     const post = postOffice(createPost(makeSetup(seed, 3)));
     while (!T.done) {
@@ -184,11 +189,7 @@ test('Check 9: Missed visits — miss any turn, two in a row, and a whole tour',
 test('Check 11 & 12: Public report leaks zero secrets and last page lies match sheets (500 tours)', () => {
   for (let i = 0; i < 500; i++) {
     const seed = hexRoll('check1112', i);
-    const { T, sheetLog } = playTour(seed, 3);
-    // Check 11: public report keys are strictly public (show, town, main, tinPrice, nextCourtWho, nights).
-    const rep = T.lastShow.publicReport;
-    assert.deepEqual(Object.keys(rep).sort(), ['main', 'nextCourtWho', 'nights', 'show', 'tinPrice', 'town']);
-    assert.equal(typeof rep.tinPrice, 'number');
+    const { T, sheetLog } = playTour(seed, 3, auditStyle);
     // Check 12: rebuild every lie from the sheets and compare count + tuples against T.end.lies!
     const rebuilt = [];
     for (const entry of sheetLog) {

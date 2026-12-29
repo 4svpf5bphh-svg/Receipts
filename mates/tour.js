@@ -10,6 +10,7 @@ import { applyStir, auditFakes, resolveContested, resolveEnvelopes } from './dea
 import { DEFAULT_PLAN, npcPlan, runMatch } from './match.js';
 import { resolveCourt, resolveNights, resolvePayAndBills, resolveTin, settleEnd } from './side.js';
 import { BURDEN_KEYS, DEFAULT_MATES, isHuman, MT, npcRoster, rngOf, SHOW_COUNT, SORTS, winterBills } from './table.js';
+import { publicFinish } from './public.js';
 import { view } from './view.js';
 
 function drawDoors(S, hex) {
@@ -228,12 +229,13 @@ function resolveVisit2(S, sheets, roll) {
   const tonightCharges = S.charges.filter(c => c.show === S.show).sort((a, b) => b.weight - a.weight);
   const nextCourt = tonightCharges[0] ? { who: tonightCharges[0].who, by: tonightCharges[0].by, k: tonightCharges[0].k, show: S.show } : null;
   const main = showResults.find(r => r.title);
+  const finish = main && publicFinish(main);
   S.lastShow = {
     show: S.show, town: S.card.town, date: S.card.date, ref: S.card.ref,
     results: showResults, court: courtRes, tin: tinRes, pay, billsPaid, nights, replyFeed, champAfter: S.champ,
     publicReport: {
       show: S.show, town: S.card.town,
-      main: main ? { winner: main.winner, loser: main.loser, title: true, how: main.how, gave: main.gave } : null,
+      main: main ? { winner: main.winner, loser: main.loser, title: true, how: finish.how, gave: finish.gave } : null,
       tinPrice: tinRes?.sold ? tinRes.price : 0,
       nextCourtWho: nextCourt?.who || null,
       nights: S.humans.map(id => ({ id, name: S.people[id].name, nights: S.people[id].nights }))
