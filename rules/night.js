@@ -16,6 +16,7 @@ import { GOODS } from './shop.js';
 import { has, lost, nightly, PERK } from './debts.js';
 import { openLate, openYard, wildBurnDue, wildMorning } from './wild.js';
 import { beltEnvelope, beltRecovery, putBeltDown } from './bag.js';
+import { studioBonus } from './studio.js';
 
 export function wages(S) {
   const r = S.results.find((q) => q.show === S.show && (q.a === 'you' || q.b === 'you'));
@@ -33,7 +34,9 @@ export function wages(S) {
   }
   if (r.shooter === 'you' && !r.gave && !r.quiet) w.dock = -Math.round(w.base / 2);
   beltEnvelope(S, PLAYER, w);
-  w.total = w.base + w.stars + w.champ + w.pictures + w.dock;
+  const extra = studioBonus(S, PLAYER, w);
+  if (extra) w.studio = extra;
+  w.total = w.base + w.stars + w.champ + w.pictures + w.dock + extra;
   if (r.shooter === PLAYER && r.short) w.total += w.fine = -Math.min(w.total, r.short);
   if (lost(S, 'you', 'ex')) w.total += w.half = -Math.round(w.total * PERK.ex.half);
   beltRecovery(S, PLAYER, r, w);

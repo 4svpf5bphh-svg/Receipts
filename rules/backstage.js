@@ -96,11 +96,12 @@ export function micOffers(S) {
   // You get one go with it each night.
   return S.did?.mic ? list.map((o) => ({ ...o, off: true, hot: 0 })) : list;
 }
+export const micChance = p => 0.55 + p.over / 220 - burnout(p.burn).mic;
 export function mic(S, k) {
   const o = micOffers(S).find((q) => q.k === k), p = me(S);
   if (!o || o.off) throw new Error('You’ve had your go');
   (S.did ??= {}).mic = 1;
-  const good = chance(S, 0.55 + p.over / 220 - burnout(p.burn).mic);
+  const good = chance(S, micChance(p));
   log(S, { k: 'mic', by: 'you', who: o.who, how: k });
   if (k === 'sell') {
     change(S, 'you', 'over', good ? 5 : 1);

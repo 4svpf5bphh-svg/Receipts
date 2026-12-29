@@ -1,5 +1,7 @@
 import { helpOn, helpWords } from '../story/car-help.js';
 import { booked, prize } from '../story/scrap.js';
+import { studioResult } from '../rules/studio.js';
+import { studioAfter } from '../story/studio.js';
 import { warning, sit } from '../story/injury.js';
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { onTour } from '../rules/tours.js';
@@ -54,7 +56,8 @@ stages.town = (S) => {
     const text = announced.slice(1).reduce((line, next) => line.replace(next, '<br>' + next), l);
     return `<p class="${red ? 'red' : ''}"><span>${text}</span></p>`;
   }).join('');
-  draw(showHead(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + ps([helpHere(S)], 'small') + poster(S) + `<div class="tags">${list}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, announced.length || cageNotice(S) ? 'town keep-action posted-contract' : qualifierCard(S) || helpHere(S) ? 'town keep-action' : 'town');
+  const tv = studioResult(S, 'you');
+  draw(showHead(S) + ps([tv && studioAfter(tv)], 'say') + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + ps([helpHere(S)], 'small') + poster(S) + `<div class="tags">${list}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, announced.length || cageNotice(S) ? 'town keep-action posted-contract' : qualifierCard(S) || helpHere(S) ? 'town keep-action' : 'town');
 };
 stages.doctor = (S) => {
   home();

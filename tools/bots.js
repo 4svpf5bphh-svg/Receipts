@@ -77,6 +77,7 @@ export const KINDS = {
   climber: { pick: climber },
   holdout: { pick: climber, holdout: true },
   sharp: { pick: climber, sharp: true },
+  telly: { pick: climber, telly: true },
   gambler: { pick: climber, gambler: true },
   keeper: { pick: climber, keeps: true },
   breaker: { pick: climber, breaks: true },
@@ -149,6 +150,7 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'shirt') return { do: 'count', k: random ? rnd(r, ['straight', 'fast', 'slow']) : 'straight' };
     if (S.stage === 'plus') {
       const q = S.plus.page;
+      if (q.kind === 'studio') return { do: 'plus', k: q.step === 'mic' ? K.telly ? 'speak' : 'sell' : !K.telly && p.burn > 50 ? 'bed' : q.winning ? K.telly ? 'look' : 'sheet' : 'lose' };
       if (q.kind === 'cards' && !q.answer) return { do: 'plus', k: q.step === 'table' ? 'sit' : K.sharp ? cardBest(S, 'you', q) : rnd(r, cardChoices(S, 'you', q)) };
       return q.answer ? { do: 'ok' } : { do: 'plus', k: q.kind === 'beltHold' ? 'hold' : 'booker' };
     }

@@ -78,6 +78,9 @@ stages.accounts = S => {
     (list.length ? '<h3>Who kept their word</h3>' : '') + list.slice(0,3).join('') +
     (list.length > 3 ? '<details><summary>The rest</summary>' + list.slice(3).join('') + '</details>' : ''), 'Turn the light out');
 };
+import { studioLocals } from '../rules/studio.js';
+import { studioMemory } from '../story/studio.js';
+
 export function finishYear(S) {
   const [h, t] = YEAR_LEVEL[level(S)], p = S.people.you;
   const stats = Object.keys(start).map(k => `<tr><th>${STATS[k][0]}</th><td>${start[k]}</td><td>${p[k]}</td></tr>`).join('');
@@ -86,7 +89,7 @@ export function finishYear(S) {
   place(record ? 'record' : 'driveday');
   draw(`<p class="lab">New Year’s Day</p><h2 class="wide">${h}</h2>` + ps([t], 'say') +
     '<table class="change"><tr><th></th><th>January</th><th>Now</th></tr>' + stats + '</table>' +
-    ps([record ? wall(n,id) : p.nights >= RECORD.near ? wall(p.nights,'you') : '', wildMemory(S)?.text || '', layMemory(S)?.text || '', last].filter(Boolean), 'say') +
+    ps([record ? wall(n,id) : p.nights >= RECORD.near ? wall(p.nights,'you') : '', wildMemory(S)?.text || '', layMemory(S)?.text || '', studioMemory(studioLocals(S, 'you')), last].filter(Boolean), 'say') +
     btn('copy', 'Copy this year', 'All four tours, to paste in the project') + btn('new', 'Start another year', '', 'alt') +
     btn('past', 'Past years', '', 'alt') + pasted,
     { copy: () => copy(yearText(S)), new: begin, past: () => showYears(title) }, 'full');

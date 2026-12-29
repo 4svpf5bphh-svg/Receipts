@@ -12,6 +12,14 @@ export const PLUS = {
     fold: 0.12, word: 0.004, foldMin: 0.15, foldMax: 0.40,
     winPot: 3, calledPot: 2, raisePot: 4, debt: 2, wordCost: 2, likeCost: 2
   },
+  studio: {
+    salt: 0x1739ac1b, winning: 40, pay: 10, burn: 4, bonus: 0.10,
+    offended: ['vic', 'ox', 'rev'], dislike: 1,
+    match: { look: { word: 4, body: -4 }, sheet: { office: 3, over: 2 }, hurt: { over: 5, word: -6 },
+      lose: { cash: 15, word: 4, over: -2 }, shoulder: { over: 5, office: -5 }, bed: { burn: -6, office: -4 } },
+    mic: { sell: { good: 4, bad: 1, office: 3 }, speak: { good: 8, bad: -3, office: -2 },
+      titan: { good: 6, bad: 1, office: -6 } }
+  },
   belt: {
     salt: 0x322db9c5, hold: 0.40, cap: 60, settleOffice: 50,
     ask: 25, askOffice: 0.5, askCost: 2,
