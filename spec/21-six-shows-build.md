@@ -81,7 +81,7 @@ Run every one, and fix what fails, before you say that it’s finished. Add a `t
    - Two different people hold it in at least 70%.
    - The leader after show 3 goes on to win no more than 65%.
 7. **How you play matters**, against two going for it: casual wins between 15% and 27%, nothing at all wins under 8%. Honest against two liars, and one liar against two honest, each win between 25% and 42%: lying’s worth trying and it isn’t the answer. Always kicking out wins under 38%. No single way of filling in the match plan wins more than 40%.
-8. **Kingmaker.** Somebody helping one of the other two wins it for them no more than 10 points more often than if they’d played for themselves.
+8. **Kingmaker.** Somebody who’s only there to help one of the other two wins it for them no more than 5 points more often than somebody who does nothing at all. (Changed on 29 December: see `spec/22-six-faults.md`.)
 9. **Missed visits.** Miss any turn, two in a row, and a whole tour: it always finishes, and nobody’s stuck waiting.
 10. **Repeats**, as above, over 300 tours, for each seat. None.
 11. **The report for the group chat** and everything on the public pages: made from what everybody saw. Check every one in 500 tours against the hidden facts.
