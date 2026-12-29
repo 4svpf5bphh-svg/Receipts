@@ -1,17 +1,22 @@
 import { freshRoll, localTour } from '../../mates/save.js';
 import { winterBills } from '../../mates/table.js';
+import { burnout } from '../../rules/table.js';
 import { plan } from '../../story/debts.js';
-import { BURDENS, HOW, REF, REASON, TOWNS, name } from '../../story/mates/words.js';
+import { BURNOUT_NAME, STATS } from '../../story/start.js';
+import { bookingReasons } from '../../story/mates/info.js';
+import { BURDENS, HOW, REF, TOWNS, name } from '../../story/mates/words.js';
 import { season } from '../art.js';
 import { pick } from '../faces.js';
-import { snd } from '../ui.js';
-import { $, backButton, call, control, goButton, labels, p, page, portrait } from './ui.js';
+import { always, snd } from '../ui.js';
+import { $, backButton, call, control, goButton, labels, p, page, portrait, text } from './ui.js';
 import { firstVisit } from './first.js';
 import { secondVisit } from './second.js';
 import { playback, ending } from './replay.js';
+import { aboutYou } from './you.js';
 
 const game = localTour();
 let root = () => {};
+const ORDER = ['over', 'office', 'word', 'body', 'burn', 'cash'];
 export function tourPosition() {
   const v = game.current?.view;
   if (!v) return 'Six shows, one belt';
@@ -26,6 +31,18 @@ function clear() {
   snd.hush(false);
   snd.hold(false);
 }
+function topBar(v) {
+  const me = v.me, tired = burnout(me.burn).key, level = BURNOUT_NAME[tired];
+  const style = { body: me.body < 35 ? 'bad' : '', burn: tired, cash: me.cash < 12 ? 'bad' : '' };
+  $('#top').innerHTML = `<button class="stats" data-a="six-you" aria-label="About you"${level ? ` aria-description="Burnout ${text(level)}"` : ''}>${ORDER.map(k => `<i class="${style[k] || ''}"><span>${text(STATS[k][0])}</span><b>${k === 'cash' ? '$' : ''}${me[k]}</b></i>`).join('')}</button>`;
+}
+always['six-you'] = () => {
+  if (!game.active || !game.current) return;
+  const { screen, draft } = game.current;
+  if (screen.page === 'you') return;
+  game.update({ page: 'you', prev: screen }, draft);
+  run();
+};
 export function multiplayer(back, dialog = 'lobby') {
   root = back;
   game.activate(false);
@@ -103,13 +120,12 @@ export function cardLines(v) {
   return v.card.bouts.map(b => `${b.title ? 'Belt · ' : ''}${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win${b.changed ? ' · changed' : ''}`);
 }
 export function bookingReason(v) {
-  const { winner, winnerWhy, challenger, challengerWhy } = v.card.why;
-  return [challenger ? `${name(v, challenger)} · ${REASON[challengerWhy]}` : REASON[challengerWhy],
-    winner ? `${name(v, winner)} · ${REASON[winnerWhy]}` : REASON[winnerWhy]].filter(Boolean);
+  return bookingReasons(v);
 }
 function run() {
   clear();
   const { view: v, draft, screen } = game.current;
+  topBar(v);
   const move = (page, extra = {}, sheet = draft) => { game.update({ page, ...extra }, sheet); run(); };
   const write = (sheet, page = screen.page, extra = {}) => move(page, extra, sheet);
   const seal = sheet => { game.seal(sheet); run(); };
@@ -117,7 +133,9 @@ function run() {
   snd.tune(screen.page === 'replay' ? 'ring' : v.done ? 'title' : 'locker');
   const remember = fields => game.update({ ...screen, ...fields }, draft);
   const common = { v, draft, screen, move, write, seal, leave, remember, answer: action => game.answer(action) };
-  if (screen.page === 'company') {
+  if (screen.page === 'you') {
+    aboutYou({ v, draft, back: () => { game.update(screen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
+  } else if (screen.page === 'company') {
     page('company', 'Who’s here', v.humans.map(id => portrait(v, id, v.roster[id].bot ? 'Played by the computer' : 'Your seat')).join('') +
       goButton('Tonight’s card'), { next: () => move('card') });
   } else if (screen.page === 'card') {

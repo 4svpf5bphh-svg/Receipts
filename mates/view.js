@@ -40,6 +40,7 @@ export function view(S, seat) {
         usedChair: !!p.usedChair,
         refusals: p.refusals || 0,
         items: { ...(p.items || {}) },
+        coach: S.coach === seat ? 'tonight' : S.coachNext === seat ? 'next' : null,
         terms: { ...(p.terms || {}) },
         away: p.away || null,
         needsDoctor: p.body < doctorThreshold(S, seat)

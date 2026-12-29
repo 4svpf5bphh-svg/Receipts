@@ -1,5 +1,6 @@
 import { MOVE } from '../../story/moves.js';
 import { threatSays } from '../../story/debts.js';
+import { replyLine } from '../../story/mates/info.js';
 import { countStepInfo, coverBeats, kickCrossings, midCrossings, replayTrack } from '../../story/mates/replay.js';
 import { BED, LOT, PLAYBACK, TOWNS, WORK, claim, name, pronoun, reckoning, report, resultLabel, vb, who } from '../../story/mates/words.js';
 import { copy, pasted } from '../copied.js';
@@ -73,7 +74,8 @@ export function playback({ v, screen, move, leave }) {
     return page('board', 'The Board', p(`${TOWNS[last.town].n} · Show ${last.show} of 6`) +
       labels([`Belt · ${name(v, last.champAfter)}`, ...standing.map(id => `${name(v, id)} · ${v.roster[id].nights} nights`)]) +
       '<h3>The results</h3>' + labels(summary) +
-      '<h3>The line</h3>' + labels(v.line.map(x => `${x.place} · ${name(v, x.id)} · ${v.roster[x.id].over} Over`)) +
+      '<h3>The line</h3>' + '<p class="dim small">Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.</p>' +
+      labels(v.line.map(x => `${x.place} · ${name(v, x.id)}`)) +
       control('copy', 'Copy the show') + pasted + goButton(v.done ? 'The last page' : 'Tonight’s card') + backButton('Multiplayer', 'leave'), {
       copy: () => copy(report(v)), next: () => move(v.done ? 'ending' : 'card'), leave
     }, 'board');
@@ -89,7 +91,7 @@ export function playback({ v, screen, move, leave }) {
     return page(kind, 'The envelope', p(PLAYBACK.pay[i]) + (lost ? threatSays({ burden: v.me.burden }, { what: lost.how }).map(p).join('') : '') +
       labels([`Your pay · $${last.myPay?.total || 0}`, ...bills, tender, court,
         last.myNight ? `${BED[last.myNight.bed]} · $${last.myNight.cost}` : '', company ? `Your car · ${company}` : '',
-        ...facts, ...last.myReplies.map(r => `${name(v, r.to)} says ${r.answer}`)].filter(Boolean)) +
+        ...facts, ...last.myReplies.map(r => replyLine(v, r))].filter(Boolean)) +
       goButton('The Board'), { next }, 'office');
   }
   const r = kind.startsWith('title') ? other : own;

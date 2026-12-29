@@ -1,7 +1,8 @@
 import { envKey, finishOptions, optionsForReply } from '../../mates/choices.js';
 import { T } from '../../mates/table.js';
-import { ASK, BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, VISIT, WORK, askText, claim, name, offerText, vb, who } from '../../story/mates/words.js';
-import { backButton, control, goButton, labels, p, page, portrait } from './ui.js';
+import { bedNote, BILL_NOTE, courtCharge, courtVoteNote, CROSS_NOTE, envelopeLine, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
+import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, VISIT, WORK, claim, name, vb, who } from '../../story/mates/words.js';
+import { backButton, control, goButton, labels, p, page, portrait, text } from './ui.js';
 
 const STEPS = ['work', 'rough', 'finish', 'cross'];
 const GROUPS = { work: WORK, rough: ROUGH, finish: FINISH, cross: CROSS };
@@ -47,9 +48,9 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
   }
   if (s.page === 'reply') {
     const e = incoming[s.i];
-    const gift = offerText(e.give);
     const options = optionsForReply(e, pledge, v.me.cash);
-    return page('reply', 'An envelope', p(`${name(v, e.from)} · ${askText(e.ask, e.val)}${gift ? ' · ' + gift : ''}`) + portrait(v, e.from) +
+    const sub = envelopeSub(v, e);
+    return page('reply', 'An envelope', portrait(v, e.from, envelopeLine(v, e)) + (sub ? p(sub) : '') +
       options.map(r => control('reply', REPLY[r], d.replies[e.id] === r ? 'Chosen' : '', r)).join('') + backButton(), {
       reply: r => {
         const replies = Object.fromEntries(incoming.slice(0, s.i)
@@ -65,8 +66,10 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
     if (!eligible) return move(opponent ? 'work' : 'bed');
     const choices = accused ? ['own', 'deny', ...(v.me.items.card ? ['card'] : []), ...(v.me.cash >= T.drinks ? ['drinks'] : [])]
       : lock.vote ? [lock.vote] : ['guilty', 'not'];
-    const up = accused ? 'You’re up.' : `${name(v, v.court.who)} is up.`;
-    return page(s.page, 'Wrestlers’ court', p(up) + choices.map(k => control('vote', VOTE[k], '', k)).join('') +
+    const ch = courtCharge(v, v.court);
+    return page(s.page, 'Wrestlers’ court',
+      `<h3>${text(ch.headline)}</h3>` + p(ch.body) + p(`${ch.brought} ${ch.cost}`) +
+      choices.map(k => control('vote', VOTE[k], courtVoteNote(v, k), k)).join('') +
       backButton(), { vote: value => write({ ...d, vote: value }, opponent ? 'work' : 'bed'),
         back: () => incoming.length ? replyPage(incoming.length - 1) : move('changed') }, 'court');
   }
@@ -74,24 +77,24 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
     const key = s.page;
     const step = STEPS.indexOf(key);
     const list = key === 'work' && lock.work ? [lock.work] : key === 'finish' ? finish : Object.keys(GROUPS[key]);
+    const noteFor = k => key === 'work' ? WORK_NOTE[k] : key === 'rough' ? roughNote(v, k) : key === 'finish' ? finishNote(v, k) : CROSS_NOTE[k];
     return page(key, TITLE[key], (key === 'work' ? portrait(v, opponent) : '') +
-      list.map(k => control('plan', GROUPS[key][k], k === 'kick' ? `About ${Math.round(v.kickOdds * 100)}%, if they fight fair`
-        : k === plan[key] ? 'Chosen' : '', k)).join('') + backButton(), {
+      list.map(k => control('plan', GROUPS[key][k], noteFor(k), k)).join('') + backButton(), {
       plan: value => write({ ...d, plan: { ...d.plan, [key]: value } }, STEPS[step + 1] || 'bed'),
       back: () => step ? move(STEPS[step - 1]) : eligible ? move('court') : incoming.length ? replyPage(incoming.length - 1) : move('changed')
     }, 'curtain');
   }
   if (s.page === 'bed') {
     return page(s.page, 'Where will you sleep?', Object.entries(BED).map(([k, label]) =>
-      control('bed', label, k === 'motel' ? '$12, or $6 sharing a car' : k === 'bar' ? '$8' : '', k)).join('') + backButton(), {
+      control('bed', label, bedNote(v, k), k)).join('') + backButton(), {
       bed: value => write({ ...d, bed: value }, 'ride'), back: () => opponent ? move('cross') : eligible ? move('court') : move('changed')
     }, 'motel');
   }
   if (s.page === 'ride') {
     const mates = v.humans.filter(id => id !== v.seat);
     const ids = lock.ride ? [lock.ride] : mates;
-    return page(s.page, 'Whose car?', ids.map(id => control('ride', name(v, id), lock.ride ? 'You said yes to a ride' : '$2 petrol if you ride together', id)).join('') +
-      (lock.ride ? '' : control('ride', 'Your own', '', '')) + backButton(), {
+    return page(s.page, 'Whose car?', ids.map(id => control('ride', name(v, id), lock.ride ? 'You said yes to a ride' : '$2 petrol, motel $6, Burnout −4, and you learn something true.', id)).join('') +
+      (lock.ride ? '' : control('ride', 'Your own', '$8 petrol. Nobody to talk to.', '')) + backButton(), {
       ride: value => write({ ...d, ride: value || null }, v.bills.some(b => b.due <= v.show) ? 'bill' : 'review'),
       back: () => move('bed')
     }, 'carnight');
@@ -99,7 +102,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
   if (s.page === 'bill') {
     const due = v.bills.filter(b => b.due <= v.show);
     return page(s.page, 'If you’re short', labels(due.map(b => `Due tonight · $${b.n}`)) +
-      Object.entries(BILL).map(([k, label]) => control('bill', label, '', k)).join('') + backButton(), {
+      Object.entries(BILL).map(([k, label]) => control('bill', label, BILL_NOTE[k], k)).join('') + backButton(), {
       bill: value => write({ ...d, bill: value }, 'review'), back: () => move('ride')
     }, 'phonebox');
   }
