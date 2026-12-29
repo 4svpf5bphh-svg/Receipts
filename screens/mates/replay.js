@@ -88,14 +88,14 @@ export function playback({ v, screen, move, leave }) {
   const r = kind.startsWith('title') ? other : own;
   const boutLabel = `${name(v, r.a)} v ${name(v, r.b)}`;
   if (kind === 'cover' || kind === 'title-cover') {
-    const complete = () => page(kind, 'The count', p(resultLabel(v, r)) + controls, { next, skip }, 'threecount');
+    const complete = () => page(kind, 'The count', (kind === 'title-cover' || r.how === 'chairDQ' ? p(resultLabel(v, r)) : p('Three.')) + controls, { next, skip }, 'threecount');
     if (r.how === 'chairDQ') return complete();
     let tap;
     page(kind, 'The count', (kind === 'cover' ? p(PLAYBACK.cover[i]) : '') +
       '<p id="six-count" aria-live="polite"></p>' + goButton('Hurry the referee') + backButton('Skip to the pay', 'skip'), {
       next: () => tap?.(), skip
     }, art);
-    count(r, fn => { tap = fn; }, kind === 'title-cover' ? complete : next);
+    count(r, fn => { tap = fn; }, complete);
     return;
   }
   const opponent = r.a === v.seat ? r.b : r.a;

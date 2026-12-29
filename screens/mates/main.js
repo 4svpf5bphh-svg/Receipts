@@ -92,6 +92,11 @@ function setup(d) {
       },
       back: () => choose('face')
     });
+    const input = $('#six-name');
+    input.value = d.nickname || '';
+    input.addEventListener('input', () => {
+      history.replaceState({ receipts: 'mates', setup: { ...d, nickname: input.value } }, '');
+    });
   }
 }
 export function cardLines(v) {
@@ -110,7 +115,8 @@ function run() {
   const seal = sheet => { game.seal(sheet); run(); };
   const leave = () => multiplayer(root);
   snd.tune(screen.page === 'replay' ? 'ring' : v.done ? 'title' : 'locker');
-  const common = { v, draft, screen, move, write, seal, leave, answer: action => game.answer(action) };
+  const remember = fields => game.update({ ...screen, ...fields }, draft);
+  const common = { v, draft, screen, move, write, seal, leave, remember, answer: action => game.answer(action) };
   if (screen.page === 'company') {
     page('company', 'Who’s here', v.humans.map(id => portrait(v, id, v.roster[id].bot ? 'Played by the computer' : 'Your seat')).join('') +
       goButton('Tonight’s card'), { next: () => move('card') });

@@ -8,7 +8,8 @@ import { createPost, postOffice, sheetsFromClosed } from '../mates/post.js';
 import { view } from '../mates/view.js';
 import { fillVisit1, fillVisit2 } from '../mates/bots.js';
 import { hexRoll, rngOf, SHEET_MAX_BYTES } from '../mates/table.js';
-import { kickOdds } from '../mates/match.js';
+import { envKey } from '../mates/choices.js';
+import { DEFAULT_PLAN, kickOdds } from '../mates/match.js';
 
 function makeSetup(seed, n = 3, opts = {}) {
   const players = [];
@@ -51,9 +52,13 @@ function playTour(seed, n = 3, styleFn = () => 'mate', missFn = null) {
     const closed = post.closed(turn - 1).turns.at(-1);
     assert.ok(closed && closed.turn === turn, 'Turn should close when all seats are in');
     const sheets = sheetsFromClosed(closed);
-    sheetLog.push({ show: T.show, visit: T.visit, card: T.card, champ: T.champ, envelopes: structuredClone(T.envelopes), sheets });
+    const entry = { show: T.show, visit: T.visit, card: T.card, champ: T.champ, envelopes: structuredClone(T.envelopes), sheets };
+    sheetLog.push(entry);
     T = close(T, sheets, closed.roll);
-    if (styleFn === auditStyle && closed.turn % 2 === 0) checkPublicShow(T);
+    if (styleFn === auditStyle && closed.turn % 2 === 0) {
+      entry.courtResult = T.lastShow.court;
+      checkPublicShow(T);
+    }
   }
   return { T, post, sheetLog, setup };
 }
@@ -205,7 +210,7 @@ test('Check 11 & 12: Public report leaks zero secrets and last page lies match s
             const bookerTarget = lastBooker?.k === 'belt' ? entry.champ
               : lastBooker && [oldBout?.a, oldBout?.b].find(id => id !== about);
             const gotPaid = beforeBell.envelopes.some(e =>
-              e.to === about && ['stay', 'lie', 'kick'].includes(e.ask) && e.give.k === 'cash' &&
+              e.to === about && e.ask === 'kick' && e.give.k === 'cash' &&
               ['yes', 'fake'].includes(beforeBell.sheets[about]?.replies?.[e.id]));
             const trueStory = k === 'kick' ? withTarget && beforeBell.sheets[about]?.plan?.finish === 'kick'
               : k === 'booker' ? bookerTarget === who : withTarget && gotPaid;
@@ -216,13 +221,19 @@ test('Check 11 & 12: Public report leaks zero secrets and last page lies match s
         for (const env of entry.envelopes) {
           const sh = entry.sheets[env.to];
           if (sh?.replies?.[env.id] === 'fake') {
-            rebuilt.push({ show: entry.show, kind: 'env', by: env.to, to: env.from, ask: env.ask, val: env.val, cash: env.give.k === 'cash' ? env.give.n : 0 });
+            const { k, val } = envKey(env);
+            const pl = entry.card.bouts.some(r => r.a === env.to || r.b === env.to) ? sh.plan : DEFAULT_PLAN;
+            const hoped = { stay: 'booked', kick: 'kick', lie: 'lie' };
+            const keptAnyway = Object.hasOwn(hoped, k) ? pl.finish === hoped[k]
+              : k === 'work' ? pl.work === (val || 'crowd')
+              : k === 'vote' ? entry.courtResult?.plea === 'deny' && sh.vote === val : false;
+            rebuilt.push({ show: entry.show, kind: 'env', by: env.to, to: env.from, ask: env.ask, val: env.val,
+              cash: env.give.k === 'cash' ? env.give.n : 0, keptAnyway });
           }
         }
       }
     }
-    const recorded = T.end.lies.map(({ keptAnyway, ...rest }) => rest);
-    assert.deepEqual(recorded, rebuilt, `Lies ledger mismatch on tour ${i}`);
+    assert.deepEqual(T.end.lies, rebuilt, `Lies ledger mismatch on tour ${i}`);
   }
 });
 

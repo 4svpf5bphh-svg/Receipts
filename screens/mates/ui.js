@@ -15,10 +15,10 @@ export function page(kind, title, content, actions, art = 'locker') {
   place(art);
   draw(`<div class="six" data-six="${kind}"><h2>${text(title)}</h2>${content}</div>`, actions, 'full');
 }
-export function portrait(v, id, sub = '') {
+export function portrait(v, id, sub = '', showName = true) {
   const person = v.roster[id];
   if (!person) return '';
   const feeling = person.likeMe > 1 ? 'friendly' : person.likeMe < -1 ? 'guarded' : undefined;
   const art = person.human ? ownArt(isFace(person.face) ? person.face : 'you1') : faceArt(person.face, feeling);
-  return `<div class="who six-who"><div class="face" aria-hidden="true"><i style="background-image:url(${text(art)})"></i></div><div><h3>${text(name(v, id))}</h3>${p(sub)}</div></div>`;
+  return `<div class="who six-who"><div class="face" aria-hidden="true"><i style="background-image:url(${text(art)})"></i></div><div>${showName ? `<h3>${text(name(v, id))}</h3>` : ''}${p(sub)}</div></div>`;
 }

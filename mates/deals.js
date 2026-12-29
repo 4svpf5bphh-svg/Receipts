@@ -96,7 +96,7 @@ export function resolveEnvelopes(S, eff) {
     }
     if (env.give.k === 'cash' && env.give.n > 0) {
       change(S, env.to, 'cash', env.give.n);
-      if (['kick', 'stay', 'lie'].includes(envKey(env).k)) S.paidToFace.push(env.to);
+      if (envKey(env).k === 'kick') S.paidToFace.push(env.to);
       S.audit.stats[env.from].cash += env.give.n;
       S.audit.stats[env.to].cash += env.give.n;
     }
@@ -137,7 +137,7 @@ export function auditStories(S, plans) {
   S.stories = [];
 }
 
-export function auditFakes(S, fakeEnvs, plansUsed, eff) {
+export function auditFakes(S, fakeEnvs, plansUsed) {
   for (const env of fakeEnvs) {
     const pl = plansUsed[env.to] || DEFAULT_PLAN;
     const { k, val } = envKey(env);
@@ -145,8 +145,8 @@ export function auditFakes(S, fakeEnvs, plansUsed, eff) {
       : k === 'kick' ? pl.finish === 'kick'
       : k === 'lie' ? pl.finish === 'lie'
       : k === 'work' ? pl.work === (val || 'crowd')
-      : k === 'vote' ? eff[env.to].vote === val
-      : k === 'shot' ? S.shotPromise?.by === env.to && S.shotPromise?.to === env.from
+      : k === 'vote' ? S.audit.votes.some(v => v.show === S.show && v.voter === env.to && v.vote === val)
+      : k === 'shot' ? S.shotPromise?.show === S.show && S.shotPromise?.by === env.to && S.shotPromise?.to === env.from
       : false;
     S.audit.lies.push({
       show: S.show, kind: 'env', by: env.to, to: env.from,

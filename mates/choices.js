@@ -188,7 +188,7 @@ export function validateVisit1(S, seat, sheet) {
       sentTo.add(a.to);
       const valid = envelopeAsksFor(S, seat, a.to).find(o => o.ask === a.ask && !o.blocked);
       if (!valid) throw new Error('Impossible envelope ask');
-      if (valid.vals && !valid.vals.includes(a.val)) throw new Error('Bad envelope value');
+      if (valid.vals ? !valid.vals.includes(a.val) : a.val != null) throw new Error('Bad envelope value');
       const give = a.give || { k: 'none', n: 0 };
       if (!['none', 'cash', 'favour'].includes(give.k)) throw new Error('Bad envelope offer');
       if (a.ask === 'lie' && give.k === 'none') throw new Error('Lying down requires a deal or favour');
@@ -236,7 +236,10 @@ export function validateVisit1(S, seat, sheet) {
     const targets = [...S.humans, ...S.npcs].filter(id => id !== seat);
     if (!targets.includes(st.who) || !targets.includes(st.about) || st.who === st.about) throw new Error('Bad stir target');
     if (!['truth', 'kick', 'booker', 'paid'].includes(st.k)) throw new Error('Bad stir story');
-    if (st.k === 'truth' && !(S.facts[seat] || []).some(f => f.about === st.about && claimOf(f))) throw new Error('No known truth on target');
+    if (st.k === 'truth') {
+      const heard = things.filter(a => a.do === 'npc' && a.k === 'hang').map(a => npcInstantAnswer(S, seat, a).fact);
+      if (![...(S.facts[seat] || []), ...heard].some(f => f?.about === st.about && claimOf(f))) throw new Error('No known truth on target');
+    }
   }
   const bid = sheet.bid || 0;
   if (bid < 0 || !Number.isInteger(bid) || bid > cash || (bid > 0 && S.show < 2)) throw new Error('Invalid bid');

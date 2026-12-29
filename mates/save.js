@@ -41,8 +41,14 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
     get active() { return !!save?.active; },
     get current() {
       if (!save) return null;
+      const visible = view(save.tour, SEAT);
+      for (const a of save.draft.things || []) {
+        if (a.do !== 'npc' || a.k !== 'hang') continue;
+        const fact = npcInstantAnswer(save.tour, SEAT, a).fact;
+        if (fact) visible.facts.push(fact);
+      }
       return {
-        view: view(save.tour, SEAT),
+        view: visible,
         draft: structuredClone(save.draft),
         screen: structuredClone(save.screen)
       };

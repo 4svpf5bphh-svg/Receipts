@@ -157,7 +157,7 @@ function resolveVisit1(S, sheets, roll, source) {
 
     for (const act of sh.things || []) {
       if (act.do === 'env') {
-        const give = act.give || { k: 'none', n: 0 };
+        const give = { ...(act.give || { k: 'none', n: 0 }) };
         if (give.k === 'cash' && give.n > 0) change(S, seat, 'cash', -give.n);
         if (act.ask === 'repay') change(S, seat, 'cash', -debt(S, seat, act.to));
         S.envelopes.push({ id: `e${S.show}_${seat}_${act.to}`, show: S.show, from: seat, to: act.to, ask: act.ask, val: act.val, give });
@@ -228,7 +228,7 @@ function resolveVisit2(S, sheets, roll) {
     showResults.push(res); S.results.push(res);
   }
   auditStories(S, plansUsed);
-  auditFakes(S, fakeEnvs, plansUsed, eff);
+  auditFakes(S, fakeEnvs, plansUsed);
 
   const titleBout = S.card.bouts.find(b => b.title);
   if (S.show >= 2 && titleBout) {

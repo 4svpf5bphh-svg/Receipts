@@ -102,3 +102,21 @@ export function resultLabel(v, r) {
     : r.how === 'shoot' ? 'won the fight' : 'pin against the booking';
   return `${name(v, r.winner)} beat ${name(v, r.loser)} · ${finish} · ${r.stars} stars`;
 }
+
+const HEARD = [
+  'By the door,', 'Beside the coats,', 'Under the stairs,',
+  'At the end of the bench,', 'By the cash box,', 'On the bottom step,',
+  'Over the kettle,', 'Across the locker room,', 'From the corridor,',
+  'Next to the folded chairs,', 'Behind the curtain,', 'At the fire door,',
+  'By the noticeboard,', 'Under the broken light,', 'At the end of the hall,',
+  'Beside the cage panels,', 'From the dressing room,', 'Near the back exit,'
+];
+export function instantWords(v, slot, action, answer) {
+  const lead = HEARD[(v.show - 1) * 3 + slot];
+  if (action.do === 'mic') return `${lead} you can hear ${answer.ok ? 'the hall answer you' : 'people still talking'}.`;
+  const who = name(v, action.who);
+  if (action.k === 'hang') {
+    return answer.fact ? `${lead} ${who} says ${claim(v, answer.fact)}.` : `${lead} ${who} has heard nothing you can use.`;
+  }
+  return `${lead} ${who} says ${answer.ok ? 'yes' : 'no'}.`;
+}

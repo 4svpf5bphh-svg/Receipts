@@ -1,7 +1,7 @@
 import { MT, T } from '../../mates/table.js';
 import { claimOf } from '../../mates/facts.js';
 import { FUNERAL, funeralSays } from '../../story/debts.js';
-import { ASK, NPC, LOT, name, askText, claim, VISIT, WORK } from '../../story/mates/words.js';
+import { ASK, NPC, LOT, name, askText, claim, instantWords, VISIT, WORK } from '../../story/mates/words.js';
 import { $, backButton, control, goButton, labels, p, page, portrait } from './ui.js';
 
 const GROUPS = { hang: 'Hang Out', business: 'Talk Business', money: 'Money & Favours' };
@@ -15,7 +15,7 @@ function fees(v, d) {
       (a.do === 'ref' ? MT.refCost : 0), 0);
 }
 
-export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, leave }) {
+export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, leave, remember }) {
   const { me } = v;
   const pressed = (kind, key) => d.things.some(a => a.do === kind && (!key || key === a.k));
   const left = T.things - d.things.length;
@@ -65,7 +65,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       ? button('strap', d.strap ? 'Strapping bought' : 'Strapping', '$12 · Work on the hurt part tonight', '', d.strap || money < MT.strapPrice) : '';
     const add = sleeping ? '' : Object.entries(GROUPS).map(([key, label]) => button('group', label, '', key, !left)).join('') +
       button('stir', 'Stir It Up', '', '', !!d.stir) +
-      '<h3>Before the doors</h3>' +
+      '<hr>' +
       button('booker', 'The booker', '', '', !left) +
       button('mic', 'The microphone', '', '', !left || pressed('mic')) +
       (v.canBuyRef ? button('ref', 'The referee', '$15 · 8 points in a real fight', '', !left || money < MT.refCost || pressed('ref')) : '') +
@@ -90,7 +90,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     });
   }
   if (s.page === 'npc') {
-    return page(s.page, name(v, s.who), portrait(v, s.who) + npcOptions(s.who).map(k => button('act', NPC[k], '', k)).join('') + backButton(), {
+    return page(s.page, name(v, s.who), portrait(v, s.who, '', false) + npcOptions(s.who).map(k => button('act', NPC[k], '', k)).join('') + backButton(), {
       act: k => k === 'work' ? open('npc-work') : action({ do: 'npc', who: s.who, k }, true),
       back: () => open('people', { offset: 0 })
     });
@@ -102,15 +102,12 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   }
   if (s.page === 'answer') {
     const { action: a, response: r } = s;
-    const who = a.who && name(v, a.who);
-    const line = a.k === 'hang' ? (r.fact ? `${who} says ${claim(v, r.fact)}.` : `${who} has heard nothing you can use.`)
-      : a.do === 'mic' ? (r.ok ? 'The hall heard you.' : 'The hall kept talking.')
-      : `${who} says ${r.ok ? 'yes' : 'no'}.`;
+    const line = instantWords(v, d.things.length - 1, a, r);
     return page(s.page, 'The answer', p(line) + goButton(), { next: back });
   }
   if (s.page === 'ask') {
     const all = offers(s.who);
-    return page(s.page, name(v, s.who), portrait(v, s.who) + (all.some(o => o.blocked) ? p('They can’t give the belt to somebody already in front.') : '') +
+    return page(s.page, name(v, s.who), portrait(v, s.who, '', false) + (all.some(o => o.blocked) ? p('They can’t give the belt to somebody already in front.') : '') +
       all.filter(o => !o.blocked).map(o => button('ask', ASK[o.ask], '', o.ask)).join('') + backButton(), {
       ask: ask => all.find(o => o.ask === ask).vals ? open('value', { ask }) : open('give', { ask, val: null }),
       back: () => open('people', { offset: 0 })
@@ -147,12 +144,16 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     s.page === 'mic' ? 'microphone' : 'office');
   }
   if (s.page === 'tin') {
-    return page(s.page, LOT[v.tin.item], p('The bids come out after the matches.') +
-      `<label>Your bid <input id="six-bid" type="number" inputmode="numeric" min="0" max="${money + (d.bid || 0)}" value="${d.bid || 0}"></label>` +
+    page(s.page, LOT[v.tin.item], p('The bids come out after the matches.') +
+      `<label>Your bid <input id="six-bid" type="number" inputmode="numeric" min="0" max="${money + (d.bid || 0)}"></label>` +
       goButton('Seal the bid') + backButton(), { next: () => {
       const bid = Number($('#six-bid').value);
       if ($('#six-bid').reportValidity() && Number.isInteger(bid)) write({ ...d, bid }, 'first');
     }, back }, 'lambs-table');
+    const input = $('#six-bid');
+    input.value = s.amount ?? d.bid ?? 0;
+    input.addEventListener('input', () => remember({ amount: input.value }));
+    return;
   }
   const people = [...v.humans, ...v.npcs].filter(id => id !== v.seat);
   if (s.page === 'stir-target') {

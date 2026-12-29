@@ -82,7 +82,7 @@ export function resolveTin(S, rng) {
   const tied = bids.filter(b => b.n === top);
   const win = pick(rng, shuffle(rng, tied));
   for (const b of bids) {
-    if (isHuman(S, b.who)) S.audit.bids.push({ show: S.show, who: b.who, item, n: b.n, won: b.who === win.who });
+    S.audit.bids.push({ show: S.show, who: b.who, item, n: b.n, won: b.who === win.who });
     if (b.who !== win.who && isHuman(S, b.who)) change(S, b.who, 'cash', b.n);
   }
   if (!isHuman(S, win.who)) change(S, win.who, 'cash', -win.n);
@@ -94,7 +94,7 @@ export function resolveTin(S, rng) {
     } else if (item === 'diary') {
       const secret = S.audit.lies.filter(l => l.by !== win.who && shareableLie(l)).at(-1)
         || S.audit.changes.filter(c => c.by !== win.who).at(-1)
-        || S.audit.bids.filter(b => b.who !== win.who && b.won).at(-1);
+        || S.audit.bids.filter(b => isHuman(S, b.who) && b.who !== win.who && b.won).at(-1);
       diaryFact = secret ? { ...secret } : { kind: 'quiet', show: S.show };
       const about = secret?.by || secret?.who;
       if (about) S.facts[win.who].push({ show: S.show, about, k: 'diary', detail: secret });
