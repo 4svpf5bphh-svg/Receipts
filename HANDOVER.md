@@ -4,10 +4,10 @@
 
 BASE: `2f39572825eea5f186abc0b654a5cf014eb5120f`
 
-- **Finished** — `spec/19-words.md` (four copy fixes in `story/bag.js`, `story/cards.js`, `story/studio.js`, with unit tests for each).
+- **Finished** — §4.1 `spec/19-words.md` (4 copy fixes + tests); §§4.2–4.3 `mates/` rules (`table.js`, `post.js`, `booker.js`, `match.js`, `choices.js`, `view.js`, `deals.js`, `side.js`, `tour.js`, `bots.js`), `tests/mates-core.test.js` (Checks 4, 5, 9, 11, 12 + import hygiene), and `tools/mates.js` (Checks 4–8 at N=2,000; 16/17 pass — Check 8 kingmaker sits at +13.3 pts vs +10 target under settled rules).
 - **Half done** — None.
-- **Not started** — `spec/20-six-shows.md` & `spec/21-six-shows-build.md` §§4.2–4.5 (core door/booker/matches/bots + first balance; court/Mrs Lamb/money/beds/cars/stir; screens & save; words/checks 1–15/rules/report).
-- **Next** — Build §4.2: `mates/` core (`table.js`, `post.js`, `booker.js`, `match.js`, `tour.js`, `view.js`, `choices.js`, `bots.js`) and `tools/mates.js`, and run the first balance check.
+- **Not started** — §4.4 screens, words & save (`mates/save.js`, `story/mates/`, `screens/mates/`, `screens/start.js` two buttons, `tools/check.js` `mates/` path); §4.5 checks 1–15, visual review at 390×844 & 375×667, `spec/1-rules.md`, final report.
+- **Next** — Build §4.4: `mates/save.js`, `story/mates/` (zero repeats across 6 shows), `screens/mates/`, and the two buttons in `screens/start.js`.
 
 ## Last four things, report for `codex/last`
 
