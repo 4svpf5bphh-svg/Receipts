@@ -15,6 +15,7 @@ import { tip } from './later.js';
 import { openTin, spendThings, walkies, wound } from './lots.js';
 import { doctorAt } from './debts.js';
 import { putOut } from './shop.js';
+import { initNpcLay } from './lay.js';
 
 // The start of a show: the booker makes the card, and everybody makes their minds up.
 export function open(S, onRoad = false) {
@@ -36,6 +37,7 @@ export function open(S, onRoad = false) {
   book(S);
   spendThings(S);
   plan(S);
+  initNpcLay(S, PLAYER);
   politics(S);
   recruit(S, PLAYER);
   meeting(S);

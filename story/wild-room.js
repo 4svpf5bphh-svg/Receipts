@@ -41,12 +41,12 @@ function roomOutcome(S, w) {
   }
   if (w.tour === 2) {
     if (a === 'in') return (out.first ? 'It’s as good as they said.' : 'It’s as good as the last time, for not as long.') + ' In the morning you’ve got somebody else’s shirt on, and your heart’s going.';
-    if (a === 'one') return out.drink ? LEMONADE_OUT : 'Dutch hands you a wet bottle. You tell one story, and get out while they’re laughing.';
+    if (a === 'one') return out.drink ? 'Dutch gives you a lemonade. You drink it by the open door.' : 'Dutch hands you a wet bottle. You tell one story, and get out while they’re laughing.';
     return 'He shrugs. You hear the lock, and then everybody cheers at something.';
   }
   if (w.tour === 3) {
     if (a === 'in') return 'You stay till the lights in the water go off. Somebody drives you back. You don’t know who, and you don’t know how fast.';
-    if (a === 'one') return out.drink ? LEMONADE_OUT : 'You have something with fruit in it. You walk back along the main road, with your boots in your hand.';
+    if (a === 'one') return out.drink ? 'You take the lemonade outside. The pool lights are still on.' : 'You have something with fruit in it. You walk back along the main road, with your boots in your hand.';
     return 'You can see the pool from your window. It’s blue all night.';
   }
   if (a === 'in') return 'You don’t talk much. By six you’re both watching the weather for somewhere else. You feel worse than when you came in, and it hasn’t worn off yet.';

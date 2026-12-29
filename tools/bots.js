@@ -13,7 +13,7 @@ import { pleas } from '../rules/court.js';
 import { billOffers, dueNow } from '../rules/debts.js';
 import { SCENES } from '../rules/scenes.js';
 import { answers, endings, kit, preview } from '../rules/match.js';
-import { npcs, T } from '../rules/table.js';
+import { npcs, T, WORK } from '../rules/table.js';
 import { deal, got } from '../rules/agendas.js';
 import { SLOTS } from '../rules/moves.js';
 import { GOODS, LOTS, stock } from '../rules/shop.js';
@@ -30,6 +30,7 @@ import { royalChoices } from '../rules/royal.js';
 import { REST, restOff } from '../rules/tours.js';
 import { wildChoices } from '../rules/wild.js';
 import { room } from '../rules/table.js';
+import { layFor, tryLay } from './work-play.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
 function acts(S) {
@@ -84,6 +85,9 @@ function schemer(S, r) {
 export const KINDS = {
   random: { pick: (S, r) => (r() < 0.15 ? null : rnd(r, acts(S))) },
   climber: { pick: climber },
+  keeper: { pick: climber, keeps: true },
+  breaker: { pick: climber, breaks: true },
+  layer: { pick: climber, lays: true },
   favours: { pick: (S, r) => acts(S).find(a => a.o?.lead === 'owed') || climber(S, r) },
   schemer: { pick: schemer },
   casual: { pick: (S, r) => acts(S).map((a) => [a, r() * 2 + (a.o?.hot ? 1.5 : 0) + (a.o?.odds ? O[a.o.odds] * 0.4 : 0.4)]).sort((a, b) => b[1] - a[1])[0]?.[0] },
@@ -153,6 +157,8 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'town') return { do: 'in' };
     if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : more.partner && S.asks.k.startsWith('turn') ? more.partner==='turn'?'yes':'no' : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
+      const lay = WORK.on && K.lays && !S.did.pinme && S.time > 0 && layFor(S);
+      if (lay && offers(S, lay).business.some(o => o.k === 'pinme')) return { do: 'talk', who: lay, k: 'pinme' };
       if (!random && kind !== 'idle' && !saving) {
         const extra = (more.buys || []).filter((it) => p.cash >= GOODS[it].price + 15 && !p.items[it] && !p[it]);
         for (const it of [...extra, ...['tape', 'robe', 'boots'].filter((k) => p.cash > GOODS[k].price + 45 && !p.items[k])]) if (stock(S).includes(it)) return { do: 'buy', item: it };
@@ -176,6 +182,11 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'match') {
       const m = S.match;
       if (m.phase === 'over') return { do: 'ok' };
+      if (m.phase === 'plan') {
+        const bad = m.work.theirs === 'knee' && (p.side === 'face' || S.card.ref === 'norris');
+        return { do: 'round', k: kind === 'idle' ? 'call' : random ? rnd(r, ['theirs', 'yours', 'call']) : bad ? (['yes', 'maybe'].includes(m.work.odds) ? 'yours' : 'call') : m.work.odds === 'yes' && r() < 0.3 ? 'yours' : 'theirs' };
+      }
+      if (m.phase === 'due') return { do: 'round', k: K.breaks ? 'break' : K.keeps ? 'keep' : random ? rnd(r, ['keep', 'break']) : (K.shoots && m.title && m.booked === 'lose') ? 'break' : 'keep' };
       // Nights that aren't like the others. more.kinds says how to go about them.
       const how = more.kinds || {};
       if (holds(S).length) {
@@ -184,6 +195,7 @@ export function play(seed, kind, more = {}) {
         return { do: 'round', k: random ? rnd(r, holds(S)) : k };
       }
       const opts = options(S);
+      if (K.lays && tryLay(S, opts)) return { do: 'round', k: 'lay' };
       if (opts.length) {
         const k = m.phase === 'yard' ? (how.barn === 'in' || (!how.barn && (p.body < 55 || m.spent.length)) ? 'in' : opts[1].k)
           : m.phase === 'rush' ? how.rush || 'save' : m.booked === 'win' || K.honest || opts[1].p < 0.4 ? 'booked' : opts[1].k;

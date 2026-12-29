@@ -26,6 +26,8 @@ import { effort, settleBout } from './result.js';
 import { welcome } from './halls.js';
 import { crowd } from './lots.js';
 import { keeps } from '../seats/mind.js';
+import { hearWarning } from './lay.js';
+import { initWork, openDue, resolveDue, workRound } from './work.js';
 
 const work = (id) => TEMPER[id].work;
 export function startMatch(S, id) {
@@ -58,15 +60,16 @@ export function startMatch(S, id) {
     m.pins = [];
     m.phase = 'firstFall';
   }
+  initWork(S, id);
 }
 export function ring(S, id) {
   const m = S.match, on = (r) => [r.a, r.b].includes(id) && [r.a, r.b].includes(m.x), was = S.results.findLast(on);
   add(S, 'bell', { v: m.title ? 'belt' : !was ? 'new' : was.winner === m.x ? 'lost' : 'beat' });
 }
 export function add(S, k, more = {}) {
-  S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (/^their/.test(k) ? S.match.x : '')}`), ...more });
+  S.match.log.push({ k, r: told(S, `${k} ${more.id || more.v || (more.pres ? 'pres' : more.plan ? more.plan + (more.sub || '') : '') || (/^their/.test(k) ? S.match.x : '')}`), ...more });
 }
-import { danger, dirt, kit, known, preview } from './kit.js';
+import { danger, dirt, kit, known, mishapRisk, preview } from './kit.js';
 export { kit, known, noDQ, preview };
 // The second half, and what's in front of you.
 function opening(S, up) {
@@ -83,6 +86,7 @@ function corners(S) {
 // In the middle, the other one does something that you've got to answer. Tonight's sort of match might have its own idea of what.
 function middle(S) {
   const m = S.match;
+  if (m.work?.agreed && m.work.plan && !m.work.done) return openDue(S, add);
   if (m.kind !== 'jacks' && m.kind !== 'tag') return moment(S);
   m.phase = m.kind === 'jacks' ? 'floor' : 'corner';
   add(S, m.phase, m.kind === 'tag' ? { about: m.mate } : {});
@@ -159,7 +163,8 @@ function theirTurn(S, n) {
     log(S, { k: 'stiff', by: x, on: 'you' });
     return opening(S, false);
   }
-  if (m.reckless && !m.clean && chance(S, m.reckless)) {
+  const risk = m.reckless * mishapRisk(m);
+  if (risk && chance(S, risk)) {
     add(S, 'clumsy');
     if (x === 'chip' && !S.did.receipt) m.accident = true;
     hurtMe(S, pick(S, ['back', 'neck', 'knees']));
@@ -175,8 +180,10 @@ export function hurtMe(S, part) {
   injure(S, 'you', part, chance(S, 0.3) ? 3 : 2);
   add(S, 'hurt', { part });
 }
-export function round(S, k, id) {
+export function round(S, k, id, planned) {
   const m = S.match, x = m.x;
+  if (m.phase === 'plan') return workRound(S, k, id, round, add);
+  if (m.phase === 'due') return resolveDue(S, k, id, opening, end, tooHurt, add);
   if (m.kind === 'quit') return quit(S, k);
   if (['one', 'two'].includes(m.phase)) intervene(S, m, m.phase === 'one');
   if (OWN[m.phase]) return OWN[m.phase](S, k, id);
@@ -188,9 +195,9 @@ export function round(S, k, id) {
     m.meter += COLLAR.pop * known(S);
   } else if (k === 'out' && m.kind === 'jacks' && m.phase === 'two') putOut(S, id);
   else {
-    const have = kit(S), move = have[k], mv = MOVES[move], v = preview(S, move);
+    const have = planned || kit(S), move = have[k], mv = MOVES[move], v = preview(S, move);
     // What everybody knows is only offered once a match. What you've been taught can wait for the second half.
-    if (m.phase === 'one') m.offered = Object.values(have).filter((o) => BASICS.includes(o) || Object.values(first).includes(o));
+    if (m.phase === 'one') m.offered = [...new Set([...(m.offered || []), ...Object.values(have)].filter((o) => BASICS.includes(o) || Object.values(first).includes(o)))];
     m.used.push(move);
     if (chance(S, v.risk)) {
       add(S, 'wrong', { id: move });
@@ -202,7 +209,8 @@ export function round(S, k, id) {
       if (mv.rest) change(S, id, 'body', mv.rest);
       if (mv.office) change(S, id, 'office', mv.office);
       if (mv.hit) change(S, x, 'body', -mv.hit);
-      if (mv.bad && !m.clean && chance(S, mv.bad)) {
+      const risk = (mv.bad || 0) * mishapRisk(m);
+      if (risk && chance(S, risk)) {
         injure(S, x, mv.part || 'back');
         grudge(S, x, id, 'hurt');
         accuse(S, id, 'reckless', x, 2);
@@ -260,6 +268,7 @@ export function end(S, r) {
   const stars = Math.round(clamp(m.meter, 5, 100) / 10) / 2;
   if (m.kind === 'rope' && r.how !== 'stop') fourth(m, r.winner !== m.x);
   m.phase = 'over';
+  if (m.third) hearWarning(S, add);
   if (m.late) r.late = true;
   if (m.pins) score(S, r);
   if (m.where) r.where = m.where;

@@ -24,7 +24,7 @@ const onTo = (S, stage) => {
   return S;
 };
 const next = (S) => {
-  if (S.stage === 'match') return S.match.phase === 'over' ? { do: 'ok' } : S.match.phase === 'answer' ? { do: 'round', k: 0 } : ['one', 'two'].includes(S.match.phase) ? { do: 'round', k: 'work' } : { do: 'last', k: { under: 'stay', cover: 'cover', gift: 'take' }[S.match.phase] };
+  if (S.stage === 'match') return S.match.phase === 'over' ? { do: 'ok' } : S.match.phase === 'plan' ? { do: 'round', k: 'call' } : S.match.phase === 'due' ? { do: 'round', k: 'keep' } : S.match.phase === 'answer' ? { do: 'round', k: 0 } : ['one', 'two'].includes(S.match.phase) ? { do: 'round', k: 'work' } : { do: 'last', k: { under: 'stay', cover: 'cover', gift: 'take' }[S.match.phase] };
   if (S.stage === 'court') return S.court.step === 'done' ? { do: 'ok' } : { do: 'plead', k: S.court.silly ? 'guilty' : S.court.who === 'you' ? 'own' : S.court.judge === 'you' ? 'let' : 'quiet' };
   if (S.stage === 'wild') return S.night.wild.step === 'done' ? { do: 'ok' } : { do: 'wild', k: wildChoices(S).find((c) => !c.off).k };
   if (S.stage === 'night') return S.night.step === 'where' ? { do: 'sleep', k: 'car' } : S.night.step === 'ride' ? { do: 'ride', who: 'alone' } : { do: 'scene', i: SCENES[S.night.scene].choices.findIndex((c) => !road(S, c)) };

@@ -39,7 +39,7 @@ test('you can pass the shirt on, count straight or change the belt', () => {
   act(S, { do: 'ok' });
   act(S, { do: 'bell' });
   while (S.match.phase !== 'over') {
-    const k = { one: 'work', two: 'spot', answer: 0, under: 'stay', cover: 'cover' }[S.match.phase];
+    const k = { plan: 'call', due: 'keep', one: 'work', two: 'spot', answer: 0, under: 'stay', cover: 'cover' }[S.match.phase];
     act(S, { do: ['stay', 'cover'].includes(k) ? 'last' : 'round', k });
   }
   act(S, { do: 'ok' });

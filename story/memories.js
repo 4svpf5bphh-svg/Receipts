@@ -6,6 +6,7 @@ import { TOWNS } from './start.js';
 import { N, obj } from './people.js';
 import { starText, result } from './after.js';
 import { wildMemory } from './wild.js';
+import { layMemory } from './lay.js';
 const losses = {
   family: 'They left. There was no going home between tours.',
   parents: 'Your dad died.',
@@ -20,7 +21,7 @@ export function nightText(S, { show, who, r }) {
   const how = r ? result(S,r) : who ? N(who) + ' kept the belt. No defence.' : 'The belt was vacant.';
   return SHOWS[show - 1].date + ', ' + town(show) + '. ' + how;
 }
-const fault = { doubleCross: 6, broke: 5, lied: 4, buried: 3, absent: 2, fib: 1 };
+const fault = { doubleCross: 6, broke: 5, lied: 4, brokePlan: 4, buried: 3, absent: 2, fib: 1 };
 export const debts = S => accounts(S, 'you').sort((a,b) => (fault[b.k] || 0) - (fault[a.k] || 0));
 export function memories(S) {
   const moments = [], add = (who, text) => moments.push({ who, text });
@@ -51,7 +52,8 @@ export function memories(S) {
   if (worst) {
     const pain = {
       doubleCross:'went back on the deal', broke:'got a shoulder up after giving you their word',
-      lied:'wouldn’t go down for you as agreed', buried:'had a word against you in the office',
+      lied:'wouldn’t go down for you as agreed', brokePlan:'broke what you’d agreed halfway through',
+      buried:'had a word against you in the office',
       absent:'left you on your own after promising help', fib:'gave you a story that wasn’t true'
     };
     add(worst.by, town(worst.show) + '. ' + N(worst.by) + ' ' + pain[worst.k] + '.');
@@ -70,8 +72,7 @@ export function memories(S) {
   if (moments.length < 4 && first && first !== lastWin && first !== best) add(foe(first), 'Your first night, at ' + town(first.show) + '. ' + result(S,first));
   if (moments.length < 4 && last && last !== best && last !== first && last !== lastWin) add(foe(last), 'Your last match. ' + result(S,last));
   if (moments.length < 4 && matches.length) add('you', matches.length + ' bookings. You won ' + matches.filter(r => r.winner === 'you').length + '.');
-  const wild = wildMemory(S);
-  const out = moments.slice(0, wild ? 5 : 6);
-  if (wild) out.push(wild);
-  return out;
+  const wild = wildMemory(S), lay = layMemory(S);
+  const extra = [wild, lay].filter(Boolean);
+  return [...moments.slice(0, Math.max(0, 6 - extra.length)), ...extra];
 }

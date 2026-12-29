@@ -1,13 +1,15 @@
 import { cardBouts } from './board.js';
 import { tagLineup } from '../rules/tag.js';
 import { caughtLabel } from './referee.js';
+import { giveOffice } from '../rules/office.js';
+import { promised } from '../rules/state.js';
 import { noDQ } from '../rules/referee.js';
 import { finishLine, trickLabels } from './tricks.js';
 // The match, one line at a time. Sixteen words is about as many as anybody reads while a match is on.
 import { collected } from './chase.js';
 import { guestBeat } from './guest.js';
 import { quitBeat } from './quit.js';
-import { YEAR } from '../rules/table.js';
+import { YEAR, WORK } from '../rules/table.js';
 import { SCRAP, scrapBeat } from './scrap.js';
 import { MOVE, PART } from './moves.js';
 import { MOMENT } from './moments.js';
@@ -15,6 +17,8 @@ import { ASK, inKind, KIND_HIT, kindEnding } from './kinds.js';
 import { cap, fill, N, obj, turn, WHO } from './people.js';
 import { OPEN } from './openings.js';
 import { BELL, ENTRANCE, HIT, LIKED, SEEN, THEIR_FIN, THEIRS } from './ring.js';
+import { workBeat } from './work.js';
+import { layBeat } from './lay.js';
 
 const fins = {
   apollo: 'the Gold Clasp', vic: 'the Long Goodnight', silk: 'the Silk Tie', colt: 'the Bronco Kick', birdie: 'the Birdcage', ox: 'the Slaughterhouse', presidente: 'the Veto', rev: 'the Collection', dutch: 'High Tide', chip: 'the Family Business', matron: 'Lights Out'
@@ -22,6 +26,8 @@ const fins = {
 export const finOf = (S, id, k = id === 'you' ? S.people.you.slots.fin : S.people[id]?.fin) => (id === 'you' ? S.fin || MOVE[k].the.replace(/^(the )?[A-ZÉ]\S+( Presidente)?’s /, 'the ') : k ? MOVE[k].the : fins[id]);
 export function beat(S, e) {
   if (finishLine(e)) return finishLine(e);
+  const wb = workBeat(S, e) || layBeat(S, e);
+  if (wb) return wb;
   if (e.k === 'thrown' && S.people.you.side === 'face' && S.show < YEAR) return 'The referee sees the chair. You keep the belt. A boy tears your picture in half.';
   if (e.ref || ['hair', 'foul'].includes(e.k)) return guestBeat(S, e);
   if (S.card.guest && S.match.title && e.k === 'caught') {
@@ -82,8 +88,18 @@ export const ending = {
   climb: ['Get up, and climb out', 'You’d win without beating {him}. Fall, and it’s your knees'],
   bleed: ['Stay down, and bleed', 'The razor. They’ll talk about it for a month'], dq: ['Hit {him} with a chair', 'If it’s seen, you lose the match and keep the belt']
 };
+function giveText(S) {
+  const { id, x, title } = S.match;
+  const effect = giveOffice(S), office = `Office ${effect < 0 ? 'down' : 'up'} ${Math.abs(effect)}.`;
+  const debt = promised(S, id, x, 'lie') ? 'You keep your word.' : '{He}’ll owe you one.';
+  const finish = !title ? 'win' : S.champ === x ? 'keep the belt' : 'take the belt';
+  return [ending.give[0], `Let {him} ${finish}. ${office} ${debt}`];
+}
+
 // The words on the button, and what it says above them. Some matches have their own.
-export const endingText = (S, k) => k === 'coins' && !noDQ(S) && S.bribe !== S.match.id
+export const endingText = (S, k) => k === 'give' && WORK.on
+  ? giveText(S)
+  : k === 'coins' && !noDQ(S) && S.bribe !== S.match.id
   ? [ending.coins[0], caughtLabel(S, k) + '. Risk court']
   : k === 'dq' && S.people.you.side === 'face' ? [ending.dq[0], 'If seen, keep the belt. Over −8. No disqualification next time'] : k === 'count' ? ['Roll out and stay out', 'At ten, {X} wins the match and the belt']
   : S.show === YEAR && k === 'dq' ? ['Hit Norris with a chair', 'You’ll lose the match and the belt'] : trickLabels[k] || kindEnding(S, k) || ending[k];

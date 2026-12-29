@@ -5,7 +5,7 @@ import { officiate } from './guest.js';
 import { arrive, grantOdds } from './apollo.js';
 import { chance, clamp, pick, roll } from './dice.js';
 import { climbOdds, roofless } from './special.js';
-import { contest, consequences, officeCost, usedChair } from './office.js';
+import { contest, consequences, giveOffice, officeCost, usedChair } from './office.js';
 import { OFFICE, YEAR, EVE, FALLS, ROPE, seats, SHOWS, STIR, T } from './table.js';
 import { MOVES } from './moves.js';
 import { STRAIN, TEMPER } from '../seats/temper.js';
@@ -15,6 +15,7 @@ import { keeps } from '../seats/mind.js';
 import { welcome, reception } from './halls.js';
 import { COACH } from './shop.js';
 import { pair } from './stir.js';
+import { simWork, workAdjust } from './work.js';
 
 export function effort(S, id) {
   const p = S.people[id], part = p.fin ? MOVES[p.fin].part : STRAIN[id];
@@ -47,9 +48,11 @@ export function settleBout(S, b, result) {
   if (penalty && S.show !== YEAR && b.title && loser === S.champ) res.held = 1;
   for (const id of [b.a, b.b, b.third].filter(Boolean)) {
     const p = S.people[id];
-    const over = ((stars - 2.4 - Math.max(0, p.over - 45) / T.expect) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
+    const rawOver = ((stars - 2.4 - Math.max(0, p.over - 45) / T.expect) * 2.6 + (winner === id ? 1.6 : 0) + (b.pos === 4 ? 1.4 : 0)) * big;
+    const rawWear = T.wear[b.pos] * (TEMPER[id]?.wears || 1) + (b.title && S.champ === id ? 4 : 0);
+    const { over, wear } = workAdjust(S, b, id, rawOver, rawWear);
     if (more.kind !== 'quit' || how !== 'stop' || id !== loser) change(S, id, 'over', over);
-    change(S, id, 'body', -T.wear[b.pos] * (TEMPER[id]?.wears || 1) - (b.title && S.champ === id ? 4 : 0));
+    change(S, id, 'body', -wear);
     change(S, id, 'burn', T.tired + (S.champ === id ? 4 : 0));
     if (how === 'shoot' && !gave && winner === id && shooter === id) change(S, id, 'over', 6);
     if (id !== shooter) change(S, id, 'office', id === loser && how === 'pin' ? 3 : 2);
@@ -58,7 +61,7 @@ export function settleBout(S, b, result) {
   }
   if (shooter) {
     const other = b.third ? (shooter === b.win ? b.lose : b.win) : shooter === b.a ? b.b : b.a;
-    if (gave) change(S, shooter, 'office', S.asks?.k === 'nephew' ? 2 : -7);
+    if (gave) change(S, shooter, 'office', giveOffice(S, more.laid));
     else {
       const soft = ['dq', 'count', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
       officeCost(S, shooter, more.quiet ? -ROPE.quiet : soft ? OFFICE.soft : OFFICE.hardCost, res);
@@ -146,5 +149,6 @@ export function simulate(S, b) {
       accuse(S, id, 'reckless', o, 2);
     }
   }
+  simWork(S, b);
   return settleBout(S, b, { ...r, ...help, stars: Math.round(clamp(m, 8, 98) / 10) / 2 });
 }

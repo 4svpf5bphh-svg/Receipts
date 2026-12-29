@@ -3,13 +3,15 @@ import { isDeepStrictEqual } from 'node:util';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { BURNOUT, burnout, CAR_HELP, CHASE, JULY, WILD } from '../rules/table.js';
+import { BURNOUT, burnout, CAR_HELP, CHASE, JULY, WILD, WORK } from '../rules/table.js';
 import { helpOn, helpWords, homeWords } from '../story/car-help.js';
 import { qualifierWin } from '../story/july.js';
 import { cageNotice, cageRoad } from '../story/cage.js';
 import { visitor } from '../story/kinds.js';
 import { outcome } from '../story/talk.js';
 import { wildOutcomeText, wildView } from '../story/wild.js';
+import { askWords, workBeat } from '../story/work.js';
+import { layBeat } from '../story/lay.js';
 import { act, newGame } from '../rules/flow.js';
 import { play } from './bots.js';
 
@@ -114,11 +116,11 @@ export const passes = {
   repeats() {
     let pages = 0;
     for (let seed = 1; seed <= 200; seed++) {
-      const seen = new Set();
+      const seen = new Set(), matchBeats = new WeakMap();
       const styles = ['climber', 'wild', 'clean', 'casual', 'random', 'favours'];
       play(seed, styles[seed % styles.length], { shows: 24, partner: 'loyal', each(S) {
         pages++;
-        for (const line of newLines(S).filter(Boolean)) {
+        for (const line of newLines(S, matchBeats).filter(Boolean)) {
           assert.ok(!seen.has(line), `Seed ${seed} repeats ${line}`);
           seen.add(line);
         }
@@ -130,8 +132,9 @@ export const passes = {
 
 function otherOldRules(run, oldTable = {}) {
   const favour = CHASE.favour, help = CAR_HELP.chance, july = JULY.enabled, rest = BURNOUT.rest;
-  const frayed = BURNOUT.frayed.at, careless = BURNOUT.careless.at, wild = WILD.on;
+  const frayed = BURNOUT.frayed.at, careless = BURNOUT.careless.at, wild = WILD.on, work = WORK.on;
   if (!oldTable.WILD) WILD.on = false;
+  if (!oldTable.WORK) WORK.on = false;
   if (!oldTable.CAR_HELP) {
     CHASE.favour = 0;
     CAR_HELP.chance = BURNOUT.rest = 0;
@@ -148,15 +151,26 @@ function otherOldRules(run, oldTable = {}) {
     BURNOUT.frayed.at = frayed;
     BURNOUT.careless.at = careless;
     WILD.on = wild;
+    WORK.on = work;
   }
 }
 
-function newLines(S) {
+function newLines(S, matchBeats) {
   if (S.stage === 'wild' && S.night?.wild) {
     const w = S.night.wild;
     return w.step === 'done' ? wildOutcomeText(S, w) : wildView(S, w).lines;
   }
-  if (S.said) return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
+  if (S.stage === 'match' && S.match) {
+    const m = S.match;
+    if (m.phase === 'plan') return [askWords(S)];
+    const seen = matchBeats.get(m) || 0;
+    matchBeats.set(m, m.log.length);
+    return m.log.slice(seen).map(e => workBeat(S, e) || layBeat(S, e));
+  }
+  if (S.said) {
+    if (S.said.kind === 'pinme') return outcome(S, S.said);
+    return S.said.lead ? outcome(S, S.said).slice(0, -1) : [];
+  }
   if (S.stage === 'after') return [helpWords(helpOn(S, 'body'), S), ...(S.paid || []).map(b => helpWords(b.helped, S)),
     ...S.results.filter(r => r.show === S.show && r.qualifier).map(qualifierWin)];
   if (['town', 'missed'].includes(S.stage)) {

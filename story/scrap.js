@@ -1,6 +1,7 @@
 import { N, obj, v } from './people.js';
 import { together, trust } from '../rules/scrap.js';
 import { rival } from '../rules/booker.js';
+import { layLabel } from './lay.js';
 
 const per = p => Math.round(p * 100) + '%';
 export const booked = b => `${N(b.win)} ${v(b.win, 'pins', 'pin')} ${obj(b.lose)}`;
@@ -45,11 +46,12 @@ const props = { bucket: 'Swing the feed bucket', gate: 'Use the gate', bale: 'Go
 export const heading = m => m.phase === 'yard' ? 'Back in the ring?' : m.phase === 'rush' ? 'Can you get there?' : 'Who takes the fall?';
 export function scrapLabel(S, o) {
   const m = S.match, { k, p } = o;
+  if (k === 'lay') return layLabel(S, o);
   if (k === 'in') return [m.down === 'you' ? 'Let yourself be dragged in' : 'Get both of you in', 'Only a pin in the ring counts'];
   if (props[k]) return [props[k], `${per(o.first)} you get there first. Body −${o.cost} for you, −${o.hit} for them. Last, reverse it`];
   if (k === 'steal') return ['Steal the pin', `${per(p)} to win. You’ll answer for it if you cross the booker`];
   if (k === 'save') return ['Break it up', `${per(p)} you get there. It’ll hurt`];
-  if (k === 'wait') return ['Catch your breath', `${per(p)} that ${obj(m.third)} gets out alone`];
+  if (k === 'wait') return m.npcLay ? ['Let it happen', `${N(m.npcLay.to)} takes the pin and the belt`] : ['Catch your breath', `${per(p)} that ${obj(m.third)} gets out alone`];
   if (k === 'booked') return ['As booked', booked(m) + '. Somebody could still get a hand in'];
   return [`Throw ${obj(k === m.x ? m.third : m.x)} out`, `${per(p)} to pin ${obj(k)}. Change the finish and you’ll answer for it`];
 }

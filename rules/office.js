@@ -1,8 +1,9 @@
 import { pick } from './dice.js';
-import { OFFICE as O, PLAYER, SHOWS, T, tourOf } from './table.js';
+import { OFFICE as O, PLAYER, SHOWS, T, tourOf, WORK } from './table.js';
 import { change, fit, log } from './state.js';
 import { barred } from './dirt.js';
 
+export const giveOffice = (S, laid = false) => !laid && S.asks?.k === 'nephew' ? 2 : WORK.lay.office;
 export const usedChair = (S, id) => S.people[id].marks.chair === tourOf(S.show);
 export const eligible = (S, id) => S.people[id].marks.clear !== tourOf(S.show);
 export function nextDefence(S, free) {

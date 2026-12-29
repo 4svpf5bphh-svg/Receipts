@@ -1,10 +1,11 @@
 // The barn door and the bottom rope.
 import { chance, clamp, pick } from './dice.js';
-import { BARN, THREE as T } from './table.js';
+import { BARN, THREE as T, WORK } from './table.js';
 import { add, end, finish, known } from './match.js';
 import { fightOdds } from './endings.js';
 import { change, fond, log, warm } from './state.js';
 import { boutOf } from './booker.js';
+import { doLay, layOdds, resolveNpcLay, startNpcLay } from './lay.js';
 
 export function scramble(S) {
   const m = S.match;
@@ -14,9 +15,11 @@ export function scramble(S) {
     return add(S, 'bales');
   }
   const { id, x, third } = m;
+  if (startNpcLay(S, m, add)) return;
   const deal = S.did.pair;
   if (deal) {
     m.friend = chance(S, trust(S, deal, id)) ? deal : null;
+    if (WORK.on && m.friend) m.sentOut = deal === x ? third : x;
     log(S, { k: m.friend ? 'stoodBy' : 'doubleCross', by: deal, to: id });
     add(S, m.friend ? 'stoodBy' : 'doubleCross', { about: deal, and: deal === x ? third : x });
   }
@@ -34,11 +37,11 @@ export const trust = (S, x, id) => clamp(T.deal + T.like * fond(S, x, id), 0, 1)
 export function options(S) {
   const m = S.match;
   if (m.phase === 'yard') return [{ k: 'in' }, ...Object.keys(BARN).filter(k => !m.spent.includes(k)).map(k => ({ k, ...BARN[k] }))];
-  if (m.phase === 'rush') return [{ k: 'save', p: T.save }, { k: 'steal', p: T.steal }, { k: 'wait', p: T.reach }];
+  if (m.phase === 'rush') return m.npcLay ? [{ k: 'save', p: T.save }, { k: 'wait', p: 0 }] : [{ k: 'save', p: T.save }, { k: 'steal', p: T.steal }, { k: 'wait', p: T.reach }];
   if (m.phase === 'three') {
     const edge = (m.friend ? T.edge : m.together ? -T.edge : 0) + (m.stole ? T.rush : 0);
     const pin = on => ({ k: on, p: clamp(fightOdds(S) + edge + (S.people[m.x].body - S.people[on].body) / T.body, T.rush, T.save) });
-    return [{ k: 'booked' }, pin(m.x), pin(m.third)];
+    return [{ k: 'booked' }, pin(m.x), pin(m.third), ...(WORK.on && !m.layTried ? [{ k: 'lay', ...layOdds(S, m, m.id) }] : [])];
   }
   return [];
 }
@@ -76,8 +79,13 @@ export function scrap(S, k) {
   if (!o) throw new Error('Too late for that');
   const m = S.match, { id, x, third: y } = m, b = boutOf(S, id);
   if (m.phase === 'yard') return barn(S, o);
+  if (m.phase === 'three' && k === 'lay') return doLay(S, id, add, end);
   m.meter += T.noise * known(S);
   if (m.phase === 'rush') {
+    if (m.npcLay) {
+      if (k === 'save') change(S, id, 'body', -T.tired);
+      return resolveNpcLay(S, k, o, add, end);
+    }
     if (k === 'steal') {
       add(S, 'snatch', { and: y });
       m.stole = true;

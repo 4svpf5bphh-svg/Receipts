@@ -17,6 +17,8 @@ import { about, tellable, learn, tell } from './stir.js';
 import { ask, asking, leadFavour, shown } from './favours.js';
 import { TEMPER } from '../seats/temper.js';
 import { qualifierTonight } from './summer-shot.js';
+import { canPlanBout } from './work.js';
+import { askPinMe, layOffers, npcLayRumour } from './lay.js';
 
 export function offers(S, x, id = 'you') {
   const p = me(S), b = boutOf(S, 'you'), mine = b && rival(b, 'you') === x;
@@ -25,6 +27,7 @@ export function offers(S, x, id = 'you') {
   const business = [];
   if (b?.title && S.card.guest?.ref === x && !S.did?.count) business.push({ k: 'count', hot: 1 });
   if (b?.third && (mine || b.third === x) && !S.did?.pair) business.push({ k: 'pair', hot: 1 });
+  layOffers(S, x, id, b, business);
   if (available(S, x, id)) {
     const n = willing(S, x, id);
     business.push({ k: 'help', odds: n >= 0.75 ? 'yes' : n >= 0.45 ? 'maybe' : n ? 'doubt' : 'no', hot: n >= 0.45 });
@@ -35,7 +38,7 @@ export function offers(S, x, id = 'you') {
       if (!promised(S, 'you', x, 'stay')) business.push({ k: 'pledge', odds: 'yes' });
     } else if (!promised(S, x, 'you', 'stay')) business.push({ ...talkable('stay'), hot: 1 });
   }
-  if (mine && !b.third) {
+  if (mine && !b.third && !canPlanBout(S, b, id)) {
     if (!promised(S, x, 'you', 'clean')) business.push({ ...talkable('clean'), hot: receipt(S, x, 'you') ? 1 : 0 });
   }
   const move = taughtBy(x);
@@ -110,12 +113,13 @@ export function rumour(S, x) {
     if (part) list.push({ k: 'hurt', who: o, part, w: o === foe ? 3 : 0.8 });
   }
   if (S.bribe && S.bribe !== 'you' && S.bribe !== x) list.push({ k: 'bent', who: S.bribe, w: 3 });
+  npcLayRumour(S, x, list);
   let n = roll(S) * list.reduce((s, r) => s + r.w, 0), r = list[0];
   for (const l of list) if ((n -= l.w) < 0) { r = l; break; }
   r = { ...r };
   if (r.k === 'agenda') r.agenda = { ...S.people[r.who].agenda };
   if (x === 'silk' && partner(S) !== x && chance(S, 0.5)) {
-    if (r.k === 'hurt') return r;
+    if (r.k === 'hurt' || r.k === 'npcLay') return r;
     r.fib = 1;
     if (r.k === 'shoot') r.k = 'straight';
     else if (r.k === 'straight') r.k = 'shoot';
@@ -140,28 +144,12 @@ export function talk(S, x, k, id = 'you') {
     lead = !tried && !!S.did?.favours?.[x];
     return yes;
   };
-  if (['letter', 'report', 'tell'].includes(k)) {
-    usePaper(S, id, x, k);
-    return said('paper');
-  }
-  if (k === 'count' && offers(S, x, id).business.some(o => o.k === k)) {
-    S.did.count = true;
-    return said('count', { good: askCount(S, id) });
-  }
-  if (k === 'settle' && offers(S, x, id).stir.some(o => o.k === k)) {
-    S.did.collect = x;
-    return said('settle');
-  }
-  if (k === 'press' && !S.did?.press) {
-    complain(S, id, x);
-    S.did.press = true;
-    return said('press');
-  }
-  if (k === 'pair') {
-    if (!offers(S, x, id).business.some(o => o.k === k)) throw new Error('No deal');
-    S.did.pair = x;
-    return said('yes');
-  }
+  if (['letter', 'report', 'tell'].includes(k)) { usePaper(S, id, x, k); return said('paper'); }
+  if (k === 'count' && offers(S, x, id).business.some(o => o.k === k)) { S.did.count = true; return said('count', { good: askCount(S, id) }); }
+  if (k === 'settle' && offers(S, x, id).stir.some(o => o.k === k)) { S.did.collect = x; return said('settle'); }
+  if (k === 'press' && !S.did?.press) { complain(S, id, x); S.did.press = true; return said('press'); }
+  if (k === 'pair') { if (!offers(S, x, id).business.some(o => o.k === k)) throw new Error('No deal'); S.did.pair = x; return said('yes'); }
+  if (k === 'pinme') { if (!offers(S, x, id).business.some(o => o.k === k)) throw new Error('No deal'); return said('pinme', askPinMe(S, x, id)); }
   if (k === 'help') return said(askHelp(S, x, id) ? 'yes' : 'no');
   if (k === 'hang') {
     both(S, 'you', x, 1);

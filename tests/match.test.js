@@ -40,7 +40,7 @@ test('The second half has something in it that the first half didn’t, and noth
     play(seed, 'casual', { shows: 12, each: (S) => {
       const m = S.match;
       if (S.stage !== 'match' || !m) return;
-      if (m.phase === 'one') one = SLOTS.slice(0, 3).map((k) => kit(S)[k]);
+      if (['one', 'plan'].includes(m.phase)) one = SLOTS.slice(0, 3).map((k) => kit(S)[k]);
       if (m.phase !== 'two' || !one) return;
       const two = SLOTS.slice(0, 3).map((k) => kit(S)[k]), known = [...BASICS, ...Object.values(first)];
       assert.ok(OPENINGS[m.open] && two.includes(m.open));
@@ -82,6 +82,11 @@ test('the Bare Corner shows exactly the chance Teddy uses, and the log names wha
   } });
   assert.ok(start);
   start.bribe = null;
+  // Put the basic trick on offer regardless of what this year's player was taught.
+  start.people.you.moves = Object.values(first);
+  start.people.you.used = {};
+  start.match.used = [];
+  start.match.offered = [];
   start.match.noDQ = false;
   assert.equal(kit(start).trick, 'buckle');
   const odds = sight(start, MOVES.buckle.dq);

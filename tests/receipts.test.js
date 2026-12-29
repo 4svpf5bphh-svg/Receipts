@@ -17,6 +17,7 @@ function prepare(mine = false) {
   startMatch(S, 'you');
   assert.equal(S.people.you.body, body);
   assert.deepEqual(S.match.log.map(e => e.k), ['bell']);
+  if (S.match.phase === 'plan') act(S, { do: 'round', k: 'call' });
   act(S, { do: 'round', k: 'work' });
   assert.equal(S.stage, 'receipt');
   assert.ok(account(S)[1].includes('booking'));
@@ -64,6 +65,7 @@ test('a saved blow from the old bell cannot bring a second one', () => {
   S.match.gave = true;
   S.match.log.push({ k: 'paidBack', by: x, on: 'you' });
   grudge(S, x, 'you', 'shoot');
+  if (S.match.phase === 'plan') act(S, { do: 'round', k: 'call' });
   act(S, { do: 'round', k: 'work' });
   assert.equal(S.stage, 'match');
   assert.ok(receipt(S, x, 'you'));

@@ -1,11 +1,14 @@
-import { burnout, PLAYER, T } from './table.js';
+import { burnout, PLAYER, T, WORK } from './table.js';
 import { BASICS, MOVES, SLOTS } from './moves.js';
 import { me, isHurt, numb } from './state.js';
+
+export const mishapRisk = m => !m?.clean ? 1 : m.work && !m.work.pre ? WORK.safe.risk : 0;
 
 // How likely it is to hurt you, and how much worse it looks if that part of you is hurt already.
 export function danger(S, mv) {
   const id = PLAYER, p = S.people[id], hurt = p.strapped !== S.show && !!mv.part && isHurt(S, id, mv.part);
-  const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * burnout(p.burn).risk * (S.match?.clean ? 0.5 : 1);
+  const m = S.match, house = m?.work?.agreed && m.work.plan === 'house' && (!m.work.done || m.work.kept);
+  const risk = (mv.risk || 0) * (p.hung ? 1.6 : 1) * burnout(p.burn).risk * (house ? WORK.house.risk : mishapRisk(m) || 0.5);
   return { hurt, risk: hurt ? Math.min(0.75, risk * 3 + T.lasting.risk * (p.treated === mv.part ? 0.5 : 1)) : risk, less: hurt && (p.lasting?.[mv.part] || !p.pilled && !numb(S, id)) ? T.lasting.less : 1 };
 }
 // The better a crowd knows you, the more it takes to get them on their feet.

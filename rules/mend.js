@@ -1,8 +1,9 @@
 // Years that were saved before a rule changed, put right as they're opened. Each of these can go once nobody could have one.
 import { stripes } from './guest.js';
 import { boutOf, rival, tagNight } from './booker.js';
-import { firstOf, seats, tourOf, WILD } from './table.js';
+import { firstOf, seats, tourOf, WILD, WORK } from './table.js';
 import { ensureWild } from './wild.js';
+import { ensureWork } from './work.js';
 
 // An aim used to last for a tour. One that's under way keeps its number, and runs to the end of the half.
 function lengthen(S) {
@@ -22,6 +23,7 @@ function lengthen(S) {
 export function mend(S) {
   lengthen(S);
   if (WILD.on) ensureWild(S);
+  if (WORK.on) ensureWork(S);
   const m = S.match;
   const inRing = S.stage === 'match' || S.returning?.to === 'match';
   if (S.show === 20 && S.card?.mine === 'barn' && !inRing && !S.results.some(r => r.show === 20))

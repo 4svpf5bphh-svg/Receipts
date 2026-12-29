@@ -35,6 +35,8 @@ test('three places in the market, three different prices, a counted pin in each'
     const q = structuredClone(S);
     q.receipts.push({ by: who, on: 'you' });
     q.people.you.body = 60;
+    // This measures the route, without an old injury taking another ten off on the finish.
+    q.people.you.lasting = {};
     const price = routes(q, 'you').find(o => o.k === k);
     round(q, k);
     assert.equal(q.people.you.body, 60 + price.body);
@@ -56,6 +58,7 @@ test('the last champion goes down in two or three. Only the second pin changes t
       for (const p of Object.values(q.people)) delete p.marks.summer;
       q.champ = 'apollo';
       q.people.you.marks.said = q.champ;
+      delete q.people.you.report;
       q.people.you.body = q.people.apollo.body = 100;
     }
     if (!S && q.stage === 'match' && q.match.phase === 'firstFall') S = structuredClone(q);

@@ -20,6 +20,7 @@ export function landing(S, e) {
   if (e.k === 'wrong') return e.id in LANDS ? LANDS[e.id] || 'bump' : 'bump';
   if (e.k === 'theirfin' || e.k === 'crossfin') return S.people[S.match.x]?.fin ? LANDS[S.people[S.match.x].fin] || null : THEIRS[S.match.x] || null;
   if (e.k === 'answer') return answered(MOMENTS[e.id].a[e.i]);
+  if (['workYouBroke', 'workTheyBroke', 'workBothBroke'].includes(e.k)) return e.squash ? null : 'shot';
   return { clumsy: 'bump', stiff: 'shot', paidBack: 'shot', fight: 'shot', thrown: 'shot', unseen: 'shot' }[e.k] || null;
 }
 // They boo anything dirty, whoever does it. They only cheer what their town likes.
