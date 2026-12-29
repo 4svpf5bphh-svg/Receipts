@@ -33,6 +33,7 @@ import { room } from '../rules/table.js';
 import { layFor, tryLay } from './work-play.js';
 import { beltOffice } from '../rules/bag.js';
 import { acts } from './bot-offers.js';
+import { cardBest, cardChoices, cardOffer } from '../rules/cards.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
 const O = { yes: 3, maybe: 1.4, doubt: 0.4, no: 0 };
@@ -75,6 +76,8 @@ export const KINDS = {
   random: { pick: (S, r) => (r() < 0.15 ? null : rnd(r, acts(S))) },
   climber: { pick: climber },
   holdout: { pick: climber, holdout: true },
+  sharp: { pick: climber, sharp: true },
+  gambler: { pick: climber, gambler: true },
   keeper: { pick: climber, keeps: true },
   breaker: { pick: climber, breaks: true },
   layer: { pick: climber, lays: true },
@@ -146,11 +149,13 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'shirt') return { do: 'count', k: random ? rnd(r, ['straight', 'fast', 'slow']) : 'straight' };
     if (S.stage === 'plus') {
       const q = S.plus.page;
+      if (q.kind === 'cards' && !q.answer) return { do: 'plus', k: q.step === 'table' ? 'sit' : K.sharp ? cardBest(S, 'you', q) : rnd(r, cardChoices(S, 'you', q)) };
       return q.answer ? { do: 'ok' } : { do: 'plus', k: q.kind === 'beltHold' ? 'hold' : 'booker' };
     }
     if (S.stage === 'town') return { do: 'in' };
     if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : more.partner && S.asks.k.startsWith('turn') ? more.partner==='turn'?'yes':'no' : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
+      if ((K.sharp || K.gambler) && cardOffer(S, 'you')) return { do: 'cards' };
       if (K.holdout && S.time > 0 && beltOffice(S, 'you').some(o => o.k === 'beltHold')) return { do: 'booker', k: 'beltHold' };
       const lay = WORK.on && K.lays && !S.did.pinme && S.time > 0 && layFor(S);
       if (lay && offers(S, lay).business.some(o => o.k === 'pinme')) return { do: 'talk', who: lay, k: 'pinme' };

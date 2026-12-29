@@ -7,6 +7,7 @@ import { sheet } from '../story/guest.js';
 import { npcs, SHOWS, T } from '../rules/table.js';
 import { tagLineup } from '../rules/tag.js';
 import { boutOf, place as inLine } from '../rules/booker.js';
+import { cardOffer } from '../rules/cards.js';
 import { flag, offers } from '../rules/talk.js';
 import { ear, tellings } from '../rules/stir.js';
 import { hurting } from '../rules/backstage.js';
@@ -34,6 +35,7 @@ function room(S) {
     return `<button data-a="who" data-v="${x}" class="${out ? 'out' : f ? 'hot' : ''}"${out ? ' disabled' : ''}>${mug(x)}<b>${N(x)}</b><span>${out ? 'Not here' : carLine(S,x) || (f ? fill(FLAGS[f], { X: x }) : '')}</span></button>`;
   }).join('');
   const spots = [['booker', 'Booker'], ['mic', 'Microphone'], ['ref', 'Referee'], ['board', 'Board']];
+  const game = cardOffer(S, 'you');
   const pill = !p.pilled && (hurting(p) || S.burden === 'pills');
   const n = inLine(S, 'you');
   const line = S.champ === 'you' ? 'You’re the champion' : n === 1 ? 'You’re next in line for the belt' : `You’re ${['', '', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'last'][n]} in line for the belt`;
@@ -41,9 +43,10 @@ function room(S) {
     `<div class="head"><span>${S.time ? `${cap(num(S.time))} thing${S.time > 1 ? 's' : ''} before the bell` : 'No time left'}</span>${pips(S)}</div>` +
     `<div class="crew${npcs(S).length > 9 ? ' more' : ''}">${faces}</div><div class="spots">${spots.map(([k, t]) => `<button data-a="go" data-v="${k}">${t}</button>`).join('')}</div>` +
     row('go', 'Mrs Lamb', onTable(S), 'lamb', { hot: S.lot && interested(S, 'you', S.lot.who) && !S.lot.bids.you }) +
+    (game ? row('cards', 'There’s a game going', '$' + game.stake + ' to sit in') : '') +
     (pill ? row('pill', PILL[0], PILL[1], '', { off: p.cash < T.pill.cost }) : '') +
     btn('bell', 'Ring the bell', S.time ? `${tagLineup(S, 'you') ? 'Your side’s' : 'You’re'} booked to ${b.win === 'you' ? 'win' : 'lose'}` + skipped(S) : '', S.time ? 'alt' : ''), {
-    who: (v) => open('person', { who: v }), go: (v) => open(v), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })
+    who: (v) => open('person', { who: v }), go: (v) => open(v), cards: () => did({ do: 'cards' }), pill: () => did({ do: 'pill' }), bell: () => did({ do: 'bell' })
   }, 'full');
 }
 // Which of the reasons goes on the button: the one that matters most tonight.

@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { act, newGame } from '../rules/flow.js';
+import { cardChoices, cardKnow, cardOffer, prepareCards } from '../rules/cards.js';
+import { debt, receipt } from '../rules/state.js';
+import { mend } from '../rules/mend.js';
+import { cardHand, cardTable } from '../story/cards.js';
+
+function atTable() {
+  const S = newGame({ seed: 10 });
+  S.card.bouts = [{ a: 'you', b: 'rev', win: 'rev', lose: 'you' }];
+  S.people.you.cash = 100;
+  for (const show of [2, 3]) {
+    S.show = show;
+    S.stage = 'town';
+    prepareCards(S, 'you');
+    if (cardOffer(S, 'you')) break;
+  }
+  S.stage = 'back';
+  return act(S, { do: 'cards' });
+}
+const pick = (S, k) => act(S, { do: 'plus', k });
+
+test('card night reloads and walking past costs neither money nor time', () => {
+  const S = atTable(), q = S.plus.page, rng = S.rng, before = [S.people.you.cash, S.time];
+  const old = mend(JSON.parse(JSON.stringify(S)));
+  assert.deepEqual(old.plus.page, q);
+  pick(S, 'past');
+  assert.deepEqual([S.people.you.cash, S.time], before);
+  assert.equal(S.stage, 'back');
+  assert.equal(S.rng, rng);
+  assert.ok(cardOffer(S, 'you'));
+  pick(old, 'sit');
+  assert.deepEqual([old.people.you.cash, old.time], [before[0] - q.stake, before[1] - 1]);
+  assert.ok(!cardOffer(old, 'you'));
+});
+
+test('flipping hidden card truth leaves the table and hand unchanged', () => {
+  const S = atTable(), q = S.plus.page;
+  assert.deepEqual(cardTable(S, 'you', q), cardTable(S, 'you', { ...q, cheat: !q.cheat }));
+  pick(S, 'sit');
+  assert.deepEqual(cardHand(q), cardHand({ ...q, cheat: !q.cheat, win: 1 - q.win }));
+});
+
+test('win, lose, call, raise and fold settle at the quoted stake', () => {
+  const start = pick(atTable(), 'sit'), stake = start.plus.page.stake;
+  for (const [k, cheat, win, fold, n, owed] of [
+    ['straight', false, 0, 1, 3, 0], ['straight', true, 1, 1, 0, 0],
+    ['call', true, 0, 1, 2, 0], ['call', false, 1, 1, 0, 0],
+    ['credit', true, 1, 0, 3, 0], ['credit', false, 0, 1, 4, 0],
+    ['credit', true, 1, 1, 0, 2], ['listen', true, 1, 1, 0, 0]
+  ]) {
+    const S = structuredClone(start), q = S.plus.page;
+    Object.assign(q, { cheat, win, fold, x: 'dutch', players: ['dutch', 'ox', 'silk'] });
+    S.people.you.word = 100;
+    const rng = S.rng;
+    pick(S, k);
+    assert.equal(S.people.you.cash, 100 + (n - 1) * stake);
+    assert.equal(S.rng, rng);
+    assert.equal(q.creditor ? debt(S, 'you', q.creditor) : 0, owed * stake);
+    if (owed) assert.ok(!cardChoices(S, 'you', q).includes('credit'));
+    if (k === 'call' && !cheat) {
+      assert.equal(S.people.you.word, 98);
+      assert.ok(receipt(S, q.x, 'you'));
+    }
+    if (k === 'call' || k === 'listen') assert.notEqual(cardKnow(S, 'you', 'dutch'), null);
+  }
+});

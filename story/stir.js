@@ -12,7 +12,7 @@ const f = (t, X, T, E) => fill(t.replaceAll('{E}', obj(E)).replaceAll('{Ehe}', E
 // The button, before you've decided what to say.
 export const setLabel = (S, x, o) => [f('Tell {him} about {T}', x, o.y), o.off ? 'You’ve said enough for one night' : tellable(S, 'you', x) ? 'You know something that {he} doesn’t' : 'You’d have to make something up'].map((t) => f(t, x, o.y));
 
-const TRUE = { dig: 'Say that {T} has been to the booker about {him}', shoot: 'Say that {T} won’t lie down for {him} tonight', aim: 'Say that {T} is out to get {him}' };
+const TRUE = { cards: 'Say that {T} cheated at cards', dig: 'Say that {T} has been to the booker about {him}', shoot: 'Say that {T} won’t lie down for {him} tonight', aim: 'Say that {T} is out to get {him}' };
 // Something that nobody said, about whoever it is.
 const LIE = {
   vic: ['Say that Vic feels sorry for {him}', 'Say that Vic asked who {he} was'], silk: ['Say that Silk calls {him} the furniture', 'Say that Silk does an impression of {him}'],
@@ -24,7 +24,7 @@ const LIE = {
 };
 const ODDS = { yes: '{X} would believe it', maybe: '{X} might believe it', doubt: 'You’d have to be lucky', no: '{X} wouldn’t believe it from you' };
 export function tellLabel(S, x, o) {
-  const k = o.known, from = k?.paper ? 'Mrs Lamb’s page. You’ve seen it in writing.' : k && (k.from === k.by ? '{X} would want to know. {T} asked you to help' : `${ODDS[o.odds]}. ${k.from === 'silk' ? 'Silk said it. It might be true' : k.from === 'connie' ? 'You had it from Connie' : 'You had it from ' + obj(k.from)}`);
+  const k = o.known, from = k?.paper ? 'Mrs Lamb’s page. You’ve seen it in writing.' : k && (k.k === 'cards' ? 'You were at the table' : k.from === k.by ? '{X} would want to know. {T} asked you to help' : `${ODDS[o.odds]}. ${k.from === 'silk' ? 'Silk said it. It might be true' : k.from === 'connie' ? 'You had it from Connie' : 'You had it from ' + obj(k.from)}`);
   return (o.k === 'truth' ? [TRUE[k.k], from] : [turn(LIE[o.y], S.show + x.length), 'It isn’t true. ' + ODDS[o.odds]]).map((t) => f(t, x, o.y));
 }
 // What they're like, and who's listening. You're told both before you open your mouth.

@@ -4,11 +4,11 @@
 
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
-- **Finished** — §§0–1. The referee copy names nobody. The belt has booker debt and settlement, holdout, a missing-belt encounter and the motel desk.
+- **Finished** — §§0–2. The referee copy names nobody. The belt has booker debt and settlement, holdout, a missing-belt encounter and the motel desk. Cards use two backstage pages, one hand, a saved tell and ordinary debts.
 - **Half done** — End-to-end checks required after the other sections.
-- **Not started** — §§2–6.
-- **Next** — §2, the two backstage card pages.
-- **Checks** — 306 tests, `node tools/ui.js 1` and asset checks passed. BASE replay matched 102,012 choices across 200 years with PLUS off. Reloaded and inspected 18 belt states at 390×844 and 375×667, using the temporary art specified in §5.
+- **Not started** — §§3–6.
+- **Next** — §3, the television studio.
+- **Checks** — 313 tests, `node tools/ui.js 1` and asset checks passed. BASE replay matched 102,012 choices across 200 years with PLUS off. Reloaded and inspected 18 belt states at 390×844 and 375×667, using the temporary art specified in §5. Also reloaded and inspected 14 card states at both sizes.
 
 | §1 / check 5, 500 paid holdouts each | Paid | Recovered | Office fines | Envelope left | Upfront cash left |
 |---|---:|---:|---:|---:|---:|

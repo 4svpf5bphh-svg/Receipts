@@ -7,6 +7,7 @@ const reasons = {
   court: 'a night in court', turn: 'a friend turned on', hurt: 'an injury', count: 'a crooked count',
   walk: 'a partner left in the ring', royal: 'the battle royal', buried: 'a word with the booker',
   blind: 'a blind tag', favour: 'a favour refused', heard: 'what came back', quit: 'the microphone',
+  cardsCall: 'a wrong word about the cards',
   beltBag: 'the belt taken from your bag',
   road: 'what happened on the road', stiff: 'a blow that went in hard'
 };
