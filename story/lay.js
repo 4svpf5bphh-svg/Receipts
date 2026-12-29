@@ -46,7 +46,7 @@ function fillTrio(t, x, y) {
 export function layBeat(S, e) {
   const x = e.about, y = e.and;
   if (e.k === 'layDown') return fillTrio('You lie down. There’s no other way to put it. You get on your back in the middle of the ring, and look at the lights.', x, y);
-  if (e.k === 'layLook') return fillTrio('{X} looks at Norris. Norris looks at {X}.', x, y);
+  if (e.k === 'layLook') return fillTrio('{X} looks at the referee. The referee looks at {X}.', x, y);
   if (e.k === 'layCover') return fillTrio('{He} lies across you as if you might be hot. “Is this it?” {he} says. “This is it,” you say.', x, y);
   if (e.k === 'layRefuse') return fillTrio('{X} stays where {he} is. “What’s the catch?” {he} says. {He}’s got {his} hands up.', x, y);
   if (e.k === 'laySaved') return fillTrio('One. Two. {T} has {him} by the boot. {The} pulls {him} off you the way that {the}’d pull up a carpet.', x, y);

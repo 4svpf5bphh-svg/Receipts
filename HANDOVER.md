@@ -1,12 +1,19 @@
 # Handover
 
-## Where it is
-**Next job: `spec/15-last.md`, the last four things.** The words are in `spec/16-last-words.md`. Branch `codex/last`, from the latest `claude/project-thread-zoc9u0`. The commit that you start from is BASE: write it here first.
-- **Finished** — Working the match and lying down on purpose (`spec/14-work.md`), reviewed and passed on 29 December. Three tracks for the big nights (`screens/tunes.js`). Both are joined into `claude/project-thread-zoc9u0` and in the game that people play. Everything is in pull request 5, and nothing is merged into `main`.
-- **Finished** — Twenty-nine pictures in `art/places`, for `spec/15-last.md` to use. No page shows them yet.
-- **Half done** — Nothing.
-- **Not started, and next** — `spec/15-last.md`, beginning with the small repair at the top of it.
-- **Not started, later** — Playing with friends, and a second year (`spec/7-next.md`).
+## Last four things — `codex/last`
+
+BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
+
+- **Finished** — §0. Working and lay-down copy refers to tonight’s referee without naming them.
+- **Half done** — None.
+- **Not started** — §§1–6 and final checks.
+- **Next** — §1, the belt in the bag.
+
+## Before this branch
+
+- Working the match and lying down on purpose (`spec/14-work.md`) were reviewed and passed on 29 December, alongside three tracks for the big nights (`screens/tunes.js`). The work is in pull request 5.
+- The 29 pictures for this branch are already in `art/places`.
+- Playing with friends and a second year follow this branch (`spec/7-next.md`).
 
 ## Working the match, report for `codex/work`
 

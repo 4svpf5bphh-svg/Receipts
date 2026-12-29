@@ -170,7 +170,7 @@ export const PRES_KEPT = [
   'El Presidente catches you cleanly, then points to his own temple so the balcony knows whose idea it was.',
   'El Presidente does his part to the letter, and bows twice for inventing it.',
   'El Presidente hits every mark without a flaw, and waves to the rafters as if they came for his blueprint.',
-  'El Presidente keeps the agreement cleanly, and informs Norris that lesser men could not have conceived it.',
+  'El Presidente keeps the agreement cleanly, and informs the referee that lesser men could not have conceived it.',
   'El Presidente sets you down exactly as agreed. He gives the timekeeper a nod for having kept up.',
   'El Presidente holds you steady through the turn, then shows the front row where to put their hands when they applaud.',
   'El Presidente gives you the opening right on cue. He takes a bow before you can thank him.',
