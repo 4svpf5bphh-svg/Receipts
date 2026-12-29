@@ -1,11 +1,12 @@
 // The booker, the microphone, the referees, the man at the fire door, and what the things for sale are called.
 import { tagLineup } from '../rules/tag.js';
 import { BIG } from './company.js';
+import { beltOfficeLabel } from './bag.js';
 import { fill, nth, obj, turn, WHO } from './people.js';
 
 export const bookerHello = ['The booker’s writing in his little black book. He holds up a finger, and finishes the word.', '“Shut the door,” says the booker. “Not from the inside.” Then he laughs, and you’re allowed in.', 'The booker keeps his hat on indoors. He says that it saves time.', '“I was just thinking about you,” says the booker. He’s got a list in front of him. He turns it over.'];
 const ODDS = { yes: 'He’d probably say yes', maybe: 'He might', doubt: 'You’d have to be lucky', no: 'Not a chance yet' };
-export const bookerLabel = (o, S) => ({
+export const bookerLabel = (o, S) => ['beltMoney', 'beltHold'].includes(o.k) ? beltOfficeLabel(o) : ({
   belt: ['Ask about the belt', o.off ? 'You’ve asked him once tonight' : `You’re ${nth(o.n)} in line. Asking helps on the next card`], finish: ['Ask to win tonight', (S && tagLineup(S, 'you') ? 'Your side’s booked to lose. ' : 'You’re booked to lose. ') + ODDS[o.odds]],
   watch: ['Give him the gold watch', Math.round(o.p * 100) + '% to change the finish. He keeps it either way'], cigars: ['Give him the cigars', o.n ? 'He’s had some from you already. It won’t go as far' : 'He’ll think a lot more of you'], errand: ['Run an errand for him', o.off ? 'You’ve run one tonight' : 'He’ll like it. The boys won’t'], advance: ['Ask for an advance', `$${o.n} now. $65 back in two shows`]
 }[o.k]);

@@ -5,6 +5,7 @@ import { first } from './moves.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 import { deal } from './agendas.js';
 import { initWild } from './wild.js';
+import { PLUS, plusState } from './plus.js';
 
 export const VERSION = 1;
 export function newYear({ seed, name = 'You', side = 'face', burden = 'family', agenda, fin = '', face }) {
@@ -30,6 +31,7 @@ export function newYear({ seed, name = 'You', side = 'face', burden = 'family', 
   for (const id of NPCS) S.people[id].agenda = deal(S, id, pick(S, TEMPER[id].agendas));
   S.people.you.agenda = agenda || deal(S, 'you', 'steal');
   if (WILD.on) S.wild = initWild(S);
+  if (PLUS.on) plusState(S);
   return S;
 }
 // The two that you're offered at the start. The same number always offers the same two.

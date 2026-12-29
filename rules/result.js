@@ -16,6 +16,7 @@ import { welcome, reception } from './halls.js';
 import { COACH } from './shop.js';
 import { pair } from './stir.js';
 import { simWork, workAdjust } from './work.js';
+import { beltPenalty } from './bag.js';
 
 export function effort(S, id) {
   const p = S.people[id], part = p.fin ? MOVES[p.fin].part : STRAIN[id];
@@ -65,6 +66,7 @@ export function settleBout(S, b, result) {
     else {
       const soft = ['dq', 'count', 'climb', 'corner'].includes(how); // nobody was made to look at the lights
       officeCost(S, shooter, more.quiet ? -ROPE.quiet : soft ? OFFICE.soft : OFFICE.hardCost, res);
+      beltPenalty(S, shooter, res);
       if (!more.quiet) {
         change(S, shooter, 'word', soft ? -3 : -6);
         S.people[shooter].marks.refused = S.show;

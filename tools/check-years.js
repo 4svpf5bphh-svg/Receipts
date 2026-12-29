@@ -14,6 +14,7 @@ import { askWords, workBeat } from '../story/work.js';
 import { layBeat } from '../story/lay.js';
 import { act, newGame } from '../rules/flow.js';
 import { play } from './bots.js';
+import { PLUS } from '../rules/plus.js';
 
 const runs = 1200;
 const first = 57101;
@@ -94,7 +95,10 @@ export const passes = {
   async replay(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
     const oldTable = await importOld('rules/table.js');
-    return otherOldRules(() => replay(oldPlay), oldTable);
+    const on = PLUS.on;
+    PLUS.on = false;
+    try { return otherOldRules(() => replay(oldPlay), oldTable); }
+    finally { PLUS.on = on; }
   },
   async balance(importOld, group) {
     const { play: oldPlay } = await importOld('tools/bots.js');

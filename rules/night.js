@@ -15,10 +15,15 @@ import { bedtime, take } from './lots.js';
 import { GOODS } from './shop.js';
 import { has, lost, nightly, PERK } from './debts.js';
 import { openLate, openYard, wildBurnDue, wildMorning } from './wild.js';
+import { beltEnvelope, beltRecovery, putBeltDown } from './bag.js';
 
 export function wages(S) {
   const r = S.results.find((q) => q.show === S.show && (q.a === 'you' || q.b === 'you'));
-  if (!r) return { total: 0 };
+  if (!r) {
+    const w = { total: 0 };
+    beltEnvelope(S, PLAYER, w);
+    return w;
+  }
   if (has(S, 'you', 'parents')) change(S, 'you', 'over', PERK.parents.over);
   const big = SHOWS[S.show - 1].big ? T.big : 1, p = me(S);
   const w = { base: Math.round(T.pay[r.pos] * big), stars: Math.round(r.stars * T.star * big), champ: S.champ === 'you' ? T.champ : 0, pictures: 0, dock: 0 };
@@ -27,9 +32,11 @@ export function wages(S) {
     if (--p.items.pictures < 1) delete p.items.pictures;
   }
   if (r.shooter === 'you' && !r.gave && !r.quiet) w.dock = -Math.round(w.base / 2);
+  beltEnvelope(S, PLAYER, w);
   w.total = w.base + w.stars + w.champ + w.pictures + w.dock;
   if (r.shooter === PLAYER && r.short) w.total += w.fine = -Math.min(w.total, r.short);
   if (lost(S, 'you', 'ex')) w.total += w.half = -Math.round(w.total * PERK.ex.half);
+  beltRecovery(S, PLAYER, r, w);
   change(S, 'you', 'cash', w.total);
   return w;
 }
@@ -52,8 +59,12 @@ const easeOf = (S, k) => -BURNOUT.rest + (partner(S) ? -CAR.ease : 0) + (k === '
 export function sleep(S, k) {
   const p = me(S), n = S.night;
   if (p.dog && k === 'motel') throw new Error('Not with a dog');
+  if (k === 'beltDesk') {
+    putBeltDown(S, PLAYER);
+    k = 'motel';
+  }
   n.where = k;
-  change(S, 'you', 'cash', -room(S,k));
+  change(S, 'you', 'cash', -(n.beltDesk ?? room(S, k)));
   const more = bedtime(p, k), extra = nightly(S, 'you');
   change(S, 'you', 'body', T.heal[k] + more.heal + extra.body);
   change(S, 'you', 'burn', easeOf(S, k) + more.ease + extra.burn);

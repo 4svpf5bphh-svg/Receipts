@@ -40,9 +40,9 @@ export const ps = (l, c = '') => l.filter(Boolean).map((t) => `<p${c && ` class=
 let champ = null;
 export const crown = (id) => { champ = id; };
 const belt = (id) => (id && id === champ ? '<u class="belt">Champion</u>' : '');
-export const mug = (id, c = '') => id === 'you' && !faceArt(id)
+export const mug = (id, c = '', look) => id === 'you' && !faceArt(id)
   ? `<i class="mug me ${c}">You${belt(id)}</i>`
-  : `<i class="mug ${c}" style="background-image:url(${faceArt(id)})">${belt(id)}</i>`;
+  : `<i class="mug ${c}" style="background-image:url(${faceArt(id, look)})">${belt(id)}</i>`;
 export const face = (id, html, look) => id === 'you' && !faceArt(id) ? `<div class="who">${mug(id)}<div>${html}</div></div>` : `<div class="who"><div class="face" role="img" aria-label="${WHO[id]?.full || (id === 'connie' ? 'Connie' : '')}"><i style="background-image:url(${faceArt(id, look)})"></i>${belt(id)}</div><div>${html}</div></div>`;
 export const item = (k) => `<i class="item" style="background-image:url(${itemArt(k)})"></i>`;
 export const btn = (a, t, sub = '', c = '', v = '', off = false) => `<button class="tk ${c}" data-a="${a}" data-v="${esc(v)}"${off ? ' disabled' : ''}>${t}${sub ? `<small>${sub}</small>` : ''}</button>`;

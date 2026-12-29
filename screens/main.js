@@ -8,6 +8,7 @@ import './royal.js';
 import './after.js';
 import './night.js';
 import './wild.js';
+import './plus.js';
 import './end.js';
 import './home.js';
 import './you.js';

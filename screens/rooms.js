@@ -13,6 +13,8 @@ import { julyBoost } from '../rules/summer-shot.js';
 import { firstOf, scores, SHOWS, TOUR } from '../rules/table.js';
 import { kindOf, reason } from '../rules/booker.js';
 import { bookerOffers, micOffers } from '../rules/backstage.js';
+import { beltOwed } from '../rules/bag.js';
+import { beltDebtText } from '../story/bag.js';
 import { REASON } from '../story/after.js';
 import { cap, N, REFS, turn, WHO } from '../story/people.js';
 import { bookerHello, bookerLabel, micLabel, refLabel } from '../story/office.js';
@@ -31,7 +33,7 @@ export function booker(S) {
   const n = S.people.you.nights;
   const record = n >= RECORD.near;
   place(record ? 'record' : 'office');
-  draw(back('Everybody', 'home') + face('office', `<h3>The booker</h3><p class="say">${record ? wall(n, 'you') : turn(bookerHello, S.show)}</p>`) +
+  draw(back('Everybody', 'home') + face('office', `<h3>The booker</h3><p class="say">${record ? wall(n, 'you') : turn(bookerHello, S.show)}</p>`) + ps([beltDebtText(beltOwed(S, 'you'))], 'small') +
     `<div class="list">${bookerOffers(S).map((o) => row('k', ...bookerLabel(o, S), o.k, { hot: o.hot, off: !S.time || o.off })).join('')}</div>` + (S.time ? '' : none), { home, k: (k) => did({ do: 'booker', k }) }, 'full');
 }
 export function mic(S) {

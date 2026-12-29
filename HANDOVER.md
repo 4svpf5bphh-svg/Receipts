@@ -4,10 +4,19 @@
 
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
-- **Finished** — §0. Working and lay-down copy refers to tonight’s referee without naming them.
-- **Half done** — None.
-- **Not started** — §§1–6 and final checks.
-- **Next** — §1, the belt in the bag.
+- **Finished** — §§0–1. The referee copy names nobody. The belt has booker debt and settlement, holdout, a missing-belt encounter and the motel desk.
+- **Half done** — End-to-end checks required after the other sections.
+- **Not started** — §§2–6.
+- **Next** — §2, the two backstage card pages.
+- **Checks** — 306 tests, `node tools/ui.js 1` and asset checks passed. BASE replay matched 102,012 choices across 200 years with PLUS off. Reloaded and inspected 18 belt states at 390×844 and 375×667, using the temporary art specified in §5.
+
+| §1 / check 5, 500 paid holdouts each | Paid | Recovered | Office fines | Envelope left | Upfront cash left |
+|---|---:|---:|---:|---:|---:|
+| Office 60 | $20,000 | $15,000 | $0 | $0 | $5,000 |
+| Office 20 | $20,000 | $7,000 | $8,000 | $0 | $13,000 |
+| Office 0 | $20,000 | $0 | $15,000 | $0 | $20,000 |
+
+The check uses a three-star title loss against the booking via a real fight. Existing wage deductions and Office fines come first, then the booker can collect up to what is still in that night’s envelope.
 
 ## Before this branch
 

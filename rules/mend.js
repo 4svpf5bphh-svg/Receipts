@@ -20,7 +20,10 @@ function lengthen(S) {
   if (['home', 'aim'].includes(S.stage)) S.dealt = S.show;
   if (S.stage === 'end' && early && S.goals) delete S.goals[tourOf(S.show) - 1];
 }
+import { PLUS, plusState } from './plus.js';
+
 export function mend(S) {
+  if (PLUS.on) plusState(S);
   lengthen(S);
   if (WILD.on) ensureWild(S);
   if (WORK.on) ensureWork(S);

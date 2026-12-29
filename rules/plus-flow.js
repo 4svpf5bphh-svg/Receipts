@@ -1,0 +1,20 @@
+import { findBelt, keepBelt, openBeltOffice } from './bag.js';
+
+export function plusAct(S, a, id) {
+  if (S.stage === 'back' && a.do === 'booker' && ['beltHold', 'beltMoney'].includes(a.k)) {
+    openBeltOffice(S, id, a.k);
+    return true;
+  }
+  if (S.stage !== 'plus') return false;
+  const q = S.plus.page;
+  const close = () => {
+    S.stage = q.back;
+    delete S.plus.page;
+  };
+  if (q.answer && a.do === 'ok') close();
+  else if (!q.answer && a.do === 'plus' && q.kind === 'beltHold') {
+    if (!keepBelt(S, id, a.k)) close();
+  } else if (!q.answer && a.do === 'plus' && q.kind === 'beltMissing') findBelt(S, id, a.k);
+  else throw new Error('That choice isn’t here');
+  return true;
+}

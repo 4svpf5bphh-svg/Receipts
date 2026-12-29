@@ -6,7 +6,7 @@ import { holds } from '../rules/quit.js';
 import { fightOdds } from '../rules/endings.js';
 import { options } from '../rules/scrap.js';
 import { act, newGame, offers } from '../rules/flow.js';
-import { bookerOffers, hurting, micOffers } from '../rules/backstage.js';
+import { hurting } from '../rules/backstage.js';
 import { replies } from '../rules/approach.js';
 import { road } from '../rules/later.js';
 import { pleas } from '../rules/court.js';
@@ -20,7 +20,7 @@ import { GOODS, LOTS, stock } from '../rules/shop.js';
 import { most } from '../rules/lots.js';
 import { twoAgendas, me, promised } from '../rules/state.js';
 import { place } from '../rules/booker.js';
-import { ear, tellings } from '../rules/stir.js';
+import { ear } from '../rules/stir.js';
 import { TEMPER } from '../seats/temper.js';
 import { floorPop, floors } from '../rules/jacks.js';
 import { corners, trust } from '../rules/tag.js';
@@ -31,21 +31,10 @@ import { REST, restOff } from '../rules/tours.js';
 import { wildChoices } from '../rules/wild.js';
 import { room } from '../rules/table.js';
 import { layFor, tryLay } from './work-play.js';
+import { beltOffice } from '../rules/bag.js';
+import { acts } from './bot-offers.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
-function acts(S) {
-  const list = [], p = me(S);
-  if (!S.did?.told) for (const x of npcs(S)) if (!S.people[x].out) for (const o of tellings(S, 'you', x)) list.push({ do: 'talk', who: x, k: o.k, o });
-  if (S.time > 0) {
-    for (const x of npcs(S)) for (const [g, l] of Object.entries(offers(S, x))) for (const o of l) {
-      if (!o.off && !['set', 'callin'].includes(o.k)) list.push({ do: 'talk', who: x, k: o.k, g, o });
-    }
-    for (const o of bookerOffers(S)) if (!o.off) list.push({ do: 'booker', k: o.k, o });
-    for (const o of micOffers(S)) if (!o.off) list.push({ do: 'mic', k: o.k, o });
-    if ((!S.card.guest || ![S.card.bouts.at(-1).a, S.card.bouts.at(-1).b].includes('you')) && (S.card.ref !== 'teddy' || p.cash >= 15)) list.push({ do: 'ref' });
-  }
-  return list;
-}
 const O = { yes: 3, maybe: 1.4, doubt: 0.4, no: 0 };
 // goes for the belt, and uses what's put in front of it
 function climber(S, r) {
@@ -85,6 +74,7 @@ function schemer(S, r) {
 export const KINDS = {
   random: { pick: (S, r) => (r() < 0.15 ? null : rnd(r, acts(S))) },
   climber: { pick: climber },
+  holdout: { pick: climber, holdout: true },
   keeper: { pick: climber, keeps: true },
   breaker: { pick: climber, breaks: true },
   layer: { pick: climber, lays: true },
@@ -154,9 +144,14 @@ export function play(seed, kind, more = {}) {
     if (S.stage === 'missed') return { do: 'pass', k: random ? rnd(r, ['who', 'ring', 'rest']) : 'rest' };
     if (S.stage === 'funeral') return { do: random ? rnd(r, ['go', 'stay']) : S.champ === 'you' ? 'stay' : 'go' };
     if (S.stage === 'shirt') return { do: 'count', k: random ? rnd(r, ['straight', 'fast', 'slow']) : 'straight' };
+    if (S.stage === 'plus') {
+      const q = S.plus.page;
+      return q.answer ? { do: 'ok' } : { do: 'plus', k: q.kind === 'beltHold' ? 'hold' : 'booker' };
+    }
     if (S.stage === 'town') return { do: 'in' };
     if (S.stage === 'approach') return { do: 'reply', v: random ? rnd(r, replies(S, S.asks)) : more.partner && S.asks.k.startsWith('turn') ? more.partner==='turn'?'yes':'no' : S.asks.k === 'letme' || S.asks.k === 'lastnight' || S.asks.k === 'nephew' ? (S.asks.k === 'nephew' ? 'yes' : 'no') : replies(S, S.asks)[0] };
     if (S.stage === 'back') {
+      if (K.holdout && S.time > 0 && beltOffice(S, 'you').some(o => o.k === 'beltHold')) return { do: 'booker', k: 'beltHold' };
       const lay = WORK.on && K.lays && !S.did.pinme && S.time > 0 && layFor(S);
       if (lay && offers(S, lay).business.some(o => o.k === 'pinme')) return { do: 'talk', who: lay, k: 'pinme' };
       if (!random && kind !== 'idle' && !saving) {

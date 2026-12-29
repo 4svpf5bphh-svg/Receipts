@@ -16,6 +16,7 @@ import { openTin, spendThings, walkies, wound } from './lots.js';
 import { doctorAt } from './debts.js';
 import { putOut } from './shop.js';
 import { initNpcLay } from './lay.js';
+import { openMissingBelt } from './bag.js';
 
 // The start of a show: the booker makes the card, and everybody makes their minds up.
 export function open(S, onRoad = false) {
@@ -54,6 +55,7 @@ export function open(S, onRoad = false) {
     S.asks = null;
     S.stage = 'missed';
   }
+  openMissingBelt(S, PLAYER);
   callHome(S);
 }
 export function strip(S) {

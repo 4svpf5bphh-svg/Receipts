@@ -7,6 +7,9 @@ import './car.js';
 import { sleeping } from '../story/car.js';
 import { partner, room, fuel, T } from '../rules/table.js';
 import { crossed, wakeUp } from '../rules/night.js';
+import { beltMotel, beltReturned } from '../rules/bag.js';
+import { PLUS } from '../rules/plus.js';
+import { beltMorning, beltMotelText } from '../story/bag.js';
 import { doctorAt, lost } from '../rules/debts.js';
 import { road, short, waiting } from '../rules/later.js';
 import { SCENES } from '../rules/scenes.js';
@@ -42,13 +45,14 @@ function where(S) {
   draw(head('After the show', `You’ve got $${p.cash}`) + `<h2>Where are you sleeping?</h2><div class="shape"><p class="small">${shape(p.body)}${hurt.length ? ` Your ${and(hurt)} ${hurt.length > 1 || hurt[0] === 'knees' ? 'are' : 'is'} hurt.` : ''}${p.pilled ? ' The pill wears off by the morning.' : ''}</p><div class="meter body"><i style="width:${Math.max(2, p.body)}%"></i></div><p class="small dim">A match takes 10 to 20 off your body. Under ${doctorAt(S, 'you')}, the doctor stops you.</p>${bedside(S) ? `<p class="small">${bedside(S)}</p>` : ''}</div><div class="list">` +
     opt('bar', 'You aren’t. The bar’s open', `${n.bar.length ? names(n.bar.slice(0, 4)) + ` ${n.bar.length > 1 ? 'are' : 'is'} going. ` : ''}${S.burden === 'drink' && !lost(S, 'you', 'drink') ? 'You’d be on lemonade, and it’s a long night. Good for your friendships' : 'Good for your head and your friendships, and bad for your body'}`) +
     opt('motel', 'The motel', p.dog ? 'They don’t take dogs' : sleeping(S) || 'A bed. It’s the best thing for your body, and for anything that’s hurt') +
+    (beltMotel(S, 'you') ? row('k', 'Put the belt on the desk', `The room’s free, or it’s $${room(S, 'motel') * PLUS.belt.double}`, 'beltDesk') : '') +
     opt('car', 'The car', p.dog ? 'He’s warm, and he snores' : p.items.blanket ? 'You’ve got a flask and a blanket. They’ll do for one night' : 'It saves the money. You’ll feel it') + '</div>', { k: (k) => did({ do: 'sleep', k }) });
 }
 function ride(S) {
   const n = S.night, p = S.people.you;
   place(n.where === 'bar' ? 'bar' : 'drive');
   const lines = { bar: `${names(n.with || [])} ${n.with?.length > 1 ? 'were' : 'was'} there until they put the chairs up.`, motel: slept(S, 'motel'), car: n.snug === 'blanket' ? 'You slept under the blanket. The soup was still warm at four.' : p.dog ? 'You slept in the back, and the dog had the front.' : slept(S, 'car') }[n.where];
-  draw(head('The road', `Next: ${nextTown(S)}`) + `<p class="say">${lines}</p><h2>Who are you riding with?</h2><div class="list">` +
+  draw(head('The road', `Next: ${nextTown(S)}`) + `<p class="say">${n.beltDesk === undefined ? lines : beltMotelText(n.beltDesk, S.show)}</p><h2>Who are you riding with?</h2><div class="list">` +
     n.rides.map((x) => row('r', x === partner(S) ? 'Same car? ' + N(x) : N(x), seat(S, x), x, { pic: mug(x), end: short(S, x) ? '' : '$' + fuel(S,x) })).join('') +
     row('r', 'On your own', short(S) ? 'You can’t pay for the petrol. You’ll be pushing it the last few miles' : 'Nobody to talk to, and all the petrol to pay for', 'alone', { end: short(S) ? '' : '$' + T.petrol * 2 }) + '</div>', { r: (who) => { snd.land([{ kind: 'door', at: 0 }]); return did({ do: 'ride', who }); } });
 }
@@ -89,6 +93,7 @@ function came(S, n) {
 }
 // The last page of the night. You find out who you've got before you decide to stop.
 stages.eve = (S) => {
+  const returned = beltReturned(S, 'you');
   const n = S.eve, b = boutOf(S, 'you'), tag = tagLineup(S, 'you'), mate = facingMate(S, b) || tagMate(S, tag);
   const x = mate || (b && rival(b, 'you'));
   place(WORDS[n.scene].place);
@@ -98,5 +103,5 @@ stages.eve = (S) => {
   const more = [cage, helped?.road && helpWords(helped), !b?.qualifier && qualifierRoad(S), word, mate && between, !mate && partner(S) && n.mate === partner(S) && hint(S), closing(S), bailed(S), coming(S), !mate && between, stake(S), lineSays(S),
     ...waitingThere(S).filter(t => t !== word), !cage && lastNight(S)].filter(Boolean).slice(0, 3);
   const lines = `<p class="lab">${when(S.show)}, at ${there(S)}</p><h3>${car ? car[0] : billed(S)}</h3>${car ? `<p><strong>${car[1]}</strong></p>${ps(car.slice(2))}` : ''}${ps(more)}`;
-  draw(head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) }, cage || qualifierRoad(S) ? 'keep-action' : '');
+  draw(ps([returned?.show === S.show - 1 && beltMorning(returned)], 'say') + head('The road', '') + ps([came(S, n)], 'say') + `<div class="goal next">${x ? face(x, lines, look(S, x)) : lines}</div>` + btn('ok', `On to ${there(S)}`), { ok: () => did({ do: 'ok' }) }, cage || qualifierRoad(S) ? 'keep-action' : '');
 };

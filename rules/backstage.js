@@ -9,6 +9,7 @@ import { accuse, change, even, log, me, settled, warm } from './state.js';
 import { boutOf, flip, place, rival } from './booker.js';
 import { plan } from '../seats/mind.js';
 import { julyBoost } from './summer-shot.js';
+import { beltOffice } from './bag.js';
 
 const say = (S, who, kind, k, more = {}) => { S.said = { who, kind, k, r: Math.floor(roll(S) * 1000), ...more }; };
 
@@ -22,8 +23,9 @@ export function bookerOffers(S) {
   }
   if (p.items.cigars) list.push({ k: 'cigars', n: p.marks.smoked || 0, hot: p.marks.smoked ? 0 : 1 });
   list.push({ k: 'errand', off: !!did.errand });
-  if (!S.bills.some((x) => x.who === 'booker')) list.push({ k: 'advance', n: T.advance });
-  return list.slice(0, 4);
+  const belt = beltOffice(S, PLAYER);
+  if (!belt.length && !S.bills.some((x) => x.who === 'booker')) list.push({ k: 'advance', n: T.advance });
+  return [...belt, ...list].slice(0, 4);
 }
 function finishOdds(S, b) {
   const p = finishChance(S, b);
