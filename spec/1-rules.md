@@ -32,6 +32,14 @@ Everybody picks a face when they start, from thirteen. Any of them can have any 
 5. **The envelope, court, whoever wants paying, where you sleep, who you ride with, and something on the way.** You can’t have anything that you can’t pay for. If you’ve got the money, a bill comes out of your envelope.
 6. **Before you turn the light out.** Who you've got tomorrow, how it's booked, what's due, and who wants a word.
 
+## The belt, cards and work before the doors
+
+- The champion carries the belt. The booker can leave the champion’s share owing. He settles on the last night of each tour, and New Year’s Eve closes the account. Ask for it or, when booked to lose the title, hold the belt back. Keep the money and cross the booking and he takes what he can out of that night’s envelope. The belt’s whereabouts never settle a match. Once a tour a champion can try it at the motel desk.
+- Once in the year you might find the belt missing. Two people fit the clue, or it’s in your car. The first look is free. A second look costs a thing. The booker can replace the belt, or you can go on without it and have it back in the morning.
+- The locker room can have two card tables a tour. Sitting in costs a thing and the stake. You have one hand. Play straight, call somebody, raise on credit or fold and listen. A tell means the same thing all year. You learn it by watching a hand or asking to see it.
+- Before the fifth show there’s a studio if you’re fit and booked. A champion or somebody with 40 Over is on to win. Do the work and there’s a microphone afterwards. Selling the last night improves its purse. A local can come back in the year’s account.
+- Before the third show there can be an afternoon booking. The first offer needs 45 Body and a match that night. A repeat has a 45% chance when you’re short of cash or of a bill that’s nearly due. It pays $30, or $45 if you bring the belt. It takes Body and leaves less time backstage. You always get there.
+
 ## The wild nights
 
 - One encounter can come after the bills by the car, or after you pick a bed and before you pick a lift. They start after show 1 and leave at least one show between ordinary encounters. The coach on show 20 takes the night's place. Connie’s autumn visit uses the night it falls on without delaying the next encounter.

@@ -40,8 +40,11 @@ test('a saved spring can carry on to July. Each page still loads', () => {
 
 test('the same six towns, with the snow gone', () => {
   assert.deepEqual(new Set(SHOWS.slice(12, 18).map(s => s.town)), new Set(SHOWS.slice(6, 12).map(s => s.town)));
+  season(2);
+  assert.equal(placeArt('drive').src, 'art/places/drive-spring.jpg');
   season(3);
-  assert.match(placeArt('drive').src, /spring/);
+  assert.equal(placeArt('drive').src, 'art/places/drive-summer.jpg');
+  assert.equal(placeArt('diner').src, 'art/places/diner-spring.jpg');
 });
 
 test('Apollo’s contract holds for both sides of the card. Help is a favour', () => {
