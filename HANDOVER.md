@@ -1,10 +1,10 @@
 # Handover
 
 ## Where it is
-**Next job: playing with friends, six shows first.** The plan’s being written, and the owner reads it before anybody builds. Don’t start it. Whoever builds next does `spec/19-words.md` first.
+**Next job: six shows with friends, played alone for now, on `codex/six`.** The owner has read the plan and agreed it. The rules are in `spec/20-six-shows.md`, and how to build and check it in `spec/21-six-shows-build.md`. `spec/19-words.md` goes first. Nothing goes online in this job.
 - **Finished** — The last four things (`spec/15-last.md`, `spec/18-last-finish.md`), reviewed and passed on 29 December, joined into `claude/project-thread-zoc9u0` and in the game that people play. That’s every solo feature that was planned. Everything is in pull request 5, and nothing is merged into `main`.
 - **Half done** — Nothing.
-- **Not started, and next** — `spec/19-words.md`: four lines of words. Then playing with friends.
+- **Not started, and next** — `spec/19-words.md`, then `spec/20-six-shows.md`. After that, the same thing online.
 - **Not started, later** — A second year (`spec/7-next.md`).
 
 ## Last four things, report for `codex/last`
