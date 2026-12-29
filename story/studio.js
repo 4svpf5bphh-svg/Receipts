@@ -2,7 +2,7 @@ import { PLUS } from '../rules/plus.js';
 import { SHOWS, YEAR } from '../rules/table.js';
 import { BIG } from './company.js';
 import { nextScore } from '../rules/state.js';
-import { fill, N } from './people.js';
+import { fill, obj } from './people.js';
 
 const TV = PLUS.studio;
 const LOCALS = [
@@ -18,14 +18,14 @@ const STUDIO = [
   'The seats are full of coats. The sign has a new handle.'
 ];
 const LOSE_INTRO = [
-  x => `There are forty people in the studio, and a sign that tells them when to be excited. It isn’t for you. You’re here to be beaten by ${x}, in two minutes, before the advert for the carpets.`,
-  x => `The carpet shop has put a rug down by the ring. Somebody new is holding the sign, and none of it’s for you. ${x} has two minutes to put you away.`,
-  x => `They’ve put a fan on the curtain. You can see the crack in it when it lifts. Tonight’s script has ${x} beating you clean before the break.`,
-  x => `The seats are full of coats. The sign has a new handle, and your name’s on the losing side of the sheet against ${x}.`
+  'There are forty people in the studio, and a sign that tells them when to be excited. It isn’t for you. You’re here to be beaten by {X}, in two minutes, before the advert for the carpets.',
+  'The carpet shop has put a rug down by the ring. Somebody new is holding the sign, and none of it’s for you. {X} has two minutes to put you away.',
+  'They’ve put a fan on the curtain. You can see the crack in it when it lifts. Tonight’s script has {X} beating you clean before the break.',
+  'The seats are full of coats. The sign has a new handle, and your name’s on the losing side of the sheet against {X}.'
 ];
 export function studioIntro(q) {
   if (q.winning) return [q.tour > 1 && STUDIO[q.tour - 1], LOCALS[q.tour - 1][2]].filter(Boolean);
-  return [LOSE_INTRO[q.tour - 1](N(q.other))];
+  return [fill(LOSE_INTRO[q.tour - 1], { X: q.other })];
 }
 const STAT = { body: 'Body', word: 'Word', over: 'Over', office: 'Office', burn: 'Burnout' };
 const delta = (p, stat, n) => nextScore(p, stat, n) - p[stat];
@@ -41,7 +41,7 @@ export function studioMatchLabel(p, q, k) {
     sheet: ['Do what’s on the sheet', 'Two minutes, and nobody’s hurt'],
     hurt: [`Hurt ${him}`, 'Everybody’ll see it. Everybody'],
     lose: ['Lose properly', 'That’s what you’re here for'],
-    shoulder: ['Get a shoulder up at two', `Nobody’s told ${q.other ? N(q.other) : ''}`],
+    shoulder: ['Get a shoulder up at two', `Nobody’s told ${q.other ? obj(q.other) : ''}`],
     bed: ['Stay in bed', 'It’s a Saturday']
   }[k].map((x, i) => i ? x + '. ' + extra : x);
 }

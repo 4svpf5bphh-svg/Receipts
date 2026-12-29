@@ -194,7 +194,7 @@ export function missingLabel(q, k) {
   if (k === 'without') return ['Go on without it', `Office down ${B.replaceOffice}, Over down ${B.noBeltOver}`];
   const i = q.pair.indexOf(k);
   const facts = { receipt: 'Has a receipt for you', dislikes: 'Doesn’t like you', belt: 'Wants the belt', line: `Number ${q.line[i]} in line`, here: 'In the building' };
-  return [i ? `“${N(k)}. A word.”` : `“Have you seen my belt, ${N(k)}?”`, facts[q.facts[i]]];
+  return [i ? `“${N(k)}. A word.”` : `“Have you seen my belt, ${obj(k)}?”`, facts[q.facts[i]]];
 }
 export const beltMorning = q => q.who === 'car' ? 'It’s in the back of your car. The seat belt’s still on.' :
   fill('It’s on the bonnet of your car, in a carrier bag. {X} waves.', { X: q.who });

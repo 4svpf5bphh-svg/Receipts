@@ -75,9 +75,10 @@ if (!isMainThread) {
     execFileSync('tar', ['-x', '-C', dir], { input: archive });
     const jobs = kinds.map((name, i) => ({ name, ...(i < 4 ? { old: name } : {}) }));
     const results = {};
-    await Promise.all([0, 1].map(index => new Promise((resolve, reject) => {
+    const workers = Math.min(4, jobs.length);
+    await Promise.all(Array.from({ length: workers }, (_, index) => new Promise((resolve, reject) => {
       const worker = new Worker(new URL(import.meta.url), {
-        workerData: { directory: dir, kinds: jobs.filter((_, i) => i % 2 === index), first, count }
+        workerData: { directory: dir, kinds: jobs.filter((_, i) => i % workers === index), first, count }
       });
       worker.on('message', r => { results[r.kind] = r; console.log(JSON.stringify(r)); });
       worker.on('error', reject);

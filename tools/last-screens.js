@@ -7,7 +7,8 @@ import { act, newGame } from '../rules/flow.js';
 import { endings } from '../rules/match.js';
 import { WORDS } from '../story/scenes.js';
 import { openStudio, studioChoices } from '../rules/studio.js';
-import { SHOWS, YEAR } from '../rules/table.js';
+import { PLUS } from '../rules/plus.js';
+import { room, SHOWS, YEAR } from '../rules/table.js';
 import { TOWNS } from '../story/start.js';
 import { studioLocals } from '../rules/studio.js';
 import { studioMemory } from '../story/studio.js';
@@ -20,6 +21,7 @@ function keep(key, S, screen) {
   if (!pages.has(key)) pages.set(key, { S: { ...structuredClone(S), name: 'THE NORTHERN STORM', fin: 'THE LAST TRAIN TO KETTLE' }, screen });
 }
 const bots = ['random', 'telly', 'holdout', 'sharp', 'afternoons'];
+const CHEATS = Object.keys(PLUS.cardGame.cheat);
 for (let seed = 1; seed <= 55; seed++) {
   const finished = play(seed, bots[seed % bots.length], { shows: 24, chair: true, each(S) {
   if (S.said) return;
@@ -52,20 +54,91 @@ for (let seed = 1; seed <= 55; seed++) {
         const made = act(structuredClone(S), { do: 'plus', k });
         keep('afternoon-result-' + k + '-' + q.trouble, made);
       }
-    } else if (q.kind === 'beltMissing') keep('beltbag-missing-' + (q.answer || q.last || 'ask'), S);
-    else if (q.kind === 'beltHold' || q.kind === 'beltMoney') keep(q.kind + '-' + (q.answer || 'ask'), S);
-    else if (q.kind === 'cards') {
+    } else if (q.kind === 'beltMissing') {
+      keep('beltbag-missing-' + (q.answer || q.last || 'ask'), S);
+      if (!q.last && !pages.has('beltbag-missing-right-liked')) {
+        const [a, b] = q.pair;
+        const make = (who, k, like) => {
+          const copy = structuredClone(S);
+          copy.plus.page.who = who;
+          if (like !== undefined) copy.like[k].you = like;
+          return act(copy, { do: 'plus', k });
+        };
+        keep('beltbag-missing-right-liked', make(a, a, 2));
+        keep('beltbag-missing-right-cold', make(a, a, -2));
+        keep('beltbag-missing-wrong', make(b, a));
+        keep('beltbag-missing-car-found', make('car', 'car'));
+        keep('beltbag-missing-car-empty', make(a, 'car'));
+        keep('beltbag-missing-booker', make(a, 'booker'));
+        keep('beltbag-missing-without', make(a, 'without'));
+      }
+    } else if (q.kind === 'beltHold' || q.kind === 'beltMoney') {
+      keep(q.kind + '-' + (q.answer || 'ask'), S);
+      if (q.kind === 'beltHold' && !q.answer && !pages.has('beltHold-second-ask')) {
+        const second = structuredClone(S);
+        second.plus.page.visit = 1;
+        keep('beltHold-second-ask', second);
+        const paid = structuredClone(second);
+        paid.plus.page.answer = 'paid';
+        keep('beltHold-second-paid', paid);
+        const taken = structuredClone(second);
+        Object.assign(taken.plus.page, { answer: 'taken', who: 'ox' });
+        keep('beltHold-second-taken', taken);
+        for (const answer of ['paid', 'date']) {
+          const ask = structuredClone(S);
+          ask.plus.page = { kind: 'beltMoney', back: 'back', answer, n: q.n, visit: 0 };
+          keep('beltMoney-' + answer, ask);
+        }
+      }
+    } else if (q.kind === 'cards') {
       keep('cards-' + (q.answer || q.step), S);
-      if (q.step === 'hand' && !q.answer) for (const k of ['straight', 'call', 'credit', 'listen']) {
-        if (k === 'credit' && S.money.some(m => m.from === 'you' && q.players.includes(m.to))) continue;
-        const copy = act(structuredClone(S), { do: 'plus', k });
-        const r = copy.plus.page;
-        keep('cards-' + r.answer + (r.x === 'presidente' && r.answer === 'wrong' ? '-presidente' : ''), copy);
+      const cheater = q.players.find(x => CHEATS.includes(x));
+      if (q.step === 'table' && cheater && !pages.has('cards-table-known')) {
+        const known = structuredClone(S);
+        known.plus.tables.you.knows[cheater] = true;
+        keep('cards-table-known', known);
+      }
+      if (q.step === 'hand' && !q.answer) {
+        if (CHEATS.includes(q.x) && !pages.has('cards-hand-known')) {
+          const known = structuredClone(S);
+          known.plus.tables.you.knows[q.x] = true;
+          keep('cards-hand-known', known);
+        }
+        for (const k of ['straight', 'call', 'credit', 'listen']) {
+          if (k === 'credit' && S.money.some(m => m.from === 'you' && q.players.includes(m.to))) continue;
+          const copy = act(structuredClone(S), { do: 'plus', k });
+          const r = copy.plus.page;
+          keep('cards-' + r.answer + (r.x === 'presidente' && r.answer === 'wrong' ? '-presidente' : ''), copy);
+        }
       }
     }
   }
+  if (S.stage === 'night' && S.night.step === 'ride' && !pages.has('belt-motel-free')) {
+    const free = structuredClone(S);
+    free.night.beltDesk = 0;
+    keep('belt-motel-free', free);
+    const dbl = structuredClone(S);
+    dbl.night.beltDesk = room(S, 'motel') * PLUS.belt.double;
+    keep('belt-motel-double', dbl);
+  }
+  if (S.stage === 'eve' && S.show > 1 && !pages.has('beltbag-missing-morning')) {
+    const who = structuredClone(S);
+    (who.plus.belts ??= {}).you = { ...(who.plus.belts?.you || {}), return: { show: S.show - 1, who: 'dutch' } };
+    keep('beltbag-missing-morning', who);
+    const car = structuredClone(S);
+    (car.plus.belts ??= {}).you = { ...(car.plus.belts?.you || {}), return: { show: S.show - 1, who: 'car' } };
+    keep('beltbag-missing-morning-car', car);
+  }
   if (S.stage === 'after' && S.pay.beltHeld) keep('belt-envelope', S);
-  if (S.stage === 'after' && S.pay.beltBack !== undefined) keep('belt-recovery', S);
+  if (S.stage === 'after' && S.pay.beltBack !== undefined) {
+    keep('belt-recovery', S);
+    if (!pages.has('belt-recovery-zero')) {
+      const z = structuredClone(S);
+      z.pay.beltBack = 0;
+      z.pay.total = 0;
+      keep('belt-recovery-zero', z);
+    }
+  }
   if (S.stage === 'after' && S.pay.beltLost) keep('belt-midnight-loss', S);
   if (S.stage === 'after' && S.pay.beltSettle) keep('belt-settlement-' + S.pay.beltAll, S);
   if (S.stage === 'town' && summer) keep('art-' + TOWNS[show.town].art + '-summer', S);
@@ -111,7 +184,12 @@ for (let seed = 1; seed <= 55; seed++) {
 const expected = ['dressing','stable','eve','funeral','royal','drive-summer','driveday-summer','carnight-summer','truck-summer','town-summer',
   'hall-big-summer','hall-armoury-summer','hall-ballroom-summer','hall-gym-summer','hall-barn-summer','hall-harbour-summer',
   'jacks','tagmatch','iquit','bullrope','market','lights','chair','threecount-win','threecount-lose'];
+const required = ['beltbag-missing-ask','beltbag-missing-right-liked','beltbag-missing-right-cold','beltbag-missing-wrong',
+  'beltbag-missing-car-found','beltbag-missing-car-empty','beltbag-missing-booker','beltbag-missing-without',
+  'beltbag-missing-morning','belt-motel-free','belt-motel-double','beltMoney-paid','beltMoney-date',
+  'beltHold-second-ask','beltHold-second-paid','beltHold-second-taken','cards-table-known','cards-hand-known','belt-recovery-zero'];
 assert.deepEqual(expected.filter(k => !pages.has('art-' + k)), [], 'Pictures not covered');
+assert.deepEqual(required.filter(k => !pages.has(k)), [], 'Required states not covered');
 assert.ok(selected.every(k => pages.has(k)), 'Unknown selected page');
 if (selected.length) for (const k of pages.keys()) if (!selected.includes(k)) pages.delete(k);
 const port = 9700 + process.pid % 200;

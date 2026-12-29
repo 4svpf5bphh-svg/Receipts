@@ -4,36 +4,29 @@
 
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
-- **Finished** — `spec/18-last-finish.md` §§1–2. All five §1 faults fixed (`tools/last-lines.js` updated and passing 22,811 normalized sentences across 300 years). Cards now cost only the stake and stay available with no backstage time left (`rules/cards.js`, `screens/cards.js`, `tests/cards.test.js`, `spec/1-rules.md`). 328 tests and `tools/ui.js 1` passed.
-- **Half done** — None.
-- **Not started** — `spec/18-last-finish.md` §3 (1,200-year final balance run, expanded page screenshots and visual review, checks 1–11 including `2db70d7` card save reload, final report).
-- **Next** — Run `node tools/last-years.js 43e27e12 1200`, expand `tools/last-screens.js` and visually inspect every page at both phone sizes, run `node tools/check.js 43e27e12ede7b39fc03611c35e5e811d367c0bd5` and remaining checks 1–11, then write the <40-line report at the top of `HANDOVER.md`.
+- **Finished** — `spec/15-last.md` §§0–6 and `spec/18-last-finish.md` §§1–3 (all five faults fixed, cards cost the stake alone, final 1,200-year run, 103 page states visually reviewed at 390×844 and 375×667, and checks 1–11).
+- **Half done** — None. **Not started** — None. **Next** — Review `codex/last` against BASE; nothing merged or published.
+- **Checks 1, 3–11** — `node tools/check.js 43e27e1` passed: 328 tests, `ui` (390×844), `small` (375×667), 276 pages, 908 BASE saves (0 yard, 14 handbacks, 14 old records), 200-year BASE replay (102,012 identical choices with `PLUS.on` off), 1,200-year balance (`climber/never` 56.83→58.42%, `climber/loyal` 62.83→62.92%, `casual/never` 20.83→20.00%, `idle/never` 0.67→0.75%), 113,655 repeat states, empty sound list and asset/length/credential checks. 7 card-page saves from `2db70d7` (`table`, `hand`, `lost`, `wrong`, `won`, `raised`, `debt`) load and finish. Normalised sentence audit (`tools/last-lines.js 200`) passed 15,208 sentences with 0 repeats (failed 534 times on `2db70d7`). Visual review of 103 reloaded states at both sizes (longest names) caught and fixed mid-sentence `the Matron` casing in `story/studio.js`, `story/cards.js` and `story/bag.js`. `spec/1-rules.md` updated.
 
-- **Rerun** — `node tools/check.js 43e27e12ede7b39fc03611c35e5e811d367c0bd5`, `node tools/last-years.js 43e27e12 1200`, `node tools/last-hold.js`, `node tools/last-lines.js 200` and `node tools/last-screens.js /tmp/receipts-last`. The line audit saw 7,031 unique story lines in 200 years.
-
-- **§4 frequency** — Before tuning, 1,200 years gave 3.09 offers for Casual and 2.81 for Climber. A repeat now needs a cash or bill shortfall and has a 45% chance. Two of 200 Climber years still added 13 pages, so repeats now leave room for the remaining studios and a lost belt. All 16 focused tests passed. The first eligible offer is assured. The capped comparison passed for all four original styles. Casual averaged 1.93 offers, Climber 1.75. Climber added at most 12 pages and found the belt missing in 615 of 1,137 qualifying years. The five new styles are still running.
-
-| §1 / check 5, 500 paid holdouts each | Paid | Recovered | Office fines | Envelope left | Upfront cash left |
+| Check 5, 500 paid holdouts each | Paid | Recovered | Office fines | Envelope left | Cash kept |
 |---|---:|---:|---:|---:|---:|
 | Office 60 | $20,000 | $15,000 | $0 | $0 | $5,000 |
 | Office 20 | $20,000 | $7,000 | $8,000 | $0 | $13,000 |
 | Office 0 | $20,000 | $0 | $15,000 | $0 | $20,000 |
 
-The check uses a three-star title loss against the booking via a real fight. Existing wage deductions and Office fines come first, then the booker can collect up to what is still in that night’s envelope.
+| 1,200 years (310001–311200) | Wins % | Stars | Inj/yr | Pages/yr | New events & cash/yr |
+|---|---:|---:|---:|---:|---|
+| clean | 61.83 → 63.08 | 3.83 → 3.84 | 3.19 → 3.18 | 533.19 → 540.28 | Max +12 new pages; missing 654/1,147 |
+| climber | 62.75 → 61.42 | 3.82 → 3.82 | 3.16 → 3.21 | 534.13 → 541.85 | Max +12 new pages; missing 615/1,137 (54.1%); 1.75 afternoons/yr |
+| casual | 28.08 → 27.25 | 3.59 → 3.60 | 3.42 → 3.40 | 583.40 → 587.43 | 1.93 afternoons/yr (1,698 through, 612 no; +$43.30/yr) |
+| wild | 51.25 → 53.50 | 3.74 → 3.73 | 3.11 → 3.20 | 536.03 → 543.69 | Max +12 new pages; studio +$28.73/yr |
+| holdout | 62.75 → 59.92 | 3.82 → 3.82 | 3.16 → 3.18 | 534.13 → 543.35 | Offered 955/1,124 (85.0%); 757 paid, 1,014 seized; +$14.86/yr |
+| sharp | 62.75 → 58.92 | 3.82 → 3.83 | 3.16 → 3.18 | 534.13 → 573.02 | −2.50 pts vs climber; 8,253 hands (3,900/2,919/1,434/0); −$10.95/yr |
+| gambler | 62.75 → 55.92 | 3.82 → 3.79 | 3.16 → 3.12 | 534.13 → 570.92 | −5.50 pts vs climber; 8,166 hands (2,090/2,022/1,999/2,055); −$60.45/yr |
+| telly | 62.75 → 61.83 | 3.82 → 3.81 | 3.16 → 3.10 | 534.13 → 543.66 | 4,277 look, 315 lose; speak 3,650 good / 942 bad; +$39.58/yr |
+| afternoons | 62.75 → 62.67 | 3.82 → 3.86 | 3.16 → 3.20 | 534.13 → 538.67 | 1.69/yr (1,690 proper, 337 through); +$57.74/yr |
 
-| 1,200 years per style | Wins % | Stars | Injuries/year | Pages/year |
-|---|---:|---:|---:|---:|
-| clean (capped) | 61.83 → 63.08 | 3.83 → 3.84 | 3.19 → 3.18 | 533.19 → 540.28 |
-| climber (capped) | 62.75 → 61.42 | 3.82 → 3.82 | 3.16 → 3.21 | 534.13 → 541.85 |
-| casual (capped) | 28.08 → 27.25 | 3.59 → 3.60 | 3.42 → 3.40 | 583.40 → 587.43 |
-| wild (capped) | 51.25 → 53.50 | 3.74 → 3.73 | 3.11 → 3.20 | 536.03 → 543.69 |
-| holdout | 62.75 → 60.42 | 3.82 → 3.82 | 3.16 → 3.16 | 534.13 → 544.46 |
-| sharp | 62.75 → 56.08 | 3.82 → 3.82 | 3.16 → 3.17 | 534.13 → 559.20 |
-| gambler | 62.75 → 55.08 | 3.82 → 3.78 | 3.16 → 3.15 | 534.13 → 558.16 |
-| telly | 62.75 → 61.00 | 3.82 → 3.81 | 3.16 → 3.16 | 534.13 → 544.92 |
-| afternoons | 62.75 → 62.33 | 3.82 → 3.86 | 3.16 → 3.15 | 534.13 → 537.39 |
-
-Rows marked “capped” use the final rules. Other rows are preliminary. New styles use BASE Climber. The first run put Sharp at −$12.48/year and Gambler at −$64.77 from cards. Holdout could keep the bag in 959 of 1,124 eligible years. Climber found it missing in 674 of 1,138 years with at least three champion nights.
+- **Page files to update (45)** — `rules/`: afternoon.js, backstage.js, bag.js, card.js, cards.js, flow.js, mend.js, night.js, plus-flow.js, plus.js, result.js, state.js, studio.js. `screens/`: after.js, afternoon.js, art.js, back.js, bag.js, cards.js, count.js, film.js, kinds.js, main.js, match.js, night.js, play.js, plus.js, rooms.js, royal.js, said.js, studio.js, style.css, town.js, ui.js, year.js. `story/`: afternoon.js, bag.js, cards.js, lay.js, office.js, receipts.js, stir.js, studio.js, summer.js, work-lines.js.
 
 ## Before this branch
 

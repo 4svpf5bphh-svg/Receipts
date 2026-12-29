@@ -206,14 +206,15 @@ const LISTEN_PRES = [
   'Nothing crooked from El Presidente. He simply expects the cards to obey.',
   'El Presidente plays straight and explains afterwards that the pack respects him.'
 ];
-const f = (t, q, x = q.x) => fill(t, { X: x, n: num(q.take) })
-  .replaceAll('{A}', N(q.players[0])).replaceAll('{B}', N(q.players[1])).replaceAll('{C}', N(q.players[2]));
+const f = (t, q, x = q.x) => fill(
+  t.replaceAll('{A}', obj(q.players[0])).replaceAll('{B}', obj(q.players[1])).replaceAll('{C}', obj(q.players[2])),
+  { X: x, n: num(q.take) });
 export function cardTable(S, id, q) {
   const known = q.players.filter(x => cardKnow(S, id, x) !== null);
   return [
     f(TABLE[q.index], q),
     !q.playedBefore && 'Nobody’s going to tell you the odds in here. Watch what they do.',
-    known.length && known.map(x => `You know about ${N(x)} and ${ABOUT[x][cardKnow(S, id, x)]}. <em>Something up the sleeve</em>.`).join(' ')
+    known.length && known.map(x => `You know about ${obj(x)} and ${ABOUT[x][cardKnow(S, id, x)]}. <em>Something up the sleeve</em>.`).join(' ')
   ].filter(Boolean);
 }
 export function cardHand(q) {
