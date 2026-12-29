@@ -5,9 +5,9 @@
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
 - **Finished** — §§0–2. The referee copy names nobody. The belt has booker debt and settlement, holdout, a missing-belt encounter and the motel desk. Cards use two backstage pages, one hand, a saved tell and ordinary debts.
-- **Half done** — §§3–4 are implemented. Seven focused tests and both section phone runs passed. The full suites are running on their section snapshots.
-- **Not started on this branch** — §§5–6.
-- **Next** — §5, connect the 29 supplied pictures, then finish the full checks and §6 measurements.
+- **Half done** — §§3–5 are implemented. Studio and afternoon focused tests and phone runs passed. The art test resolves all 29 supplied files. Full suites and the final gallery are running.
+- **Not started on this branch** — §6 report and rules update.
+- **Next** — §6, finish the balance comparison and full BASE check, review final screenshots, and record the results.
 - **Checks** — 313 tests, `node tools/ui.js 1` and asset checks passed. BASE replay matched 102,012 choices across 200 years with PLUS off. Reloaded and inspected 18 belt states at 390×844 and 375×667, using the temporary art specified in §5. Also reloaded and inspected 14 card states at both sizes.
 
 - **§4 frequency** — Before tuning, 1,200 years gave 3.09 offers for Casual and 2.81 for Climber. A repeat now needs a cash or bill shortfall and has a 45% chance. The first eligible offer is assured. The comparison is running again.

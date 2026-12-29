@@ -60,7 +60,7 @@ stages.court = (S) => {
     `<div class="list">${pleas(S).map((k) => row('k', ...plea(c, k).map(f), k)).join('')}</div>`, { k: (k) => did({ do: 'plead', k }) });
 };
 stages.funeral = (S) => {
-  place('phonebox');
+  place('funeral');
   const lose = S.champ === 'you' ? ', and they’ll take the belt off you' : '';
   draw(`<h2>${FUNERAL.h}</h2>` + ps([FUNERAL.t], 'say') + `<div class="list">${row('go', FUNERAL.go[0], FUNERAL.go[1] + lose)}${row('stay', ...FUNERAL.stay)}</div>`, { go: () => did({ do: 'go' }), stay: () => did({ do: 'stay' }) });
 };

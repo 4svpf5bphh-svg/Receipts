@@ -1,3 +1,4 @@
+import { lockerArt } from './art.js';
 // What just happened: whoever you were talking to, and what they said. Then back to where you were.
 import { outcome } from '../story/talk.js';
 import { approachText, bookerSays, micSays, pillSays, refSays } from '../story/office.js';
@@ -11,11 +12,11 @@ import { btn, call, draw, face, place, ps, snd } from './ui.js';
 import { did, home, stages } from './play.js';
 import { look } from './town.js';
 
-const where = { mic: 'microphone', booker: 'office', pill: 'alley', funeral: 'phonebox' };
+const where = { mic: 'microphone', booker: 'office', pill: 'alley', funeral: 'funeral' };
 stages.said = (S) => {
   const s = S.said;
   home();
-  place((s.kind === 'bill' && billPlace(S, s.who, s.what)) || where[s.kind] || (s.kind === 'missed' && (AWAY[s.away]?.[2] || 'hospital')) || (s.who === 'office' ? 'office' : 'locker'));
+  place((s.kind === 'bill' && billPlace(S, s.who, s.what)) || where[s.kind] || (s.kind === 'missed' && (AWAY[s.away]?.[2] || 'hospital')) || (s.who === 'office' ? 'office' : lockerArt(S)));
   const lines = s.kind === 'approach' ? [approachText(S, S.asks, 'o', s.k.split('.')[1], s.good)]
     : s.kind === 'booker' ? bookerSays(S, s) : s.kind === 'mic' ? micSays(S, s) : s.kind === 'ref' ? refSays(s)
     : s.kind === 'tin' ? tinSays(S, s) : s.kind === 'missed' ? missedSays(S, s) : s.kind === 'funeral' ? funeralSays(s.k) : s.kind === 'pill' ? pillSays(s.n) : s.kind === 'bill' ? billSaid(S, s) : outcome(S, s);

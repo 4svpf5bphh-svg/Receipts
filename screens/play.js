@@ -2,7 +2,7 @@
 import { G, play } from '../solo/game.js';
 import { BURNOUT_NAME, STATS } from '../story/start.js';
 import { burnout, SHOWS, tourOf } from '../rules/table.js';
-import { season, wear } from './art.js';
+import { season, summer, wear } from './art.js';
 import { list } from './tunes.js';
 import { $, crown, snd } from './ui.js';
 
@@ -27,6 +27,7 @@ export function go() {
   snd.hold(!S.said && ['notice', 'request', 'funeral'].includes(S.stage));
   snd.tune(list(S));
   season(SHOWS[S.show - 1].snow ? 1 : tourOf(S.show));
+  document.body.dataset.summer = summer();
   crown(S.champ);
   wear(S.people.you.face);
   top(S);

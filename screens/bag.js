@@ -6,7 +6,7 @@ import { did, home } from './play.js';
 
 export function bagPage(S) {
   const q = S.plus.page;
-  place(q.kind === 'beltMoney' ? 'office' : 'carnight');
+  place(q.kind === 'beltMoney' ? 'office' : 'beltbag');
   const go = () => { home(); return did({ do: 'ok' }); };
   const answer = k => did({ do: 'plus', k });
   if (q.kind !== 'beltMissing') {

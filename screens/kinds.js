@@ -1,3 +1,4 @@
+import { lockerArt } from './art.js';
 // The parts of a match that only some matches have: who's in your corner, who's round the ring, and the rope.
 import { choices, routes } from '../rules/falls.js';
 import { fallLabel, routeLabel } from '../story/falls.js';
@@ -19,7 +20,7 @@ export function rulesBox(S) {
 // Before you go out. It's the first thing that you're asked, so it comes before the curtain.
 export function pick(S) {
   const m = S.match;
-  place('locker');
+  place(lockerArt(S));
   draw(head(slot(S, boutOf(S, m.id)), m.title ? 'For the belt' : KIND.tag) + `<h2>Who’s in your corner?</h2>${rulesBox(S)}<div class="list">${m.four.map((x) => row('m', cap(N(x)), mateNote(S, x), x, { pic: mug(x) })).join('')}</div>`, { m: (k) => did({ do: 'round', k }) });
 }
 export const four = (S) => (S.match.mate ? `<div class="two small dim"><div>With ${obj(S.match.mate)}</div><div>With ${obj(S.match.foe)}</div></div>` : '');

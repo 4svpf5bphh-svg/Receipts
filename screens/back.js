@@ -1,3 +1,4 @@
+import { lockerArt } from './art.js';
 import { skipped } from '../story/officeCost.js';
 import { help, seconds } from '../story/july.js';
 // Backstage. Everybody’s face, the places to go, and three things that you've time for.
@@ -28,7 +29,7 @@ const pages = { person, group, set, booker, mic, ref, board, lamb };
 stages.back = (S) => (pages[view.page] || room)(S);
 
 function room(S) {
-  place('locker');
+  place(lockerArt(S));
   const p = S.people.you, b = boutOf(S, 'you');
   const faces = npcs(S).map((x) => {
     const out = S.people[x].out > 0, f = !out && flag(S, x);
@@ -53,7 +54,7 @@ function room(S) {
 const lead = (list) => list.find((o) => o.hot && !o.off) || list.find((o) => !o.off) || list[0];
 function person(S) {
   const x = view.who, all = offers(S, x);
-  place('locker');
+  place(lockerArt(S));
   const buttons = Object.entries(all).map(([g, list]) => {
     const o = (!S.time && list.find((q) => q.k === 'set')) || lead(list), [t, why] = label(S, x, o), more = list.filter((q) => q !== o).length;
     const sub = g === 'money' ? (list.every((q) => q.off) && o.k === 'owe' ? why : o.k === 'borrow' || o.k === 'gift' ? t : why) : g === 'hang' || o.lead ? why : t;

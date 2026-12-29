@@ -84,7 +84,7 @@ function finish(S) {
 // Behind the curtain, on your own, with the noise coming through it.
 function walkOut(S) {
   place('curtain').then(() => film('curtain-opening'));
-  warm(['ring', S.card.collar ? 'collar' : 'cage']);
+  warm(['ring', 'threecount', S.card.collar ? 'collar' : 'cage']);
   const b = S.card.bouts.find(b => b.third);
   draw(head(slot(S, S.card.bouts.find(b => [b.a, b.b].includes('you'))), S.match.title ? 'For the belt' : KIND[S.match.kind] || '') + `<h2>${S.match.mate ? `You and ${obj(S.match.mate)}, against ${obj(S.match.x)} and ${obj(S.match.foe)}` : `You against ${obj(S.match.x)}${b ? ' and ' + obj(b.third) : ''}`}</h2><p class="say">${b ? pact(S, b) : entrance(S)}</p>` + (S.match.kind === 'tag' ? '' : rulesBox(S)) + btn('ring', 'Walk out'), {
     ring: () => { view.out = S.show; snd.hit('bell'); return stages.match(S); }
@@ -102,7 +102,7 @@ async function act(S, a) {
     return go();
   }
   await count(G.S, before, from, sure && !S.card.guest);
-  Object.assign(view, { from, seen: G.S.match.log.length });
+  Object.assign(view, { from, seen: G.S.match.log.length, revealed: G.S.match });
   await go();
   snd.bells();
   const c = cry(G.S), r = G.S.match.res;
@@ -114,7 +114,10 @@ stages.match = (S) => {
   if (m.phase === 'pick') return pick(S);
   if (m.phase === 'plan') return planScreen(S);
   if (m.log.length === 1 && view.out !== S.show) return walkOut(S);
-  place(m.phase === 'yard' ? 'hall-barn' : m.where ? 'hall-harbour' : S.card.cage && m.title ? (S.card.collar ? 'collar' : 'cage') : over && m.log.some((e) => e.k === 'bled') ? 'ring-blood' : 'ring');
+  const special = { jacks: 'jacks', tag: 'tagmatch', rope: 'bullrope', quit: 'iquit' };
+  const ending = over && (m.res.title && m.res.chair && m.res.shooter === 'you' ? 'chair' : m.res.winner !== 'you' ? 'lights' : null);
+  const ring = m.phase === 'yard' ? 'hall-barn' : m.where || m.phase === 'market' ? 'market' : S.card.cage && m.title
+    ? (S.card.collar ? 'collar' : 'cage') : over && m.log.some(e => e.k === 'bled') ? 'ring-blood' : special[m.kind] || 'ring';
   if (view.seen > m.log.length) view.seen = 0;
   const from = view.seen === m.log.length ? view.from || 0 : view.seen;
   const fresh = m.log.slice(from), again = view.seen === m.log.length;
@@ -140,6 +143,21 @@ stages.match = (S) => {
   draw(bars(S) + beats + (choice || (over ? end : m.phase === 'due' ? dueBox(S) : m.phase === 'answer' ? answer(S) : ['firstFall', 'secondFall', 'market', 'floor', 'corner', 'rope'].includes(m.phase) ? own(S, loud, inTen) : m.phase === 'one' || m.phase === 'two' ? moves(S) : finish(S))), {
     m: (k) => act(S, { do: 'round', k }), l: (k) => act(S, { do: 'last', k }), finishTricks: () => { view.finishTricks = !view.finishTricks; return go(); }, ok: () => { call(''); view.seen = 0; view.from = 0; return did({ do: 'ok' }); }
   });
+  if (!ending || view.revealed === m) {
+    place(ending || ring);
+    return;
+  }
+  place(ring);
+  const verdictLine = document.querySelector('#pane .later .wide');
+  const watcher = new IntersectionObserver(([entry]) => {
+    if (verdictLine.isConnected && G.S === S && entry.intersectionRatio < 0.6) return;
+    watcher.disconnect();
+    if (verdictLine.isConnected && G.S === S) {
+      view.revealed = m;
+      place(ending);
+    }
+  }, { root: document.querySelector('#pane'), threshold: 0.6 });
+  watcher.observe(verdictLine);
 };
 
 import { options as replies } from '../rules/receipts.js';

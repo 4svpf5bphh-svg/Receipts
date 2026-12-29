@@ -2,7 +2,7 @@
 import { beat } from '../story/match.js';
 import { G } from '../solo/game.js';
 import { heel, landing } from './bumps.js';
-import { $, call, draw, snd } from './ui.js';
+import { $, call, draw, place, snd, warm } from './ui.js';
 
 const TEN = /\b(One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)\.(?=\s|$)/;
 const COUNT = /\b(One|Two|Three)\.(?=\s|$)/;
@@ -15,6 +15,7 @@ const pause = (ms) => new Promise((r) => { const t = setTimeout(() => next?.(), 
 // sure: you've already said that you'll stay down, or they have, so there's nothing to wait for.
 export async function count(S, top, from, sure, log = S.match.log) {
   call('');
+  warm(['threecount']);
   draw(top + '<div class="beats still"></div>');
   const box = $('#pane .beats');
   await pause(450);
@@ -36,6 +37,7 @@ export async function count(S, top, from, sure, log = S.match.log) {
       p.append(t);
       $('#pane').scrollTop = 9999;
       if (word) last = bits[i];
+      if (word && !outside && last === 'Two') void place('threecount', true);
       // Not a sound while you wait, and it mustn't depend on what's coming.
       const wait = word && !outside && last === 'Two' && !sure;
       if (wait) snd.hush(true);

@@ -20,11 +20,14 @@ export const ready = (k) => { if (!still()) load(k); };
 
 // Nothing new starts, but whatever's on stays there until the next picture's ready.
 export const cancelFilm = () => { request = null; };
-export function stopFilm() {
+export function stopFilm(immediate = false) {
   request = null;
   for (const v of document.querySelectorAll('.film')) {
-    v.classList.add('gone');
-    setTimeout(() => v.remove(), 700);
+    if (immediate) v.remove();
+    else {
+      v.classList.add('gone');
+      setTimeout(() => v.remove(), 700);
+    }
   }
 }
 export async function film(k, loop = false) {

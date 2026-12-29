@@ -19,6 +19,7 @@ button:active{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
 #back{position:fixed;inset:-40px;background:center/cover;filter:blur(36px) brightness(.35)}
 #plate{position:fixed;top:0;bottom:0;left:50%;height:100dvh;aspect-ratio:9/16;min-width:min(100%,560px);translate:-50% 0;overflow:hidden}
 .art{position:absolute;inset:0;background:center top/cover;opacity:0;transition:opacity .7s}
+.still-cut .art{transition:none}
 .art.on{opacity:1;animation:drift 26s ease-in-out infinite alternate}
 @keyframes drift{to{transform:scale(1.05)}}
 .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .7s}.film.gone{opacity:0}
@@ -29,6 +30,7 @@ button:active{filter:brightness(1.2)}button:disabled{opacity:.45;cursor:default}
 #pane{pointer-events:auto;padding:64px 18px max(18px,env(safe-area-inset-bottom));display:grid;grid-auto-rows:max-content;gap:12px;background:linear-gradient(#07060500,#070605d9 84px,#070605f5 56%);max-height:calc(100dvh - 52px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;animation:up .35s}
 body:is([data-place="party"],[data-place="connies"]) #pane{background:linear-gradient(#07060500,#070605ed 62px,#070605f7 50%)}
 #pane.full{padding-top:40px;background:linear-gradient(#07060500,#070605c4 70px,#070605f2 52%)}
+body:is([data-place="afternoon"],[data-place="fair"],[data-place="threecount"],[data-place="funeral"],[data-place="driveday"][data-summer="true"]) #pane:not(.title){background:linear-gradient(#07060500,#070605ed 62px,#070605f7 50%)}
 #pane.title{max-height:none;height:100dvh;padding-top:max(28px,env(safe-area-inset-top));align-content:space-between;background:linear-gradient(#070605c4,#07060533 34%,#0000 46%,#070605d9 72%,#070605)}
 #pane.title h1{font-size:clamp(96px,30vw,150px);line-height:.92}
 #pane.quiet{animation:none}

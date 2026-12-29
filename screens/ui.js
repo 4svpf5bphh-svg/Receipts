@@ -7,28 +7,30 @@ import { faceArt, itemArt, placeArt } from './art.js';
 export const $ = (q) => document.querySelector(q);
 export { snd };
 const pane = $('#pane');
-const HUM = { ring: 'ring', 'ring-blood': 'ring', cage: 'ring', collar: 'ring', 'belt-up': 'ring', curtain: 'arena', drive: 'car', driveday: 'car', carnight: 'car', mirror: 'car', motel: 'motel', motelroom: 'motel', phonebox: 'motel', town: 'motel', hospital: 'motel', alley: 'arena', microphone: 'arena', balcony: 'arena', stagedoor: 'motel', truck: 'motel', corridor: 'motel', diner: 'motel', breakdown: 'motel', roadblock: 'car', 'hall-gym': 'motel', 'hall-harbour': 'motel', 'hall-ballroom': 'motel', 'hall-barn': 'motel', 'hall-armoury': 'motel', 'hall-big': 'motel' };
+const HUM = { threecount: 'ring', chair: 'ring', lights: 'ring', tagmatch: 'ring', jacks: 'ring', bullrope: 'ring', iquit: 'ring', royal: 'ring', market: 'ring', ring: 'ring', 'ring-blood': 'ring', cage: 'ring', collar: 'ring', 'belt-up': 'ring', curtain: 'arena', drive: 'car', driveday: 'car', carnight: 'car', mirror: 'car', motel: 'motel', motelroom: 'motel', phonebox: 'motel', town: 'motel', hospital: 'motel', alley: 'arena', microphone: 'arena', balcony: 'arena', stagedoor: 'motel', truck: 'motel', corridor: 'motel', diner: 'motel', breakdown: 'motel', roadblock: 'car', 'hall-gym': 'motel', 'hall-harbour': 'motel', 'hall-ballroom': 'motel', 'hall-barn': 'motel', 'hall-armoury': 'motel', 'hall-big': 'motel' };
 let shown = null, wanted = null;
 const ready = {};
 const fetchPic = (src) => (ready[src] ??= new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; }));
-export async function place(k) {
-  const { src, base, again } = placeArt(k);
+export async function place(k, keepSound = false) {
+  const { src, base, again, cut } = placeArt(k);
   if (wanted !== src) cancelFilm();
   wanted = src;
   document.body.dataset.place = base;
   if (shown === src) return;
   await fetchPic(src);
   if (wanted !== src) return;
-  stopFilm();
+  const snap = cut || shown?.endsWith('/drive-summer.jpg');
+  stopFilm(snap);
   shown = src;
+  document.body.classList.toggle('still-cut', !!snap);
   const on = $('#plate .on'), off = $('#plate .art:not(.on)');
   off.style.backgroundImage = `url(${src})`;
   off.classList.add('on');
   on?.classList.remove('on');
   $('#back').style.backgroundImage = `url(${src})`;
   document.body.dataset.s = HUM[base] || 'locker';
-  snd.amb(HUM[base] || 'locker');
-  const clip = loopFor(base, again);
+  if (!keepSound) snd.amb(HUM[base] || 'locker');
+  const clip = !cut && loopFor(base, again);
   if (clip) film(clip, true);
 }
 export const soon = (srcs) => { srcs.forEach(fetchPic); };

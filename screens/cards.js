@@ -6,7 +6,7 @@ import { did, home } from './play.js';
 
 export function cardPage(S) {
   const q = S.plus.page, id = 'you';
-  place('locker');
+  place('cards');
   const ask = k => did({ do: 'plus', k });
   if (q.answer) return draw(head('At the box') + ps(cardResult(S, q), 'say') + btn('ok', 'Go on'), { ok: () => { home(); return did({ do: 'ok' }); } });
   if (q.step === 'table') return draw(head('There’s a game going', '$' + q.stake + ' to sit in') + ps(cardTable(S, id, q), 'say') +

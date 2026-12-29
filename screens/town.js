@@ -1,3 +1,4 @@
+import { lockerArt } from './art.js';
 import { helpOn, helpWords } from '../story/car-help.js';
 import { booked, prize } from '../story/scrap.js';
 import { studioResult } from '../rules/studio.js';
@@ -5,7 +6,7 @@ import { studioAfter } from '../story/studio.js';
 import { afternoonResult } from '../rules/afternoon.js';
 import { afternoonAfter } from '../story/afternoon.js';
 import { warning, sit } from '../story/injury.js';
-import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
+import { SHOWS, T, TOUR, TOURS, tourOf, YEAR } from '../rules/table.js';
 import { onTour } from '../rules/tours.js';
 import { boutOf, rival } from '../rules/booker.js';
 import { tagLineup } from '../rules/tag.js';
@@ -54,7 +55,7 @@ stages.town = (S) => {
   view.out = 0;
   ready('curtain-opening');
   const show = SHOWS[S.show - 1], t = TOWNS[show.town], p = S.people.you;
-  place(t.art);
+  place(t.art === 'hall-big' && S.show === YEAR ? 'eve' : t.art);
   warm(['locker', 'ring']);
   const { tags } = posterNotes(S);
   const announced = visitorNotes(S);
@@ -86,7 +87,7 @@ stages.missed = (S) => {
 };
 stages.approach = (S) => {
   const a = S.asks;
-  place(a.who === 'office' ? 'office' : 'locker');
+  place(a.who === 'office' ? 'office' : lockerArt(S));
   draw(`<p class="lab">Somebody wants a word</p>` + face(a.who, `<h3>${WHO[a.who].full}</h3><p class="say">${approachText(S, a, 't')}</p>`, look(S, a.who)) + `<div class="list">${replies(S, a).map((k) => {
     const [t, sub] = approachText(S, a, 'a', k);
     return row('r', t, sub, k);

@@ -8,7 +8,7 @@ import { did, stages, view } from './play.js';
 
 stages.royal = (S) => {
   const R = S.royal;
-  place('ring');
+  place('royal');
   if (view.royal?.show !== S.show || view.royal.at > R.log.length) view.royal = { show: S.show, from: 0, at: 0 };
   const v = view.royal;
   if (v.at !== R.log.length) Object.assign(v, { from: v.at, at: R.log.length });
