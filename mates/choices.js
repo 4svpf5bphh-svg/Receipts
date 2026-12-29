@@ -15,7 +15,7 @@ export function envKey(env) {
 export function npcAskOdds(S, seat, npc, k) {
   const p = S.people[seat], x = S.people[npc];
   if (p.items?.photo === npc) return 1;
-  const base = { hang: 1, learn: 0.7, borrow: 0.55, stay: 0.65, lie: 0.3, shot: 0.45 }[k] ?? 0.5;
+  const base = { hang: 1, learn: 0.7, borrow: 0.55, work: 0.8, stay: 0.65, lie: 0.3, shot: 0.45 }[k] ?? 0.5;
   const like = (S.like[npc]?.[seat] || 0) * 0.08;
   const word = (p.word - 35) * 0.005;
   const fav = favour(S, npc, seat) ? 0.25 : 0;
@@ -28,7 +28,7 @@ export function npcAskOdds(S, seat, npc, k) {
 
 // Deterministic immediate answer during Visit 1 from tour.prevRoll.
 export function npcInstantAnswer(S, seat, act) {
-  const rng = rngOf(S.prevRoll, 'instant', S.show, seat, act.do, act.who || '', act.k || '');
+  const rng = rngOf(S.prevRoll, 'instant', S.show, seat, act.do, act.who || '', act.k || '', ...(act.k === 'work' ? [act.val] : []));
   if (act.do === 'mic') {
     const p = S.people[seat];
     const ok = chance(rng, Math.max(0.15, 0.55 + p.over * 0.004 - burnout(p.burn).mic));
@@ -37,6 +37,7 @@ export function npcInstantAnswer(S, seat, act) {
   if (act.do === 'npc') {
     if (act.k === 'hang') return { ok: true, fact: backstageFact(S, seat, act.who) };
     if (act.k === 'repay') return { ok: true };
+    if (act.k === 'lie' && !canLieDownRule(S, act.who, seat, boutOf(S, seat)).ok) return { ok: false };
     if (act.k === 'borrow') {
       const can = S.doors?.lend?.[act.who] === seat && S.people[act.who].cash >= T.borrow;
       return { ok: can && chance(rng, npcAskOdds(S, seat, act.who, 'borrow')) };
@@ -79,7 +80,7 @@ export function envelopeAsksFor(S, seat, mate) {
   return asks;
 }
 
-export function validFinishOptions(S, seat, locked = {}) {
+export function validFinishOptions(S, seat, locked = {}, replies = {}) {
   const b = boutOf(S, seat);
   if (!b) return [];
   const p = S.people[seat];
@@ -91,7 +92,7 @@ export function validFinishOptions(S, seat, locked = {}) {
   }
   const opts = ['booked'];
   const opp = rival(b, seat);
-  const envAgreed = S.envelopes.some(e => e.to === seat && e.from === opp && envKey(e).k === 'lie');
+  const envAgreed = S.envelopes.some(e => e.to === seat && e.from === opp && envKey(e).k === 'lie' && ['yes', 'fake'].includes(replies[e.id]));
   if (envAgreed && canLieDownRule(S, seat, opp, b).ok) opts.push('lie');
   return opts;
 }
@@ -106,15 +107,34 @@ export function envelopeConflicts(envA, envB) {
   return false;
 }
 
-export function replyOptions(S, seat, env, acceptedEnvs = []) {
+export function optionsForReply(env, acceptedEnvs, funds) {
   const k = env.ask;
-  const cash = S.people[seat].cash;
+  const committed = acceptedEnvs.filter(e => e.ask === 'lend').reduce((n, e) => n + e.val, 0);
+  const cash = funds - committed;
   if (k === 'lend') return cash >= (env.val || 10) ? ['yes', 'no'] : ['no'];
   if (k === 'repay') return ['yes', 'no'];
   const conflict = acceptedEnvs.some(prev => envelopeConflicts(prev, env));
   if (k === 'ride') return conflict ? ['no'] : ['yes', 'no'];
   if (k === 'favour') return conflict ? ['fake'] : ['yes', 'fake'];
   return conflict ? ['no', 'fake'] : ['yes', 'no', 'fake'];
+}
+
+export function replyOptions(S, seat, env, acceptedEnvs = []) {
+  return optionsForReply(env, acceptedEnvs, S.people[seat].cash);
+}
+
+export function finishOptions(v, replies) {
+  const answered = v.incoming.filter(e => replies[e.id] === 'yes');
+  for (const env of answered) {
+    const { k } = envKey(env);
+    if (k === 'stay') return ['booked'];
+    if (k === 'kick') return ['kick'];
+    if (k === 'lie') return ['lie'];
+  }
+  const opp = rival(v.myBout, v.seat);
+  const allowed = v.lieBlocked.ok && v.incoming.some(e => e.from === opp &&
+    envKey(e).k === 'lie' && replies[e.id] === 'fake');
+  return allowed ? [...v.finishOpts, 'lie'] : v.finishOpts;
 }
 
 export function lockedFromReplies(S, seat, replies) {
@@ -183,13 +203,14 @@ export function validateVisit1(S, seat, sheet) {
       }
     } else if (a.do === 'npc') {
       if (!S.npcs.includes(a.who)) throw new Error('Not a computer wrestler');
-      if (!['hang', 'borrow', 'repay', 'stay', 'lie', 'shot', 'learn'].includes(a.k)) throw new Error('Bad npc action');
+      if (!['hang', 'borrow', 'repay', 'stay', 'lie', 'shot', 'learn', 'work'].includes(a.k)) throw new Error('Bad npc action');
       const nk = `${a.who}:${a.k}`;
       if (usedNpc.has(nk)) throw new Error('Duplicate npc action');
       usedNpc.add(nk);
       const b = boutOf(S, seat);
       if (a.k === 'stay' && (!b || rival(b, seat) !== a.who || b.lose !== a.who)) throw new Error('Cannot ask npc to stay');
-      if (a.k === 'lie' && (!b || rival(b, seat) !== a.who || b.win !== a.who)) throw new Error('Cannot ask npc to lie');
+      if (a.k === 'lie' && !canLieDownRule(S, a.who, seat, b).ok) throw new Error('Cannot ask npc to lie');
+      if (a.k === 'work' && (rival(b, seat) !== a.who || !['easy', 'crowd', 'allout'].includes(a.val))) throw new Error('Cannot ask npc for this plan');
       if (a.k === 'shot' && (S.champ !== a.who || S.show >= 6)) throw new Error('Cannot ask npc for shot');
       if (a.k === 'repay') {
         const d = debt(S, seat, a.who);
@@ -256,7 +277,7 @@ export function validateVisit2(S, seat, sheet) {
     if (!['easy', 'crowd', 'allout'].includes(pl.work)) throw new Error('Bad work style');
     if (locked.work && pl.work !== locked.work) throw new Error('Work style must match accepted promise');
     if (!['clean', 'stiff', 'dirty'].includes(pl.rough)) throw new Error('Bad roughness');
-    if (!validFinishOptions(S, seat, locked).includes(pl.finish)) throw new Error('Invalid finish');
+    if (!validFinishOptions(S, seat, locked, replies).includes(pl.finish)) throw new Error('Invalid finish');
     if (!['hit', 'fight', 'take'].includes(pl.cross)) throw new Error('Bad cross response');
   }
   if (!['motel', 'car', 'bar'].includes(sheet.bed || 'car')) throw new Error('Bad bed choice');

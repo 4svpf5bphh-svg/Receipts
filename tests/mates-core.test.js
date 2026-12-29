@@ -51,7 +51,7 @@ function playTour(seed, n = 3, styleFn = () => 'mate', missFn = null) {
     const closed = post.closed(turn - 1).turns.at(-1);
     assert.ok(closed && closed.turn === turn, 'Turn should close when all seats are in');
     const sheets = sheetsFromClosed(closed);
-    sheetLog.push({ show: T.show, visit: T.visit, envelopes: structuredClone(T.envelopes), sheets });
+    sheetLog.push({ show: T.show, visit: T.visit, card: T.card, champ: T.champ, envelopes: structuredClone(T.envelopes), sheets });
     T = close(T, sheets, closed.roll);
     if (styleFn === auditStyle && closed.turn % 2 === 0) checkPublicShow(T);
   }
@@ -196,7 +196,20 @@ test('Check 11 & 12: Public report leaks zero secrets and last page lies match s
       if (entry.visit === 1) {
         for (const [seat, sh] of Object.entries(entry.sheets)) {
           if (sh?.stir && sh.stir.k !== 'truth') {
-            rebuilt.push({ show: entry.show, kind: 'stir', by: seat, to: sh.stir.who, about: sh.stir.about, story: sh.stir.k });
+            const { who, about, k } = sh.stir;
+            const beforeBell = sheetLog.find(t => t.show === entry.show && t.visit === 2);
+            const bout = beforeBell.card.bouts.find(r => [r.a, r.b].includes(about));
+            const withTarget = !!bout && [bout.a, bout.b].includes(who);
+            const lastBooker = entry.sheets[about]?.things?.filter(a => a.do === 'booker' && ['belt', 'finish'].includes(a.k)).at(-1);
+            const oldBout = entry.card.bouts.find(r => [r.a, r.b].includes(about));
+            const bookerTarget = lastBooker?.k === 'belt' ? entry.champ
+              : lastBooker && [oldBout?.a, oldBout?.b].find(id => id !== about);
+            const gotPaid = beforeBell.envelopes.some(e =>
+              e.to === about && ['stay', 'lie', 'kick'].includes(e.ask) && e.give.k === 'cash' &&
+              ['yes', 'fake'].includes(beforeBell.sheets[about]?.replies?.[e.id]));
+            const trueStory = k === 'kick' ? withTarget && beforeBell.sheets[about]?.plan?.finish === 'kick'
+              : k === 'booker' ? bookerTarget === who : withTarget && gotPaid;
+            if (!trueStory) rebuilt.push({ show: entry.show, kind: 'stir', by: seat, to: who, about, story: k });
           }
         }
       } else {

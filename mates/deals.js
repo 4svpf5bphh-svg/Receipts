@@ -13,8 +13,7 @@ export function applyStir(S, seat, st, rng) {
   const fact = truthful && S.facts[seat].find(f => f.about === st.about && claimOf(f));
   const claim = truthful ? claimOf(fact) : { story: st.k };
   if (!truthful) {
-    S.audit.lies.push({ show: S.show, kind: 'stir', by: seat, to: st.who, about: st.about, story: st.k });
-    S.audit.stats[seat].lies++;
+    (S.stories ??= []).push({ show: S.show, kind: 'stir', by: seat, to: st.who, about: st.about, story: st.k });
   }
   if (isHuman(S, st.who)) {
     S.notices[st.who].push({ k: 'stir', from: seat, about: st.about, ...claim });
@@ -86,6 +85,7 @@ export function resolveContested(S, beltReqs, refReqs, finishReqs, rng) {
 export function resolveEnvelopes(S, eff) {
   const replyFeed = Object.fromEntries(S.humans.map(id => [id, []]));
   const agreedWorkByBout = {}, fakeEnvs = [], rides = [];
+  S.paidToFace = [];
   for (const env of S.envelopes) {
     const r = eff[env.to].replies?.[env.id] || 'no';
     replyFeed[env.from].push({ id: env.id, to: env.to, ask: env.ask, val: env.val, answer: r === 'no' ? 'no' : 'yes' });
@@ -96,6 +96,7 @@ export function resolveEnvelopes(S, eff) {
     }
     if (env.give.k === 'cash' && env.give.n > 0) {
       change(S, env.to, 'cash', env.give.n);
+      if (['kick', 'stay', 'lie'].includes(envKey(env).k)) S.paidToFace.push(env.to);
       S.audit.stats[env.from].cash += env.give.n;
       S.audit.stats[env.to].cash += env.give.n;
     }
@@ -103,7 +104,7 @@ export function resolveEnvelopes(S, eff) {
     if (env.ask === 'favour') spend(S, env.to, env.from);
     const { k, val } = envKey(env);
     if (k === 'lend') {
-      const amt = Math.min(val || 10, S.people[env.to].cash);
+      const amt = val;
       change(S, env.to, 'cash', -amt); change(S, env.from, 'cash', amt); owe(S, env.from, env.to, amt);
     } else if (k === 'repay') {
       const d = debt(S, env.from, env.to);
@@ -120,6 +121,20 @@ export function resolveEnvelopes(S, eff) {
     if (r === 'fake') fakeEnvs.push(env);
   }
   return { replyFeed, agreedWorkByBout, fakeEnvs, rides };
+}
+
+export function auditStories(S, plans) {
+  for (const entry of S.stories || []) {
+    const { to, about, story } = entry;
+    const b = boutOf(S, about);
+    const trueStory = story === 'booker' ? S.people[about].marks.toldBooker === to
+      : story === 'paid' ? S.paidToFace?.includes(about) && rival(b, about) === to
+      : story === 'kick' && plans[about]?.finish === 'kick' && rival(b, about) === to;
+    if (trueStory) continue;
+    S.audit.lies.push(entry);
+    S.audit.stats[entry.by].lies++;
+  }
+  S.stories = [];
 }
 
 export function auditFakes(S, fakeEnvs, plansUsed, eff) {

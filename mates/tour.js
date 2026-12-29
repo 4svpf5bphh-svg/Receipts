@@ -6,11 +6,11 @@ import { LIKES, TEMPER } from '../seats/temper.js';
 import { bookCard, rankLine, repairCard } from './booker.js';
 import { fillVisit1, fillVisit2 } from './bots.js';
 import { envelopeAsksFor, envKey, npcInstantAnswer, validateSheet } from './choices.js';
-import { applyStir, auditFakes, resolveContested, resolveEnvelopes } from './deals.js';
+import { applyStir, auditFakes, auditStories, resolveContested, resolveEnvelopes } from './deals.js';
 import { DEFAULT_PLAN, npcPlan, runMatch } from './match.js';
 import { resolveNights } from './night.js';
 import { resolveCourt, resolvePayAndBills, resolveTin, settleEnd } from './side.js';
-import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, doctorThreshold, isHuman, MT, npcRoster, rngOf, SHOW_COUNT, SORTS, winterBills } from './table.js';
+import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, doctorThreshold, isHuman, MT, npcRoster, rival, rngOf, SHOW_COUNT, SORTS, winterBills } from './table.js';
 import { publicFinish } from './public.js';
 import { view } from './view.js';
 
@@ -37,16 +37,17 @@ export function begin(setup) {
   const usedFaces = new Set(players.map(p => p.face).filter(Boolean));
   const freeMates = DEFAULT_MATES.filter(m => !usedFaces.has(m.face));
   const sorts = shuffle(rng, SORTS);
+  let faceIndex = 0;
 
   const people = {};
   players.forEach((pl, i) => {
     const id = humans[i];
-    const fallback = freeMates[i] || DEFAULT_MATES[i % DEFAULT_MATES.length];
+    const fallback = pl.face ? DEFAULT_MATES.find(m => m.face === pl.face) : freeMates[faceIndex++];
     const burden = pl.burden || pick(rng, BURDEN_KEYS);
     people[id] = {
       ...start, id, seat: i + 1,
-      name: (pl.name || fallback.name).slice(0, 24),
-      face: pl.face || fallback.face,
+      name: (pl.name || fallback?.name || 'Wrestler').slice(0, 24),
+      face: pl.face || fallback?.face,
       side: pl.side || (i % 2 ? 'heel' : 'face'),
       burden, fin: pl.fin || 'The Elbow Drop',
       bot: !!pl.bot, sort: pl.sort || sorts[i % sorts.length],
@@ -116,8 +117,8 @@ function applyNpcThing(S, seat, act, source) {
   } else if (act.k === 'shot' && res.ok) {
     S.shotPromise = { by: act.who, to: seat, show: S.show };
     if (p.items?.photo === act.who) delete p.items.photo;
-  } else if ((act.k === 'stay' || act.k === 'lie') && res.ok) {
-    S.npcPromises[act.who] = act.k;
+  } else if (['stay', 'lie', 'work'].includes(act.k) && res.ok) {
+    S.npcPromises[act.who] = { from: seat, k: act.k, val: act.val };
     if (p.items?.photo === act.who) delete p.items.photo;
   } else if (act.k === 'learn' && res.ok) {
     change(S, seat, 'over', 3);
@@ -130,19 +131,14 @@ function resolveVisit1(S, sheets, roll, source) {
   for (const id of S.humans) S.notices[id] = [];
 
   const finishReqs = [], refReqs = [], beltReqs = [];
-  let envSeq = 1;
   for (const seat of S.humans) {
     let sh = sheets[seat];
     if (!sh) {
       (S.missedByShow[S.show] ??= {})[seat] = (S.missedByShow[S.show]?.[seat] || 0) + 1;
       if ((S.people[seat].missedShows || 0) >= 2) sh = fillVisit1(view(S, seat), 'honest');
-      else {
-        if (S.people[seat].terms.funeral) sh = { funeral: 'go' };
-        else continue;
-      }
-    } else {
-      S.people[seat].missedShows = 0;
-    }
+      else if (S.people[seat].terms.funeral) sh = { funeral: 'go' };
+      else continue;
+    } else S.people[seat].missedShows = 0;
     const p = S.people[seat];
     if (p.terms.funeral) {
       delete p.terms.funeral;
@@ -164,7 +160,7 @@ function resolveVisit1(S, sheets, roll, source) {
         const give = act.give || { k: 'none', n: 0 };
         if (give.k === 'cash' && give.n > 0) change(S, seat, 'cash', -give.n);
         if (act.ask === 'repay') change(S, seat, 'cash', -debt(S, seat, act.to));
-        S.envelopes.push({ id: `e${S.show}_${envSeq++}`, show: S.show, from: seat, to: act.to, ask: act.ask, val: act.val, give });
+        S.envelopes.push({ id: `e${S.show}_${seat}_${act.to}`, show: S.show, from: seat, to: act.to, ask: act.ask, val: act.val, give });
       } else if (act.do === 'npc') {
         applyNpcThing(S, seat, act, source);
       } else if (act.do === 'mic') {
@@ -173,17 +169,20 @@ function resolveVisit1(S, sheets, roll, source) {
         if (res.ok && act.k === 'call') p.marks.called = S.show;
       } else if (act.do === 'booker') {
         if (act.k === 'errand') { change(S, seat, 'office', MT.bookerErrandOffice); change(S, seat, 'body', MT.bookerErrandBody); }
-        else if (act.k === 'belt') beltReqs.push(seat);
-        else if (act.k === 'finish') finishReqs.push(seat);
+        else if (act.k === 'belt') { beltReqs.push(seat); p.marks.toldBooker = S.champ; }
+        else if (act.k === 'finish') { finishReqs.push(seat); p.marks.toldBooker = rival(boutOf(S, seat), seat); }
       } else if (act.do === 'ref') {
         refReqs.push(seat);
       }
     }
-    if (sh.stir) applyStir(S, seat, sh.stir, rng);
   }
   for (const seat of S.humans) {
     const p = S.people[seat];
     if (!sheets[seat] && !p.pilled && p.body < doctorThreshold(S, seat)) { p.out = 1; p.away ||= 'hurt'; }
+  }
+  for (const seat of S.humans) {
+    const story = sheets[seat]?.stir;
+    if (!S.people[seat].out && story) applyStir(S, seat, story, rng);
   }
   repairCard(S, rng);
   S.envelopes = S.envelopes.filter(e => {
@@ -218,15 +217,17 @@ function resolveVisit2(S, sheets, roll) {
 
   const showResults = [], plansUsed = {};
   for (const b of S.card.bouts) {
-    const agreed = { work: agreedWorkByBout[`${b.a}|${b.b}`] || agreedWorkByBout[`${b.b}|${b.a}`] || null };
+    const promise = [b.a, b.b].map(id => S.npcPromises[id]).find(p => p && [b.a, b.b].includes(p.from));
+    const agreed = { work: agreedWorkByBout[`${b.a}|${b.b}`] || (promise?.k === 'work' ? promise.val : null) };
     const plans = {};
     for (const id of [b.a, b.b]) {
-      plans[id] = isHuman(S, id) ? (eff[id].plan || DEFAULT_PLAN) : npcPlan(S, id, b, rng, agreed.work, S.npcPromises?.[id]);
+      plans[id] = isHuman(S, id) ? (eff[id].plan || DEFAULT_PLAN) : npcPlan(S, id, b, rng, agreed.work, S.npcPromises[id] === promise ? promise?.k : null);
       plansUsed[id] = plans[id];
     }
     const res = runMatch(S, b, plans, rng, agreed);
     showResults.push(res); S.results.push(res);
   }
+  auditStories(S, plansUsed);
   auditFakes(S, fakeEnvs, plansUsed, eff);
 
   const titleBout = S.card.bouts.find(b => b.title);

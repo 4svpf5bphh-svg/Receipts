@@ -161,6 +161,11 @@ export function view(S, seat) {
     finishOpts,
     lieBlocked,
     myNpcDoors,
+    npcWork: (() => {
+      const opp = rival(myBout, seat);
+      const agreement = S.npcPromises[opp];
+      return agreement?.from === seat && agreement.k === 'work' ? agreement.val : null;
+    })(),
     end: S.done ? structuredClone(S.end) : null
   };
 }

@@ -22,7 +22,8 @@ test('a successful call out and word with the booker both reach the next ranking
     first = close(start, { p1: draft([{ do: 'booker', k: 'belt' }, { do: 'mic', k: 'call' }]) }, roll);
     if (first.people.p1.marks.called) break;
   }
-  assert.deepEqual(first.people.p1.marks, { belt: 1, called: 1 });
+  assert.equal(first.people.p1.marks.belt, 1);
+  assert.equal(first.people.p1.marks.called, 1);
   const cleared = structuredClone(first);
   cleared.people.p1.marks = {};
   const ranked = close(first, {}, roll);

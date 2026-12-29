@@ -87,7 +87,7 @@ function pickChallenger(S, champ, line, rng) {
     const others = pool.filter(id => id !== S.diveLier);
     if (others.length) {
       const id = pickFrom(S, others, line, rng);
-      return { id, why: 'line', detail: line.findIndex(q => q.id === id) + 1 };
+      return { id, why: 'spotted', detail: 0 };
     }
   }
 
@@ -116,7 +116,7 @@ function chooseWinner(S, a, b, champ, line, rng) {
 
   if (S.mustDefend && S.mustDefend === champ && (a === champ || b === champ)) {
     const challenger = a === champ ? b : a;
-    return { win: challenger, lose: champ, why: 'mustDefend' };
+    return { win: challenger, lose: champ, why: S.diveChamp === champ ? 'spotted' : 'mustDefend' };
   }
 
   const aH = isHuman(S, a), bH = isHuman(S, b);
@@ -150,9 +150,14 @@ function chooseWinner(S, a, b, champ, line, rng) {
     );
     const aWins = chance(rng, pA);
     const win = aWins ? a : b, lose = aWins ? b : a;
-    const why = S.people[lose].nights > S.people[win].nights ? 'nights'
-      : champ === lose && S.run >= 2 ? 'run'
-      : 'line';
+    const sign = aWins ? 1 : -1;
+    const why = [
+      ['nights', (nb - na) * MT.nightsLean],
+      ['run', (runB - runA) * MT.runLean],
+      ['line', (scores[a] - scores[b]) * MT.lineLean],
+      ['spotted', diveMod],
+      ['leader', chaseMod]
+    ].sort(([, x], [, y]) => sign * (y - x))[0][0];
     return { win, lose, why };
   }
 

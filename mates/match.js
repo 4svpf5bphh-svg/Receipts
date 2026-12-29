@@ -7,7 +7,7 @@ import { burnout, COUNT, DIRT, HALL, SHOWS, T } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
 import { canLieDownRule, COACH, hasPerk, isHuman, MT, seatPower } from './table.js';
 
-const PARTS = ['knees', 'back', 'ribs', 'shoulder'];
+const PARTS = ['knees', 'back', 'neck'];
 
 export const DEFAULT_PLAN = { work: 'crowd', rough: 'clean', finish: 'booked', cross: 'take' };
 

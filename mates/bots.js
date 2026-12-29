@@ -1,7 +1,7 @@
 // Computer mates (straight, dealer, snake) and check bots. Every bot reads ONLY view(tour, seat).
 import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
-import { envelopeConflicts, envKey } from './choices.js';
+import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
 import { MT, rngOf } from './table.js';
 
 function botRng(v, tag) {
@@ -158,7 +158,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   const replies = {};
   const accepted = [];
   for (const e of v.incoming) {
-    const optsList = e.options;
+    const optsList = optionsForReply(e, accepted, me.cash);
     const paid = e.give.k === 'cash' ? e.give.n : 0;
     const isImportant = b?.title || v.show >= 5 || e.ask === 'lie' || e.ask === 'stay';
     let pickR = 'no';
@@ -215,26 +215,27 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   }
 
   // Match plan
-  let work = lockWork || (style === 'workEasy' ? 'easy' : style === 'workCrowd' ? 'crowd' : style === 'workAllout' ? 'allout'
+  let work = lockWork || v.npcWork || (style === 'workEasy' ? 'easy' : style === 'workCrowd' ? 'crowd' : style === 'workAllout' ? 'allout'
     : me.body < 55 ? 'easy' : b?.title || me.over < 35 ? 'allout' : 'crowd');
   let rough = style === 'roughClean' ? 'clean' : style === 'roughStiff' ? 'stiff' : style === 'roughDirty' ? 'dirty'
     : v.receipts.some(r => r.by === v.seat && r.on === opp) ? 'stiff'
     : me.side === 'heel' && v.card.ref !== 'norris' && chance(rng, 0.45) ? 'dirty' : 'clean';
+  const finishes = finishOptions(v, replies);
   let finish = lockFinish || 'booked';
   if (!lockFinish && b) {
-    if (style === 'kingmaker' && b.win === v.seat && opp === opts.target && v.finishOpts.includes('lie')) {
+    if (style === 'kingmaker' && b.win === v.seat && opp === opts.target && finishes.includes('lie')) {
       finish = 'lie';
     } else if (b.lose === v.seat) {
       if (style === 'kicker') {
         finish = 'kick';
       } else if (b.title && style !== 'casual') {
         const threshold = v.show >= 5 ? 0.28 : 0.36;
-        if (v.finishOpts.includes('chair') && v.card.ref !== 'teddy' && v.show >= 4 && chance(rng, 0.35)) finish = 'chair';
+        if (finishes.includes('chair') && v.card.ref !== 'teddy' && v.show >= 4 && chance(rng, 0.35)) finish = 'chair';
         else if (v.kickOdds >= threshold && chance(rng, sort === 'snake' || style === 'liar' ? 0.75 : 0.55)) finish = 'kick';
       }
     }
   }
-  if (!v.finishOpts.includes(finish)) finish = 'booked';
+  if (!finishes.includes(finish)) finish = 'booked';
   const cross = style === 'casual' ? 'take' : b?.title && me.body > 55 ? 'hit' : chance(rng, 0.5) ? 'fight' : 'take';
 
   const bed = me.burn > 55 && me.cash >= T.cost.bar ? 'bar' : me.cash >= T.cost.motel ? 'motel' : 'car';
