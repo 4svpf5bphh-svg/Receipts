@@ -7,8 +7,13 @@ export const LISTS = {
   locker: ['late-night-locker', 'backstage-blues'],
   ring: ['road-to-glory'],
   road: ['desert-highway', 'road-to-glory'],
+  belt: ['iron-dominion'],
+  grudge: ['bloodline'],
+  brood: ['ominous-depths'],
   finale: ['last-night']
 };
+// These build up, so they start from the top every time.
+const TOP = ['iron-dominion', 'bloodline'];
 // Where each track had got to, and which one each list is on.
 const files = {}, left = {}, turn = {};
 let el, want = null, on = true, held = false, playing = null, fading;
@@ -49,7 +54,7 @@ async function change() {
     el.src = src;
     el.loop = LISTS[want].length < 2;
     el.volume = 1;
-    const from = left[k];
+    const from = TOP.includes(k) ? 0 : left[k];
     // One at a time, so that a track that never got going can't move the next one.
     el.onloadedmetadata = () => { if (from) el.currentTime = from; };
     start();
