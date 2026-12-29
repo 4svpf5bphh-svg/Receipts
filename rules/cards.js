@@ -52,7 +52,7 @@ export function prepareCards(S, id) {
 
 export function cardOffer(S, id) {
   const q = game(S, id)?.hand, b = boutOf(S, id);
-  return plusOn('cards') && q?.show === S.show && !q.played && S.time > 0 && S.people[id].cash >= q.stake &&
+  return plusOn('cards') && q?.show === S.show && !q.played && S.people[id].cash >= q.stake &&
     !q.players.some(x => [b?.a, b?.b, b?.third].includes(x)) ? q : null;
 }
 export function cardKnow(S, id, x) {
@@ -157,7 +157,6 @@ export function cardsAct(S, id, a, close) {
     if (a.k !== 'sit' || !cardOffer(S, id)) throw new Error('You can’t sit in');
     const g = game(S, id);
     q.step = 'hand';
-    S.time--;
     change(S, id, 'cash', -q.stake);
     g.hand.played = true;
     g.read[q.key] = q.version + 1;

@@ -4,10 +4,10 @@
 
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
-- **Finished** — `spec/18-last-finish.md` §1 (all five faults: removed fake-unique dates/tails and wrote full pools of card habits/outcomes, bag holdout/ask/recovery/envelope/desk lines and studio lines; `tools/last-lines.js` now normalises names, pronouns, dates and amounts sentence by sentence, failing on `2db70d7` and passing 22,811 sentences across 300 years; missing-belt art uses `locker`/`dressing`/`stable` while missing or going on without it and `office` for the booker’s old belt; `$0` envelope recovery says nothing was left; settlement amounts and remaining debt show in the envelope summary; Ox/booker seizure wording names the booker). 328 tests and `tools/ui.js 1` passed.
+- **Finished** — `spec/18-last-finish.md` §§1–2. All five §1 faults fixed (`tools/last-lines.js` updated and passing 22,811 normalized sentences across 300 years). Cards now cost only the stake and stay available with no backstage time left (`rules/cards.js`, `screens/cards.js`, `tests/cards.test.js`, `spec/1-rules.md`). 328 tests and `tools/ui.js 1` passed.
 - **Half done** — None.
-- **Not started** — `spec/18-last-finish.md` §2 (cards cost stake only, not backstage time) and §3 (1,200-year final balance run, expanded page screenshots and visual review, checks 1–11 including `2db70d7` card save reload, final report).
-- **Next** — Do `spec/18-last-finish.md` §2: make sitting in at cards cost the stake alone, update button/tests/`spec/1-rules.md`, verify `sharp` and `gambler`, commit and push.
+- **Not started** — `spec/18-last-finish.md` §3 (1,200-year final balance run, expanded page screenshots and visual review, checks 1–11 including `2db70d7` card save reload, final report).
+- **Next** — Run `node tools/last-years.js 43e27e12 1200`, expand `tools/last-screens.js` and visually inspect every page at both phone sizes, run `node tools/check.js 43e27e12ede7b39fc03611c35e5e811d367c0bd5` and remaining checks 1–11, then write the <40-line report at the top of `HANDOVER.md`.
 
 - **Rerun** — `node tools/check.js 43e27e12ede7b39fc03611c35e5e811d367c0bd5`, `node tools/last-years.js 43e27e12 1200`, `node tools/last-hold.js`, `node tools/last-lines.js 200` and `node tools/last-screens.js /tmp/receipts-last`. The line audit saw 7,031 unique story lines in 200 years.
 

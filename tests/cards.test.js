@@ -21,7 +21,7 @@ function atTable() {
 }
 const pick = (S, k) => act(S, { do: 'plus', k });
 
-test('card night reloads and walking past costs neither money nor time', () => {
+test('card night reloads, walking past is free, and sitting in costs only the stake even with no time left', () => {
   const S = atTable(), q = S.plus.page, rng = S.rng, before = [S.people.you.cash, S.time];
   const old = mend(JSON.parse(JSON.stringify(S)));
   assert.deepEqual(old.plus.page, q);
@@ -29,9 +29,14 @@ test('card night reloads and walking past costs neither money nor time', () => {
   assert.deepEqual([S.people.you.cash, S.time], before);
   assert.equal(S.stage, 'back');
   assert.equal(S.rng, rng);
+  S.time = 0;
   assert.ok(cardOffer(S, 'you'));
+  act(S, { do: 'cards' });
+  pick(S, 'sit');
+  assert.deepEqual([S.people.you.cash, S.time], [before[0] - q.stake, 0]);
+  assert.ok(!cardOffer(S, 'you'));
   pick(old, 'sit');
-  assert.deepEqual([old.people.you.cash, old.time], [before[0] - q.stake, before[1] - 1]);
+  assert.deepEqual([old.people.you.cash, old.time], [before[0] - q.stake, before[1]]);
   assert.ok(!cardOffer(old, 'you'));
 });
 
