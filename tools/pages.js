@@ -1,7 +1,7 @@
 // Inspect the actual DOM. Use "wild [folder]" to capture both phone sizes.
-import { createRequire } from 'node:module';
-import { existsSync, mkdirSync } from 'node:fs';
-import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { launch, offline, ORIGIN } from './offline-browser.js';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { before } from '../story/officeCost.js';
@@ -13,7 +13,6 @@ import { helpOn, homeWords } from '../story/car-help.js';
 import { openNight } from '../rules/night.js';
 import { oweFavour } from '../rules/state.js';
 import { wildScreens } from './wild-screens.js';
-const { chromium } = createRequire(import.meta.url)('playwright');
 const [width = 390, height = 844, dir = '', subset = ''] = process.argv.slice(2);
 if (width === 'wild') {
   const folder = process.argv[3] || '.check-wild-pages';
@@ -105,17 +104,15 @@ for (let seed=25; seed<=300 && !states.has('partingFallow'); seed++) {
 }
 for (const k of ['fight','chair','partingoffice','partingFallow']) assert.ok(states.has(k),k);
 if (dir) mkdirSync(dir, { recursive: true });
-const port = 9000 + process.pid % 900;
-const server = spawn('node',['tools/serve.js'],{env:{...process.env,PORT:port}});
-await new Promise(r=>server.stdout.once('data',r));
 let browser;
 try {
-  browser = await chromium.launch(existsSync('/usr/bin/chromium') && !existsSync(chromium.executablePath()) ? {executablePath:'/usr/bin/chromium'} : {});
+  browser = await launch();
   const page = await browser.newPage({viewport:{width:+width,height:+height},reducedMotion:'reduce'});
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   if (wild) page.on('response', r => { if (r.status() >= 400) errors.push(`Missing ${r.url()}`); });
-  await page.goto('http://localhost:'+port+'/');
+  await offline(page.context());
+  await page.goto(ORIGIN);
   await page.evaluate(() => document.fonts.ready);
   const selected = subset ? [...changed].filter(([key]) => subset.split(',').some(prefix => key.startsWith(prefix))) : [...states, ...changed];
   assert.ok(selected.length, 'No pages selected');
@@ -143,6 +140,7 @@ try {
         const { title } = await import('/screens/start.js');
         title();
         document.querySelector('#pane [data-a=in]')?.click();
+        document.querySelector('#pane [data-a=single]')?.click();
         await new Promise(r => setTimeout(r, 0));
         document.querySelector('#pane [data-a=how]').click();
         await new Promise(r => setTimeout(r, 0));
@@ -236,4 +234,4 @@ try {
   }
   console.log(selected.length, 'pages', wild ? `at ${width}×${height}` : selected.map(([key]) => key).filter(k=>!k.startsWith('town')).join(' '));
   assert.deepEqual(errors,[]);
-} finally { await browser?.close(); server.kill(); }
+} finally { await browser?.close(); }

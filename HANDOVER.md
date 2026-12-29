@@ -4,16 +4,16 @@
 
 BASE: `2f39572825eea5f186abc0b654a5cf014eb5120f`
 
-- **Finished** — Merged the review into `codex/six` at `51a09c0`. The four solo lines from §4.1 and the original tour rules from §§4.2–4.3 are in place. Review §§1–2 have regression tests for secrecy, booking, agreements, cars, doctor and missed shows, strapping, the coach, court, gossip and the tin. Review §3 has tests for allowed finishes, story truth, distinct names and faces, injuries, computer work agreements, loans and booking reasons.
+- **Finished** — Merged the review into `codex/six` at `51a09c0`. The four solo lines from §4.1 and the original tour rules from §§4.2–4.3 are in place. The local save and screens in §4.4 are in place. Review §§1–2 have regression tests for secrecy, booking, agreements, cars, doctor and missed shows, strapping, the coach, court, gossip and the tin. Review §3 has tests for allowed finishes, story truth, distinct names and faces, injuries, computer work agreements, loans and booking reasons.
 - **Half done** — Review §4 rules and test are in place. Check 8 remains above target. Checks 4–7 and the new targets for stars, debts, show 2 bookings and tin purchases passed the 2,000-tour run.
-- **Not started** — Save, screens, words and final verification.
-- **Next** — Build §§4.4–4.5 of `spec/21-six-shows-build.md`.
+- **Not started** — Section 4.5 final checks, repeated lines, browser captures and tap counts.
+- **Next** — Run §4.5 of `spec/21-six-shows-build.md`, including the BASE check, browser reloads and visual review.
 - **Check 6** — Seat wins, 2 people 50.9/49.1%, 3 people 32.5/32.6/34.9%, 4 people 26.1/23.3/24.3/26.4%. At least two title matches 95.5%, zero waits over the cap, computer champion on 19.3% of nights, zero tours with only computer holders, two different people held it in 97.8%, show 3 leader won 48.8%.
 - **Check 7** — Casual 20.2%, idle 4.0%, honest against two liars 28.8%, liar against two honest 36.3%, always kick 28.6%, fixed work and roughness styles 28.5–32.0%.
 - **Check 8** — Target of the kingmaker 55.2% versus the same competitor with an idle third seat 46.3%, an 8.9-point gain against a five-point limit. Lowering the role of the line and strengthening the booking preference for the person behind cut the small-trial gain, but did not reach five points. Capping favourable bookings more tightly made idle wins exceed 8% in small trials. An 18-point booked-winner edge still gave 55.4% against 47.1% across 2,000 paired tours. Nonlinear line weights also missed in small trials. Kept the version that passed every other balance check.
 - **Review numbers** — 2.85 mean stars, 15.2% of matches reached four, 99.6% of those with both going all out or keeping an agreement. Warnings 29.1%, home losses 4.2%. A person was booked over the computer champion on 65.1% of show 2 cards. People bought 72.1% of lots.
 - **Starting numbers** — 2–2½ stars in about 80% of matches and none at four. Several debt reasons had almost no warnings and no losses. Show 2 bookings favoured a person 49% of the time. The referee bonus rose from two to eight and only Teddy takes the payment. The old kingmaker comparison against equal shares has been replaced.
-- **Reproduce** — `node tools/mates.js`. The Chromium solo smoke check passed with requests fulfilled from local files. No tour tap counts or phone layout checks yet.
+- **Reproduce** — `node tools/mates.js`. The Chromium solo smoke check passed with requests fulfilled from local files. A Chromium smoke tour reached the last page. The reload, tap count and phone-size checks are pending.
 
 ## Last four things, report for `codex/last`
 

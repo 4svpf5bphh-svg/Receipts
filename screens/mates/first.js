@@ -1,0 +1,174 @@
+import { MT, T } from '../../mates/table.js';
+import { claimOf } from '../../mates/facts.js';
+import { FUNERAL, funeralSays } from '../../story/debts.js';
+import { ASK, NPC, LOT, name, askText, claim, VISIT, WORK } from '../../story/mates/words.js';
+import { $, backButton, control, goButton, labels, p, page, portrait } from './ui.js';
+
+const GROUPS = { hang: 'Hang Out', business: 'Talk Business', money: 'Money & Favours' };
+const ASK_MENU = { work: WORK, vote: { guilty: 'Guilty', not: 'Not guilty' }, lend: { 10: '$10', 20: '$20', 30: '$30' } };
+const factsFor = (v, who) => v.facts.find(f => f.about === who && claimOf(f));
+
+function fees(v, d) {
+  const owed = id => v.money.find(m => m.from === v.seat && m.to === id)?.n || 0;
+  return (d.doctor === 'pill' ? T.pill.cost : 0) + (d.strap ? MT.strapPrice : 0) + (d.bid || 0) +
+    d.things.reduce((n, a) => n + (a.give?.k === 'cash' ? a.give.n : 0) + (a.ask === 'repay' || a.k === 'repay' ? owed(a.to || a.who) : 0) +
+      (a.do === 'ref' ? MT.refCost : 0), 0);
+}
+
+export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, leave }) {
+  const { me } = v;
+  const pressed = (kind, key) => d.things.some(a => a.do === kind && (!key || key === a.k));
+  const left = T.things - d.things.length;
+  const money = me.cash - fees(v, d);
+  const offerFunds = money - (s.ask === 'repay' ? v.money.find(m => m.from === v.seat && m.to === s.who)?.n || 0 : 0);
+  const sleeping = me.out || d.doctor === 'out' || d.funeral === 'go';
+  const back = () => move('first');
+  const action = (a, immediate) => {
+    const response = immediate ? answer(a) : null;
+    write({ ...d, things: [...d.things, a] }, response ? 'answer' : 'first', response ? { action: a, response } : {});
+  };
+  const offers = id => v.envelopeChoices[id].filter(o => o.g === s.group);
+  const open = (stage, attrs = {}) => move(stage, { group: s.group, who: s.who, ...attrs });
+  const opp = v.myBout && (v.myBout.a === v.seat ? v.myBout.b : v.myBout.a);
+  const button = (key, label, sub, value, off) => control(key, label, sub, value, off);
+  const listOf = (ids, key, describe = () => '') => {
+    const offset = s.offset || 0;
+    return ids.slice(offset, offset + 3).map(id => button(key, name(v, id), describe(id), id)).join('') +
+      (ids.length > 3 ? button('more', 'More names', '', (offset + 3) % ids.length) : '');
+  };
+  const more = value => move(s.page, { ...s, offset: Number(value) });
+  const whoButtons = (ids, key, describe) => listOf(ids, key, describe);
+  const npcOptions = id => {
+    const exists = k => d.things.some(a => a.do === 'npc' && a.who === id && a.k === k);
+    const isLead = me.nights > 0 && v.humans.every(h => v.roster[h].nights <= me.nights);
+    const lies = id === opp && v.myBout.win === id && !(v.show >= 4 && v.myBout.title && isLead);
+    const owed = v.money.some(m => m.from === v.seat && m.to === id && m.n <= money);
+    const keys = s.group === 'hang' ? ['hang', ...(id === opp ? ['work'] : [])]
+      : s.group === 'business' ? [
+        ...(id === opp && v.myBout.lose === id ? ['stay'] : []), ...(lies ? ['lie'] : []),
+        ...(id === v.champ && v.show < 6 ? ['shot'] : []), 'learn'
+      ] : ['borrow', ...(owed ? ['repay'] : [])];
+    return keys.filter(key => !exists(key));
+  };
+
+  if (s.page === 'first') {
+    if (me.terms.funeral && !d.funeral) {
+      return page('funeral', FUNERAL.h, p(FUNERAL.t) + ['go', 'stay'].map(x => button('funeral', ...FUNERAL[x], x)).join(''), {
+        funeral: funeral => write({ ...d, funeral }, 'funeral-answer')
+      }, 'phonebox');
+    }
+    if (me.needsDoctor && !d.doctor && !sleeping) {
+      return page('doctor', 'The doctor has a word', button('doctor', 'Take something for it', '', 'pill', money < T.pill.cost) +
+        button('doctor', 'Sit out tonight', '', 'out'), { doctor: doctor => write({ ...d, doctor }) }, 'hospital');
+    }
+    const strap = Object.values(me.hurt).some(Boolean)
+      ? button('strap', d.strap ? 'Strapping bought' : 'Strapping', '$12 · Work on the hurt part tonight', '', d.strap || money < MT.strapPrice) : '';
+    const add = sleeping ? '' : Object.entries(GROUPS).map(([key, label]) => button('group', label, '', key, !left)).join('') +
+      button('stir', 'Stir It Up', '', '', !!d.stir) +
+      '<h3>Before the doors</h3>' +
+      button('booker', 'The booker', '', '', !left) +
+      button('mic', 'The microphone', '', '', !left || pressed('mic')) +
+      (v.canBuyRef ? button('ref', 'The referee', '$15 · 8 points in a real fight', '', !left || money < MT.refCost || pressed('ref')) : '') +
+      (v.tin ? button('tin', 'Mrs Lamb’s tin', d.bid ? `Bid · $${d.bid}` : LOT[v.tin.item]) : '') + strap;
+    return page('first', 'Before the doors', p(VISIT[0][v.show - 1]) +
+      `<div class="dim">${left} of 3 things left · $${money}</div>` + add +
+      goButton('That’s me', 'seal') + backButton('Multiplayer', 'leave'), {
+      group: group => move('people', { group }), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
+      stir: () => move('stir-target'), tin: () => move('tin'), strap: () => write({ ...d, strap: true }),
+      seal: () => seal(d), leave
+    });
+  }
+  if (s.page === 'funeral-answer') {
+    return page(s.page, 'The call', funeralSays(d.funeral).map(p).join('') + goButton(), { next: back }, 'phonebox');
+  }
+  if (s.page === 'people') {
+    const mates = v.humans.filter(id => id !== v.seat && !d.things.some(a => a.to === id) && offers(id).length);
+    const npcs = v.npcs.filter(id => npcOptions(id).length);
+    const ids = [...mates, ...npcs];
+    return page(s.page, GROUPS[s.group], whoButtons(ids, 'who') + backButton(), {
+      who: who => open(v.roster[who].human ? 'ask' : 'npc', { who, offset: 0 }), more, back
+    });
+  }
+  if (s.page === 'npc') {
+    return page(s.page, name(v, s.who), portrait(v, s.who) + npcOptions(s.who).map(k => button('act', NPC[k], '', k)).join('') + backButton(), {
+      act: k => k === 'work' ? open('npc-work') : action({ do: 'npc', who: s.who, k }, true),
+      back: () => open('people', { offset: 0 })
+    });
+  }
+  if (s.page === 'npc-work') {
+    return page(s.page, 'How will you work it?', Object.entries(WORK).map(([val, label]) => button('work', label, '', val)).join('') + backButton(), {
+      work: val => action({ do: 'npc', who: s.who, k: 'work', val }, true), back: () => open('npc')
+    });
+  }
+  if (s.page === 'answer') {
+    const { action: a, response: r } = s;
+    const who = a.who && name(v, a.who);
+    const line = a.k === 'hang' ? (r.fact ? `${who} says ${claim(v, r.fact)}.` : `${who} has heard nothing you can use.`)
+      : a.do === 'mic' ? (r.ok ? 'The hall heard you.' : 'The hall kept talking.')
+      : `${who} says ${r.ok ? 'yes' : 'no'}.`;
+    return page(s.page, 'The answer', p(line) + goButton(), { next: back });
+  }
+  if (s.page === 'ask') {
+    const all = offers(s.who);
+    return page(s.page, name(v, s.who), portrait(v, s.who) + (all.some(o => o.blocked) ? p('They can’t give the belt to somebody already in front.') : '') +
+      all.filter(o => !o.blocked).map(o => button('ask', ASK[o.ask], '', o.ask)).join('') + backButton(), {
+      ask: ask => all.find(o => o.ask === ask).vals ? open('value', { ask }) : open('give', { ask, val: null }),
+      back: () => open('people', { offset: 0 })
+    });
+  }
+  if (s.page === 'value') {
+    const vals = offers(s.who).find(o => o.ask === s.ask).vals;
+    const i = s.offset || 0;
+    return page(s.page, ASK[s.ask], vals.slice(i, i + 3).map((val, k) =>
+      button('val', ASK_MENU[s.ask]?.[val] || askText(s.ask, val), '', i + k)).join('') +
+      (vals.length > 3 ? button('more', 'More', '', (i + 3) % vals.length) : '') + backButton(), {
+      val: index => open('give', { ask: s.ask, val: vals[Number(index)] }), more, back: () => open('ask')
+    });
+  }
+  if (s.page === 'give' || s.page === 'cash-offer') {
+    const send = give => action({ do: 'env', to: s.who, ask: s.ask, val: s.val, give });
+    const keys = s.page === 'give' ? [
+      ...(s.ask !== 'lie' ? [['offer', 'Nothing', '', 'none']] : []),
+      ['offer', 'A favour', '', 'favour'],
+      ['cash', 'Money', '', '', offerFunds < 10]
+    ] : [10, 20, 30].map(n => ['send', `$${n}`, '', n, offerFunds < n]);
+    return page(s.page, `${name(v, s.who)} · ${askText(s.ask, s.val)}`, keys.map(args => button(...args)).join('') + backButton(),
+      { offer: k => send({ k }), cash: () => open('cash-offer', { ask: s.ask, val: s.val }), send: n => send({ k: 'cash', n: Number(n) }),
+        back: () => open(s.page === 'cash-offer' ? 'give' : 'ask', { ask: s.ask, val: s.val }) });
+  }
+  if (s.page === 'booker' || s.page === 'mic' || s.page === 'ref') {
+    const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand']]
+      : s.page === 'mic' ? [['call', 'Call out the champion'], ['sell', 'Talk up the match']]
+      : [['pay', 'Offer $15']];
+    const doable = dials.filter(([k]) => !pressed(s.page, k) && (k !== 'finish' || v.myBout?.lose === v.seat));
+    return page(s.page, { booker: 'The booker', mic: 'The microphone', ref: 'The referee' }[s.page], doable.map(([k, label]) =>
+      button('choose', label, k === 'belt' || k === 'finish' || s.page === 'ref' ? 'He’ll tell you before the bell.' : '', k)).join('') +
+      backButton(), { choose: k => action(s.page === 'ref' ? { do: 'ref' } : { do: s.page, k }, s.page === 'mic'), back },
+    s.page === 'mic' ? 'microphone' : 'office');
+  }
+  if (s.page === 'tin') {
+    return page(s.page, LOT[v.tin.item], p('The bids come out after the matches.') +
+      `<label>Your bid <input id="six-bid" type="number" inputmode="numeric" min="0" max="${money + (d.bid || 0)}" value="${d.bid || 0}"></label>` +
+      goButton('Seal the bid') + backButton(), { next: () => {
+      const bid = Number($('#six-bid').value);
+      if ($('#six-bid').reportValidity() && Number.isInteger(bid)) write({ ...d, bid }, 'first');
+    }, back }, 'lambs-table');
+  }
+  const people = [...v.humans, ...v.npcs].filter(id => id !== v.seat);
+  if (s.page === 'stir-target') {
+    return page(s.page, 'Who will hear it?', listOf(people, 'target') + backButton(), {
+      target: who => move('stir-about', { who }), more, back
+    });
+  }
+  if (s.page === 'stir-about') {
+    return page(s.page, 'Who is it about?', listOf(people.filter(id => id !== s.who), 'about') + backButton(), {
+      about: about => move('stir-story', { who: s.who, about }), more, back: () => move('stir-target')
+    });
+  }
+  const fact = factsFor(v, s.about);
+  const stories = ['kick', 'booker', 'paid', ...(fact ? ['truth'] : [])];
+  return page('stir-story', `Tell ${name(v, s.who)}`, stories.map(k => button('tell',
+    claim(v, k === 'truth' ? { ...fact, ...claimOf(fact) } : { story: k, about: s.about }, s.who), '', k)).join('') + backButton(), {
+    tell: k => write({ ...d, stir: { k, who: s.who, about: s.about } }, 'first'), back: () => open('stir-about')
+  });
+}

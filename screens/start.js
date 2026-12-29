@@ -1,3 +1,4 @@
+import { multiplayer, resumeMultiplayer, tourPosition } from './mates/main.js';
 import { past, showYears } from './years.js';
 // The title, and the four things that you choose before the year starts.
 import { load, newSeed, start } from '../solo/game.js';
@@ -17,6 +18,32 @@ import { go, home, top } from './play.js';
 
 let c = {}, touched = false;
 const team = (side) => and(NPCS.filter((x) => TEMPER[x].side === side).map(N));
+addEventListener('popstate', () => {
+  if (history.state?.receipts === 'solo') title();
+  else if (history.state?.receipts === 'mates') multiplayer(door);
+  else door();
+});
+export function door() {
+  history.replaceState({ receipts: 'door' }, '');
+  home();
+  top(null);
+  call('');
+  place('phonebox');
+  snd.tune('title');
+  draw(btn('single', 'Single player', soloPosition(load())) +
+    btn('multi', 'Multiplayer', tourPosition(), 'alt'), {
+    single: () => { history.pushState({ receipts: 'solo' }, ''); title(); },
+    multi: () => { history.pushState({ receipts: 'mates' }, ''); multiplayer(door); }
+  }, 'title');
+}
+function soloPosition(S) {
+  if (!S) return 'You haven’t started a year';
+  if (S.year) return 'The end of the year';
+  if (S.stage === 'end') return `The ${TOURS[tourOf(S.show) - 1]} tour’s over`;
+  if (['home', 'aim'].includes(S.stage)) return 'Between tours';
+  return `${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}, ${TOWNS[SHOWS[S.show - 1].town].n}`;
+}
+
 export async function title() {
   home();
   top(null);
@@ -26,8 +53,9 @@ export async function title() {
   snd.hold(false);
   snd.tune('title');
   // A phone keeps quiet until it's been touched, so this is the tap that lets the music in.
-  if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; title(); } }, 'title');
-  const at = S && (S.year ? 'The end of the year' : S.stage === 'end' ? `The ${TOURS[tourOf(S.show) - 1]} tour’s over` : ['home', 'aim'].includes(S.stage) ? 'Between tours' : `${cap(TOURS[tourOf(S.show) - 1])}, show ${onTour(S)} of ${TOUR}, ${TOWNS[SHOWS[S.show - 1].town].n}`);
+  if (!touched && history.state?.receipts === 'mates' && resumeMultiplayer(door)) { touched = true; return; }
+  if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; door(); } }, 'title');
+  const at = soloPosition(S);
   draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}${past()}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div></div>`, {
     past: () => showYears(title), on: () => (!S.year && S.people.you.face === undefined ? change('late', [['Title page'], title], go) : go()), new: begin, how, sound: () => { snd.toggle(); title(); }
   }, 'title');

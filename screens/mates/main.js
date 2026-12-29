@@ -1,0 +1,129 @@
+import { freshRoll, localTour } from '../../mates/save.js';
+import { winterBills } from '../../mates/table.js';
+import { plan } from '../../story/debts.js';
+import { BURDENS, HOW, REF, REASON, TOWNS, name } from '../../story/mates/words.js';
+import { season } from '../art.js';
+import { pick } from '../faces.js';
+import { snd } from '../ui.js';
+import { $, backButton, call, control, goButton, labels, p, page, portrait } from './ui.js';
+import { firstVisit } from './first.js';
+import { secondVisit } from './second.js';
+import { playback, ending } from './replay.js';
+
+const game = localTour();
+let root = () => {};
+export function tourPosition() {
+  const v = game.current?.view;
+  if (!v) return 'Six shows, one belt';
+  if (v.done) return 'The six shows are over';
+  return `Show ${v.show} of 6 · ${TOWNS[v.card.town].n}`;
+}
+const startSetup = () => setup({ step: 'number', count: 3, seed: freshRoll() });
+function clear() {
+  $('#top').textContent = '';
+  call('');
+  season(1);
+  snd.hush(false);
+  snd.hold(false);
+}
+export function multiplayer(back, dialog = 'lobby') {
+  root = back;
+  game.activate(false);
+  clear();
+  snd.tune('title');
+  history.replaceState({ receipts: 'mates', dialog }, '');
+  const v = game.current?.view;
+  if (dialog === 'how') return page('how', 'How it works', HOW.map(p).join('') + backButton(), { back: () => multiplayer(root) });
+  if (dialog === 'replace') {
+    return page('replace', 'Start another six shows?', p('The six shows you’re playing will be ended.') +
+      control('new', 'Start again') + backButton(), { new: startSetup, back: () => multiplayer(root) });
+  }
+  page('lobby', 'Multiplayer', p('For now, the computer plays your mates.') +
+    (v ? control('continue', v.done ? 'Read the last page' : 'Carry on', tourPosition()) : '') +
+    control('new', 'Start six shows') + control('how', 'How it works') + backButton(), {
+    continue: () => { game.activate(true); run(); },
+    new: () => {
+      if (!v || v.done) return startSetup();
+      return multiplayer(root, 'replace');
+    },
+    how: () => multiplayer(root, 'how'),
+    back: root
+  }, 'phonebox');
+}
+export function resumeMultiplayer(back) {
+  root = back;
+  if (history.state?.setup) { setup(history.state.setup); return true; }
+  if (!game.active) { multiplayer(back, history.state?.dialog); return true; }
+  run();
+  return true;
+}
+function setup(d) {
+  history.replaceState({ receipts: 'mates', setup: d }, '');
+  clear();
+  const choose = (step, changes = {}) => setup({ ...d, ...changes, step });
+  const toLobby = () => multiplayer(root);
+  if (d.step === 'number') {
+    page('number', 'How many of you?', [3, 2, 4].map(n => control('n', `${n} wrestlers`, n === 3 ? 'The usual table' : '', n)).join('') +
+      backButton(), { n: n => choose('side', { count: Number(n) }), back: toLobby }, 'locker');
+  } else if (d.step === 'side') {
+    page('side', 'Who comes through the curtain?', control('side', 'A babyface', 'They cheer you.', 'face') +
+      control('side', 'A heel', 'They boo you.', 'heel') + backButton(), {
+      side: side => choose('burden', { side }), back: () => choose('number')
+    }, 'curtain');
+  } else if (d.step === 'burden') {
+    page('burden', 'Why do you need the money?', Object.entries(BURDENS).map(([id, [label]]) =>
+      control('burden', label, id === 'business' ? 'One Office after every match.' : plan(id)[1], id)).join('') + backButton(),
+    { burden: burden => choose('face', { burden }), back: () => choose('side') });
+  } else if (d.step === 'face') {
+    pick({ why: 'start', now: d.face, seed: parseInt(d.seed.slice(0, 6), 16), leave: [[], () => choose('burden')],
+      done: face => choose('name', { face }) });
+  } else {
+    const amount = winterBills(d.burden).reduce((n, [, bill]) => n + bill, 0);
+    page('name', 'What’s it going to say on the poster?',
+      '<label>Your ring name <input id="six-name" maxlength="18" type="text" autocomplete="off" placeholder="You"></label>' +
+      control('start', 'Start six shows', `Winter bills · $${amount}`) + backButton(), {
+      start: () => {
+        const nickname = $('#six-name').value.trim() || 'You';
+        const players = [{ name: nickname, face: d.face, side: d.side, burden: d.burden }];
+        while (players.length < d.count) players.push({ bot: true });
+        game.start({ seed: d.seed, players });
+        history.replaceState({ receipts: 'mates' }, '');
+        run();
+      },
+      back: () => choose('face')
+    });
+  }
+}
+export function cardLines(v) {
+  return v.card.bouts.map(b => `${b.title ? 'Belt · ' : ''}${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win${b.changed ? ' · changed' : ''}`);
+}
+export function bookingReason(v) {
+  const { winner, winnerWhy, challenger, challengerWhy } = v.card.why;
+  return [challenger ? `${name(v, challenger)} · ${REASON[challengerWhy]}` : REASON[challengerWhy],
+    winner ? `${name(v, winner)} · ${REASON[winnerWhy]}` : REASON[winnerWhy]].filter(Boolean);
+}
+function run() {
+  clear();
+  const { view: v, draft, screen } = game.current;
+  const move = (page, extra = {}, sheet = draft) => { game.update({ page, ...extra }, sheet); run(); };
+  const write = (sheet, page = screen.page, extra = {}) => move(page, extra, sheet);
+  const seal = sheet => { game.seal(sheet); run(); };
+  const leave = () => multiplayer(root);
+  snd.tune(screen.page === 'replay' ? 'ring' : v.done ? 'title' : 'locker');
+  const common = { v, draft, screen, move, write, seal, leave, answer: action => game.answer(action) };
+  if (screen.page === 'company') {
+    page('company', 'Who’s here', v.humans.map(id => portrait(v, id, v.roster[id].bot ? 'Played by the computer' : 'Your seat')).join('') +
+      goButton('Tonight’s card'), { next: () => move('card') });
+  } else if (screen.page === 'card') {
+    const town = TOWNS[v.card.town];
+    const my = v.myBout;
+    const other = my && (my.a === v.seat ? my.b : my.a);
+    page('card', town.n, p(`Show ${v.show} of 6 · ${v.card.date} · ${REF[v.card.ref]}`) +
+      (other ? portrait(v, other, `Booked winner · ${name(v, my.win)}`) : p('You’re off the card.')) +
+      labels(cardLines(v)) + labels(bookingReason(v)) +
+      goButton('Before the doors') + backButton('Multiplayer', 'leave'), { next: () => move('first'), leave }, town.art);
+  } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
+  else if (screen.page === 'ending') ending({ ...common, start: startSetup });
+  else if (v.visit === 1) firstVisit(common);
+  else secondVisit(common);
+}

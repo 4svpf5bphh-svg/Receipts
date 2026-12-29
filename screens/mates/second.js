@@ -1,0 +1,119 @@
+import { envKey, finishOptions, optionsForReply } from '../../mates/choices.js';
+import { T } from '../../mates/table.js';
+import { ASK, BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, VISIT, WORK, askText, claim, name, offerText } from '../../story/mates/words.js';
+import { backButton, control, goButton, labels, p, page, portrait } from './ui.js';
+
+const STEPS = ['work', 'rough', 'finish', 'cross'];
+const GROUPS = { work: WORK, rough: ROUGH, finish: FINISH, cross: CROSS };
+const TITLE = { work: 'How will you work it?', rough: 'How rough?', finish: 'The finish', cross: 'If they cross you' };
+
+export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }) {
+  const incoming = v.incoming;
+  const opponent = v.myBout && (v.myBout.a === v.seat ? v.myBout.b : v.myBout.a);
+  const eligible = v.court && v.court.by !== v.seat;
+  const accused = v.court?.who === v.seat;
+  const replyPage = (i = 0) => incoming.length && i < incoming.length ? move('reply', { i }) : move(eligible ? 'court' : opponent ? 'work' : 'bed');
+  const accepted = incoming.filter(e => d.replies[e.id] === 'yes');
+  const lock = Object.fromEntries(accepted.map(e => {
+    const { k, val } = envKey(e);
+    return [k, val || e.from];
+  }));
+  const work = lock.work || d.plan.work || v.npcWork || 'crowd';
+  const finish = finishOptions(v, d.replies);
+  const plan = { work, rough: d.plan.rough || 'clean', finish: finish.includes(d.plan.finish) ? d.plan.finish : finish[0] || 'booked', cross: d.plan.cross || 'take' };
+  const pledge = incoming.slice(0, s.i || 0).filter(e => d.replies[e.id] === 'yes');
+  const bed = d.bed || (v.me.cash >= T.cost.motel ? 'motel' : 'car');
+  const vote = eligible ? lock.vote || d.vote || (accused ? 'deny' : 'not') : null;
+  const bill = d.bill || 'cannot';
+
+  if (s.page === 'changed') {
+    const news = v.notices.flatMap(n => {
+      if (n.k === 'stir') return [`${name(v, n.from)} says ${claim(v, n)}.`];
+      if (n.k === 'asked') return [`${name(v, n.by)} asks why ${name(v, n.from)} has been talking about you.`];
+      if (n.k === 'ref') return [n.ok ? 'The referee took your money.' : 'The referee turned you down.'];
+      if (n.k === 'finish') return [n.ok ? 'The booker changed your finish.' : 'The booker kept your finish.'];
+      if (n.k === 'bookerBelt') return ['The booker heard you out.'];
+      if (n.k === 'npcWord') return [`${name(v, n.who)} says the doors are open.`];
+      return [];
+    });
+    const changed = v.card.bouts.filter(b => b.changed);
+    return page(s.page, 'Before the bell', p(VISIT[1][v.show - 1]) +
+      labels([...v.card.withdrawals.map(id => `${name(v, id)} is out`),
+        ...changed.map(b => `${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win`), ...news]) +
+      goButton(incoming.length ? 'Open the envelopes' : 'On') + backButton('Multiplayer', 'leave'), { next: () => {
+        if (incoming.length) replyPage();
+        else move(eligible ? 'court' : opponent ? 'work' : 'bed');
+      }, leave });
+  }
+  if (s.page === 'reply') {
+    const e = incoming[s.i];
+    const gift = offerText(e.give);
+    const options = optionsForReply(e, pledge, v.me.cash);
+    return page('reply', 'An envelope', p(`${name(v, e.from)} · ${askText(e.ask, e.val)}${gift ? ' · ' + gift : ''}`) + portrait(v, e.from) +
+      options.map(r => control('reply', REPLY[r], d.replies[e.id] === r ? 'Chosen' : '', r)).join('') + backButton(), {
+      reply: r => {
+        const replies = Object.fromEntries(incoming.slice(0, s.i)
+          .filter(x => x.id in d.replies).map(x => [x.id, d.replies[x.id]]));
+        replies[e.id] = r;
+        const last = s.i + 1 === incoming.length;
+        write({ ...d, replies, vote: null, plan: {} }, last ? (eligible ? 'court' : opponent ? 'work' : 'bed') : 'reply', { i: s.i + 1 });
+      },
+      back: () => s.i ? replyPage(s.i - 1) : move('changed')
+    });
+  }
+  if (s.page === 'court') {
+    if (!eligible) return move(opponent ? 'work' : 'bed');
+    const choices = accused ? ['own', 'deny', ...(v.me.items.card ? ['card'] : []), ...(v.me.cash >= T.drinks ? ['drinks'] : [])]
+      : lock.vote ? [lock.vote] : ['guilty', 'not'];
+    return page(s.page, 'Wrestlers’ court', p(`${name(v, v.court.who)} is up.`) + choices.map(k => control('vote', VOTE[k], '', k)).join('') +
+      backButton(), { vote: value => write({ ...d, vote: value }, opponent ? 'work' : 'bed'),
+        back: () => incoming.length ? replyPage(incoming.length - 1) : move('changed') }, 'court');
+  }
+  if (STEPS.includes(s.page)) {
+    const key = s.page;
+    const step = STEPS.indexOf(key);
+    const list = key === 'work' && lock.work ? [lock.work] : key === 'finish' ? finish : Object.keys(GROUPS[key]);
+    return page(key, TITLE[key], (key === 'work' ? portrait(v, opponent) : '') +
+      list.map(k => control('plan', GROUPS[key][k], k === 'kick' ? `About ${Math.round(v.kickOdds * 100)}%, if they fight fair`
+        : k === plan[key] ? 'Chosen' : '', k)).join('') + backButton(), {
+      plan: value => write({ ...d, plan: { ...d.plan, [key]: value } }, STEPS[step + 1] || 'bed'),
+      back: () => step ? move(STEPS[step - 1]) : eligible ? move('court') : incoming.length ? replyPage(incoming.length - 1) : move('changed')
+    }, 'curtain');
+  }
+  if (s.page === 'bed') {
+    return page(s.page, 'Where will you sleep?', Object.entries(BED).map(([k, label]) =>
+      control('bed', label, k === 'motel' ? '$12, or $6 sharing a car' : k === 'bar' ? '$8' : '', k)).join('') + backButton(), {
+      bed: value => write({ ...d, bed: value }, 'ride'), back: () => opponent ? move('cross') : eligible ? move('court') : move('changed')
+    }, 'motel');
+  }
+  if (s.page === 'ride') {
+    const mates = v.humans.filter(id => id !== v.seat);
+    const ids = lock.ride ? [lock.ride] : mates;
+    return page(s.page, 'Whose car?', ids.map(id => control('ride', name(v, id), lock.ride ? 'You said yes to a ride' : '$2 petrol if you ride together', id)).join('') +
+      (lock.ride ? '' : control('ride', 'Your own', '', '')) + backButton(), {
+      ride: value => write({ ...d, ride: value || null }, v.bills.some(b => b.due <= v.show) ? 'bill' : 'review'),
+      back: () => move('bed')
+    }, 'carnight');
+  }
+  if (s.page === 'bill') {
+    const due = v.bills.filter(b => b.due <= v.show);
+    return page(s.page, 'If you’re short', labels(due.map(b => `Due tonight · $${b.n}`)) +
+      Object.entries(BILL).map(([k, label]) => control('bill', label, '', k)).join('') + backButton(), {
+      bill: value => write({ ...d, bill: value }, 'review'), back: () => move('ride')
+    }, 'phonebox');
+  }
+  const ready = { ...d, vote, plan, bed, ride: d.ride || null, bill };
+  const lines = [
+    ...incoming.map(e => `${name(v, e.from)} · ${REPLY[d.replies[e.id]]}`),
+    ...(vote ? [`Court · ${VOTE[vote]}`] : []),
+    ...(opponent ? STEPS.map(k => GROUPS[k][plan[k]]) : []),
+    BED[bed],
+    `Car · ${d.ride ? name(v, d.ride) : 'Your own'}`,
+    ...(v.bills.some(b => b.due <= v.show) ? [BILL[bill]] : [])
+  ];
+  return page('review', 'Before you ring the bell', labels(lines) + goButton('Ring the bell', 'seal') +
+    control('plan', 'Change tonight’s plan') + (incoming.length ? control('env', 'Read the envelopes again') : '') +
+    backButton('Multiplayer', 'leave'), {
+    seal: () => seal(ready), plan: () => move(eligible ? 'court' : opponent ? 'work' : 'bed'), env: () => replyPage(), leave
+  }, 'curtain');
+}

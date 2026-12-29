@@ -42,7 +42,7 @@ Object.assign(steps, {
   publish,
   files() {
     console.log('Page files to update:');
-    for (const file of changes()) if (/^(?:index\.html$|art\/|rules\/|screens\/|seats\/|solo\/|story\/)/.test(file)) console.log(file);
+    for (const file of changes()) if (/^(?:index\.html$|art\/|mates\/|rules\/|screens\/|seats\/|solo\/|story\/)/.test(file)) console.log(file);
   }
 });
 async function balance() {

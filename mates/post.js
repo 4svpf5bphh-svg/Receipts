@@ -46,7 +46,7 @@ export function createPost({ code = 'LOCAL1', seed, players, saved }) {
   return room;
 }
 
-function finalizeTurn(room, closeReason) {
+function finalizeTurn(room, closeReason, drawRoll) {
   const turn = room.turn;
   const choices = room.players.map(p => {
     const has = Object.prototype.hasOwnProperty.call(room.pending, p.seat);
@@ -56,7 +56,7 @@ function finalizeTurn(room, closeReason) {
     else if (status === 'missed') p.missed_streak++;
     return { seat: p.seat, id: p.id, nickname: p.nickname, status, choice };
   });
-  const roll = hexRoll(room.seed, 'turn', turn, closeReason, JSON.stringify(choices.map(c => [c.seat, c.status])));
+  const roll = drawRoll ? drawRoll() : hexRoll(room.seed, 'turn', turn, closeReason, JSON.stringify(choices.map(c => [c.seat, c.status])));
   const closedTurn = { turn, close_reason: closeReason, roll, choices };
   room.closed.push(closedTurn);
   room.pending = {};
@@ -68,7 +68,7 @@ function finalizeTurn(room, closeReason) {
   return closedTurn;
 }
 
-export function postOffice(room) {
+export function postOffice(room, drawRoll) {
   return {
     snapshot: () => structuredClone(room),
     state(viewerSeat) {
@@ -106,7 +106,7 @@ export function postOffice(room) {
       const active = room.players.filter(p => p.status === 'in');
       const allIn = active.every(p => Object.prototype.hasOwnProperty.call(room.pending, p.seat));
       let closedTurn = null;
-      if (allIn) closedTurn = finalizeTurn(room, 'all_answered');
+      if (allIn) closedTurn = finalizeTurn(room, 'all_answered', drawRoll);
       return {
         code: room.code,
         turn,
@@ -124,7 +124,7 @@ export function postOffice(room) {
     closeMissed(turn = room.turn) {
       if (room.status === 'finished') throw new Error('room_finished');
       if (turn !== room.turn) throw new Error('turn_not_open');
-      return structuredClone(finalizeTurn(room, 'deadline'));
+      return structuredClone(finalizeTurn(room, 'deadline', drawRoll));
     },
     closed(after = 0, limit = 50) {
       const slice = room.closed.filter(t => t.turn > after).slice(0, limit);

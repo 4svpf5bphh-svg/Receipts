@@ -46,7 +46,7 @@ export function begin(setup) {
     const burden = pl.burden || pick(rng, BURDEN_KEYS);
     people[id] = {
       ...start, id, seat: i + 1,
-      name: (pl.name || fallback?.name || 'Wrestler').slice(0, 24),
+      name: String(pl.name || fallback?.name || 'Wrestler'),
       face: pl.face || fallback?.face,
       side: pl.side || (i % 2 ? 'heel' : 'face'),
       burden, fin: pl.fin || 'The Elbow Drop',

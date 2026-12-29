@@ -54,3 +54,13 @@ body:is([data-place="afternoon"],[data-place="fair"],[data-place="threecount"],[
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body[data-place="record"] #pane{max-height:60dvh;background:#100e0cec;padding-top:18px}
 body[data-place="lambs-table"] #pane{max-height:70dvh;padding-top:44px;background:linear-gradient(#07060500,#070605e6 40px,#070605f7 50%)}
+
+.six { display: grid; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.six h2, .six h3, .six p { margin: 0; }
+.six .tk { margin: 0; }
+.six .six-back { padding-inline: 4px; }
+.six-who { margin: 0; }
+.six-who > div:last-child { min-width: 0; }
+.six-list { margin: 0; padding: 0; list-style: none; }
+.six-list li { border-bottom: 1px solid #eee3; padding: 8px 0; }
+.six input, .six textarea { box-sizing: border-box; max-width: 100%; }
