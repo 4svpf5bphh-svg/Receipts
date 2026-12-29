@@ -82,6 +82,11 @@ test('the Bare Corner shows exactly the chance Teddy uses, and the log names wha
   } });
   assert.ok(start);
   start.bribe = null;
+  // Put the basic trick on offer regardless of what this year's player was taught.
+  start.people.you.moves = Object.values(first);
+  start.people.you.used = {};
+  start.match.used = [];
+  start.match.offered = [];
   start.match.noDQ = false;
   assert.equal(kit(start).trick, 'buckle');
   const odds = sight(start, MOVES.buckle.dq);

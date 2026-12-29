@@ -2,10 +2,10 @@
 
 ## Working the match on `codex/work`
 
-- **Finished** — Spec 14 sections 0–4 and spec 17 parts 1–3. The three original failures are fixed. The seed fixtures now set the receipt’s collection and bid at the actual minimum. The tour test checks deferred July promises at Halloway. Both Kettle Point forecasts match the midnight tie-break.
-- **Finished** — Keeper, breaker and layer are in `tools/bots.js`. The rules page is current. Reviewed 42 work page states at 390×844 and 375×667, including both courts, the warning after a pin and the two-trick menu. All 297 tests and the seed-1 phone run passed. The 200-year repeat check passed on 112,050 page states after extending the plan copy and varying the rooms’ lemonade line.
-- **Half done** — Balance and the full baseline check. The first 1,200-year sample from 310001 gives solo climber 58.33% → 57.33%, casual 21.33% → 24.67%, loyal climber and keeper 58.75% → 64.08%, and breaker 58.75% → 53.42%. Layer won 111 of 123 paired opportunities against 102 for the control (+7.32 points). The loyal gain is 5.33 points and the keeper/breaker gap is 10.66. The standard balance sample from 57101 also gives loyal climber a gain of 6.67 points. Tuning is still needed. Keep the original thresholds.
-- **Next** — Finish the 1,200-year comparisons and the full `node tools/check.js a09b47f` run. Recheck any pages affected by the last tuning. Put the final figures here.
+- **Finished** — Spec 14 sections 0–4 and spec 17 parts 1–3. The fixtures set the receipt’s collection, minimum bid, market injury and Bare Corner move kit explicitly. The tour test checks deferred July promises at Halloway. The Board and ring forecasts match the midnight tie-break.
+- **Finished** — Keeper, breaker and layer are in `tools/bots.js`. The rules page is current. Reviewed 42 work page states at 390×844 and 375×667, then rechecked the plan choices after retuning. All 297 tests passed. The repeat check passed on 111,997 page states across 200 years after extending El Presidente’s agreement lines.
+- **Half done** — The full baseline run and the 1,200-year comparisons. On starts from 310001 the solo climber moved 58.33% → 58.67%, and the loyal climber and keeper moved 58.75% → 62.58%. The standard loyal sample from 57101 moved 59.83% → 62.83%. The winter test kept its 55% floor.
+- **Next** — Finish `node tools/check.js a09b47f` and `node tools/work-years.js 1200 310001`. Check the remaining balances, including the comparison from the same in-ring save for Layer, and put the final figures here.
 - **Not started** — Specs 15 and 16 are later.
 
 | Kettle Point, 2,000 tries each | On the button | Pinned | Refused | Saved at two | Court |

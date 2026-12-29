@@ -200,21 +200,21 @@ test('section 2: both keep pays out each of the five plans and records choices b
   assert.deepEqual([G.match.work.saveOver, G.people.you.word], [G.match.x, gw0 + WORK.strong.word]);
 });
 test('section 2: liberty quadrants apply body, m.hand edge, receipts, word, court, and never lasting knee', () => {
-  const A = atDue('house', { seed: 10 }), xA = A.match.x, w0 = A.people.you.word, bx0 = A.people[xA].body, odds0 = fightOdds(A);
+  const A = atDue('house', { seed: 10 }), xA = A.match.x, w0 = A.people.you.word, bx0 = A.people[xA].body, am0 = A.match.meter, odds0 = fightOdds(A);
   forceNpcKeep(A, true);
   act(A, { do: 'round', k: 'break' });
-  assert.deepEqual([A.match.work.choices, A.match.hand, A.people[xA].body, A.people.you.word, receipt(A, xA, 'you')?.why],
-    [{ you: 'break', [xA]: 'keep' }, WORK.edge, bx0 - WORK.hit, w0 + WORK.word, 'plan']);
+  assert.deepEqual([A.match.work.choices, A.match.hand, A.people[xA].body, A.people.you.word, receipt(A, xA, 'you')?.why, A.match.meter],
+    [{ you: 'break', [xA]: 'keep' }, WORK.edge, bx0 - WORK.hit, w0 + WORK.word, 'plan', am0 + WORK.libertyNoise]);
   assert.ok(fightOdds(A) > odds0);
   const cText = charge(A, { k: 'plan', who: 'you', by: xA });
   assert.match(cText.h, /changing it halfway/);
   assert.match(cText.t, /was promised one thing, and you did another\. In front of everybody\./);
-  const B = atDue('house', { seed: 11 }), xB = B.match.x, by0 = B.people.you.body;
+  const B = atDue('house', { seed: 11 }), xB = B.match.x, by0 = B.people.you.body, bm0 = B.match.meter;
   forceNpcKeep(B, false);
   assert.match(dueLabel(B, dueChoices(B)[0])[1], /^If he does too: Noise up/);
   act(B, { do: 'round', k: 'keep' });
-  assert.deepEqual([B.match.work.choices, B.match.hand, B.people.you.body, !!receipt(B, 'you', xB)],
-    [{ you: 'keep', [xB]: 'break' }, -WORK.edge, by0 - WORK.hit, true]);
+  assert.deepEqual([B.match.work.choices, B.match.hand, B.people.you.body, !!receipt(B, 'you', xB), B.match.meter],
+    [{ you: 'keep', [xB]: 'break' }, -WORK.edge, by0 - WORK.hit, true, bm0 + WORK.libertyNoise]);
   const C = atDue('house', { seed: 12 }), xC = C.match.x, cy0 = C.people.you.body, cx0 = C.people[xC].body, cm0 = C.match.meter, cw0 = C.people.you.word;
   forceNpcKeep(C, false);
   act(C, { do: 'round', k: 'break' });

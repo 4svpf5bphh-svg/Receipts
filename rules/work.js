@@ -1,6 +1,6 @@
 // Working the match: agreeing a plan behind the curtain, and keeping or breaking it halfway.
 import { chance, clamp, weighted } from './dice.js';
-import { ASK, JULY, PLAYER, SHOWS, WORK } from './table.js';
+import { ASK, JULY, PLAYER, SHOWS, tourOf, WORK } from './table.js';
 import { shut } from './special.js';
 import { kit } from './kit.js';
 import { accuse, both, change, favour, grudge, isHurt, log, receipt, warm } from './state.js';
@@ -149,7 +149,7 @@ export function keepOdds(S, x, other) {
 export function openDue(S, addBeat) {
   const m = S.match, w = m.work;
   const sub = w.plan === 'knee' ? (w.target === m.id ? m.id : 'them') : w.plan === 'strong' ? m.booked : '';
-  m.meter += WORK.mid;
+  m.meter += tourOf(S.show) === 1 ? WORK.winterMid : WORK.mid;
   m.phase = 'due';
   addBeat(S, 'workDue', { plan: w.plan, sub, target: w.target, part: w.part });
 }
@@ -195,6 +195,7 @@ export function resolveDue(S, k, id, openSecond, endMatch, tooHurt, addBeat) {
     }
     addBeat(S, 'workKept', { plan, sub, target: w.target, part: w.part, pres: x === 'presidente' });
   } else if (k === 'keep' && them === 'break') {
+    m.meter += WORK.libertyNoise;
     if (plan === 'safe') m.clean = false;
     m.hand = (m.hand || 0) - WORK.edge;
     grudge(S, id, x, 'plan');
@@ -204,6 +205,7 @@ export function resolveDue(S, k, id, openSecond, endMatch, tooHurt, addBeat) {
     else change(S, id, 'body', -WORK.hit);
     addBeat(S, 'workTheyBroke', { plan, sub, target: w.target, part: w.part, squash });
   } else if (k === 'break' && them === 'keep') {
+    m.meter += WORK.libertyNoise;
     if (plan === 'safe') m.clean = false;
     m.hand = (m.hand || 0) + WORK.edge;
     grudge(S, x, id, 'plan');

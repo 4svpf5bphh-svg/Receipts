@@ -30,7 +30,7 @@ import { royalChoices } from '../rules/royal.js';
 import { REST, restOff } from '../rules/tours.js';
 import { wildChoices } from '../rules/wild.js';
 import { room } from '../rules/table.js';
-import { layFor } from './work-play.js';
+import { layFor, tryLay } from './work-play.js';
 
 const rnd = (r, l) => l[Math.floor(r() * l.length)];
 function acts(S) {
@@ -195,7 +195,7 @@ export function play(seed, kind, more = {}) {
         return { do: 'round', k: random ? rnd(r, holds(S)) : k };
       }
       const opts = options(S);
-      if (K.lays && opts.some(o => o.k === 'lay') && layFor(S)) return { do: 'round', k: 'lay' };
+      if (K.lays && tryLay(S, opts)) return { do: 'round', k: 'lay' };
       if (opts.length) {
         const k = m.phase === 'yard' ? (how.barn === 'in' || (!how.barn && (p.body < 55 || m.spent.length)) ? 'in' : opts[1].k)
           : m.phase === 'rush' ? how.rush || 'save' : m.booked === 'win' || K.honest || opts[1].p < 0.4 ? 'booked' : opts[1].k;

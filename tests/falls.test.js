@@ -35,6 +35,8 @@ test('three places in the market, three different prices, a counted pin in each'
     const q = structuredClone(S);
     q.receipts.push({ by: who, on: 'you' });
     q.people.you.body = 60;
+    // This measures the route, without an old injury taking another ten off on the finish.
+    q.people.you.lasting = {};
     const price = routes(q, 'you').find(o => o.k === k);
     round(q, k);
     assert.equal(q.people.you.body, 60 + price.body);

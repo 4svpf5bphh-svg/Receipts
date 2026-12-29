@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { WORK } from '../rules/table.js';
 import { play } from './bots.js';
-import { layFor } from './work-play.js';
+import { options } from '../rules/scrap.js';
+import { layFor, tryLay } from './work-play.js';
 
 const [count = 1200, first = 310001, only] = process.argv.slice(2);
 const styles = {
@@ -18,19 +19,29 @@ function sample(kind, partner, enabled) {
   const seen = {}, agreed = {}, agreedYears = {}, kept = {}, broken = {}, won = new Map(), eligible = new Set();
   let stars = 0, bouts = 0, hurt = 0, court = 0, friends = 0, receipts = 0, fights = 0, fightWins = 0;
   let laid = 0, layTried = 0, asked = 0;
+  const inRing = { eligible: 0, controlWins: 0, layerWins: 0 };
   for (let seed = +first; seed < +first + +count; seed++) {
     const plans = new Set();
+    let fork;
     const S = play(seed, kind, { shows: 24, partner, each(q) {
       if (q.stage === 'match' && q.match.phase === 'plan') {
         plans.add(q.match.work.theirs);
         plans.add(q.match.work.yours);
       }
       if (q.stage === 'back' && q.show === 23 && layFor(q)) eligible.add(seed);
+      if (kind === 'layer' && q.stage === 'match' && q.match.phase === 'three' && tryLay(q, options(q)))
+        fork = structuredClone(q);
       if (q.stage === 'match' && q.match.phase === 'over' && q.match.log.some(e => e.k === 'fight')) {
         fights++;
         fightWins += Number(q.match.res.winner === 'you');
       }
     } });
+    if (fork) {
+      const finish = style => play(seed, style, { shows: 24, partner, resume: structuredClone(fork) }).year.winner === 'you';
+      inRing.eligible++;
+      inRing.controlWins += Number(finish('climber'));
+      inRing.layerWins += Number(finish('layer'));
+    }
     for (const plan of plans) inc(seen, plan);
     for (const [plan, times] of Object.entries(S.work?.counts || {})) {
       agreed[plan] = (agreed[plan] || 0) + times;
@@ -57,7 +68,7 @@ function sample(kind, partner, enabled) {
   const wins = [...won.values()].reduce((a, b) => a + b, 0), mean = n => +(n / count).toFixed(3);
   const totalPlans = Object.values(agreed).reduce((a, b) => a + b, 0);
   const rates = (table, total) => Object.fromEntries(Object.entries(table).map(([k, n]) => [k, rate(n, total)]));
-  return { won, eligible, stats: {
+  return { won, eligible, inRing, stats: {
     wins, winRate: rate(wins, +count), stars: +(stars / bouts).toFixed(3), injuries: mean(hurt),
     court: mean(court), friends: mean(friends), receipts: mean(receipts), fights, fightWins,
     fightWinRate: rate(fightWins, fights), newOffers: rates(seen, +count), agreements: rates(agreedYears, +count),
@@ -83,5 +94,7 @@ for (const name of only ? only.split(',') : Object.keys(styles)) {
     const layerWins = sameStarts.reduce((n, seed) => n + after.won.get(seed), 0);
     console.log(JSON.stringify({ eligible: sameStarts.length, controlWins, layerWins,
       advantage: rate(layerWins - controlWins, sameStarts.length) }));
+    const ring = after.inRing;
+    console.log(JSON.stringify({ inRing: { ...ring, advantage: rate(ring.layerWins - ring.controlWins, ring.eligible) } }));
   }
 }
