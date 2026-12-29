@@ -129,6 +129,25 @@ function finishCards(S, id, q, k) {
   const outcomes = (game(S, id).outcomes ??= {});
   q.repeat = outcomes[q.answer] || 0;
   outcomes[q.answer] = q.repeat + 1;
+  if (q.answer === 'caught') {
+    const seen = (game(S, id).caught ??= {});
+    q.caught = seen[q.x] || 0;
+    seen[q.x] = q.caught + 1;
+    if (q.caught) {
+      q.caughtRepeat = game(S, id).caughtRepeat || 0;
+      game(S, id).caughtRepeat = q.caughtRepeat + 1;
+    }
+  }
+  if (q.answer === 'wrong' && q.x === 'presidente') {
+    q.presWrong = game(S, id).presWrong || 0;
+    game(S, id).presWrong = q.presWrong + 1;
+  }
+  if (q.answer === 'listen') {
+    const kind = q.cheat ? 'cheat' : q.x === 'presidente' ? 'pres' : 'honest';
+    const seen = (game(S, id).listens ??= {});
+    q.listenN = seen[kind] || 0;
+    seen[kind] = q.listenN + 1;
+  }
   log(S, { k: 'cards', by: id, answer: k, outcome: q.answer, cash: take - q.stake, owed });
 }
 export function cardsAct(S, id, a, close) {

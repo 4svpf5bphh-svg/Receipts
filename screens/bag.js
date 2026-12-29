@@ -1,17 +1,18 @@
 import { missingChoices } from '../rules/bag.js';
 import { holdLabel, holdResult, holdWords, missingLabel, missingWords } from '../story/bag.js';
 import { look, N } from '../story/people.js';
+import { bagArt } from './art.js';
 import { btn, draw, face, head, mug, place, ps, row } from './ui.js';
 import { did, home } from './play.js';
 
 export function bagPage(S) {
   const q = S.plus.page;
-  place(q.kind === 'beltMoney' ? 'office' : 'beltbag');
+  place(bagArt(S, q));
   const go = () => { home(); return did({ do: 'ok' }); };
   const answer = k => did({ do: 'plus', k });
   if (q.kind !== 'beltMissing') {
     const h = q.kind === 'beltMoney' ? 'The booker' : 'The belt in your bag';
-    return draw(head(h) + ps(q.answer ? [holdResult(q, S.show)] : holdWords(q, S.show), 'say') +
+    return draw(head(h) + ps(q.answer ? [holdResult(q)] : holdWords(q), 'say') +
       (q.answer ? btn('ok', 'Go on') : `<div class="list">${holdLabel(q).map(([t, sub, k]) => row('k', t, sub, k)).join('')}</div>`), { ok: go, k: answer });
   }
   const words = ps(missingWords(q), 'say');

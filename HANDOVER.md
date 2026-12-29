@@ -4,11 +4,10 @@
 
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
-- **Finished** — §§0–2. The referee copy names nobody. The belt has booker debt and settlement, holdout, a missing-belt encounter and the motel desk. Cards use two backstage pages, one hand, a saved tell and ordinary debts.
-- **Half done** — §§3–6. All game code, the art wiring, rules and verification commands are on this branch. The full check was restarted after updating the July art assertion and teaching the feud test to continue through the added pages. Both focused checks pass. The final full check and tuned balance run are open. The gallery reloaded 83 states at each size.
-- **Not started** — None.
-- **Next** — Read the final check logs, finish visual review at both phone sizes and put the 1,200-year balance table here.
-- **Checks through §2** — 313 tests, `node tools/ui.js 1` and asset checks passed. BASE replay matched 102,012 choices across 200 years with PLUS off. Reloaded and inspected 18 belt states at 390×844 and 375×667, using the temporary art specified in §5. Also reloaded and inspected 14 card states at both sizes.
+- **Finished** — `spec/18-last-finish.md` §1 (all five faults: removed fake-unique dates/tails and wrote full pools of card habits/outcomes, bag holdout/ask/recovery/envelope/desk lines and studio lines; `tools/last-lines.js` now normalises names, pronouns, dates and amounts sentence by sentence, failing on `2db70d7` and passing 22,811 sentences across 300 years; missing-belt art uses `locker`/`dressing`/`stable` while missing or going on without it and `office` for the booker’s old belt; `$0` envelope recovery says nothing was left; settlement amounts and remaining debt show in the envelope summary; Ox/booker seizure wording names the booker). 328 tests and `tools/ui.js 1` passed.
+- **Half done** — None.
+- **Not started** — `spec/18-last-finish.md` §2 (cards cost stake only, not backstage time) and §3 (1,200-year final balance run, expanded page screenshots and visual review, checks 1–11 including `2db70d7` card save reload, final report).
+- **Next** — Do `spec/18-last-finish.md` §2: make sitting in at cards cost the stake alone, update button/tests/`spec/1-rules.md`, verify `sharp` and `gambler`, commit and push.
 
 - **Rerun** — `node tools/check.js 43e27e12ede7b39fc03611c35e5e811d367c0bd5`, `node tools/last-years.js 43e27e12 1200`, `node tools/last-hold.js`, `node tools/last-lines.js 200` and `node tools/last-screens.js /tmp/receipts-last`. The line audit saw 7,031 unique story lines in 200 years.
 

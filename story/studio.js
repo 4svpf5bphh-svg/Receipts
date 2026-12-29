@@ -17,9 +17,15 @@ const STUDIO = [
   'They’ve put a fan on the curtain. You can see the crack in it when it lifts.',
   'The seats are full of coats. The sign has a new handle.'
 ];
+const LOSE_INTRO = [
+  x => `There are forty people in the studio, and a sign that tells them when to be excited. It isn’t for you. You’re here to be beaten by ${x}, in two minutes, before the advert for the carpets.`,
+  x => `The carpet shop has put a rug down by the ring. Somebody new is holding the sign, and none of it’s for you. ${x} has two minutes to put you away.`,
+  x => `They’ve put a fan on the curtain. You can see the crack in it when it lifts. Tonight’s script has ${x} beating you clean before the break.`,
+  x => `The seats are full of coats. The sign has a new handle, and your name’s on the losing side of the sheet against ${x}.`
+];
 export function studioIntro(q) {
   if (q.winning) return [q.tour > 1 && STUDIO[q.tour - 1], LOCALS[q.tour - 1][2]].filter(Boolean);
-  return [STUDIO[q.tour - 1] + ` It isn’t for you. You’re here to be beaten by ${N(q.other)}, in two minutes, before the advert for the carpets.`];
+  return [LOSE_INTRO[q.tour - 1](N(q.other))];
 }
 const STAT = { body: 'Body', word: 'Word', over: 'Over', office: 'Office', burn: 'Burnout' };
 const delta = (p, stat, n) => nextScore(p, stat, n) - p[stat];
@@ -69,7 +75,12 @@ export function studioMicLabel(p, k, odds, show) {
 const FINISH = {
   sell: [
     ['You say that it’s going to be a great night. You say it four times.', 'You’re still giving the time when he starts to count you out.', 'You say “Friday” twice and forget to tell them where.', 'You finish with “New Year’s Eve”. It’s all you’ve got left.'],
-    ['A woman in the second row says it back to her husband.', 'A man on the end of the bench writes it on his hand.', 'The man with the headphones mouths the first town back at you.', 'The woman with the sign is listening with the sign in her lap.']
+    [
+      d => `You tell them what you’re going to do on ${d}, and to who. A woman in the second row says it back to her husband.`,
+      d => `You name the hall, the ${d} card, and who’s getting hurt. A man on the end of the bench writes it on his hand.`,
+      d => `You sell ${d} at Halloway like it’s the last show in the county. The man with the headphones mouths the first town back at you.`,
+      d => `You promise them a finish to remember on ${d}. The woman with the sign is listening with the sign in her lap.`
+    ]
   ],
   speak: [
     ['You lose the end of it. You stand there and look for it, in every town at once.', 'You’ve got most of it out when you hear the first advert.', 'You stop halfway through the town’s name. He doesn’t give you another go.', 'You ask if you’ve started. He takes the microphone away.'],
@@ -85,7 +96,7 @@ export function studioAfter(q) {
   const line = FINISH[q.mic][Number(q.good)][q.tour - 1];
   if (q.mic !== 'sell' || !q.good) return line;
   const show = q.show + 1;
-  return `You tell them what you’re going to do on ${show === YEAR ? 'New Year’s Eve' : SHOWS[show - 1].date.split(' ')[0]}, and to who. ${line}`;
+  return line(show === YEAR ? 'New Year’s Eve' : SHOWS[show - 1].date.split(' ')[0]);
 }
 export function studioMemory(locals) {
   const job = locals.find(q => q.match === 'look' && q.tour === 1);

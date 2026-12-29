@@ -4,7 +4,7 @@ import { act, newGame } from '../rules/flow.js';
 import { cardChoices, cardKnow, cardOffer, prepareCards } from '../rules/cards.js';
 import { debt, receipt } from '../rules/state.js';
 import { mend } from '../rules/mend.js';
-import { cardHand, cardTable } from '../story/cards.js';
+import { cardHand, cardResult, cardTable } from '../story/cards.js';
 
 function atTable() {
   const S = newGame({ seed: 10 });
@@ -65,4 +65,19 @@ test('win, lose, call, raise and fold settle at the quoted stake', () => {
     }
     if (k === 'call' || k === 'listen') assert.notEqual(cardKnow(S, 'you', 'dutch'), null);
   }
+});
+
+test('card habits have four distinct lines each and outcomes have eight without tails or dates', () => {
+  for (const x of ['silk', 'dutch', 'birdie', 'chip', 'matron', 'vic', 'colt', 'ox', 'presidente']) {
+    for (const habit of [0, 1]) {
+      const seen = new Set(Array.from({ length: 4 }, (_, version) => cardHand({ x, habit, version, rank: 0, index: 0 })[1]));
+      assert.equal(seen.size, 4, `${x} habit ${habit}`);
+      for (const line of seen) assert.doesNotMatch(line, /as the money goes in|before the dealer looks up/);
+    }
+  }
+  const S = atTable();
+  const losses = new Set(Array.from({ length: 8 }, (_, repeat) =>
+    cardResult(S, { answer: 'lost', repeat, winner: 'vic', x: 'vic', players: ['vic', 'colt', 'ox'], take: 0 })[0]));
+  assert.equal(losses.size, 8);
+  for (const line of losses) assert.doesNotMatch(line, /January|March|July|November|December/);
 });

@@ -1,7 +1,6 @@
 import { cardFoldOdds, cardKnow } from '../rules/cards.js';
 import { PLUS } from '../rules/plus.js';
-import { SHOWS } from '../rules/table.js';
-import { fill, N, num, obj, WHO } from './people.js';
+import { fill, N, num, obj, turn, WHO } from './people.js';
 import { rumourText } from './talk.js';
 
 const TABLE = [
@@ -30,15 +29,42 @@ const ROOM = [
   'Somebody’s turned the clock to the wall.'
 ];
 const TELLS = {
-  silk: [['Silk’s smiling too much.', 'Silk gives the cards the smile he uses on the door.'], ['Silk’s gone quiet.', 'Silk stops talking halfway through a word.']],
-  dutch: [['Dutch nudges somebody’s boot under the box.', 'There’s a scrape under the box. Dutch has moved a boot.'], ['Dutch has dropped a card. He’s a while finding it.', 'A card goes down by Dutch’s feet. He reaches for it without looking.']],
-  birdie: [['Birdie’s rolled her sleeves down.', 'Birdie gives both cuffs a tug.'], ['Birdie’s counting under her breath.', 'Birdie counts quietly enough for you to miss a number.']],
-  chip: [['Chip asks what beats what.', 'Chip wants to hear the order of hands again.'], ['Chip’s stopped asking what beats what.', 'Chip puts his hand up as if to ask, then puts it down.']],
-  matron: [['The Matron cracks her knuckles, one at a time.', 'The Matron does her knuckles in order.'], ['The Matron hasn’t looked at her cards. She’s looking at yours.', 'The Matron’s eyes are on your hand. Hers is still on the box.']],
-  vic: [['Vic cuts the pack twice.', 'Vic lifts half the pack, and then half of it again.'], ['Vic tells a long story while he deals.', 'Vic’s still telling the story when the last card goes down.']],
-  colt: [['Colt’s gone red.', 'Colt’s ears are the colour of his socks.'], ['Colt’s holding his cards the wrong way round. You can see all of them.', 'You can see Colt’s whole hand, and there’s nothing in it.']],
-  ox: [['Ox is holding his cards in both hands, as if they might fly off.', 'Ox has a hand on each end of his cards.'], ['Ox says sorry, and puts another dollar in.', 'Ox puts in a dollar more and apologises to the box.']],
-  presidente: [['El Presidente hasn’t picked his cards up. “I know what they are,” he says.', '“I don’t need to look,” says El Presidente. He leaves his cards face down.'], ['El Presidente bets before they’ve been dealt.', 'El Presidente puts his money down before the dealer’s picked the pack up.']]
+  silk: [
+    ['Silk’s smiling too much.', 'Silk gives the cards the smile he uses on the door.', 'Silk puts on the photograph smile, though nobody’s got a camera.', 'Silk beams at the box like it’s just bought him supper.'],
+    ['Silk’s gone quiet.', 'Silk stops talking halfway through a word.', 'For once Silk hasn’t got a remark ready.', 'Silk shuts his mouth and leaves the talking to the rest of the table.']
+  ],
+  dutch: [
+    ['Dutch nudges somebody’s boot under the box.', 'There’s a scrape under the box. Dutch has moved a boot.', 'Dutch shifts both heels until one of them finds a leg of the box.', 'Dutch taps the toe of his boot against the boards twice.'],
+    ['Dutch has dropped a card. He’s a while finding it.', 'A card goes down by Dutch’s feet. He reaches for it without looking.', 'Dutch lets a card slip off his knee and takes his time fetching it.', 'One of Dutch’s cards slides to the floor. He bends low to pick it up.']
+  ],
+  birdie: [
+    ['Birdie’s rolled her sleeves down.', 'Birdie gives both cuffs a tug.', 'Birdie buttons her cuffs before she touches her stake.', 'Birdie straightens the edge of her jacket over her wrists.'],
+    ['Birdie’s counting under her breath.', 'Birdie counts quietly enough for you to miss a number.', 'Birdie’s lips move while she looks over the table.', 'Birdie keeps a low tally to herself while the stakes go in.']
+  ],
+  chip: [
+    ['Chip asks what beats what.', 'Chip wants to hear the order of hands again.', 'Chip checks whether three of a kind beats a run.', 'Chip leans over to ask which suit comes highest.'],
+    ['Chip’s stopped asking what beats what.', 'Chip puts his hand up as if to ask, then puts it down.', 'Chip doesn’t ask a single question about the rules.', 'Chip stares straight at his hand without bothering the dealer.']
+  ],
+  matron: [
+    ['The Matron cracks her knuckles, one at a time.', 'The Matron does her knuckles in order.', 'The Matron works her way across both hands, joint by joint.', 'The Matron presses each finger until it clicks.'],
+    ['The Matron hasn’t looked at her cards. She’s looking at yours.', 'The Matron’s eyes are on your hand. Hers is still on the box.', 'The Matron leaves her own three face down and watches you read yours.', 'The Matron studies the backs of your cards instead of her own.']
+  ],
+  vic: [
+    ['Vic cuts the pack twice.', 'Vic lifts half the pack, and then half of it again.', 'Vic takes a second cut before the dealer can reach the cards.', 'Vic squares the pack and splits it twice with one hand.'],
+    ['Vic tells a long story while he deals.', 'Vic’s still telling the story when the last card goes down.', 'Vic starts on a town from fifteen years ago and doesn’t hurry it.', 'Vic talks right through the deal about a promoter who never paid.']
+  ],
+  colt: [
+    ['Colt’s gone red.', 'Colt’s ears are the colour of his socks.', 'Colt’s neck has gone bright pink above his collar.', 'Colt’s face gives away the heat in the room.'],
+    ['Colt’s holding his cards the wrong way round. You can see all of them.', 'You can see Colt’s whole hand, and there’s nothing in it.', 'Colt tilts his fan so far forward that everybody can read the pips.', 'Colt’s cards face the table instead of Colt. Not one of them matches.']
+  ],
+  ox: [
+    ['Ox is holding his cards in both hands, as if they might fly off.', 'Ox has a hand on each end of his cards.', 'Ox grips the three cards between his thumbs like a steering wheel.', 'Ox keeps both big palms cupped tight round his hand.'],
+    ['Ox says sorry, and puts another dollar in.', 'Ox puts in a dollar more and apologises to the box.', 'Ox begs everybody’s pardon and slides an extra coin forward.', 'Ox murmurs sorry before adding another note to the middle.']
+  ],
+  presidente: [
+    ['El Presidente hasn’t picked his cards up. “I know what they are,” he says.', '“I don’t need to look,” says El Presidente. He leaves his cards face down.', 'El Presidente rests one finger on his unopened hand. “Sufficient,” he announces.', 'El Presidente lets his cards lie untouched. “Fortune knows my address,” he says.'],
+    ['El Presidente bets before they’ve been dealt.', 'El Presidente puts his money down before the dealer’s picked the pack up.', 'El Presidente pushes his stake into the middle while the pack’s still being shuffled.', '“I am already in,” says El Presidente, setting his money down ahead of the deal.']
+  ]
 };
 const ABOUT = {
   silk: ['the smile', 'Silk going quiet'],
@@ -56,6 +82,130 @@ const CAUGHT = {
   matron: 'She doesn’t argue. She puts the cards down, and the other two, and then her hands flat on the box.',
   vic: '“Thirty years,” says Vic, “and nobody’s ever asked.” He sounds nearly pleased.'
 };
+const CAUGHT_MORE = [
+  'They get their stakes back. {X} puts {his} down in front of you.',
+  'Nobody speaks while {X} pushes the spare card across the wood and hands over {his} stake.',
+  '{X} doesn’t wait for an argument. The stakes come back and {X}’s money lands beside yours.',
+  'The table goes still. {X} pays you out and lets the pack drop to the floor.',
+  'You point at the extra card before {X} can shift it. {He} throws {his} stake your way.',
+  '{X} folds the spare card in half, drops it in the bin, and slides {his} money over.',
+  'Everybody reaches for their own stake. {X} leaves {his} where you can reach it.',
+  '{X} doesn’t deny it this time. {He} counts your share out and stands up.'
+];
+const PRES_WRONG = [
+  'He has nothing. “I was about to win,” he says, and nobody doubts him.',
+  'El Presidente spreads three low cards like a royal flush. “You interrupted a masterpiece,” he says.',
+  'There isn’t a pair in it. “Strategy requires courage,” says El Presidente, collecting the stakes.',
+  'El Presidente lays down three mismatched cards with great dignity. “Even destiny needs a moment,” he says.'
+];
+const OUTCOMES = {
+  won: [
+    'You turn them over. Nobody says well done. {A} says “again”, which is the same thing.',
+    'You take the pot. {A} is already counting the pack again.',
+    'Your hand holds. {B} slides the middle across without looking up.',
+    '{A} turns {his} cards face down and lets you clear the box.',
+    'Nothing at the table beats it. You fold the notes once and put them away.',
+    '{B} looks at your three, then at {his} own, and pushes the stake over.',
+    'You sweep the box clean while {A} checks whether the pack’s all there.',
+    'Everybody drops their hands onto the pile. You take what’s in the centre.'
+  ],
+  lost: [
+    '{X} had it all along. {He} shows you, slowly, one at a time.',
+    '{X} collects the money without getting up.',
+    '{X} lays down a better pair and pulls the pot towards {him}.',
+    'You turn yours over first. {X} beats it by one card and says nothing.',
+    '{X} waits until everybody’s shown, then puts the winning hand on top.',
+    '{X} squares the notes neatly before slipping them into a pocket.',
+    'Your hand comes up short. {X} clears the middle in one sweep.',
+    '{X} shows the high card, nods once, and gathers the stakes.'
+  ],
+  lostCheat: [
+    '{X} wins it. {He} wins the next one as well, and the one after that.',
+    '{X} takes the pot. {He} keeps the chair nearest the box.',
+    '{X} turns over just enough to beat you and gathers the middle.',
+    '{X} wins with the last card {he} shows, and offers to deal the next.',
+    'The pot goes to {X}. {He} doesn’t bother counting it.',
+    '{X} has the exact card {he} needed, and takes the box clean.',
+    '{X} drags the stakes in and tells the table there’s plenty of time left.',
+    '{X} beats the table by a hair and leaves the pack right by {his} elbow.'
+  ],
+  wrong: [
+    '{X} turns them over, one at a time. It’s a bad hand, and an honest one. Everybody looks at it, and then everybody looks at you.',
+    '{X} leaves {his} cards where they are, so you can have another look.',
+    '{X} spreads three plain cards across the box and waits for an apology you haven’t got.',
+    'There’s nothing hidden in {X}’s hand. The rest of the table stops looking at {him} and looks at you.',
+    '{X} turns {his} pockets out as well, just to make the point, then takes the money.',
+    'Three honest cards sit on the wood. {X} lets the silence do the work.',
+    '{X} shows the backs and the fronts. Nobody at the box is on your side now.',
+    'Not a mark on them. {X} gathers the pot and doesn’t take {his} eyes off you.'
+  ],
+  folded: [
+    'One after another, they put them down. You don’t show them what you had. You don’t show anybody, ever.',
+    'The last of them puts the cards down. You can take the money without turning yours over.',
+    'Nobody fancies it. Three hands hit the wood and the middle is yours.',
+    '{A} shakes {his} head first, and the other two follow. You bury your cards in the pack.',
+    'They all step out before you have to show a single face.',
+    'The table folds round to you. You take the notes and keep your hand to yourself.',
+    '{B} lays {his} cards down, then {A} does the same. Nobody asks to see yours.',
+    'Not one of them calls. You collect the stakes and leave them guessing.'
+  ],
+  raised: [
+    '{A} says, “Go on, then.” You go on, then. It’s {n} dollars, and most of it’s warm.',
+    'You leave {A} the box and take the {n} dollars.',
+    '{A} calls your raise and immediately wishes {he} hadn’t. You count out {n} dollars.',
+    'You lay the winning hand down for {n} dollars. {A} stares at the wood.',
+    'The call goes your way. {n} dollars comes back across the crate.',
+    '{A} matches you and comes up short. You pocket all {n} dollars.',
+    'Your hand holds against the call. You clear {n} dollars off the top.',
+    '{A} flips {his} cards first and groans. You gather the {n} dollars before anybody moves.'
+  ],
+  debt: [
+    '“I’ll see you,” says {X}. It’s the worst thing that anybody’s said to you all day. {He} writes it down for you, and spells your name right.',
+    '{X} turns the paper round so you can read what you owe.',
+    '{X} beats your raise without blinking and notes the figure on a matchbook.',
+    'Your bluff runs straight into {X}. {He} folds the slip with your debt inside {his} wallet.',
+    '{X} calls you down and wins. {He} asks when you’re expecting to be flush.',
+    'That was the wrong table to raise. {X} takes a pencil out and puts your name beside the sum.',
+    '{X} wins the hand and tells you the rate isn’t friendly.',
+    '{X} beats you clean and taps the pencil against the box. You’re on the hook now.'
+  ]
+};
+const LISTEN_INTRO = [
+  'You put them down and watch. {A} says something to {B} while the money goes round.',
+  'You fold early and lean back. {A} starts talking to {B} over the shuffle.',
+  'You drop out and keep your ears open. {A} leans towards {B} as the pot gets counted.',
+  'You slide your hand back to the dealer. {A} forgets you’re sitting there and mutters to {B}.',
+  'You leave the cards face down and watch the table. {A} drops {his} voice for {B}.',
+  'You give up the stake and sit still. While the cards go back in, {A} has a word with {B}.',
+  'You push your three into the discard pile. {A} talks straight across you to {B}.',
+  'You stay out of the showdown and listen. {A} fills {B} in while nobody’s supposed to be paying attention.'
+];
+const LISTEN_CHEAT = [
+  'It’s {tell}. It’s always been {tell}.',
+  'Now you see it: {tell} is the trick.',
+  'You catch {X} at it clean — {tell}.',
+  'Watching from the edge makes it plain: {tell}.',
+  'There it is, right under the bulb — {tell}.',
+  'With no hand of your own to worry about, {tell} stands out a mile.',
+  'You spot the whole move once you’re out of the pot: {tell}.',
+  'Nobody else notices {tell}, because they’re still looking at their own cards.'
+];
+const LISTEN_HONEST = [
+  '{X} only does it when {he}’s losing. {He} had an honest hand.',
+  '{X} wasn’t pulling anything. That was a straight deal.',
+  'Nothing crooked from {X} — just nerves and three ordinary cards.',
+  '{X} played it clean from start to finish.',
+  'No sleight of hand from {X}. Just a habit.',
+  '{X} kept {his} hands where everybody could see them. Nothing up to no good.',
+  'False alarm on {X}. The cards were as honest as the room gets.',
+  '{X} didn’t touch a thing {he} shouldn’t have.'
+];
+const LISTEN_PRES = [
+  'He tells the dealer to remember how he does it.',
+  'El Presidente nods with satisfaction at an ordinary hand and instructs the table to take notes.',
+  'Nothing crooked from El Presidente. He simply expects the cards to obey.',
+  'El Presidente plays straight and explains afterwards that the pack respects him.'
+];
 const f = (t, q, x = q.x) => fill(t, { X: x, n: num(q.take) })
   .replaceAll('{A}', N(q.players[0])).replaceAll('{B}', N(q.players[1])).replaceAll('{C}', N(q.players[2]));
 export function cardTable(S, id, q) {
@@ -67,9 +217,7 @@ export function cardTable(S, id, q) {
   ].filter(Boolean);
 }
 export function cardHand(q) {
-  const variants = TELLS[q.x][q.habit];
-  const habit = variants[q.version % variants.length];
-  return [HANDS[q.rank][q.index % HANDS[q.rank].length], q.version < variants.length ? habit : `${habit.slice(0, -1)}${q.version === variants.length ? ' as the money goes in' : ' before the dealer looks up'}.`, ROOM[q.index]];
+  return [HANDS[q.rank][q.index % HANDS[q.rank].length], turn(TELLS[q.x][q.habit], q.version), ROOM[q.index]];
 }
 export function cardLabel(S, id, q, k) {
   const x = WHO[q.x], c = PLUS.cardGame;
@@ -80,38 +228,17 @@ export function cardLabel(S, id, q, k) {
     listen: ['Fold and listen', `Lose the $${q.stake}. People talk when they’re counting`]
   }[k];
 }
-const LATER = {
-  won: 'You take the pot. {A} is already counting the pack again.',
-  lost: '{X} collects the money without getting up.',
-  lostCheat: '{X} takes the pot. {He} keeps the chair nearest the box.',
-  caught: 'They get their stakes back. {X} puts {his} down in front of you.',
-  wrong: '{X} leaves {his} cards where they are, so you can have another look.',
-  folded: 'The last of them puts the cards down. You can take the money without turning yours over.',
-  raised: 'You leave {A} the box and take the money.',
-  debt: '{X} turns the paper round so you can read what you owe.'
-};
 export function cardResult(S, q) {
-  const date = SHOWS[q.show - 1].date;
-  if (q.repeat && q.answer !== 'listen' && !(q.answer === 'wrong' && q.x === 'presidente'))
-    return [f(LATER[q.answer], q, q.creditor || (q.answer === 'lost' ? q.winner : q.x)) + ` They’ll remember this on ${date}.`];
+  const n = q.repeat || 0;
   if (q.answer === 'listen') {
-    const heard = q.cheat ? `It was ${ABOUT[q.x][q.habit]}.` :
-      q.x === 'presidente' ? 'He tells the dealer to remember how he does it.' : `${N(q.x)} had an honest hand.`;
+    const i = q.listenN ?? n;
+    const heard = q.cheat ? f(turn(LISTEN_CHEAT, i), q).replaceAll('{tell}', ABOUT[q.x][q.habit])
+      : q.x === 'presidente' ? turn(LISTEN_PRES, i) : f(turn(LISTEN_HONEST, i), q);
     const talk = rumourText(S, q.players[0], q.fact);
-    return [f(q.repeat ? `You put the hand down. {A} asks {B} who’s on the bill for ${date}.` : 'You put them down and watch. {A} says something to {B} while the money goes round.', q),
-      q.repeat ? `${heard} Then you hear what’s on their minds. ${talk}.` : heard,
-      !q.repeat && talk && talk.replace(/\.?$/, '.')].filter(Boolean);
+    return [f(turn(LISTEN_INTRO, n), q, q.players[0]), heard, talk && talk.replace(/\.?$/, '.')].filter(Boolean);
   }
-  if (q.answer === 'caught') return [CAUGHT[q.x]];
-  if (q.answer === 'wrong' && q.x === 'presidente') return [q.repeat ? `“I was saving the best hand for ${date},” he says. He hasn’t looked at the calendar.` : 'He has nothing. “I was about to win,” he says, and nobody doubts him.'];
-  if (q.answer === 'wrong') return [f('{X} turns them over, one at a time. It’s an honest hand. Everybody looks at it, and then everybody looks at you.', q)];
-  const words = {
-    won: 'You turn them over. Nobody says well done. {A} says “again”, which is the same thing.',
-    lost: '{X} had it all along. {He} shows you, slowly, one at a time.',
-    lostCheat: '{X} wins it. {He} wins the next one as well, and the one after that.',
-    folded: 'One after another, they put them down. You don’t show them what you had. You don’t show anybody, ever.',
-    raised: '{A} says, “Go on, then.” You go on, then. It’s {n} dollars, and most of it’s warm.',
-    debt: '{X} writes it down for you, and spells your name right.'
-  };
-  return [f(words[q.answer], q, q.creditor || (q.answer === 'lostCheat' ? q.x : q.winner))];
+  if (q.answer === 'caught') return [q.caught ? f(turn(CAUGHT_MORE, q.caughtRepeat ?? (n - 1)), q) : CAUGHT[q.x]];
+  if (q.answer === 'wrong' && q.x === 'presidente') return [turn(PRES_WRONG, q.presWrong ?? n)];
+  const who = q.creditor || (q.answer === 'lost' ? q.winner : q.x);
+  return [f(turn(OUTCOMES[q.answer], n), q, who)];
 }

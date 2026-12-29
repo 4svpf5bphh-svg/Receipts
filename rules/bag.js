@@ -106,8 +106,10 @@ export function beltPenalty(S, id, r) {
 export function beltRecovery(S, id, r, w) {
   const paid = refusedBelt(S, id, r);
   if (!paid) return;
+  const state = bagState(S, id);
   w.beltPaid = paid.n;
   w.beltBack = Math.min(w.total, paid.n);
+  state.recovered = (state.recovered || 0) + 1;
   w.total -= w.beltBack;
 }
 

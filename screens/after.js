@@ -1,5 +1,6 @@
 import { helpOn, helpWords } from '../story/car-help.js';
 import { reception } from '../story/halls.js';
+import { beltOwed } from '../rules/bag.js';
 import { beltWageLines } from '../story/bag.js';
 // The paper, court, and whoever's waiting for their money.
 import { pressure } from '../story/chase.js';
@@ -30,6 +31,7 @@ stages.after = (S) => {
   const head1 = crown ? `${crown.who === 'you' ? 'You’re' : N(crown.who) + ' is'} the new champion` : S.champ === 'you' ? 'You’re still the champion' : S.champ ? `${N(S.champ)} keeps the belt` : 'Nobody has the belt';
   const others = all.filter((r) => r !== mine && !r.tagged).sort((a, b) => b.pos - a.pos);
   const p = S.pay, sum = [['Your wage', p.base], ['For the stars', p.stars], ['The champion’s share', p.champ], ['Pictures sold', p.pictures], ['For the television spot', p.studio], ['The booker’s kept half back', p.dock], ['Office shortfall', p.fine], ['The solicitor’s half', p.half], ['The booker took it back', -p.beltBack]].filter(([, n]) => n);
+  const owed = beltOwed(S, 'you'), settled = [p.beltSettle && ['What he owed you', p.beltSettle], p.beltSettle && owed && ['He still owes you', owed]].filter(Boolean);
   const tin = opened(S), came = cameText(S), bodyHelp = helpOn(S, 'body'), helped = bodyHelp || helpOn(S, 'cash');
   draw(showHead(S) + `<div class="paper"><h2>${head1}</h2>` +
     (mine ? `<p><b>${result(S, mine)}</b> <span class="stars">${starText(mine.stars)}</span></p><p>${review(S, mine)}</p>` : `<p>You weren’t on. ${title && !crown ? 'Nobody asked where you were.' : 'The crowd noticed, for a minute or two.'}</p>`) +
@@ -40,7 +42,7 @@ stages.after = (S) => {
     (mine && outside(S) ? `<p class="dim">${outside(S)}</p>` : '') +
     (came ? `<div class="goal"><p class="lab">What you started</p><b>${came.h}</b>${ps([came.t, came.out])}</div>` : '') +
     (mine && mine.scout ? `<p class="say">${scout(mine.stars, S.show)}</p>` : '') +
-    (sum.length ? `<div class="sum">${sum.map(([t, n]) => `<p><span>${t}</span><b>${n < 0 ? '−' : ''}$${Math.abs(n)}</b></p>`).join('')}<p class="tot"><span>In your envelope</span><b>$${p.total}</b></p></div>` : '<p class="dim">There’s no envelope for you tonight.</p>') +
+    (sum.length || settled.length ? `<div class="sum">${sum.map(([t, n]) => `<p><span>${t}</span><b>${n < 0 ? '−' : ''}$${Math.abs(n)}</b></p>`).join('')}${sum.length ? `<p class="tot"><span>In your envelope</span><b>$${p.total}</b></p>` : ''}${settled.map(([t, n], i) => `<p${!i && sum.length ? ' class="tot"' : ''}><span>${t}</span><b>$${n}</b></p>`).join('')}</div>` : '<p class="dim">There’s no envelope for you tonight.</p>') +
     ps(beltWageLines(S), 'say') +
     (S.paid || []).map((b) => `<div class="goal"><p class="lab">${billWho(S, b)}</p>${b.helped ? `<b>$${b.n}, paid between you</b>${ps([helpWords(b.helped, S)])}` : `<b>$${b.n}, out of your envelope</b>${ps(billPaid(S, b))}`}</div>`).join('') +
     (bodyHelp ? `<div class="goal"><p class="lab">By the car</p>${ps([helpWords(bodyHelp, S)])}</div>` : '') +

@@ -5,7 +5,8 @@ import { beltEnvelope, beltOffice, beltOwed, beltPenalty, beltRecovery, openMiss
 import { PLUS } from '../rules/plus.js';
 import { mend } from '../rules/mend.js';
 import { OFFICE, T } from '../rules/table.js';
-import { missingWords, missingLabel } from '../story/bag.js';
+import { beltWageLines, holdResult, holdWords, missingWords, missingLabel } from '../story/bag.js';
+import { bagArt } from '../screens/art.js';
 
 function champion(office = 50, seed = 1) {
   const S = newGame({ seed });
@@ -84,4 +85,32 @@ test('both suspects look the same when the hidden outcome changes, and a reload 
   assert.equal(old.stage, 'town');
   assert.equal(old.champ, 'you');
   assert.deepEqual(old.card.bouts, S.card.bouts);
+});
+
+test('missing belt art, empty envelope clawback and booker seizure copy match the rules', () => {
+  const S = champion(0);
+  S.show = 4; // Dry Fork -> stable
+  assert.equal(bagArt(S, { kind: 'beltMissing' }), 'stable');
+  assert.equal(bagArt(S, { kind: 'beltMissing', answer: 'without' }), 'stable');
+  assert.equal(bagArt(S, { kind: 'beltMissing', answer: 'booker' }), 'office');
+  assert.equal(bagArt(S, { kind: 'beltMissing', answer: 'car' }), 'beltbag');
+  assert.equal(bagArt(S, { kind: 'beltMissing', answer: 'silk' }), 'beltbag');
+  assert.equal(bagArt(S, { kind: 'beltHold' }), 'beltbag');
+  assert.equal(bagArt(S, { kind: 'beltMoney' }), 'office');
+  S.show = 6; // Halloway -> dressing
+  assert.equal(bagArt(S, { kind: 'beltMissing' }), 'dressing');
+  S.show = 1; // Fallow Cross -> locker
+  assert.equal(bagArt(S, { kind: 'beltMissing' }), 'locker');
+
+  S.pay = { beltPaid: 40, beltBack: 0 };
+  const [emptyLine] = beltWageLines(S);
+  assert.doesNotMatch(emptyLine, /\$0/);
+  assert.match(emptyLine, /nothing left/i);
+
+  for (let visit = 0; visit < 8; visit++) {
+    const taken = holdResult({ kind: 'beltHold', answer: 'taken', who: 'ox', visit, n: 40 });
+    assert.match(taken, /the booker/i);
+    assert.doesNotMatch(taken, /Ox takes the bag\. He /);
+    assert.doesNotMatch(holdWords({ visit }).join(' '), /January|March|July|November|December/);
+  }
 });

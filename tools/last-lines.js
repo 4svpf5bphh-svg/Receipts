@@ -9,6 +9,28 @@ import { beltReturned } from '../rules/bag.js';
 import { afternoonResult } from '../rules/afternoon.js';
 import { studioLocals, studioResult } from '../rules/studio.js';
 
+import { WHO } from '../story/people.js';
+import { SHOWS } from '../rules/table.js';
+
+const NAMES = [...new Set(Object.entries(WHO).filter(([k]) => !['you', 'office'].includes(k))
+  .flatMap(([, v]) => [v.full, v.n]))].sort((a, b) => b.length - a.length);
+const DATES = [...new Set(SHOWS.map(s => s.date))].sort((a, b) => b.length - a.length);
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const nameRe = new RegExp(`\\b(?:${NAMES.map(esc).join('|')})\\b`, 'gi');
+const dateRe = new RegExp(`\\b(?:${DATES.map(esc).join('|')}|New Year[’']s Eve|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December)\\b`, 'gi');
+const amountRe = /\$\d+|\b(?:\d+|no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?\s+dollars?\b|\b\d+\b/gi;
+const pronRe = /\b(?:he|she|him|her|his|hers|himself|herself)\b/gi;
+const norm = s => s
+  .replace(/<[^>]+>/g, '')
+  .replace(dateRe, '<date>')
+  .replace(amountRe, '<amt>')
+  .replace(nameRe, '<name>')
+  .replace(pronRe, '<p>')
+  .replace(/\s+/g, ' ')
+  .trim()
+  .toLowerCase();
+const splitSentences = s => s.split(/(?<=[.!?][”"]?)\s+(?=[A-Z“"‘'$0-9])/).map(t => t.trim()).filter(Boolean);
+
 const count = Number(process.argv[2] || 200), bots = ['sharp', 'gambler', 'holdout', 'telly', 'afternoons', 'random'];
 const failures = [];
 let lines = 0;
@@ -17,20 +39,25 @@ for (let seed = 1; seed <= count; seed++) {
   function read(key, text) {
     if (viewed.has(key)) return;
     viewed.add(key);
-    for (const line of text.filter(Boolean)) {
-      if (words.has(line)) failures.push(`${seed}, ${key}: ${line}`);
-      words.add(line);
-      lines++;
+    for (const para of text.filter(Boolean)) {
+      for (const sentence of splitSentences(para)) {
+        const clean = norm(sentence);
+        if (!clean) continue;
+        if (words.has(clean)) failures.push(`${seed}, ${key}: ${sentence}`);
+        words.add(clean);
+        lines++;
+      }
     }
   }
   function readPage(S) {
     const q = S.plus.page, number = S.show + ':';
     if (q.kind === 'cards') {
-      const text = q.answer ? cardResult(S, q) : q.step === 'table' ? cardTable(S, 'you', q).slice(0, q.playedBefore ? 1 : 2) : cardHand(q);
+      const text = q.answer ? (q.answer === 'listen' ? cardResult(S, q).slice(0, 2) : cardResult(S, q))
+        : q.step === 'table' ? cardTable(S, 'you', q).slice(0, q.playedBefore ? 1 : 2) : cardHand(q);
       read(number + 'cards-' + (q.answer || q.step), text);
     }
     if (q.kind === 'beltHold' || q.kind === 'beltMoney')
-      read(number + q.kind + (q.answer || ''), q.answer ? [holdResult(q, S.show)] : holdWords(q, S.show));
+      read(number + q.kind + (q.answer || ''), q.answer ? [holdResult(q)] : holdWords(q));
     if (q.kind === 'beltMissing') read(number + 'find-' + (q.last || ''), missingWords(q));
     if (q.kind === 'studio')
       read(number + 'studio-' + q.step, q.step === 'match' ? studioIntro(q) : [studioMatch(q), studioMicIntro(q)]);

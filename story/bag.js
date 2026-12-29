@@ -1,6 +1,6 @@
 import { PLUS } from '../rules/plus.js';
-import { SHOWS, tourOf } from '../rules/table.js';
-import { fill, N, num } from './people.js';
+import { tourOf } from '../rules/table.js';
+import { fill, N, num, obj, turn } from './people.js';
 
 const B = PLUS.belt;
 const cash = n => '$' + n;
@@ -15,29 +15,29 @@ const CLUE = [
 ];
 const ENVELOPE = [
   'There’s no champion’s money in it. “It’s coming,” says the booker. He looks at the door, as if it might be coming through that.',
-  '“That’s the insurance,” he says. You ask what it’s insured against. He thinks about it.',
-  '“You’ll have it at Halloway,” he says. He writes it on his hand. It’s already got things on it.',
-  '“I didn’t forget,” he says, before you’ve opened it.',
-  'He’s put an extra ticket in the envelope. You turn it over. The back’s blank.',
-  'The booker shuts the drawer just far enough to catch his sleeve.',
-  '“Tomorrow,” he says. There’s a line under it in his book.',
-  'He puts one finger on the pay sheet and folds the rest away.',
-  '“I know,” he says. You haven’t said anything yet.',
-  'He feels in a pocket. There’s a key in it, and nothing else.',
+  'It’s twenty short. “That’s the insurance,” he says. You ask what it’s insured against. He thinks about it.',
+  'The champion’s twenty isn’t there. “You’ll have it at Halloway,” he says. He writes it on his hand. It’s already got things on it.',
+  '“I didn’t forget,” he says, before you’ve opened it. The champion’s cut is missing.',
+  'He’s put an extra ticket in the envelope instead of the twenty. You turn it over. The back’s blank.',
+  'The booker shuts the drawer on the champion’s twenty, just far enough to catch his sleeve.',
+  '“Tomorrow,” he says, with your twenty still in the tin. There’s a line under it in his book.',
+  'He puts one finger on the champion’s line of the pay sheet and folds the rest away.',
+  '“I know,” he says, before you can mention the twenty.',
+  'He feels in a pocket for the champion’s share. There’s a key in it, and nothing else.',
   'The line for the champion is still there. Somebody’s ruled through the amount.',
-  'The envelope has a stamp on it. It doesn’t have the money in it.',
-  '“Leave it with me,” he says. You leave with the envelope.',
-  'The booker turns the page before you’ve finished looking.',
-  'He says it’ll be with the next lot. He doesn’t say what lot.',
-  'One corner of the envelope has come unstuck. It hasn’t come out through there.',
-  'He reaches for the tin and then reaches past it.',
-  'He’s written the date on it. It’s today’s date.',
-  'He clears his throat and calls the next name.',
-  '“I’ve made a note,” he says. The pencil’s behind his ear.',
-  'The booker looks at the envelope and asks if you’ve signed for it.',
-  '“Next week,” he says. He’s put the calendar away.',
-  'You count the small notes again. There are still the same number.',
-  'The booker seals the tin. There’s a strip of last week’s tape under this one.'
+  'The envelope has a stamp on it. It doesn’t have the champion’s money in it.',
+  '“Leave the twenty with me,” he says. You leave with the envelope.',
+  'The booker turns the page past the champion’s cut before you’ve finished looking.',
+  'He says the twenty will be with the next lot. He doesn’t say what lot.',
+  'One corner of the envelope has come unstuck. The twenty hasn’t come out through there.',
+  'He reaches for the tin to fetch your share, and then reaches past it.',
+  'He’s written a date where the champion’s twenty should be. It’s today’s date.',
+  'He clears his throat, leaves the twenty out, and calls the next name.',
+  '“I’ve made a note of the twenty,” he says. The pencil’s behind his ear.',
+  'The booker looks at the light envelope and asks if you’ve signed for it.',
+  '“Next week for the belt money,” he says. He’s put the calendar away.',
+  'You count the small notes again. There are still twenty dollars missing.',
+  'The booker seals the tin with your twenty inside. There’s a strip of last week’s tape under this one.'
 ];
 const SETTLED = [
   [
@@ -53,6 +53,32 @@ const SETTLED = [
     'You count it while he watches. It’s all there.'
   ]
 ];
+const RECOVERY = [
+  [
+    (p, b) => `He paid you ${amount(p)} for that belt this evening. You’ve still got it. He’s taken ${cash(b)} out of your envelope, and he’s not speaking. He’s just breathing.`,
+    p => `He paid you ${amount(p)} for that belt this evening. You’ve still got it. There was nothing left in your envelope for him to take, and he’s not speaking. He’s just breathing.`
+  ],
+  [
+    (p, b) => `The ${amount(p)} he gave you before the bell hasn’t been forgotten. He’s clawed ${cash(b)} straight back out of tonight’s pay.`,
+    p => `The ${amount(p)} he gave you before the bell hasn’t been forgotten. He looked in the envelope for it, found nothing left to take, and shut the lid hard.`
+  ],
+  [
+    (p, b) => `You kept the belt after taking his ${amount(p)}. He takes ${cash(b)} back off the pay sheet without looking up.`,
+    p => `You kept the belt after taking his ${amount(p)}. By the time the fines were done there wasn’t a dollar left in the envelope to take.`
+  ],
+  [
+    (p, b) => `He puts a minus sign beside ${cash(b)} for the ${amount(p)} he handed over earlier. The pen goes through the paper.`,
+    p => `He checks your envelope for the ${amount(p)} he paid earlier, finds it bare, and underlines your name twice.`
+  ],
+  [
+    (p, b) => `The booker remembers every dollar of the ${amount(p)} from before the bell. ${cash(b)} stays in his tin.`,
+    p => `The booker remembers every dollar of the ${amount(p)} from before the bell. Only the empty envelope stops him taking any back.`
+  ],
+  [
+    (p, b) => `You walked out still champion after pocketing his ${amount(p)}. He docks ${cash(b)} before the envelope reaches your hand.`,
+    p => `You walked out still champion after pocketing his ${amount(p)}. There’s nothing left in the envelope to dock, which only makes him quieter.`
+  ]
+];
 export const beltDebtText = n => n ? `He owes you ${cash(n)}.` : '';
 export function beltOfficeLabel(o) {
   return o.k === 'beltMoney'
@@ -61,36 +87,89 @@ export function beltOfficeLabel(o) {
 }
 export function beltWageLines(S) {
   const w = S.pay;
+  const rec = turn(RECOVERY, (S.plus?.belts?.you?.recovered || 1) - 1);
   return [
     w.beltSettle && SETTLED[Number(w.beltAll)][Math.ceil(S.show / PLUS.clock.last) - 1],
-    w.beltHeld && `${cash(w.beltHeld)} short. ${ENVELOPE[w.beltLine]}`,
-    w.beltPaid && `He paid you ${amount(w.beltPaid)} for that belt this evening. He’s taken ${cash(w.beltBack)} out of your envelope, and he’s not speaking. He’s just breathing.`,
+    w.beltHeld && ENVELOPE[w.beltLine % ENVELOPE.length],
+    w.beltPaid && (w.beltBack ? rec[0](w.beltPaid, w.beltBack) : rec[1](w.beltPaid)),
     w.beltLost && `The booker’s car isn’t there. Neither’s your ${amount(w.beltLost)}.`
   ].filter(Boolean);
 }
-export const holdWords = (q, show) => {
-  if (!q.visit) return ['It’s in the bag, under your boots, and the bag’s under your arm. The booker’s holding out a cloth, to give it a wipe before you go on. “Hand it over, then,” he says.'];
-  const line = `You’ve left the boots on top of it again. The booker taps the line for ${SHOWS[show - 1].date}.`;
-  return q.visit === 1 ? [line, 'He’s seen this one.'] : [line];
-};
+const HOLD_OPEN = [
+  ['It’s in the bag, under your boots, and the bag’s under your arm. The booker’s holding out a cloth, to give it a wipe before you go on. “Hand it over, then,” he says.'],
+  ['You’ve left the boots on top of it again. The booker doesn’t fetch the cloth this time.', 'He’s seen this one.'],
+  ['The zip’s half shut and the strap’s sticking out. The booker looks at the strap, then at the clock.'],
+  ['You set the bag on the corner of his desk and keep one hand on the handle. He sighs before you’ve opened your mouth.'],
+  ['The booker opens his drawer, sees it’s empty, and looks back at the bag under your arm.'],
+  ['You haven’t taken the belt out since you got to the hall. The booker taps his watch and waits.'],
+  ['The bag stays on your shoulder. The booker puts his pencil down and folds his hands.'],
+  ['He asks if the belt’s in there. You tell him it’s right where it was last time.']
+];
+export const holdWords = q => turn(HOLD_OPEN, q.visit || 0);
 export const holdLabel = q => [
   [`“When I’ve had my ${amount(q.n)}.”`, `${q.p}% he pays. Office down ${B.paidOffice} if he pays, ${B.seizedOffice} if he takes it.`, 'hold'],
   ['Give it to him', 'He’ll still owe you', 'give']
 ];
 const ASK = {
-  paid: ['He takes it out of a tin with somebody else’s name on.', 'He finds it between two pages of his book.', 'He peels off what he owes and puts the rest away.'],
-  date: ['“Halloway,” he says. You ask him which year.', '“When we get to Halloway,” he says. He’s already looking at something else.', 'He puts a finger on the last night. It’s all he does.']
+  paid: [
+    () => 'He takes it out of a tin with somebody else’s name on.',
+    () => 'He finds it between two pages of his book.',
+    () => 'He peels off what he owes and puts the rest away.',
+    n => `He counts out ${cash(n)} from the float and shuts the lid before you can blink.`,
+    n => `He reaches behind the calendar and comes back with ${cash(n)}.`,
+    () => 'He pays up in creased fives and mutters about the light bill.',
+    n => `He unlocks the bottom drawer, hands over ${cash(n)}, and ticks your name off.`,
+    n => `He takes a rubber band off a thin roll and gives you the ${cash(n)}.`,
+    n => `He pays the ${cash(n)} without looking up from the running order.`,
+    n => `He empties a brown envelope onto the desk until it makes ${cash(n)}.`,
+    n => `He slides ${cash(n)} across the wood as if it’s a favour.`,
+    n => `He fishes ${cash(n)} out of his coat pocket and tells you not to spend it in the bar.`
+  ],
+  date: [
+    '“Halloway,” he says. You ask him which year.',
+    '“When we get to Halloway,” he says. He’s already looking at something else.',
+    'He puts a finger on the last night. It’s all he does.',
+    '“End of the tour,” he says, without turning round.',
+    'He taps the closed cash box and tells you the bank shut early.',
+    '“After the main event next week,” he says. He doesn’t write it down.',
+    'He says the float’s short and asks if you’ve seen the weather.',
+    '“Not tonight,” he says. He pulls the ledger closer to his chest.',
+    'He says he’s waiting on the promoter’s cheque. You didn’t know there was one.',
+    '“Soon as the gate settles,” he says. The hall’s already half full.',
+    'He checks his pockets, finds a stub of pencil, and promises you the next hall.',
+    '“You’re on the list,” he says. He doesn’t turn the page to show you.',
+    'He tells you the takings are still at the door and shuts the conversation down.',
+    '“Give it a couple of shows,” he says, and reaches for the telephone.',
+    'He looks at the ceiling as if the money might be up there, then shakes his head.',
+    '“When the tour wraps,” he says, and opens the door for you.'
+  ]
 };
-export function holdResult(q, show) {
-  if (q.kind === 'beltMoney') return ASK[q.answer][q.visit] || (q.answer === 'paid'
-    ? `He crosses off ${SHOWS[show - 1].date} and hands you ${cash(q.n)}.`
-    : `He writes “Halloway” beside ${SHOWS[show - 1].date}.`);
-  if (q.visit && q.answer === 'paid') return `You keep hold of the zip until he’s put ${cash(q.n)} on the card for ${SHOWS[show - 1].date}.`;
-  if (q.answer === 'paid') return 'He looks at the bag. He looks at the clock. There’s a hall full of people out there who’ve paid to see a belt. He gets the tin out. He doesn’t count it twice.';
-  const line = q.who === 'ox' ? '“Ox,” he says. He doesn’t raise his voice. Ox comes in and says sorry, and takes the bag.'
-    : q.who ? `“${N(q.who)},” he says. ${N(q.who)} comes in and takes the bag.` : 'He leans over the desk and takes the bag himself.';
-  return q.visit ? `${q.who ? N(q.who) : 'The booker'} takes the bag. He draws a line through what he owed you for ${SHOWS[show - 1].date}.`
-    : line + ' “We’re straight now, you and me,” says the booker. You aren’t.';
+const HOLD_PAID = [
+  () => 'He looks at the bag. He looks at the clock. There’s a hall full of people out there who’ve paid to see a belt. He gets the tin out. He doesn’t count it twice.',
+  n => `You keep hold of the zip until he’s counted ${cash(n)} onto the blotter.`,
+  n => `He swears under his breath, unlocks the cash box, and slides ${cash(n)} across.`,
+  n => `He checks the door, checks the crowd noise, and pays out the ${cash(n)} in crumpled notes.`,
+  n => `The booker doesn’t argue for long. He lays ${cash(n)} beside the bag and waits for you to open it.`,
+  n => `He mutters about the gate, pulls ${cash(n)} from his jacket, and tells you to get dressed.`,
+  n => `He counts ${cash(n)} onto the desk with stiff fingers and points at the curtain.`,
+  n => `The tin opens with a snap. He pushes ${cash(n)} towards you and looks straight through you.`
+];
+const HOLD_TAKEN = [
+  who => (who === 'ox' ? '“Ox,” he says. He doesn’t raise his voice. Ox comes in and says sorry, and takes the bag.'
+    : who ? `“${N(who)},” he says. ${N(who)} comes in and takes the bag.`
+    : 'He leans over the desk and takes the bag himself.') + ' “We’re straight now, you and me,” says the booker. You aren’t.',
+  who => `${who ? `${N(who)} steps in and takes the bag. The booker` : 'The booker takes the bag off the desk and'} draws a line through what he owed you.`,
+  who => `${who ? `A nod brings ${obj(who)} through the door for the bag. The booker` : 'The booker lifts the bag by the strap and'} shuts his ledger on the debt.`,
+  who => `${who ? `${N(who)} collects the bag without a word. The booker` : 'The booker pulls the bag across the desk and'} tells you the account’s closed.`,
+  who => `${who ? `${N(who)} takes the handle out of your grip. Behind the desk, the booker` : 'The booker pries the handle loose himself and'} crosses your name off the sheet.`,
+  who => `${who ? `${N(who)} carries the bag out. The booker` : 'The booker sets the bag behind his chair,'} folds the pay sheet and says nothing’s owing now.`,
+  who => `${who ? `The booker waves ${obj(who)} in to fetch the bag, then` : 'The booker takes the bag back and'} tears up the slip with your balance on it.`,
+  who => `${who ? `${N(who)} doesn’t wait to be asked twice for the bag. The booker` : 'The booker doesn’t argue; he takes the bag and'} puts his pen through the figure beside your name.`
+];
+export function holdResult(q) {
+  const i = q.visit || 0;
+  if (q.kind === 'beltMoney') return q.answer === 'paid' ? turn(ASK.paid, i)(q.n) : turn(ASK.date, i);
+  return q.answer === 'paid' ? turn(HOLD_PAID, i)(q.n) : turn(HOLD_TAKEN, i)(q.who);
 }
 
 const found = {
@@ -121,15 +200,15 @@ export const beltMorning = q => q.who === 'car' ? 'It’s in the back of your ca
   fill('It’s on the bonnet of your car, in a carrier bag. {X} waves.', { X: q.who });
 const DESK = [
   ['You put it down next to the bell. The man reads the front of it, and then the back. He gives you the room with the window.',
-    '“We had one of you in last week,” he says. “He had a crown.”'],
+    n => `“We had one of you in last week,” he says. “He had a crown.” It’s ${amount(n)}.`],
   ['The woman behind the desk puts her knitting down. She says she’ll let you have the room at the end.',
-    'He reads the whole thing before he turns the tariff round.'],
+    n => `He reads the whole thing before turning the tariff round and asking for ${amount(n)}.`],
   ['He’s seen it on television. He takes the key for the room over the office off its hook.',
-    'He offers to polish it. You ask how much for the room, without the polish.'],
+    n => `He offers to polish it, and quotes ${amount(n)} for the room without the polish.`],
   ['The man slides the register away and puts a key down in its place.',
-    'He asks if you’re going to wear it to breakfast. Then he tells you what the room costs.']
+    n => `He asks if you’re going to wear it to breakfast, then writes ${cash(n)} on the card.`]
 ];
 export const beltMotelText = (n, show) => {
   const [free, double] = DESK[tourOf(show) - 1];
-  return n ? `${double} It’s ${amount(n)}.` : free;
+  return n ? double(n) : free;
 };

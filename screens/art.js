@@ -10,6 +10,12 @@ export function lockerArt(S) {
   const town = SHOWS[S.show - 1].town;
   return town === 'halloway' ? 'dressing' : town === 'fork' ? 'stable' : 'locker';
 }
+export function bagArt(S, q) {
+  if (q.kind === 'beltMoney') return 'office';
+  if (q.kind === 'beltHold') return 'beltbag';
+  if (q.answer === 'booker') return 'office';
+  return q.answer && q.answer !== 'without' ? 'beltbag' : lockerArt(S);
+}
 export const summer = () => tour === 3;
 export const season = (n) => { tour = n; };
 // The player's own face, once they've picked one. go() keeps this right. Without one, they're a plain square with You on it.
