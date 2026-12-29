@@ -12,7 +12,7 @@ BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
 - **Rerun** — `node tools/check.js 43e27e12ede7b39fc03611c35e5e811d367c0bd5`, `node tools/last-years.js 43e27e12 1200`, `node tools/last-hold.js`, `node tools/last-lines.js 200` and `node tools/last-screens.js /tmp/receipts-last`. The line audit saw 7,031 unique story lines in 200 years.
 
-- **§4 frequency** — Before tuning, 1,200 years gave 3.09 offers for Casual and 2.81 for Climber. A repeat now needs a cash or bill shortfall and has a 45% chance. Two of 200 Climber years still added 13 pages, so repeats now leave room for the remaining studios and a lost belt. All 16 focused tests passed. The first eligible offer is assured. The comparison is running again. The figures below are from before that tuning.
+- **§4 frequency** — Before tuning, 1,200 years gave 3.09 offers for Casual and 2.81 for Climber. A repeat now needs a cash or bill shortfall and has a 45% chance. Two of 200 Climber years still added 13 pages, so repeats now leave room for the remaining studios and a lost belt. All 16 focused tests passed. The first eligible offer is assured. The capped comparison passed for all four original styles. Casual averaged 1.93 offers, Climber 1.75. Climber added at most 12 pages and found the belt missing in 615 of 1,137 qualifying years. The five new styles are still running.
 
 | §1 / check 5, 500 paid holdouts each | Paid | Recovered | Office fines | Envelope left | Upfront cash left |
 |---|---:|---:|---:|---:|---:|
@@ -22,19 +22,19 @@ BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
 The check uses a three-star title loss against the booking via a real fight. Existing wage deductions and Office fines come first, then the booker can collect up to what is still in that night’s envelope.
 
-| 1,200 years per style, before tuning | Wins % | Stars | Injuries/year | Pages/year |
+| 1,200 years per style | Wins % | Stars | Injuries/year | Pages/year |
 |---|---:|---:|---:|---:|
-| clean | 61.83 → 62.67 | 3.83 → 3.84 | 3.19 → 3.14 | 533.19 → 541.24 |
-| climber | 62.75 → 61.25 | 3.82 → 3.82 | 3.16 → 3.20 | 534.13 → 542.91 |
-| casual | 28.08 → 27.08 | 3.59 → 3.60 | 3.42 → 3.40 | 583.40 → 586.39 |
-| wild | 51.25 → 53.42 | 3.74 → 3.73 | 3.11 → 3.19 | 536.03 → 544.66 |
+| clean (capped) | 61.83 → 63.08 | 3.83 → 3.84 | 3.19 → 3.18 | 533.19 → 540.28 |
+| climber (capped) | 62.75 → 61.42 | 3.82 → 3.82 | 3.16 → 3.21 | 534.13 → 541.85 |
+| casual (capped) | 28.08 → 27.25 | 3.59 → 3.60 | 3.42 → 3.40 | 583.40 → 587.43 |
+| wild (capped) | 51.25 → 53.50 | 3.74 → 3.73 | 3.11 → 3.20 | 536.03 → 543.69 |
 | holdout | 62.75 → 60.42 | 3.82 → 3.82 | 3.16 → 3.16 | 534.13 → 544.46 |
 | sharp | 62.75 → 56.08 | 3.82 → 3.82 | 3.16 → 3.17 | 534.13 → 559.20 |
 | gambler | 62.75 → 55.08 | 3.82 → 3.78 | 3.16 → 3.15 | 534.13 → 558.16 |
 | telly | 62.75 → 61.00 | 3.82 → 3.81 | 3.16 → 3.16 | 534.13 → 544.92 |
 | afternoons | 62.75 → 62.33 | 3.82 → 3.86 | 3.16 → 3.15 | 534.13 → 537.39 |
 
-New styles use BASE Climber as their comparison. The first run put Sharp at −$12.48/year and Gambler at −$64.77 from cards. Holdout could keep the bag in 959 of 1,124 eligible years. Climber found it missing in 674 of 1,138 years with at least three champion nights.
+Rows marked “capped” use the final rules. Other rows are preliminary. New styles use BASE Climber. The first run put Sharp at −$12.48/year and Gambler at −$64.77 from cards. Holdout could keep the bag in 959 of 1,124 eligible years. Climber found it missing in 674 of 1,138 years with at least three champion nights.
 
 ## Before this branch
 
