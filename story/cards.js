@@ -163,7 +163,7 @@ const OUTCOMES = {
     '“I’ll see you,” says {X}. It’s the worst thing that anybody’s said to you all day. {He} writes it down for you, and spells your name right.',
     '{X} turns the paper round so you can read what you owe.',
     '{X} beats your raise without blinking and notes the figure on a matchbook.',
-    'Your bluff runs straight into {X}. {He} folds the slip with your debt inside {his} wallet.',
+    'Your raise runs straight into {X}. {He} folds the slip with your debt inside {his} wallet.',
     '{X} calls you down and wins. {He} asks when you’re expecting to be flush.',
     'That was the wrong table to raise. {X} takes a pencil out and puts your name beside the sum.',
     '{X} wins the hand and tells you the rate isn’t friendly.',
@@ -182,18 +182,18 @@ const LISTEN_INTRO = [
 ];
 const LISTEN_CHEAT = [
   'It’s {tell}. It’s always been {tell}.',
-  'Now you see it: {tell} is the trick.',
-  'You catch {X} at it clean — {tell}.',
+  'Now you see it: the tell is {tell}.',
+  'You catch {X} at it clean: {tell}.',
   'Watching from the edge makes it plain: {tell}.',
-  'There it is, right under the bulb — {tell}.',
-  'With no hand of your own to worry about, {tell} stands out a mile.',
+  'There it is, right under the bulb: {tell}.',
+  'With no hand of your own to worry about, you spot {tell} straight away.',
   'You spot the whole move once you’re out of the pot: {tell}.',
   'Nobody else notices {tell}, because they’re still looking at their own cards.'
 ];
 const LISTEN_HONEST = [
   '{X} only does it when {he}’s losing. {He} had an honest hand.',
   '{X} wasn’t pulling anything. That was a straight deal.',
-  'Nothing crooked from {X} — just nerves and three ordinary cards.',
+  'Nothing crooked from {X}. Just nerves and three ordinary cards.',
   '{X} played it clean from start to finish.',
   'No sleight of hand from {X}. Just a habit.',
   '{X} kept {his} hands where everybody could see them. Nothing up to no good.',

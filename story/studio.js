@@ -20,7 +20,7 @@ const STUDIO = [
 const LOSE_INTRO = [
   'There are forty people in the studio, and a sign that tells them when to be excited. It isn’t for you. You’re here to be beaten by {X}, in two minutes, before the advert for the carpets.',
   'The carpet shop has put a rug down by the ring. Somebody new is holding the sign, and none of it’s for you. {X} has two minutes to put you away.',
-  'They’ve put a fan on the curtain. You can see the crack in it when it lifts. Tonight’s script has {X} beating you clean before the break.',
+  'They’ve put a fan on the curtain. You can see the crack in it when it lifts. This morning’s script has {X} beating you clean before the break.',
   'The seats are full of coats. The sign has a new handle, and your name’s on the losing side of the sheet against {X}.'
 ];
 export function studioIntro(q) {

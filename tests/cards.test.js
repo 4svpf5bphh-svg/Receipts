@@ -85,4 +85,20 @@ test('card habits have four distinct lines each and outcomes have eight without 
     cardResult(S, { answer: 'lost', repeat, winner: 'vic', x: 'vic', players: ['vic', 'colt', 'ox'], take: 0 })[0]));
   assert.equal(losses.size, 8);
   for (const line of losses) assert.doesNotMatch(line, /January|March|July|November|December/);
+  for (const x of ['silk', 'dutch', 'birdie', 'chip', 'matron', 'vic']) {
+    for (const habit of [0, 1]) {
+      for (let listenN = 0; listenN < 8; listenN++) {
+        const lines = cardResult(S, { answer: 'listen', cheat: true, x, habit, listenN, repeat: listenN, players: [x, 'colt', 'ox'], take: 0 }).slice(0, 2);
+        const text = lines.join(' ');
+        assert.doesNotMatch(text, /(?:boots|sleeves|questions|knuckles|cuts) (?:is|stands)\b/);
+        assert.doesNotMatch(text, /—/);
+      }
+    }
+  }
+  for (let repeat = 0; repeat < 8; repeat++) {
+    const [debtLine] = cardResult(S, { answer: 'debt', repeat, creditor: 'vic', x: 'vic', players: ['vic', 'colt', 'ox'], take: 0 });
+    assert.doesNotMatch(debtLine, /\bbluff\b|—/i);
+    const [honestLine] = cardResult(S, { answer: 'listen', cheat: false, x: 'colt', habit: 0, listenN: repeat, repeat, players: ['colt', 'ox', 'vic'], take: 0 }).slice(1, 2);
+    assert.doesNotMatch(honestLine, /—/);
+  }
 });
