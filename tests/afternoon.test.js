@@ -65,6 +65,27 @@ test('morning offers never displace the match or replace a show with another new
   }
 });
 
+test('a repeat leaves room for every remaining studio and a belt encounter', () => {
+  const S = Array.from({ length: 30 }, (_, i) => {
+    const q = morning(21, true, 50);
+    q.first = i + 1;
+    q.people.you.cash = 20;
+    q.plus.afternoons = { you: { seen: true } };
+    for (const show of [5, 11, 17]) q.log.push({ k: 'studio', by: 'you', show, match: 'bed' });
+    for (const show of [3, 9, 15]) q.log.push({ k: 'afternoon', by: 'you', show, answer: 'no' });
+    return q;
+  }).find(q => { const copy = saved(q); openAfternoon(copy, 'you'); return copy.stage === 'plus'; });
+  assert.ok(S);
+  const room = saved(S);
+  openAfternoon(room, 'you');
+  assert.equal(room.plus.page.kind, 'afternoon');
+  const full = saved(S);
+  for (const e of full.log.filter(e => e.k === 'studio')) Object.assign(e, { match: 'sheet', mic: 'sell' });
+  openAfternoon(full, 'you');
+  assert.equal(full.stage, 'town');
+  assert.ok(!full.plus.page);
+});
+
 test('the telephone request comes first, and a missed booking leaves the belt encounter available', () => {
   const savedRequests = Array.from({ length: 40 }, (_, i) => {
     const S = newGame({ seed: i + 1, burden: 'family' });

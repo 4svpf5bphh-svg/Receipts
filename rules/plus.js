@@ -3,6 +3,7 @@ import { firstOf } from './table.js';
 export const PLUS = {
   on: true, bag: true, cards: true, tv: true, afternoon: true,
   clock: { last: 6, studio: 5, afternoon: 3 },
+  pages: { limit: 12, belt: 2, studio: 2 },
   cardGame: {
     salt: 0x211c7ca3, habitsSalt: 19, nightsSalt: 23, handSalt: 29,
     nights: [[2, 3], [4, 5]], stakes: [10, 15, 15, 20], tableSize: 3,

@@ -2,11 +2,24 @@ import { boutOf } from './booker.js';
 import { chance, pick } from './dice.js';
 import { doctorAt } from './debts.js';
 import { change, fit, log, nextScore, warm } from './state.js';
-import { seats, tourOf } from './table.js';
+import { seats, TOURS, tourOf } from './table.js';
 import { PLUS, plusDraw, plusOn, plusState, tourDay } from './plus.js';
 
 const A = PLUS.matinee;
 const afternoon = (S, id) => S.plus?.afternoons?.[id];
+function roomForRepeat(S, id) {
+  const pages = PLUS.pages;
+  const studio = plusOn('tv') ? (TOURS.length - tourOf(S.show) + 1) * pages.studio : 0;
+  const belt = plusOn('bag') ? pages.belt : 0;
+  // Keep room for the remaining studio mornings and the two pages of a single belt encounter.
+  let reserved = studio + belt;
+  for (const e of S.log) {
+    if (e.by !== id) continue;
+    if (e.k === 'afternoon') reserved++;
+    if (e.k === 'studio') reserved += e.mic ? pages.studio : 1;
+  }
+  return reserved < pages.limit;
+}
 export function openAfternoon(S, id) {
   if (!plusOn('afternoon') || S.stage !== 'town' || tourDay(S) !== PLUS.clock.afternoon) return;
   const p = S.people[id], b = boutOf(S, id);
@@ -15,7 +28,7 @@ export function openAfternoon(S, id) {
   if (afternoon(S, id)?.seen) {
     if (p.cash >= A.pay && (!bill || p.cash >= bill.n)) return;
     // A repeat needs both the shortfall and another opening at the venue.
-    if (!chance(plusDraw(S, A.salt ^ A.repeatSalt), A.repeat)) return;
+    if (!roomForRepeat(S, id) || !chance(plusDraw(S, A.salt ^ A.repeatSalt), A.repeat)) return;
   }
   const rng = plusDraw(S, A.salt), pool = seats(S).filter(x => ![id, b.a, b.b, b.third].includes(x) && fit(S, x) && !S.people[x].away);
   if (!pool.length) return;

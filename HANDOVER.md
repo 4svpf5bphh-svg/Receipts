@@ -5,14 +5,14 @@
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
 - **Finished** — §§0–2. The referee copy names nobody. The belt has booker debt and settlement, holdout, a missing-belt encounter and the motel desk. Cards use two backstage pages, one hand, a saved tell and ordinary debts.
-- **Half done** — §§3–6. All game code, the art wiring, rules and verification commands are on this branch. The full check was restarted after updating the July art assertion and teaching the feud test to continue through the added pages. Both focused checks pass. The tuned balance run and gallery review are open.
+- **Half done** — §§3–6. All game code, the art wiring, rules and verification commands are on this branch. The full check was restarted after updating the July art assertion and teaching the feud test to continue through the added pages. Both focused checks pass. The final full check and tuned balance run are open. The gallery reloaded 83 states at each size.
 - **Not started** — None.
 - **Next** — Read the final check logs, finish visual review at both phone sizes and put the 1,200-year balance table here.
 - **Checks through §2** — 313 tests, `node tools/ui.js 1` and asset checks passed. BASE replay matched 102,012 choices across 200 years with PLUS off. Reloaded and inspected 18 belt states at 390×844 and 375×667, using the temporary art specified in §5. Also reloaded and inspected 14 card states at both sizes.
 
 - **Rerun** — `node tools/check.js 43e27e12ede7b39fc03611c35e5e811d367c0bd5`, `node tools/last-years.js 43e27e12 1200`, `node tools/last-hold.js`, `node tools/last-lines.js 200` and `node tools/last-screens.js /tmp/receipts-last`. The line audit saw 7,031 unique story lines in 200 years.
 
-- **§4 frequency** — Before tuning, 1,200 years gave 3.09 offers for Casual and 2.81 for Climber. A repeat now needs a cash or bill shortfall and has a 45% chance. The first eligible offer is assured. The comparison is running again. The figures below are from before that tuning.
+- **§4 frequency** — Before tuning, 1,200 years gave 3.09 offers for Casual and 2.81 for Climber. A repeat now needs a cash or bill shortfall and has a 45% chance. Two of 200 Climber years still added 13 pages, so repeats now leave room for the remaining studios and a lost belt. All 16 focused tests passed. The first eligible offer is assured. The comparison is running again. The figures below are from before that tuning.
 
 | §1 / check 5, 500 paid holdouts each | Paid | Recovered | Office fines | Envelope left | Upfront cash left |
 |---|---:|---:|---:|---:|---:|

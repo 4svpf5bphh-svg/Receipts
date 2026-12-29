@@ -15,9 +15,10 @@ const add = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
 
 function tally(playYear, kind, first, n, old) {
   const totals = { wins: 0, stars: 0, matches: 0, injuries: 0, pages: 0, events: {}, cash: {}, holdEligible: 0,
-    holdOffered: 0, heldThree: 0, missing: 0, cardChance: 0, newPages: 0 };
+    holdOffered: 0, heldThree: 0, missing: 0, cardChance: 0, newPages: 0, maxNewPages: 0 };
   for (let seed = first; seed < first + n; seed++) {
     const losses = new Set(), offers = new Set(), cards = new Set();
+    let newPages = 0;
     const S = playYear(seed, kind, { shows: 24, each(s) {
       totals.pages++;
       if (old) return;
@@ -27,8 +28,10 @@ function tally(playYear, kind, first, n, old) {
         if (s.time && beltOffice(s, 'you').some(o => o.k === 'beltHold')) offers.add(s.show);
         if (cardOffer(s, 'you')) cards.add(s.show);
       }
-      if (s.stage === 'plus') totals.newPages++;
+      if (s.stage === 'plus') newPages++;
     } });
+    totals.newPages += newPages;
+    totals.maxNewPages = Math.max(totals.maxNewPages, newPages);
     totals.wins += Number(S.year.winner === 'you');
     for (const r of S.results.filter(r => [r.a, r.b, r.third].includes('you'))) {
       totals.stars += r.stars;
@@ -101,7 +104,7 @@ if (!isMainThread) {
     const a = x => Object.entries(x.events).filter(([k]) => k.startsWith('afternoon.')).reduce((n, [, d]) => n + d, 0) / count;
     const hold = results.holdout.after;
     if (hold.holdOffered / hold.holdEligible < 0.60) faults.push('Holdout opportunities ' + hold.holdOffered + '/' + hold.holdEligible);
-    if (mean(climber.after, 'newPages') > 12) faults.push('Climber gained more than 12 pages');
+    if (climber.after.maxNewPages > 12) faults.push('Climber gained more than 12 pages in a year');
     if (a(casual.after) < 1.5 || a(casual.after) > 2.5) faults.push('Casual afternoons ' + a(casual.after));
     if (a(climber.after) < 1 || a(climber.after) > 2) faults.push('Climber afternoons ' + a(climber.after));
     assert.deepEqual(faults, []);
