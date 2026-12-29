@@ -125,12 +125,12 @@ export function resolvePayAndBills(S, showResults, eff) {
     billsPaid[seat] = [];
     const p = S.people[seat];
     for (const b of (S.bills[seat] || []).filter(x => x.due <= S.show)) {
+      if (!S.bills[seat].includes(b)) continue;
       if (p.cash >= b.n) {
         change(S, seat, 'cash', -b.n);
         S.bills[seat] = S.bills[seat].filter(x => x !== b);
         billsPaid[seat].push({ who: b.who, n: b.n, how: 'paid' });
       } else {
-        if (!S.bills[seat].includes(b)) continue;
         const due = b.n;
         const fb = eff[seat].bill || 'cannot';
         if (fb === 'part' && p.cash >= Math.ceil(b.n / 3) && !b.part) {
@@ -145,7 +145,7 @@ export function resolvePayAndBills(S, showResults, eff) {
           S.bills[seat].push({ who: 'booker', n: T.owed, due: S.show + 2 });
           billsPaid[seat].push({ who: b.who, n: b.n, how: 'booker' });
         } else {
-          b.n = Math.round(b.n * 1.15); b.due = S.show + 2;
+          b.n = Math.round(b.n * MT.overdueScale); b.due = S.show + 2;
           if (b.who === 'burden') {
             if (!p.terms.warned) {
               p.terms.warned = S.show;

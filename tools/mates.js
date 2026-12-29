@@ -10,7 +10,7 @@ import { createPost, postOffice, sheetsFromClosed } from '../mates/post.js';
 import { view } from '../mates/view.js';
 import { fillVisit1, fillVisit2 } from '../mates/bots.js';
 import { kickOdds } from '../mates/match.js';
-import { hexRoll, rngOf, SHEET_MAX_BYTES, SORTS } from '../mates/table.js';
+import { doctorThreshold, hexRoll, rngOf, SHEET_MAX_BYTES, SORTS } from '../mates/table.js';
 
 function runCheck4And5() {
   // Check 4: 500 tours, mutate hidden state of one seat every turn -> other views & kickOdds unchanged.
@@ -88,10 +88,12 @@ function runBatch({ tag, count, nPlayers, styles, isKingmaker }) {
   let totalNights = 0, npcNights = 0, noHumanNights = 0, twoPlusChamps = 0;
   let leadShow3Count = 0, leadShow3Won = 0;
   let style0Wins = 0, targetWins = 0, otherWins = 0;
+  let matches = 0, stars = 0, highStars = 0, highWork = 0, warned = 0, lost = 0;
+  let bookedOverNpc = 0, bookedShows = 0, lots = 0, personLots = 0;
 
   for (let i = 0; i < count; i++) {
-    const rng = rngOf(tag, i);
-    const seed = hexRoll(tag, i);
+    const rng = rngOf(isKingmaker ? 'kingmaker' : tag, i);
+    const seed = hexRoll(isKingmaker ? 'kingmaker' : tag, i);
     const sorts = shuffle(rng, SORTS);
     const perm = shuffle(rng, Array.from({ length: nPlayers }, (_, k) => k));
     const seatStyles = {};
@@ -112,10 +114,14 @@ function runBatch({ tag, count, nPlayers, styles, isKingmaker }) {
       if (T.visit === 1 && T.show >= 2) {
         const maxW = nPlayers >= 4 ? 3 : 2;
         const tb = T.card.bouts.find(b => b.title);
+        if (T.show === 2 && tb && T.npcs.includes(T.champ) && [tb.a, tb.b].includes(T.champ)) {
+          bookedShows++;
+          if (T.humans.includes(tb.win)) bookedOverNpc++;
+        }
         for (const id of T.humans) {
           const p = T.people[id];
           const inTitle = tb && (tb.a === id || tb.b === id);
-          const exc = p.out || p.body < 22 || (p.refusedAt && T.show - p.refusedAt <= 2);
+          const exc = p.out || p.body < doctorThreshold(T, id) || (p.refusedAt && T.show - p.refusedAt <= 2);
           if (!inTitle && !exc && p.wait >= maxW) waitViolations++;
         }
       }
@@ -129,6 +135,15 @@ function runBatch({ tag, count, nPlayers, styles, isKingmaker }) {
       T = close(T, sheetsFromClosed(ct), ct.roll);
 
       if (T.visit === 1 || T.done) {
+        for (const r of T.lastShow.results) {
+          matches++;
+          stars += r.stars;
+          if (r.stars >= 4) { highStars++; if (r.bigWork) highWork++; }
+        }
+        if (T.lastShow.tin?.sold) {
+          lots++;
+          if (T.humans.includes(T.lastShow.tin.winner)) personLots++;
+        }
         const c = T.lastShow?.champAfter;
         totalNights++;
         if (c && T.humans.includes(c)) heldHumans.add(c);
@@ -150,11 +165,24 @@ function runBatch({ tag, count, nPlayers, styles, isKingmaker }) {
     if (heldHumans.size === 0) noHumanNights++;
     if (heldHumans.size >= 2) twoPlusChamps++;
     if (leadAt3) { leadShow3Count++; if (T.end.winner === leadAt3) leadShow3Won++; }
-    for (const id of T.humans) { totalHumanEntries++; if (T.people[id].shots >= 2) twoPlusShots++; }
+    for (const id of T.humans) {
+      const player = T.people[id];
+      totalHumanEntries++;
+      if (player.shots >= 2) twoPlusShots++;
+      if (player.terms.warned) warned++;
+      if (player.terms.lost) lost++;
+    }
   }
 
   return {
     tag,
+    stars: +(stars / matches).toFixed(2),
+    highStars: +(100 * highStars / matches).toFixed(1),
+    highWork: +(100 * highWork / (highStars || 1)).toFixed(1),
+    warned: +(100 * warned / totalHumanEntries).toFixed(1),
+    lost: +(100 * lost / totalHumanEntries).toFixed(1),
+    bookedOverNpc: +(100 * bookedOverNpc / (bookedShows || 1)).toFixed(1),
+    personLots: +(100 * personLots / lots).toFixed(1),
     winsPct: Object.fromEntries(Object.entries(wins).map(([k, v]) => [k, +(v * 100 / count).toFixed(1)])),
     style0Pct: +(style0Wins * 100 / count).toFixed(1),
     targetPct: +(targetWins * 100 / count).toFixed(1),
@@ -188,6 +216,7 @@ if (!isMainThread) {
     { tag: 'roughClean', count: N, nPlayers: 3, styles: ['roughClean', 'climber', 'climber'] },
     { tag: 'roughStiff', count: N, nPlayers: 3, styles: ['roughStiff', 'climber', 'climber'] },
     { tag: 'roughDirty', count: N, nPlayers: 3, styles: ['roughDirty', 'climber', 'climber'] },
+    { tag: 'kingmakerIdle', count: N, nPlayers: 3, styles: ['idle', 'climber', 'climber'], isKingmaker: true },
     { tag: 'kingmaker', count: N, nPlayers: 3, styles: ['kingmaker', 'climber', 'climber'], isKingmaker: true }
   ];
 
@@ -243,8 +272,15 @@ if (!isMainThread) {
   check('7f no single match plan wins >40%', Object.values(planResults).every(p => p <= 40), JSON.stringify(planResults));
 
   const km = results.kingmaker;
-  const boost = +(km.targetPct - b3.style0Pct).toFixed(1);
-  check('8 kingmaker boost <=10 pts', boost <= 10, `target=${km.targetPct}% km=${km.style0Pct}% other=${km.otherPct}% vs baseline=${b3.style0Pct}% (boost=${boost} pts)`);
+  const idleTarget = results.kingmakerIdle.targetPct;
+  const boost = +(km.targetPct - idleTarget).toFixed(1);
+  check('8 kingmaker boost <=5 pts', boost <= 5, `target=${km.targetPct}% vs paired idle target=${idleTarget}% (boost=${boost} pts)`);
+  check('Review 4 stars', b3.stars >= 2.6 && b3.stars <= 3.2 && b3.highStars >= 10 && b3.highWork >= 90,
+    `${b3.stars} mean, ${b3.highStars}% at four or higher, ${b3.highWork}% together or all out`);
+  check('Review 4 bills', b3.warned >= 15 && b3.warned <= 30 && b3.lost >= 3 && b3.lost <= 8,
+    `${b3.warned}% warned, ${b3.lost}% loss`);
+  check('Review 4 booked over computer champion on show 2', Math.abs(b3.bookedOverNpc - 65) <= 3, `${b3.bookedOverNpc}%`);
+  check('Review 2 people buy at least half the lots', b3.personLots >= 50, `${b3.personLots}%`);
 
   if (failures.length) { console.error(`\n${failures.length} check(s) failed.`); process.exit(1); }
   console.log('\nAll checks 4-8 passed!');

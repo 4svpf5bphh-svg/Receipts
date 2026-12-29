@@ -22,16 +22,21 @@ export const BURDEN_KEYS = ['family', 'parents', 'ex', 'pills', 'drink', 'busine
 
 export const MT = {
   // Booker & title booking
-  npcBeat: 0.50,          // person booked over NPC champion (~60% with line/mic/finish)
+  npcBeat: 0.67,          // person booked over NPC champion (~60% with line/mic/finish)
   npcBeatShow3: 0.84,     // person booked over NPC champ on show 3+ if no person has held it yet
-  nightsLean: 0.14,       // gentle lean per night difference between two people
+  nightsLean: 0.23,       // gentle lean per night difference between two people
   runLean: 0.30,          // extra lean toward challenger per consecutive title night
-  leadChase: 0.20,        // booker lean against sole leader on nights to keep chase alive
-  lineLean: 0.026,        // lean from line score difference (rewards active play over idle)
+  leadChase: 0.30,        // booker lean against sole leader on nights to keep chase alive
+  lineLean: 0.023,        // lean from line score difference (rewards active play over idle)
   diveSour: 0.50,         // booker pushback on a champion who won the belt via a spotted dive
   bookedReady: 7,         // booked winner readiness edge in a real shoot fight (shown on button)
   maxBookP: 0.93,
   minBookP: 0.07,
+  winterBillScale: 2.05,
+  overdueScale: 1.15,
+  botPartBill: 0.35,
+  matchNoise: 14,
+  alloutNoise: 26,
   // Match work styles
   work: {
     easy: { wear: 0.6, noise: -10, hurt: 0.7, over: -2, office: -2 },
@@ -72,7 +77,8 @@ export const MT = {
   bookerErrandOffice: 6,
   bookerErrandBody: -6,
   refCost: 15,
-  refPower: 2,
+  refPower: 8,
+  bribeRef: 'teddy',
   micOver: 4,
   micCallLine: 22,
   // Stir It Up against NPC
@@ -174,5 +180,5 @@ export function canLieDownRule(S, by, to, bout) {
 }
 
 export const showInfo = show => SHOWS[clamp(show, 1, SHOW_COUNT) - 1];
-export const winterBills = burden => DEBTS[burden][0];
+export const winterBills = burden => DEBTS[burden][0].map(([show, amount]) => [show, Math.round(amount * MT.winterBillScale)]);
 export { ASK, COACH, DIRT, GOODS, LINE, PERK, T };

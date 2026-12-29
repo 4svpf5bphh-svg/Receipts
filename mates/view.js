@@ -157,6 +157,7 @@ export function view(S, seat) {
     notices,
     last,
     kickOdds: kickP,
+    canBuyRef: S.visit === 1 && S.card.ref === MT.bribeRef && !!myBout,
     envelopeChoices,
     finishOpts,
     lieBlocked,

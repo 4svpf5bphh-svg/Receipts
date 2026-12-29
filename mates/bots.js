@@ -37,23 +37,20 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   const opp = b ? (b.a === v.seat ? b.b : b.a) : null;
   const used = new Set();
 
-  // Kingmaker: helps opts.target win!
-  if (style === 'kingmaker' && opts.target && mates.includes(opts.target)) {
-    const t = opts.target;
-    const asks = (v.envelopeChoices[t] || []).filter(o => !o.blocked);
-    if (asks.some(o => o.ask === 'work')) {
-      things.push({ do: 'env', to: t, ask: 'work', val: 'easy', give: { k: 'none', n: 0 } });
-      used.add(t);
-    } else if (cash >= 30 && asks.some(o => o.ask === 'ride')) {
-      things.push({ do: 'env', to: t, ask: 'ride', give: { k: 'cash', n: 20 } });
-      cash -= 20; used.add(t);
-    }
+  // Give the friend as much as possible through an offer they can use.
+  const kingmaker = style === 'kingmaker' && mates.includes(opts.target);
+  const enemy = kingmaker ? mates.find(id => id !== opts.target) : null;
+  if (kingmaker && cash >= 10) {
+    const ask = [30, 20, 10].find(n => cash >= n);
+    things.push({ do: 'env', to: opts.target, ask: 'ride', give: { k: 'cash', n: ask } });
+    cash -= ask;
+    used.add(opts.target);
   }
 
   // Send an envelope to a mate (mates send at least half the nights, often every night!).
   const sendChance = style === 'casual' ? 0.35 : style === 'climber' ? 0.75 : 0.85;
   for (const m of mates) {
-    if (things.length >= T.things || used.has(m)) continue;
+    if (things.length >= T.things || used.has(m) || kingmaker) continue;
     if (!chance(rng, sendChance)) continue;
     const asks = (v.envelopeChoices[m] || []).filter(o => !o.blocked);
     const pref = [
@@ -87,13 +84,13 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   if (things.length < T.things && b && b.lose === v.seat && (b.title || style !== 'casual') && (style !== 'kingmaker' || opp !== opts.target)) {
     things.push({ do: 'booker', k: 'finish' });
   }
-  if (things.length < T.things && v.champ !== v.seat && style !== 'casual') {
+  if (!kingmaker && things.length < T.things && v.champ !== v.seat && style !== 'casual') {
     things.push({ do: 'booker', k: 'belt' });
   }
   if (things.length < T.things && v.champ !== v.seat) {
-    things.push({ do: 'mic', k: 'call' });
+    things.push({ do: 'mic', k: kingmaker ? 'sell' : 'call' });
   }
-  if (things.length < T.things && cash >= MT.refCost + 20 && b?.title && b.lose === v.seat && style !== 'casual') {
+  if (v.canBuyRef && things.length < T.things && cash >= MT.refCost + 20 && b?.title && b.lose === v.seat && style !== 'casual') {
     things.push({ do: 'ref' });
     cash -= MT.refCost;
   }
@@ -118,7 +115,12 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   // Stir It Up (free): snakes/liars spread false stories; honest/straight only tell truth if known.
   let stir = null;
   const lead = leaderId(v);
-  if (v.facts.length && chance(rng, 0.5)) {
+  if (enemy) {
+    const rivalBout = v.card.bouts.find(m => m.a === enemy || m.b === enemy);
+    const listener = rivalBout && (rivalBout.a === enemy ? rivalBout.b : rivalBout.a);
+    const who = listener && listener !== v.seat && listener !== opts.target ? listener : pick(rng, v.npcs);
+    stir = { who, about: enemy, k: pick(rng, ['kick', 'booker', 'paid']) };
+  } else if (v.facts.length && chance(rng, 0.5)) {
     const f = v.facts[0];
     const target = pick(rng, [...v.humans, ...v.npcs].filter(id => id !== v.seat && id !== f.about));
     if (target) stir = { who: target, about: f.about, k: 'truth' };
@@ -130,7 +132,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
 
   // Mrs Lamb's tin bid (from show 2)
   let bid = 0;
-  if (v.show >= 2 && v.tin && style !== 'casual' && cash >= 25) {
+  if (!kingmaker && v.show >= 2 && v.tin && style !== 'casual' && cash >= 25) {
     const hot = v.tin.item === 'watch' || v.tin.item === 'lesson';
     if (chance(rng, hot ? 0.7 : MT.tinBid.otherChance)) {
       bid = Math.min(cash - 10, hot ? MT.tinBid.wanted : MT.tinBid.other);
@@ -164,6 +166,8 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     let pickR = 'no';
     if (style === 'kingmaker' && e.from === opts.target) {
       pickR = optsList.includes('yes') ? 'yes' : optsList[0];
+    } else if (style === 'kingmaker') {
+      pickR = optsList.includes('no') ? 'no' : optsList[0];
     } else if (style === 'honest' || sort === 'straight') {
       const want = e.ask === 'work' || e.ask === 'ride' || paid >= 20 || e.ask === 'favour';
       if (want && optsList.includes('yes') && (sort !== 'straight' || chance(rng, 0.9))) pickR = 'yes';
@@ -210,14 +214,15 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   if (v.court) {
     if (v.court.who === v.seat) vote = me.items.card ? 'card' : me.cash >= T.drinks + 20 && chance(rng, 0.4) ? 'drinks' : 'deny';
     else if (v.court.by !== v.seat) {
-      vote = lockVote || (v.court.who === lead ? 'guilty' : style === 'kingmaker' && v.court.who === opts.target ? 'not' : chance(rng, 0.55) ? 'guilty' : 'not');
+      vote = lockVote || (style === 'kingmaker' ? (v.court.who === opts.target ? 'not' : 'guilty') : v.court.who === lead || chance(rng, 0.55) ? 'guilty' : 'not');
     }
   }
 
   // Match plan
   let work = lockWork || v.npcWork || (style === 'workEasy' ? 'easy' : style === 'workCrowd' ? 'crowd' : style === 'workAllout' ? 'allout'
     : me.body < 55 ? 'easy' : b?.title || me.over < 35 ? 'allout' : 'crowd');
-  let rough = style === 'roughClean' ? 'clean' : style === 'roughStiff' ? 'stiff' : style === 'roughDirty' ? 'dirty'
+  const againstRival = style === 'kingmaker' && v.humans.includes(opp) && opp !== opts.target;
+  let rough = againstRival ? 'stiff' : style === 'roughClean' ? 'clean' : style === 'roughStiff' ? 'stiff' : style === 'roughDirty' ? 'dirty'
     : v.receipts.some(r => r.by === v.seat && r.on === opp) ? 'stiff'
     : me.side === 'heel' && v.card.ref !== 'norris' && chance(rng, 0.45) ? 'dirty' : 'clean';
   const finishes = finishOptions(v, replies);
@@ -226,7 +231,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     if (style === 'kingmaker' && b.win === v.seat && opp === opts.target && finishes.includes('lie')) {
       finish = 'lie';
     } else if (b.lose === v.seat) {
-      if (style === 'kicker') {
+      if (style === 'kicker' || againstRival) {
         finish = 'kick';
       } else if (b.title && style !== 'casual') {
         const threshold = v.show >= 5 ? 0.28 : 0.36;
@@ -236,10 +241,12 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     }
   }
   if (!finishes.includes(finish)) finish = 'booked';
-  const cross = style === 'casual' ? 'take' : b?.title && me.body > 55 ? 'hit' : chance(rng, 0.5) ? 'fight' : 'take';
+  const cross = againstRival ? 'hit' : style === 'casual' ? 'take' : b?.title && me.body > 55 ? 'hit' : chance(rng, 0.5) ? 'fight' : 'take';
 
   const bed = me.burn > 55 && me.cash >= T.cost.bar ? 'bar' : me.cash >= T.cost.motel ? 'motel' : 'car';
   const ride = lockRide || (v.humans.filter(id => id !== v.seat)[0] && chance(rng, 0.4) ? pick(rng, v.humans.filter(id => id !== v.seat)) : null);
-  const bill = me.cash >= 15 ? 'part' : 'booker';
+  const due = v.bills.find(b => b.due <= v.show);
+  const bill = due && me.cash >= due.n * MT.botPartBill ? 'part'
+    : due && me.cash < 15 && !me.terms.lent ? 'booker' : 'cannot';
   return { visit: 2, replies, vote, plan: { work, rough, finish, cross }, bed, ride, bill };
 }

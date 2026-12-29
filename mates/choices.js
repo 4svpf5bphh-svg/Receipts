@@ -224,7 +224,7 @@ export function validateVisit1(S, seat, sheet) {
       if (!['call', 'sell'].includes(a.k) || usedMic.size) throw new Error('Bad mic action');
       usedMic.add(a.k);
     } else if (a.do === 'ref') {
-      if (usedRef || cash < MT.refCost) throw new Error('Bad ref action');
+      if (usedRef || S.card.ref !== MT.bribeRef || !boutOf(S, seat) || cash < MT.refCost) throw new Error('Bad ref action');
       usedRef = true;
       cash -= MT.refCost;
     } else {

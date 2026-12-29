@@ -5,9 +5,9 @@
 BASE: `2f39572825eea5f186abc0b654a5cf014eb5120f`
 
 - **Finished** — Merged the review into `codex/six` at `51a09c0`. The four solo lines from §4.1 and the original tour rules from §§4.2–4.3 are in place. Review §§1–2 have regression tests for secrecy, booking, agreements, cars, doctor and missed shows, strapping, the coach, court, gossip and the tin. Review §3 has tests for allowed finishes, story truth, distinct names and faces, injuries, computer work agreements, loans and booking reasons.
-- **Half done** — The tour rules still need the remaining fixes and new balance run.
-- **Not started** — Review §4, save, screens, words, and final checks.
-- **Next** — Tune the rules in §4 and update the kingmaker check. Run `node tools/mates.js` with the new kingmaker comparison before drawing screens.
+- **Half done** — Review §4. Match quality, bills, the referee and computer champion booking have revised numbers. The kingmaker comparison now uses a paired idle seat. The 2,000-tour run is pending.
+- **Not started** — Save, screens, words, and final checks.
+- **Next** — Finish §4 balance. A 500-tour climber trial gave 2.86 stars, 15.2% at four or above, 27.1% warned, 3.9% home losses and 62.0% booked over the computer champion at show 2. The kingmaker was still about nine points ahead in small trials. Run `node tools/mates.js`.
 
 ## Last four things, report for `codex/last`
 

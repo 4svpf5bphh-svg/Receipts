@@ -86,7 +86,11 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   // Stars / noise calculation
   let noise = T.noise * 4 + (TEMPER[a]?.work || 12) * 0.8 + (TEMPER[b]?.work || 12) * 0.8;
   noise += (MT.work[pa.work].noise + MT.work[pb.work].noise) / 2;
+  noise += MT.matchNoise;
+  const bigWork = bothKeptWork || (pa.work === 'allout' && pb.work === 'allout');
   if (bothKeptWork) noise += MT.agree.noise;
+  if (bigWork) noise += MT.alloutNoise;
+  else noise = Math.min(noise, 74);
   if (HALL.side[show.town] === pA.side) noise += HALL.noise;
   if (HALL.side[show.town] === pB.side) noise += HALL.noise;
   if (S.coach === a || S.coach === b) noise += COACH.noise;
@@ -280,7 +284,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     show: S.show, a, b, win, lose, winner, loser, title, pos, stars,
     how, shooter, gave, chairSeen, beltChanged, nearFall,
     agreedWork, bothKeptWork, aBrokeWork, bBrokeWork,
-    events, injuries, moves,
+    events, injuries, moves, bigWork,
     // Keep private plans out of public result (stored separately in audit/lies)
     crossed: { [a]: aCrossed, [b]: bCrossed }
   };
