@@ -20,12 +20,16 @@ export const PLUS = {
     mic: { sell: { good: 4, bad: 1, office: 3 }, speak: { good: 8, bad: -3, office: -2 },
       titan: { good: 6, bad: 1, office: -6 } }
   },
+  matinee: {
+    salt: 0x42f8694d, fit: 45, ahead: 2, repeat: 0.45, repeatSalt: 37, pay: 30, champion: 45, like: 1, trouble: 0.25, late: 1, lateFloor: 1,
+    answers: { proper: { body: -14, burn: 6, over: 2 }, through: { body: -8, burn: 6, word: -2 } }
+  },
   belt: {
     salt: 0x322db9c5, hold: 0.40, cap: 60, settleOffice: 50,
     ask: 25, askOffice: 0.5, askCost: 2,
     delay: 45, delayOwed: 0.5, delayAgain: 20, delayOffice: 3,
     delayMin: 20, delayMax: 85, paidOffice: 5, seizedOffice: 10, refusedOffice: 8,
-    missingFrom: 4, missing: 0.27, car: 0.2, dislike: -2, suspectWeight: 2,
+    missingFrom: 4, missing: 0.22, car: 0.2, dislike: -2, suspectWeight: 2,
     wrong: 1, lostWord: 1, replaceOffice: 6, noBeltOver: 3,
     motel: 0.6, double: 2, motelOver: 1
   }

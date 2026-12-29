@@ -2,6 +2,8 @@ import { helpOn, helpWords } from '../story/car-help.js';
 import { booked, prize } from '../story/scrap.js';
 import { studioResult } from '../rules/studio.js';
 import { studioAfter } from '../story/studio.js';
+import { afternoonResult } from '../rules/afternoon.js';
+import { afternoonAfter } from '../story/afternoon.js';
 import { warning, sit } from '../story/injury.js';
 import { SHOWS, T, TOUR, TOURS, tourOf } from '../rules/table.js';
 import { onTour } from '../rules/tours.js';
@@ -38,6 +40,10 @@ function poster(S) {
   const under = b.third ? prize(b) : tag && [x, 'you'].includes(S.champ) ? 'The belt’s not on the line.' : belt || cap(turn(lines(SHOWS[S.show - 1].town, tourOf(S.show)), S.rng >>> 3));
   return `<div class="poster"><p class="bill">${HERE.full} presents</p>${kind ? `<p class="kind">${kind}</p>` : ''}${who}${S.card.guest && b.title ? `<div class="stripes">${mug(S.card.guest.ref)}${N(S.card.guest.ref)} to referee</div>` : ''}<p class="stamp ${win ? 'win' : ''}">${b.third ? booked(b) : tag ? `Your side’s booked to ${win ? 'win' : 'lose'}` : win ? 'You’re booked to win' : 'You’re booked to lose'}</p><p class="under">${slot(S, b)}. ${under}</p></div>`;
 }
+const afternoonHere = S => {
+  const q = afternoonResult(S, 'you');
+  return q ? ps(afternoonAfter(q), 'say') : '';
+};
 const helpHere = S => {
   const e = helpOn(S, 'office');
   return e && !e.road ? helpWords(e) : '';
@@ -57,13 +63,13 @@ stages.town = (S) => {
     return `<p class="${red ? 'red' : ''}"><span>${text}</span></p>`;
   }).join('');
   const tv = studioResult(S, 'you');
-  draw(showHead(S) + ps([tv && studioAfter(tv)], 'say') + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + ps([helpHere(S)], 'small') + poster(S) + `<div class="tags">${list}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, announced.length || cageNotice(S) ? 'town keep-action posted-contract' : qualifierCard(S) || helpHere(S) ? 'town keep-action' : 'town');
+  draw(showHead(S) + ps([tv && studioAfter(tv)], 'say') + afternoonHere(S) + `<div><h2>${t.n}</h2><p class="dim">${t.hall}</p></div>` + ps([helpHere(S)], 'small') + poster(S) + `<div class="tags">${list}</div>` + btn('in', 'Go in') + (warning(p) ? btn('out', ...sit(S), 'alt') : ''), { out: () => did({ do: 'out' }), in: () => did({ do: 'in' }) }, announced.length || cageNotice(S) ? 'town keep-action posted-contract' : qualifierCard(S) || helpHere(S) ? 'town keep-action' : 'town');
 };
 stages.doctor = (S) => {
   home();
   place('hospital');
   const p = S.people.you;
-  draw(showHead(S) + '<h2>The doctor doesn’t like it</h2>' + ps(['He presses somewhere, and you make a noise. “Not tonight,” he says. “I can’t sign that.”', S.champ === 'you' ? 'You’re the champion. If you don’t wrestle tonight, they’ll take the belt off you.' : ''], 'say') + `<div class="list">${
+  draw(showHead(S) + afternoonHere(S) + '<h2>The doctor doesn’t like it</h2>' + ps(['He presses somewhere, and you make a noise. “Not tonight,” he says. “I can’t sign that.”', S.champ === 'you' ? 'You’re the champion. If you don’t wrestle tonight, they’ll take the belt off you.' : ''], 'say') + `<div class="list">${
     row('strap', 'Get strapped up, and wrestle', 'Word up. Body down 12 in the morning') +
     row('pill', 'Go and see the man by the fire door', `$${T.pill.cost}. Nothing will hurt until tomorrow`, '', { off: p.cash < T.pill.cost }) +
     row('out', 'Sit this one out', S.champ === 'you' ? 'You’ll lose the belt, and the crowd will forget you a little' : 'No pay, and the crowd will forget you a little')}</div>`, {

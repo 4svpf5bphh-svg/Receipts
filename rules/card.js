@@ -19,6 +19,7 @@ import { initNpcLay } from './lay.js';
 import { openMissingBelt } from './bag.js';
 import { prepareCards } from './cards.js';
 import { openStudio } from './studio.js';
+import { openAfternoon } from './afternoon.js';
 
 // The start of a show: the booker makes the card, and everybody makes their minds up.
 export function open(S, onRoad = false) {
@@ -59,8 +60,9 @@ export function open(S, onRoad = false) {
   }
   prepareCards(S, PLAYER);
   openStudio(S, PLAYER);
-  openMissingBelt(S, PLAYER);
+  openAfternoon(S, PLAYER);
   callHome(S);
+  openMissingBelt(S, PLAYER);
 }
 export function strip(S) {
   const was = S.champ;

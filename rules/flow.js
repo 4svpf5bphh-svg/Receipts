@@ -25,6 +25,7 @@ import { openNight, ride, scene, sleep, wages } from './night.js';
 import { open, dawn, next, sitOut, strip, backstage } from './card.js';
 import { wildAct } from './wild.js';
 import { plusAct } from './plus-flow.js';
+import { openMissingBelt } from './bag.js';
 export { strip, sitOut };
 
 export const newGame = (setup) => {
@@ -107,13 +108,13 @@ export function act(S, a, id = PLAYER) {
   if (S.stage === 'wild') return wildAct(S, a, id);
   if (plusAct(S, a, id)) return S;
   switch (S.stage + '.' + a.do) {
-    case 'notice.ok': S.stage = S.request.to; break;
+    case 'notice.ok': S.stage = S.request.to; openMissingBelt(S, id); break;
     case 'request.answer':
       decide(S,a.k);
       if (a.k === 'school') {
         sitOut(S);
         S.stage = 'missed';
-      }
+      } else openMissingBelt(S, id);
       break;
     case 'doctor.pill':
       pill(S);
