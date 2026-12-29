@@ -2,6 +2,7 @@
 import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
+import { fakeStories } from './facts.js';
 import { MT, rngOf } from './table.js';
 
 function botRng(v, tag) {
@@ -119,7 +120,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     const rivalBout = v.card.bouts.find(m => m.a === enemy || m.b === enemy);
     const listener = rivalBout && (rivalBout.a === enemy ? rivalBout.b : rivalBout.a);
     const who = listener && listener !== v.seat && listener !== opts.target ? listener : pick(rng, v.npcs);
-    stir = { who, about: enemy, k: pick(rng, ['kick', 'booker', 'paid']) };
+    stir = { who, about: enemy, k: pick(rng, fakeStories(v, v.seat, who, enemy)).k };
   } else if (v.facts.length && chance(rng, 0.5)) {
     const f = v.facts[0];
     const target = pick(rng, [...v.humans, ...v.npcs].filter(id => id !== v.seat && id !== f.about));
@@ -127,7 +128,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   } else if ((sort === 'snake' || style === 'liar') && chance(rng, 0.55)) {
     const about = lead || pick(rng, mates);
     const who = pick(rng, [...mates, ...v.npcs].filter(id => id !== about));
-    if (who && about) stir = { who, about, k: pick(rng, ['kick', 'booker', 'paid']) };
+    if (who && about) stir = { who, about, k: pick(rng, fakeStories(v, v.seat, who, about)).k };
   }
 
   // Mrs Lamb's tin bid (from show 2)

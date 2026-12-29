@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fakeStories } from '../mates/facts.js';
 import { DEFAULT_PLAN } from '../mates/match.js';
 import { hexRoll } from '../mates/table.js';
 import { begin, close } from '../mates/tour.js';
@@ -17,7 +18,7 @@ export function checkPublicShow(tour) {
       gave: !privateFinish(main) && main.gave
     } : null,
     tinPrice: last.tin?.sold ? last.tin.price : 0,
-    nextCourtWho: tour.charges.filter(c => c.show === last.show).sort((a, b) => b.weight - a.weight)[0]?.who || null,
+    nextCourtWho: last.show < 6 ? (tour.charges.filter(c => c.show === last.show).sort((a, b) => b.weight - a.weight)[0]?.who || null) : null,
     nights: tour.humans.map(id => ({ id, name: tour.people[id].name, nights: tour.people[id].nights }))
   };
   for (const seat of tour.humans) {
@@ -56,8 +57,9 @@ export function checkSealedVariants(seed) {
         b = structuredClone(a);
         continue;
       }
-      a = close(a, { p1: { visit: 1, stir: { ...stir, k: 'kick' } } }, roll);
-      b = close(b, { p1: { visit: 1, stir: { ...stir, k: 'paid' }, bid: b.tin ? Math.min(5, b.people.p1.cash) : 0 } }, roll);
+      const [s1, s2] = fakeStories(a, 'p1', stir.who, stir.about);
+      a = close(a, { p1: { visit: 1, stir: { ...stir, k: s1.k } } }, roll);
+      b = close(b, { p1: { visit: 1, stir: { ...stir, k: s2.k }, bid: b.tin ? Math.min(5, b.people.p1.cash) : 0 } }, roll);
       for (const id of ['p2', 'p3', 'p4']) {
         const projection = tour => {
           const v = view(tour, id);

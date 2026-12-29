@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bookCard } from '../mates/booker.js';
 import { npcInstantAnswer } from '../mates/choices.js';
+import { fakeStories } from '../mates/facts.js';
 import { DEFAULT_PLAN, runMatch } from '../mates/match.js';
 import { begin, close } from '../mates/tour.js';
 import { hexRoll, rngOf } from '../mates/table.js';
@@ -36,15 +37,24 @@ test('the leader cannot buy a dive from the computer champion from show four', (
   assert.equal(npcInstantAnswer(start, 'p1', ask).ok, true);
 });
 
-test('an invented story that matches a choice is omitted from the lies', () => {
+test('an invented story that matches the truth is omitted from the lies', () => {
   const start = begin(setup);
-  start.card.bouts = [bout('p2', 'p3')];
-  const next = close(start, { p1: { ...draft(), stir: { who: 'p2', about: 'p3', k: 'kick' } } }, roll);
-  assert.equal(view(next, 'p2').notices.find(n => n.k === 'stir').story, 'kick');
-  const fought = close(next, { p3: second({}, { ...DEFAULT_PLAN, finish: 'kick' }) }, roll);
-  const stayedDown = close(next, {}, roll);
-  assert.equal(fought.audit.lies.length, 0);
-  assert.equal(stayedDown.audit.lies[0].story, 'kick');
+  const fakes = fakeStories(start, 'p1', 'p2', 'p3');
+  const picked = fakes.find(f => f.k === 'short' || f.k === 'hurt' || f.k === 'booker' || f.k === 'receipt');
+  assert.ok(picked);
+  const truthCase = structuredClone(start);
+  const falseCase = structuredClone(start);
+  if (picked.k === 'short') { truthCase.people.p3.cash = 5; falseCase.people.p3.cash = 80; }
+  else if (picked.k === 'hurt') { truthCase.people.p3.body = 25; falseCase.people.p3.body = 90; }
+  else if (picked.k === 'booker') { truthCase.people.p3.lastBooker = 0; falseCase.people.p3.lastBooker = -5; }
+  else { truthCase.receipts.push({ by: 'p3', on: 'p2', why: 'stiff' }); falseCase.receipts = []; }
+  const nextTrue = close(truthCase, { p1: { ...draft(), stir: { who: 'p2', about: 'p3', k: picked.k } } }, roll);
+  const nextFalse = close(falseCase, { p1: { ...draft(), stir: { who: 'p2', about: 'p3', k: picked.k } } }, roll);
+  assert.equal(view(nextTrue, 'p2').notices.find(n => n.k === 'stir').story, picked.k);
+  const settledTrue = close(nextTrue, {}, roll);
+  const settledFalse = close(nextFalse, {}, roll);
+  assert.equal(settledTrue.audit.lies.length, 0);
+  assert.equal(settledFalse.audit.lies[0].story, picked.k);
 });
 
 test('four seats get distinct names and faces from the available roster', () => {

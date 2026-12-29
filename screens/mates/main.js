@@ -31,7 +31,7 @@ export function multiplayer(back, dialog = 'lobby') {
   game.activate(false);
   clear();
   snd.tune('title');
-  history.replaceState({ receipts: 'mates', dialog }, '');
+  globalThis.history?.replaceState?.({ receipts: 'mates', dialog }, '');
   const v = game.current?.view;
   if (dialog === 'how') return page('how', 'How it works', HOW.map(p).join('') + backButton(), { back: () => multiplayer(root) });
   if (dialog === 'replace') {
@@ -52,13 +52,13 @@ export function multiplayer(back, dialog = 'lobby') {
 }
 export function resumeMultiplayer(back) {
   root = back;
-  if (history.state?.setup) { setup(history.state.setup); return true; }
-  if (!game.active) { multiplayer(back, history.state?.dialog); return true; }
+  if (globalThis.history?.state?.setup) { setup(globalThis.history.state.setup); return true; }
+  if (!game.active) { multiplayer(back, globalThis.history?.state?.dialog); return true; }
   run();
   return true;
 }
 function setup(d) {
-  history.replaceState({ receipts: 'mates', setup: d }, '');
+  globalThis.history?.replaceState?.({ receipts: 'mates', setup: d }, '');
   clear();
   const choose = (step, changes = {}) => setup({ ...d, ...changes, step });
   const toLobby = () => multiplayer(root);
@@ -87,7 +87,7 @@ function setup(d) {
         const players = [{ name: nickname, face: d.face, side: d.side, burden: d.burden }];
         while (players.length < d.count) players.push({ bot: true });
         game.start({ seed: d.seed, players });
-        history.replaceState({ receipts: 'mates' }, '');
+        globalThis.history?.replaceState?.({ receipts: 'mates' }, '');
         run();
       },
       back: () => choose('face')
@@ -95,7 +95,7 @@ function setup(d) {
     const input = $('#six-name');
     input.value = d.nickname || '';
     input.addEventListener('input', () => {
-      history.replaceState({ receipts: 'mates', setup: { ...d, nickname: input.value } }, '');
+      globalThis.history?.replaceState?.({ receipts: 'mates', setup: { ...d, nickname: input.value } }, '');
     });
   }
 }

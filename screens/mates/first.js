@@ -1,5 +1,5 @@
 import { MT, T } from '../../mates/table.js';
-import { claimOf } from '../../mates/facts.js';
+import { claimOf, fakeStories } from '../../mates/facts.js';
 import { FUNERAL, funeralSays } from '../../story/debts.js';
 import { ASK, NPC, LOT, name, askText, claim, instantWords, VISIT, WORK } from '../../story/mates/words.js';
 import { $, backButton, control, goButton, labels, p, page, portrait } from './ui.js';
@@ -167,9 +167,11 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     });
   }
   const fact = factsFor(v, s.about);
-  const stories = ['kick', 'booker', 'paid', ...(fact ? ['truth'] : [])];
-  return page('stir-story', `Tell ${name(v, s.who)}`, stories.map(k => button('tell',
-    claim(v, k === 'truth' ? { ...fact, ...claimOf(fact) } : { story: k, about: s.about }, s.who), '', k)).join('') + backButton(), {
+  const truthClaim = fact && { ...fact, ...claimOf(fact) };
+  const fakes = fakeStories(v, v.seat, s.who, s.about).filter(f => !truthClaim || f.k !== truthClaim.story);
+  const stories = [...fakes.map(f => ({ k: f.k, label: claim(v, { ...f, story: f.k, about: s.about }, s.who) })),
+    ...(truthClaim ? [{ k: 'truth', label: claim(v, truthClaim, s.who) }] : [])];
+  return page('stir-story', `Tell ${name(v, s.who)}`, stories.map(st => button('tell', st.label, '', st.k)).join('') + backButton(), {
     tell: k => write({ ...d, stir: { k, who: s.who, about: s.about } }, 'first'), back: () => open('stir-about')
   });
 }

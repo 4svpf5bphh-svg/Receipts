@@ -245,24 +245,31 @@ export function repairCard(S, rng) {
   const replacements = [];
   if (title) {
     if (S.champ && S.people[S.champ].out) { S.champ = null; S.run = 0; }
+    const allFit = allSeats(S).filter(id => !S.people[id].out);
+    const inLine = ids => ids.length ? pickFrom(S, ids, S.line, rng) : null;
     const survivor = [title.a, title.b].find(id => free.includes(id));
-    const a = S.champ || survivor || pickFrom(S, free.filter(id => isHuman(S, id)), S.line, rng) || free[0];
-    const available = allSeats(S).filter(id => id !== a && !S.people[id].out);
+    const hasSide = !!(S.champ || survivor);
+    const a = S.champ || survivor || inLine(allFit.filter(id => isHuman(S, id))) || inLine(allFit);
+    const available = allFit.filter(id => id !== a);
     const priority = candidates => a === S.champ && isHuman(S, a) ? candidates.filter(id => !blockedThird(S, a, id)) : candidates;
-    const inLine = ids => pickFrom(S, ids, S.line, rng);
-    const b = inLine(priority(free.filter(id => id !== a && isHuman(S, id))))
-      || inLine(priority(available.filter(id => isHuman(S, id))))
-      || inLine(free.filter(id => id !== a)) || inLine(available);
+    const b = hasSide
+      ? inLine(priority(free.filter(id => id !== a && isHuman(S, id))))
+        || inLine(priority(available.filter(id => isHuman(S, id))))
+        || inLine(free.filter(id => id !== a)) || inLine(available)
+      : inLine(available.filter(id => isHuman(S, id))) || inLine(available);
     if (a && b) {
-      const moved = intact.findIndex(m => m.a === b || m.b === b);
-      if (moved >= 0) {
-        const [bout] = intact.splice(moved, 1);
-        free.push(bout.a === b ? bout.b : bout.a);
+      for (const id of [a, b]) {
+        const moved = intact.findIndex(m => m.a === id || m.b === id);
+        if (moved >= 0) {
+          const [bout] = intact.splice(moved, 1);
+          const left = bout.a === id ? bout.b : bout.a;
+          if (left !== a && left !== b && !free.includes(left)) free.push(left);
+        }
       }
+      for (const id of [a, b]) if (free.includes(id)) free.splice(free.indexOf(id), 1);
       const decided = chooseWinner(S, a, b, S.champ, S.line, rng);
       replacements.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: title.pos, changed: true });
       S.card.why = { challenger: b, challengerWhy: S.champ ? 'replacement' : 'vacant', winner: decided.win, winnerWhy: decided.why };
-      for (const id of [a, b]) if (free.includes(id)) free.splice(free.indexOf(id), 1);
     }
   }
   const positions = old.filter(b => !b.title && !intact.includes(b)).map(b => b.pos);

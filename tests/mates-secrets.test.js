@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { begin, close } from '../mates/tour.js';
 import { DEFAULT_PLAN } from '../mates/match.js';
 import { hexRoll } from '../mates/table.js';
+import { fakeStories } from '../mates/facts.js';
 import { view } from '../mates/view.js';
 
 const setup = { seed: hexRoll('secrets'), players: [{}, {}, {}, {}] };
@@ -14,12 +15,17 @@ function beforeBell() {
 }
 
 test('a relayed fact and the same invented story have the same notice', () => {
-  const start = begin(setup);
-  start.facts.p1.push({ about: 'p3', k: 'booker', from: 'vic' });
-  const tell = k => close(start, { p1: { visit: 1, stir: { who: 'p2', about: 'p3', k } } }, hexRoll('stir'));
-  assert.deepEqual(view(tell('truth'), 'p2'), view(tell('booker'), 'p2'));
-  assert.deepEqual(view(tell('truth'), 'p3'), view(tell('booker'), 'p3'));
-  assert.equal(view(tell('truth'), 'p2').notices.find(n => n.k === 'stir').story, 'booker');
+  const base = begin(setup);
+  const fakes = fakeStories(base, 'p1', 'p2', 'p3');
+  assert.equal(fakes.length, 3);
+  for (const fake of fakes) {
+    const start = structuredClone(base);
+    start.facts.p1.push({ about: 'p3', k: fake.k, ...(fake.on ? { on: fake.on } : {}), from: 'vic' });
+    const tell = k => close(start, { p1: { visit: 1, stir: { who: 'p2', about: 'p3', k } } }, hexRoll('stir', fake.k));
+    assert.deepEqual(view(tell('truth'), 'p2'), view(tell(fake.k), 'p2'));
+    assert.deepEqual(view(tell('truth'), 'p3'), view(tell(fake.k), 'p3'));
+    assert.equal(view(tell('truth'), 'p2').notices.find(n => n.k === 'stir').story, fake.k);
+  }
 });
 
 test('a sold vote stays private when the voter votes the other way', () => {

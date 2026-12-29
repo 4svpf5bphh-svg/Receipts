@@ -6,7 +6,7 @@ import { LIKES, TEMPER } from '../seats/temper.js';
 import { bookCard, rankLine, repairCard } from './booker.js';
 import { fillVisit1, fillVisit2 } from './bots.js';
 import { envelopeAsksFor, envKey, npcInstantAnswer, validateSheet } from './choices.js';
-import { applyStir, auditFakes, auditStories, resolveContested, resolveEnvelopes } from './deals.js';
+import { applyStir, auditFakes, auditStories, markStoryTruth, resolveContested, resolveEnvelopes } from './deals.js';
 import { DEFAULT_PLAN, npcPlan, runMatch } from './match.js';
 import { resolveNights } from './night.js';
 import { resolveCourt, resolvePayAndBills, resolveTin, settleEnd } from './side.js';
@@ -170,7 +170,7 @@ function resolveVisit1(S, sheets, roll, source) {
       } else if (act.do === 'booker') {
         if (act.k === 'errand') { change(S, seat, 'office', MT.bookerErrandOffice); change(S, seat, 'body', MT.bookerErrandBody); }
         else if (act.k === 'belt') { beltReqs.push(seat); p.marks.toldBooker = S.champ; }
-        else if (act.k === 'finish') { finishReqs.push(seat); p.marks.toldBooker = rival(boutOf(S, seat), seat); }
+        else if (act.k === 'finish') { finishReqs.push(seat); p.marks.toldBooker = rival(boutOf(S, seat), seat); p.marks.askedFinish = S.show; }
       } else if (act.do === 'ref') {
         refReqs.push(seat);
       }
@@ -182,7 +182,7 @@ function resolveVisit1(S, sheets, roll, source) {
   }
   for (const seat of S.humans) {
     const story = sheets[seat]?.stir;
-    if (!S.people[seat].out && story) applyStir(S, seat, story, rng);
+    if (!S.people[seat].out && story) applyStir(S, seat, story, rng, source);
   }
   repairCard(S, rng);
   S.envelopes = S.envelopes.filter(e => {
@@ -194,6 +194,7 @@ function resolveVisit1(S, sheets, roll, source) {
     return !gone;
   });
   resolveContested(S, beltReqs, refReqs.filter(id => boutOf(S, id)), finishReqs, rng);
+  markStoryTruth(S, source);
   S.visit = 2; S.turn++; S.prevRoll = roll;
 }
 
@@ -227,7 +228,7 @@ function resolveVisit2(S, sheets, roll) {
     const res = runMatch(S, b, plans, rng, agreed);
     showResults.push(res); S.results.push(res);
   }
-  auditStories(S, plansUsed);
+  auditStories(S);
   auditFakes(S, fakeEnvs, plansUsed);
 
   const titleBout = S.card.bouts.find(b => b.title);
@@ -249,7 +250,7 @@ function resolveVisit2(S, sheets, roll) {
   const nights = resolveNights(S, eff, rides, rngOf(roll, 'cars', S.show));
 
   const tonightCharges = S.charges.filter(c => c.show === S.show).sort((a, b) => b.weight - a.weight);
-  const nextCourt = tonightCharges[0] ? { who: tonightCharges[0].who, by: tonightCharges[0].by, k: tonightCharges[0].k, show: S.show } : null;
+  const nextCourt = S.show < SHOW_COUNT && tonightCharges[0] ? { who: tonightCharges[0].who, by: tonightCharges[0].by, k: tonightCharges[0].k, show: S.show } : null;
   const main = showResults.find(r => r.title);
   const finish = main && publicFinish(main);
   S.lastShow = {

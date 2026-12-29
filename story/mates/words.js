@@ -1,8 +1,23 @@
-import { N } from '../people.js';
+import { cap, N, WHO } from '../people.js';
+import { FACE } from '../faces.js';
 import { TOWNS, BURDENS } from '../start.js';
 
-export { BURDENS, TOWNS };
+export { BURDENS, TOWNS, cap };
 export const name = (v, id) => id ? v.roster[id]?.human ? v.roster[id].name : N(id) : 'Nobody';
+export const who = (v, id, start = false, pub = false) => (!pub && id === v.seat ? (start ? 'You' : 'you') : name(v, id));
+export const vb = (subj, sg, pl) => (subj === 'You' || subj === 'you' ? pl : sg);
+export function pronoun(v, id, pub = false) {
+  if (!pub && id === v.seat) return { he: 'you', him: 'you', his: 'your', He: 'You', His: 'Your', himself: 'yourself' };
+  const p = v.roster[id];
+  if (p?.human) {
+    const h = FACE[p.face]?.he || 'he';
+    return h === 'she'
+      ? { he: 'she', him: 'her', his: 'her', He: 'She', His: 'Her', himself: 'herself' }
+      : { he: 'he', him: 'him', his: 'his', He: 'He', His: 'His', himself: 'himself' };
+  }
+  const w = WHO[id] || { he: 'he', him: 'him', his: 'his' };
+  return { ...w, He: cap(w.he), His: cap(w.his), himself: w.he === 'she' ? 'herself' : 'himself' };
+}
 export const WORK = { easy: 'Take it easy', crowd: 'Work the crowd', allout: 'Go all out' };
 export const ROUGH = { clean: 'Clean', stiff: 'Stiff', dirty: 'Something dirty' };
 export const FINISH = { booked: 'Keep the booking', kick: 'Kick out and fight for it', chair: 'Try the chair', lie: 'Lie down' };
@@ -56,18 +71,21 @@ export function askText(ask, val) {
 export function offerText(give) {
   return give.k === 'cash' ? `$${give.n}` : give.k === 'favour' ? 'a favour' : '';
 }
-export function claim(v, fact, who = 'you') {
-  const subject = name(v, fact.about);
-  const person = who === 'you' ? 'you' : name(v, who);
+export function claim(v, fact, listener = 'you', pub = false) {
+  const subject = who(v, fact.about, false, pub);
+  const person = listener === 'you' && !pub ? 'you' : who(v, listener, false, pub);
+  const target = fact.on ? who(v, fact.on, false, pub) : person;
+  const is = vb(subject, 'is', 'are');
+  const has = vb(subject, 'has', 'have');
   const text = {
-    kick: `${subject} plans to kick out against ${person}`,
-    booker: `${subject} has been to the booker${fact.on ? ' about ' + name(v, fact.on) : ''}`,
+    kick: `${subject} ${vb(subject, 'plans', 'plan')} to kick out against ${person}`,
+    booker: `${subject} ${has} been to the booker${fact.on ? ' about ' + target : ''}`,
     paid: `someone is paying ${subject} to beat ${person}`,
-    short: `${subject} is short of money`,
-    hurt: `${subject} is hurt worse than it looks`,
-    receipt: `${subject} has a receipt for ${name(v, fact.on)}`,
-    told: `${subject} passed a story to ${name(v, fact.on)}`,
-    promised: `${subject} made an offer to ${name(v, fact.on)}`,
+    short: `${subject} ${is} short of money`,
+    hurt: `${subject} ${is} hurt worse than it looks`,
+    receipt: `${subject} ${has} a receipt for ${target}`,
+    told: `${subject} passed a story to ${target}`,
+    promised: `${subject} made an offer to ${target}`,
     ref: `${subject} paid the referee`,
     finish: `${subject} asked the booker to change a finish`,
     bid: `${subject} bid $${fact.n} on ${LOT[fact.item]?.toLowerCase()}`
@@ -79,18 +97,28 @@ export function report(v) {
   const location = TOWNS[r.town].n.toUpperCase();
   const match = r.main ? `${name(v, r.main.winner)} beat ${name(v, r.main.loser)} in the title match${r.main.how === 'booked' ? ', as booked' : ''}.` : 'No title match.';
   const tin = r.tinPrice ? `Mrs Lamb’s tin took $${r.tinPrice}.` : 'Nothing sold in the tin.';
-  const court = r.nextCourtWho ? `${name(v, r.nextCourtWho)} is up in court next.` : 'No case was called for next time.';
+  const nextWho = r.nextCourtWho ? name(v, r.nextCourtWho) : '';
+  const court = r.show >= 6 ? 'That’s the last of the six shows.'
+    : nextWho ? `${nextWho} ${vb(nextWho, 'is', 'are')} up in court next.`
+    : 'No case was called for next time.';
   const nights = r.nights.map(p => `${p.name} ${p.nights}`).join(', ');
   return [`SHOW ${r.show}, ${location}. ${match}`, tin, court, `Nights. ${nights}.`].join('\n');
 }
-export function reckoning(v) {
+export function reckoning(v, pub = false) {
   const e = v.end;
-  const lies = e.lies.map(l => l.kind === 'stir'
-    ? `Show ${l.show}. ${name(v, l.by)} told ${name(v, l.to)} that ${claim(v, l, l.to)}. It was false.`
-    : `Show ${l.show}. ${name(v, l.by)} told ${name(v, l.to)} yes${l.cash ? ' for $' + l.cash : ''}. ${askText(l.ask, l.val)}. ${l.keptAnyway ? 'They came through anyway.' : 'They never meant it.'}`);
-  const votes = e.votes.map(x => `Show ${x.show}. ${name(v, x.voter)} voted ${VOTE[x.vote].toLowerCase()} for ${name(v, x.who)}.`);
-  const bids = e.bids.map(x => `Show ${x.show}. ${name(v, x.who)} bid $${x.n} for ${LOT[x.item].toLowerCase()}${x.won ? ' and got it' : ''}.`);
-  const changes = e.changes.map(x => `Show ${x.show}. ${name(v, x.by)} got the booking changed. ${name(v, x.win)} was on to win.`);
+  const lies = e.lies.map(l => {
+    const by = who(v, l.by, true, pub);
+    const to = who(v, l.to, false, pub);
+    const pr = pronoun(v, l.by, pub);
+    if (l.kind === 'stir') return `Show ${l.show}. ${by} told ${to} that ${claim(v, l, l.to, pub)}. It was false.`;
+    return `Show ${l.show}. ${by} told ${to} yes${l.cash ? ' for $' + l.cash : ''}. ${askText(l.ask, l.val)}. ${pr.He} ${l.keptAnyway ? 'came through anyway.' : 'never meant to.'}`;
+  });
+  const votes = e.votes.map(x => `Show ${x.show}. ${who(v, x.voter, true, pub)} voted ${VOTE[x.vote].toLowerCase()} on ${who(v, x.who, false, pub)}.`);
+  const bids = e.bids.map(x => `Show ${x.show}. ${who(v, x.who, true, pub)} bid $${x.n} for ${LOT[x.item].toLowerCase()}${x.won ? ' and got it' : ''}.`);
+  const changes = e.changes.map(x => {
+    const win = who(v, x.win, true, pub);
+    return `Show ${x.show}. ${who(v, x.by, true, pub)} got the booking changed. ${win} ${vb(win, 'was', 'were')} on to win.`;
+  });
   const stats = Object.entries(e.stats).map(([id, x]) => `${name(v, id)} · ${x.lies} lies · ${x.kept} kept · $${x.cash} changed hands${e.sorts[id] && v.roster[id].bot ? ' · ' + e.sorts[id] : ''}`);
   return { lies, votes, bids, changes, stats };
 }

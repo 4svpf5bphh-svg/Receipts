@@ -3,7 +3,7 @@ import { chance } from '../rules/dice.js';
 import { ASK, burnout, T } from '../rules/table.js';
 import { debt, favour, receipt } from '../rules/state.js';
 import { boutOf, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
-import { backstageFact, claimOf } from './facts.js';
+import { backstageFact, claimOf, fakeStories } from './facts.js';
 import { checkSheetPayload } from './post.js';
 
 export function envKey(env) {
@@ -235,10 +235,11 @@ export function validateVisit1(S, seat, sheet) {
     const st = sheet.stir;
     const targets = [...S.humans, ...S.npcs].filter(id => id !== seat);
     if (!targets.includes(st.who) || !targets.includes(st.about) || st.who === st.about) throw new Error('Bad stir target');
-    if (!['truth', 'kick', 'booker', 'paid'].includes(st.k)) throw new Error('Bad stir story');
     if (st.k === 'truth') {
       const heard = things.filter(a => a.do === 'npc' && a.k === 'hang').map(a => npcInstantAnswer(S, seat, a).fact);
       if (![...(S.facts[seat] || []), ...heard].some(f => f?.about === st.about && claimOf(f))) throw new Error('No known truth on target');
+    } else if (!fakeStories(S, seat, st.who, st.about).some(f => f.k === st.k)) {
+      throw new Error('Bad stir story');
     }
   }
   const bid = sheet.bid || 0;

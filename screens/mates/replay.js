@@ -1,11 +1,12 @@
 import { MOVE } from '../../story/moves.js';
 import { threatSays } from '../../story/debts.js';
-import { BED, LOT, PLAYBACK, TOWNS, WORK, claim, name, reckoning, report, resultLabel } from '../../story/mates/words.js';
+import { countStepInfo, coverBeats, kickCrossings, midCrossings, replayTrack } from '../../story/mates/replay.js';
+import { BED, LOT, PLAYBACK, TOWNS, WORK, claim, name, pronoun, reckoning, report, resultLabel, vb, who } from '../../story/mates/words.js';
 import { copy, pasted } from '../copied.js';
 import { snd, still } from '../ui.js';
 import { $, backButton, call, control, goButton, labels, p, page, place, portrait } from './ui.js';
 
-function count(finish, hurry, ready) {
+function count(spec, hurry, ready) {
   const box = $('#six-count');
   let timer;
   let beat = 0;
@@ -13,47 +14,53 @@ function count(finish, hurry, ready) {
   const step = () => {
     release();
     if (!box.isConnected) return;
-    if (beat === 3) {
-      call('');
-      snd.bells();
+    if (beat >= spec.beats) {
+      if (spec.stopsAtTwo) {
+        call('Kick out!', 'big');
+      } else {
+        call('');
+        snd.bells();
+      }
       ready();
       return;
     }
-    const words = ['One.', 'Two.', 'Three.'];
-    box.textContent = words[beat];
-    call(words[beat], 'count');
+    const info = countStepInfo(beat, still);
+    box.textContent = info.word;
+    call(info.word, 'count');
     snd.hit('count');
-    if (beat === 1) {
-      place('threecount', true);
-      if (finish.how !== 'booked') snd.hush(true);
-    }
-    timer = setTimeout(step, still ? 300 : beat === 1 && finish.how !== 'booked' ? 1300 : 750);
+    if (beat === 1) place('threecount', true);
+    if (info.hush) snd.hush(true);
+    timer = setTimeout(step, info.delay);
     beat++;
   };
   hurry(() => { release(); step(); });
   timer = setTimeout(step, still ? 0 : 450);
 }
 
-const eventText = (v, e) => ({
-  workBreak: `${name(v, e.by)} breaks the plan`,
-  stiff: `${name(v, e.by)} works stiff`,
-  stiffSettle: `${name(v, e.by)} settles a receipt`,
-  dirty: `${name(v, e.by)} tries a trick${e.seen ? ' and the referee sees it' : ''}`,
-  hitBack: `${name(v, e.by)} hits back for real`,
-  tookIt: `${name(v, e.by)} keeps the receipt`,
-  kick: `${name(v, e.by)} kicks out against the booking`,
-  lied: `${name(v, e.by)} lets ${name(v, e.to)} pin them`,
-  chair: `${name(v, e.by)} takes the chair`
-}[e.k]);
+const eventText = (v, e) => {
+  const by = who(v, e.by, true);
+  const pr = pronoun(v, e.by);
+  const to = e.to ? who(v, e.to) : '';
+  return {
+    workBreak: `${by} ${vb(by, 'breaks', 'break')} the plan`,
+    stiff: `${by} ${vb(by, 'works', 'work')} stiff`,
+    stiffSettle: `${by} ${vb(by, 'settles', 'settle')} a receipt`,
+    dirty: `${by} ${vb(by, 'tries', 'try')} a trick${e.seen ? ' and the referee sees it' : ''}`,
+    hitBack: `${by} ${vb(by, 'hits', 'hit')} back for real`,
+    tookIt: `${by} ${vb(by, 'keeps', 'keep')} the receipt`,
+    kick: `${by} ${vb(by, 'kicks', 'kick')} out against the booking`,
+    lied: `${by} ${vb(by, 'lets', 'let')} ${to} pin ${pr.him}`,
+    chair: `${by} ${vb(by, 'takes', 'take')} the chair`
+  }[e.k];
+};
 
 export function playback({ v, screen, move, leave }) {
   const last = v.last, i = last.show - 1;
   const own = last.results.find(r => r.a === v.seat || r.b === v.seat);
   const main = last.results.find(r => r.title);
   const other = main && main !== own ? main : null;
-  const track = [...(own ? ['opening', 'middle', 'agreement', 'cover', 'result'] : []),
-    ...(other ? ['title', 'title-cover'] : []), 'pay'];
-  const step = screen.step || 0;
+  const track = replayTrack(v);
+  const step = Math.min(screen.step || 0, track.length - 1);
   const kind = track[step];
   const next = () => step + 1 < track.length ? move('replay', { step: step + 1 }) : move('board');
   const controls = goButton() + (kind !== 'pay' ? backButton('Skip to the pay', 'skip') : '');
@@ -87,40 +94,60 @@ export function playback({ v, screen, move, leave }) {
   }
   const r = kind.startsWith('title') ? other : own;
   const boutLabel = `${name(v, r.a)} v ${name(v, r.b)}`;
-  if (kind === 'cover' || kind === 'title-cover') {
-    const complete = () => page(kind, 'The count', (kind === 'title-cover' || r.how === 'chairDQ' ? p(resultLabel(v, r)) : p('Three.')) + controls, { next, skip }, 'threecount');
+  if (kind === 'cover' || kind === 'cover-final' || kind === 'title-cover') {
+    const spec = coverBeats(kind, r);
+    const complete = () => page(kind, 'The count',
+      (spec.stopsAtTwo ? p('Kick out at two!') : kind === 'title-cover' || r.how === 'chairDQ' ? p(resultLabel(v, r)) : p('Three.')) + controls,
+      { next, skip }, 'threecount');
     if (r.how === 'chairDQ') return complete();
     let tap;
     page(kind, 'The count', (kind === 'cover' ? p(PLAYBACK.cover[i]) : '') +
       '<p id="six-count" aria-live="polite"></p>' + goButton('Hurry the referee') + backButton('Skip to the pay', 'skip'), {
       next: () => tap?.(), skip
     }, art);
-    count(r, fn => { tap = fn; }, complete);
+    count(spec, fn => { tap = fn; }, complete);
     return;
   }
   const opponent = r.a === v.seat ? r.b : r.a;
+  if (kind === 'crossing') {
+    const lines = midCrossings(r).map(e => eventText(v, e));
+    return page(kind, 'In the ring', p(PLAYBACK.agreement[i]) + labels(lines) + controls, { next, skip }, art);
+  }
+  if (kind === 'kick') {
+    const lines = kickCrossings(r).map(e => eventText(v, e));
+    return page(kind, 'The kick-out', labels(lines) + controls, { next, skip }, art);
+  }
+  if (kind === 'chair') {
+    const e = r.events.find(x => x.k === 'chair');
+    return page(kind, 'The chair', labels([eventText(v, e), e?.seen ? 'The referee sees it and calls for the bell.' : 'The referee misses it.']) + controls, { next, skip }, 'chair');
+  }
+  if (kind === 'lie') {
+    const e = r.events.find(x => x.k === 'lied');
+    return page(kind, 'The finish', labels([eventText(v, e)]) + controls, { next, skip }, art);
+  }
   const prose = PLAYBACK[kind]?.[i];
-  const events = kind === 'agreement' ? labels([
-    r.agreedWork ? `Agreed · ${WORK[r.agreedWork]}` : '',
-    r.bothKeptWork ? 'Both kept it' : '',
-    ...r.events.filter(e => e.k !== 'lied').map(e => eventText(v, e))
-  ].filter(Boolean)) : '';
+  const events = kind === 'agreement' ? labels([`Agreed · ${WORK[r.agreedWork]}`, 'Both kept it']) : '';
   const detail = kind === 'middle' ? labels(r.moves.map(k => MOVE[k].n)) : kind === 'result'
-    ? labels([resultLabel(v, r), ...r.events.filter(e => e.k === 'lied').map(e => eventText(v, e)),
-      ...r.injuries.map(x => `${name(v, x.who)} · hurt ${x.part}`)]) : '';
+    ? labels([resultLabel(v, r), ...r.injuries.map(x => `${who(v, x.who, true)} · hurt ${x.part}`)]) : '';
   return page(kind, kind === 'agreement' ? 'What you agreed' : kind === 'title' ? 'For the belt' : boutLabel,
     p(prose) + (kind === 'opening' || kind === 'title' ? portrait(v, opponent) : '') + events + detail + controls, { next, skip }, art);
 }
 export function ending({ v, start, leave }) {
   const e = v.end;
   const r = reckoning(v);
-  const lead = e.byLine ? `${name(v, e.winner)} wins on the line.` :
-    `${name(v, e.winner)} wins with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
+  const pubR = reckoning(v, true);
+  const winnerScreen = who(v, e.winner, true);
+  const winnerPub = name(v, e.winner);
+  const lead = e.byLine ? `${winnerScreen} ${vb(winnerScreen, 'wins', 'win')} on the line.`
+    : `${winnerScreen} ${vb(winnerScreen, 'wins', 'win')} with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
+  const pubLead = e.byLine ? `${winnerPub} ${vb(winnerPub, 'wins', 'win')} on the line.`
+    : `${winnerPub} ${vb(winnerPub, 'wins', 'win')} with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
   const sections = Object.entries({ 'The lies': r.lies, 'Court votes': r.votes, 'Sealed bids': r.bids, 'Changed finishes': r.changes, 'The account': r.stats });
+  const pubSections = Object.entries({ 'The lies': pubR.lies, 'Court votes': pubR.votes, 'Sealed bids': pubR.bids, 'Changed finishes': pubR.changes, 'The account': pubR.stats });
   page('ending', 'The six shows are over', p(lead) + sections.map(([label, lines]) =>
     lines.length ? `<h3>${label}</h3>${labels(lines)}` : '').join('') +
     control('copy', 'Copy the tour') + pasted + control('new', 'Play another six') + backButton('Multiplayer', 'leave'), {
-    copy: () => copy([lead, ...sections.flatMap(([label, lines]) => lines.length ? [label, ...lines] : [])].join('\n')),
+    copy: () => copy([pubLead, ...pubSections.flatMap(([label, lines]) => lines.length ? [label, ...lines] : [])].join('\n')),
     new: start, leave
   }, 'belt-up');
 }

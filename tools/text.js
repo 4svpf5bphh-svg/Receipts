@@ -21,6 +21,7 @@ const nothing = () => {};
 Object.assign(globalThis, {
   document: { hidden: false, body: el(), querySelector: (q) => (['#nm', '#fn'].includes(q) ? { value: boxes[q] || '' } : (els[q] ??= el())), querySelectorAll: () => [], createElement: el, addEventListener: (k, f) => { if (k === 'click') click = f; } },
   localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
+  history: { state: null, replaceState(s) { this.state = s; }, pushState(s) { this.state = s; } },
   matchMedia: () => ({ matches: true }), requestAnimationFrame: nothing, addEventListener: nothing, window: {}, webkitAudioContext: undefined,
   Audio: class { play() { return Promise.resolve(); } pause() {} addEventListener() {} },
   Image: class { set src(v) { this.onload?.(); } }, setTimeout: (f, ms) => { queueMicrotask(f); return 0; }

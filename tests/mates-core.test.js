@@ -9,6 +9,7 @@ import { view } from '../mates/view.js';
 import { fillVisit1, fillVisit2 } from '../mates/bots.js';
 import { hexRoll, rngOf, SHEET_MAX_BYTES } from '../mates/table.js';
 import { envKey } from '../mates/choices.js';
+import { fakeStories } from '../mates/facts.js';
 import { DEFAULT_PLAN, kickOdds } from '../mates/match.js';
 
 function makeSetup(seed, n = 3, opts = {}) {
@@ -52,9 +53,24 @@ function playTour(seed, n = 3, styleFn = () => 'mate', missFn = null) {
     const closed = post.closed(turn - 1).turns.at(-1);
     assert.ok(closed && closed.turn === turn, 'Turn should close when all seats are in');
     const sheets = sheetsFromClosed(closed);
-    const entry = { show: T.show, visit: T.visit, card: T.card, champ: T.champ, envelopes: structuredClone(T.envelopes), sheets };
+    const entry = {
+      show: T.show, visit: T.visit, card: T.card, champ: T.champ, envelopes: structuredClone(T.envelopes), sheets,
+      before: {
+        prevRoll: T.prevRoll, show: T.show, humans: [...T.humans], npcs: [...T.npcs], lastShow: T.lastShow,
+        cash: Object.fromEntries([...T.humans, ...T.npcs].map(id => [id, T.people[id].cash])),
+        body: Object.fromEntries([...T.humans, ...T.npcs].map(id => [id, T.people[id].body])),
+        lastBooker: Object.fromEntries([...T.humans, ...T.npcs].map(id => [id, T.people[id].lastBooker])),
+        receipts: structuredClone(T.receipts),
+        bids: structuredClone(T.audit.bids),
+        changes: structuredClone(T.audit.changes),
+        lies: structuredClone(T.audit.lies)
+      }
+    };
     sheetLog.push(entry);
     T = close(T, sheets, closed.roll);
+    if (entry.visit === 1) {
+      entry.after = { refBought: T.refBought, envelopes: structuredClone(T.envelopes), changes: structuredClone(T.audit.changes), notices: structuredClone(T.notices) };
+    }
     if (styleFn === auditStyle && closed.turn % 2 === 0) {
       entry.courtResult = T.lastShow.court;
       checkPublicShow(T);
@@ -199,22 +215,26 @@ test('Check 11 & 12: Public report leaks zero secrets and last page lies match s
     const rebuilt = [];
     for (const entry of sheetLog) {
       if (entry.visit === 1) {
+        const bf = entry.before, af = entry.after;
         for (const [seat, sh] of Object.entries(entry.sheets)) {
           if (sh?.stir && sh.stir.k !== 'truth') {
             const { who, about, k } = sh.stir;
-            const beforeBell = sheetLog.find(t => t.show === entry.show && t.visit === 2);
-            const bout = beforeBell.card.bouts.find(r => [r.a, r.b].includes(about));
-            const withTarget = !!bout && [bout.a, bout.b].includes(who);
-            const lastBooker = entry.sheets[about]?.things?.filter(a => a.do === 'booker' && ['belt', 'finish'].includes(a.k)).at(-1);
-            const oldBout = entry.card.bouts.find(r => [r.a, r.b].includes(about));
-            const bookerTarget = lastBooker?.k === 'belt' ? entry.champ
-              : lastBooker && [oldBout?.a, oldBout?.b].find(id => id !== about);
-            const gotPaid = beforeBell.envelopes.some(e =>
-              e.to === about && e.ask === 'kick' && e.give.k === 'cash' &&
-              ['yes', 'fake'].includes(beforeBell.sheets[about]?.replies?.[e.id]));
-            const trueStory = k === 'kick' ? withTarget && beforeBell.sheets[about]?.plan?.finish === 'kick'
-              : k === 'booker' ? bookerTarget === who : withTarget && gotPaid;
-            if (!trueStory) rebuilt.push({ show: entry.show, kind: 'stir', by: seat, to: who, about, story: k });
+            const fake = fakeStories(bf, seat, who, about).find(f => f.k === k);
+            const extra = fake ? { ...(fake.on ? { on: fake.on } : {}), ...(fake.item ? { item: fake.item, n: fake.n } : {}) } : {};
+            const askedBooker = entry.sheets[about]?.things?.some(a => a.do === 'booker' && ['belt', 'finish'].includes(a.k));
+            const askedFinish = entry.sheets[about]?.things?.some(a => a.do === 'booker' && a.k === 'finish');
+            const sentStirTo = target => Object.entries(entry.sheets).some(([by, s]) => by === about && s?.stir?.who === target);
+            const trueStory = k === 'booker' ? !!(askedBooker || bf.lastBooker[about] === entry.show - 1)
+              : k === 'short' ? bf.cash[about] < 15
+              : k === 'hurt' ? bf.body[about] < 35
+              : k === 'receipt' ? bf.receipts.some(r => r.by === about && (!extra.on || r.on === extra.on))
+              : k === 'ref' ? af.refBought === about
+              : k === 'finish' ? !!(askedFinish || af.changes.some(c => c.by === about))
+              : k === 'promised' ? af.envelopes.some(e => e.from === about && e.to === extra.on) || bf.lies.some(l => l.kind === 'env' && l.by === about && l.to === extra.on)
+              : k === 'told' ? sentStirTo(extra.on) || af.notices[extra.on]?.some(n => n.k === 'stir' && n.from === about) || bf.lies.some(l => l.kind === 'stir' && l.by === about && l.to === extra.on)
+              : k === 'bid' ? bf.bids.some(b => b.show === entry.show - 1 && b.who === about && b.item === extra.item && b.n === extra.n && b.won)
+              : false;
+            if (!trueStory) rebuilt.push({ show: entry.show, kind: 'stir', by: seat, to: who, about, story: k, ...extra });
           }
         }
       } else {

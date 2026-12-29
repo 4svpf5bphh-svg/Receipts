@@ -4,16 +4,19 @@ import { accuse, change, debt, grudge, owe, oweFavour, settle, spend } from '../
 import { STIR } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
 import { envKey } from './choices.js';
-import { claimOf } from './facts.js';
+import { claimOf, fakeStories } from './facts.js';
 import { DEFAULT_PLAN } from './match.js';
 import { boutOf, isHuman, MT, rival } from './table.js';
 
-export function applyStir(S, seat, st, rng) {
+export function applyStir(S, seat, st, rng, source = S) {
   const truthful = st.k === 'truth';
   const fact = truthful && S.facts[seat].find(f => f.about === st.about && claimOf(f));
-  const claim = truthful ? claimOf(fact) : { story: st.k };
+  const fake = !truthful && fakeStories(source, seat, st.who, st.about).find(f => f.k === st.k);
+  const extra = fake ? { ...(fake.on ? { on: fake.on } : {}), ...(fake.item ? { item: fake.item, n: fake.n } : {}) } : {};
+  const claim = truthful ? claimOf(fact) : { story: st.k, ...extra };
+  S.people[seat].marks.told = st.who;
   if (!truthful) {
-    (S.stories ??= []).push({ show: S.show, kind: 'stir', by: seat, to: st.who, about: st.about, story: st.k });
+    (S.stories ??= []).push({ show: S.show, kind: 'stir', by: seat, to: st.who, about: st.about, story: st.k, ...extra });
   }
   if (isHuman(S, st.who)) {
     S.notices[st.who].push({ k: 'stir', from: seat, about: st.about, ...claim });
@@ -123,15 +126,28 @@ export function resolveEnvelopes(S, eff) {
   return { replyFeed, agreedWorkByBout, fakeEnvs, rides };
 }
 
-export function auditStories(S, plans) {
+export function markStoryTruth(S, source) {
   for (const entry of S.stories || []) {
-    const { to, about, story } = entry;
-    const b = boutOf(S, about);
-    const trueStory = story === 'booker' ? S.people[about].marks.toldBooker === to
-      : story === 'paid' ? S.paidToFace?.includes(about) && rival(b, about) === to
-      : story === 'kick' && plans[about]?.finish === 'kick' && rival(b, about) === to;
-    if (trueStory) continue;
-    S.audit.lies.push(entry);
+    const { about, story, on, item, n } = entry;
+    const p = S.people[about], before = source.people[about];
+    entry.wasTrue = story === 'booker' ? !!(p.marks?.belt || p.marks?.toldBooker || p.lastBooker === S.show - 1)
+      : story === 'short' ? before.cash < 15
+      : story === 'hurt' ? before.body < 35
+      : story === 'receipt' ? source.receipts.some(r => r.by === about && (!on || r.on === on))
+      : story === 'ref' ? S.refBought === about
+      : story === 'finish' ? !!(p.marks?.askedFinish === S.show || S.audit.changes.some(c => c.by === about))
+      : story === 'promised' ? S.envelopes.some(e => e.from === about && e.to === on) || S.audit.lies.some(l => l.kind === 'env' && l.by === about && l.to === on)
+      : story === 'told' ? p.marks?.told === on || S.audit.lies.some(l => l.kind === 'stir' && l.by === about && l.to === on)
+      : story === 'bid' ? S.audit.bids.some(b => b.show === S.show - 1 && b.who === about && b.item === item && b.n === n && b.won)
+      : false;
+  }
+}
+
+export function auditStories(S) {
+  for (const entry of S.stories || []) {
+    if (entry.wasTrue) continue;
+    const { wasTrue: _, ...clean } = entry;
+    S.audit.lies.push(clean);
     S.audit.stats[entry.by].lies++;
   }
   S.stories = [];

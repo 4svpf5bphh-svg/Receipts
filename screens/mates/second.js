@@ -1,6 +1,6 @@
 import { envKey, finishOptions, optionsForReply } from '../../mates/choices.js';
 import { T } from '../../mates/table.js';
-import { ASK, BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, VISIT, WORK, askText, claim, name, offerText } from '../../story/mates/words.js';
+import { ASK, BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, VISIT, WORK, askText, claim, name, offerText, vb, who } from '../../story/mates/words.js';
 import { backButton, control, goButton, labels, p, page, portrait } from './ui.js';
 
 const STEPS = ['work', 'rough', 'finish', 'cross'];
@@ -38,7 +38,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
     });
     const changed = v.card.bouts.filter(b => b.changed);
     return page(s.page, 'Before the bell', p(VISIT[1][v.show - 1]) +
-      labels([...v.card.withdrawals.map(id => `${name(v, id)} is out`),
+      labels([...v.card.withdrawals.map(id => { const subj = who(v, id, true); return `${subj} ${vb(subj, 'is', 'are')} out.`; }),
         ...changed.map(b => `${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win`), ...news]) +
       goButton(incoming.length ? 'Open the envelopes' : 'On') + backButton('Multiplayer', 'leave'), { next: () => {
         if (incoming.length) replyPage();
@@ -65,7 +65,8 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
     if (!eligible) return move(opponent ? 'work' : 'bed');
     const choices = accused ? ['own', 'deny', ...(v.me.items.card ? ['card'] : []), ...(v.me.cash >= T.drinks ? ['drinks'] : [])]
       : lock.vote ? [lock.vote] : ['guilty', 'not'];
-    return page(s.page, 'Wrestlers’ court', p(`${name(v, v.court.who)} is up.`) + choices.map(k => control('vote', VOTE[k], '', k)).join('') +
+    const up = accused ? 'You’re up.' : `${name(v, v.court.who)} is up.`;
+    return page(s.page, 'Wrestlers’ court', p(up) + choices.map(k => control('vote', VOTE[k], '', k)).join('') +
       backButton(), { vote: value => write({ ...d, vote: value }, opponent ? 'work' : 'bed'),
         back: () => incoming.length ? replyPage(incoming.length - 1) : move('changed') }, 'court');
   }

@@ -18,22 +18,23 @@ import { go, home, top } from './play.js';
 
 let c = {}, touched = false;
 const team = (side) => and(NPCS.filter((x) => TEMPER[x].side === side).map(N));
+const nav = () => globalThis.history;
 addEventListener('popstate', () => {
-  if (history.state?.receipts === 'solo') title();
-  else if (history.state?.receipts === 'mates') multiplayer(door);
+  if (nav()?.state?.receipts === 'solo') title();
+  else if (nav()?.state?.receipts === 'mates') multiplayer(door);
   else door();
 });
 export function door() {
-  history.replaceState({ receipts: 'door' }, '');
+  nav()?.replaceState?.({ receipts: 'door' }, '');
   home();
   top(null);
   call('');
   place('phonebox');
   snd.tune('title');
-  draw(btn('single', 'Single player', soloPosition(load())) +
-    btn('multi', 'Multiplayer', tourPosition(), 'alt'), {
-    single: () => { history.pushState({ receipts: 'solo' }, ''); title(); },
-    multi: () => { history.pushState({ receipts: 'mates' }, ''); multiplayer(door); }
+  draw(`<h1>Receipts</h1><div class="list">${btn('single', 'Single player', soloPosition(load()))}${btn('multi', 'Multiplayer', tourPosition(), 'alt')}<button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div>`, {
+    single: () => { nav()?.pushState?.({ receipts: 'solo' }, ''); title(); },
+    multi: () => { nav()?.pushState?.({ receipts: 'mates' }, ''); multiplayer(door); },
+    sound: () => { snd.toggle(); door(); }
   }, 'title');
 }
 function soloPosition(S) {
@@ -53,11 +54,11 @@ export async function title() {
   snd.hold(false);
   snd.tune('title');
   // A phone keeps quiet until it's been touched, so this is the tap that lets the music in.
-  if (!touched && history.state?.receipts === 'mates' && resumeMultiplayer(door)) { touched = true; return; }
+  if (!touched && nav()?.state?.receipts === 'mates' && resumeMultiplayer(door)) { touched = true; return; }
   if (!touched) return draw('<h1>Receipts</h1>' + btn('in', 'Tap to start'), { in: () => { touched = true; door(); } }, 'title');
   const at = soloPosition(S);
-  draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}${past()}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div></div>`, {
-    past: () => showYears(title), on: () => (!S.year && S.people.you.face === undefined ? change('late', [['Title page'], title], go) : go()), new: begin, how, sound: () => { snd.toggle(); title(); }
+  draw(`<h1>Receipts</h1><div class="list"><h3>The race for the belt</h3><p>It’s January 1984. You’re at the bottom of ${HERE.short}. Whoever has been champion for the most nights by New Year wins, and first you’ve got to get the belt.</p>${S ? btn('on', 'Carry on', at) + btn('new', 'Start a new year', '', 'alt') : btn('new', 'Start the year')}${past()}<div class="two"><button class="link" data-a="how">How it works</button><button class="link" data-a="sound" style="text-align:right">Sound: ${snd.state.mode}</button></div>${back()}</div>`, {
+    past: () => showYears(title), on: () => (!S.year && S.people.you.face === undefined ? change('late', [['Title page'], title], go) : go()), new: begin, how, sound: () => { snd.toggle(); title(); }, back: door
   }, 'title');
 }
 function how() {
