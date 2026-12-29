@@ -1,6 +1,13 @@
 # Handover
 
-## Last four things — `codex/last`
+## Where it is
+**Next job: playing with friends, six shows first.** The plan’s being written, and the owner reads it before anybody builds. Don’t start it. Whoever builds next does `spec/19-words.md` first.
+- **Finished** — The last four things (`spec/15-last.md`, `spec/18-last-finish.md`), reviewed and passed on 29 December, joined into `claude/project-thread-zoc9u0` and in the game that people play. That’s every solo feature that was planned. Everything is in pull request 5, and nothing is merged into `main`.
+- **Half done** — Nothing.
+- **Not started, and next** — `spec/19-words.md`: four lines of words. Then playing with friends.
+- **Not started, later** — A second year (`spec/7-next.md`).
+
+## Last four things, report for `codex/last`
 
 BASE: `43e27e12ede7b39fc03611c35e5e811d367c0bd5`
 
