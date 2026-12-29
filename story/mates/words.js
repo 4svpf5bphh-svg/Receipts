@@ -18,6 +18,12 @@ export function pronoun(v, id, pub = false) {
   const w = WHO[id] || { he: 'he', him: 'him', his: 'his' };
   return { ...w, He: cap(w.he), His: cap(w.his), himself: w.he === 'she' ? 'herself' : 'himself' };
 }
+export function seatHash(v) {
+  const s = `${v.seat}|${v.humans.map(id => v.roster[id]?.name || id).join('|')}`;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
 export const WORK = { easy: 'Take it easy', crowd: 'Work the crowd', allout: 'Go all out' };
 export const ROUGH = { clean: 'Clean', stiff: 'Stiff', dirty: 'Something dirty' };
 export const FINISH = { booked: 'Keep the booking', kick: 'Kick out and fight for it', chair: 'Try the chair', lie: 'Lie down' };
@@ -34,14 +40,6 @@ export const ASK = {
 };
 export const NPC = { hang: 'Hang Out', work: 'Agree a plan', stay: ASK.stay, lie: ASK.lie, shot: ASK.shot,
   borrow: 'Ask to borrow $20', repay: ASK.repay, learn: 'Ask about a move' };
-export const REASON = {
-  opener: 'The opening defence', champ: 'The champion keeps it on the first night', wait: 'They’ve waited longest',
-  third: 'The same two have already met twice', promised: 'The champion promised the shot', spotted: 'The booker spotted the dive',
-  fewest: 'They’ve had fewer shots', line: 'The order in the line', vacant: 'The belt is vacant', replacement: 'A change to the card',
-  mustDefend: 'The office wants the belt back', breakthrough: 'Nobody new has held it yet', fresh: 'The booker wants a change',
-  nights: 'Fewer nights with the belt', run: 'The champion has had a run', leader: 'The booker wants to close the gap'
-};
-
 export const HOW = [
   'Six shows and one belt. Whoever finishes the most nights as champion wins.',
   'Twice a show you come backstage. On the first visit, do three things. See the booker, use the microphone or put a deal in an envelope.',
@@ -50,17 +48,24 @@ export const HOW = [
 ];
 
 export const VISIT = [
-  ['The front doors are still bolted.', 'Someone has put yesterday’s paper under the cash box.', 'The coat pegs are filling up.', 'The kettle trips the lights in the corridor.', 'The booker has pinned the card through a hole from last year.', 'The cage is in pieces against the wall.'],
-  ['The timekeeper winds his watch.', 'Somebody knocks twice on the dressing-room door.', 'The referee puts his coat on a spare chair.', 'Through the wall you hear the first row coming in.', 'A coin rolls under the bottom step.', 'The bolt goes through the cage door.']
+  [
+    'The front doors are still bolted and the hall smells of floor polish.',
+    'Someone has wedged yesterday’s paper under the cash box.',
+    'The coat pegs are filling up and somebody’s boots are already on the radiator.',
+    'The kettle trips the strip light in the corridor twice before it boils.',
+    'The booker has pinned tonight’s card through a nail hole from last winter.',
+    'The cage panels are stacked four deep against the far wall.'
+  ],
+  [
+    'The timekeeper winds his watch and checks the bell hammer twice.',
+    'Somebody knocks twice on the dressing-room door to say five minutes.',
+    'The referee lays his coat neatly over a spare folding chair.',
+    'Through the brick wall you can hear the first three rows finding their seats.',
+    'A stray coin rolls under the bottom step and stops against a boot.',
+    'The caretaker slides the iron bolt home on the cage door.'
+  ]
 ];
-export const PLAYBACK = {
-  opening: ['The floor shifts under the first lock-up.', 'There’s still sawdust on the edge of the mat.', 'A man puts his glass down to watch.', 'Your boots sound loud in the barn.', 'The seats by the aisle fill during the bell.', 'The cage looks smaller from the inside.'],
-  middle: ['The ropes are tight enough to sing.', 'Somebody starts the count in the seats.', 'The mirror ball turns above the far corner.', 'You can hear a heel on the bare boards.', 'The far side has stood up.', 'The steel jumps when somebody touches it.'],
-  agreement: ['You know how the next hold was meant to go.', 'There’s a moment to make good on the answer.', 'The work comes down to a few inches.', 'The other corner has a choice, same as yours.', 'The two of you meet in the middle again.', 'A promise is worth whatever happens next.'],
-  cover: ['A knee catches the canvas.', 'The referee drops by the near rope.', 'A hand comes up on the apron.', 'You hear the first slap across the barn.', 'The referee has a clear view of both shoulders.', 'The cage rattles when they go down.'],
-  title: ['Both are in the ring before the belt goes up.', 'The main event starts with the house lights still on.', 'They fold the curtain back for the champion.', 'The belt catches the light from the door.', 'The second row leans into the aisle.', 'The title match has the whole hall on its feet.'],
-  pay: ['The first envelope has a crease down the middle.', 'There’s grit on the flap of the envelope.', 'Someone has written the total on the back.', 'The envelope has been folded around the notes.', 'The booker counts the last of the loose change.', 'The money is on the table by the keys.']
-};
+
 export function askText(ask, val) {
   return ask === 'lend' ? `Lend me $${val}`
     : ask === 'work' ? WORK[val]
@@ -104,17 +109,66 @@ export function report(v) {
   const nights = r.nights.map(p => `${p.name} ${p.nights}`).join(', ');
   return [`SHOW ${r.show}, ${location}. ${match}`, tin, court, `Nights. ${nights}.`].join('\n');
 }
+
+function pastClaim(v, fact, listener, pub) {
+  const subject = who(v, fact.about, false, pub);
+  const person = listener === 'you' && !pub ? 'you' : who(v, listener, false, pub);
+  const target = fact.on ? who(v, fact.on, false, pub) : person;
+  const was = vb(subject, 'was', 'were');
+  const k = fact.story || fact.k;
+  return {
+    kick: `${subject} planned to kick out against ${person}`,
+    booker: `${subject} had been to the booker${fact.on ? ' about ' + target : ''}`,
+    paid: `someone was paying ${subject} to beat ${person}`,
+    short: `${subject} ${was} short of money`,
+    hurt: `${subject} ${was} hurt worse than it looked`,
+    receipt: `${subject} had a receipt for ${target}`,
+    told: `${subject} had passed a story to ${target}`,
+    promised: `${subject} had made an offer to ${target}`,
+    ref: `${subject} had paid the referee`,
+    finish: `${subject} had asked the booker to change a finish`,
+    bid: `${subject} had bid $${fact.n} on ${LOT[fact.item]?.toLowerCase()}`
+  }[k] || `${subject} had kept something back`;
+}
+
+function lieAction(ask, val) {
+  const [k, sub] = ask === 'favour' && val ? val.split(':') : [ask, val];
+  return {
+    stay: 'to stay down',
+    lie: 'to lie down',
+    kick: 'to kick out',
+    shot: 'for a shot at the belt',
+    lend: `to lend $${sub}`,
+    vote: `to vote ${sub === 'guilty' ? 'guilty' : 'not guilty'}`,
+    ride: 'to share a car',
+    work: `to work the match (${(WORK[sub] || sub || '').toLowerCase()})`
+  }[k] || `to ${k}`;
+}
+
 export function reckoning(v, pub = false) {
   const e = v.end;
   const lies = e.lies.map(l => {
     const by = who(v, l.by, true, pub);
     const to = who(v, l.to, false, pub);
     const pr = pronoun(v, l.by, pub);
-    if (l.kind === 'stir') return `Show ${l.show}. ${by} told ${to} that ${claim(v, l, l.to, pub)}. It was false.`;
-    return `Show ${l.show}. ${by} told ${to} yes${l.cash ? ' for $' + l.cash : ''}. ${askText(l.ask, l.val)}. ${pr.He} ${l.keptAnyway ? 'came through anyway.' : 'never meant to.'}`;
+    if (l.kind === 'stir') {
+      const aboutPr = pronoun(v, l.about, pub);
+      const k = l.story || l.k;
+      const deny = k === 'paid' ? 'Nobody was.'
+        : ['short', 'hurt'].includes(k) ? `${aboutPr.He} ${vb(aboutPr.He, 'wasn’t', 'weren’t')}.`
+        : ['receipt', 'kick'].includes(k) ? `${aboutPr.He} didn’t.`
+        : `${aboutPr.He} hadn’t.`;
+      return `Show ${l.show}. ${by} told ${to} that ${pastClaim(v, l, l.to, pub)}. ${deny}`;
+    }
+    const act = lieAction(l.ask, l.val);
+    const deal = l.cash ? `${by} took $${l.cash} from ${to} ${act}.`
+      : l.ask === 'favour' ? `${by} took ${to === 'you' ? 'your' : `${to}’s`} favour ${act}.`
+      : `${by} promised ${to} ${act}.`;
+    const end = l.keptAnyway ? `${pr.He} meant to cross ${to}, then came through anyway.` : `${pr.He} never meant to.`;
+    return `Show ${l.show}. ${deal} ${end}`;
   });
   const votes = e.votes.map(x => `Show ${x.show}. ${who(v, x.voter, true, pub)} voted ${VOTE[x.vote].toLowerCase()} on ${who(v, x.who, false, pub)}.`);
-  const bids = e.bids.map(x => `Show ${x.show}. ${who(v, x.who, true, pub)} bid $${x.n} for ${LOT[x.item].toLowerCase()}${x.won ? ' and got it' : ''}.`);
+  const bids = e.bids.map(x => `Show ${x.show}. ${who(v, x.who, true, pub)} bid $${x.n} for ${LOT[x.item].toLowerCase()}${x.won ? ' and took it' : ''}.`);
   const changes = e.changes.map(x => {
     const win = who(v, x.win, true, pub);
     return `Show ${x.show}. ${who(v, x.by, true, pub)} got the booking changed. ${win} ${vb(win, 'was', 'were')} on to win.`;
@@ -129,22 +183,4 @@ export function resultLabel(v, r) {
     : r.how === 'lie' ? 'gave the finish'
     : r.how === 'shoot' ? 'won the fight' : 'pin against the booking';
   return `${name(v, r.winner)} beat ${name(v, r.loser)} · ${finish} · ${r.stars} stars`;
-}
-
-const HEARD = [
-  'By the door,', 'Beside the coats,', 'Under the stairs,',
-  'At the end of the bench,', 'By the cash box,', 'On the bottom step,',
-  'Over the kettle,', 'Across the locker room,', 'From the corridor,',
-  'Next to the folded chairs,', 'Behind the curtain,', 'At the fire door,',
-  'By the noticeboard,', 'Under the broken light,', 'At the end of the hall,',
-  'Beside the cage panels,', 'From the dressing room,', 'Near the back exit,'
-];
-export function instantWords(v, slot, action, answer) {
-  const lead = HEARD[(v.show - 1) * 3 + slot];
-  if (action.do === 'mic') return `${lead} you can hear ${answer.ok ? 'the hall answer you' : 'people still talking'}.`;
-  const who = name(v, action.who);
-  if (action.k === 'hang') {
-    return answer.fact ? `${lead} ${who} says ${claim(v, answer.fact)}.` : `${lead} ${who} has heard nothing you can use.`;
-  }
-  return `${lead} ${who} says ${answer.ok ? 'yes' : 'no'}.`;
 }

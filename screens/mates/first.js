@@ -2,7 +2,9 @@ import { MT, T } from '../../mates/table.js';
 import { claimOf, fakeStories } from '../../mates/facts.js';
 import { FUNERAL, funeralSays } from '../../story/debts.js';
 import { askSub, bookerNote, doctorNote, GIVE_NOTE, MIC_NOTE, REF_NOTE, tinInfo, WORK_NOTE } from '../../story/mates/info.js';
-import { ASK, NPC, LOT, name, askText, cap, claim, instantWords, VISIT, WORK } from '../../story/mates/words.js';
+import { lockerPlace } from '../../story/mates/title.js';
+import { instantWords } from '../../story/mates/voices.js';
+import { ASK, NPC, LOT, name, askText, cap, claim, VISIT, WORK } from '../../story/mates/words.js';
 import { item } from '../ui.js';
 import { backButton, control, goButton, p, page, portrait, text } from './ui.js';
 
@@ -76,16 +78,18 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       button('mic', 'The microphone', 'Call out the champion or sell tonight’s match.', '', !left || pressed('mic')) +
       (v.canBuyRef ? button('ref', 'The referee', REF_NOTE, '', !left || money < MT.refCost || pressed('ref')) : '') +
       (v.tin ? button('tin', 'Mrs Lamb’s tin', tinDesc) : '') + strap;
+    const room = lockerPlace(v);
     return page('first', 'Before the doors', p(VISIT[0][v.show - 1]) +
       `<div class="dim">${left} of 3 things left · $${money}</div>` + add +
       goButton('That’s me', 'seal') + backButton('Multiplayer', 'leave'), {
       group: group => move('people', { group }), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
       stir: () => move('stir-target'), tin: () => move('tin'), strap: () => write({ ...d, strap: true }),
       seal: () => seal(d), leave
-    });
+    }, room);
   }
+  const room = lockerPlace(v);
   if (s.page === 'funeral-answer') {
-    return page(s.page, 'The call', funeralSays(d.funeral).map(p).join('') + goButton(), { next: back }, 'phonebox');
+    return page(s.page, 'The call', funeralSays(d.funeral).map(p).join('') + goButton(), { next: back }, d.funeral === 'go' ? 'funeral' : 'phonebox');
   }
   if (s.page === 'people') {
     const mates = v.humans.filter(id => id !== v.seat && !d.things.some(a => a.to === id) && offers(id).length);
@@ -93,7 +97,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const ids = [...mates, ...npcs];
     return page(s.page, GROUPS[s.group], whoButtons(ids, 'who') + backButton(), {
       who: who => open(v.roster[who].human ? 'ask' : 'npc', { who, offset: 0 }), more, back
-    });
+    }, 'corridor');
   }
   if (s.page === 'npc') {
     const npcSub = k => ({
@@ -109,17 +113,17 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     return page(s.page, name(v, s.who), portrait(v, s.who, '', false) + npcOptions(s.who).map(k => button('act', NPC[k], npcSub(k), k)).join('') + backButton(), {
       act: k => k === 'work' ? open('npc-work') : action({ do: 'npc', who: s.who, k }, true),
       back: () => open('people', { offset: 0 })
-    });
+    }, room);
   }
   if (s.page === 'npc-work') {
     return page(s.page, 'How will you work it?', Object.entries(WORK).map(([val, label]) => button('work', label, WORK_NOTE[val], val)).join('') + backButton(), {
       work: val => action({ do: 'npc', who: s.who, k: 'work', val }, true), back: () => open('npc')
-    });
+    }, room);
   }
   if (s.page === 'answer') {
     const { action: a, response: r } = s;
     const line = instantWords(v, d.things.length - 1, a, r);
-    return page(s.page, 'The answer', (a.who ? portrait(v, a.who, '', false) : '') + p(line) + goButton(), { next: back }, a.do === 'mic' ? 'microphone' : 'locker');
+    return page(s.page, 'The answer', (a.who ? portrait(v, a.who, '', false) : '') + p(line) + goButton(), { next: back }, a.do === 'mic' ? 'microphone' : room);
   }
   if (s.page === 'ask') {
     const all = offers(s.who);
@@ -127,7 +131,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       all.filter(o => !o.blocked).map(o => button('ask', ASK[o.ask], askSub(v, s.who, o), o.ask)).join('') + backButton(), {
       ask: ask => all.find(o => o.ask === ask).vals ? open('value', { ask }) : open('give', { ask, val: null }),
       back: () => open('people', { offset: 0 })
-    });
+    }, 'corridor');
   }
   if (s.page === 'value') {
     const vals = offers(s.who).find(o => o.ask === s.ask).vals;
@@ -136,7 +140,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       button('val', ASK_MENU[s.ask]?.[val] || askText(s.ask, val), s.ask === 'work' ? WORK_NOTE[val] : '', i + k)).join('') +
       (vals.length > 3 ? button('more', 'More', '', (i + 3) % vals.length) : '') + backButton(), {
       val: index => open('give', { ask: s.ask, val: vals[Number(index)] }), more, back: () => open('ask')
-    });
+    }, 'corridor');
   }
   if (s.page === 'give' || s.page === 'cash-offer') {
     const send = give => action({ do: 'env', to: s.who, ask: s.ask, val: s.val, give });
@@ -147,7 +151,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     ] : [10, 20, 30].map(n => ['send', `$${n}`, offerFunds < n ? `You’ve got $${offerFunds}` : `Leaves you $${offerFunds - n}`, n, offerFunds < n]);
     return page(s.page, `${name(v, s.who)} · ${askText(s.ask, s.val)}`, keys.map(args => button(...args)).join('') + backButton(),
       { offer: k => send({ k }), cash: () => open('cash-offer', { ask: s.ask, val: s.val }), send: n => send({ k: 'cash', n: Number(n) }),
-        back: () => open(s.page === 'cash-offer' ? 'give' : 'ask', { ask: s.ask, val: s.val }) });
+        back: () => open(s.page === 'cash-offer' ? 'give' : 'ask', { ask: s.ask, val: s.val }) }, 'corridor');
   }
   if (s.page === 'booker' || s.page === 'mic' || s.page === 'ref') {
     const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand']]
@@ -182,12 +186,12 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   if (s.page === 'stir-target') {
     return page(s.page, 'Who will hear it?', listOf(people, 'target') + backButton(), {
       target: who => move('stir-about', { who }), more, back
-    });
+    }, 'corridor');
   }
   if (s.page === 'stir-about') {
     return page(s.page, 'Who is it about?', listOf(people.filter(id => id !== s.who), 'about') + backButton(), {
       about: about => move('stir-story', { who: s.who, about }), more, back: () => move('stir-target')
-    });
+    }, 'corridor');
   }
   const fact = factsFor(v, s.about);
   const truthClaim = fact && { ...fact, ...claimOf(fact) };
@@ -196,5 +200,5 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     ...(truthClaim ? [{ k: 'truth', label: cap(claim(v, truthClaim, s.who)) }] : [])];
   return page('stir-story', `Tell ${name(v, s.who)}`, stories.map(st => button('tell', st.label, '', st.k)).join('') + backButton(), {
     tell: k => write({ ...d, stir: { k, who: s.who, about: s.about } }, 'first'), back: () => open('stir-about')
-  });
+  }, 'corridor');
 }

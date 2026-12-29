@@ -4,6 +4,7 @@ import { burnout } from '../../rules/table.js';
 import { plan } from '../../story/debts.js';
 import { BURNOUT_NAME, STATS } from '../../story/start.js';
 import { bookingReasons } from '../../story/mates/info.js';
+import { hallPlace } from '../../story/mates/title.js';
 import { BURDENS, HOW, REF, TOWNS, name } from '../../story/mates/words.js';
 import { season } from '../art.js';
 import { pick } from '../faces.js';
@@ -50,10 +51,10 @@ export function multiplayer(back, dialog = 'lobby') {
   snd.tune('title');
   globalThis.history?.replaceState?.({ receipts: 'mates', dialog }, '');
   const v = game.current?.view;
-  if (dialog === 'how') return page('how', 'How it works', HOW.map(p).join('') + backButton(), { back: () => multiplayer(root) });
+  if (dialog === 'how') return page('how', 'How it works', HOW.map(p).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
   if (dialog === 'replace') {
     return page('replace', 'Start another six shows?', p('The six shows you’re playing will be ended.') +
-      control('new', 'Start again') + backButton(), { new: startSetup, back: () => multiplayer(root) });
+      control('new', 'Start again') + backButton(), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
   }
   page('lobby', 'Multiplayer', p('For now, the computer plays your mates.') +
     (v ? control('continue', v.done ? 'Read the last page' : 'Carry on', tourPosition()) : '') +
@@ -65,7 +66,7 @@ export function multiplayer(back, dialog = 'lobby') {
     },
     how: () => multiplayer(root, 'how'),
     back: root
-  }, 'phonebox');
+  }, 'stagedoor');
 }
 export function resumeMultiplayer(back) {
   root = back;
@@ -81,7 +82,7 @@ function setup(d) {
   const toLobby = () => multiplayer(root);
   if (d.step === 'number') {
     page('number', 'How many of you?', [3, 2, 4].map(n => control('n', `${n} wrestlers`, n === 3 ? 'The usual table' : '', n)).join('') +
-      backButton(), { n: n => choose('side', { count: Number(n) }), back: toLobby }, 'locker');
+      backButton(), { n: n => choose('side', { count: Number(n) }), back: toLobby }, 'stagedoor');
   } else if (d.step === 'side') {
     page('side', 'Who comes through the curtain?', control('side', 'A babyface', 'They cheer you.', 'face') +
       control('side', 'A heel', 'They boo you.', 'heel') + backButton(), {
@@ -90,7 +91,7 @@ function setup(d) {
   } else if (d.step === 'burden') {
     page('burden', 'Why do you need the money?', Object.entries(BURDENS).map(([id, [label]]) =>
       control('burden', label, id === 'business' ? 'One Office after every match.' : plan(id)[1], id)).join('') + backButton(),
-    { burden: burden => choose('face', { burden }), back: () => choose('side') });
+    { burden: burden => choose('face', { burden }), back: () => choose('side') }, 'motelroom');
   } else if (d.step === 'face') {
     pick({ why: 'start', now: d.face, seed: parseInt(d.seed.slice(0, 6), 16), leave: [[], () => choose('burden')],
       done: face => choose('name', { face }) });
@@ -108,7 +109,7 @@ function setup(d) {
         run();
       },
       back: () => choose('face')
-    });
+    }, 'hall-gym');
     const input = $('#six-name');
     input.value = d.nickname || '';
     input.addEventListener('input', () => {
@@ -137,7 +138,7 @@ function run() {
     aboutYou({ v, draft, back: () => { game.update(screen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
   } else if (screen.page === 'company') {
     page('company', 'Who’s here', v.humans.map(id => portrait(v, id, v.roster[id].bot ? 'Played by the computer' : 'Your seat')).join('') +
-      goButton('Tonight’s card'), { next: () => move('card') });
+      goButton('Tonight’s card'), { next: () => move('card') }, hallPlace(v));
   } else if (screen.page === 'card') {
     const town = TOWNS[v.card.town];
     const my = v.myBout;
@@ -145,7 +146,7 @@ function run() {
     page('card', town.n, p(`Show ${v.show} of 6 · ${v.card.date} · ${REF[v.card.ref]}`) +
       (other ? portrait(v, other, `Booked winner · ${name(v, my.win)}`) : p('You’re off the card.')) +
       labels(cardLines(v)) + labels(bookingReason(v)) +
-      goButton('Before the doors') + backButton('Multiplayer', 'leave'), { next: () => move('first'), leave }, town.art);
+      goButton('Before the doors') + backButton('Multiplayer', 'leave'), { next: () => move('first'), leave }, hallPlace(v));
   } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });
   else if (v.visit === 1) firstVisit(common);

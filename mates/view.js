@@ -95,6 +95,7 @@ export function view(S, seat) {
         bothKeptWork: mine ? r.bothKeptWork : false,
         aBrokeWork: mine ? r.aBrokeWork : false,
         bBrokeWork: mine ? r.bBrokeWork : false,
+        work: mine && r.work ? { ...r.work } : null,
         events: mine ? r.events.map(e => ({ ...e })) : publicEvents(r.events),
         injuries: r.injuries.map(i => ({ ...i })),
         moves: [...r.moves]

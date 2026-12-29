@@ -37,6 +37,7 @@ export function aboutYou({ v, draft, back }) {
     (owed.length ? `<h3>Who owes whom</h3>${labels(owed)}` : '') +
     (sum.facts.length ? `<h3>What you’ve found out</h3>${labels(sum.facts)}` : '') +
     backButton(),
-    { back }
+    { back },
+    'mirror'
   );
 }

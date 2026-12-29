@@ -285,6 +285,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     how, shooter, gave, chairSeen, beltChanged, nearFall,
     agreedWork, bothKeptWork, aBrokeWork, bBrokeWork,
     events, injuries, moves, bigWork,
+    work: { [a]: pa.work, [b]: pb.work },
     // Keep private plans out of public result (stored separately in audit/lies)
     crossed: { [a]: aCrossed, [b]: bCrossed }
   };
