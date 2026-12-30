@@ -2,27 +2,23 @@
 
 ## Six shows look, `codex/look`
 
-BASE `442e4fc64d6327c0f69d3a38f21879f6793d853b`
+BASE `442e4fc64d6327c0f69d3a38f21879f6793d853b`. Codex built it on `codex/look` as far as `6ca1b36`. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
-- **Finished** — Branch pushed. Read the specifications and played one night each in the mock-up, Multiplayer and Single player at 390×844. The local mock-up directory request needed to be served from its index.
-- **Finished** — First visit layout, including tonight’s poster, backstage faces, places, the envelope, stirring, and the tin. Chromium checked the 390×844 room and an envelope through reload and sealing.
-- **Finished** — Second visit room, replies in any order, court, the four-part match plan and the night page. Chromium reloaded the picks and rang the bell. 500 visits produced 104,424 valid sheets, including 83,700 changed answers.
-- **Checks so far** — 388 unit tests and solo Chromium pass at the first checkpoint. 60 Multiplayer unit tests pass at the second checkpoint.
-- **Finished** — Match and title playback, the paper and the post-show Board. The count and copy stayed in place. 18 Multiplayer finish tests and a Chromium night through the Board passed.
-- **Finished** — The remaining setup, About you and last pages. Old page names resolve when drawn. 22 Multiplayer tests passed and an old About you save returned to its envelope with the amount and draft preserved.
-- **Finished** — Both Chromium runners use the new pages. The standalone solo comparison passed 30 pages at each size, pixel for pixel. BASE diff for `mates/`, `rules/`, `seats/` and `solo/` is empty. Publish checks passed.
-- **Half done** — Full BASE run, 2–4 player screenshots and visual review, old-save and privacy matrix, and 390×844 tour played by hand. The Board’s forecast now checks its date against the coming show. The runner checks the two sizes in sequence. BASE produced 52 old page saves for each player count, including all 15 playback kinds.
-- **Not started** — Final report with the six tours’ tap counts.
-- **Next** — Finish and inspect the runs. `MATES_REVIEW_DIR` keeps the browser pictures and transcripts when running `node tools/check.js BASE`. Run `node tools/check.js BASE lookSaves` for the BASE save matrix and privacy views.
-- **Page files to update** — `index.html`, `screens/ui.js`, `screens/style.css`, `screens/mates/` face.js, first.js, look.css, main.js, paper.js, replay.js, room.js, screen-save.js, second-draft.js, second.js, ui.js, you.js, and `story/mates/` info.js, look.js, words.js.
+- **Finished**: all of `spec/25-six-look.md`. One room on both visits, letters on paper, the plan and the night on one page each, answers in any order, the paper, the Board, setting up and the last page.
+- **Half done**: nothing. **Not started**: playing with real mates online, and a second year (`spec/7-next.md`). **Next**: the owner plays the six shows and says if they’re fun. Nothing goes online until the owner says so.
+- **What Claude changed at the end**: the envelope is drawn (a phone turns the character into a cartoon); letters are in the words of whoever wrote them, and name the opponent and the accused (`letterLines` in `story/mates/look.js`); the four talking buttons say what’s behind them (`canAsk`), with no stranger’s face on them; the way back is above the heading; the results aren’t on the Board a second time; one ticket in the lobby; “You can change your mind later” has gone from choosing a face, because in the six shows you can’t; court without a vote doesn’t say “0 to 0”. Tests in `tests/mates-look.test.js`.
+- **All checks passed** with BASE: 393 tests; `ui` and `small`; 276 pages; 922 saves; 200 years identical; balance identical; six-show balance identical; 796,382 lines with none repeated in a tour; 500 second visits in every order (104,424 sheets); 30 solo pages the same to the pixel at both sizes; 52 saves from BASE at two, three and four players, each finishing its tour; six whole tours in Chromium, reloading on every page; no change in `mates/`, `rules/`, `seats/` or `solo/`.
+- **The word checker** took “El Presidente: “You’re just in time”” for a capital in the middle of a sentence. A sentence can now start inside somebody’s quotation marks. It still fails on “as You claim” and “Ox: You did it”.
+- **Taps**: 7 to 16 a visit across the six tours. 69 of the 72 visits took 14 or fewer. The numbers are the driver’s, which does three things every night.
+- **Left out on purpose**: body bars in the ring. A mate’s Body is private.
+- **Page files to update**: `index.html`, `screens/ui.js`, `screens/style.css`, `screens/mates/` face.js, first.js, look.css, main.js, paper.js, replay.js, room.js, screen-save.js, second-draft.js, second.js, ui.js, you.js, and `story/mates/` info.js, look.js, words.js.
 
 ## Six shows copy review, `codex/six`
 
 BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.
 
 - **Finished**: all of `spec/24-six-words.md`. Codex built §§1 to 4 and the checks in §5. Claude ran what was left on `f451bb3`, 30 December: all fifteen checks pass with BASE (388 tests, 922 saves, 200 years identical, 796,382 lines with none repeated in a tour, 5.14% at most in a second tour), and two tours were read through. Passed, and in the game that people play.
-- **Half done**: nothing. **Not started**: the new look for the six shows (`spec/25-six-look.md`), playing with real mates online, and a second year (`spec/7-next.md`).
-- **Next**: `spec/25-six-look.md`, on `codex/look`. The owner has seen its mock-up (`spec/look/`) and likes it. Nothing goes online until the owner says so. A third tour on one phone reads like the first, because there are two sets of lines: a third set is worth writing one day.
+- **Half done**: nothing. **Next**: see the section above. A third tour on one phone reads like the first, because there are two sets of lines: a third set is worth writing one day.
 
 ## Six shows with your mates — `codex/six`
 

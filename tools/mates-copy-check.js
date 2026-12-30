@@ -23,8 +23,9 @@ export function checkWords(text, { show, date, context, label = false }) {
     assert.ok(date?.toLowerCase().includes(day[0].toLowerCase()), message);
   }
   if (!label) {
+    // A sentence can start inside somebody's quotation marks: El Presidente: “You’re just in time.”
     for (const line of sentences(text)) {
-      assert.doesNotMatch(line.replace(/^["“‘']?You\b/, ''), /\bYou\b/, message);
+      assert.doesNotMatch(line.replace(/^(?:[^:“]+: “|["“‘']?)You\b/, ''), /\bYou\b/, message);
     }
   }
 }
