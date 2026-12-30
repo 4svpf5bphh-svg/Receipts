@@ -200,8 +200,8 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const doable = dials.filter(([k]) => !pressed(s.page, k) && (k !== 'finish' || v.myBout?.lose === v.seat));
     const subFor = k => s.page === 'booker' ? bookerNote(v, k) : s.page === 'mic' ? MIC_NOTE[k] : REF_NOTE;
     const note = s.response ? instantWords(v, d.things.length - 1, s.action, s.response) : '';
-    return page(s.page, { booker: 'The booker', mic: 'The microphone', ref: 'The referee' }[s.page], backButton('Everybody') + p(note || ROOM_LINES[s.page], 'say') + doable.map(([k, label]) =>
-      button('choose', label, subFor(k), k, d.things.length >= T.things || !!note)).join(''), { choose: k => action(s.page === 'ref' ? { do: 'ref' } : { do: s.page, k }, s.page === 'mic'), back },
+    return page(s.page, { booker: 'The booker', mic: 'The microphone', ref: 'The referee' }[s.page], backButton('Everybody') + p(note || ROOM_LINES[s.page], 'say') + (note ? goButton('Back in', 'back') : doable.map(([k, label]) =>
+      button('choose', label, subFor(k), k, d.things.length >= T.things)).join('')), { choose: k => action(s.page === 'ref' ? { do: 'ref' } : { do: s.page, k }, s.page === 'mic'), back },
     s.page === 'mic' ? 'microphone' : s.page === 'ref' ? room : 'office');
   }
   if (s.page === 'tin') {

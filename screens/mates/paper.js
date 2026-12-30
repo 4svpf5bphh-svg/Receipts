@@ -22,7 +22,7 @@ export function payPage(v, next) {
   const facts = read?.fact ? [claim(v, read.fact)] : read?.detail ? [claim(v, { ...read.detail, about: read.about })] : [];
   const company = last.myNight?.company?.map(id => name(v, id)).join(', ');
   const tender = last.tin?.sold ? [LOT[last.tin.item], `It went for $${last.tin.price}. ${last.tin.wonByMe ? 'You bought it.' : 'Not to you.'}`] : [];
-  const court = last.court ? [`${name(v, last.court.who)} · ${last.court.guilty ? 'guilty' : 'dismissed'} · ${last.court.forGuilty} to ${last.court.forNot}`] : [];
+  const court = last.court ? [`${who(v, last.court.who, true)} · ${last.court.guilty ? 'guilty' : 'dismissed'}${last.court.forGuilty + last.court.forNot ? ` · ${last.court.forGuilty} to ${last.court.forNot}` : ''}`] : [];
   const title = last.results.find(r => r.title);
   const champ = who(v, last.champAfter, true);
   const headline = last.champAfter ? `${champ} ${title?.beltChanged ? vb(champ, 'takes', 'take') : vb(champ, 'keeps', 'keep')} the belt` : 'The belt is vacant';
