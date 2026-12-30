@@ -43,3 +43,7 @@
 .six .car button{display:grid;justify-items:center;gap:3px;text-align:center;border:1px solid var(--line);background:#0d0a08b3;padding:8px 4px;font-size:13px;line-height:1.2;color:var(--dim)}
 .six .car b{font:19px/1 var(--g);color:var(--bone)}
 .six .tk .mug{display:inline-grid;vertical-align:middle;margin-right:7px}
+.six .stands{display:grid;gap:8px}
+.six .stands p{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font:23px/1 var(--g)}
+.six .stands b{font:30px/1 var(--g);color:var(--lamp)}
+.six .bars .stars{font-size:19px}

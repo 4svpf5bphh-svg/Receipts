@@ -1,12 +1,11 @@
-import { threatSays } from '../../story/debts.js';
-import { replyLine } from '../../story/mates/info.js';
 import { ownPage } from '../../story/mates/match.js';
 import { countStepInfo, coverBeats, replayPages } from '../../story/mates/replay.js';
-import { hallPlace, payProse, titlePage } from '../../story/mates/title.js';
-import { BED, LOT, TOWNS, claim, name, reckoning, report, resultLabel, vb, who } from '../../story/mates/words.js';
+import { hallPlace, titlePage } from '../../story/mates/title.js';
+import { name, reckoning, vb, who } from '../../story/mates/words.js';
 import { copy, pasted } from '../copied.js';
 import { snd, still } from '../ui.js';
-import { $, backButton, call, control, goButton, labels, p, page, place, portrait } from './ui.js';
+import { boardPage, payPage, stars } from './paper.js';
+import { $, backButton, call, control, goButton, labels, mug, p, page, place } from './ui.js';
 
 function count(spec, hurry, ready) {
   const box = $('#six-count');
@@ -49,66 +48,47 @@ export function playback({ v, screen, move, leave }) {
   const step = pages[idx];
   const kind = step.kind;
   const next = () => idx + 1 < pages.length ? move('replay', { step: idx + 1 }) : move('board');
-  const controls = goButton() + (kind !== 'pay' ? backButton('Skip to the pay', 'skip') : '');
+  const skipLink = backButton('Skip to the pay', 'skip');
+  const controls = skipLink + goButton(kind === 'result' ? 'Back through the curtain' : 'On');
   const skip = () => move('replay', { step: pages.length - 1 });
   const ringArt = last.show === 6 && (own?.title || kind.startsWith('title')) ? 'cage' : 'ring';
 
-  if (screen.page === 'board') {
-    const summary = last.results.map(r => resultLabel(v, r));
-    const standing = [...v.humans].sort((a, b) => v.roster[b].nights - v.roster[a].nights);
-    return page('board', 'The Board', p(`${TOWNS[last.town].n} · Show ${last.show} of 6`) +
-      labels([`Belt · ${name(v, last.champAfter)}`, ...standing.map(id => {
-        const { nights } = v.roster[id];
-        return `${name(v, id)} · ${nights} ${nights === 1 ? 'night' : 'nights'}`;
-      })]) +
-      '<h3>The results</h3>' + labels(summary) +
-      '<h3>The line</h3>' + '<p class="dim small">Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.</p>' +
-      labels(v.line.map(x => `${x.place} · ${name(v, x.id)}`)) +
-      control('copy', 'Copy the show') + pasted + goButton(v.done ? 'The last page' : 'Tonight’s card') + backButton('Multiplayer', 'leave'), {
-      copy: () => copy(report(v)), next: () => move(v.done ? 'ending' : 'card'), leave
-    }, 'board');
-  }
-
-  if (kind === 'pay') {
-    const lost = last.myBills.find(b => b.how === 'lost' || b.how === 'warn');
-    const bills = last.myBills.map(b => `$${b.n} · ${{ lost: 'the warning came due', warn: 'warning', part: 'part paid', paid: 'paid', booker: 'booker paid', missed: 'missed' }[b.how]}`);
-    const read = last.myNight?.learned;
-    const facts = read?.fact ? [claim(v, read.fact)] : read?.detail ? [claim(v, { ...read.detail, about: read.about })] : [];
-    const company = last.myNight?.company?.map(id => name(v, id)).join(', ');
-    const tender = last.tin?.sold ? `${LOT[last.tin.item]} · $${last.tin.price}${last.tin.wonByMe ? ' · you bought it' : ''}` : '';
-    const court = last.court ? `Court · ${name(v, last.court.who)} · ${last.court.guilty ? 'guilty' : 'dismissed'} · ${last.court.forGuilty} to ${last.court.forNot}` : '';
-    return page(kind, 'The envelope', p(payProse(v)) + (lost ? threatSays({ burden: v.me.burden }, { what: lost.how }).map(line => p(line)).join('') : '') +
-      labels([`Your pay · $${last.myPay?.total || 0}`, ...bills, tender, court,
-        last.myNight ? `${BED[last.myNight.bed]} · $${last.myNight.cost}` : '', company ? `Your car · ${company}` : '',
-        ...facts, ...last.myReplies.map(r => replyLine(v, r))].filter(Boolean)) +
-      goButton('The Board'), { next }, 'office');
-  }
+  if (screen.page === 'board') return boardPage(v, move, leave);
+  if (kind === 'pay') return payPage(v, next);
 
   const r = kind.startsWith('title') ? other : own;
   const info = kind.startsWith('title') ? titlePage(v, r, kind) : ownPage(v, r, step);
 
+  const firstCover = pages.findIndex((entry, index) => index <= idx &&
+    (kind.startsWith('title') ? entry.kind === 'title-cover' : entry.kind === 'cover'));
+  const crowd = result => {
+    const level = result ? r.stars : kind === 'opening' || kind === 'title' ? 1 :
+      firstCover < 0 ? r.stars / 2 : Math.max(0, r.stars - 0.5);
+    return `<div class="bars">${mug(v, r.a)}<div><p class="small">The crowd ${stars(Math.round(level * 2) / 2)}</p>
+      <div class="meter"><i style="width:${level * 20}%"></i></div></div>${mug(v,r.b)}</div>`;
+  };
+  const beats = (...lines) => `<div class="beats">${lines.map(line => p(line)).join('')}</div>`;
+
   if (kind === 'cover' || kind === 'cover-final' || kind === 'title-cover') {
     const spec = coverBeats(kind, r);
-    const complete = () => page(kind, info.title, p(info.lead) + p(info.after) + controls, { next, skip }, r.how === 'chairDQ' ? 'chair' : 'threecount');
+    const complete = () => page(kind, '', crowd(kind === 'title-cover') + p(info.title, 'lab') +
+      beats(info.lead, info.after) + controls, { next, skip }, r.how === 'chairDQ' ? 'chair' : 'threecount');
     if (r.how === 'chairDQ') return complete();
     let tap;
-    page(kind, info.title, p(info.lead) + '<p id="six-count" aria-live="polite"></p>' +
-      goButton('Hurry the referee') + backButton('Skip to the pay', 'skip'), {
+    page(kind, '', crowd(false) + p(info.title, 'lab') + beats(info.lead) + '<p id="six-count" aria-live="polite"></p>' +
+      skipLink + goButton('Hurry the referee'), {
       next: () => tap?.(), skip
     }, ringArt);
     count(spec, fn => { tap = fn; }, complete);
     return;
   }
 
-  const opponent = r.a === v.seat ? r.b : r.a;
   const art = kind === 'chair' ? 'chair'
     : kind === 'opening' || kind === 'title' ? (last.show === 6 && r.title ? 'cage' : hallPlace(v))
     : kind === 'result' ? (r.beltChanged ? 'belt-up' : 'lights')
     : ringArt;
-  const showPortrait = kind === 'opening' ? portrait(v, opponent)
-    : kind === 'title' ? portrait(v, r.a) + portrait(v, r.b)
-    : '';
-  return page(kind, info.title, showPortrait + info.lines.map(line => p(line)).join('') + controls, { next, skip }, art);
+  return page(kind, '', crowd(kind === 'result') + p(info.title, kind === 'result' ? 'wide' : 'lab') +
+    beats(...info.lines) + controls, { next, skip }, art);
 }
 
 export function ending({ v, start, leave }) {
