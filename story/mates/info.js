@@ -126,7 +126,7 @@ export function envelopeLine(v, e) {
     stay: `stay down for ${opp} tonight, as booked.`,
     lie: `lie down for ${opp} tonight.`,
     kick: `kick out on ${opp} tonight.`,
-    shot: 'promise them the next shot at your belt.',
+    shot: `promise ${pronoun(v, e.from).him} the next shot at your belt.`,
     lend: `lend them $${val}.`,
     vote: `vote ${val === 'guilty' ? 'guilty' : 'not guilty'} on ${who(v, v.court?.who)} in court.`,
     repay: `take back the $${v.money.find(m => m.from === e.from && m.to === v.seat)?.n || ''} owed.`,
@@ -141,8 +141,8 @@ export function envelopeSub(v, e) {
   const { k } = envKey(e);
   const my = boutAgainst(v, v.seat);
   const notes = [];
-  if (e.ask === 'favour') notes.push('You owe them a favour, so you can’t say no — only yes, or yes without meaning it.');
-  else if (e.give.k === 'favour') notes.push('A favour lets you ask them later for a finish, a shot, a vote or a ride — they won’t be able to say no.');
+  if (e.ask === 'favour') notes.push('You owe them a favour, so you can’t say no: only yes, or yes without meaning it.');
+  else if (e.give.k === 'favour') notes.push('A favour lets you ask them later for a finish, a shot, a vote or a ride. They won’t be able to say no.');
   else if (e.give.k === 'cash') notes.push(`You keep the $${e.give.n} if you say yes, whatever you do afterwards.`);
   if (k === 'kick') notes.push(`Starts a real fight. Costs ${Math.abs(my?.bout.title ? MT.kickOfficeTitle : MT.kickOfficeOther)} Office, ${Math.abs(MT.kickWord)} Word, a receipt and court.`);
   if (k === 'lie') notes.push(`${Math.round(MT.lieCaught * 100)}% chance the booker spots it (Office −${Math.abs(MT.lieOffice)}, Over −4).`);
@@ -170,7 +170,7 @@ export function askSub(v, mate, o) {
 
 export const GIVE_NOTE = {
   none: 'Ask for nothing in return.',
-  favour: 'They can call it in later for a finish, shot, vote or ride — you can’t say no.',
+  favour: 'They can call it in later for a finish, shot, vote or ride. You can’t say no.',
   cash: 'Leaves your pocket now; comes back if they say no.'
 };
 
@@ -249,7 +249,7 @@ export function replyLine(v, r) {
     ride: 'riding together',
     work: `working the match (${WORK[val]?.toLowerCase() || val})`
   }[k] || k;
-  const fav = r.ask === 'favour' ? 'your favour — ' : '';
+  const fav = r.ask === 'favour' ? 'your favour: ' : '';
   return `${name(v, r.to)} said ${r.answer} to ${fav}${what}.`;
 }
 

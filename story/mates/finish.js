@@ -72,7 +72,7 @@ const COVER_LIE_ME = [
   'You drop across {X} and hook the leg while {he} barely moves a boot.',
   'You cover {X} in the centre; {he} stares straight past you at the ceiling lamps.',
   'You lay an arm over {X}’s chest and wait for the referee to slap the canvas.',
-  'You hook {X}’s knee lightly — there’s no fight coming from underneath you.',
+  'You hook {X}’s knee lightly. There’s no fight coming from underneath you.',
   'You settle across {X}’s shoulders without breaking a sweat while the referee drops.',
   'You lean onto {X}’s chest and feel no push back from the mat.',
   '{X} leaves you a leg to take. You take it and get on with the count.',

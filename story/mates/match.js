@@ -46,7 +46,7 @@ const PACE_BOTH = {
   easy: [
     'You keep the holds long. When one of you goes down, the other keeps a hand under the shoulder.',
     'You take your time on the first grip. There’s room for a breath before either of you pulls.',
-    'You both keep it well inside the speed limit — neat wristlocks, careful bumps, and no need to trouble the ice bucket.',
+    'You both keep it well inside the speed limit: neat wristlocks, careful bumps, and no need to trouble the ice bucket.',
     'Easy does it from bell to middle, giving the seats honest holds without asking too much of either back.',
     'You work at a comfortable trot, leaning on the ropes to buy a breath while the hall waits for a spark.',
     'You give each other room to land. Even the referee has time to straighten his shirt.',
@@ -59,7 +59,7 @@ const PACE_BOTH = {
   ],
   crowd: [
     'You work the seats from the first rope run, pausing just long enough for row two to tell you what they think.',
-    'It’s proper hall wrestling — crisp holds, big selling, and both of you playing straight to the balcony.',
+    'It’s proper hall wrestling: crisp holds, big selling, and both of you playing straight to the balcony.',
     'You give the room what it paid for: a clean pace, loud slaps on the mat, and eyes on the far row.',
     'Every exchange lands with a pause for the noise to catch up while you and {X} steer the room.',
     'You pace it cleanly across all four corners so nobody in the cheap seats misses a beat.',
@@ -75,7 +75,7 @@ const PACE_BOTH = {
     'Nobody’s saving a stitch tonight; you hit the ropes at full tilt and take every fall on the bare boards.',
     'The pace jumps straight into the red with hard landings, breathless chases, and sweat flying under the lamps.',
     'You and {X} hit the corners hard enough to shake the water out of the sponge.',
-    'Full speed from the second minute — high drops, heavy thuds, and the ring apron rattling with every slam.',
+    'Full speed from the second minute: high drops, heavy thuds, and the ring apron rattling with every slam.',
     'Neither of you takes a breather, pulling the crowd out of its chairs while your lungs burn for air.',
     'You lay it all out on the canvas, taking the hard angles and daring {X} to match every inch.',
     '{X} only gets one foot back under {him} before you come off the ropes again.',
@@ -151,9 +151,9 @@ const HOLD_FALLBACK = [
 const KEPT_TAIL = [
   'The timing is dead right, and the noise rises a notch without costing either of you an extra bruise.',
   'Neither of you misses a cue; the front row buys every second of it.',
-  'A quiet nod in the ropes says it all — both of you held up your end.',
+  'A quiet nod in the ropes says it all. Both of you held up your end.',
   'From the seats it looks effortless, which only happens when neither corner gets greedy.',
-  'You catch {X}’s eye on the break — a clean deal still buys a better match.',
+  'You catch {X}’s eye on the break. A clean deal still buys a better match.',
   'The referee barely has to move as the two of you hit every beat right on time.',
   '{X} gives you the same little nod {he} gave you behind the curtain.',
   'Both of you get to the place you said you would. It never looks that simple on the card.',
@@ -193,7 +193,7 @@ const TURN_PACE = {
     'You give the hall one more look at the hold from the other side.',
   ],
   allout: [
-    'Your chest heaves and {X}’s knees are trembling — every seat in the building is on its feet.',
+    'Your chest heaves and {X}’s knees are trembling. Every seat in the building is on its feet.',
     'Neither of you can hide the breathlessness now; the whole hall roars for whatever’s left.',
     'Your ribs ache with every step, and the rafters ring as you drag yourselves up for the finish.',
     'Sweat darkens the canvas between you while the balcony stamps in time.',

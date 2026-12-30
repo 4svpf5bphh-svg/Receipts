@@ -130,5 +130,5 @@ test('§2.6, §2.7, §2.8: booking reasons are sentences, Board line drops raw O
   const rep = replyLine(v, { to: 'p2', ask: 'kick', val: null, answer: 'no' });
   assert.equal(rep, 'Dora Flint said no to kicking out tonight.');
   const favRep = replyLine(v, { to: 'p2', ask: 'favour', val: 'vote:guilty', answer: 'yes' });
-  assert.equal(favRep, 'Dora Flint said yes to your favour — voting guilty in court.');
+  assert.equal(favRep, 'Dora Flint said yes to your favour: voting guilty in court.');
 });

@@ -111,7 +111,7 @@ const MIC_FAIL = [
   'Nothing catches tonight; even the heckler by the rail looks bored.'
 ];
 
-// Four locker-room voices for computer mates — picked by seat identity, never by hidden sort.
+// Four locker-room voices for computer mates: picked by seat identity, never by hidden sort.
 const MATE_VOICES = [
   [
     'Folded neat, no name on the outside. “Read it before the bell.”',
@@ -210,7 +210,7 @@ export function npcNoticeLine(v, n) {
   if (!voice) return `${label} nods as you pass in the corridor.`;
   const base = proseIndex(v, v.show);
   const line = pickLine([...voice.hello.slice(0, 6), ...HELLO[n.who]], base);
-  return line.includes(label) ? line : `${label} — ${line}`;
+  return line.includes(label) ? line : `${label}: ${line}`;
 }
 
 export function mateEnvelopeVoice(v, e) {

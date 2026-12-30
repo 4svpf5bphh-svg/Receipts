@@ -1,7 +1,7 @@
 // What the finish leaves in the hall.
 export const BELT_WON = [
   '{W} {take} the belt out of {T} while the aisle hammers the apron.',
-  'The strap changes hands in {T} — {W} {lift} it high under the lights.',
+  'The strap changes hands in {T}. {W} {lift} it high under the lights.',
   '{W} {leave} {T} as the new champion, tucking the belt over one shoulder.',
   'A new name goes to the top of the Board tonight as {W} {claim} the strap.',
   'The belt moves on in {T}, carried back through the curtain by {W}.',
@@ -18,7 +18,7 @@ export const BELT_KEPT = [
   '{W} {keep} the belt. The referee holds the ropes open.',
   'The champion stays on top in {T} as {W} {keep} the strap.',
   '{W} {hold} the belt up once to the balcony and {head} back to the dressing room.',
-  'Still champion — {W} {take} the belt back from the referee with a nod.',
+  'Still champion, {W} {take} the belt back from the referee with a nod.',
   'The title stays put tonight; {W} {add} another notch on the Board.',
   '{W} {leave} the ring with the belt still draped over one shoulder.',
   'The belt is still with {W} when the hall lights come back up.',
@@ -33,7 +33,7 @@ export const BELT_DQ = [
   'A disqualification can’t move the title, so {C} {keep} the belt.',
   '{C} {walk} back with the belt intact despite losing the fall.',
   'The strap stays with {C} on the disqualification.',
-  'The rules save the champion’s waist — {C} {hold} on to the belt after the bell.',
+  'The disqualification leaves {C} with the belt after the bell.',
   '{C} {carry} the title out through the curtain anyway because a DQ won’t change it.',
   'No new champion tonight; the disqualification leaves the strap with {C}.',
   'The referee points at the winner and hands the title back to {C}.',
@@ -60,7 +60,7 @@ export const HURT_ME = [
 ];
 
 export const HURT_THEM = [
-  '{X} favours {his} {P} on the way back through the curtain — that landing left a mark.',
+  '{X} favours {his} {P} on the way back through the curtain. That landing left a mark.',
   '{X} stays down a beat longer than planned, clutching {his} {P}.',
   'You see {X} testing {his} {P} carefully by the steps after the bell.',
   '{X} limps past the timekeeper with one hand pressed to {his} {P}.',
@@ -92,10 +92,10 @@ export const VERDICT = {
   mid: [
     'Good, honest applause sends you back through the curtain after a solid night’s work.',
     'The hall gives you a warm hand as the announcer calls the winner; nobody asks for their money back.',
-    'They clap you both out cleanly — not one for the history books, but the room went home happy.',
+    'They clap you both out cleanly: not one for the history books, but the room went home happy.',
     'A tidy reception from the seats follows you out while the timekeeper resets his watch.',
     'The middle rows nod their approval while the next pair warm up in the corridor.',
-    'Fair noise all round — you earned your envelope tonight.',
+    'Fair noise all round, and you earned your envelope tonight.',
     'There’s a decent hand as you step down. Somebody near the stairs gives you another one.',
     'You can hear a few of them still going as the announcer picks up the microphone.',
     'The man by the rope claps just as you go past him. He puts his programme under his arm to do it.',

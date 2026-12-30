@@ -4,10 +4,10 @@
 
 BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.
 
-- **Finished** — `spec/24-six-words.md` §§1–3. Eight fixes with regression tests, factual narration, and a saved tour count that rotates the match, backstage and pay prose by six slots.
+- **Finished** — `spec/24-six-words.md` §§1–4. Fixed the eight faults, corrected the narration, rotated the prose by six slots per tour, and tidied punctuation and pronouns.
 - **Half done** — None.
-- **Not started** — §§4–5 and the final fifteen checks.
-- **Next** — Make the small copy edits in §4, then finish the expanded audit.
+- **Not started** — §5 and the final fifteen checks.
+- **Next** — Add the expanded audit, run all fifteen checks and read two complete tours.
 
 ## Six shows with your mates — `codex/six`
 

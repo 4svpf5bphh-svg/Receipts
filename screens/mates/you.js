@@ -1,4 +1,4 @@
-// The private "About you" page for six shows — one tap from both visits, only your own numbers.
+// The private "About you" page for six shows: one tap from both visits, only your own numbers.
 import { burnout } from '../../rules/table.js';
 import { BURDENS, BURNOUT_NAME, STATS } from '../../story/start.js';
 import { plan } from '../../story/debts.js';

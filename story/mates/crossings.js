@@ -1,4 +1,4 @@
-// Per-crossing match pages for six shows — distinct prose for actor and target, at the moment it happens.
+// Per-crossing match pages for six shows: distinct prose for actor and target, at the moment it happens.
 import {
   BREAK_TAIL, STIFF_YOU, STIFF_THEM, SETTLE_YOU, SETTLE_THEM, DIRTY_YOU_SEEN, DIRTY_YOU_UNSEEN,
   DIRTY_THEM_SEEN, DIRTY_THEM_UNSEEN, HIT_BACK_YOU, HIT_BACK_THEM, TOOK_YOU, TOOK_THEM,
@@ -58,7 +58,7 @@ const KICK_YOU = [
   'The sheet said {X}’s night, not yours. You roll a shoulder off the mat on two and hear the timekeeper set the hammer back down.',
   'You weren’t meant to move after two. You twist clean out from under {X}, leaving {him} holding an empty boot and a broken finish.',
   'You throw {X} off at two with everything left in your legs. The referee blinks once, then steps back because the script is gone.',
-  'Two — and you’re up. {X} looks from the referee to you, realising you’ve decided to fight for the finish after all.',
+  'Two, and you’re up. {X} looks from the referee to you, realising you’ve decided to fight for the finish after all.',
   'Your shoulder comes up hard before the third slap. The front row roars while the curtain goes dead still.',
   'You leave {X} with your leg and turn everything else clear. The booking stops there.',
   'Your shoulder lifts while there’s still a gap under the referee’s palm. You put a knee under it.',
@@ -69,12 +69,12 @@ const KICK_YOU = [
 ];
 
 const KICK_THEM = [
-  'You were booked to win this. Nobody’s told {X}’s shoulder — {he} throws you off at two and isn’t acting a word of it.',
-  'One, two — and {X} kicks out clean. That wasn’t the finish on the wall, and {he} isn’t looking remotely sorry.',
+  'You were booked to win this. Nobody’s told {X}’s shoulder. {He} throws you off at two and isn’t acting a word of it.',
+  'One, two, and {X} kicks out clean. That wasn’t the finish on the wall, and {he} isn’t looking remotely sorry.',
   'You hook the leg for three and suddenly there’s nobody under you. {X} is up on one knee, eyes hard, ready to take it for real.',
   '{X} bridges out right under your weight at two. The referee freezes a beat before stepping clear of what comes next.',
   'You had the booking in your pocket until {X} shoved your chest off at two. The whole front row feels the room turn cold.',
-  'Two — and {X} rolls clear instead of taking the pin. The match you planned is over; now it’s a real fight.',
+  'Two, and {X} rolls clear instead of taking the pin. The match you planned is over; now it’s a real fight.',
   '{X} gets clear on two and starts getting up. You were meant to get a bell here.',
   'There’s a gap under {X}’s shoulders and a gap in the booking now.',
   '{X} rolls you off sideways. You look at the referee because there’s nobody else to ask.',
@@ -86,7 +86,7 @@ const KICK_THEM = [
 const CHAIR_SEEN = {
   you: [
     'You slide under the bottom rope, snatch a folding chair from the apron, and swing it straight into {X}’s ribs. {R} sees every inch of it and calls for the bell.',
-    'You grab the steel chair from the timekeeper’s side and bring it down across {X}’s back. {R} waves both arms at once — disqualification.',
+    'You grab the steel chair from the timekeeper’s side and bring it down across {X}’s back. {R} waves both arms at once: disqualification.',
     'You reach for a chair. {R} sees you bring it level with the ropes and calls for the bell.',
     'You put a folding chair across {X}’s shoulders right in front of {R}. That’s the bout gone.',
     'You bring the chair round in full view of the official. {R} signals before you’ve let it go.',
@@ -144,7 +144,7 @@ const CHAIR_MISS = {
   ]
 };
 const LIE_YOU = [
-  'You get on your back in the middle of the ring and look up at the lamps. There’s no other way to put it — you’re handing {X} the pin.',
+  'You get on your back in the middle of the ring and look up at the lamps. There’s no other way to put it. You’re handing {X} the pin.',
   'You step into a soft forearm from {X}, go down flat without moving a boot, and wait for {him} to cover you.',
   'You drop your hands, slip neatly onto your shoulders, and leave the whole ring open for {X}. {He} takes half a second to believe it.',
   'You let {X}’s light collar-and-elbow carry you straight to the mat and lie quite still under the lights.',
@@ -175,7 +175,7 @@ const LIE_SPOTTED = [
   'By the curtain, the booker lowers his clipboard and doesn’t blink. He saw every inch of that dive.',
   'The booker stops writing halfway down the sheet and stares straight at the ring; nobody’s fooling him tonight.',
   'From the entranceway, the booker shakes his head once and folds the programme in half.',
-  'The booker’s pencil snaps against the rail — he clocked the dive before either shoulder touched down.',
+  'The booker’s pencil snaps against the rail. He clocked the dive before either shoulder touched down.',
   'At the back of the aisle, the booker folds his arms and watches the whole stunt with a stone face.',
   'The office didn’t miss a beat; the booker marks a heavy cross against tonight’s result.',
   'The booker watches through the gap in the curtain. He has a clear view of that one.',
