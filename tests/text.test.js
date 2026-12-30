@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 const run = (...a) => execFileSync('node', ['tools/text.js', '--as', 'test' + process.pid, ...a], { encoding: 'utf8' });
 test('Somebody without a browser can start a year, and come back to it', () => {
   assert.match(run('--new'), /\[1\] Tap to start/);
-  const looks = run('1', '1', '3', '2', '2');
+  const looks = run('1', '1', '1', '3', '2', '2');
   // Twelve faces under the big one, each of them in words.
   assert.match(looks, /what do you look like/i);
   assert.match(looks, /eyepatch/);

@@ -1,14 +1,10 @@
 // Plays the real game in a real browser, at the size of a phone, and complains about anything that doesn't fit.
 // node tools/ui.js [seeds] [folder for pictures] [width] [height]
-import { createRequire } from 'node:module';
-import { existsSync, mkdirSync } from 'node:fs';
-import { spawn } from 'node:child_process';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { mkdirSync } from 'node:fs';
+import { launch, offline, ORIGIN } from './offline-browser.js';
 const [seeds = '1', dir = '', W = 390, H = 844] = process.argv.slice(2);
-const port = 8000 + (process.pid % 900), server = spawn('node', ['tools/serve.js'], { env: { ...process.env, PORT: port } });
-await new Promise((r) => server.stdout.once('data', r));
 if (dir) mkdirSync(dir, { recursive: true });
-const browser = await chromium.launch(existsSync('/usr/bin/chromium') && !existsSync(chromium.executablePath()) ? { executablePath: '/usr/bin/chromium' } : {}), faults = new Map(), shots = new Map();
+const browser = await launch(), faults = new Map(), shots = new Map();
 const note = (k, at) => faults.set(k, faults.get(k) || at);
 for (const seed of seeds.split(',').map(Number)) {
   const page = await (await browser.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 1, reducedMotion: 'reduce', hasTouch: true })).newPage();
@@ -17,9 +13,11 @@ for (const seed of seeds.split(',').map(Number)) {
   page.on('response', (r) => r.status() >= 400 && note('MISSING ' + r.url(), seed));
   let q = seed * 7919 + 13;
   const rnd = (n) => Math.floor(((q = (q * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff) * n);
-  await page.goto(`http://localhost:${port}/`);
+  await offline(page.context());
+  await page.goto(ORIGIN);
   await page.evaluate((s) => { Math.random = () => s; }, (seed * 0.137) % 1);
   await page.click('[data-a=in]');
+  await page.click('[data-a=single]');
   await page.waitForSelector('[data-a=new]');
   let last = '', idle = 0;
   for (let i = 0; i < 2400; i++) {
@@ -61,7 +59,6 @@ for (const seed of seeds.split(',').map(Number)) {
   await page.context().close();
 }
 await browser.close();
-server.kill();
 console.log([...shots].map(([k, n]) => `${k}${n > 0 ? ' (scrolls ' + n + ')' : ''}`).join('\n'));
 console.log(faults.size ? 'FAULTS\n' + [...faults].map(([k, a]) => `${k}   [${a}]`).join('\n') : 'No faults');
 process.exit(faults.size ? 1 : 0);

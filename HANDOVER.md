@@ -1,11 +1,27 @@
 # Handover
 
-## Where it is
-**Next job: six shows with friends, played alone for now, on `codex/six`.** The owner has read the plan and agreed it. The rules are in `spec/20-six-shows.md`, and how to build and check it in `spec/21-six-shows-build.md`. `spec/19-words.md` goes first. Nothing goes online in this job.
-- **Finished** — The last four things (`spec/15-last.md`, `spec/18-last-finish.md`), reviewed and passed on 29 December, joined into `claude/project-thread-zoc9u0` and in the game that people play. That’s every solo feature that was planned. Everything is in pull request 5, and nothing is merged into `main`.
-- **Half done** — Nothing.
-- **Not started, and next** — `spec/19-words.md`, then `spec/20-six-shows.md`. After that, the same thing online.
-- **Not started, later** — A second year (`spec/7-next.md`).
+## Six shows copy review, `codex/six`
+
+BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.
+
+- **Finished**: all of `spec/24-six-words.md`. Codex built §§1 to 4 and the checks in §5. Claude ran what was left on `f451bb3`, 30 December: all fifteen checks pass with BASE (388 tests, 922 saves, 200 years identical, 796,382 lines with none repeated in a tour, 5.14% at most in a second tour), and two tours were read through. Passed, and in the game that people play.
+- **Half done**: nothing. **Not started**: playing with real mates online, and a second year (`spec/7-next.md`).
+- **Next**: nothing goes online until the owner says so. A third tour on one phone reads like the first, because there are two sets of lines: a third set is worth writing one day.
+
+## Six shows with your mates — `codex/six`
+
+BASE: `2f39572825eea5f186abc0b654a5cf014eb5120f`
+
+- **Finished** — All of `spec/20-six-shows.md`, `spec/21-six-shows-build.md`, and `spec/23-six-finish.md` §§1–4: all eight §1 faults fixed with tests (`tests/mates-finish1.test.js`), §2 player info and choice labels (`tests/mates-finish2.test.js`), §3 5–6+ page match playback, per-crossing actor/target pages, near-fall stops, public two-page title playback, authentic NPC/mate voices, rewritten last page, varied hall/room places, `HEARD` removed (`tests/mates-finish3.test.js`), and §4 tooling fixes integrated into `tools/check.js`.
+- **Half done** — None. **Not started** — None. **Next** — Review `codex/six` against BASE; nothing merged or published.
+- **All 15 checks passed** — 379 tests (`npm test`), `ui` (390×844, 0 faults), `small` (375×667, 0 faults), `pages` (276 pages including `burnout-help`), `saves` (922 BASE saves), `replay` (200 years, 103,327 identical choices with `PLUS.on` on), `balance` (1,200 years/style identical to BASE: 58.42%, 62.92%, 20.00%, 0.75%), `repeats` (113,655 states), `matesWords` (300 tours × 3 seats, 164,642 sentences, 0 normalized repeats), `matesBrowser` (2 tours × 2 sizes, reload on every page, 44–45 page kinds + 21 rare cases visually inspected at both sizes, 0 console errors, 0 external calls), `publish` (empty sound list, no added assets, all JS files ≤ 300 lines, no keys/personal details), plus two complete tours read end to end.
+- **Check 6 (2,000 tours/line)** — Seat wins: 2p 50.9/49.1%, 3p 32.5/32.6/34.9%, 4p 26.1/23.3/24.3/26.4%. ≥2 title matches 95.5%, wait-cap violations 0/0/0, NPC belt nights 19.3%, no-human tours 0.0%, ≥2 human champions 97.8%, show-3 leader wins 48.8%.
+- **Check 7 (2,000 tours/line)** — Casual 20.2%, idle 4.0%, honest vs 2 liars 28.9%, liar vs 2 honest 36.3%, always kick 28.6%, fixed work/rough styles 28.4–32.0%.
+- **Check 8 (2,000 paired tours)** — Target of kingmaker 55.8% vs paired idle 46.3% (+9.5 pts, within settled 10-pt limit).
+- **Review numbers** — 2.85 mean stars, 15.2% ≥4 stars (99.6% together/all out), 29.1% warned, 4.2% loss, 65.1% booked over NPC champion on show 2, 72.1% lots bought by people.
+- **Taps per visit (Check 14)** — 7–13 taps across all four browser tours (`390×844` tour 1: `[[12,10],[9,11],[7,10],[9,12],[7,10],[7,11]]`, tour 2: `[[12,11],[9,13],[7,11],[9,11],[7,13],[7,9]]`; `375×667` tour 1: `[[12,10],[9,12],[7,11],[9,12],[7,10],[7,12]]`, tour 2: `[[12,10],[9,13],[7,12],[9,12],[7,13],[7,11]]`).
+- **Changes from starting numbers** — Raised match/all-out star scaling (from ~80% at 2–2½ stars and 0% at 4 to 2.85 mean / 15.2% at 4+), winter bill scale (`2.05×`) so warnings/losses land in range, show-2 NPC-champ booking lean (`65.1%` vs `49%`), Teddy referee bonus (`2 → 8`, Teddy-only), Check 8 paired against idle third seat (limit 10 pts), and `fakeStories` expanded to draw from all true-story kinds.
+- **Page files to update (33)** — `mates/`: booker.js, bots.js, choices.js, deals.js, facts.js, match.js, night.js, post.js, public.js, save.js, side.js, table.js, tour.js, view.js. `screens/`: start.js, style.css. `screens/mates/`: first.js, main.js, replay.js, second.js, ui.js, you.js. `story/`: bag.js, cards.js, studio.js. `story/mates/`: crossings.js, finish.js, info.js, match.js, replay.js, title.js, voices.js, words.js.
 
 ## Last four things, report for `codex/last`
 

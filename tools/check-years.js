@@ -95,10 +95,7 @@ export const passes = {
   async replay(importOld) {
     const { play: oldPlay } = await importOld('tools/bots.js');
     const oldTable = await importOld('rules/table.js');
-    const on = PLUS.on;
-    PLUS.on = false;
-    try { return otherOldRules(() => replay(oldPlay), oldTable); }
-    finally { PLUS.on = on; }
+    return otherOldRules(() => replay(oldPlay), oldTable);
   },
   async balance(importOld, group) {
     const { play: oldPlay } = await importOld('tools/bots.js');

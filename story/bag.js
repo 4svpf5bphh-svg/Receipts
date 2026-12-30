@@ -54,18 +54,30 @@ const SETTLED = [
   ]
 ];
 const RECOVERY = [
-  [
-    (p, b) => `He paid you ${amount(p)} for that belt this evening. You’ve still got it. He’s taken ${cash(b)} out of your envelope, and he’s not speaking. He’s just breathing.`,
-    p => `He paid you ${amount(p)} for that belt this evening. You’ve still got it. There was nothing left in your envelope for him to take, and he’s not speaking. He’s just breathing.`
-  ],
+  {
+    kept: [
+      (p, b) => `He paid you ${amount(p)} for that belt this evening. You’ve still got it. He’s taken ${cash(b)} out of your envelope, and he’s not speaking. He’s just breathing.`,
+      p => `He paid you ${amount(p)} for that belt this evening. You’ve still got it. There was nothing left in your envelope for him to take, and he’s not speaking. He’s just breathing.`
+    ],
+    lost: [
+      (p, b) => `He paid you ${amount(p)} for a clean finish this evening, and you fought for it anyway. He’s taken ${cash(b)} out of your envelope, and he’s not speaking. He’s just breathing.`,
+      p => `He paid you ${amount(p)} for a clean finish this evening, and you fought for it anyway. There was nothing left in your envelope for him to take, and he’s not speaking. He’s just breathing.`
+    ]
+  },
   [
     (p, b) => `The ${amount(p)} he gave you before the bell hasn’t been forgotten. He’s clawed ${cash(b)} straight back out of tonight’s pay.`,
     p => `The ${amount(p)} he gave you before the bell hasn’t been forgotten. He looked in the envelope for it, found nothing left to take, and shut the lid hard.`
   ],
-  [
-    (p, b) => `You kept the belt after taking his ${amount(p)}. He takes ${cash(b)} back off the pay sheet without looking up.`,
-    p => `You kept the belt after taking his ${amount(p)}. By the time the fines were done there wasn’t a dollar left in the envelope to take.`
-  ],
+  {
+    kept: [
+      (p, b) => `You kept the belt after taking his ${amount(p)}. He takes ${cash(b)} back off the pay sheet without looking up.`,
+      p => `You kept the belt after taking his ${amount(p)}. By the time the fines were done there wasn’t a dollar left in the envelope to take.`
+    ],
+    lost: [
+      (p, b) => `You took his ${amount(p)} and went into business for yourself anyway. He takes ${cash(b)} back off the pay sheet without looking up.`,
+      p => `You took his ${amount(p)} and went into business for yourself anyway. By the time the fines were done there wasn’t a dollar left in the envelope to take.`
+    ]
+  },
   [
     (p, b) => `He puts a minus sign beside ${cash(b)} for the ${amount(p)} he handed over earlier. The pen goes through the paper.`,
     p => `He checks your envelope for the ${amount(p)} he paid earlier, finds it bare, and underlines your name twice.`
@@ -74,10 +86,16 @@ const RECOVERY = [
     (p, b) => `The booker remembers every dollar of the ${amount(p)} from before the bell. ${cash(b)} stays in his tin.`,
     p => `The booker remembers every dollar of the ${amount(p)} from before the bell. Only the empty envelope stops him taking any back.`
   ],
-  [
-    (p, b) => `You walked out still champion after pocketing his ${amount(p)}. He docks ${cash(b)} before the envelope reaches your hand.`,
-    p => `You walked out still champion after pocketing his ${amount(p)}. There’s nothing left in the envelope to dock, which only makes him quieter.`
-  ]
+  {
+    kept: [
+      (p, b) => `You walked out still champion after pocketing his ${amount(p)}. He docks ${cash(b)} before the envelope reaches your hand.`,
+      p => `You walked out still champion after pocketing his ${amount(p)}. There’s nothing left in the envelope to dock, which only makes him quieter.`
+    ],
+    lost: [
+      (p, b) => `You pocketed his ${amount(p)} and still kicked out against orders. He docks ${cash(b)} before the envelope reaches your hand.`,
+      p => `You pocketed his ${amount(p)} and still kicked out against orders. There’s nothing left in the envelope to dock, which only makes him quieter.`
+    ]
+  }
 ];
 export const beltDebtText = n => n ? `He owes you ${cash(n)}.` : '';
 export function beltOfficeLabel(o) {
@@ -87,7 +105,8 @@ export function beltOfficeLabel(o) {
 }
 export function beltWageLines(S) {
   const w = S.pay;
-  const rec = turn(RECOVERY, (S.plus?.belts?.you?.recovered || 1) - 1);
+  const pick = turn(RECOVERY, (S.plus?.belts?.you?.recovered || 1) - 1);
+  const rec = Array.isArray(pick) ? pick : pick[S.champ === 'you' ? 'kept' : 'lost'];
   return [
     w.beltSettle && SETTLED[Number(w.beltAll)][Math.ceil(S.show / PLUS.clock.last) - 1],
     w.beltHeld && ENVELOPE[w.beltLine % ENVELOPE.length],

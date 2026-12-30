@@ -67,10 +67,14 @@ test('four local vignettes are distinct, and there’s no winter microphone pitc
   }
 });
 
-test('the losing studio booking takes the highest fit wrestler in line', () => {
+test('the losing studio booking takes the highest fit wrestler in line and stays in the morning', () => {
   const S = morning(5, false, 0);
   S.line = [{ id: 'vic' }, { id: 'presidente' }, { id: 'silk' }];
   S.people.vic.out = 1;
   openStudio(S, 'you');
   assert.equal(S.plus.page.other, 'presidente');
+  for (const tour of [1, 2, 3, 4]) {
+    const text = studioIntro({ winning: false, tour, other: 'matron' }).join(' ');
+    assert.doesNotMatch(text, /\btonight\b/i);
+  }
 });

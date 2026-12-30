@@ -275,3 +275,11 @@ From spring the first show brings a call about Saturday. If you still owe, you a
 - In love with the business. Give the student a win before the doors open for seven Over, give her a long match for nine Body, or refuse.
 
 Off the card, spend the day with them or refuse. A refusal or a missed finish costs nine Burnout. The second miss brings the warning, the next brings the threat. The same warning counts for cash bills.
+
+
+## Six shows with your mates
+
+- Six winter shows. The person with the most nights as champion wins. A computer wrestler can hold the belt. If people tie, the belt decides, then who held it last. With no nights, the line decides.
+- You get two visits a show. Before the doors you can do three things and send envelopes. Before the bell you answer the envelopes, vote or plead if there is court, plan the whole match and choose where you sleep. The hall then sees the finished show.
+- Only somebody booked to win can lie down. They must have said yes in an envelope, or owe a favour that was called in. From show four, nobody can give the title to somebody who already leads or shares the lead. If the booker spots a dive for the title, the new champion is booked to lose the next defence.
+- A vote is shown in the count. Who voted which way is for the last page. A dive the booker missed is a pin that changed the finish. Only the two in the match know the rest. The group chat report uses what the hall saw.

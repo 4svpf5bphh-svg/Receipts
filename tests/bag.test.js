@@ -113,4 +113,16 @@ test('missing belt art, empty envelope clawback and booker seizure copy match th
     assert.doesNotMatch(taken, /Ox takes the bag\. He /);
     assert.doesNotMatch(holdWords({ visit }).join(' '), /January|March|July|November|December/);
   }
+  for (let recovered = 1; recovered <= 6; recovered++) {
+    for (const beltBack of [0, 20]) {
+      S.plus.belts.you.recovered = recovered;
+      S.pay = { beltPaid: 40, beltBack };
+      S.champ = 'vic';
+      const [lost] = beltWageLines(S);
+      assert.doesNotMatch(lost, /still got it|kept the belt|still champion/i);
+      S.champ = 'you';
+      const [kept] = beltWageLines(S);
+      assert.ok(kept.length > 0);
+    }
+  }
 });
