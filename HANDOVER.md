@@ -6,9 +6,11 @@ BASE `442e4fc64d6327c0f69d3a38f21879f6793d853b`
 
 - **Finished** — Branch pushed. Read the specifications and played one night each in the mock-up, Multiplayer and Single player at 390×844. The local mock-up directory request needed to be served from its index.
 - **Finished** — First visit layout, including tonight’s poster, backstage faces, places, the envelope, stirring, and the tin. Chromium checked the 390×844 room and an envelope through reload and sealing.
-- **Half done** — The shared screen styles and old first-visit routing are in place. Full visual coverage and save playback are in the later checks.
-- **Not started** — Second visit, playback, paper, Board, remaining pages and full checks.
-- **Next** — Build the second room, replies in any order, and the match and night picks.
+- **Finished** — Second visit room, replies in any order, court, the four-part match plan and the night page. Chromium reloaded the picks and rang the bell. 500 visits produced 104,424 valid sheets, including 83,700 changed answers.
+- **Checks so far** — 388 unit tests and solo Chromium pass at the first checkpoint. 60 Multiplayer unit tests pass at the second checkpoint.
+- **Half done** — Old first-visit routing. Full visual coverage and save playback are pending.
+- **Not started** — Playback, paper, the post-show Board, remaining pages and full checks.
+- **Next** — Restore the match playback, paper and post-show Board.
 
 ## Six shows copy review, `codex/six`
 

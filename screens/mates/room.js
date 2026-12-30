@@ -2,10 +2,10 @@ import { rival } from '../../mates/table.js';
 import { name } from '../../story/mates/words.js';
 import { faces, goButton, head, page, text as escapeText } from './ui.js';
 
-export function roomFaces(v, describe, off = false) {
+export function roomFaces(v, describe, off = false, enabled = () => true) {
   const mates = v.humans.filter(id => id !== v.seat);
   const draw = ids => faces(v, ids, 'who', id => ({
-    ...describe(id), champion: true, off: off || v.roster[id].out
+    ...describe(id), champion: true, off: off || !enabled(id)
   }));
   return `<div class="mates${mates.length === 3 ? ' three' : ''}" style="--mates:${mates.length}">${draw(mates)}</div>
     <div class="crew room-crew" style="--crew:${v.npcs.length}">${draw(v.npcs)}</div>`;

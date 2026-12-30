@@ -10,8 +10,8 @@ export const labels = lines => `<div class="six-lines">${lines.map(line => p(lin
 export const head = (label, right = '') => sharedHead(text(label), text(right));
 export const control = (action, label, sub, value = '', off = false, { end, pic, pressed, hot } = {}) =>
   `<button class="row${pic ? ' pic' : ''}${hot ? ' hot' : ''}" data-a="${action}" data-v="${text(value)}"${off ? ' disabled' : ''}${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>${pic || ''}<b>${text(label)}</b>${sub ? `<span>${text(sub)}</span>` : ''}${end ? `<em>${text(end)}</em>` : ''}</button>`;
-export const goButton = (label = 'On', action = 'next', sub = '', alt = false, off = false) =>
-  btn(action, text(label), sub ? text(sub) : '', alt ? 'alt' : '', '', off);
+export const goButton = (label = 'On', action = 'next', sub = '', alt = false, off = false, pic = '') =>
+  btn(action, pic + text(label), sub ? text(sub) : '', alt ? 'alt' : '', '', off);
 export const backButton = (label = 'Back', action = 'back') => `<button class="link six-back" data-a="${action}">‹ ${text(label)}</button>`;
 export function page(kind, title, content, actions, art = 'locker', { quiet = false, keep = false } = {}) {
   place(art);

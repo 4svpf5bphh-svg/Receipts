@@ -37,3 +37,9 @@
   .six .mates .mug{width:60px;height:72px}
   .six .room-crew .mug{height:52px}
 }
+.six .six-news{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.six .car{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.six .car.four-seats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.six .car button{display:grid;justify-items:center;gap:3px;text-align:center;border:1px solid var(--line);background:#0d0a08b3;padding:8px 4px;font-size:13px;line-height:1.2;color:var(--dim)}
+.six .car b{font:19px/1 var(--g);color:var(--bone)}
+.six .tk .mug{display:inline-grid;vertical-align:middle;margin-right:7px}

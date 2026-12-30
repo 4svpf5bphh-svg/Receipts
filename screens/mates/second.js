@@ -1,122 +1,177 @@
-import { envKey, finishOptions, optionsForReply } from '../../mates/choices.js';
-import { T } from '../../mates/table.js';
+import { envKey, envelopeConflicts, optionsForReply } from '../../mates/choices.js';
+import { MT, T, rival } from '../../mates/table.js';
 import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeLine, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
 import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, visitProse, WORK, claim, name, vb, who } from '../../story/mates/words.js';
-import { backButton, control, goButton, labels, p, page, portrait, text } from './ui.js';
+import { backButton, control, faceButton, goButton, head, mug, p, page, pickBar, portrait, spots, text } from './ui.js';
+import { acceptedLetters, projectedPlan, reviseReply, visitSheet } from './second-draft.js';
+import { personStatus, roomBoard, roomFaces } from './room.js';
 
 const STEPS = ['work', 'rough', 'finish', 'cross'];
 const GROUPS = { work: WORK, rough: ROUGH, finish: FINISH, cross: CROSS };
 const TITLE = { work: 'How will you work it?', rough: 'How rough?', finish: 'The finish', cross: 'If they cross you' };
+const SHORT = { dirty: 'Dirty', booked: 'As booked', kick: 'Kick out', chair: 'The chair', lie: 'Lie down', hit: 'Hit back', fight: 'Fight', take: 'Take it' };
+const ANSWERS = { yes: 'You said yes', no: 'You said no', fake: 'You said yes, and don’t mean it' };
 
-export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }) {
+function newsItems(v) {
+  const plain = (line, id) => [id, line];
+  return [
+    ...v.card.withdrawals.map(id => {
+      const subj = who(v, id, true);
+      return plain(`${subj} ${vb(subj, 'is', 'are')} out.`, id);
+    }),
+    ...v.card.bouts.filter(b => b.changed).map(b => plain(`${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win`, b.win)),
+    ...v.notices.flatMap(n => {
+      const items = {
+        stir: () => plain(`${name(v, n.from)} says ${claim(v, n)}.`, n.about),
+        asked: () => plain(`${name(v, n.by)} asks why ${name(v, n.from)} has been talking about you.`, n.by),
+        ref: () => plain(n.ok ? 'The referee took your money.' : 'The referee turned you down.'),
+        finish: () => plain(n.ok ? 'The booker changed your finish.' : 'The booker kept your finish.', v.seat),
+        bookerBelt: () => plain('The booker heard you out.'),
+        npcWord: () => plain(npcNoticeLine(v, n), n.who)
+      };
+      return items[n.k] ? [items[n.k]()] : [];
+    })
+  ];
+}
+
+function promiseText(v, e) {
+  const { k, val } = envKey(e);
+  const words = { stay: 'stay down', kick: 'kick out', lie: 'lie down', work: WORK[val]?.toLowerCase(),
+    vote: `vote ${VOTE[val]?.toLowerCase()}`, ride: 'share a car' };
+  return words[k] ? `You told ${name(v, e.from)} you’d ${words[k]}.` : '';
+}
+
+export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, quiet }) {
   const incoming = v.incoming;
-  const opponent = v.myBout && (v.myBout.a === v.seat ? v.myBout.b : v.myBout.a);
+  const opponent = rival(v.myBout, v.seat);
   const eligible = v.court && v.court.by !== v.seat;
   const accused = v.court?.who === v.seat;
-  const replyPage = (i = 0) => incoming.length && i < incoming.length ? move('reply', { i }) : move(eligible ? 'court' : opponent ? 'work' : 'bed');
-  const accepted = incoming.filter(e => d.replies[e.id] === 'yes');
-  const lock = Object.fromEntries(accepted.map(e => {
-    const { k, val } = envKey(e);
-    return [k, val || e.from];
-  }));
-  const work = lock.work || d.plan.work || v.npcWork || 'crowd';
-  const finish = finishOptions(v, d.replies);
-  const plan = { work, rough: d.plan.rough || 'clean', finish: finish.includes(d.plan.finish) ? d.plan.finish : finish[0] || 'booked', cross: d.plan.cross || 'take' };
-  const pledge = incoming.slice(0, s.i || 0).filter(e => d.replies[e.id] === 'yes');
-  const bed = d.bed || (v.me.cash >= T.cost.motel ? 'motel' : 'car');
-  const vote = eligible ? lock.vote || d.vote || (accused ? 'deny' : 'not') : null;
-  const bill = d.bill || 'cannot';
+  const due = v.bills.filter(b => b.due <= v.show);
   const room = lockerPlace(v);
+  const back = () => move('second');
+  const { lock, finish, plan, ride, vote } = projectedPlan(v, d);
+  const planned = STEPS.every(key => d.plan[key] && d.plan[key] === plan[key]);
+  const nightDone = d.bed && d.ride !== undefined && d.ride === ride;
+  const ePage = e => move('reply', { i: incoming.indexOf(e) });
+  const todo = [
+    ...incoming.filter(e => !d.replies[e.id]).map(e => [`Open ${name(v, e.from)}’s envelope`, () => ePage(e), e.from]),
+    ...(eligible && (!vote || vote !== d.vote) ? [['Go down to court', () => move('court')]] : []),
+    ...(opponent && !planned ? [['Plan your match', () => move('plan')]] : []),
+    ...(!nightDone ? [['Sort out tonight', () => move('night')]] : [])
+  ];
+  const sealSheet = () => seal(visitSheet(v, d));
+  const reminder = keys => {
+    const lines = incoming.filter(e => ['yes', 'fake'].includes(d.replies[e.id]) && keys.includes(envKey(e).k))
+      .map(e => p(promiseText(v, e))).join('');
+    return lines ? `<div class="rem">${lines}</div>` : '';
+  };
 
   if (s.page === 'changed') {
-    const news = v.notices.flatMap(n => {
-      if (n.k === 'stir') return [`${name(v, n.from)} says ${claim(v, n)}.`];
-      if (n.k === 'asked') return [`${name(v, n.by)} asks why ${name(v, n.from)} has been talking about you.`];
-      if (n.k === 'ref') return [n.ok ? 'The referee took your money.' : 'The referee turned you down.'];
-      if (n.k === 'finish') return [n.ok ? 'The booker changed your finish.' : 'The booker kept your finish.'];
-      if (n.k === 'bookerBelt') return ['The booker heard you out.'];
-      if (n.k === 'npcWord') return [npcNoticeLine(v, n)];
-      return [];
-    });
-    const changed = v.card.bouts.filter(b => b.changed);
-    return page(s.page, 'Before the bell', p(visitProse(v)) +
-      labels([...v.card.withdrawals.map(id => { const subj = who(v, id, true); return `${subj} ${vb(subj, 'is', 'are')} out.`; }),
-        ...changed.map(b => `${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win`), ...news]) +
-      goButton(incoming.length ? 'Open the envelopes' : 'On') + backButton('Multiplayer', 'leave'), { next: () => {
-        if (incoming.length) replyPage();
-        else move(eligible ? 'court' : opponent ? 'work' : 'bed');
-      }, leave }, room);
+    return page(s.page, 'What’s changed', p(visitProse(v), 'say') + newsItems(v).map(([id, line]) => id ?
+      `<div class="six-news">${mug(v, id, 'tiny')}${p(line)}</div>` : p(line)).join('') +
+      backButton('Multiplayer', 'leave') + goButton('Back in'), { next: back, leave }, room);
+  }
+  if (s.page === 'room-board') return roomBoard({ v, back });
+  if (s.page === 'second') {
+    const status = id => {
+      const env = incoming.find(e => e.from === id);
+      return env ? { sealed: !d.replies[env.id], hot: !d.replies[env.id], sub: ANSWERS[d.replies[env.id]] || 'Has written to you' }
+        : { sub: personStatus(v, id) };
+    };
+    return page(s.page, '', head('Before the bell', todo.length ? `${todo.length} to settle` : 'You’re ready') +
+      (opponent ? p(`You’ve got ${name(v, opponent)}. You’re booked to ${v.myBout.win === v.seat ? 'win' : 'lose'}.`, 'small dim') : '') +
+      roomFaces(v, status) +
+      spots([...(eligible ? [['court', 'Court', false, vote && vote === d.vote ? 'done' : 'hot']] : []),
+        ...(opponent ? [['plan', 'Your match', false, planned ? 'done' : 'hot']] : []),
+        ['night', 'Tonight', false, nightDone ? 'done' : 'hot'], ['board', 'Board']]) +
+      backButton('Multiplayer', 'leave') + goButton(todo[0]?.[0] || 'Ring the bell', 'next',
+        todo.length > 1 ? `Then ${todo.length - 1} more` : '', !!todo.length, false, todo[0]?.[2] && mug(v, todo[0][2], 'tiny')), {
+      who: id => {
+        const env = incoming.find(e => e.from === id);
+        if (env) return ePage(env);
+        move('second-person', { who: id });
+      },
+      court: () => move('court'), plan: () => move('plan'), night: () => move('night'), board: () => move('room-board'),
+      next: todo[0]?.[1] || sealSheet, leave
+    }, room, { keep: true });
+  }
+  if (s.page === 'second-person') {
+    const notice = v.notices.find(n => n.k === 'npcWord' && n.who === s.who);
+    return page(s.page, '', backButton('Everybody') + portrait(v, s.who, personStatus(v, s.who)) +
+      p(notice ? npcNoticeLine(v, notice) : v.roster[s.who]?.human ? 'No envelope from them tonight.' : 'There’s time for a nod.', 'say'), { back }, room);
   }
   if (s.page === 'reply') {
-    const e = incoming[s.i];
-    const options = optionsForReply(e, pledge, v.me.cash);
+    const e = incoming[s.i || 0];
+    if (!e) return back();
+    const accepted = acceptedLetters(v, d.replies, e.id);
+    const options = optionsForReply(e, accepted, v.me.cash);
+    const conflict = accepted.find(other => envelopeConflicts(other, e));
+    const reason = conflict ? `You’ve promised ${name(v, conflict.from)} something else.` : 'You haven’t got enough to lend.';
     const sub = envelopeSub(v, e);
-    return page('reply', 'An envelope', portrait(v, e.from, mateEnvelopeVoice(v, e)) + p(envelopeLine(v, e)) + (sub ? p(sub) : '') +
-      options.map(r => control('reply', REPLY[r], d.replies[e.id] === r ? 'Chosen' : '', r)).join('') + backButton(), {
-      reply: r => {
-        const replies = Object.fromEntries(incoming.slice(0, s.i)
-          .filter(x => x.id in d.replies).map(x => [x.id, d.replies[x.id]]));
-        replies[e.id] = r;
-        const last = s.i + 1 === incoming.length;
-        write({ ...d, replies, vote: null, plan: {} }, last ? (eligible ? 'court' : opponent ? 'work' : 'bed') : 'reply', { i: s.i + 1 });
-      },
-      back: () => s.i ? replyPage(s.i - 1) : move('changed')
+    const rows = [...new Set([...e.options, ...options, 'yes'])].sort((a,b) => Object.keys(REPLY).indexOf(a) - Object.keys(REPLY).indexOf(b));
+    return page('reply', '', backButton('Everybody') + portrait(v, e.from, mateEnvelopeVoice(v, e)) +
+      `<div class="note">${p(envelopeLine(v, e))}</div>` + (sub ? `<div class="rem">${p(sub)}</div>` : '') +
+      rows.map(r => control('reply', REPLY[r], options.includes(r) ? '' : reason, r, !options.includes(r),
+        { pressed: d.replies[e.id] === r, pic: !options.includes(r) && conflict ? mug(v, conflict.from, 'tiny') : '' })).join(''), {
+      reply: r => write(reviseReply(v, d, e, r), 'second'), back
     }, 'corridor');
   }
   if (s.page === 'court') {
-    if (!eligible) return move(opponent ? 'work' : 'bed');
-    const choices = accused ? ['own', 'deny', ...(v.me.items.card ? ['card'] : []), ...(v.me.cash >= T.drinks ? ['drinks'] : [])]
-      : lock.vote ? [lock.vote] : ['guilty', 'not'];
+    if (!eligible) return back();
+    const choices = accused ? ['own', 'deny', ...(v.me.items.card ? ['card'] : []), ...(v.me.cash >= T.drinks ? ['drinks'] : [])] : ['guilty', 'not'];
     const ch = courtCharge(v, v.court);
-    return page(s.page, 'Wrestlers’ court',
-      `<h3>${text(ch.headline)}</h3>` + p(ch.body) + p(`${ch.brought} ${ch.cost}`) +
-      choices.map(k => control('vote', VOTE[k], courtVoteNote(v, k), k)).join('') +
-      backButton(), { vote: value => write({ ...d, vote: value }, opponent ? 'work' : 'bed'),
-        back: () => incoming.length ? replyPage(incoming.length - 1) : move('changed') }, 'court');
+    return page(s.page, 'Wrestlers’ court', backButton('Everybody') + portrait(v, v.court.who, ch.headline) + p(ch.body, 'say') +
+      p(`${ch.brought} ${ch.cost}`) + reminder(['vote']) +
+      choices.map(k => control('vote', VOTE[k], courtVoteNote(v, k), k, !!lock.vote && k !== vote, { pressed: k === vote })).join(''), {
+      vote: value => write({ ...d, vote: value }, 'second'), back
+    }, 'court');
   }
-  if (STEPS.includes(s.page)) {
-    const key = s.page;
-    const step = STEPS.indexOf(key);
-    const list = key === 'work' && lock.work ? [lock.work] : key === 'finish' ? finish : Object.keys(GROUPS[key]);
-    const noteFor = k => key === 'work' ? WORK_NOTE[k] : key === 'rough' ? roughNote(v, k) : key === 'finish' ? finishNote(v, k) : CROSS_NOTE[k];
-    return page(key, TITLE[key], (key === 'work' ? portrait(v, opponent) : '') +
-      list.map(k => control('plan', GROUPS[key][k], noteFor(k), k)).join('') + backButton(), {
-      plan: value => write({ ...d, plan: { ...d.plan, [key]: value } }, STEPS[step + 1] || 'bed'),
-      back: () => step ? move(STEPS[step - 1]) : eligible ? move('court') : incoming.length ? replyPage(incoming.length - 1) : move('changed')
-    }, 'curtain');
+  if (s.page === 'plan') {
+    if (!opponent) return back();
+    const locksFinish = lock.finish?.value;
+    const finishChoices = Array.from(new Set([...v.finishOpts, ...finish, ...(locksFinish ? [locksFinish] : [])]));
+    const notes = { work: k => WORK_NOTE[k], rough: k => roughNote(v, k), finish: k => finishNote(v, k), cross: k => CROSS_NOTE[k] };
+    const bars = STEPS.map(k => {
+      const choices = k === 'finish' ? finishChoices : Object.keys(GROUPS[k]);
+      return pickBar('pick', TITLE[k], choices.map(value => [`${k}:${value}`, SHORT[value] || GROUPS[k][value],
+        (k === 'finish' && !finish.includes(value)) || (k === 'work' && lock.work && value !== plan.work)]),
+      `${k}:${plan[k]}`, notes[k](plan[k]));
+    }).join('');
+    return page(s.page, '', backButton('Everybody') + portrait(v, opponent,
+      v.myBout.win === v.seat ? 'You’re booked to win.' : 'You’re booked to lose.') + reminder(['work', 'stay', 'kick', 'lie']) +
+      bars + goButton('That’s the plan', 'ok'), {
+      pick: value => {
+        const [key, choice] = value.split(':');
+        move('plan', {}, { ...d, plan: { ...d.plan, [key]: choice } }, true);
+      },
+      ok: () => write({ ...d, plan }, 'second'), back
+    }, 'curtain', { quiet, keep: true });
   }
-  if (s.page === 'bed') {
-    return page(s.page, 'Where will you sleep?', Object.entries(BED).map(([k, label]) =>
-      control('bed', label, bedNote(v, k), k)).join('') + backButton(), {
-      bed: value => write({ ...d, bed: value }, 'ride'), back: () => opponent ? move('cross') : eligible ? move('court') : move('changed')
-    }, 'motel');
+  if (s.page === 'night') {
+    const ids = v.humans.filter(id => id !== v.seat);
+    const beds = ['motel', 'bar', 'car'].map(key => control('bed', BED[key], bedNote(v, key), key, false,
+      { pressed: d.bed === key, end: key === 'car' ? 'Free' : `$${T.cost[key]}` })).join('');
+    const cars = [...ids, v.seat].map(id => faceButton(v, id, 'ride', id === v.seat ? `$${2 * T.petrol} petrol` :
+      id === lock.ride?.value ? 'You said yes' : `$${MT.matePetrol} together · $${T.petrol} otherwise`, {
+      label: id === v.seat ? 'Just you' : name(v, id), value: id === v.seat ? '' : id,
+      pressed: (id === v.seat ? null : id) === ride, off: !!lock.ride && lock.ride.value !== id
+    })).join('');
+    const bill = d.bill || 'cannot';
+    const billRows = due.length ? head('Bills due tonight', `$${due.reduce((n, line) => n + line.n, 0)}`) +
+      Object.entries(BILL).map(([k, label]) => control('bill', label, billNote(v, k), k, false, { pressed: bill === k })).join('') : '';
+    return page(s.page, 'Where are you sleeping?', backButton('Everybody') +
+      `<div class="shape">${p(`Body ${v.me.body}`, 'small')}<div class="meter body"><i style="width:${v.me.body}%"></i></div></div>` +
+      beds + '<h3>Who’s in the car?</h3>' + reminder(['ride']) +
+      p(`Pick each other or agree by envelope to share. The motel is $${MT.mateMotel} together or $${T.cost.motel} alone.`, 'small dim') +
+      `<div class="car${ids.length === 3 ? ' four-seats' : ''}">${cars}</div>` + billRows +
+      goButton('That’s tonight', 'ok', '', false, !d.bed || ride === undefined), {
+      bed: value => move('night', {}, { ...d, bed: value }, true),
+      ride: value => move('night', {}, { ...d, ride: value || null }, true),
+      bill: value => move('night', {}, { ...d, bill: value }, true),
+      ok: () => write({ ...d, ride, bill }, 'second'), back
+    }, 'motel', { quiet, keep: true });
   }
-  if (s.page === 'ride') {
-    const mates = v.humans.filter(id => id !== v.seat);
-    const ids = lock.ride ? [lock.ride] : mates;
-    return page(s.page, 'Whose car?', ids.map(id => control('ride', name(v, id), lock.ride ? 'You said yes to a ride' : '$2 petrol, motel $6, Burnout −4, and you learn something true.', id)).join('') +
-      (lock.ride ? '' : control('ride', 'Your own', '$8 petrol. Nobody to talk to.', '')) + backButton(), {
-      ride: value => write({ ...d, ride: value || null }, v.bills.some(b => b.due <= v.show) ? 'bill' : 'review'),
-      back: () => move('bed')
-    }, 'carnight');
-  }
-  if (s.page === 'bill') {
-    const due = v.bills.filter(b => b.due <= v.show);
-    return page(s.page, 'Bills due tonight', p(`Due: $${due.reduce((n, b) => n + b.n, 0)}`) +
-      Object.entries(BILL).map(([k, label]) => control('bill', label, billNote(v, k), k)).join('') + backButton(), {
-      bill: value => write({ ...d, bill: value }, 'review'), back: () => move('ride')
-    }, 'collector');
-  }
-  const summary = [
-    ...incoming.map(e => `${name(v, e.from)} · ${REPLY[d.replies[e.id] || 'no']}`),
-    ...(eligible ? [`Court · ${VOTE[vote]}`] : []),
-    ...(opponent ? [`Match · ${WORK[plan.work]} · ${ROUGH[plan.rough]} · ${FINISH[plan.finish]} · ${CROSS[plan.cross]}`] : []),
-    `Night · ${BED[bed]}${d.ride ? ' · with ' + name(v, d.ride) : ''}`
-  ];
-  return page('review', 'Ring the bell', labels(summary) + goButton('Ring the bell', 'seal') + backButton(), {
-    seal: () => seal({ visit: 2, replies: d.replies, vote, plan, bed, ride: d.ride || null, bill }),
-    back: () => move(v.bills.some(b => b.due <= v.show) ? 'bill' : 'ride')
-  }, 'curtain');
+  return back();
 }

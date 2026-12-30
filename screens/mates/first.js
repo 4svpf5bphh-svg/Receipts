@@ -76,7 +76,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     };
     const time = `<span class="pips" aria-label="${left} of ${T.things} things left">${Array.from({ length: T.things }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`;
     return page('first', '', head('Backstage', me.place ? `You’re ${me.place} in line` : 'You have the belt') +
-      `<div class="head"><span>Before the doors</span>${time}</div>` + roomFaces(v, marks, sleeping) +
+      `<div class="head"><span>Before the doors</span>${time}</div>` + roomFaces(v, marks, sleeping, id => !v.roster[id].out) +
       (sleeping ? '' : spots([['booker', 'Booker', !left], ['mic', 'Microphone', !left || pressed('mic')],
         ...(v.canBuyRef ? [['ref', 'Referee', !left || money < MT.refCost || pressed('ref')]] : []), ['board', 'Board']]) +
         (v.tin ? button('tin', 'Mrs Lamb', tinDesc) : '') + strap) +

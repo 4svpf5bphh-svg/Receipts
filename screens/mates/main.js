@@ -165,5 +165,5 @@ function run(quiet = false) {
   } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });
   else if (v.visit === 1) firstVisit({ ...common, screen: { ...screen, quiet } });
-  else secondVisit(common);
+  else secondVisit({ ...common, quiet });
 }
