@@ -7,8 +7,10 @@
 .six .mates .mug{width:69px;height:84px;grid-row:1/3}
 .six .mates b{font:23px/1 var(--g);color:var(--bone);align-self:end}
 .six .mates span{align-self:start}
+.six .mates:not(.three) b:last-child{grid-row:1/3;align-self:center}
+.six #six-count{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .six .mates.three button{grid-template-columns:1fr;justify-items:center;text-align:center}
-.six .mates.three .mug{grid-row:auto}
+.six .mates.three .mug{grid-row:auto}.six .mates.three b{align-self:start}
 .six .hot .mug{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}
 .six .hot>span{color:var(--lamp)}
 .six .crew.room-crew{grid-template-columns:repeat(var(--crew),minmax(0,1fr));gap:5px}
@@ -16,7 +18,7 @@
 .six .room-crew b{font-size:17px}.six .room-crew button{font-size:11.5px}
 .six .room-crew .belt{font-size:11px;left:-3px;right:-3px}
 .six .mates .belt{bottom:-5px}
-.six .env{position:absolute;right:-6px;bottom:-9px;font:24px/1 sans-serif;color:#5e371e;background:#efe4c8;border:1px solid #5e371e;padding:0 3px;box-shadow:0 2px 4px #000b}
+.six .env{position:absolute;right:-9px;bottom:-8px;width:36px;height:25px;filter:drop-shadow(0 2px 3px #000b)}
 .six .mug:has(.belt) .env{bottom:9px}
 .six .note{background:#e9dfc3;color:#1b1613;padding:16px 18px;box-shadow:0 10px 30px #000b;transform:rotate(-.7deg);display:grid;gap:8px;font:19px/1.35 var(--n)}
 .six .note .by{text-align:right;font-style:italic}

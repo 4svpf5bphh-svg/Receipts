@@ -103,9 +103,9 @@ export function ending({ v, start, leave }) {
     : `${winnerPub} ${vb(winnerPub, 'wins', 'win')} with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
   const sections = Object.entries({ 'The lies': r.lies, 'Court votes': r.votes, 'Sealed bids': r.bids, 'Changed finishes': r.changes, 'The account': r.stats });
   const pubSections = Object.entries({ 'The lies': pubR.lies, 'Court votes': pubR.votes, 'Sealed bids': pubR.bids, 'Changed finishes': pubR.changes, 'The account': pubR.stats });
-  page('ending', 'The six shows are over', portrait(v, e.winner, lead) + p('Nights as champion', 'lab') + standings(v, true) + sections.map(([label, lines]) =>
+  page('ending', 'The six shows are over', backButton('Multiplayer', 'leave') + portrait(v, e.winner, lead) + p('Nights as champion', 'lab') + standings(v, true) + sections.map(([label, lines]) =>
     lines.length ? `<h3>${label}</h3>${labels(lines)}` : '').join('') +
-    control('copy', 'Copy the tour') + pasted + backButton('Multiplayer', 'leave') + goButton('Play another six', 'new'), {
+    control('copy', 'Copy the tour') + pasted + goButton('Play another six', 'new'), {
     copy: () => copy([pubLead, ...pubSections.flatMap(([label, lines]) => lines.length ? [label, ...lines] : [])].join('\n')),
     new: start, leave
   }, 'belt-up');

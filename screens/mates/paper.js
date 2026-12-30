@@ -56,11 +56,10 @@ export function boardPage(v, move, leave) {
   const title = next && next.bouts.find(b => b.title);
   const forecast = next ? `<div class="goal next"><p class="lab">${text(next.date)} · ${text(TOWNS[next.town].n)}</p>` +
     (title ? p(`${who(v, title.a, true)} v ${who(v, title.b)} for the belt.`) : '') + '</div>' : '';
-  return page('board', 'The Board', head(TOWNS[last.town].n, `Show ${last.show} of 6`) +
-    p(`Belt · ${name(v, last.champAfter)}`, 'lab') + p('Nights as champion', 'lab') + standings(v) +
-    '<h3>The results</h3>' + `<div class="six-lines">${last.results.map(r => p(resultLabel(v, r, true))).join('')}</div>` +
+  return page('board', 'The Board', backButton('Multiplayer', 'leave') + head(TOWNS[last.town].n, `Show ${last.show} of 6`) +
+    p('Nights as champion', 'lab') + standings(v) + forecast +
     '<h3>The line</h3>' + p('Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.', 'dim small') +
-    lineTable(v) + forecast + control('copy', 'Copy the show') + pasted + backButton('Multiplayer', 'leave') +
+    lineTable(v) + control('copy', 'Copy the show') + pasted +
     goButton(v.done ? 'The last page' : 'Tonight’s card'), {
     copy: () => copy(report(v)), next: () => move(v.done ? 'ending' : 'card'), leave
   }, 'board');

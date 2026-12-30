@@ -127,7 +127,7 @@ try {
         const others = page.locator('#pane button[data-a=tell]:not([data-v=truth])');
         for (const line of await others.allTextContents()) assert.doesNotMatch(line, /True\. You found this out\./);
       }
-      if (scenario.reply) assert.match(await page.locator('#pane').textContent(), /lend .+ \$20/);
+      if (scenario.reply) assert.match(await page.locator('#pane').textContent(), /Lend me \$20\./);
       if (width === 390 && playerCount === 3) {
         examples.set(kind, {
           saved: await page.evaluate(() => localStorage.getItem('receipts-tour-1')),

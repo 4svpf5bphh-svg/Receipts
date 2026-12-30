@@ -1,10 +1,10 @@
 import { envKey, envelopeConflicts, optionsForReply } from '../../mates/choices.js';
 import { MT, T, rival } from '../../mates/table.js';
-import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeLine, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
+import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
 import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, visitProse, WORK, claim, name, vb, who } from '../../story/mates/words.js';
-import { backButton, control, faceButton, goButton, head, mentionedFace, mug, p, page, pickBar, portrait, spots, text } from './ui.js';
+import { backButton, control, faceButton, goButton, head, letter, mentionedFace, mug, p, page, pickBar, portrait, spots, text } from './ui.js';
 import { acceptedLetters, projectedPlan, reviseReply, visitSheet } from './second-draft.js';
 import { personStatus, roomBoard, roomFaces } from './room.js';
 
@@ -69,9 +69,9 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
   };
 
   if (s.page === 'changed') {
-    return page(s.page, 'What’s changed', p(visitProse(v), 'say') + newsItems(v).map(([id, line]) => id ?
+    return page(s.page, 'What’s changed', backButton('Multiplayer', 'leave') + p(visitProse(v), 'say') + newsItems(v).map(([id, line]) => id ?
       `<div class="six-news">${mug(v, id, 'tiny')}${p(line)}</div>` : p(line)).join('') +
-      backButton('Multiplayer', 'leave') + goButton('Back in'), { next: back, leave }, room);
+      goButton('Back in'), { next: back, leave }, room);
   }
   if (s.page === 'room-board') return roomBoard({ v, back });
   if (s.page === 'second') {
@@ -80,13 +80,13 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
       return env ? { sealed: !d.replies[env.id], hot: !d.replies[env.id], sub: ANSWERS[d.replies[env.id]] || 'Has written to you' }
         : { sub: personStatus(v, id) };
     };
-    return page(s.page, '', head('Before the bell', todo.length ? `${todo.length} to settle` : 'You’re ready') +
+    return page(s.page, '', backButton('Multiplayer', 'leave') + head('Before the bell', todo.length ? `${todo.length} to settle` : 'You’re ready') +
       (opponent ? p(`You’ve got ${name(v, opponent)}. You’re booked to ${v.myBout.win === v.seat ? 'win' : 'lose'}.`, 'small dim') : '') +
       roomFaces(v, status) +
       spots([...(eligible ? [['court', 'Court', false, vote && vote === d.vote ? 'done' : 'hot']] : []),
         ...(opponent ? [['plan', 'Your match', false, planned ? 'done' : 'hot']] : []),
         ['night', 'Tonight', false, nightDone ? 'done' : 'hot'], ['board', 'Board']]) +
-      backButton('Multiplayer', 'leave') + goButton(todo[0]?.[0] || 'Ring the bell', 'next',
+      goButton(todo[0]?.[0] || 'Ring the bell', 'next',
         todo.length > 1 ? `Then ${todo.length - 1} more` : '', !!todo.length, false, todo[0]?.[2] && mug(v, todo[0][2], 'tiny')), {
       who: id => {
         const env = incoming.find(e => e.from === id);
@@ -112,7 +112,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     const sub = envelopeSub(v, e);
     const rows = [...new Set([...e.options, ...options, 'yes'])].sort((a,b) => Object.keys(REPLY).indexOf(a) - Object.keys(REPLY).indexOf(b));
     return page('reply', '', backButton('Everybody') + portrait(v, e.from, mateEnvelopeVoice(v, e)) +
-      `<div class="note">${p(envelopeLine(v, e))}</div>` + (sub ? `<div class="rem">${p(sub)}</div>` : '') +
+      letter(v, { ...e, to: v.seat }) + (sub ? `<div class="rem">${p(sub)}</div>` : '') +
       rows.map(r => control('reply', REPLY[r], options.includes(r) ? '' : reason, r, !options.includes(r),
         { pressed: d.replies[e.id] === r, pic: !options.includes(r) && conflict ? mug(v, conflict.from, 'tiny') : '' })).join(''), {
       reply: r => write(reviseReply(v, d, e, r), 'second'), back

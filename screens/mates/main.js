@@ -56,12 +56,11 @@ export function multiplayer(back, dialog = 'lobby') {
   const v = game.current?.view;
   if (dialog === 'how') return page('how', 'How it works', HOW.map(line => p(line)).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
   if (dialog === 'replace') {
-    return page('replace', 'Start another six shows?', p('The six shows you’re playing will be ended.') +
-      backButton() + goButton('Start again', 'new'), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
+    return page('replace', 'Start another six shows?', backButton() + p('The six shows you’re playing will be ended.') + goButton('Start again', 'new'), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
   }
-  page('lobby', 'Multiplayer', p('For now, the computer plays your mates.') +
-    (v ? control('continue', v.done ? 'Read the last page' : 'Carry on', tourPosition()) : '') +
-    control('new', 'Start six shows') + control('how', 'How it works') + backButton(), {
+  page('lobby', 'Multiplayer', backButton() + p('For now, the computer plays your mates.') +
+    (v ? control('new', 'Start another six shows') : '') + control('how', 'How it works') +
+    (v ? goButton(v.done ? 'Read the last page' : 'Carry on', 'continue', tourPosition()) : goButton('Start six shows', 'new')), {
     continue: () => { game.activate(true); run(); },
     new: () => {
       if (!v || v.done) return startSetup();
@@ -84,8 +83,7 @@ function setup(d) {
   const choose = (step, changes = {}) => setup({ ...d, ...changes, step });
   const toLobby = () => multiplayer(root);
   if (d.step === 'number') {
-    page('number', 'How many of you?', [3, 2, 4].map(n => control('n', `${n} wrestlers`, n === 3 ? 'The usual table' : '', n)).join('') +
-      backButton(), { n: n => choose('side', { count: Number(n) }), back: toLobby }, 'stagedoor');
+    page('number', 'How many of you?', backButton() + [3, 2, 4].map(n => control('n', `${n} wrestlers`, n === 3 ? 'The usual table' : '', n)).join(''), { n: n => choose('side', { count: Number(n) }), back: toLobby }, 'stagedoor');
   } else if (d.step === 'side') {
     page('side', '', backButton() + '<h2>When you come through that curtain, who are you?</h2>' +
       '<div class="side"><button data-a="side" data-v="face"><b>A babyface</b><span>They cheer you. Fight fair, or you’ll lose them.</span></button>' +
@@ -157,9 +155,9 @@ function run(quiet = false) {
       <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${p(titleLine, 'under')}</div>`;
     const notes = [placeInLine(v.me.place) + '.',
       v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, bookingReasons(v).join(' ')];
-    page('card', '', head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +
-      p(REF[v.card.ref], 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
-      p(visitProse(v), 'say') + backButton('Multiplayer', 'leave') + goButton('Go in'),
+    page('card', '', backButton('Multiplayer', 'leave') + head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +
+      p(`${town.hall}. ${REF[v.card.ref]} is the referee.`, 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
+      p(visitProse(v), 'say') + goButton('Go in'),
     { next: () => move('first'), leave }, hallPlace(v));
   } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });

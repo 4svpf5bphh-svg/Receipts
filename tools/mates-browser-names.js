@@ -43,7 +43,8 @@ export async function namesInBrowser(browser, examples, { watch, act, tourKey })
       await page.waitForSelector('[data-six=company]');
       for (const kind of ['company', 'card']) {
         const pane = page.locator(`[data-six=${kind}]`);
-        assert.ok((await pane.textContent()).includes(nickname), `Name changed on ${kind}`);
+        // The poster calls you “You”, so your name is only read on the first of the two.
+        if (kind === 'company') assert.ok((await pane.textContent()).includes(nickname), `Name changed on ${kind}`);
         assert.equal(await pane.locator('img[src="x"]').count(), 0);
         if (kind === 'company') await page.locator(act('next')).click();
       }

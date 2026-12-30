@@ -12,7 +12,7 @@ export function roomFaces(v, describe, off = false, enabled = () => true) {
 }
 
 export function personStatus(v, id) {
-  return id === rival(v.myBout, v.seat) ? 'You’ve got them tonight'
+  return id === rival(v.myBout, v.seat) ? 'Your match tonight'
     : id === v.court?.who ? 'Up in court' : '';
 }
 
