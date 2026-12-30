@@ -1,4 +1,5 @@
 import { tourLength, boutSeats } from '../../mates/table.js';
+import { matchMoveLines } from '../../story/mates/moves.js';
 import { ropePage } from '../../story/mates/rope.js';
 import { jackLines } from '../../story/mates/ringside.js';
 import { threePage } from '../../story/mates/three.js';
@@ -91,12 +92,13 @@ export function playback({ v, screen, move, leave }) {
     return;
   }
 
+  const moveLines = matchMoveLines(v, r, kind);
   const art = r.kind === 'rope' ? 'bullrope' : kind === 'chair' ? 'chair'
     : kind === 'opening' || kind === 'title' ? (last.show === tourLength(v) && r.title ? 'cage' : hallPlace(v))
     : kind === 'result' ? (r.beltChanged ? 'belt-up' : 'lights')
     : ringArt;
   return page(kind, '', crowd(kind === 'result') + p(info.title, kind === 'result' ? 'wide' : 'lab') +
-    beats(...info.lines, ...((kind === 'middle' || kind === 'title') && r.kind === 'jacks' ? jackLines(v, r) : [])) + controls, { next, skip }, art);
+    beats(...(moveLines.length && !r.c && !r.kind ? [] : info.lines), ...moveLines, ...((kind === 'middle' || kind === 'title') && r.kind === 'jacks' ? jackLines(v, r) : [])) + controls, { next, skip }, art);
 }
 
 export function ending({ v, start, leave }) {

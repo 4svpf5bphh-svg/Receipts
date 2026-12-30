@@ -2,9 +2,10 @@
 import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
+import { botMoves } from './moves.js';
 import { lieChoice } from './three-match.js';
 import { fakeStories } from './facts.js';
-import { tourLength, bookedLoss, CLOSER_RULES, MT, rival, rngOf } from './table.js';
+import { tourLength, bookedLoss, CLOSER_RULES, MT, rival, rngOf, showInfo } from './table.js';
 
 function botRng(v, tag) {
   return rngOf(v.prevRoll, 'bot', v.turn, v.seat, tag);
@@ -256,6 +257,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   const due = v.bills.find(b => b.due <= v.show);
   const bill = due && me.cash >= due.n * MT.botPartBill ? 'part'
     : due && me.cash < 15 && !me.terms.lent ? 'booker' : 'cannot';
+  const moves = v.rules >= CLOSER_RULES && b ? botMoves(me, showInfo(v.show).style, rng) : null;
   const ringside = v.ringside && (lockRingside || (chance(rng, 0.5) ? 'fair' : pick(rng, v.ringside)));
-  return { visit: 2, replies, vote, plan: { work, rough, finish, cross }, bed, ride, bill, ...(ringside ? { ringside } : {}) };
+  return { visit: 2, replies, vote, plan: { work, rough, finish, cross, ...(moves ? { moves } : {}) }, bed, ride, bill, ...(ringside ? { ringside } : {}) };
 }

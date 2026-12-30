@@ -2,6 +2,7 @@ import { chance, clamp, pick, weighted } from '../rules/dice.js';
 import { DIRT, HALL, burnout } from '../rules/table.js';
 import { accuse, even, grudge, receipt, warm, odds } from '../rules/state.js';
 import { TEMPER } from '../seats/temper.js';
+import { playMoves, prepareMoves } from './moves.js';
 import { adjust, hurt } from './changes.js';
 import { COACH, MT, PERK, T, boutSeats, canLieDownRule, hasPerk, isHuman, opponents, seatPower, showInfo } from './table.js';
 
@@ -55,7 +56,7 @@ export function threeFinish(S, bout, plans, bonus, rng) {
 export function runThree(S, bout, plans, rng, agreements, movesFor) {
   const ids = boutSeats(bout);
   const town = showInfo(S.show).town;
-  const people = S.people;
+  const people = S.people, chosenMoves = prepareMoves(S, bout, plans);
   const kept = id => opponents(bout, id).some(other => {
     const wish = agreements[pairKey(id, other)];
     return wish && plans[id].work === wish && plans[other].work === wish;
@@ -71,6 +72,7 @@ export function runThree(S, bout, plans, rng, agreements, movesFor) {
   if (ids.includes(S.coach)) noise += COACH.noise;
   noise -= mean(id => burnout(people[id].burn).noise);
   if (lieRecipient(plans[bout.win].finish)) noise -= 8;
+  if (chosenMoves) noise += chosenMoves.noise;
   const stars = clamp(Math.round(noise / 10) / 2, 1, 5);
 
   const events = [], injuries = [], crossed = {}, work = {}, bonus = {};
@@ -143,6 +145,7 @@ export function runThree(S, bout, plans, rng, agreements, movesFor) {
   const finish = threeFinish(S, bout, plans, bonus, rng);
   const { winner, loser, how, caught, shooter } = finish;
   events.push(...finish.events);
+  playMoves(S, bout, chosenMoves, injuries);
   for (const id of ids) {
     if (chance(rng, MT.hurtBase * MT.work[work[id]].hurt * burnout(people[id].burn).risk)) {
       const part = pick(rng, parts);
@@ -173,6 +176,7 @@ export function runThree(S, bout, plans, rng, agreements, movesFor) {
     beltChanged, nearFall: true, stars, agreedWork: bothKeptWork ? work[winner] : null, bothKeptWork,
     aBrokeWork: events.some(e => e.k === 'workBreak' && e.by === bout.a),
     bBrokeWork: events.some(e => e.k === 'workBreak' && e.by === bout.b),
-    events, injuries, moves: movesFor(showInfo(S.show).style, rng), bigWork, work, crossed
+    events, injuries, moves: chosenMoves ? Object.values(chosenMoves.picks[bout.a]).slice(0, 2) : movesFor(showInfo(S.show).style, rng),
+    ...(chosenMoves ? { movePicks: chosenMoves.picks } : {}), bigWork, work, crossed
   };
 }

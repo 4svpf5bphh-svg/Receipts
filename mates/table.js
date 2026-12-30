@@ -22,6 +22,7 @@ export const SORTS = ['straight', 'dealer', 'snake'];
 export const BURDEN_KEYS = ['family', 'parents', 'ex', 'pills', 'drink', 'business'];
 
 export const MT = {
+  moves: { pop: 0.4, town: 3 },
   rope: { show: 5, noise: { clean: 5, stiff: -3, dirty: 0 }, dragCost: 3, bellCost: 9, lastPower: 6 },
   jacks: { show: 3, help: 3, hurt: 5, receipt: 9, odds: 0.03, max: 0.12 },
   three: { show: 4, behind: 3, first: 2, outside: 0.5, lineScale: 0.03, lineLimit: 60 },

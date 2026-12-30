@@ -1,4 +1,5 @@
-import { T, boutOf, isHuman } from './table.js';
+import { validMoves } from './moves.js';
+import { CLOSER_RULES, T, boutOf, isHuman } from './table.js';
 import { ringsideFor } from './ringside.js';
 import { checkSheetPayload } from './post.js';
 import { lockedFromReplies, replyOptions, validFinishOptions, validateVisit1 } from './choices.js';
@@ -35,6 +36,7 @@ export function validateVisit2(S, seat, sheet) {
   if (b && !p.out) {
     const pl = sheet.plan;
     if (!pl || typeof pl !== 'object') throw new Error('Missing match plan');
+    if (S.rules >= CLOSER_RULES && !validMoves(p, pl.moves)) throw new Error('Unknown move');
     if (!['easy', 'crowd', 'allout'].includes(pl.work)) throw new Error('Bad work style');
     if (locked.work && pl.work !== locked.work) throw new Error('Work style must match accepted promise');
     if (!['clean', 'stiff', 'dirty'].includes(pl.rough)) throw new Error('Bad roughness');

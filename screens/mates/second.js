@@ -1,8 +1,10 @@
 import { lieRecipient } from '../../mates/three-match.js';
 import { billed } from '../../story/mates/three.js';
 import { envKey, envelopeConflicts, optionsForReply } from '../../mates/choices.js';
-import { MT, T, opponents, rival } from '../../mates/table.js';
+import { CLOSER_RULES, MT, T, opponents, rival } from '../../mates/table.js';
 import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
+import { movesPage } from './moves.js';
+import { moveTitle } from '../../story/mates/moves.js';
 import { PULL, PULL_NOTE } from '../../story/mates/rope.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
@@ -144,6 +146,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
       vote: value => write({ ...d, vote: value }, 'second'), back
     }, 'court');
   }
+  if (s.page === 'moves' && v.myBout && v.rules >= CLOSER_RULES) return movesPage(v, d, move, quiet);
   if (s.page === 'plan') {
     if (!opponent) return back();
     const locksFinish = lock.finish?.value;
@@ -159,7 +162,9 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     const booking = v.myBout.win === v.seat ? 'You’re booked to win.' : 'You’re booked to lose.';
     const portraits = v.myBout.c ? `<div class="three-plan">${opponents(v.myBout, v.seat).map(id => mug(v, id)).join('')}</div>${p(booking)}` : portrait(v, opponent, booking);
     return page(s.page, '', backButton('Everybody') + portraits + reminder(['work', 'stay', 'kick', 'lie']) +
+      (v.rules >= CLOSER_RULES ? control('moves', 'Your moves', Object.values(d.plan.moves || v.me.setMoves).map(moveTitle).join(' · ')) : '') +
       bars + goButton('That’s the plan', 'ok'), {
+      moves: () => move('moves'),
       pick: value => {
         const [key, choice] = value.split(':');
         move('plan', {}, { ...d, plan: { ...d.plan, [key]: choice } }, true);

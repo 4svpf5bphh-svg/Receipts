@@ -1,5 +1,7 @@
 import { tourLength, CLOSER_RULES, MT, T, bookedLoss, opponents, rival } from '../../mates/table.js';
 import { refereePage } from './referee.js';
+import { signature } from '../../mates/moves.js';
+import { lessonLine } from '../../story/mates/moves.js';
 import { envKey } from '../../mates/choices.js';
 import { claimOf, fakeStories } from '../../mates/facts.js';
 import { FUNERAL, funeralSays } from '../../story/debts.js';
@@ -54,7 +56,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
         ...(isOpponent && bookedLoss(v.myBout, id) ? ['stay'] : []), ...(lies ? ['lie'] : []),
         ...(id === v.champ && v.show < tourLength(v) ? ['shot'] : []), 'learn'
       ] : ['borrow', ...(owed ? ['repay'] : [])];
-    return keys.filter(key => !exists(key));
+    return keys.filter(key => !exists(key) && !(key === 'learn' && me.kit?.includes(signature(id))));
   };
 
   if (s.page === 'first') {
@@ -120,7 +122,9 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const human = v.roster[id].human;
     const sent = d.things.find(a => a.to === id);
     const latest = d.things.findLast(a => a.do === 'npc' && a.who === id);
-    const answerLine = latest && instantWords(v, d.things.indexOf(latest), latest, answer(latest));
+    const response = latest && answer(latest);
+    const answerLine = latest?.k === 'learn' && response.ok && v.rules >= CLOSER_RULES ? lessonLine(signature(id))
+      : latest && instantWords(v, d.things.indexOf(latest), latest, response);
     const choices = Object.entries(GROUPS).map(([key, label]) => {
       const rows = menu(id, key);
       const available = rows.filter(row => !row[3]);

@@ -1,0 +1,90 @@
+import { chance } from '../rules/dice.js';
+import { BASICS, first, MOVES, taughtBy } from '../rules/moves.js';
+import { burnout } from '../rules/table.js';
+import { hurt } from './changes.js';
+import { boutSeats, CLOSER_RULES, MT, opponents, rngOf, showInfo } from './table.js';
+
+export const MOVE_SLOTS = ['work', 'spot', 'fin'];
+const DEFAULT = { work: first.work, spot: first.spot, fin: first.fin };
+
+export function signature(id) {
+  return id === 'silk' ? 'sleeper' : taughtBy(id);
+}
+
+export function knownMoves(person) {
+  return person.kit || [...BASICS, 'backslide', ...Object.values(DEFAULT), ...(!person.seat && signature(person.id) ? [signature(person.id)] : [])];
+}
+
+export function learnMove(person, move) {
+  person.kit = [...knownMoves(person).filter(k => k !== move), move];
+}
+
+export function moveBar(person, slot) {
+  return knownMoves(person).filter(key => MOVES[key].slot === slot).slice(-4);
+}
+
+export function setMoves(person) {
+  return Object.fromEntries(MOVE_SLOTS.map(slot => {
+    const pool = moveBar(person, slot);
+    const want = person.setMoves?.[slot] || DEFAULT[slot];
+    return [slot, pool.includes(want) ? want : pool.at(-1)];
+  }));
+}
+
+export function validMoves(person, moves) {
+  return moves === undefined || (!!moves && MOVE_SLOTS.every(slot => moveBar(person, slot).includes(moves[slot])) &&
+    Object.keys(moves).length === MOVE_SLOTS.length);
+}
+
+export function botMoves(person, style, rng) {
+  const defaults = setMoves(person);
+  return Object.fromEntries(MOVE_SLOTS.map(slot => {
+    const options = moveBar(person, slot);
+    const best = options.slice().sort((a, b) => (MOVES[b].style === style ? 8 : 0) + MOVES[b].pop -
+      (MOVES[a].style === style ? 8 : 0) - MOVES[a].pop);
+    const fresh = best.find(move => move !== person.setMoves?.[slot]);
+    return [slot, chance(rng, 0.76) ? fresh || best[0] : defaults[slot]];
+  }));
+}
+
+export function prepareMoves(S, bout, plans) {
+  if (!(S.rules >= CLOSER_RULES)) return null;
+  const style = showInfo(S.show).style;
+  const ids = boutSeats(bout);
+  const rng = rngOf(S.prevRoll, 'move plans', S.show, bout.pos);
+  const picks = {}, risk = {};
+  let noise = 0;
+  for (const id of ids) {
+    const p = S.people[id];
+    picks[id] = plans[id]?.moves || (p.seat ? setMoves(p) : botMoves(p, style, rng));
+    risk[id] = burnout(p.burn).risk;
+    for (const slot of MOVE_SLOTS) {
+      const key = picks[id][slot], move = MOVES[key];
+      const points = MT.moves.pop * (move.pop - 11) + (move.style === style ? MT.moves.town : 0);
+      noise += key === p.setMoves?.[slot] && p.movesAt === S.show - 1 ? points / 2 : points;
+    }
+  }
+  return { picks, noise: noise / ids.length, risk, rng };
+}
+
+export function playMoves(S, bout, prepared, injuries) {
+  if (!prepared) return;
+  const { picks, risk, rng } = prepared;
+  for (const id of boutSeats(bout)) {
+    const other = opponents(bout, id);
+    for (const [index, slot] of MOVE_SLOTS.entries()) {
+      const move = MOVES[picks[id][slot]];
+      const target = other[index % other.length];
+      const injured = (who, chanceOf) => {
+        if (!chanceOf || !chance(rng, chanceOf)) return;
+        hurt(S, who, move.part, 2);
+        injuries.push({ who, part: move.part });
+      };
+      injured(id, move.risk * risk[id]);
+      injured(target, move.bad);
+      learnMove(S.people[id], picks[id][slot]);
+    }
+    S.people[id].setMoves = { ...picks[id] };
+    S.people[id].movesAt = S.show;
+  }
+}

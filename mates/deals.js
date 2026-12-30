@@ -8,7 +8,8 @@ import { envKey, npcInstantAnswer } from './choices.js';
 import { claimOf, fakeStories } from './facts.js';
 import { lieChoice, pairKey } from './three-match.js';
 import { DEFAULT_PLAN } from './match.js';
-import { boutOf, boutSeats, isHuman, MT, opponents, rival } from './table.js';
+import { learnMove, signature } from './moves.js';
+import { boutOf, boutSeats, CLOSER_RULES, isHuman, MT, opponents, rival } from './table.js';
 
 export function applyStir(S, seat, st, rng, source = S) {
   const truthful = st.k === 'truth';
@@ -203,5 +204,6 @@ export function applyNpcThing(S, seat, act, source) {
     if (p.items?.photo === act.who) delete p.items.photo;
   } else if (act.k === 'learn' && res.ok) {
     adjust(S, seat, 'over', 3, 'lesson');
+    if (S.rules >= CLOSER_RULES) learnMove(p, signature(act.who));
   }
 }

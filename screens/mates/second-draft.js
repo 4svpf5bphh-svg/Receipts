@@ -1,3 +1,4 @@
+import { CLOSER_RULES } from '../../mates/table.js';
 import { lieChoice } from '../../mates/three-match.js';
 import { envKey, finishOptions } from '../../mates/choices.js';
 
@@ -34,6 +35,7 @@ export function projectedPlan(v, draft) {
   const finish = finishOptions(v, draft.replies);
   const choice = draft.plan;
   const plan = {
+    ...(v.rules >= CLOSER_RULES && v.myBout ? { moves: choice.moves || v.me.setMoves } : {}),
     work: lock.work?.value || choice.work || v.npcWork || 'crowd',
     rough: choice.rough || 'clean',
     finish: finish.includes(choice.finish) ? choice.finish : finish[0] || 'booked',
