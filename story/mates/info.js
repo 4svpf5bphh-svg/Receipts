@@ -41,10 +41,10 @@ export const CROSS_NOTE = {
   take: `−${Math.abs(MT.cross.take.power)} in a real fight. Word +${MT.cross.take.word}, and their case goes to court for certain.`
 };
 
-export function bedNote(v, k) {
-  if (k === 'motel') return `$${T.cost.motel} ($${MT.mateMotel} sharing a car). Body +${T.heal.motel}, Burnout −${Math.abs(T.ease.motel)} (−4 more with a mate).`;
-  if (k === 'bar') return `$${T.cost.bar}. Body +${T.heal.bar}, Burnout −${Math.abs(T.ease.bar)}.`;
-  return `Free. Body +${T.heal.car}, Burnout +${T.ease.car}.`;
+export function bedNote(v, k, price = true) {
+  if (k === 'motel') return `${price ? `$${T.cost.motel} ($${MT.mateMotel} sharing a car). ` : ''}Body +${T.heal.motel}, Burnout −${Math.abs(T.ease.motel)} (−4 more with a mate).`;
+  if (k === 'bar') return `${price ? `$${T.cost.bar}. ` : ''}Body +${T.heal.bar}, Burnout −${Math.abs(T.ease.bar)}.`;
+  return `${price ? 'Free. ' : ''}Body +${T.heal.car}, Burnout +${T.ease.car}.`;
 }
 
 export function bookerNote(v, k) {

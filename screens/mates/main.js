@@ -4,6 +4,7 @@ import { burnout } from '../../rules/table.js';
 import { plan } from '../../story/debts.js';
 import { BURNOUT_NAME, STATS } from '../../story/start.js';
 import { statsView } from '../../story/mates/replay.js';
+import { placeInLine } from '../../story/mates/look.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
 import { BURDENS, HOW, REF, TOWNS, name, visitProse, who } from '../../story/mates/words.js';
@@ -121,12 +122,6 @@ function setup(d) {
     });
   }
 }
-export function cardLines(v) {
-  return v.card.bouts.map(b => `${b.title ? 'Belt · ' : ''}${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win${b.changed ? ' · changed' : ''}`);
-}
-export function bookingReason(v) {
-  return bookingReasons(v);
-}
 function run(quiet = false) {
   clear();
   const { view: v, draft, screen: savedScreen } = game.current;
@@ -160,8 +155,8 @@ function run(quiet = false) {
     const poster = `<div class="poster"><p class="bill">National Wrestling League presents</p>${pair.length ?
       `<div class="bout">${mug(v, pair[0])}<div><b>${text(who(v, pair[0], true))}</b><span>against</span><b>${text(who(v, pair[1], true))}</b></div>${mug(v, pair[1])}</div>` : ''}
       <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${p(titleLine, 'under')}</div>`;
-    const notes = [v.me.place ? `You’re ${v.me.place} in line for the belt.` : 'You have the belt.',
-      v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, ...bookingReason(v)];
+    const notes = [placeInLine(v.me.place) + '.',
+      v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, ...bookingReasons(v)];
     page('card', '', head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +
       p(REF[v.card.ref], 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
       p(visitProse(v), 'say') + backButton('Multiplayer', 'leave') + goButton('Go in'),

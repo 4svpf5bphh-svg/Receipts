@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkExampleNames } from './mates-browser-names.js';
+import { checkLayout } from './mates-look-layout.js';
 import { checkWords } from './mates-copy-check.js';
 import { launch, offline, ORIGIN } from './offline-browser.js';
 
@@ -10,18 +11,22 @@ const [folder] = process.argv.slice(2);
 if (!folder) throw new Error('Usage: node tools/mates-page-cases.js screenshot-folder');
 const browser = await launch();
 const views = [
+  ['first', {}],
+  ['second', { second: true }],
   ['replace', { dialog: 'replace' }],
   ['doctor', { doctor: true }],
   ['funeral', { funeral: true }],
   ['funeral-answer', { draft: { funeral: 'go' } }],
   ['court', { court: true }],
   ['ref', { ref: true }],
-  ['ask', { group: 'money', who: 'p2' }],
-  ['value', { group: 'money', who: 'p2', ask: 'lend' }],
-  ['cash-offer', { group: 'money', who: 'p2', ask: 'lend', val: 10 }],
-  ['npc', { group: 'hang', who: 'presidente' }],
+  ['person', { who: 'p2' }],
+  ['talk', { group: 'money', who: 'p2', firstCourt: true }],
+  ['write', { group: 'money', who: 'p2', ask: 'lend', val: 10, give: '20' }],
   ['npc-work', { group: 'hang', who: 'presidente' }],
-  ['stir-target', {}],
+  ['room-board', {}],
+  ['second-person', { who: 'presidente', second: true }],
+  ['plan', { second: true }],
+  ['night', { second: true, bill: true }],
   ['stir-about', { who: 'p2' }],
   ['stir-story', { who: 'p2', about: 'presidente', truth: true }],
   ['reply', { reply: true }],
@@ -32,7 +37,7 @@ const views = [
   ['lie', { replay: { kind: 'lie' } }]
 ];
 try {
-  for (const [width, height] of [[390, 844], [375, 667]]) {
+  for (const [width, height] of [[390, 844], [375, 667]]) for (const playerCount of [2, 3, 4]) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
     const external = [], errors = [];
     await offline(context, external);
@@ -40,7 +45,7 @@ try {
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => m.type() === 'error' && errors.push(m.text()));
     await page.goto(ORIGIN);
-    const dir = join(folder, `${width}x${height}`);
+    const dir = join(folder, `${width}x${height}`, `${playerCount}-players`);
     mkdirSync(dir, { recursive: true });
     // Photograph the door (two buttons) and solo title (with Back button) at both sizes.
     await page.locator('#pane button[data-a="in"]').click();
@@ -51,16 +56,23 @@ try {
     await page.screenshot({ path: join(dir, 'solo-title.png'), animations: 'disabled' });
     const examples = new Map();
     for (const [kind, scenario] of views) {
-      await page.evaluate(async ({ kind, scenario }) => {
+      await page.evaluate(async ({ kind, scenario, playerCount }) => {
         const { localTour, TOUR_KEY } = await import('/mates/save.js');
         const game = localTour();
-        game.start({ seed: '0011223344556677', players: [{ name: 'W'.repeat(18), face: 'you1', burden: 'ex' }, { bot: true }, { bot: true }] });
+        game.start({ seed: '0011223344556677', players: [{ name: 'W'.repeat(18), face: 'you1', burden: 'ex' }, ...Array.from({ length: playerCount - 1 }, () => ({ bot: true }))] });
         const save = JSON.parse(localStorage.getItem(TOUR_KEY));
+        if (playerCount === 4 && ['first', 'second', 'night'].includes(kind)) save.tour.people.p2.name = 'W'.repeat(18);
         save.screen = { ...scenario, page: ['doctor', 'funeral'].includes(kind) ? 'first' : scenario.replay ? 'replay' : kind };
         Object.assign(save.draft, scenario.draft);
         if (scenario.doctor) save.tour.people.p1.body = 16;
         if (scenario.truth) save.tour.facts.p1.push({ k: 'short', about: 'presidente', from: 'vic', show: 1 });
         if (scenario.funeral) save.tour.people.p1.terms.funeral = 1;
+        if (scenario.firstCourt) save.tour.court = { who: 'p1', by: 'vic', k: 'plan', show: 0 };
+        if (scenario.second) {
+          save.tour.visit = 2;
+          save.draft = { visit: 2, replies: {}, plan: {} };
+        }
+        if (scenario.bill) save.tour.bills.p1 = [{ due: 1, n: 30 }];
         if (scenario.court) {
           save.tour.court = { who: 'p1', by: 'vic', k: 'plan', show: 0 };
           save.tour.visit = 2;
@@ -101,7 +113,7 @@ try {
         if (scenario.dialog) save.active = false;
         history.replaceState({ receipts: 'mates', dialog: scenario.dialog }, '');
         localStorage.setItem(TOUR_KEY, JSON.stringify(save));
-      }, { kind, scenario });
+      }, { kind, scenario, playerCount });
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForSelector(`[data-six="${kind}"]`);
       const tourState = await page.evaluate(() => JSON.parse(localStorage.getItem('receipts-tour-1')).tour);
@@ -116,13 +128,14 @@ try {
         for (const line of await others.allTextContents()) assert.doesNotMatch(line, /True\. You found this out\./);
       }
       if (scenario.reply) assert.match(await page.locator('#pane').textContent(), /lend .+ \$20/);
-      if (width === 390) {
+      if (width === 390 && playerCount === 3) {
         examples.set(kind, {
           saved: await page.evaluate(() => localStorage.getItem('receipts-tour-1')),
           history: await page.evaluate(() => history.state),
           printed: (await page.locator('#pane').textContent()).includes('W'.repeat(18))
         });
       }
+      await checkLayout(page, kind, playerCount);
       assert.ok(await page.evaluate(() => document.querySelector('#pane').scrollWidth <= innerWidth));
       await page.screenshot({ path: join(dir, `${kind}.png`), animations: 'disabled' });
     }
@@ -130,6 +143,6 @@ try {
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await context.close();
-    console.log(`${width}×${height}: ${views.length + 2} additional page kinds`);
+    console.log(`${width}×${height}: ${playerCount} players, ${views.length + 2} additional page kinds`);
   }
 } finally { await browser.close(); }

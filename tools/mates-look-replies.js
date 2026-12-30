@@ -35,7 +35,7 @@ for (let i = 0; i < 500; i++) {
   const tour = secondVisit(i);
   const v = view(tour, 'p1');
   assert.equal(v.incoming.length, tour.humans.length - 1);
-  const fresh = { visit: 2, replies: {}, plan: {}, vote: v.court ? 'not' : null, ride: null, bed: 'car' };
+  const fresh = { visit: 2, replies: {}, plan: { rough: 'stiff', cross: 'hit' }, vote: v.court ? 'not' : null, ride: null, bed: 'car' };
   const options = (d, e) => optionsForReply(e, acceptedLetters(v, d.replies, e.id), v.me.cash);
   const complete = draft => {
     const { lock } = projectedPlan(v, draft);
@@ -58,6 +58,9 @@ for (let i = 0; i < 500; i++) {
         for (const reply of options(d, e).filter(reply => reply !== d.replies[e.id])) {
           const revised = reviseReply(v, d, e, reply);
           for (const other of order.filter(other => other.id !== e.id)) assert.equal(revised.replies[other.id], d.replies[other.id]);
+          assert.equal(revised.plan.rough, d.plan.rough);
+          assert.equal(revised.plan.cross, d.plan.cross);
+          assert.equal(revised.bed, d.bed);
           verify(revised);
           changed++;
         }

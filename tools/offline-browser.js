@@ -19,8 +19,7 @@ export function launch() {
   return chromium.launch(sys ? { executablePath: sys, args } : { args });
 }
 
-export async function offline(context, external = []) {
-  const root = process.cwd();
+export async function offline(context, external = [], root = process.cwd()) {
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== ORIGIN) {

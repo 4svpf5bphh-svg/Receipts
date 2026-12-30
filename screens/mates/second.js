@@ -4,7 +4,7 @@ import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeLine
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
 import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, visitProse, WORK, claim, name, vb, who } from '../../story/mates/words.js';
-import { backButton, control, faceButton, goButton, head, mug, p, page, pickBar, portrait, spots, text } from './ui.js';
+import { backButton, control, faceButton, goButton, head, mentionedFace, mug, p, page, pickBar, portrait, spots, text } from './ui.js';
 import { acceptedLetters, projectedPlan, reviseReply, visitSheet } from './second-draft.js';
 import { personStatus, roomBoard, roomFaces } from './room.js';
 
@@ -116,7 +116,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
       rows.map(r => control('reply', REPLY[r], options.includes(r) ? '' : reason, r, !options.includes(r),
         { pressed: d.replies[e.id] === r, pic: !options.includes(r) && conflict ? mug(v, conflict.from, 'tiny') : '' })).join(''), {
       reply: r => write(reviseReply(v, d, e, r), 'second'), back
-    }, 'corridor');
+    }, room);
   }
   if (s.page === 'court') {
     if (!eligible) return back();
@@ -124,7 +124,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     const ch = courtCharge(v, v.court);
     return page(s.page, 'Wrestlers’ court', backButton('Everybody') + portrait(v, v.court.who, ch.headline) + p(ch.body, 'say') +
       p(`${ch.brought} ${ch.cost}`) + reminder(['vote']) +
-      choices.map(k => control('vote', VOTE[k], courtVoteNote(v, k), k, !!lock.vote && k !== vote, { pressed: k === vote })).join(''), {
+      choices.map(k => control('vote', VOTE[k], courtVoteNote(v, k), k, !!lock.vote && k !== vote, { pressed: k === vote, pic: mentionedFace(v, courtVoteNote(v, k)) })).join(''), {
       vote: value => write({ ...d, vote: value }, 'second'), back
     }, 'court');
   }
@@ -151,7 +151,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
   }
   if (s.page === 'night') {
     const ids = v.humans.filter(id => id !== v.seat);
-    const beds = ['motel', 'bar', 'car'].map(key => control('bed', BED[key], bedNote(v, key), key, false,
+    const beds = ['motel', 'bar', 'car'].map(key => control('bed', BED[key], bedNote(v, key, false), key, false,
       { pressed: d.bed === key, end: key === 'car' ? 'Free' : `$${T.cost[key]}` })).join('');
     const cars = [...ids, v.seat].map(id => faceButton(v, id, 'ride', id === v.seat ? `$${2 * T.petrol} petrol` :
       id === lock.ride?.value ? 'You said yes' : `$${MT.matePetrol} together · $${T.petrol} otherwise`, {

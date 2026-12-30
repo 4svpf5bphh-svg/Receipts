@@ -4,11 +4,11 @@ import { claimOf, fakeStories } from '../../mates/facts.js';
 import { FUNERAL, funeralSays } from '../../story/debts.js';
 import { askSub, bookerNote, doctorNote, GIVE_NOTE, MIC_NOTE, REF_NOTE, tinInfo, WORK_NOTE } from '../../story/mates/info.js';
 import { lockerPlace } from '../../story/mates/title.js';
-import { MATE_GREETING, NPC_GREETING, outgoingLine } from '../../story/mates/look.js';
+import { MATE_GREETING, ROOM_LINES, outgoingLine, placeInLine, thingsLeft } from '../../story/mates/look.js';
 import { instantWords } from '../../story/mates/voices.js';
-import { ASK, NPC, LOT, name, askText, cap, claim, pronoun, WORK } from '../../story/mates/words.js';
+import { ASK, NPC, LOT, name, askText, cap, claim, pronoun, VOTE, WORK } from '../../story/mates/words.js';
 import { item } from '../ui.js';
-import { backButton, control, faces, goButton, head, mug, p, page, pickBar, portrait, spots, text } from './ui.js';
+import { backButton, control, faces, goButton, head, mentionedFace, mug, p, page, pickBar, portrait, spots, text } from './ui.js';
 import { personStatus, roomBoard, roomFaces } from './room.js';
 
 const GROUPS = { hang: 'Hang Out', business: 'Talk Business', money: 'Money & Favours' };
@@ -40,7 +40,8 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   const offers = (id, group) => v.envelopeChoices[id].filter(o => o.g === group);
   const open = (stage, attrs = {}) => move(stage, { group: s.group, who: s.who, ...attrs });
   const opp = rival(v.myBout, v.seat);
-  const button = control;
+  const button = (key, label, sub = '', value = '', off = false, flags = {}) =>
+    control(key, label, sub, value, off, { pic: mentionedFace(v, `${label} ${sub}`), ...flags });
   const npcOptions = (id, group) => {
     const exists = k => d.things.some(a => a.do === 'npc' && a.who === id && a.k === k);
     const isLead = me.nights > 0 && v.humans.every(h => v.roster[h].nights <= me.nights);
@@ -75,12 +76,12 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
         (d.things.some(a => a.who === id) ? 'You’ve had a word' : '') };
     };
     const time = `<span class="pips" aria-label="${left} of ${T.things} things left">${Array.from({ length: T.things }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`;
-    return page('first', '', head('Backstage', me.place ? `You’re ${me.place} in line` : 'You have the belt') +
-      `<div class="head"><span>Before the doors</span>${time}</div>` + roomFaces(v, marks, sleeping, id => !v.roster[id].out) +
+    return page('first', '', head('Backstage', placeInLine(me.place)) +
+      `<div class="head"><span>${left ? thingsLeft(left) + ' before the doors' : 'No time left'}</span>${time}</div>` + roomFaces(v, marks, sleeping, id => !v.roster[id].out) +
       (sleeping ? '' : spots([['booker', 'Booker', !left], ['mic', 'Microphone', !left || pressed('mic')],
         ...(v.canBuyRef ? [['ref', 'Referee', !left || money < MT.refCost || pressed('ref')]] : []), ['board', 'Board']]) +
         (v.tin ? button('tin', 'Mrs Lamb', tinDesc) : '') + strap) +
-      backButton('Multiplayer', 'leave') + goButton('That’s me', 'seal', sleeping ? '' : `${left} left`, left > 0 && !sleeping), {
+      backButton('Multiplayer', 'leave') + goButton('That’s me', 'seal', sleeping ? '' : left ? `${thingsLeft(left)} left` : '', left > 0 && !sleeping), {
       who: id => person(id), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
       board: () => move('room-board'), tin: () => move('tin'), strap: () => write({ ...d, strap: true }),
       seal: () => seal(d), leave
@@ -126,7 +127,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     choices.splice(2, 0, button('group', 'Stir It Up', d.stir ? 'You’ve told your story for tonight.' : 'Free, once a night. Pass on a truth or a rumour.', 'stir', !!d.stir));
     return page('person', '', backButton('Everybody') +
       portrait(v, id, personStatus(v, id) || (human ? 'One of your mates' : 'Computer wrestler')) +
-      p(answerLine || (human ? MATE_GREETING : NPC_GREETING), 'say') + (sent ? `<div class="rem">${p(askText(sent.ask, sent.val))}</div>` : '') +
+      p(answerLine, 'say') + (!answerLine ? p(human ? MATE_GREETING : 'There’s time for a word.', 'dim small') : '') + (sent ? `<div class="rem">${p(askText(sent.ask, sent.val))}</div>` : '') +
       `<div class="four">${choices.join('')}</div>`, { back, group: group => {
         if (group === 'stir') return move('stir-about', { who: id });
         const options = menu(id, group).filter(row => !row[3]);
@@ -158,7 +159,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const detailValues = ask === 'favour' ? option.vals.filter(value => kindOf(value) === favourKind) : option.vals;
     const valueLabel = value => {
       const { k, val: detail } = envKey({ ask, val: value });
-      return askText(k, detail);
+      return k === 'lend' ? `$${detail}` : k === 'vote' ? VOTE[detail] : askText(k, detail);
     };
     const valueOptions = detailValues?.map(value => [value, valueLabel(value)]);
     const pay = [...(ask === 'lie' ? [] : [['none', 'Nothing']]), ['favour', 'A favour'],
@@ -170,7 +171,9 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       favourKinds.map(key => [key, { ride: 'A ride', work: 'A plan', vote: 'A vote', shot: 'A shot' }[key] || ASK[key]]),
       favourKind, 'Call in the favour for tonight or the next shot.') : '';
     const detail = valueOptions && (valueOptions.length > 1 || !validValue) ? pickBar('detail', ASK[favourKind || ask], valueOptions, val,
-      validValue ? ((favourKind || ask) === 'work' ? WORK_NOTE[envKey({ ask, val }).val] : valueLabel(val)) : 'Choose what to ask for.') : '';
+      validValue ? ((favourKind || ask) === 'work' ? WORK_NOTE[envKey({ ask, val }).val] :
+        ask === 'lend' ? `You’ll owe them $${val} if they say yes.` : askSub(v, s.who, { ...option, ask: favourKind || ask })) :
+        'Choose what to ask for.') : '';
     const reward = free ? '' : pickBar('give', `What’s in it for ${pronouns.him}?`, pay, give,
       give === null ? 'Choose what to offer.' : GIVE_NOTE[give] || GIVE_NOTE.cash);
     return page('write', '', backButton() + portrait(v, s.who) + paper + kinds + detail + reward +
@@ -184,7 +187,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       give: key => move('write', { ...s, give: key }, d, true),
       send: () => action({ do: 'env', to: s.who, ask, val: val ?? null,
         give: Number(give) > 0 ? { k: 'cash', n: Number(give) } : { k: give } })
-    }, 'corridor', { quiet: !!s.quiet, keep: true });
+    }, room, { quiet: !!s.quiet, keep: true });
   }
   if (s.page === 'booker' || s.page === 'mic' || s.page === 'ref') {
     const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand']]
@@ -193,9 +196,9 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const doable = dials.filter(([k]) => !pressed(s.page, k) && (k !== 'finish' || v.myBout?.lose === v.seat));
     const subFor = k => s.page === 'booker' ? bookerNote(v, k) : s.page === 'mic' ? MIC_NOTE[k] : REF_NOTE;
     const note = s.response ? instantWords(v, d.things.length - 1, s.action, s.response) : '';
-    return page(s.page, { booker: 'The booker', mic: 'The microphone', ref: 'The referee' }[s.page], backButton('Everybody') + p(note, 'say') + doable.map(([k, label]) =>
+    return page(s.page, { booker: 'The booker', mic: 'The microphone', ref: 'The referee' }[s.page], backButton('Everybody') + p(note || ROOM_LINES[s.page], 'say') + doable.map(([k, label]) =>
       button('choose', label, subFor(k), k, d.things.length >= T.things || !!note)).join(''), { choose: k => action(s.page === 'ref' ? { do: 'ref' } : { do: s.page, k }, s.page === 'mic'), back },
-    s.page === 'mic' ? 'microphone' : 'office');
+    s.page === 'mic' ? 'microphone' : s.page === 'ref' ? room : 'office');
   }
   if (s.page === 'tin') {
     const info = tinInfo(v);

@@ -10,7 +10,7 @@
 .six .mates.three button{grid-template-columns:1fr;justify-items:center;text-align:center}
 .six .mates.three .mug{grid-row:auto}
 .six .hot .mug{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}
-.six .hot span{color:var(--lamp)}
+.six .hot>span{color:var(--lamp)}
 .six .crew.room-crew{grid-template-columns:repeat(var(--crew),minmax(0,1fr));gap:5px}
 .six .room-crew .mug{width:min(100%,51px);height:61px}
 .six .room-crew b{font-size:17px}.six .room-crew button{font-size:11.5px}
@@ -47,3 +47,5 @@
 .six .stands p{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font:23px/1 var(--g)}
 .six .stands b{font:30px/1 var(--g);color:var(--lamp)}
 .six .bars .stars{font-size:19px}
+.six .pick button:only-child[aria-pressed=true]{background:transparent;color:var(--lamp)}
+.six .tk:disabled{opacity:1;background:#544936;color:var(--dim)}

@@ -35,6 +35,10 @@ export function mug(v, id, cls = '', sealed = false, champion = false) {
   const envelope = sealed ? '<span class="env" aria-label="Envelope">✉</span>' : '';
   return `<i class="mug ${cls}" role="img" aria-label="${text(name(v, id))}" style="background-image:url(${text(faceURL(v, id))})">${champion ? belt(v, id) : ''}${envelope}</i>`;
 }
+export function mentionedFace(v, words) {
+  const id = [...v.humans, ...v.npcs].find(id => id !== v.seat && words.includes(name(v, id)));
+  return id ? mug(v, id, 'tiny') : '';
+}
 export function faceButton(v, id, action, sub, { hot = false, sealed = false, off = false, champion = false, label = name(v, id), value = id, pressed } = {}) {
   return `<button data-a="${action}" data-v="${text(value)}" class="${hot ? 'hot' : ''}"${off ? ' disabled' : ''}${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}>${mug(v, id, '', sealed, champion)}<b>${text(label)}</b>${sub ? `<span>${text(sub)}</span>` : ''}</button>`;
 }

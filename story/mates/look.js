@@ -18,5 +18,14 @@ export function outgoingLine(ask, val, amount) {
   return call ? `You owe me a favour. ${request}` : request;
 }
 
-export const NPC_GREETING = 'You’ve got a moment before the doors open.';
 export const MATE_GREETING = 'An envelope will reach them before the bell.';
+
+export const ROOM_LINES = {
+  booker: 'He looks at the clock, and then at you.',
+  mic: 'There’s a man with a tape recorder. You’ve got a minute.',
+  ref: 'Teddy has the shirt tonight.'
+};
+
+const RANK = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+export const placeInLine = place => place === 0 ? 'You have the belt' : RANK[place - 1] ? `You’re ${RANK[place - 1]} in line` : 'You’re out of the line';
+export const thingsLeft = count => ['No things', 'One thing', 'Two things', 'Three things'][count];
