@@ -1,11 +1,18 @@
 # Handover
 
+## Next: a closer race, and more of the solo game, `codex/closer`
+
+- **Finished**: the plan, in `spec/26-six-closer.md` and `spec/27-six-people.md`. The owner played a whole tour and chose what goes in, on 30 December.
+- **Half done**: nothing. **Not started**: all of the building.
+- **Next**: make `codex/closer` from the latest `claude/project-thread-zoc9u0`, write BASE here, push, and start at section 1 of `spec/26`.
+- **After this job**: the card game, the TV studio, the belt in your bag and a secret aim for the six shows. Then playing with real mates online, when the owner says so.
+
 ## Six shows look, `codex/look`
 
 BASE `442e4fc64d6327c0f69d3a38f21879f6793d853b`. Codex built it on `codex/look` as far as `6ca1b36`. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
 - **Finished**: all of `spec/25-six-look.md`. One room on both visits, letters on paper, the plan and the night on one page each, answers in any order, the paper, the Board, setting up and the last page.
-- **Half done**: nothing. **Not started**: playing with real mates online, and a second year (`spec/7-next.md`). **Next**: the owner plays the six shows and says if they’re fun. Nothing goes online until the owner says so.
+- **Half done**: nothing. **Next**: see the section above.
 - **What Claude changed at the end**: the envelope is drawn (a phone turns the character into a cartoon); letters are in the words of whoever wrote them, and name the opponent and the accused (`letterLines` in `story/mates/look.js`); the four talking buttons say what’s behind them (`canAsk`), with no stranger’s face on them; the way back is above the heading; the results aren’t on the Board a second time; one ticket in the lobby; “You can change your mind later” has gone from choosing a face, because in the six shows you can’t; court without a vote doesn’t say “0 to 0”. Tests in `tests/mates-look.test.js`.
 - **All checks passed** with BASE: 393 tests; `ui` and `small`; 276 pages; 922 saves; 200 years identical; balance identical; six-show balance identical; 796,382 lines with none repeated in a tour; 500 second visits in every order (104,424 sheets); 30 solo pages the same to the pixel at both sizes; 52 saves from BASE at two, three and four players, each finishing its tour; six whole tours in Chromium, reloading on every page; no change in `mates/`, `rules/`, `seats/` or `solo/`.
 - **The word checker** took “El Presidente: “You’re just in time”” for a capital in the middle of a sentence. A sentence can now start inside somebody’s quotation marks. It still fails on “as You claim” and “Ox: You did it”.
