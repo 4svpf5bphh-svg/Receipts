@@ -5,8 +5,8 @@
 BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.
 
 - **Finished**: all of `spec/24-six-words.md`. Codex built §§1 to 4 and the checks in §5. Claude ran what was left on `f451bb3`, 30 December: all fifteen checks pass with BASE (388 tests, 922 saves, 200 years identical, 796,382 lines with none repeated in a tour, 5.14% at most in a second tour), and two tours were read through. Passed, and in the game that people play.
-- **Half done**: nothing. **Not started**: playing with real mates online, and a second year (`spec/7-next.md`).
-- **Next**: nothing goes online until the owner says so. A third tour on one phone reads like the first, because there are two sets of lines: a third set is worth writing one day.
+- **Half done**: nothing. **Not started**: the new look for the six shows (`spec/25-six-look.md`), playing with real mates online, and a second year (`spec/7-next.md`).
+- **Next**: `spec/25-six-look.md`, on `codex/look`. The owner has seen its mock-up (`spec/look/`) and likes it. Nothing goes online until the owner says so. A third tour on one phone reads like the first, because there are two sets of lines: a third set is worth writing one day.
 
 ## Six shows with your mates — `codex/six`
 
