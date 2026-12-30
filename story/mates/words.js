@@ -39,6 +39,7 @@ export const REPLY = { yes: 'Yes', no: 'No', fake: 'Say yes, and don’t mean it
 export const LOT = { watch: 'The gold watch', coach: 'A coachload', photo: 'A photograph', lesson: 'A lesson', diary: 'A page out of the diary' };
 export const REF = { teddy: 'Teddy', norris: 'Norris', dot: 'Dot' };
 export const ASK = {
+  ringside: 'Look after me at ringside',
   stay: 'Stay down as booked', lie: 'Lie down', kick: 'Kick out against the booking', shot: 'A shot at the belt',
   lend: 'Lend me money', vote: 'Vote in court', repay: 'Pay back the loan', ride: 'Ride together', work: 'Agree how to work it', favour: 'Call in a favour'
 };
@@ -125,7 +126,9 @@ export function report(v) {
     : nextWho ? `${nextWho} ${vb(nextWho, 'is', 'are')} up in court next.`
     : 'No case was called for next time.';
   const nights = r.nights.map(p => `${p.name} ${p.nights}`).join(', ');
-  return [`SHOW ${r.show}, ${location}. ${match}`, tin, court, `Nights. ${nights}.`].join('\n');
+  const ringside = r.ringside?.length ? ' ' + r.ringside.map(({ by, on }) =>
+    on ? `${name(v, by)} looked after ${name(v, on)}.` : `${name(v, by)} stayed fair.`).join(' ') : '';
+  return [`SHOW ${r.show}, ${location}. ${match}${ringside}`, tin, court, `Nights. ${nights}.`].join('\n');
 }
 
 function pastClaim(v, fact, listener, pub) {
@@ -156,6 +159,7 @@ function lieAction(ask, val, recipient) {
     lie: 'to lie down',
     kick: 'to kick out',
     shot: `to give ${recipient} a shot at the belt`,
+    ringside: 'to look after you at ringside',
     lend: `to lend $${sub}`,
     vote: `to vote ${sub === 'guilty' ? 'guilty' : 'not guilty'}`,
     repay: 'to pay back the loan',

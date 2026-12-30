@@ -7,9 +7,10 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 - **Finished** — Pushed the branch at BASE. Played three shows of both modes at 390×844. Added versioned setups, tour length and alternating shelves for new tours. All 300 old tours matched BASE after each sealed turn, including every seat’s view. All 156 BASE page saves opened and finished. All 394 tests and `node tools/ui.js 1` passed.
 - **Finished** — One-time stat changes, the pay breakdown, the three referees and the changed mind about a lift. All 396 tests and `node tools/ui.js 1` passed. The stat ledger added up on every visit in a 200-tour sample. The referee, the ring and the pay page passed the reload check at 390×844.
 - **Finished** — Three-way cards and finishes on shows four and six. The next title match is the only one closed to a challenger who refused to lose. All 398 tests, the phone run and the 300 legacy tour comparisons passed.
+- **Finished** — Show three’s lumberjacks, private choices, promises and public account. All 400 tests and `node tools/ui.js 1` passed.
 - **Half done** — Race balance. These figures are from 2,000 tours per table size with the same climber strategy.
-- **Not started** — Lumberjacks, bull ropes, moves, people, road and the final checks.
-- **Next** — Add show three’s lumberjacks, then rerun the race with all the new choices in use.
+- **Not started** — Bull ropes, moves, people, road and the final checks.
+- **Next** — Add Kettle Point’s bull ropes, then rerun the race with all the new choices in use.
 
 | Measure | Asked for | Three-way build |
 |---|---:|---:|

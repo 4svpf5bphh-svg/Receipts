@@ -1,4 +1,5 @@
 import { T, boutOf, isHuman } from './table.js';
+import { ringsideFor } from './ringside.js';
 import { checkSheetPayload } from './post.js';
 import { lockedFromReplies, replyOptions, validFinishOptions, validateVisit1 } from './choices.js';
 
@@ -40,6 +41,9 @@ export function validateVisit2(S, seat, sheet) {
     if (!validFinishOptions(S, seat, locked, replies).includes(pl.finish)) throw new Error('Invalid finish');
     if (!['hit', 'fight', 'take'].includes(pl.cross)) throw new Error('Bad cross response');
   }
+  const ringside = ringsideFor(S, seat);
+  if (ringside ? ![...ringside, 'fair'].includes(sheet.ringside) : sheet.ringside !== undefined) throw new Error('Bad ringside choice');
+  if (locked.ringside && sheet.ringside !== locked.ringside) throw new Error('Ringside choice must match accepted promise');
   if (!['motel', 'car', 'bar'].includes(sheet.bed || 'car')) throw new Error('Bad bed choice');
   if (sheet.ride && (!isHuman(S, sheet.ride) && !S.npcs.includes(sheet.ride))) throw new Error('Bad ride');
   if (sheet.ride === seat) throw new Error('Cannot ride with self');

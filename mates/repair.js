@@ -53,7 +53,7 @@ export function repairCard(S, rng) {
       }
       for (const id of [a, b]) if (free.includes(id)) free.splice(free.indexOf(id), 1);
       const decided = chooseWinner(S, a, b, S.champ, S.line, rng);
-      replacements.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: title.pos, changed: true });
+      replacements.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: title.pos, changed: true, ...(title.kind ? { kind: title.kind } : {}) });
       S.card.why = { challenger: b, challengerWhy: S.champ ? 'replacement' : 'vacant', winner: decided.win, winnerWhy: decided.why };
     }
   }

@@ -42,7 +42,7 @@ export function npcPlan(S, id, bout, rng, agreedWork, npcPromise = null) {
     finish = lieChoice(bout, opp);
   } else if (npcPromise === 'stay' && bookedLoss(bout, id) && chance(rng, t.loyal)) {
     finish = 'booked';
-  } else if (!bout.c && bookedLoss(bout, id) && !S.card.cage && S.champ === id && !S.people[id].usedChair && chance(rng, t.shoot * 0.5)) {
+  } else if (!bout.c && !bout.kind && bookedLoss(bout, id) && !S.card.cage && S.champ === id && !S.people[id].usedChair && chance(rng, t.shoot * 0.5)) {
     finish = 'chair';
   } else if (bookedLoss(bout, id) && chance(rng, t.shoot + (hasGrudge ? 0.08 : 0))) {
     finish = 'kick';
@@ -79,8 +79,8 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   // Determine who got crossed
   const aKicked = lose === a && pa.finish === 'kick';
   const bKicked = lose === b && pb.finish === 'kick';
-  const aChair = lose === a && pa.finish === 'chair' && S.champ === a && !S.card.cage && !pA.usedChair;
-  const bChair = lose === b && pb.finish === 'chair' && S.champ === b && !S.card.cage && !pB.usedChair;
+  const aChair = lose === a && pa.finish === 'chair' && S.champ === a && !bout.kind && !S.card.cage && !pA.usedChair;
+  const bChair = lose === b && pb.finish === 'chair' && S.champ === b && !bout.kind && !S.card.cage && !pB.usedChair;
   const aLied = win === a && pa.finish === 'lie' && canLieDownRule(S, a, b, bout).ok;
   const bLied = win === b && pb.finish === 'lie' && canLieDownRule(S, b, a, bout).ok;
 
@@ -111,7 +111,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   adjust(S, b, 'burn', T.tired, 'match');
 
   // Work plan broken consequences
-  const events = [];
+  const events = [...(agreed.ringside?.events || [])];
   for (const [broken, by, on] of [[aBrokeWork, a, b], [bBrokeWork, b, a]]) {
     if (!broken) continue;
     grudge(S, on, by, 'plan');
@@ -213,7 +213,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     const refusals = S.people[shooter].refusals || 0;
     const sPow = seatPower(S, shooter, powerBonus[shooter]) - refusals * T.ready;
     const wPow = seatPower(S, bookedWin, powerBonus[bookedWin]) + MT.bookedReady;
-    const pWin = odds(sPow, wPow);
+    const pWin = clamp(odds(sPow, wPow) + (agreed.ringside?.bias || 0), 0.05, 0.95);
     nearFall = chance(rng, title ? COUNT.belt : COUNT.near);
     const wonFight = chance(rng, pWin);
     winner = wonFight ? shooter : bookedWin;
@@ -285,7 +285,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
 
   const moves = townMoves(show.style, rng);
   return {
-    show: S.show, a, b, win, lose, winner, loser, title, pos, stars,
+    ...(bout.kind ? { kind: bout.kind } : {}), show: S.show, a, b, win, lose, winner, loser, title, pos, stars,
     how, shooter, gave, chairSeen, beltChanged, nearFall,
     agreedWork, bothKeptWork, aBrokeWork, bBrokeWork,
     events, injuries, moves, bigWork,

@@ -5,6 +5,7 @@ import { debt, favour, receipt } from '../rules/state.js';
 import { tourLength, CLOSER_RULES, bookedLoss, boutOf, opponents, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
 import { backstageFact, claimOf, fakeStories } from './facts.js';
 import { lieChoice } from './three-match.js';
+import { ringsideFor } from './ringside.js';
 import { refCost } from './referee.js';
 import { checkSheetPayload } from './post.js';
 
@@ -63,6 +64,7 @@ export function envelopeAsksFor(S, seat, mate) {
     if (rule.ok) asks.push({ g: 'business', ask: 'lie' });
     else if (rule.why === 'leader') asks.push({ g: 'business', ask: 'lie', blocked: 'leader' });
   }
+  if (bMe?.kind === 'jacks' && ringsideFor(S, mate)?.includes(seat)) asks.push({ g: 'business', ask: 'ringside' });
   if (!vsMate && bMate && bookedLoss(bMate, mate)) asks.push({ g: 'business', ask: 'kick' });
   if (S.champ === mate && !vsMate && S.show < tourLength(S)) asks.push({ g: 'business', ask: 'shot' });
   asks.push({ g: 'money', ask: 'lend', vals: [10, 20, 30] });
@@ -91,7 +93,7 @@ export function validFinishOptions(S, seat, locked = {}, replies = {}) {
   if (locked.finish) return [locked.finish];
   if (bookedLoss(b, seat)) {
     const opts = ['booked', 'kick'];
-    if (!b.c && S.champ === seat && !S.card.cage && !p.usedChair) opts.push('chair');
+    if (!b.c && !b.kind && S.champ === seat && !S.card.cage && !p.usedChair) opts.push('chair');
     return opts;
   }
   const opts = ['booked'];
@@ -107,6 +109,7 @@ export function envelopeConflicts(envA, envB) {
   if (a.k === 'work' && b.k === 'work' && a.val !== b.val) return true;
   if ((a.k === 'stay' && b.k === 'kick') || (a.k === 'kick' && b.k === 'stay')) return true;
   if ((a.k === 'stay' && b.k === 'lie') || (a.k === 'lie' && b.k === 'stay')) return true;
+  if (a.k === 'ringside' && b.k === 'ringside' && envA.from !== envB.from) return true;
   if (a.k === 'lie' && b.k === 'lie' && envA.from !== envB.from) return true;
   if (a.k === 'shot' && b.k === 'shot' && envA.from !== envB.from) return true;
   if (a.k === 'vote' && b.k === 'vote' && a.val !== b.val) return true;
@@ -157,6 +160,7 @@ export function lockedFromReplies(S, seat, replies) {
     if (k === 'lie') locked.finish = lieChoice(boutOf(S, seat), e.from);
     if (k === 'vote') locked.vote = val;
     if (k === 'ride') locked.ride = e.from;
+    if (k === 'ringside') locked.ringside = e.from;
     if (k === 'shot') locked.shot = e.from;
   }
   return locked;
@@ -217,7 +221,8 @@ export function validateVisit1(S, seat, sheet) {
       usedNpc.add(nk);
       const b = boutOf(S, seat);
       if (a.k === 'stay' && (!b || !opponents(b, seat).includes(a.who) || !bookedLoss(b, a.who))) throw new Error('Cannot ask npc to stay');
-      if (a.k === 'lie' && !canLieDownRule(S, a.who, seat, b).ok) throw new Error('Cannot ask npc to lie');
+      if (a.k === 'ringside' && b.k === 'ringside' && envA.from !== envB.from) return true;
+  if (a.k === 'lie' && !canLieDownRule(S, a.who, seat, b).ok) throw new Error('Cannot ask npc to lie');
       if (a.k === 'work' && (!opponents(b, seat).includes(a.who) || !['easy', 'crowd', 'allout'].includes(a.val))) throw new Error('Cannot ask npc for this plan');
       if (a.k === 'shot' && (S.champ !== a.who || S.show >= tourLength(S))) throw new Error('Cannot ask npc for shot');
       if (a.k === 'repay') {

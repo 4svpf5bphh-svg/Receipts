@@ -201,6 +201,10 @@ export function bookCard(S, rng) {
     }
     pairOutsideTitle(S, bouts, rng);
   }
+  if (S.rules >= CLOSER_RULES && S.show === MT.jacks.show) {
+    const main = bouts.find(b => b.title);
+    if (main) main.kind = 'jacks';
+  }
   return {
     show: S.show,
     town: show.town,

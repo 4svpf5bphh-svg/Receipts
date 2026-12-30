@@ -41,7 +41,7 @@ function newsItems(v) {
 function promiseText(v, e) {
   const { k, val } = envKey(e);
   const words = { stay: 'stay down', kick: 'kick out', lie: 'lie down', work: WORK[val]?.toLowerCase(),
-    vote: `vote ${VOTE[val]?.toLowerCase()}`, ride: 'share a car' };
+    vote: `vote ${VOTE[val]?.toLowerCase()}`, ringside: 'look after them at ringside', ride: 'share a car' };
   return words[k] ? `You told ${name(v, e.from)} you’d ${words[k]}.` : '';
 }
 
@@ -54,6 +54,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
   const room = lockerPlace(v);
   const back = () => move('second');
   const { lock, finish, plan, ride, vote } = projectedPlan(v, d);
+  const ringside = lock.ringside?.value || d.ringside;
   const planned = STEPS.every(key => d.plan[key] && d.plan[key] === plan[key]);
   const nightDone = d.bed && d.ride !== undefined && d.ride === ride;
   const ePage = e => move('reply', { i: incoming.indexOf(e) });
@@ -61,6 +62,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     ...incoming.filter(e => !d.replies[e.id]).map(e => [`Open ${name(v, e.from)}’s envelope`, () => ePage(e), e.from]),
     ...(eligible && (!vote || vote !== d.vote) ? [['Go down to court', () => move('court')]] : []),
     ...(opponent && !planned ? [['Plan your match', () => move('plan')]] : []),
+    ...(v.ringside && !ringside ? [['Go to ringside', () => move('ringside')]] : []),
     ...(!nightDone ? [['Sort out tonight', () => move('night')]] : [])
   ];
   const sealSheet = () => seal(visitSheet(v, d));
@@ -87,6 +89,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
       roomFaces(v, status) +
       spots([...(eligible ? [['court', 'Court', false, vote && vote === d.vote ? 'done' : 'hot']] : []),
         ...(opponent ? [['plan', 'Your match', false, planned ? 'done' : 'hot']] : []),
+        ...(v.ringside ? [['ringside', 'Ringside', false, ringside ? 'done' : 'hot']] : []),
         ['night', 'Tonight', false, nightDone ? 'done' : 'hot'], ['board', 'Board']]) +
       goButton(todo[0]?.[0] || 'Ring the bell', 'next',
         todo.length > 1 ? `Then ${todo.length - 1} more` : '', !!todo.length, false, todo[0]?.[2] && mug(v, todo[0][2], 'tiny')), {
@@ -95,7 +98,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
         if (env) return ePage(env);
         move('second-person', { who: id });
       },
-      court: () => move('court'), plan: () => move('plan'), night: () => move('night'), board: () => move('room-board'),
+      court: () => move('court'), plan: () => move('plan'), night: () => move('night'), ringside: () => move('ringside'), board: () => move('room-board'),
       next: todo[0]?.[1] || sealSheet, leave
     }, room, { keep: true });
   }
@@ -119,6 +122,16 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
         { pressed: d.replies[e.id] === r, pic: !options.includes(r) && conflict ? mug(v, conflict.from, 'tiny') : '' })).join(''), {
       reply: r => write(reviseReply(v, d, e, r), 'second'), back
     }, room);
+  }
+  if (s.page === 'ringside' && v.ringside) {
+    const fixed = lock.ringside?.value;
+    return page(s.page, 'Ringside', backButton('Everybody') + p('When they come out, who do you put back gently?', 'say') +
+      v.ringside.map(id => control('ringside-pick', `Look after ${name(v, id)}`, 'Three Body back. The other one loses five.', id,
+        !!fixed && fixed !== id, { pic: mug(v, id, 'tiny'), pressed: ringside === id })).join('') +
+      control('ringside-pick', 'Put them both back fair', '', 'fair', !!fixed, { pressed: ringside === 'fair' }) +
+      (fixed ? p(`You told ${name(v, fixed)} you’d look after them.`, 'small') : ''), {
+        'ringside-pick': value => write({ ...d, ringside: value }, 'second'), back
+      }, 'jacks');
   }
   if (s.page === 'court') {
     if (!eligible) return back();

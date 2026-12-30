@@ -7,6 +7,7 @@ import { plan } from '../../story/debts.js';
 import { BURNOUT_NAME, STATS } from '../../story/start.js';
 import { replayPages, statsView } from '../../story/mates/replay.js';
 import { placeInLine } from '../../story/mates/look.js';
+import { jacksRule } from '../../story/mates/ringside.js';
 import { billed } from '../../story/mates/three.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
@@ -168,7 +169,7 @@ function run(quiet = false) {
     const stamp = my ? (my.win === v.seat ? 'You’re booked to win' : 'You’re booked to lose') : 'You’re off the card';
     const poster = `<div class="poster"><p class="bill">National Wrestling League presents</p>${bout?.c ? `<div class="three-bout">${pair.map(id => `<div>${mug(v, id)}<b>${text(who(v, id, true))}</b></div>`).join('')}</div>` : pair.length ?
       `<div class="bout">${mug(v, pair[0])}<div><b>${text(who(v, pair[0], true))}</b><span>against</span><b>${text(who(v, pair[1], true))}</b></div>${mug(v, pair[1])}</div>` : ''}
-      <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${title?.c && title !== bout ? `<div class="three-bout">${boutSeats(title).map(id => mug(v, id)).join('')}</div>` : ''}${p(titleLine, 'under')}</div>`;
+      <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${title?.c && title !== bout ? `<div class="three-bout">${boutSeats(title).map(id => mug(v, id)).join('')}</div>` : ''}${p(titleLine, 'under')}${title?.kind === 'jacks' ? p(jacksRule, 'under') : ''}</div>`;
     const notes = [placeInLine(v.me.place) + '.',
       v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, bookingReasons(v).join(' ')];
     page('card', '', backButton('Multiplayer', 'leave') + head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +

@@ -2,6 +2,7 @@
 import { boutOf, canLieDownRule, doctorThreshold, MT, rival, bookedLoss, boutSeats, opponents, CLOSER_RULES, tourLength } from './table.js';
 import { publicEvents, publicFinish } from './public.js';
 import { pairKey } from './three-match.js';
+import { ringsideFor } from './ringside.js';
 import { kickOdds } from './match.js';
 import { envelopeAsksFor, replyOptions, validFinishOptions } from './choices.js';
 
@@ -74,7 +75,7 @@ export function view(S, seat) {
     date: S.card.date,
     ref: S.card.ref,
     cage: S.card.cage,
-    bouts: S.card.bouts.map(b => ({ a: b.a, b: b.b, ...(b.c ? { c: b.c } : {}), win: b.win, lose: b.lose, title: b.title, pos: b.pos, changed: !!b.changed })),
+    bouts: S.card.bouts.map(b => ({ a: b.a, b: b.b, ...(b.c ? { c: b.c } : {}), ...(b.kind ? { kind: b.kind } : {}), win: b.win, lose: b.lose, title: b.title, pos: b.pos, changed: !!b.changed })),
     why: { ...S.card.why },
     withdrawals: [...(S.card.withdrawals || [])]
   } : null;
@@ -89,7 +90,7 @@ export function view(S, seat) {
       const mine = boutSeats(r).includes(seat);
       const finish = mine ? r : publicFinish(r);
       return {
-        a: r.a, b: r.b, ...(r.c ? { c: r.c } : {}), win: r.win, lose: r.lose, winner: r.winner, loser: r.loser,
+        a: r.a, b: r.b, ...(r.c ? { c: r.c } : {}), ...(r.kind ? { kind: r.kind } : {}), win: r.win, lose: r.lose, winner: r.winner, loser: r.loser,
         title: r.title, pos: r.pos, stars: r.stars, how: finish.how, shooter: finish.shooter,
         gave: finish.gave, chairSeen: finish.chairSeen, beltChanged: r.beltChanged, nearFall: r.nearFall,
         agreedWork: mine ? r.agreedWork : null,
@@ -147,7 +148,7 @@ export function view(S, seat) {
     roster,
     me: roster[seat],
     card,
-    myBout: myBout ? { a: myBout.a, b: myBout.b, ...(myBout.c ? { c: myBout.c } : {}), win: myBout.win, lose: myBout.lose, title: myBout.title, pos: myBout.pos, changed: !!myBout.changed } : null,
+    myBout: myBout ? { a: myBout.a, b: myBout.b, ...(myBout.c ? { c: myBout.c } : {}), ...(myBout.kind ? { kind: myBout.kind } : {}), win: myBout.win, lose: myBout.lose, title: myBout.title, pos: myBout.pos, changed: !!myBout.changed } : null,
     // Public place in line (no internal numeric score that could leak Office).
     line: S.line.map((q, i) => ({ id: q.id, place: i + 1 })),
     court: S.court ? { who: S.court.who, by: S.court.by, k: S.court.k, show: S.court.show } : null,
@@ -166,6 +167,7 @@ export function view(S, seat) {
     canBuyRef: S.visit === 1 && S.card.ref === MT.bribeRef && !!myBout,
     envelopeChoices,
     finishOpts,
+    ...(S.visit === 2 && ringsideFor(S, seat) ? { ringside: ringsideFor(S, seat) } : {}),
     lieBlocked,
     ...(myBout?.c ? { lieTargets: opponents(myBout, seat).filter(id => canLieDownRule(S, seat, id, myBout).ok) } : {}),
     myNpcDoors,

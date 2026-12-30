@@ -13,6 +13,7 @@ export function publicEvents(events) {
     if (e.k === 'stiff' || e.k === 'stiffSettle') return [{ k: 'stiff', by: e.by, on: e.on }];
     if (e.k === 'dirty' || e.k === 'chair') return e.seen ? [{ ...e }] : [];
     if (e.k === 'lied') return e.spotted ? [{ ...e }] : [];
+    if (e.k === 'ringside') return [{ k: 'ringside', by: e.by, on: e.on }];
     if (e.k === 'hitBack' || e.k === 'kick') return [{ ...e }];
     return [];
   });

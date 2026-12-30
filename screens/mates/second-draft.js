@@ -11,6 +11,7 @@ export function planLocks(v, replies) {
     const { k, val } = envKey(env);
     if (k === 'stay' || k === 'kick' || k === 'lie') promises.finish = { env, value: k === 'stay' ? 'booked' : k === 'lie' ? lieChoice(v.myBout, env.from) : k };
     if (k === 'work' || k === 'vote') promises[k] = { env, value: val };
+    if (k === 'ringside') promises.ringside = { env, value: env.from };
     if (k === 'ride') promises.ride = { env, value: env.from };
   }
   return promises;
@@ -23,6 +24,7 @@ export function reviseReply(v, d, e, reply) {
   if (lock.work && next.plan.work !== lock.work.value) delete next.plan.work;
   if (next.plan.finish && !finishOptions(v, replies).includes(next.plan.finish)) delete next.plan.finish;
   if (lock.vote && next.vote !== lock.vote.value) delete next.vote;
+  if (lock.ringside && next.ringside !== lock.ringside.value) delete next.ringside;
   if (lock.ride && next.ride !== lock.ride.value) delete next.ride;
   return next;
 }
@@ -41,7 +43,7 @@ export function projectedPlan(v, draft) {
 }
 
 export function visitSheet(v, draft) {
-  const { plan, ride, vote } = projectedPlan(v, draft);
+  const { lock, plan, ride, vote } = projectedPlan(v, draft);
   const replies = Object.fromEntries(v.incoming.map(e => [e.id, draft.replies[e.id]]));
-  return { visit: 2, replies, vote, plan, bed: draft.bed, ride: ride ?? null, bill: draft.bill || 'cannot' };
+  return { visit: 2, replies, vote, plan, bed: draft.bed, ride: ride ?? null, bill: draft.bill || 'cannot', ...(v.ringside ? { ringside: lock.ringside?.value ?? draft.ringside ?? 'fair' } : {}) };
 }

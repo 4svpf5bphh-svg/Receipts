@@ -28,6 +28,7 @@ export function finishNote(v, k) {
   if (k === 'booked') return b?.win === v.seat ? 'Take the win as booked.' : 'Stay down as booked.';
   if (k === 'kick') {
     const off = Math.abs(b?.title ? MT.kickOfficeTitle : MT.kickOfficeOther);
+    if (v.myBout?.kind === 'jacks') return `${Math.round(v.kickOdds * 100)}% if everybody’s fair. Costs ${off} Office, ${Math.abs(MT.kickWord)} Word and a case in court.`;
     return `About ${Math.round(v.kickOdds * 100)}%, if they fight fair. Costs ${off} Office, ${Math.abs(MT.kickWord)} Word, a receipt and court.`;
   }
   if (k === 'chair') {
@@ -173,6 +174,7 @@ export function askSub(v, mate, o) {
     lie: `${name(v, mate)} is booked to beat you tonight. Needs money or a favour.`,
     kick: `Against ${opp} tonight. They’re booked to lose.`,
     shot: 'Next show, if they still have the belt.',
+    ringside: 'Ask them to look after you when you come out of the ring.',
     lend: 'You’ll owe them the money back.',
     vote: `${who(v, v.court?.who, true)} ${vb(who(v, v.court?.who), 'is', 'are')} up in court tonight.`,
     repay: `Settle the $${o.n} you owe ${name(v, mate)}.`,
@@ -266,6 +268,7 @@ export function replyLine(v, r) {
     vote: `voting ${val === 'guilty' ? 'guilty' : 'not guilty'} in court`,
     repay: 'taking back the money you owed',
     ride: 'riding together',
+    ringside: 'looking after you at ringside',
     work: `working the match (${WORK[val]?.toLowerCase() || val})`
   }[k] || k;
   const fav = r.ask === 'favour' ? 'your favour: ' : '';

@@ -60,6 +60,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
       asks.find(o => o.ask === 'stay'),
       asks.find(o => o.ask === 'shot'),
       asks.find(o => o.ask === 'kick'),
+      asks.find(o => o.ask === 'ringside'),
       asks.find(o => o.ask === 'work'),
       asks.find(o => o.ask === 'vote'),
       asks.find(o => o.ask === 'ride')
@@ -159,7 +160,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   if (style === 'idle') {
     const replies = Object.fromEntries(v.incoming.map(e => [e.id, e.options.includes('no') ? 'no' : e.options[0]]));
     const vote = v.court ? (v.court.who === v.seat ? 'deny' : v.court.by === v.seat ? null : 'not') : null;
-    return { visit: 2, replies, vote, plan: { work: 'easy', rough: 'clean', finish: 'booked', cross: 'take' }, bed: me.cash >= T.cost.motel ? 'motel' : 'car', ride: null, bill: 'cannot' };
+    return { visit: 2, replies, vote, plan: { work: 'easy', rough: 'clean', finish: 'booked', cross: 'take' }, bed: me.cash >= T.cost.motel ? 'motel' : 'car', ride: null, bill: 'cannot', ...(v.ringside ? { ringside: 'fair' } : {}) };
   }
 
   // Reply to incoming envelopes
@@ -175,7 +176,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     } else if (style === 'kingmaker') {
       pickR = optsList.includes('no') ? 'no' : optsList[0];
     } else if (style === 'honest' || sort === 'straight') {
-      const want = e.ask === 'work' || e.ask === 'ride' || paid >= 20 || e.ask === 'favour';
+      const want = e.ask === 'work' || e.ask === 'ringside' || e.ask === 'ride' || paid >= 20 || e.ask === 'favour';
       if (want && optsList.includes('yes') && (sort !== 'straight' || chance(rng, 0.9))) pickR = 'yes';
       else if (optsList.includes('no')) pickR = 'no';
       else pickR = optsList[0];
@@ -191,7 +192,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
       else pickR = optsList.includes('no') ? 'no' : optsList[0];
     } else {
       // climber / casual / plan bots
-      if ((e.ask === 'work' || e.ask === 'ride' || paid >= 20) && optsList.includes('yes') && e.ask !== 'lie') pickR = 'yes';
+      if ((e.ask === 'work' || e.ask === 'ringside' || e.ask === 'ride' || paid >= 20) && optsList.includes('yes') && e.ask !== 'lie') pickR = 'yes';
       else if (optsList.includes('fake') && paid >= 20 && chance(rng, 0.4)) pickR = 'fake';
       else pickR = optsList.includes('no') ? 'no' : optsList[0];
     }
@@ -204,7 +205,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   }
 
   // Extract locks from accepted
-  let lockWork = null, lockFinish = null, lockVote = null, lockRide = null;
+  let lockWork = null, lockFinish = null, lockVote = null, lockRide = null, lockRingside = null;
   for (const e of accepted) {
     const { k, val } = envKey(e);
     if (k === 'work') lockWork = val || 'crowd';
@@ -213,6 +214,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     if (k === 'lie') lockFinish = lieChoice(b, e.from);
     if (k === 'vote') lockVote = val;
     if (k === 'ride') lockRide = e.from;
+    if (k === 'ringside') lockRingside = e.from;
   }
 
   // Court vote
@@ -254,5 +256,6 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   const due = v.bills.find(b => b.due <= v.show);
   const bill = due && me.cash >= due.n * MT.botPartBill ? 'part'
     : due && me.cash < 15 && !me.terms.lent ? 'booker' : 'cannot';
-  return { visit: 2, replies, vote, plan: { work, rough, finish, cross }, bed, ride, bill };
+  const ringside = v.ringside && (lockRingside || (chance(rng, 0.5) ? 'fair' : pick(rng, v.ringside)));
+  return { visit: 2, replies, vote, plan: { work, rough, finish, cross }, bed, ride, bill, ...(ringside ? { ringside } : {}) };
 }

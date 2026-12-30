@@ -17,6 +17,7 @@ import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, boutSeats, doctorThreshold, 
 import { publicFinish } from './public.js';
 import { lieChoice, pairKey } from './three-match.js';
 import { refusedRecently } from './three-booker.js';
+import { resolveRingside } from './ringside.js';
 import { view } from './view.js';
 
 function drawDoors(S, hex) {
@@ -171,7 +172,7 @@ function resolveVisit1(S, sheets, roll, source) {
   repairCard(S, rng);
   S.envelopes = S.envelopes.filter(e => {
     const { k } = envKey(e);
-    const gone = S.people[e.to].out || (['work', 'stay', 'lie', 'kick', 'shot'].includes(k) &&
+    const gone = S.people[e.to].out || (['work', 'stay', 'lie', 'kick', 'shot', 'ringside'].includes(k) &&
       !envelopeAsksFor(S, e.from, e.to).some(a => a.ask === k && !a.blocked));
     if (gone && e.give.k === 'cash') adjust(S, e.from, 'cash', e.give.n, 'envelope');
     if (gone && k === 'repay') adjust(S, e.from, 'cash', debt(S, e.from, e.to), 'loan');
@@ -220,11 +221,12 @@ function resolveVisit2(S, sheets, roll) {
       if (deal && plans[id].finish.startsWith('lie/')) plans[id].finish = lieChoice(b, deal.from);
       plansUsed[id] = plans[id];
     }
+    if (b.kind === 'jacks') agreed.ringside = resolveRingside(S, b, eff);
     const res = runMatch(S, b, plans, rng, agreed);
     showResults.push(res); S.results.push(res);
   }
   auditStories(S);
-  auditFakes(S, fakeEnvs, plansUsed);
+  auditFakes(S, fakeEnvs, plansUsed, eff);
 
   const titleBout = S.card.bouts.find(b => b.title);
   if (S.show >= 2 && titleBout) {
@@ -256,6 +258,7 @@ function resolveVisit2(S, sheets, roll) {
     publicReport: {
       show: S.show, town: S.card.town,
       main: main ? { ...(main.c ? { wrestlers: boutSeats(main) } : {}), winner: main.winner, loser: main.loser, title: true, how: finish.how, gave: finish.gave } : null,
+      ...(main?.kind === 'jacks' ? { ringside: main.events.filter(e => e.k === 'ringside').map(({ by, on }) => ({ by, on })) } : {}),
       tinPrice: tinRes?.sold ? tinRes.price : 0,
       nextCourtWho: nextCourt?.who || null,
       nights: S.humans.map(id => ({ id, name: S.people[id].name, nights: S.people[id].nights }))

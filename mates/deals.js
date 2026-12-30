@@ -156,13 +156,14 @@ export function auditStories(S) {
   S.stories = [];
 }
 
-export function auditFakes(S, fakeEnvs, plansUsed) {
+export function auditFakes(S, fakeEnvs, plansUsed, sheets) {
   for (const env of fakeEnvs) {
     const pl = plansUsed[env.to] || DEFAULT_PLAN;
     const { k, val } = envKey(env);
     const keptAnyway = k === 'stay' ? pl.finish === 'booked'
       : k === 'kick' ? pl.finish === 'kick'
       : k === 'lie' ? pl.finish === lieChoice(boutOf(S, env.to), env.from)
+      : k === 'ringside' ? sheets[env.to].ringside === env.from
       : k === 'work' ? pl.work === (val || 'crowd')
       : k === 'vote' ? S.audit.votes.some(v => v.show === S.show && v.voter === env.to && v.vote === val)
       : k === 'shot' ? S.shotPromise?.show === S.show && S.shotPromise?.by === env.to && S.shotPromise?.to === env.from

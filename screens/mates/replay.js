@@ -1,4 +1,5 @@
 import { tourLength, boutSeats } from '../../mates/table.js';
+import { jackLines } from '../../story/mates/ringside.js';
 import { threePage } from '../../story/mates/three.js';
 import { ownPage } from '../../story/mates/match.js';
 import { countStepInfo, coverBeats, replayPages } from '../../story/mates/replay.js';
@@ -53,7 +54,7 @@ export function playback({ v, screen, move, leave }) {
   const skipLink = backButton('Skip to the pay', 'skip');
   const controls = skipLink + goButton(kind === 'result' ? 'Back through the curtain' : 'On');
   const skip = () => move('replay', { step: pages.length - 1 });
-  const ringArt = last.show === tourLength(v) && (own?.title || kind.startsWith('title')) ? 'cage' : 'ring';
+  const ringArt = (kind.startsWith('title') ? main : own)?.kind === 'jacks' ? 'jacks' : last.show === tourLength(v) && (own?.title || kind.startsWith('title')) ? 'cage' : 'ring';
 
   if (screen.page === 'board') return boardPage(v, move, leave);
   if (kind === 'pay') return payPage(v, next);
@@ -92,7 +93,7 @@ export function playback({ v, screen, move, leave }) {
     : kind === 'result' ? (r.beltChanged ? 'belt-up' : 'lights')
     : ringArt;
   return page(kind, '', crowd(kind === 'result') + p(info.title, kind === 'result' ? 'wide' : 'lab') +
-    beats(...info.lines) + controls, { next, skip }, art);
+    beats(...info.lines, ...((kind === 'middle' || kind === 'title') && r.kind === 'jacks' ? jackLines(v, r) : [])) + controls, { next, skip }, art);
 }
 
 export function ending({ v, start, leave }) {
