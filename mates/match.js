@@ -2,7 +2,8 @@
 import { chance, clamp, pick } from '../rules/dice.js';
 import { PERK } from '../rules/debts.js';
 import { MOVES } from '../rules/moves.js';
-import { accuse, change, even, grudge, injure, odds, receipt, warm } from '../rules/state.js';
+import { accuse, even, grudge, odds, receipt, warm } from '../rules/state.js';
+import { adjust, hurt } from './changes.js';
 import { burnout, COUNT, DIRT, HALL, SHOWS, T } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
 import { canLieDownRule, COACH, hasPerk, isHuman, MT, seatPower } from './table.js';
@@ -101,10 +102,10 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   // Wear
   const baseWear = T.wear[pos] || 12;
   const wearMod = bothKeptWork ? MT.agree.wear : 1;
-  change(S, a, 'body', -Math.round(baseWear * MT.work[pa.work].wear * wearMod * (TEMPER[a]?.wears || 1)));
-  change(S, b, 'body', -Math.round(baseWear * MT.work[pb.work].wear * wearMod * (TEMPER[b]?.wears || 1)));
-  change(S, a, 'burn', T.tired);
-  change(S, b, 'burn', T.tired);
+  adjust(S, a, 'body', -Math.round(baseWear * MT.work[pa.work].wear * wearMod * (TEMPER[a]?.wears || 1)), 'match');
+  adjust(S, b, 'body', -Math.round(baseWear * MT.work[pb.work].wear * wearMod * (TEMPER[b]?.wears || 1)), 'match');
+  adjust(S, a, 'burn', T.tired, 'match');
+  adjust(S, b, 'burn', T.tired, 'match');
 
   // Work plan broken consequences
   const events = [];
@@ -119,7 +120,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   // Roughness effects
   for (const [atk, def, pAtk] of [[a, b, pa], [b, a, pb]]) {
     if (pAtk.rough === 'stiff') {
-      change(S, def, 'body', -MT.stiff.body);
+      adjust(S, def, 'body', -MT.stiff.body, 'stiff');
       if (receipt(S, atk, def)) {
         even(S, atk, def);
         events.push({ k: 'stiffSettle', by: atk, on: def });
@@ -128,9 +129,9 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
         events.push({ k: 'stiff', by: atk, on: def });
       }
     } else if (pAtk.rough === 'dirty') {
-      change(S, atk, 'over', S.people[atk].side === 'heel' ? MT.dirty.heelOver : MT.dirty.faceOver);
+      adjust(S, atk, 'over', S.people[atk].side === 'heel' ? MT.dirty.heelOver : MT.dirty.faceOver, 'dirty');
       const seen = chance(rng, DIRT.ref[ref] || 0.12);
-      if (seen) change(S, atk, 'office', MT.dirty.seenOffice);
+      if (seen) adjust(S, atk, 'office', MT.dirty.seenOffice, 'dirty');
       events.push({ k: 'dirty', by: atk, on: def, seen });
     }
   }
@@ -149,18 +150,18 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     if (!crossed) continue;
     if (pMe.cross === 'hit') {
       powerBonus[meId] += MT.cross.hit.power;
-      change(S, meId, 'body', MT.cross.hit.body);
-      change(S, oppId, 'body', MT.cross.hit.body);
-      change(S, meId, 'word', MT.cross.hit.word);
+      adjust(S, meId, 'body', MT.cross.hit.body, 'cross');
+      adjust(S, oppId, 'body', MT.cross.hit.body, 'cross');
+      adjust(S, meId, 'word', MT.cross.hit.word, 'cross');
       if (chance(rng, MT.cross.hit.hurtChance)) {
         const part = pick(rng, PARTS);
-        injure(S, oppId, part, 2);
+        hurt(S, oppId, part, 2);
         injuries.push({ who: oppId, part });
       }
       events.push({ k: 'hitBack', by: meId, on: oppId });
     } else if (pMe.cross === 'take') {
       powerBonus[meId] += MT.cross.take.power;
-      change(S, meId, 'word', MT.cross.take.word);
+      adjust(S, meId, 'word', MT.cross.take.word, 'cross');
       accuse(S, oppId, 'cross', meId, MT.cross.take.courtWeight);
       events.push({ k: 'tookIt', by: meId, on: oppId });
     }
@@ -175,10 +176,10 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     gave = true;
     if (chance(rng, MT.lieCaught)) {
       lieSpotted = true;
-      change(S, lier, 'office', MT.lieOffice);
-      change(S, lier, 'over', -4);
-      change(S, taker, 'office', MT.lieOffice);
-      change(S, taker, 'over', -4);
+      adjust(S, lier, 'office', MT.lieOffice, 'dive');
+      adjust(S, lier, 'over', -4, 'dive');
+      adjust(S, taker, 'office', MT.lieOffice, 'dive');
+      adjust(S, taker, 'over', -4, 'dive');
       if (title) { S.diveChamp = taker; S.diveLier = lier; }
     }
     events.push({ k: 'lied', by: lier, to: taker, spotted: lieSpotted });
@@ -190,14 +191,14 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
       // Champion is DQ'd and keeps the belt (solo rule: never on cage night; must defend next show).
       winner = opp;
       how = 'chairDQ';
-      if (S.people[user].side === 'face') change(S, user, 'over', MT.chairFaceOver);
-      change(S, user, 'office', MT.chairOffice);
+      if (S.people[user].side === 'face') adjust(S, user, 'over', MT.chairFaceOver, 'chair');
+      adjust(S, user, 'office', MT.chairOffice, 'chair');
       accuse(S, user, 'chair', opp, 70);
     } else {
       // Ref missed the chair: no DQ, booked opponent pins champion and takes the belt (solo rules/last.js).
       winner = opp;
       how = 'chairMiss';
-      change(S, user, 'office', MT.chairOffice);
+      adjust(S, user, 'office', MT.chairOffice, 'chair');
       grudge(S, opp, user, 'chair');
       accuse(S, user, 'chair', opp, 65);
     }
@@ -216,8 +217,8 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     how = 'shoot';
     S.people[shooter].refusals = refusals + 1;
     S.people[shooter].refusedAt = S.show;
-    change(S, shooter, 'office', title ? MT.kickOfficeTitle : MT.kickOfficeOther);
-    change(S, shooter, 'word', MT.kickWord);
+    adjust(S, shooter, 'office', title ? MT.kickOfficeTitle : MT.kickOfficeOther, 'refusal');
+    adjust(S, shooter, 'word', MT.kickWord, 'refusal');
     grudge(S, bookedWin, shooter, 'shoot');
     accuse(S, shooter, 'shoot', bookedWin, title ? 85 : 55);
     events.push({ k: 'kick', by: shooter, won: wonFight });
@@ -230,27 +231,27 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     const bRisk = burnout(S.people[id].burn).risk;
     if (chance(rng, MT.hurtBase * MT.work[pPlan.work].hurt * bRisk)) {
       const part = pick(rng, PARTS);
-      injure(S, id, part, 2);
+      hurt(S, id, part, 2);
       injuries.push({ who: id, part });
     }
   }
 
   // Standard Over/Office/Perk updates
   const loser = winner === a ? b : a;
-  if (!lieSpotted) change(S, winner, 'over', MT.winOver);
-  change(S, loser, 'over', MT.loseOver);
+  if (!lieSpotted) adjust(S, winner, 'over', MT.winOver, 'win');
+  adjust(S, loser, 'over', MT.loseOver, 'loss');
   if (stars >= MT.starsHigh) {
-    change(S, a, 'over', MT.starsOver);
-    change(S, b, 'over', MT.starsOver);
-    change(S, a, 'office', MT.starsOffice);
-    change(S, b, 'office', MT.starsOffice);
+    adjust(S, a, 'over', MT.starsOver, 'stars');
+    adjust(S, b, 'over', MT.starsOver, 'stars');
+    adjust(S, a, 'office', MT.starsOffice, 'stars');
+    adjust(S, b, 'office', MT.starsOffice, 'stars');
   }
   for (const [id, pl] of [[a, pa], [b, pb]]) {
     const w = MT.work[pl.work];
-    if (w.over) change(S, id, 'over', w.over);
-    if (w.office) change(S, id, 'office', w.office);
-    if (hasPerk(S, id, 'parents')) change(S, id, 'over', PERK.parents.over);
-    if (hasPerk(S, id, 'business')) change(S, id, 'office', MT.businessOffice);
+    if (w.over) adjust(S, id, 'over', w.over, 'work');
+    if (w.office) adjust(S, id, 'office', w.office, 'work');
+    if (hasPerk(S, id, 'parents')) adjust(S, id, 'over', PERK.parents.over, 'parents');
+    if (hasPerk(S, id, 'business')) adjust(S, id, 'office', MT.businessOffice, 'business');
   }
 
   // Belt update

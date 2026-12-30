@@ -5,9 +5,10 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 ## A closer race, and more of the solo game, `codex/closer`
 
 - **Finished** — Pushed the branch at BASE. Played three shows of both modes at 390×844. Added versioned setups, tour length and alternating shelves for new tours. All 300 old tours matched BASE after each sealed turn, including every seat’s view. All 156 BASE page saves opened and finished. All 394 tests and `node tools/ui.js 1` passed.
+- **Finished** — One-time stat changes, the pay breakdown, the three referees and the changed mind about a lift. All 396 tests and `node tools/ui.js 1` passed. The stat ledger added up on every visit in a 200-tour sample. The referee, the ring and the pay page passed the reload check at 390×844.
 - **Half done** — Nothing.
-- **Not started** — The three faults, three-ways, lumberjacks, bull ropes, moves, people, road and final checks.
-- **Next** — Fix the faults in section 2 of `spec/26-six-closer.md`.
+- **Not started** — Three-ways, lumberjacks, bull ropes, moves, people, road and final checks.
+- **Next** — Build the three-ways and booker in section 3 of `spec/26-six-closer.md`.
 - **After this job**: the card game, the TV studio, the belt in your bag and a secret aim for the six shows. Then playing with real mates online, when the owner says so.
 
 ## Six shows look, `codex/look`

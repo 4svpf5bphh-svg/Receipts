@@ -87,6 +87,11 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
     update(screen, draft = save.draft) {
       keep({ ...save, screen: structuredClone(screen), draft: structuredClone(draft) });
     },
+    showBumps(key, amounts) {
+      if (save.shownStats?.[key]) return {};
+      keep({ ...save, shownStats: { ...save.shownStats, [key]: true } });
+      return amounts;
+    },
     answer(action) {
       return npcInstantAnswer(save.tour, SEAT, action);
     },

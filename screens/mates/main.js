@@ -1,9 +1,11 @@
 import { freshRoll, localTour } from '../../mates/save.js';
 import { tourLength, CLOSER_RULES, SHOW_COUNT, winterBills } from '../../mates/table.js';
+import { refDraft } from '../../mates/referee.js';
+import { signed, sumChanges } from '../../story/mates/changes.js';
 import { burnout } from '../../rules/table.js';
 import { plan } from '../../story/debts.js';
 import { BURNOUT_NAME, STATS } from '../../story/start.js';
-import { statsView } from '../../story/mates/replay.js';
+import { replayPages, statsView } from '../../story/mates/replay.js';
 import { placeInLine } from '../../story/mates/look.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
@@ -35,10 +37,10 @@ function clear() {
   snd.hush(false);
   snd.hold(false);
 }
-function topBar(v) {
+function topBar(v, delta = {}) {
   const me = v.me, tired = burnout(me.burn).key, level = BURNOUT_NAME[tired];
   const style = { body: me.body < 35 ? 'bad' : '', burn: tired, cash: me.cash < 12 ? 'bad' : '' };
-  $('#top').innerHTML = `<button class="stats" data-a="six-you" aria-label="About you"${level ? ` aria-description="Burnout ${text(level)}"` : ''}>${ORDER.map(k => `<i class="${style[k] || ''}"><span>${text(STATS[k][0])}</span><b>${k === 'cash' ? '$' : ''}${me[k]}</b></i>`).join('')}</button>`;
+  $('#top').innerHTML = `<button class="stats" data-a="six-you" aria-label="About you"${level ? ` aria-description="Burnout ${text(level)}"` : ''}>${ORDER.map(k => `<i class="${style[k] || ''}"><span>${text(STATS[k][0])}</span><b>${k === 'cash' ? '$' : ''}${me[k]}</b>${delta[k] ? `<u class="${(delta[k] > 0) === (k !== 'burn') ? '' : 'down'}">${signed(delta[k])}</u>` : ''}</i>`).join('')}</button>`;
 }
 always['six-you'] = () => {
   if (!game.active || !game.current) return;
@@ -126,9 +128,22 @@ function run(quiet = false) {
   const screen = screenFor(savedScreen);
   const stats = { ...statsView(v, screen) };
   if (v.visit === 1 && !['replay', 'board', 'ending'].includes(screen.page)) {
-    stats.me = { ...stats.me, cash: stats.me.cash - fees(v, draft) };
+    stats.me = { ...refDraft(v, draft), cash: stats.me.cash - fees(v, draft) };
   }
-  topBar(stats);
+  let bump;
+  if (v.rules >= CLOSER_RULES) {
+    if (screen.page === 'changed') {
+      const pending = v.changes.filter(({ reason, stat }) => reason !== 'ref' || stat === 'cash');
+      bump = game.showBumps(`changed-${v.show}`, sumChanges(pending));
+    } else if (screen.page === 'replay' && replayPages(v)[screen.step]?.kind === 'pay') {
+      bump = game.showBumps(`pay-${v.last.show}`, sumChanges(v.last.changes));
+    } else if (screen.page === 'ref' && draft.things.some(a => a.do === 'ref')) {
+      const me = refDraft(v, draft);
+      const effects = Object.fromEntries(ORDER.map(k => [k, me[k] - v.me[k]]));
+      bump = game.showBumps(`ref-${v.show}`, effects);
+    }
+  }
+  topBar(stats, bump);
   const move = (page, extra = {}, sheet = draft, softly = false) => { game.update({ ...extra, page }, sheet); run(softly); };
   const write = (sheet, page = screen.page, extra = {}) => move(page, extra, sheet);
   const seal = sheet => { game.seal(sheet); run(); };

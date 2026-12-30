@@ -1,3 +1,4 @@
+import { changeLines } from '../../story/mates/changes.js';
 import { tourLength } from '../../mates/table.js';
 import { threatSays } from '../../story/debts.js';
 import { replyLine } from '../../story/mates/info.js';
@@ -38,9 +39,10 @@ export function payPage(v, next) {
     <div class="tot">${money('Your pay', pay.total || 0)}</div></div>
     <div class="goal sum">${money('In your pocket', v.me.cash)}</div>`;
   return page('pay', '', head(`Six shows, show ${last.show}`, last.date) + paper + p(payProse(v), 'say') + sum +
+    account('What it did to you', changeLines(last.changes)) +
     account('What they said', last.myReplies.map(r => replyLine(v, r))) +
     account('Wrestlers’ court', court) + account('Mrs Lamb opens the tin', tender) +
-    account('Tonight', [last.myNight && `${BED[last.myNight.bed]} · $${last.myNight.cost} with petrol`, company && `Your car · ${company}`].filter(Boolean)) +
+    account('Tonight', [last.myNight && `${BED[last.myNight.bed]} · $${last.myNight.cost} with petrol`, company && `Your car · ${company}`, ...(last.myNight?.cameAnyway || []).map(id => `${name(v, id)} said no, and then got in.`)].filter(Boolean)) +
     account('Bills', [...bills, ...(lost ? threatSays({ burden: v.me.burden }, { what: lost.how }) : [])]) +
     account('What you learned', facts) + goButton('The Board'), { next }, 'office');
 }

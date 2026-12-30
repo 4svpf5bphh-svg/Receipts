@@ -1,4 +1,5 @@
-import { tourLength, MT, T, rival } from '../../mates/table.js';
+import { tourLength, CLOSER_RULES, MT, T, rival } from '../../mates/table.js';
+import { refereePage } from './referee.js';
 import { envKey } from '../../mates/choices.js';
 import { claimOf, fakeStories } from '../../mates/facts.js';
 import { FUNERAL, funeralSays } from '../../story/debts.js';
@@ -19,7 +20,7 @@ export function fees(v, d) {
   const owed = id => v.money.find(m => m.from === v.seat && m.to === id)?.n || 0;
   return (d.doctor === 'pill' ? T.pill.cost : 0) + (d.strap ? MT.strapPrice : 0) + (d.bid || 0) +
     d.things.reduce((n, a) => n + (a.give?.k === 'cash' ? a.give.n : 0) + (a.ask === 'repay' || a.k === 'repay' ? owed(a.to || a.who) : 0) +
-      (a.do === 'ref' ? MT.refCost : 0), 0);
+      (a.do === 'ref' && (!(v.rules >= CLOSER_RULES) || v.canBuyRef) ? MT.refCost : 0), 0);
 }
 
 export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, leave, quiet }) {
@@ -79,7 +80,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     return page('first', '', backButton('Multiplayer', 'leave') + head('Backstage', placeInLine(me.place)) +
       `<div class="head"><span>${left ? thingsLeft(left) + ' before the doors' : 'No time left'}</span>${time}</div>` + roomFaces(v, marks, sleeping, id => !v.roster[id].out) +
       (sleeping ? '' : spots([['booker', 'Booker', !left], ['mic', 'Microphone', !left || pressed('mic')],
-        ...(v.canBuyRef ? [['ref', 'Referee', !left || money < MT.refCost || pressed('ref')]] : []), ['board', 'Board']]) +
+        ...(v.rules >= CLOSER_RULES ? [['ref', 'Referee']] : v.canBuyRef ? [['ref', 'Referee', !left || money < MT.refCost || pressed('ref')]] : []), ['board', 'Board']]) +
         (v.tin ? button('tin', 'Mrs Lamb', tinDesc) : '') + strap) +
       goButton('That’s me', 'seal', sleeping ? '' : left ? `${thingsLeft(left)} left` : '', left > 0 && !sleeping), {
       who: id => person(id), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
@@ -192,6 +193,9 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       send: () => action({ do: 'env', to: s.who, ask, val: val ?? null,
         give: Number(give) > 0 ? { k: 'cash', n: Number(give) } : { k: give } })
     }, room, { quiet, keep: true });
+  }
+  if (s.page === 'ref' && v.rules >= CLOSER_RULES) {
+    return refereePage(v, d, money, back, () => write({ ...d, things: [...d.things, { do: 'ref' }] }, 'ref'), room);
   }
   if (s.page === 'booker' || s.page === 'mic' || s.page === 'ref') {
     const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand']]

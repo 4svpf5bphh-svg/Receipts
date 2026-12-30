@@ -1,6 +1,6 @@
 // Explanations, costs, envelope descriptions, court charges, tin details and booking reasons for six shows.
 import { SHOWS, T } from '../../rules/table.js';
-import { tourLength, MT } from '../../mates/table.js';
+import { tourLength, CLOSER_RULES, MT } from '../../mates/table.js';
 import { envKey } from '../../mates/choices.js';
 import { claimOf } from '../../mates/facts.js';
 import { charge } from '../court.js';
@@ -42,6 +42,11 @@ export const CROSS_NOTE = {
 };
 
 export function bedNote(v, k, price = true) {
+  const note = sleepNote(k, price);
+  return v.rules >= CLOSER_RULES && v.myBout ? `${note} Tonight’s match puts ${T.tired} Burnout on.` : note;
+}
+
+function sleepNote(k, price) {
   if (k === 'motel') return `${price ? `$${T.cost.motel} ($${MT.mateMotel} sharing a car). ` : ''}Body +${T.heal.motel}, Burnout −${Math.abs(T.ease.motel)} (−4 more with a mate).`;
   if (k === 'bar') return `${price ? `$${T.cost.bar}. ` : ''}Body +${T.heal.bar}, Burnout −${Math.abs(T.ease.bar)}.`;
   return `${price ? 'Free. ' : ''}Body +${T.heal.car}, Burnout +${T.ease.car}.`;

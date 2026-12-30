@@ -77,6 +77,7 @@ export const MT = {
   bookerFinishWatch: 0.85,
   bookerErrandOffice: 6,
   bookerErrandBody: -6,
+  refEffects: { dot: { burn: -4, body: 5 }, norris: { word: 2 } },
   refCost: 15,
   refPower: 8,
   bribeRef: 'teddy',

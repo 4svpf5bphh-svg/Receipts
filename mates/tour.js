@@ -1,13 +1,15 @@
 // Pure deterministic state machine for six shows: begin(setup) and close(tour, sheets, roll).
 import { pick, shuffle } from '../rules/dice.js';
-import { change, debt, owe, settle, warm } from '../rules/state.js';
+import { debt } from '../rules/state.js';
+import { adjust, beginChanges } from './changes.js';
 import { start, T } from '../rules/table.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
 import { bookCard, rankLine, repairCard } from './booker.js';
 import { fillVisit1, fillVisit2 } from './bots.js';
 import { envelopeAsksFor, envKey, npcInstantAnswer, validateSheet } from './choices.js';
-import { applyStir, auditFakes, auditStories, markStoryTruth, resolveContested, resolveEnvelopes } from './deals.js';
+import { applyNpcThing, applyStir, auditFakes, auditStories, markStoryTruth, resolveContested, resolveEnvelopes } from './deals.js';
 import { DEFAULT_PLAN, npcPlan, runMatch } from './match.js';
+import { refEffects } from './referee.js';
 import { resolveNights } from './night.js';
 import { resolveCourt, resolvePayAndBills, resolveTin, settleEnd } from './side.js';
 import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, doctorThreshold, isHuman, MT, npcRoster, rival, rngOf, CLOSER_RULES, SORTS, tourLength, winterBills } from './table.js';
@@ -103,29 +105,6 @@ function defaultVisit2(S, seat) {
   };
 }
 
-function applyNpcThing(S, seat, act, source) {
-  const p = S.people[seat];
-  const res = npcInstantAnswer(source, seat, act);
-  if (act.k === 'hang') {
-    warm(S, act.who, seat, 1);
-    if (res.fact) S.facts[seat].push(res.fact);
-    S.notices[seat].push({ k: 'hang', from: act.who, fact: res.fact });
-  } else if (act.k === 'repay') {
-    const d = debt(S, seat, act.who);
-    change(S, seat, 'cash', -d); change(S, act.who, 'cash', d); settle(S, seat, act.who);
-  } else if (act.k === 'borrow' && res.ok) {
-    change(S, seat, 'cash', T.borrow); change(S, act.who, 'cash', -T.borrow); owe(S, seat, act.who, T.borrow);
-  } else if (act.k === 'shot' && res.ok) {
-    S.shotPromise = { by: act.who, to: seat, show: S.show };
-    if (p.items?.photo === act.who) delete p.items.photo;
-  } else if (['stay', 'lie', 'work'].includes(act.k) && res.ok) {
-    S.npcPromises[act.who] = { from: seat, k: act.k, val: act.val };
-    if (p.items?.photo === act.who) delete p.items.photo;
-  } else if (act.k === 'learn' && res.ok) {
-    change(S, seat, 'over', 3);
-  }
-}
-
 function resolveVisit1(S, sheets, roll, source) {
   const rng = rngOf(roll, 'v1', S.show);
   S.envelopes = []; S.npcPromises = {}; S.bids = {}; S.refBought = null;
@@ -143,37 +122,38 @@ function resolveVisit1(S, sheets, roll, source) {
     const p = S.people[seat];
     if (p.terms.funeral) {
       delete p.terms.funeral;
-      change(S, seat, 'burn', sh.funeral === 'stay' ? 20 : -10);
+      adjust(S, seat, 'burn', sh.funeral === 'stay' ? 20 : -10, 'funeral');
       if (sh.funeral !== 'stay') { p.out = 1; p.away = 'funeral'; }
     }
     if (p.out) continue;
     if (sh.doctor === 'pill') {
-      change(S, seat, 'cash', -T.pill.cost); p.pilled = 1; p.pills++;
-      change(S, seat, 'body', Math.max(12, T.pill.lift - p.pills * 4));
+      adjust(S, seat, 'cash', -T.pill.cost, 'medicine'); p.pilled = 1; p.pills++;
+      adjust(S, seat, 'body', Math.max(12, T.pill.lift - p.pills * 4), 'medicine');
     } else if (sh.doctor === 'out') {
       p.out = 1; p.away = 'hurt'; continue;
     }
-    if (sh.strap) { change(S, seat, 'cash', -MT.strapPrice); p.strapped = S.show; }
-    if (sh.bid > 0 && S.tin) { change(S, seat, 'cash', -sh.bid); S.bids[seat] = sh.bid; }
+    if (sh.strap) { adjust(S, seat, 'cash', -MT.strapPrice, 'strapping'); p.strapped = S.show; }
+    if (sh.bid > 0 && S.tin) { adjust(S, seat, 'cash', -sh.bid, 'tin'); S.bids[seat] = sh.bid; }
 
     for (const act of sh.things || []) {
       if (act.do === 'env') {
         const give = { ...(act.give || { k: 'none', n: 0 }) };
-        if (give.k === 'cash' && give.n > 0) change(S, seat, 'cash', -give.n);
-        if (act.ask === 'repay') change(S, seat, 'cash', -debt(S, seat, act.to));
+        if (give.k === 'cash' && give.n > 0) adjust(S, seat, 'cash', -give.n, 'envelope');
+        if (act.ask === 'repay') adjust(S, seat, 'cash', -debt(S, seat, act.to), 'loan');
         S.envelopes.push({ id: `e${S.show}_${seat}_${act.to}`, show: S.show, from: seat, to: act.to, ask: act.ask, val: act.val, give });
       } else if (act.do === 'npc') {
         applyNpcThing(S, seat, act, source);
       } else if (act.do === 'mic') {
         const res = npcInstantAnswer(source, seat, act);
-        change(S, seat, 'over', res.ok ? MT.micOver : -2);
+        adjust(S, seat, 'over', res.ok ? MT.micOver : -2, 'microphone');
         if (res.ok && act.k === 'call') p.marks.called = S.show;
       } else if (act.do === 'booker') {
-        if (act.k === 'errand') { change(S, seat, 'office', MT.bookerErrandOffice); change(S, seat, 'body', MT.bookerErrandBody); }
+        if (act.k === 'errand') { adjust(S, seat, 'office', MT.bookerErrandOffice, 'errand'); adjust(S, seat, 'body', MT.bookerErrandBody, 'errand'); }
         else if (act.k === 'belt') { beltReqs.push(seat); p.marks.toldBooker = S.champ; }
         else if (act.k === 'finish') { finishReqs.push(seat); p.marks.toldBooker = rival(boutOf(S, seat), seat); p.marks.askedFinish = S.show; }
       } else if (act.do === 'ref') {
-        refReqs.push(seat);
+        if (S.card.ref === MT.bribeRef) refReqs.push(seat);
+        else for (const [stat, amount] of Object.entries(refEffects(S.card.ref))) adjust(S, seat, stat, amount, 'ref');
       }
     }
   }
@@ -190,8 +170,8 @@ function resolveVisit1(S, sheets, roll, source) {
     const { k } = envKey(e);
     const gone = S.people[e.to].out || (['work', 'stay', 'lie', 'kick', 'shot'].includes(k) &&
       !envelopeAsksFor(S, e.from, e.to).some(a => a.ask === k && !a.blocked));
-    if (gone && e.give.k === 'cash') change(S, e.from, 'cash', e.give.n);
-    if (gone && k === 'repay') change(S, e.from, 'cash', debt(S, e.from, e.to));
+    if (gone && e.give.k === 'cash') adjust(S, e.from, 'cash', e.give.n, 'envelope');
+    if (gone && k === 'repay') adjust(S, e.from, 'cash', debt(S, e.from, e.to), 'loan');
     return !gone;
   });
   resolveContested(S, beltReqs, refReqs.filter(id => boutOf(S, id)), finishReqs, rng);
@@ -213,7 +193,7 @@ function resolveVisit2(S, sheets, roll) {
     if ((S.missedByShow[S.show]?.[seat] || 0) >= 2) S.people[seat].missedShows = (S.people[seat].missedShows || 0) + 1;
   }
 
-  const { replyFeed, agreedWorkByBout, fakeEnvs, rides } = resolveEnvelopes(S, eff);
+  const { replyFeed, agreedWorkByBout, fakeEnvs, rides, declinedRides } = resolveEnvelopes(S, eff);
   const courtRes = resolveCourt(S, eff, rng);
   S.court = null;
 
@@ -248,7 +228,7 @@ function resolveVisit2(S, sheets, roll) {
 
   const { pay, billsPaid } = resolvePayAndBills(S, showResults, eff);
   const tinRes = resolveTin(S, rng);
-  const nights = resolveNights(S, eff, rides, rngOf(roll, 'cars', S.show));
+  const nights = resolveNights(S, eff, rides, rngOf(roll, 'cars', S.show), declinedRides);
 
   const tonightCharges = S.charges.filter(c => c.show === S.show).sort((a, b) => b.weight - a.weight);
   const nextCourt = S.show < tourLength(S) && tonightCharges[0] ? { who: tonightCharges[0].who, by: tonightCharges[0].by, k: tonightCharges[0].k, show: S.show } : null;
@@ -256,6 +236,7 @@ function resolveVisit2(S, sheets, roll) {
   const finish = main && publicFinish(main);
   S.lastShow = {
     show: S.show, town: S.card.town, date: S.card.date, ref: S.card.ref,
+    ...(S.changes ? { changes: S.changes } : {}),
     results: showResults, court: courtRes, tin: tinRes, pay, billsPaid, nights, replyFeed, champAfter: S.champ,
     publicReport: {
       show: S.show, town: S.card.town,
@@ -272,7 +253,7 @@ function resolveVisit2(S, sheets, roll) {
   S.tin = { item: S.tinOrder[(S.show - 2) % S.tinOrder.length], target: pick(rng, S.npcs) };
   S.coach = S.coachNext || null;
   S.coachNext = null;
-  if (S.coach) change(S, S.coach, 'over', COACH.over);
+  if (S.coach) adjust(S, S.coach, 'over', COACH.over, 'coach');
   S.card = bookCard(S, rngOf(roll, 'card', S.show));
   for (const id of S.humans) {
     const person = S.people[id];
@@ -290,6 +271,7 @@ export function close(tour, sheets, roll) {
     validateSheet(tour, seat, sh);
   }
   const next = structuredClone(tour);
+  beginChanges(next);
   if (next.visit === 1) resolveVisit1(next, sheets, roll, tour);
   else resolveVisit2(next, sheets, roll);
   return next;

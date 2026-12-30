@@ -2,8 +2,9 @@
 import { chance } from '../rules/dice.js';
 import { ASK, burnout, T } from '../rules/table.js';
 import { debt, favour, receipt } from '../rules/state.js';
-import { tourLength, boutOf, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
+import { tourLength, CLOSER_RULES, boutOf, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
 import { backstageFact, claimOf, fakeStories } from './facts.js';
+import { refCost } from './referee.js';
 import { checkSheetPayload } from './post.js';
 
 export function envKey(env) {
@@ -226,9 +227,9 @@ export function validateVisit1(S, seat, sheet) {
       if (!['call', 'sell'].includes(a.k) || usedMic.size) throw new Error('Bad mic action');
       usedMic.add(a.k);
     } else if (a.do === 'ref') {
-      if (usedRef || S.card.ref !== MT.bribeRef || !boutOf(S, seat) || cash < MT.refCost) throw new Error('Bad ref action');
-      usedRef = true;
-      cash -= MT.refCost;
+      const cost = refCost(S, seat);
+      if (usedRef || (!(S.rules >= CLOSER_RULES) && !cost) || cash < cost) throw new Error('Bad ref action');
+      usedRef = true; cash -= cost;
     } else {
       throw new Error('Unknown action');
     }

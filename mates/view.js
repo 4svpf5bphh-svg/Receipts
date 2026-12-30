@@ -113,6 +113,7 @@ export function view(S, seat) {
     myBills: (S.lastShow.billsPaid[seat] || []).map(x => ({ ...x })),
     myNight: S.lastShow.nights[seat] ? { ...S.lastShow.nights[seat] } : null,
     myReplies: (S.lastShow.replyFeed[seat] || []).map(x => ({ ...x })),
+    ...(S.lastShow.changes ? { changes: S.lastShow.changes[seat].map(item => ({ ...item })) } : {}),
     champAfter: S.lastShow.champAfter,
     publicReport: structuredClone(S.lastShow.publicReport)
   } : null;
@@ -158,6 +159,7 @@ export function view(S, seat) {
     incoming,
     sent,
     notices,
+    ...(S.changes ? { changes: S.changes[seat].map(item => ({ ...item })) } : {}),
     last,
     kickOdds: kickP,
     canBuyRef: S.visit === 1 && S.card.ref === MT.bribeRef && !!myBout,

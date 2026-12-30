@@ -3,7 +3,7 @@ import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
 import { fakeStories } from './facts.js';
-import { tourLength, MT, rngOf } from './table.js';
+import { tourLength, CLOSER_RULES, MT, rngOf } from './table.js';
 
 function botRng(v, tag) {
   return rngOf(v.prevRoll, 'bot', v.turn, v.seat, tag);
@@ -96,6 +96,10 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     cash -= MT.refCost;
   }
   const usedNpc = new Set();
+  if (v.rules >= CLOSER_RULES && v.card.ref !== MT.bribeRef && things.length < T.things &&
+      !kingmaker && style !== 'casual' && (v.card.ref === 'norris' || me.body < 75 || me.burn >= 45)) {
+    things.push({ do: 'ref' });
+  }
   while (things.length < T.things && style !== 'casual') {
     const freeNpcs = v.npcs.filter(n => !usedNpc.has(`${n}:hang`));
     const npc = pick(rng, freeNpcs.length ? freeNpcs : v.npcs);

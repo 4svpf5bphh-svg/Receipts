@@ -1,8 +1,9 @@
 import { pick } from '../rules/dice.js';
-import { change, heal } from '../rules/state.js';
+import { heal } from '../rules/state.js';
+import { adjust } from './changes.js';
 import { envKey } from './choices.js';
 import { backstageFact } from './facts.js';
-import { hasPerk, lostPerk, MT, PERK, T } from './table.js';
+import { CLOSER_RULES, hasPerk, lostPerk, MT, PERK, T } from './table.js';
 
 function shareableLie(lie) {
   return lie.kind !== 'env' || envKey(lie).k !== 'vote';
@@ -25,7 +26,7 @@ function carGroups(S, eff, agreed) {
   return groups;
 }
 
-export function resolveNights(S, eff, agreed, rng) {
+export function resolveNights(S, eff, agreed, rng, declined = []) {
   const groups = carGroups(S, eff, agreed);
   const nights = {};
   for (const seat of S.humans) {
@@ -38,13 +39,13 @@ export function resolveNights(S, eff, agreed, rng) {
     const petrol = mutual ? MT.matePetrol : ride ? T.petrol : T.petrol * 2;
     if (p.cash < roomCost) bed = 'car';
     const paidRoom = bed === 'motel' ? (mutual ? MT.mateMotel : T.cost.motel) : T.cost[bed];
-    change(S, seat, 'cash', -Math.min(p.cash, paidRoom + petrol));
+    adjust(S, seat, 'cash', -Math.min(p.cash, paidRoom + petrol), 'carCost');
     const pillAfter = p.pilled ? T.pill.after : 0;
     const strapLoss = p.strapped === S.show ? MT.strapWear : 0;
     const drinkBody = hasPerk(S, seat, 'drink') ? PERK.drink.heal : lostPerk(S, seat, 'drink') ? PERK.drink.gone : 0;
     const famBurn = hasPerk(S, seat, 'family') ? PERK.family.ease : lostPerk(S, seat, 'family') ? PERK.family.gone : 0;
-    change(S, seat, 'body', T.heal[bed] + pillAfter - strapLoss + drinkBody);
-    change(S, seat, 'burn', T.ease[bed] + famBurn + (mutual ? -4 : 0));
+    adjust(S, seat, 'body', T.heal[bed] + pillAfter - strapLoss + drinkBody, bed);
+    adjust(S, seat, 'burn', T.ease[bed] + famBurn + (mutual ? -4 : 0), bed);
     heal(p, 1);
     p.pilled = 0;
     p.out = p.awayUntil > S.show ? 1 : 0;
@@ -65,10 +66,11 @@ export function resolveNights(S, eff, agreed, rng) {
       }
     }
     nights[seat] = { bed, ride: mutual ? ride : null, company: car, cost: paidRoom + petrol, learned };
+    if (S.rules >= CLOSER_RULES) nights[seat].cameAnyway = car.filter(id => declined.some(([from, to]) => from === id && to === seat));
   }
   for (const npc of S.npcs) {
-    change(S, npc, 'body', T.heal.motel);
-    change(S, npc, 'burn', T.ease.motel);
+    adjust(S, npc, 'body', T.heal.motel, 'bed');
+    adjust(S, npc, 'burn', T.ease.motel, 'bed');
     heal(S.people[npc], 1);
     S.people[npc].out = 0;
   }

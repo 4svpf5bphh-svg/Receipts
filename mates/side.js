@@ -1,7 +1,8 @@
 // Section 8 resolvers for six shows: court, Mrs Lamb's tin, pay & bills, beds/cars, and tour end.
 import { chance, pick, roll, shuffle } from '../rules/dice.js';
 import { PERK } from '../rules/debts.js';
-import { change, injure, receipt } from '../rules/state.js';
+import { receipt } from '../rules/state.js';
+import { adjust, hurt } from './changes.js';
 import { SHOWS, T } from '../rules/table.js';
 import { envKey } from './choices.js';
 import { tourLength, allSeats, GOODS, hasPerk, isHuman, lostPerk, MT } from './table.js';
@@ -16,18 +17,18 @@ export function resolveCourt(S, eff, rng) {
   if (plea === 'card') {
     delete S.people[accused].items.card;
     const paid = Math.min(S.people[c.by].cash, GOODS.card.costs);
-    change(S, c.by, 'cash', -paid);
-    change(S, accused, 'cash', paid);
+    adjust(S, c.by, 'cash', -paid, 'court');
+    adjust(S, accused, 'cash', paid, 'court');
     return { who: accused, k: c.k, plea, guilty: false, forGuilty: 0, forNot: 0 };
   }
   if (plea === 'drinks') {
-    change(S, accused, 'cash', -T.drinks);
-    change(S, accused, 'word', 2);
+    adjust(S, accused, 'cash', -T.drinks, 'court');
+    adjust(S, accused, 'word', 2, 'court');
     return { who: accused, k: c.k, plea, guilty: false, forGuilty: 0, forNot: 0 };
   }
   if (plea === 'own') {
-    change(S, accused, 'word', -2);
-    change(S, accused, 'cash', -Math.min(S.people[accused].cash, T.fine));
+    adjust(S, accused, 'word', -2, 'court');
+    adjust(S, accused, 'cash', -Math.min(S.people[accused].cash, T.fine), 'court');
     return { who: accused, k: c.k, plea, guilty: true, forGuilty: 0, forNot: 0 };
   }
   let forGuilty = 0, forNot = 0;
@@ -56,8 +57,8 @@ export function resolveCourt(S, eff, rng) {
     guilty = tieVote === 'guilty';
   }
   if (guilty) {
-    change(S, accused, 'word', -8);
-    change(S, accused, 'cash', -Math.min(S.people[accused].cash, T.fine));
+    adjust(S, accused, 'word', -8, 'court');
+    adjust(S, accused, 'cash', -Math.min(S.people[accused].cash, T.fine), 'court');
   }
   return { who: accused, k: c.k, plea, guilty, forGuilty, forNot };
 }
@@ -83,9 +84,9 @@ export function resolveTin(S, rng) {
   const win = pick(rng, shuffle(rng, tied));
   for (const b of bids) {
     S.audit.bids.push({ show: S.show, who: b.who, item, n: b.n, won: b.who === win.who });
-    if (b.who !== win.who && isHuman(S, b.who)) change(S, b.who, 'cash', b.n);
+    if (b.who !== win.who && isHuman(S, b.who)) adjust(S, b.who, 'cash', b.n, 'tin');
   }
-  if (!isHuman(S, win.who)) change(S, win.who, 'cash', -win.n);
+  if (!isHuman(S, win.who)) adjust(S, win.who, 'cash', -win.n, 'tin');
   let diaryFact = null;
   if (item === 'coach') S.coachNext = win.who;
   if (isHuman(S, win.who) && item !== 'coach') {
@@ -118,7 +119,7 @@ export function resolvePayAndBills(S, showResults, eff) {
     let total = Math.max(0, base + starsPay + champPay + dock);
     const half = lostPerk(S, id, 'ex') ? -Math.round(total * PERK.ex.half) : 0;
     total = Math.max(0, total + half);
-    change(S, id, 'cash', total);
+    adjust(S, id, 'cash', total, 'pay');
     if (isHuman(S, id)) pay[id] = { base, stars: starsPay, champ: champPay, dock, half, total };
   }
   for (const seat of S.humans) {
@@ -127,7 +128,7 @@ export function resolvePayAndBills(S, showResults, eff) {
     for (const b of (S.bills[seat] || []).filter(x => x.due <= S.show)) {
       if (!S.bills[seat].includes(b)) continue;
       if (p.cash >= b.n) {
-        change(S, seat, 'cash', -b.n);
+        adjust(S, seat, 'cash', -b.n, 'bill');
         S.bills[seat] = S.bills[seat].filter(x => x !== b);
         billsPaid[seat].push({ who: b.who, n: b.n, how: 'paid' });
       } else {
@@ -135,12 +136,12 @@ export function resolvePayAndBills(S, showResults, eff) {
         const fb = eff[seat].bill || 'cannot';
         if (fb === 'part' && p.cash >= Math.ceil(b.n / 3) && !b.part) {
           const paid = p.cash;
-          change(S, seat, 'cash', -paid);
+          adjust(S, seat, 'cash', -paid, 'bill');
           b.n = Math.round((b.n - paid) * 1.2); b.due = S.show + 1; b.part = 1;
           billsPaid[seat].push({ who: b.who, n: paid, how: 'part' });
         } else if (fb === 'booker' && b.who !== 'booker' && !p.terms.lent) {
           p.terms.lent = 1;
-          change(S, seat, 'office', -5);
+          adjust(S, seat, 'office', -5, 'bill');
           S.bills[seat] = S.bills[seat].filter(x => x !== b);
           S.bills[seat].push({ who: 'booker', n: T.owed, due: S.show + 2 });
           billsPaid[seat].push({ who: b.who, n: b.n, how: 'booker' });
@@ -149,29 +150,29 @@ export function resolvePayAndBills(S, showResults, eff) {
           if (b.who === 'burden') {
             if (!p.terms.warned) {
               p.terms.warned = S.show;
-              change(S, seat, 'burn', 6);
+              adjust(S, seat, 'burn', 6, 'home');
               billsPaid[seat].push({ who: b.who, n: b.n, how: 'warn' });
             } else {
               p.terms.lost = S.show;
               S.bills[seat] = S.bills[seat].filter(x => x.who !== 'burden');
               if (p.burden === 'pills') {
-                injure(S, seat, 'knees', 4);
-                change(S, seat, 'body', -20);
+                hurt(S, seat, 'knees', 4);
+                adjust(S, seat, 'body', -20, 'home');
                 p.awayUntil = S.show + 1;
                 p.away = 'knees';
                 S.bills[seat].push({ who: 'hammer', n: Math.round(due / 2), due: S.show + 3 });
               }
               if (p.burden === 'parents') {
-                change(S, seat, 'burn', 15);
+                adjust(S, seat, 'burn', 15, 'home');
                 if (S.show < tourLength(S)) p.terms.funeral = 1;
               }
-              if (p.burden === 'family') change(S, seat, 'burn', 25);
-              if (p.burden === 'drink') { change(S, seat, 'word', -10); change(S, seat, 'body', -10); }
-              if (p.burden === 'business') { change(S, seat, 'word', -10); change(S, seat, 'office', -10); }
+              if (p.burden === 'family') adjust(S, seat, 'burn', 25, 'home');
+              if (p.burden === 'drink') { adjust(S, seat, 'word', -10, 'home'); adjust(S, seat, 'body', -10, 'home'); }
+              if (p.burden === 'business') { adjust(S, seat, 'word', -10, 'home'); adjust(S, seat, 'office', -10, 'home'); }
               billsPaid[seat].push({ who: b.who, n: b.n, how: 'lost' });
             }
           } else {
-            change(S, seat, 'office', -12);
+            adjust(S, seat, 'office', -12, 'bill');
             billsPaid[seat].push({ who: b.who, n: b.n, how: 'missed' });
           }
         }

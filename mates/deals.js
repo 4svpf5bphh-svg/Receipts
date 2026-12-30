@@ -1,9 +1,10 @@
 // Envelopes, Stir It Up, contested Visit 1 draws, and fake-promise auditing.
 import { chance, pick, shuffle } from '../rules/dice.js';
-import { accuse, change, debt, grudge, owe, oweFavour, settle, spend } from '../rules/state.js';
-import { STIR } from '../rules/table.js';
+import { accuse, debt, grudge, owe, oweFavour, settle, spend, warm } from '../rules/state.js';
+import { adjust } from './changes.js';
+import { STIR, T } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
-import { envKey } from './choices.js';
+import { envKey, npcInstantAnswer } from './choices.js';
 import { claimOf, fakeStories } from './facts.js';
 import { DEFAULT_PLAN } from './match.js';
 import { boutOf, isHuman, MT, rival } from './table.js';
@@ -23,12 +24,12 @@ export function applyStir(S, seat, st, rng, source = S) {
   } else if (chance(rng, truthful ? STIR.believe + STIR.truth : STIR.believe)) {
     const way = TEMPER[st.who]?.way || 'ask';
     if (way === 'ask' && isHuman(S, st.about)) S.notices[st.about].push({ k: 'asked', by: st.who, from: seat });
-    else if (way === 'booker') change(S, st.about, 'office', MT.stirBookerOffice);
+    else if (way === 'booker') adjust(S, st.about, 'office', MT.stirBookerOffice, 'story');
     else grudge(S, st.who, st.about, 'stir');
   } else if (!truthful && chance(rng, STIR.checks)) {
     // Unbelieved false story gets checked and backfires (solo STIR rules).
-    change(S, seat, 'word', -STIR.word);
-    change(S, seat, 'office', -STIR.fuss);
+    adjust(S, seat, 'word', -STIR.word, 'story');
+    adjust(S, seat, 'office', -STIR.fuss, 'story');
     if (isHuman(S, st.about)) grudge(S, st.about, seat, 'stir');
   }
 }
@@ -36,12 +37,12 @@ export function applyStir(S, seat, st, rng, source = S) {
 export function resolveContested(S, beltReqs, refReqs, finishReqs, rng) {
   for (const seat of shuffle(rng, beltReqs)) {
     S.people[seat].marks.belt = S.show;
-    change(S, seat, 'office', MT.bookerBeltOffice);
+    adjust(S, seat, 'office', MT.bookerBeltOffice, 'booker');
     S.notices[seat].push({ k: 'bookerBelt', ok: true });
   }
   if (refReqs.length) {
     const winner = pick(rng, shuffle(rng, refReqs));
-    change(S, winner, 'cash', -MT.refCost);
+    adjust(S, winner, 'cash', -MT.refCost, 'ref');
     S.refBought = winner;
     for (const s of refReqs) S.notices[s].push({ k: 'ref', ok: s === winner });
   }
@@ -68,7 +69,7 @@ export function resolveContested(S, beltReqs, refReqs, finishReqs, rng) {
         const { k } = envKey(e);
         const onBout = e.to === b.a || e.to === b.b;
         if (onBout && (k === 'stay' || k === 'kick' || k === 'lie')) {
-          if (e.give.k === 'cash' && e.give.n > 0) change(S, e.from, 'cash', e.give.n);
+          if (e.give.k === 'cash' && e.give.n > 0) adjust(S, e.from, 'cash', e.give.n, 'envelope');
           return false;
         }
         return true;
@@ -87,18 +88,19 @@ export function resolveContested(S, beltReqs, refReqs, finishReqs, rng) {
 
 export function resolveEnvelopes(S, eff) {
   const replyFeed = Object.fromEntries(S.humans.map(id => [id, []]));
-  const agreedWorkByBout = {}, fakeEnvs = [], rides = [];
+  const agreedWorkByBout = {}, fakeEnvs = [], rides = [], declinedRides = [];
   S.paidToFace = [];
   for (const env of S.envelopes) {
     const r = eff[env.to].replies?.[env.id] || 'no';
     replyFeed[env.from].push({ id: env.id, to: env.to, ask: env.ask, val: env.val, answer: r === 'no' ? 'no' : 'yes' });
     if (r === 'no') {
-      if (env.give.k === 'cash' && env.give.n > 0) change(S, env.from, 'cash', env.give.n);
-      if (env.ask === 'repay') change(S, env.from, 'cash', debt(S, env.from, env.to));
+      if (envKey(env).k === 'ride') declinedRides.push([env.to, env.from]);
+      if (env.give.k === 'cash' && env.give.n > 0) adjust(S, env.from, 'cash', env.give.n, 'envelope');
+      if (env.ask === 'repay') adjust(S, env.from, 'cash', debt(S, env.from, env.to), 'loan');
       continue;
     }
     if (env.give.k === 'cash' && env.give.n > 0) {
-      change(S, env.to, 'cash', env.give.n);
+      adjust(S, env.to, 'cash', env.give.n, 'envelope');
       if (envKey(env).k === 'kick') S.paidToFace.push(env.to);
       S.audit.stats[env.from].cash += env.give.n;
       S.audit.stats[env.to].cash += env.give.n;
@@ -108,10 +110,10 @@ export function resolveEnvelopes(S, eff) {
     const { k, val } = envKey(env);
     if (k === 'lend') {
       const amt = val;
-      change(S, env.to, 'cash', -amt); change(S, env.from, 'cash', amt); owe(S, env.from, env.to, amt);
+      adjust(S, env.to, 'cash', -amt, 'loan'); adjust(S, env.from, 'cash', amt, 'loan'); owe(S, env.from, env.to, amt);
     } else if (k === 'repay') {
       const d = debt(S, env.from, env.to);
-      change(S, env.to, 'cash', d); settle(S, env.from, env.to);
+      adjust(S, env.to, 'cash', d, 'loan'); settle(S, env.from, env.to);
     } else if (k === 'ride' && r === 'yes') {
       rides.push([env.from, env.to]);
     } else if (k === 'work') {
@@ -123,7 +125,7 @@ export function resolveEnvelopes(S, eff) {
     if (r === 'yes') S.audit.stats[env.to].kept++;
     if (r === 'fake') fakeEnvs.push(env);
   }
-  return { replyFeed, agreedWorkByBout, fakeEnvs, rides };
+  return { replyFeed, agreedWorkByBout, fakeEnvs, rides, declinedRides };
 }
 
 export function markStoryTruth(S, source) {
@@ -171,9 +173,31 @@ export function auditFakes(S, fakeEnvs, plansUsed) {
     S.audit.stats[env.to].lies++;
     if (!keptAnyway && k !== 'vote' && k !== 'work') {
       grudge(S, env.from, env.to, 'lie');
-      change(S, env.to, 'word', MT.lieWord);
-      change(S, env.to, 'office', MT.lieBreakOffice);
+      adjust(S, env.to, 'word', MT.lieWord, 'lie');
+      adjust(S, env.to, 'office', MT.lieBreakOffice, 'lie');
       accuse(S, env.to, 'lie', env.from, env.give.k === 'cash' ? 65 : 45);
     }
+  }
+}
+export function applyNpcThing(S, seat, act, source) {
+  const p = S.people[seat];
+  const res = npcInstantAnswer(source, seat, act);
+  if (act.k === 'hang') {
+    warm(S, act.who, seat, 1);
+    if (res.fact) S.facts[seat].push(res.fact);
+    S.notices[seat].push({ k: 'hang', from: act.who, fact: res.fact });
+  } else if (act.k === 'repay') {
+    const d = debt(S, seat, act.who);
+    adjust(S, seat, 'cash', -d, 'loan'); adjust(S, act.who, 'cash', d, 'loan'); settle(S, seat, act.who);
+  } else if (act.k === 'borrow' && res.ok) {
+    adjust(S, seat, 'cash', T.borrow, 'loan'); adjust(S, act.who, 'cash', -T.borrow, 'loan'); owe(S, seat, act.who, T.borrow);
+  } else if (act.k === 'shot' && res.ok) {
+    S.shotPromise = { by: act.who, to: seat, show: S.show };
+    if (p.items?.photo === act.who) delete p.items.photo;
+  } else if (['stay', 'lie', 'work'].includes(act.k) && res.ok) {
+    S.npcPromises[act.who] = { from: seat, k: act.k, val: act.val };
+    if (p.items?.photo === act.who) delete p.items.photo;
+  } else if (act.k === 'learn' && res.ok) {
+    adjust(S, seat, 'over', 3, 'lesson');
   }
 }
