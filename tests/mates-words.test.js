@@ -130,7 +130,9 @@ test('the last page reads each kind of promise with either seat as the speaker',
         for (const pub of [false, true]) {
           const [line] = reckoning(v, pub).lies;
           assert.doesNotMatch(line, /undefined|promised .* for a shot/);
-          if (ask === 'shot') assert.match(line, /to give (her|him|you) a shot at the belt/);
+          if (ask === 'shot') {
+            assert.match(line, cash ? /to give (her|him|you) a shot at the belt/ : /’d give (her|him|you) a shot at the belt/);
+          }
         }
       }
     }

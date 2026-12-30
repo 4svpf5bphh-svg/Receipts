@@ -14,6 +14,7 @@ const weekdays = /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)
 export function checkWords(text, { show, date, context, label = false }) {
   const message = `${context}, show ${show}: ${text}`;
   assert.doesNotMatch(text, doubleArticle, message);
+  assert.doesNotMatch(text, /\b1 nights\b/, message);
   assert.doesNotMatch(text, /[—–]/, message);
   assert.doesNotMatch(text, /\{[A-Za-z]+\}|\bundefined\b/, message);
   assert.doesNotMatch(text, /\bbout of the night\b|\bloudest reaction of the tour\b/i, message);

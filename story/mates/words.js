@@ -159,7 +159,7 @@ function lieAction(ask, val, recipient) {
     vote: `to vote ${sub === 'guilty' ? 'guilty' : 'not guilty'}`,
     repay: 'to pay back the loan',
     ride: 'to share a car',
-    work: `to work the match (${WORK[sub]?.toLowerCase() || 'as agreed'})`
+    work: `to ${WORK[sub]?.toLowerCase() || 'work the match as agreed'}`
   }[k] || `to ${k}`;
 }
 
@@ -181,7 +181,7 @@ export function reckoning(v, pub = false) {
     const act = lieAction(l.ask, l.val, pronoun(v, l.to, pub).him);
     const deal = l.cash ? `${by} took $${l.cash} from ${to} ${act}.`
       : l.ask === 'favour' ? `${by} took ${to === 'you' ? 'your' : `${to}’s`} favour ${act}.`
-      : `${by} promised ${to} ${act}.`;
+      : `${by} told ${to} ${pr.he}’d ${act.slice(3)}.`;
     const end = l.keptAnyway ? `${pr.He} meant to cross ${to}, then came through anyway.` : `${pr.He} never meant to.`;
     return `Show ${l.show}. ${deal} ${end}`;
   });

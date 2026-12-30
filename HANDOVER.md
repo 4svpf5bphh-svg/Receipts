@@ -5,9 +5,9 @@
 BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.
 
 - **Finished** — `spec/24-six-words.md` §§1–4. Fixed the eight faults, corrected the narration, rotated the prose by six slots per tour, and tidied punctuation and pronouns.
-- **Half done** — §5. The expanded copy audit passed on 300 pairs of tours at three seats per tour. Zero repeats within a tour and at most 5.14% overlap on a second tour. The full BASE check is running. The 388 tests, both solo phone runs, 276 layouts, 922 saves, 200-year replay, four solo balance runs, repeat audit, 22 browser cases at both phone sizes and asset check have passed.
-- **Not started** — Final written read-through of two whole tours.
-- **Next** — Finish the remaining BASE checks, read two complete browser transcripts and record checks 6–8 and the tap counts here. To reproduce, run `MATES_REVIEW_DIR=/workspace/scratch/six-review node tools/check.js 2f39572825eea5f186abc0b654a5cf014eb5120f`.
+- **Half done** — §5. The expanded copy audit passed on 300 pairs of tours at three seats per tour. Zero repeats within a tour and at most 5.14% overlap on a second tour. The 388 tests, solo phone runs, 276 layouts, 922 saves, 200-year replay, solo and six-show balance, 22 browser cases at both phone sizes and asset check passed. The first read-through corrected singular nights on the Board, a line that suggested another bout, cage wording, and how unpaid promises are recalled. Browser checks are running again with those edits.
+- **Not started** — Read-through of the two final transcripts.
+- **Next** — Finish the remaining BASE checks, read two complete browser transcripts and record checks 6–8 and the tap counts here. To reproduce, run `MATES_REVIEW_DIR=/workspace/scratch/six-final-review node tools/check.js 2f39572825eea5f186abc0b654a5cf014eb5120f`.
 
 ## Six shows with your mates — `codex/six`
 

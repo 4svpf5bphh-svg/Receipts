@@ -56,7 +56,8 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
   const transcript = [];
   const playback = new Set(['opening', 'middle', 'agreement', 'turn', 'crossing', 'kick', 'response', 'chair', 'lie',
     'cover', 'cover-final', 'result', 'title', 'title-cover', 'pay', 'board', 'ending']);
-  const prose = () => page.locator('#pane p:not(.lab), #pane button small').allTextContents();
+  const prose = () => page.locator('#pane p, #pane button small').evaluateAll(nodes =>
+    nodes.map(node => ({ line: node.textContent, label: node.classList.contains('lab') })));
   const text = async kind => {
     if (transcriptFolder && W === 390) transcript.push(`[${kind}]\n${await page.locator('#pane').innerText()}`);
   };
@@ -69,7 +70,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
       const state = JSON.parse(saved);
       const show = playback.has(kind) ? state.tour.lastShow : state.tour.card;
       if (show && !['lobby', 'name', 'number', 'how', 'side', 'burden', 'face'].includes(kind)) {
-        for (const line of await prose()) checkWords(line, { ...show, context: `browser ${kind}` });
+        for (const { line, label } of await prose()) checkWords(line, { ...show, context: `browser ${kind}`, label });
       }
       if (state.screen.page === 'replay') {
         const me = kind === 'pay' ? state.tour.people.p1 : state.beforeMatch.me;

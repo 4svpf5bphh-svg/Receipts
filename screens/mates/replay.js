@@ -57,7 +57,10 @@ export function playback({ v, screen, move, leave }) {
     const summary = last.results.map(r => resultLabel(v, r));
     const standing = [...v.humans].sort((a, b) => v.roster[b].nights - v.roster[a].nights);
     return page('board', 'The Board', p(`${TOWNS[last.town].n} · Show ${last.show} of 6`) +
-      labels([`Belt · ${name(v, last.champAfter)}`, ...standing.map(id => `${name(v, id)} · ${v.roster[id].nights} nights`)]) +
+      labels([`Belt · ${name(v, last.champAfter)}`, ...standing.map(id => {
+        const { nights } = v.roster[id];
+        return `${name(v, id)} · ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+      })]) +
       '<h3>The results</h3>' + labels(summary) +
       '<h3>The line</h3>' + '<p class="dim small">Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.</p>' +
       labels(v.line.map(x => `${x.place} · ${name(v, x.id)}`)) +

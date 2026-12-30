@@ -69,7 +69,7 @@ export const BELL_EXTRA = {
   cage: [
     'The iron cage door clangs shut and the padlock clicks before the first bell.',
     'The man with the key tries the cage door twice before he steps down.',
-    'The referee holds up the belt. Behind him someone puts the key in a coat pocket.',
+    'The referee holds up the belt. By the steps someone puts the key in a coat pocket.',
     'There’s room to walk round the cage outside it. Everybody tries at once.',
     'A corner of the cage knocks against the post. The man with the key gives it a shove.',
     'The side nearest the bell rattles when the latch goes across.',
@@ -77,7 +77,7 @@ export const BELL_EXTRA = {
     'The timekeeper has to put his bell a foot further from the cage.',
     'The man at the door pulls it towards him once, just to make sure.',
     'The front row is looking through two sets of wire where the gate overlaps.',
-    'The referee takes his coat out before the man with the key closes the door.',
+    'The referee passes a coat out before the man with the key closes the door.',
     'The man outside pulls the door shut and walks away with the key.'
   ]
 };

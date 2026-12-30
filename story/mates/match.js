@@ -10,7 +10,11 @@ import { coverPage, resultPage } from './finish.js';
 import { name, proseIndex } from './words.js';
 
 const pick = (list, n) => list[((n % list.length) + list.length) % list.length];
-const OPEN_LIST = [...['punches', 'spin', 'wishbone', 'sidestep', 'trade', 'package'].map(k => OPEN[k]), ...STRETCH];
+const CORNER_PUNCHES = {
+  ...OPEN.punches,
+  hit: ['You throw the punches where they can see them. They count them for you, and lose their place at seven. You start again to be fair.']
+};
+const OPEN_LIST = [CORNER_PUNCHES, OPEN.spin, OPEN.wishbone, OPEN.sidestep, OPEN.trade, OPEN.package, ...STRETCH];
 const KEPT_EASY = KEPT.safe.map((line, i) => ({
   3: 'You open your hands at the same time. Neither of you has to shake the feeling back into them.',
   5: '{X} cushions your fall. When it’s your turn to take the weight, you do.'

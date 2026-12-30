@@ -94,7 +94,7 @@ export const VERDICT = {
     'The hall gives you a warm hand as the announcer calls the winner; nobody asks for their money back.',
     'They clap you both out cleanly: not one for the history books, but the room went home happy.',
     'A tidy reception from the seats follows you out while the timekeeper resets his watch.',
-    'The middle rows nod their approval while the next pair warm up in the corridor.',
+    'The middle rows nod their approval as the announcer reaches for the microphone.',
     'Fair noise all round, and you earned your envelope tonight.',
     'There’s a decent hand as you step down. Somebody near the stairs gives you another one.',
     'You can hear a few of them still going as the announcer picks up the microphone.',
@@ -106,7 +106,7 @@ export const VERDICT = {
   low: [
     'Polite, thin clapping meets the bell, and half the aisle is already reaching for its coats.',
     'A scattering of applause dies out before you even clear the bottom rope.',
-    'The room stays cool, and somebody near the door asks how many bouts are left.',
+    'The room is quiet enough to hear a programme fold near the door.',
     'You get a quiet walk back to the curtain while the crowd murmurs into its programmes.',
     'Not much heat left in the seats at the bell, and the booker makes a short note without looking up.',
     'A handful of people clap out of kindness while the rest look towards the tea hatch.',
