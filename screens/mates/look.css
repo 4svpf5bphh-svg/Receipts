@@ -1,0 +1,39 @@
+.six button{min-height:44px;min-width:0}
+.six .six-back{justify-self:start;text-align:left}
+.six-pane.keep-action.scrolls .six>.tk:last-child{position:sticky;bottom:0;z-index:1}
+.six-pane.keep-action.more .six>.tk:last-child{bottom:14px}
+.six .mates{display:grid;grid-template-columns:repeat(var(--mates),minmax(0,1fr));gap:10px}
+.six .mates button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 9px;align-items:center;font-size:13px;line-height:1.2;color:var(--dim)}
+.six .mates .mug{width:69px;height:84px;grid-row:1/3}
+.six .mates b{font:23px/1 var(--g);color:var(--bone);align-self:end}
+.six .mates span{align-self:start}
+.six .mates.three button{grid-template-columns:1fr;justify-items:center;text-align:center}
+.six .mates.three .mug{grid-row:auto}
+.six .hot .mug{border-color:var(--lamp);box-shadow:0 0 0 2px var(--lamp)}
+.six .hot span{color:var(--lamp)}
+.six .crew.room-crew{grid-template-columns:repeat(var(--crew),minmax(0,1fr));gap:5px}
+.six .room-crew .mug{width:min(100%,51px);height:61px}
+.six .room-crew b{font-size:17px}.six .room-crew button{font-size:11.5px}
+.six .room-crew .belt{font-size:11px;left:-3px;right:-3px}
+.six .mates .belt{bottom:-5px}
+.six .env{position:absolute;right:-6px;bottom:-9px;font:24px/1 sans-serif;color:#5e371e;background:#efe4c8;border:1px solid #5e371e;padding:0 3px;box-shadow:0 2px 4px #000b}
+.six .mug:has(.belt) .env{bottom:9px}
+.six .note{background:#e9dfc3;color:#1b1613;padding:16px 18px;box-shadow:0 10px 30px #000b;transform:rotate(-.7deg);display:grid;gap:8px;font:19px/1.35 var(--n)}
+.six .note .by{text-align:right;font-style:italic}
+.six .pick{display:grid;gap:5px}
+.six .pick>p:first-child{font:20px/1 var(--g)}
+.six .pick .hint{font-size:14px;line-height:1.3;color:var(--dim)}
+.six .pick>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);background:#0d0a08b3}
+.six .pick button{font:19px/1 var(--g);text-align:center;padding:4px 3px;color:var(--dim)}
+.six .pick button+button{border-left:1px solid var(--line)}
+.six .pick [aria-pressed=true]{background:var(--bone);color:var(--ink)}
+.six .spots{grid-template-columns:repeat(var(--spots),minmax(0,1fr))}
+.six .spots .done{color:var(--dim)}.six .spots .done::after{content:" ✓"}
+.six .row[aria-pressed=true],.six .car [aria-pressed=true]{border-color:var(--lamp);box-shadow:inset 0 0 0 1px var(--lamp)}
+.six .six-lines p{border-bottom:1px solid var(--line);padding:7px 0}
+.six .room-exit{padding-block:0}
+.six .talk-list{display:grid;gap:8px}
+@media(max-height:740px){
+  .six .mates .mug{width:60px;height:72px}
+  .six .room-crew .mug{height:52px}
+}

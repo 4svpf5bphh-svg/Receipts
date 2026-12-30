@@ -54,14 +54,17 @@ export const head = (l, r = '') => `<div class="head"><b>${l}</b><span>${r}</spa
 
 let acts = {}, busy = false;
 const curl = (s) => s.replace(/(\w)'(\w)/g, '$1’$2');
-export function draw(html, on = {}, cls = '') {
+export function draw(html, on = {}, cls = '', quiet = false) {
+  const scroll = pane.scrollTop;
   acts = on;
-  pane.className = cls;
+  pane.className = cls + (quiet ? ' quiet' : '');
   pane.innerHTML = curl(html);
-  pane.style.animation = 'none';
-  void pane.offsetWidth;
-  pane.style.animation = '';
-  pane.scrollTop = 0;
+  if (!quiet) {
+    pane.style.animation = 'none';
+    void pane.offsetWidth;
+    pane.style.animation = '';
+  }
+  pane.scrollTop = quiet ? scroll : 0;
   moreNow();
   more();
 }

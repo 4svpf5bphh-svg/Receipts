@@ -6,12 +6,12 @@ import { BURNOUT_NAME, STATS } from '../../story/start.js';
 import { statsView } from '../../story/mates/replay.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
-import { BURDENS, HOW, REF, TOWNS, name } from '../../story/mates/words.js';
+import { BURDENS, HOW, REF, TOWNS, name, visitProse, who } from '../../story/mates/words.js';
 import { season } from '../art.js';
 import { pick } from '../faces.js';
 import { always, snd } from '../ui.js';
-import { $, backButton, call, control, goButton, labels, p, page, portrait, text } from './ui.js';
-import { firstVisit } from './first.js';
+import { $, backButton, call, control, goButton, head, mug, p, page, portrait, text } from './ui.js';
+import { fees, firstVisit } from './first.js';
 import { secondVisit } from './second.js';
 import { playback, ending } from './replay.js';
 import { aboutYou } from './you.js';
@@ -52,7 +52,7 @@ export function multiplayer(back, dialog = 'lobby') {
   snd.tune('title');
   globalThis.history?.replaceState?.({ receipts: 'mates', dialog }, '');
   const v = game.current?.view;
-  if (dialog === 'how') return page('how', 'How it works', HOW.map(p).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
+  if (dialog === 'how') return page('how', 'How it works', HOW.map(line => p(line)).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
   if (dialog === 'replace') {
     return page('replace', 'Start another six shows?', p('The six shows you’re playing will be ended.') +
       control('new', 'Start again') + backButton(), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
@@ -124,12 +124,15 @@ export function cardLines(v) {
 export function bookingReason(v) {
   return bookingReasons(v);
 }
-function run() {
+function run(quiet = false) {
   clear();
   const { view: v, draft, screen } = game.current;
-  const stats = statsView(v, screen);
+  const stats = { ...statsView(v, screen) };
+  if (v.visit === 1 && !['replay', 'board', 'ending'].includes(screen.page)) {
+    stats.me = { ...stats.me, cash: stats.me.cash - fees(v, draft) };
+  }
   topBar(stats);
-  const move = (page, extra = {}, sheet = draft) => { game.update({ page, ...extra }, sheet); run(); };
+  const move = (page, extra = {}, sheet = draft, softly = false) => { game.update({ ...extra, page }, sheet); run(softly); };
   const write = (sheet, page = screen.page, extra = {}) => move(page, extra, sheet);
   const seal = sheet => { game.seal(sheet); run(); };
   const leave = () => multiplayer(root);
@@ -144,13 +147,23 @@ function run() {
   } else if (screen.page === 'card') {
     const town = TOWNS[v.card.town];
     const my = v.myBout;
-    const other = my && (my.a === v.seat ? my.b : my.a);
-    page('card', town.n, p(`Show ${v.show} of 6 · ${v.card.date} · ${REF[v.card.ref]}`) +
-      (other ? portrait(v, other, `Booked winner · ${name(v, my.win)}`) : p('You’re off the card.')) +
-      labels(cardLines(v)) + labels(bookingReason(v)) +
-      goButton('Before the doors') + backButton('Multiplayer', 'leave'), { next: () => move('first'), leave }, hallPlace(v));
+    const title = v.card.bouts.find(b => b.title);
+    const bout = my || title;
+    const opponent = my && (my.a === v.seat ? my.b : my.a);
+    const pair = my ? [v.seat, opponent] : bout ? [bout.a, bout.b] : [];
+    const titleLine = title ? `${name(v, title.a)} v ${name(v, title.b)} for the belt. ${name(v, title.win)} booked to win.` : 'No title match tonight.';
+    const stamp = my ? (my.win === v.seat ? 'You’re booked to win' : 'You’re booked to lose') : 'You’re off the card';
+    const poster = `<div class="poster"><p class="bill">National Wrestling League presents</p>${pair.length ?
+      `<div class="bout">${mug(v, pair[0])}<div><b>${text(who(v, pair[0], true))}</b><span>against</span><b>${text(who(v, pair[1], true))}</b></div>${mug(v, pair[1])}</div>` : ''}
+      <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${p(titleLine, 'under')}</div>`;
+    const notes = [v.me.place ? `You’re ${v.me.place} in line for the belt.` : 'You have the belt.',
+      v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, ...bookingReason(v)];
+    page('card', '', head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +
+      p(REF[v.card.ref], 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
+      p(visitProse(v), 'say') + backButton('Multiplayer', 'leave') + goButton('Go in'),
+    { next: () => move('first'), leave }, hallPlace(v));
   } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });
-  else if (v.visit === 1) firstVisit(common);
+  else if (v.visit === 1) firstVisit({ ...common, screen: { ...screen, quiet } });
   else secondVisit(common);
 }

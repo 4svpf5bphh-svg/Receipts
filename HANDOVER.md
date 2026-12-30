@@ -1,5 +1,15 @@
 # Handover
 
+## Six shows look, `codex/look`
+
+BASE `442e4fc64d6327c0f69d3a38f21879f6793d853b`
+
+- **Finished** — Branch pushed. Read the specifications and played one night each in the mock-up, Multiplayer and Single player at 390×844. The local mock-up directory request needed to be served from its index.
+- **Finished** — First visit layout, including tonight’s poster, backstage faces, places, the envelope, stirring, and the tin. Chromium checked the 390×844 room and an envelope through reload and sealing.
+- **Half done** — The shared screen styles and old first-visit routing are in place. Full visual coverage and save playback are in the later checks.
+- **Not started** — Second visit, playback, paper, Board, remaining pages and full checks.
+- **Next** — Build the second room, replies in any order, and the match and night picks.
+
 ## Six shows copy review, `codex/six`
 
 BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.

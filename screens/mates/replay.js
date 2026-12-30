@@ -77,7 +77,7 @@ export function playback({ v, screen, move, leave }) {
     const company = last.myNight?.company?.map(id => name(v, id)).join(', ');
     const tender = last.tin?.sold ? `${LOT[last.tin.item]} · $${last.tin.price}${last.tin.wonByMe ? ' · you bought it' : ''}` : '';
     const court = last.court ? `Court · ${name(v, last.court.who)} · ${last.court.guilty ? 'guilty' : 'dismissed'} · ${last.court.forGuilty} to ${last.court.forNot}` : '';
-    return page(kind, 'The envelope', p(payProse(v)) + (lost ? threatSays({ burden: v.me.burden }, { what: lost.how }).map(p).join('') : '') +
+    return page(kind, 'The envelope', p(payProse(v)) + (lost ? threatSays({ burden: v.me.burden }, { what: lost.how }).map(line => p(line)).join('') : '') +
       labels([`Your pay · $${last.myPay?.total || 0}`, ...bills, tender, court,
         last.myNight ? `${BED[last.myNight.bed]} · $${last.myNight.cost}` : '', company ? `Your car · ${company}` : '',
         ...facts, ...last.myReplies.map(r => replyLine(v, r))].filter(Boolean)) +
@@ -108,7 +108,7 @@ export function playback({ v, screen, move, leave }) {
   const showPortrait = kind === 'opening' ? portrait(v, opponent)
     : kind === 'title' ? portrait(v, r.a) + portrait(v, r.b)
     : '';
-  return page(kind, info.title, showPortrait + info.lines.map(p).join('') + controls, { next, skip }, art);
+  return page(kind, info.title, showPortrait + info.lines.map(line => p(line)).join('') + controls, { next, skip }, art);
 }
 
 export function ending({ v, start, leave }) {
