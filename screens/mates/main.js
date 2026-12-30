@@ -1,5 +1,5 @@
 import { freshRoll, localTour } from '../../mates/save.js';
-import { tourLength, CLOSER_RULES, SHOW_COUNT, winterBills } from '../../mates/table.js';
+import { tourLength, CLOSER_RULES, SHOW_COUNT, boutSeats, rival, winterBills } from '../../mates/table.js';
 import { refDraft } from '../../mates/referee.js';
 import { signed, sumChanges } from '../../story/mates/changes.js';
 import { burnout } from '../../rules/table.js';
@@ -7,6 +7,7 @@ import { plan } from '../../story/debts.js';
 import { BURNOUT_NAME, STATS } from '../../story/start.js';
 import { replayPages, statsView } from '../../story/mates/replay.js';
 import { placeInLine } from '../../story/mates/look.js';
+import { billed } from '../../story/mates/three.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
 import { BURDENS, HOW, REF, TOWNS, visitProse, vb, who } from '../../story/mates/words.js';
@@ -160,14 +161,14 @@ function run(quiet = false) {
     const my = v.myBout;
     const title = v.card.bouts.find(b => b.title);
     const bout = my || title;
-    const opponent = my && (my.a === v.seat ? my.b : my.a);
-    const pair = my ? [v.seat, opponent] : bout ? [bout.a, bout.b] : [];
+    const opponent = rival(my, v.seat);
+    const pair = bout?.c ? boutSeats(bout) : my ? [v.seat, opponent] : boutSeats(bout);
     const booked = title && who(v, title.win, true);
-    const titleLine = title ? `${who(v, title.a, true)} v ${who(v, title.b)} for the belt. ${booked} ${vb(booked, 'is', 'are')} booked to win.` : 'No title match tonight.';
+    const titleLine = title ? `${billed(v, title)} for the belt. ${booked} ${vb(booked, 'is', 'are')} booked to win${title.c ? ` over ${who(v, title.lose)}` : ''}.` : 'No title match tonight.';
     const stamp = my ? (my.win === v.seat ? 'You’re booked to win' : 'You’re booked to lose') : 'You’re off the card';
-    const poster = `<div class="poster"><p class="bill">National Wrestling League presents</p>${pair.length ?
+    const poster = `<div class="poster"><p class="bill">National Wrestling League presents</p>${bout?.c ? `<div class="three-bout">${pair.map(id => `<div>${mug(v, id)}<b>${text(who(v, id, true))}</b></div>`).join('')}</div>` : pair.length ?
       `<div class="bout">${mug(v, pair[0])}<div><b>${text(who(v, pair[0], true))}</b><span>against</span><b>${text(who(v, pair[1], true))}</b></div>${mug(v, pair[1])}</div>` : ''}
-      <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${p(titleLine, 'under')}</div>`;
+      <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${title?.c && title !== bout ? `<div class="three-bout">${boutSeats(title).map(id => mug(v, id)).join('')}</div>` : ''}${p(titleLine, 'under')}</div>`;
     const notes = [placeInLine(v.me.place) + '.',
       v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, bookingReasons(v).join(' ')];
     page('card', '', backButton('Multiplayer', 'leave') + head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +

@@ -6,9 +6,23 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 
 - **Finished** — Pushed the branch at BASE. Played three shows of both modes at 390×844. Added versioned setups, tour length and alternating shelves for new tours. All 300 old tours matched BASE after each sealed turn, including every seat’s view. All 156 BASE page saves opened and finished. All 394 tests and `node tools/ui.js 1` passed.
 - **Finished** — One-time stat changes, the pay breakdown, the three referees and the changed mind about a lift. All 396 tests and `node tools/ui.js 1` passed. The stat ledger added up on every visit in a 200-tour sample. The referee, the ring and the pay page passed the reload check at 390×844.
-- **Half done** — Nothing.
-- **Not started** — Three-ways, lumberjacks, bull ropes, moves, people, road and final checks.
-- **Next** — Build the three-ways and booker in section 3 of `spec/26-six-closer.md`.
+- **Finished** — Three-way cards and finishes on shows four and six. The next title match is the only one closed to a challenger who refused to lose. All 398 tests, the phone run and the 300 legacy tour comparisons passed.
+- **Half done** — Race balance. These figures are from 2,000 tours per table size with the same climber strategy.
+- **Not started** — Lumberjacks, bull ropes, moves, people, road and the final checks.
+- **Next** — Add show three’s lumberjacks, then rerun the race with all the new choices in use.
+
+| Measure | Asked for | Three-way build |
+|---|---:|---:|
+| Three players, title match by show four | ≥99% | 94.03% |
+| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 37.2%, 35.65%, 24.35% |
+| Three players, title matches each | 3.6 | 3.30 |
+| Three players, settled before the last match | ~25%, ≤30% | 28.50% |
+| Three players, outright show-three leader wins | 45–55% | 53.98% |
+| Four players, settled before the last match | ~16% | 17.25% |
+| Four players, went without a title match | 0% | 2.88% |
+| Two players, settled before the last match | ~53% | 50.45% |
+
+Settled means a lead of more than one night before the last show. The three-player winners not in the table first wrestled for the belt on show five or six.
 - **After this job**: the card game, the TV studio, the belt in your bag and a secret aim for the six shows. Then playing with real mates online, when the owner says so.
 
 ## Six shows look, `codex/look`

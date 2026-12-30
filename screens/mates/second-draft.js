@@ -1,3 +1,4 @@
+import { lieChoice } from '../../mates/three-match.js';
 import { envKey, finishOptions } from '../../mates/choices.js';
 
 export function acceptedLetters(v, replies, except) {
@@ -8,7 +9,7 @@ export function planLocks(v, replies) {
   const promises = {};
   for (const env of acceptedLetters(v, replies)) {
     const { k, val } = envKey(env);
-    if (k === 'stay' || k === 'kick' || k === 'lie') promises.finish = { env, value: k === 'stay' ? 'booked' : k };
+    if (k === 'stay' || k === 'kick' || k === 'lie') promises.finish = { env, value: k === 'stay' ? 'booked' : k === 'lie' ? lieChoice(v.myBout, env.from) : k };
     if (k === 'work' || k === 'vote') promises[k] = { env, value: val };
     if (k === 'ride') promises.ride = { env, value: env.from };
   }

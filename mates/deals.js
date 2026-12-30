@@ -6,8 +6,9 @@ import { STIR, T } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
 import { envKey, npcInstantAnswer } from './choices.js';
 import { claimOf, fakeStories } from './facts.js';
+import { lieChoice, pairKey } from './three-match.js';
 import { DEFAULT_PLAN } from './match.js';
-import { boutOf, isHuman, MT, rival } from './table.js';
+import { boutOf, boutSeats, isHuman, MT, opponents, rival } from './table.js';
 
 export function applyStir(S, seat, st, rng, source = S) {
   const truthful = st.k === 'truth';
@@ -61,13 +62,13 @@ export function resolveContested(S, beltReqs, refReqs, finishReqs, rng) {
     if (winners.length) {
       const picked = pick(rng, winners);
       const b = boutOf(S, picked);
-      [b.win, b.lose] = [b.lose, b.win];
+      [b.win, b.lose] = [picked, b.win];
       b.changed = true;
-      S.audit.changes.push({ show: S.show, by: picked, a: b.a, b: b.b, win: b.win });
+      S.audit.changes.push({ show: S.show, by: picked, a: b.a, b: b.b, ...(b.c ? { c: b.c } : {}), win: b.win });
       // Any stay/kick/lie envelope on the flipped bout is now moot: refund cash and drop it.
       S.envelopes = S.envelopes.filter(e => {
         const { k } = envKey(e);
-        const onBout = e.to === b.a || e.to === b.b;
+        const onBout = boutSeats(b).includes(e.to);
         if (onBout && (k === 'stay' || k === 'kick' || k === 'lie')) {
           if (e.give.k === 'cash' && e.give.n > 0) adjust(S, e.from, 'cash', e.give.n, 'envelope');
           return false;
@@ -118,7 +119,7 @@ export function resolveEnvelopes(S, eff) {
       rides.push([env.from, env.to]);
     } else if (k === 'work') {
       const b = boutOf(S, env.from);
-      if (b && rival(b, env.from) === env.to) agreedWorkByBout[`${b.a}|${b.b}`] = val || 'crowd';
+      if (opponents(b, env.from).includes(env.to)) agreedWorkByBout[b.c ? pairKey(env.from, env.to) : `${b.a}|${b.b}`] = val || 'crowd';
     } else if (k === 'shot' && r === 'yes' && S.champ === env.to) {
       S.shotPromise = { by: env.to, to: env.from, show: S.show };
     }
@@ -161,7 +162,7 @@ export function auditFakes(S, fakeEnvs, plansUsed) {
     const { k, val } = envKey(env);
     const keptAnyway = k === 'stay' ? pl.finish === 'booked'
       : k === 'kick' ? pl.finish === 'kick'
-      : k === 'lie' ? pl.finish === 'lie'
+      : k === 'lie' ? pl.finish === lieChoice(boutOf(S, env.to), env.from)
       : k === 'work' ? pl.work === (val || 'crowd')
       : k === 'vote' ? S.audit.votes.some(v => v.show === S.show && v.voter === env.to && v.vote === val)
       : k === 'shot' ? S.shotPromise?.show === S.show && S.shotPromise?.by === env.to && S.shotPromise?.to === env.from
@@ -195,7 +196,9 @@ export function applyNpcThing(S, seat, act, source) {
     S.shotPromise = { by: act.who, to: seat, show: S.show };
     if (p.items?.photo === act.who) delete p.items.photo;
   } else if (['stay', 'lie', 'work'].includes(act.k) && res.ok) {
-    S.npcPromises[act.who] = { from: seat, k: act.k, val: act.val };
+    const pair = boutOf(S, seat)?.c ? pairKey(act.who, seat) : act.who;
+    S.npcPromises[pair] = { from: seat, who: act.who, k: act.k, val: act.val };
+    if (pair === act.who) delete S.npcPromises[pair].who;
     if (p.items?.photo === act.who) delete p.items.photo;
   } else if (act.k === 'learn' && res.ok) {
     adjust(S, seat, 'over', 3, 'lesson');

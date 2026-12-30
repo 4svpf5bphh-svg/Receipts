@@ -1,4 +1,4 @@
-import { SHOW_COUNT, tourLength } from '../../mates/table.js';
+import { SHOW_COUNT, boutSeats, tourLength } from '../../mates/table.js';
 import { cap, N, WHO } from '../people.js';
 import { FACE } from '../faces.js';
 import { TOWNS, BURDENS } from '../start.js';
@@ -118,7 +118,7 @@ export function claim(v, fact, listener = 'you', pub = false) {
 export function report(v) {
   const r = v.last.publicReport;
   const location = TOWNS[r.town].n.toUpperCase();
-  const match = r.main ? `${name(v, r.main.winner)} beat ${name(v, r.main.loser)} in the title match${r.main.how === 'booked' ? ', as booked' : ''}.` : 'No title match.';
+  const match = r.main?.wrestlers ? `${name(v, r.main.winner)} won the title match with ${r.main.wrestlers.filter(id => id !== r.main.winner).map(id => name(v, id)).join(' and ')}.` : r.main ? `${name(v, r.main.winner)} beat ${name(v, r.main.loser)} in the title match${r.main.how === 'booked' ? ', as booked' : ''}.` : 'No title match.';
   const tin = r.tinPrice ? `Mrs Lamb’s tin took $${r.tinPrice}.` : 'Nothing sold in the tin.';
   const nextWho = r.nextCourtWho ? name(v, r.nextCourtWho) : '';
   const court = r.show === tourLength(v) ? 'That’s the last of the six shows.'
@@ -197,6 +197,11 @@ export function reckoning(v, pub = false) {
 }
 
 export function resultLabel(v, r, local = false) {
+  if (r.c) {
+    const winner = who(v, r.winner, true, !local);
+    const other = boutSeats(r).filter(id => id !== r.winner).map(id => who(v, id, false, !local));
+    return `${winner} ${vb(winner, 'wins', 'win')} against ${other.join(' and ')} · ${r.stars} stars`;
+  }
   const finish = r.how === 'chairDQ' ? 'disqualification'
     : r.how === 'booked' ? 'as booked'
     : r.how === 'lie' ? 'gave the finish'

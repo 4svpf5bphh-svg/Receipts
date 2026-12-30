@@ -1,14 +1,15 @@
 // The booker for six shows: rankings, title match fairness, winner booking and real reasons.
 import { chance, clamp, shuffle } from '../rules/dice.js';
 import { LINE } from '../rules/table.js';
-import { allSeats, humanLeaders, isHuman, MT, showInfo, tourLength } from './table.js';
+import { allSeats, boutSeats, CLOSER_RULES, humanLeaders, isHuman, MT, showInfo, tourLength } from './table.js';
+import { bookThree, refusedRecently, threeNight, threeWhy } from './three-booker.js';
 
 export function lineScore(S, id) {
   const p = S.people[id];
   let score = p.over * LINE.over + p.office * LINE.office;
   if (p.marks?.belt) score += MT.bookerBeltLine;
   if (p.marks?.called) score += MT.micCallLine;
-  const recent = S.results.filter(r => r.a === id || r.b === id).slice(-2);
+  const recent = S.results.filter(r => boutSeats(r).includes(id)).slice(-2);
   for (const r of recent) score += r.winner === id ? 5 : -2;
   if (p.refusedAt && S.show - p.refusedAt <= 2) score -= 24;
   return Math.round(score * 10) / 10;
@@ -31,7 +32,7 @@ function samePair(p1, p2) {
   return !!p1 && !!p2 && ((p1[0] === p2[0] && p1[1] === p2[1]) || (p1[0] === p2[1] && p1[1] === p2[0]));
 }
 
-function blockedThird(S, a, b) {
+export function blockedThird(S, a, b) {
   const lastTwo = S.titleHistory.slice(-2);
   return lastTwo.length === 2 && samePair(lastTwo[0], [a, b]) && samePair(lastTwo[1], [a, b]);
 }
@@ -39,11 +40,11 @@ function blockedThird(S, a, b) {
 function eligibleHuman(S, id) {
   const p = S.people[id];
   if (!isFit(S, id) || id === S.champ) return false;
-  if (p.refusedAt && S.show - p.refusedAt <= 2) return false;
+  if (refusedRecently(S, id)) return false;
   return true;
 }
 
-function pickFrom(S, pool, line, rng) {
+export function pickFrom(S, pool, line, rng) {
   const pos = Object.fromEntries(line.map((q, i) => [q.id, i]));
   const order = shuffle(rng, pool);
   return order.sort((a, b) => (pos[a] ?? 99) - (pos[b] ?? 99))[0];
@@ -54,7 +55,7 @@ function pickChallenger(S, champ, line, rng) {
   const fitHumans = S.humans.filter(id => id !== champ && isFit(S, id));
   const nonBlocked = fitHumans.filter(id => !blockedThird(S, champ, id));
   const elig = nonBlocked.filter(id => eligibleHuman(S, id));
-  const pool = elig.length ? elig : nonBlocked;
+  const pool = S.rules >= CLOSER_RULES ? elig : elig.length ? elig : nonBlocked;
 
   // 1. Wait cap: nobody goes longer than maxWait eligible shows running without a title match.
   const overdue = elig.filter(id => (S.people[id].wait || 0) >= maxWait);
@@ -105,12 +106,12 @@ function pickChallenger(S, champ, line, rng) {
   }
 
   // Fallback if all humans are out/unfit: highest fit wrestler.
-  const any = allSeats(S).filter(id => id !== champ && isFit(S, id));
+  const any = allSeats(S).filter(id => id !== champ && isFit(S, id) && (!(S.rules >= CLOSER_RULES) || !refusedRecently(S, id)));
   const id = pickFrom(S, any.length ? any : allSeats(S).filter(x => x !== champ), line, rng);
   return { id, why: 'line', detail: 1 };
 }
 
-function chooseWinner(S, a, b, champ, line, rng) {
+export function chooseWinner(S, a, b, champ, line, rng) {
   const scores = Object.fromEntries(line.map(q => [q.id, q.score]));
   if (champ) scores[champ] = lineScore(S, champ);
 
@@ -189,39 +190,17 @@ export function bookCard(S, rng) {
       bouts.unshift({ a, b, win: aWins ? a : b, lose: aWins ? b : a, title: false, pos: i + 1 });
     });
   } else {
-    let a, b, challengerWhy, challengerDetail;
-    const champFit = S.champ && isFit(S, S.champ);
-    if (!champFit) {
-      // Vacant belt: honour wait cap first, then two highest fit humans (or fit wrestlers).
-      const maxW = S.humans.length >= 4 ? 3 : 2;
-      const fitH = S.humans.filter(id => isFit(S, id));
-      const due = fitH.filter(id => eligibleHuman(S, id) && (S.people[id].wait || 0) >= maxW);
-      const p1 = pickFrom(S, due.length ? due : fitH.length ? fitH : allSeats(S).filter(id => isFit(S, id)), line, rng);
-      const restDue = due.filter(id => id !== p1);
-      const restH = fitH.filter(id => id !== p1);
-      const p2 = pickFrom(S, restDue.length ? restDue : restH.length ? restH : allSeats(S).filter(id => id !== p1 && isFit(S, id)), line, rng);
-      a = p1; b = p2; challengerWhy = 'vacant'; challengerDetail = 0;
+    const triple = threeNight(S) && bookThree(S, line, rng, lineScore);
+    if (triple) {
+      bouts.push(triple);
+      titleWhy = threeWhy(triple);
     } else {
-      a = S.champ;
-      const pick = pickChallenger(S, a, line, rng);
-      b = pick.id; challengerWhy = pick.why; challengerDetail = pick.detail;
+      const single = bookSinglesTitle(S, line, rng);
+      bouts.push(single.bout);
+      titleWhy = single.why;
     }
-    const decided = chooseWinner(S, a, b, S.champ, line, rng);
-    bouts.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: 4 });
-    titleWhy = { challenger: b, challengerWhy, challengerDetail, winner: decided.win, winnerWhy: decided.why };
-
-    // Pair remaining fit wrestlers for bouts 1..3 (prefer human vs NPC or human vs human).
-    const used = new Set([a, b]);
-    const free = shuffle(rng, allSeats(S).filter(id => !used.has(id) && isFit(S, id)));
-    const pairs = [];
-    while (free.length >= 2) pairs.push([free.shift(), free.shift()]);
-    pairs.forEach(([x, y], i) => {
-      const sx = lineScore(S, x), sy = lineScore(S, y);
-      const xWins = chance(rng, clamp(0.5 + (sx - sy) * 0.006, 0.25, 0.75));
-      bouts.unshift({ a: x, b: y, win: xWins ? x : y, lose: xWins ? y : x, title: false, pos: i + 1 });
-    });
+    pairOutsideTitle(S, bouts, rng);
   }
-
   return {
     show: S.show,
     town: show.town,
@@ -233,51 +212,46 @@ export function bookCard(S, rng) {
   };
 }
 
-// Keep the surviving bookings. The title match gets first call on an available replacement.
-export function repairCard(S, rng) {
-  const old = S.card.bouts;
-  const removed = old.filter(b => S.people[b.a].out || S.people[b.b].out);
-  S.card.withdrawals = removed.flatMap(b => [b.a, b.b].filter(id => S.people[id].out));
-  if (!removed.length) return;
-  const intact = old.filter(b => !removed.includes(b));
-  const free = allSeats(S).filter(id => !S.people[id].out && !intact.some(b => b.a === id || b.b === id));
-  const title = removed.find(b => b.title);
-  const replacements = [];
-  if (title) {
-    if (S.champ && S.people[S.champ].out) { S.champ = null; S.run = 0; }
-    const allFit = allSeats(S).filter(id => !S.people[id].out);
-    const inLine = ids => ids.length ? pickFrom(S, ids, S.line, rng) : null;
-    const survivor = [title.a, title.b].find(id => free.includes(id));
-    const hasSide = !!(S.champ || survivor);
-    const a = S.champ || survivor || inLine(allFit.filter(id => isHuman(S, id))) || inLine(allFit);
-    const available = allFit.filter(id => id !== a);
-    const priority = candidates => a === S.champ && isHuman(S, a) ? candidates.filter(id => !blockedThird(S, a, id)) : candidates;
-    const b = hasSide
-      ? inLine(priority(free.filter(id => id !== a && isHuman(S, id))))
-        || inLine(priority(available.filter(id => isHuman(S, id))))
-        || inLine(free.filter(id => id !== a)) || inLine(available)
-      : inLine(available.filter(id => isHuman(S, id))) || inLine(available);
-    if (a && b) {
-      for (const id of [a, b]) {
-        const moved = intact.findIndex(m => m.a === id || m.b === id);
-        if (moved >= 0) {
-          const [bout] = intact.splice(moved, 1);
-          const left = bout.a === id ? bout.b : bout.a;
-          if (left !== a && left !== b && !free.includes(left)) free.push(left);
-        }
-      }
-      for (const id of [a, b]) if (free.includes(id)) free.splice(free.indexOf(id), 1);
-      const decided = chooseWinner(S, a, b, S.champ, S.line, rng);
-      replacements.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: title.pos, changed: true });
-      S.card.why = { challenger: b, challengerWhy: S.champ ? 'replacement' : 'vacant', winner: decided.win, winnerWhy: decided.why };
-    }
+function bookSinglesTitle(S, line, rng) {
+  let a, b, challengerWhy, challengerDetail;
+  const champFit = S.champ && isFit(S, S.champ);
+  if (!champFit) {
+    // Vacant belt: honour wait cap first, then two highest fit humans (or fit wrestlers).
+    const maxW = S.humans.length >= 4 ? 3 : 2;
+    const fitH = S.humans.filter(id => isFit(S, id) && (!(S.rules >= CLOSER_RULES) || !refusedRecently(S, id)));
+    const due = fitH.filter(id => eligibleHuman(S, id) && (S.people[id].wait || 0) >= maxW);
+    const p1 = pickFrom(S, due.length ? due : fitH.length ? fitH : allSeats(S).filter(id => isFit(S, id)), line, rng);
+    const restDue = due.filter(id => id !== p1);
+    const restH = fitH.filter(id => id !== p1);
+    const p2 = pickFrom(S, restDue.length ? restDue : restH.length ? restH : allSeats(S).filter(id => id !== p1 && isFit(S, id)), line, rng);
+    a = p1; b = p2; challengerWhy = 'vacant'; challengerDetail = 0;
+  } else {
+    a = S.champ;
+    const pick = pickChallenger(S, a, line, rng);
+    b = pick.id; challengerWhy = pick.why; challengerDetail = pick.detail;
   }
-  const positions = old.filter(b => !b.title && !intact.includes(b)).map(b => b.pos);
-  const order = shuffle(rng, free);
-  while (order.length >= 2 && positions.length) {
-    const [a, b] = order.splice(0, 2);
-    const win = chance(rng, 0.5) ? a : b;
-    replacements.push({ a, b, win, lose: win === a ? b : a, title: false, pos: positions.shift(), changed: true });
+  const decided = chooseWinner(S, a, b, S.champ, line, rng);
+  return {
+    bout: { a, b, win: decided.win, lose: decided.lose, title: true, pos: 4 },
+    why: { challenger: b, challengerWhy, challengerDetail, winner: decided.win, winnerWhy: decided.why }
+  };
+}
+
+export function pairOutsideTitle(S, bouts, rng) {
+
+  // Pair remaining fit wrestlers for bouts 1..3 (prefer human vs NPC or human vs human).
+  const title = bouts.find(b => b.title);
+  const used = new Set(boutSeats(title));
+  const free = shuffle(rng, allSeats(S).filter(id => !used.has(id) && isFit(S, id)));
+  if (title.c && free.length % 2) {
+    const off = free.findLastIndex(id => !isHuman(S, id));
+    if (off >= 0) free.splice(off, 1);
   }
-  S.card.bouts = [...intact, ...replacements].sort((a, b) => a.pos - b.pos);
+  const pairs = [];
+  while (free.length >= 2) pairs.push([free.shift(), free.shift()]);
+  pairs.forEach(([x, y], i) => {
+    const sx = lineScore(S, x), sy = lineScore(S, y);
+    const xWins = chance(rng, clamp(0.5 + (sx - sy) * 0.006, 0.25, 0.75));
+    bouts.unshift({ a: x, b: y, win: xWins ? x : y, lose: xWins ? y : x, title: false, pos: i + 1 });
+  });
 }

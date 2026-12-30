@@ -1,6 +1,7 @@
 import { changeLines } from '../../story/mates/changes.js';
-import { tourLength } from '../../mates/table.js';
+import { tourLength, boutSeats } from '../../mates/table.js';
 import { threatSays } from '../../story/debts.js';
+import { billed } from '../../story/mates/three.js';
 import { replyLine } from '../../story/mates/info.js';
 import { payProse } from '../../story/mates/title.js';
 import { BED, LOT, TOWNS, claim, name, report, resultLabel, vb, who } from '../../story/mates/words.js';
@@ -30,7 +31,7 @@ export function payPage(v, next) {
   const headline = last.champAfter ? `${champ} ${title?.beltChanged ? vb(champ, 'takes', 'take') : vb(champ, 'keeps', 'keep')} the belt` : 'The belt is vacant';
   const paper = `<div class="paper"><h2>${text(headline)}</h2>${last.results.map(r => {
     const line = text(resultLabel(v, r, true).replace(/ · [\d.]+ stars$/, ''));
-    return `<p>${[r.a, r.b].includes(v.seat) ? `<b>${line}</b>` : line} ${stars(r.stars)}</p>`;
+    return `<p>${boutSeats(r).includes(v.seat) ? `<b>${line}</b>` : line} ${stars(r.stars)}</p>`;
   }).join('')}</div>`;
   const pay = last.myPay || {};
   const wages = [['Your wage', pay.base], ['For the stars', pay.stars], ['Champion’s share', pay.champ],
@@ -58,10 +59,10 @@ export function boardPage(v, move, leave) {
   const next = !v.done && v.card;
   const title = next && next.bouts.find(b => b.title);
   const forecast = next ? `<div class="goal next"><p class="lab">${text(next.date)} · ${text(TOWNS[next.town].n)}</p>` +
-    (title ? p(`${who(v, title.a, true)} v ${who(v, title.b)} for the belt.`) : '') + '</div>' : '';
+    (title ? p(`${billed(v, title)} for the belt.`) : '') + '</div>' : '';
   return page('board', 'The Board', backButton('Multiplayer', 'leave') + head(TOWNS[last.town].n, `Show ${last.show} of ${tourLength(v)}`) +
     p('Nights as champion', 'lab') + standings(v) + forecast +
-    '<h3>The line</h3>' + p('Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.', 'dim small') +
+    '<h3>The line</h3>' + p('Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.'.replace('drops you back for two shows.', v.rules >= 2 ? 'keeps you out of the next title match. It costs 24 line points for two shows.' : 'drops you back for two shows.'), 'dim small') +
     lineTable(v) + control('copy', 'Copy the show') + pasted +
     goButton(v.done ? 'The last page' : 'Tonight’s card'), {
     copy: () => copy(report(v)), next: () => move(v.done ? 'ending' : 'card'), leave

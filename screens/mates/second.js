@@ -1,5 +1,7 @@
+import { lieRecipient } from '../../mates/three-match.js';
+import { billed } from '../../story/mates/three.js';
 import { envKey, envelopeConflicts, optionsForReply } from '../../mates/choices.js';
-import { MT, T, rival } from '../../mates/table.js';
+import { MT, T, opponents, rival } from '../../mates/table.js';
 import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
@@ -21,7 +23,7 @@ function newsItems(v) {
       const subj = who(v, id, true);
       return plain(`${subj} ${vb(subj, 'is', 'are')} out.`, id);
     }),
-    ...v.card.bouts.filter(b => b.changed).map(b => plain(`${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win`, b.win)),
+    ...v.card.bouts.filter(b => b.changed).map(b => plain(`${b.c ? billed(v, b) : `${name(v, b.a)} v ${name(v, b.b)}`} · ${name(v, b.win)} to win`, b.win)),
     ...v.notices.flatMap(n => {
       const items = {
         stir: () => plain(`${name(v, n.from)} says ${claim(v, n)}.`, n.about),
@@ -81,7 +83,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
         : { sub: personStatus(v, id) };
     };
     return page(s.page, '', backButton('Multiplayer', 'leave') + head('Before the bell', todo.length ? `${todo.length} to settle` : 'You’re ready') +
-      (opponent ? p(`You’ve got ${name(v, opponent)}. You’re booked to ${v.myBout.win === v.seat ? 'win' : 'lose'}.`, 'small dim') : '') +
+      (opponent ? p(`You’ve got ${opponents(v.myBout, v.seat).map(id => name(v, id)).join(' and ')}. You’re booked to ${v.myBout.win === v.seat ? 'win' : 'lose'}.`, 'small dim') : '') +
       roomFaces(v, status) +
       spots([...(eligible ? [['court', 'Court', false, vote && vote === d.vote ? 'done' : 'hot']] : []),
         ...(opponent ? [['plan', 'Your match', false, planned ? 'done' : 'hot']] : []),
@@ -135,12 +137,13 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     const notes = { work: k => WORK_NOTE[k], rough: k => roughNote(v, k), finish: k => finishNote(v, k), cross: k => CROSS_NOTE[k] };
     const bars = STEPS.map(k => {
       const choices = k === 'finish' ? finishChoices : Object.keys(GROUPS[k]);
-      return pickBar('pick', TITLE[k], choices.map(value => [`${k}:${value}`, SHORT[value] || GROUPS[k][value],
+      return pickBar('pick', TITLE[k], choices.map(value => [`${k}:${value}`, lieRecipient(value) ? `For ${name(v, lieRecipient(value))}` : SHORT[value] || GROUPS[k][value],
         (k === 'finish' && !finish.includes(value)) || (k === 'work' && lock.work && value !== plan.work)]),
       `${k}:${plan[k]}`, notes[k](plan[k]));
     }).join('');
-    return page(s.page, '', backButton('Everybody') + portrait(v, opponent,
-      v.myBout.win === v.seat ? 'You’re booked to win.' : 'You’re booked to lose.') + reminder(['work', 'stay', 'kick', 'lie']) +
+    const booking = v.myBout.win === v.seat ? 'You’re booked to win.' : 'You’re booked to lose.';
+    const portraits = v.myBout.c ? `<div class="three-plan">${opponents(v.myBout, v.seat).map(id => mug(v, id)).join('')}</div>${p(booking)}` : portrait(v, opponent, booking);
+    return page(s.page, '', backButton('Everybody') + portraits + reminder(['work', 'stay', 'kick', 'lie']) +
       bars + goButton('That’s the plan', 'ok'), {
       pick: value => {
         const [key, choice] = value.split(':');

@@ -1,4 +1,4 @@
-import { tourLength, CLOSER_RULES, MT, T, rival } from '../../mates/table.js';
+import { tourLength, CLOSER_RULES, MT, T, bookedLoss, opponents, rival } from '../../mates/table.js';
 import { refereePage } from './referee.js';
 import { envKey } from '../../mates/choices.js';
 import { claimOf, fakeStories } from '../../mates/facts.js';
@@ -46,11 +46,12 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   const npcOptions = (id, group) => {
     const exists = k => d.things.some(a => a.do === 'npc' && a.who === id && a.k === k);
     const isLead = me.nights > 0 && v.humans.every(h => v.roster[h].nights <= me.nights);
-    const lies = id === opp && v.myBout.win === id && !(v.show >= 4 && v.myBout.title && isLead);
+    const isOpponent = opponents(v.myBout, v.seat).includes(id);
+    const lies = isOpponent && v.myBout.win === id && !(v.show >= 4 && v.myBout.title && isLead);
     const owed = v.money.some(m => m.from === v.seat && m.to === id && m.n <= money);
-    const keys = group === 'hang' ? ['hang', ...(id === opp ? ['work'] : [])]
+    const keys = group === 'hang' ? ['hang', ...(isOpponent ? ['work'] : [])]
       : group === 'business' ? [
-        ...(id === opp && v.myBout.lose === id ? ['stay'] : []), ...(lies ? ['lie'] : []),
+        ...(isOpponent && bookedLoss(v.myBout, id) ? ['stay'] : []), ...(lies ? ['lie'] : []),
         ...(id === v.champ && v.show < tourLength(v) ? ['shot'] : []), 'learn'
       ] : ['borrow', ...(owed ? ['repay'] : [])];
     return keys.filter(key => !exists(key));
@@ -201,7 +202,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand']]
       : s.page === 'mic' ? [['call', 'Call out the champion'], ['sell', 'Talk up the match']]
       : [['pay', 'Offer $15']];
-    const doable = dials.filter(([k]) => !pressed(s.page, k) && (k !== 'finish' || v.myBout?.lose === v.seat));
+    const doable = dials.filter(([k]) => !pressed(s.page, k) && (k !== 'finish' || bookedLoss(v.myBout, v.seat)));
     const subFor = k => s.page === 'booker' ? bookerNote(v, k) : s.page === 'mic' ? MIC_NOTE[k] : REF_NOTE;
     const note = s.response ? instantWords(v, d.things.length - 1, s.action, s.response) : '';
     return page(s.page, { booker: 'The booker', mic: 'The microphone', ref: 'The referee' }[s.page], backButton('Everybody') + p(note || ROOM_LINES[s.page], 'say') + (note ? goButton('Back in', 'back') : doable.map(([k, label]) =>

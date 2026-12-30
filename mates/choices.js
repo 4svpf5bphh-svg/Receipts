@@ -2,8 +2,9 @@
 import { chance } from '../rules/dice.js';
 import { ASK, burnout, T } from '../rules/table.js';
 import { debt, favour, receipt } from '../rules/state.js';
-import { tourLength, CLOSER_RULES, boutOf, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
+import { tourLength, CLOSER_RULES, bookedLoss, boutOf, opponents, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
 import { backstageFact, claimOf, fakeStories } from './facts.js';
+import { lieChoice } from './three-match.js';
 import { refCost } from './referee.js';
 import { checkSheetPayload } from './post.js';
 
@@ -54,15 +55,15 @@ export function npcInstantAnswer(S, seat, act) {
 
 export function envelopeAsksFor(S, seat, mate) {
   const bMe = boutOf(S, seat), bMate = boutOf(S, mate);
-  const vsMate = bMe && rival(bMe, seat) === mate;
+  const vsMate = opponents(bMe, seat).includes(mate);
   const asks = [];
-  if (vsMate && bMe.lose === mate) asks.push({ g: 'business', ask: 'stay' });
+  if (vsMate && bookedLoss(bMe, mate)) asks.push({ g: 'business', ask: 'stay' });
   if (vsMate && bMe.win === mate) {
     const rule = canLieDownRule(S, mate, seat, bMe);
     if (rule.ok) asks.push({ g: 'business', ask: 'lie' });
     else if (rule.why === 'leader') asks.push({ g: 'business', ask: 'lie', blocked: 'leader' });
   }
-  if (!vsMate && bMate && bMate.lose === mate) asks.push({ g: 'business', ask: 'kick' });
+  if (!vsMate && bMate && bookedLoss(bMate, mate)) asks.push({ g: 'business', ask: 'kick' });
   if (S.champ === mate && !vsMate && S.show < tourLength(S)) asks.push({ g: 'business', ask: 'shot' });
   asks.push({ g: 'money', ask: 'lend', vals: [10, 20, 30] });
   if (S.court && S.court.who !== mate && S.court.by !== mate) {
@@ -88,15 +89,16 @@ export function validFinishOptions(S, seat, locked = {}, replies = {}) {
   if (!b) return [];
   const p = S.people[seat];
   if (locked.finish) return [locked.finish];
-  if (b.lose === seat) {
+  if (bookedLoss(b, seat)) {
     const opts = ['booked', 'kick'];
-    if (S.champ === seat && !S.card.cage && !p.usedChair) opts.push('chair');
+    if (!b.c && S.champ === seat && !S.card.cage && !p.usedChair) opts.push('chair');
     return opts;
   }
   const opts = ['booked'];
-  const opp = rival(b, seat);
-  const envAgreed = S.envelopes.some(e => e.to === seat && e.from === opp && envKey(e).k === 'lie' && ['yes', 'fake'].includes(replies[e.id]));
-  if (envAgreed && canLieDownRule(S, seat, opp, b).ok) opts.push('lie');
+  for (const opp of opponents(b, seat)) {
+    const envAgreed = S.envelopes.some(e => e.to === seat && e.from === opp && envKey(e).k === 'lie' && ['yes', 'fake'].includes(replies[e.id]));
+    if (envAgreed && canLieDownRule(S, seat, opp, b).ok) opts.push(lieChoice(b, opp));
+  }
   return opts;
 }
 
@@ -105,6 +107,7 @@ export function envelopeConflicts(envA, envB) {
   if (a.k === 'work' && b.k === 'work' && a.val !== b.val) return true;
   if ((a.k === 'stay' && b.k === 'kick') || (a.k === 'kick' && b.k === 'stay')) return true;
   if ((a.k === 'stay' && b.k === 'lie') || (a.k === 'lie' && b.k === 'stay')) return true;
+  if (a.k === 'lie' && b.k === 'lie' && envA.from !== envB.from) return true;
   if (a.k === 'shot' && b.k === 'shot' && envA.from !== envB.from) return true;
   if (a.k === 'vote' && b.k === 'vote' && a.val !== b.val) return true;
   return false;
@@ -132,8 +135,10 @@ export function finishOptions(v, replies) {
     const { k } = envKey(env);
     if (k === 'stay') return ['booked'];
     if (k === 'kick') return ['kick'];
-    if (k === 'lie') return ['lie'];
+    if (k === 'lie') return [lieChoice(v.myBout, env.from)];
   }
+  if (v.myBout?.c) return [...v.finishOpts, ...v.incoming.filter(e =>
+    v.lieTargets.includes(e.from) && envKey(e).k === 'lie' && replies[e.id] === 'fake').map(e => lieChoice(v.myBout, e.from))];
   const opp = rival(v.myBout, v.seat);
   const allowed = v.lieBlocked.ok && v.incoming.some(e => e.from === opp &&
     envKey(e).k === 'lie' && replies[e.id] === 'fake');
@@ -149,7 +154,7 @@ export function lockedFromReplies(S, seat, replies) {
     if (k === 'work') locked.work = val || 'crowd';
     if (k === 'stay') locked.finish = 'booked';
     if (k === 'kick') locked.finish = 'kick';
-    if (k === 'lie') locked.finish = 'lie';
+    if (k === 'lie') locked.finish = lieChoice(boutOf(S, seat), e.from);
     if (k === 'vote') locked.vote = val;
     if (k === 'ride') locked.ride = e.from;
     if (k === 'shot') locked.shot = e.from;
@@ -211,9 +216,9 @@ export function validateVisit1(S, seat, sheet) {
       if (usedNpc.has(nk)) throw new Error('Duplicate npc action');
       usedNpc.add(nk);
       const b = boutOf(S, seat);
-      if (a.k === 'stay' && (!b || rival(b, seat) !== a.who || b.lose !== a.who)) throw new Error('Cannot ask npc to stay');
+      if (a.k === 'stay' && (!b || !opponents(b, seat).includes(a.who) || !bookedLoss(b, a.who))) throw new Error('Cannot ask npc to stay');
       if (a.k === 'lie' && !canLieDownRule(S, a.who, seat, b).ok) throw new Error('Cannot ask npc to lie');
-      if (a.k === 'work' && (rival(b, seat) !== a.who || !['easy', 'crowd', 'allout'].includes(a.val))) throw new Error('Cannot ask npc for this plan');
+      if (a.k === 'work' && (!opponents(b, seat).includes(a.who) || !['easy', 'crowd', 'allout'].includes(a.val))) throw new Error('Cannot ask npc for this plan');
       if (a.k === 'shot' && (S.champ !== a.who || S.show >= tourLength(S))) throw new Error('Cannot ask npc for shot');
       if (a.k === 'repay') {
         const d = debt(S, seat, a.who);
@@ -249,51 +254,4 @@ export function validateVisit1(S, seat, sheet) {
   if (bid < 0 || !Number.isInteger(bid) || bid > cash || (bid > 0 && S.show < 2)) throw new Error('Invalid bid');
 }
 
-export function validateVisit2(S, seat, sheet) {
-  if (sheet === null) return;
-  checkSheetPayload(sheet);
-  if (sheet.visit !== 2) throw new Error('Expected visit 2 sheet');
-  const p = S.people[seat];
-  const incoming = S.envelopes.filter(e => e.to === seat);
-  const incomingIds = new Set(incoming.map(e => e.id));
-  const replies = sheet.replies || {};
-  for (const k of Object.keys(replies)) {
-    if (!incomingIds.has(k)) throw new Error(`Unknown envelope reply ${k}`);
-  }
-  const accepted = [];
-  for (const e of incoming) {
-    const r = replies[e.id];
-    const opts = replyOptions(S, seat, e, accepted);
-    if (!opts.includes(r)) throw new Error(`Invalid reply ${r} for envelope ${e.id}`);
-    if (r === 'yes') accepted.push(e);
-  }
-  const locked = lockedFromReplies(S, seat, replies);
-  if (S.court) {
-    if (S.court.who === seat) {
-      if (!['own', 'deny', 'drinks', ...(p.items?.card ? ['card'] : [])].includes(sheet.vote)) throw new Error('Invalid accused plea');
-      if (sheet.vote === 'drinks' && p.cash < T.drinks) throw new Error('Not enough cash for drinks');
-    } else if (S.court.by !== seat) {
-      if (!['guilty', 'not'].includes(sheet.vote)) throw new Error('Invalid court vote');
-      if (locked.vote && sheet.vote !== locked.vote) throw new Error('Vote must match accepted promise');
-    }
-  }
-  const b = boutOf(S, seat);
-  if (b && !p.out) {
-    const pl = sheet.plan;
-    if (!pl || typeof pl !== 'object') throw new Error('Missing match plan');
-    if (!['easy', 'crowd', 'allout'].includes(pl.work)) throw new Error('Bad work style');
-    if (locked.work && pl.work !== locked.work) throw new Error('Work style must match accepted promise');
-    if (!['clean', 'stiff', 'dirty'].includes(pl.rough)) throw new Error('Bad roughness');
-    if (!validFinishOptions(S, seat, locked, replies).includes(pl.finish)) throw new Error('Invalid finish');
-    if (!['hit', 'fight', 'take'].includes(pl.cross)) throw new Error('Bad cross response');
-  }
-  if (!['motel', 'car', 'bar'].includes(sheet.bed || 'car')) throw new Error('Bad bed choice');
-  if (sheet.ride && (!isHuman(S, sheet.ride) && !S.npcs.includes(sheet.ride))) throw new Error('Bad ride');
-  if (sheet.ride === seat) throw new Error('Cannot ride with self');
-  if (sheet.bill && !['part', 'booker', 'cannot'].includes(sheet.bill)) throw new Error('Bad bill fallback');
-}
-
-export function validateSheet(S, seat, sheet) {
-  if (S.visit === 1) return validateVisit1(S, seat, sheet);
-  return validateVisit2(S, seat, sheet);
-}
+export { validateSheet, validateVisit2 } from './validate-second.js';

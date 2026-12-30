@@ -22,6 +22,7 @@ export const SORTS = ['straight', 'dealer', 'snake'];
 export const BURDEN_KEYS = ['family', 'parents', 'ex', 'pills', 'drink', 'business'];
 
 export const MT = {
+  three: { show: 4, behind: 3, first: 2, outside: 0.5, lineScale: 0.03, lineLimit: 60 },
   // Booker & title booking
   npcBeat: 0.67,          // person booked over NPC champion (~60% with line/mic/finish)
   npcBeatShow3: 0.84,     // person booked over NPC champ on show 3+ if no person has held it yet
@@ -136,8 +137,15 @@ export function npcRoster(humanCount) {
 
 export const isHuman = (S, id) => S.humans.includes(id);
 export const allSeats = S => [...S.humans, ...S.npcs];
-export const boutOf = (S, id) => S.card?.bouts?.find(b => b.a === id || b.b === id) || null;
-export const rival = (b, id) => (b ? (b.a === id ? b.b : b.b === id ? b.a : null) : null);
+export const boutSeats = bout => !bout ? [] : bout.c ? [bout.a, bout.b, bout.c] : [bout.a, bout.b];
+export const opponents = (bout, seat) => boutSeats(bout).filter(id => id !== seat);
+export const bookedLoss = (bout, seat) => !!bout && (bout.c ? bout.win !== seat && boutSeats(bout).includes(seat) : bout.lose === seat);
+export const boutOf = (S, id) => S.card?.bouts?.find(b => boutSeats(b).includes(id)) || null;
+export function rival(b, id) {
+  if (!b || !boutSeats(b).includes(id)) return null;
+  if (b.c) return b.win === id ? b.lose : b.win;
+  return b.a === id ? b.b : b.a;
+}
 
 export const hasPerk = (S, id, k) => {
   const p = S.people[id];
@@ -172,7 +180,7 @@ export function humanLeaders(S) {
 
 // Whether `by` (booked to win) is allowed to lie down for `to` tonight (rule §7).
 export function canLieDownRule(S, by, to, bout) {
-  if (!bout || bout.win !== by || bout.lose !== to) return { ok: false, why: 'not-booked' };
+  if (!bout || bout.win !== by || !bookedLoss(bout, to)) return { ok: false, why: 'not-booked' };
   if (!isHuman(S, to)) return { ok: false, why: 'not-person' };
   if (S.show >= 4 && bout.title) {
     const leaders = humanLeaders(S);

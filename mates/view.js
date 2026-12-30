@@ -1,6 +1,7 @@
 // Strict per-seat projection: everything `seat` is allowed to know, and nothing else.
-import { boutOf, canLieDownRule, doctorThreshold, MT, rival, CLOSER_RULES, tourLength } from './table.js';
+import { boutOf, canLieDownRule, doctorThreshold, MT, rival, bookedLoss, boutSeats, opponents, CLOSER_RULES, tourLength } from './table.js';
 import { publicEvents, publicFinish } from './public.js';
+import { pairKey } from './three-match.js';
 import { kickOdds } from './match.js';
 import { envelopeAsksFor, replyOptions, validFinishOptions } from './choices.js';
 
@@ -73,7 +74,7 @@ export function view(S, seat) {
     date: S.card.date,
     ref: S.card.ref,
     cage: S.card.cage,
-    bouts: S.card.bouts.map(b => ({ a: b.a, b: b.b, win: b.win, lose: b.lose, title: b.title, pos: b.pos, changed: !!b.changed })),
+    bouts: S.card.bouts.map(b => ({ a: b.a, b: b.b, ...(b.c ? { c: b.c } : {}), win: b.win, lose: b.lose, title: b.title, pos: b.pos, changed: !!b.changed })),
     why: { ...S.card.why },
     withdrawals: [...(S.card.withdrawals || [])]
   } : null;
@@ -85,10 +86,10 @@ export function view(S, seat) {
     date: S.lastShow.date,
     ref: S.lastShow.ref,
     results: S.lastShow.results.map(r => {
-      const mine = r.a === seat || r.b === seat;
+      const mine = boutSeats(r).includes(seat);
       const finish = mine ? r : publicFinish(r);
       return {
-        a: r.a, b: r.b, win: r.win, lose: r.lose, winner: r.winner, loser: r.loser,
+        a: r.a, b: r.b, ...(r.c ? { c: r.c } : {}), win: r.win, lose: r.lose, winner: r.winner, loser: r.loser,
         title: r.title, pos: r.pos, stars: r.stars, how: finish.how, shooter: finish.shooter,
         gave: finish.gave, chairSeen: finish.chairSeen, beltChanged: r.beltChanged, nearFall: r.nearFall,
         agreedWork: mine ? r.agreedWork : null,
@@ -119,7 +120,7 @@ export function view(S, seat) {
   } : null;
 
   const myRefBonus = S.refBought === seat ? MT.refPower : 0;
-  const kickP = myBout && myBout.lose === seat ? kickOdds(S, seat, myBout, myRefBonus) : 0;
+  const kickP = bookedLoss(myBout, seat) ? kickOdds(S, seat, myBout, myRefBonus) : 0;
   const envelopeChoices = S.visit === 1
     ? Object.fromEntries(S.humans.filter(id => id !== seat).map(id => [id, envelopeAsksFor(S, seat, id)]))
     : {};
@@ -146,7 +147,7 @@ export function view(S, seat) {
     roster,
     me: roster[seat],
     card,
-    myBout: myBout ? { a: myBout.a, b: myBout.b, win: myBout.win, lose: myBout.lose, title: myBout.title, pos: myBout.pos, changed: !!myBout.changed } : null,
+    myBout: myBout ? { a: myBout.a, b: myBout.b, ...(myBout.c ? { c: myBout.c } : {}), win: myBout.win, lose: myBout.lose, title: myBout.title, pos: myBout.pos, changed: !!myBout.changed } : null,
     // Public place in line (no internal numeric score that could leak Office).
     line: S.line.map((q, i) => ({ id: q.id, place: i + 1 })),
     court: S.court ? { who: S.court.who, by: S.court.by, k: S.court.k, show: S.court.show } : null,
@@ -166,10 +167,11 @@ export function view(S, seat) {
     envelopeChoices,
     finishOpts,
     lieBlocked,
+    ...(myBout?.c ? { lieTargets: opponents(myBout, seat).filter(id => canLieDownRule(S, seat, id, myBout).ok) } : {}),
     myNpcDoors,
     npcWork: (() => {
       const opp = rival(myBout, seat);
-      const agreement = S.npcPromises[opp];
+      const agreement = myBout?.c ? opponents(myBout, seat).map(id => S.npcPromises[pairKey(id, seat)]).find(a => a?.k === 'work') : S.npcPromises[opp];
       return agreement?.from === seat && agreement.k === 'work' ? agreement.val : null;
     })(),
     end: S.done ? structuredClone(S.end) : null

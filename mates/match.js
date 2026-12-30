@@ -6,7 +6,9 @@ import { accuse, even, grudge, odds, receipt, warm } from '../rules/state.js';
 import { adjust, hurt } from './changes.js';
 import { burnout, COUNT, DIRT, HALL, SHOWS, T } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
-import { canLieDownRule, COACH, hasPerk, isHuman, MT, seatPower } from './table.js';
+import { bookedLoss, canLieDownRule, COACH, hasPerk, isHuman, MT, rival, seatPower } from './table.js';
+
+import { lieChoice, runThree } from './three-match.js';
 
 const PARTS = ['knees', 'back', 'neck'];
 
@@ -15,8 +17,8 @@ export const DEFAULT_PLAN = { work: 'crowd', rough: 'clean', finish: 'booked', c
 // Odds shown on the Kick Out button: assumes the other wrestler fights back in the ordinary way.
 // Never reads another human seat's hidden body, pills, burden, lesson, plan, or cross.
 export function kickOdds(S, seat, bout, refBonus = 0) {
-  if (!bout || bout.lose !== seat) return 0;
-  const opp = bout.a === seat ? bout.b : bout.a;
+  if (!bookedLoss(bout, seat)) return 0;
+  const opp = rival(bout, seat);
   const refusals = S.people[seat].refusals || 0;
   const myPow = seatPower(S, seat) - refusals * T.ready + refBonus;
   const pOpp = S.people[opp];
@@ -29,7 +31,7 @@ export function kickOdds(S, seat, bout, refBonus = 0) {
 
 export function npcPlan(S, id, bout, rng, agreedWork, npcPromise = null) {
   const t = TEMPER[id] || { loyal: 0.8, shoot: 0.04, tough: 14 };
-  const opp = bout.a === id ? bout.b : bout.a;
+  const opp = rival(bout, id);
   const hasGrudge = !!receipt(S, id, opp);
   const work = agreedWork && chance(rng, t.loyal) ? agreedWork
     : S.people[id].body < 45 ? 'easy' : chance(rng, 0.25) ? 'allout' : 'crowd';
@@ -37,12 +39,12 @@ export function npcPlan(S, id, bout, rng, agreedWork, npcPromise = null) {
     : t.side === 'heel' && chance(rng, 0.25) ? 'dirty' : 'clean';
   let finish = 'booked';
   if (npcPromise === 'lie' && bout.win === id && chance(rng, t.loyal)) {
-    finish = 'lie';
-  } else if (npcPromise === 'stay' && bout.lose === id && chance(rng, t.loyal)) {
+    finish = lieChoice(bout, opp);
+  } else if (npcPromise === 'stay' && bookedLoss(bout, id) && chance(rng, t.loyal)) {
     finish = 'booked';
-  } else if (bout.lose === id && !S.card.cage && S.champ === id && !S.people[id].usedChair && chance(rng, t.shoot * 0.5)) {
+  } else if (!bout.c && bookedLoss(bout, id) && !S.card.cage && S.champ === id && !S.people[id].usedChair && chance(rng, t.shoot * 0.5)) {
     finish = 'chair';
-  } else if (bout.lose === id && chance(rng, t.shoot + (hasGrudge ? 0.08 : 0))) {
+  } else if (bookedLoss(bout, id) && chance(rng, t.shoot + (hasGrudge ? 0.08 : 0))) {
     finish = 'kick';
   }
   const cross = t.tough >= 18 ? 'hit' : t.loyal >= 0.85 ? 'fight' : 'take';
@@ -60,6 +62,7 @@ function townMoves(style, rng) {
 }
 
 export function runMatch(S, bout, plans, rng, agreed = {}) {
+  if (bout.c) return runThree(S, bout, plans, rng, agreed.pairs || {}, townMoves);
   const { a, b, win, lose, title, pos } = bout;
   const show = SHOWS[S.show - 1];
   const ref = S.card.ref;

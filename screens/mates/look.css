@@ -51,3 +51,8 @@
 .six .bars .stars{font-size:19px}
 .six .pick button:only-child[aria-pressed=true]{background:transparent;color:var(--lamp)}
 .six .tk:disabled{opacity:1;background:#544936;color:var(--dim)}
+.six .three-bout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4em;text-align:center}
+.six .three-bout>div{display:grid;justify-items:center;gap:4px;overflow-wrap:anywhere}
+.six .three-bout>.mug{justify-self:center}
+.six .three-bars{display:grid;gap:8px;text-align:center}
+.six .three-bars>div:first-child,.six .three-plan{display:flex;justify-content:space-evenly}

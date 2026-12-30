@@ -2,8 +2,9 @@
 import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
+import { lieChoice } from './three-match.js';
 import { fakeStories } from './facts.js';
-import { tourLength, CLOSER_RULES, MT, rngOf } from './table.js';
+import { tourLength, bookedLoss, CLOSER_RULES, MT, rival, rngOf } from './table.js';
 
 function botRng(v, tag) {
   return rngOf(v.prevRoll, 'bot', v.turn, v.seat, tag);
@@ -35,7 +36,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   const things = [];
   const mates = v.humans.filter(id => id !== v.seat);
   const b = v.myBout;
-  const opp = b ? (b.a === v.seat ? b.b : b.a) : null;
+  const opp = rival(b, v.seat);
   const used = new Set();
 
   // Give the friend as much as possible through an offer they can use.
@@ -82,7 +83,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   }
 
   // Remaining things: booker finish/belt, mic callout, ref, or NPC hang/shot.
-  if (things.length < T.things && b && b.lose === v.seat && (b.title || style !== 'casual') && (style !== 'kingmaker' || opp !== opts.target)) {
+  if (things.length < T.things && bookedLoss(b, v.seat) && (b.title || style !== 'casual') && (style !== 'kingmaker' || opp !== opts.target)) {
     things.push({ do: 'booker', k: 'finish' });
   }
   if (!kingmaker && things.length < T.things && v.champ !== v.seat && style !== 'casual') {
@@ -91,7 +92,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   if (things.length < T.things && v.champ !== v.seat) {
     things.push({ do: 'mic', k: kingmaker ? 'sell' : 'call' });
   }
-  if (v.canBuyRef && things.length < T.things && cash >= MT.refCost + 20 && b?.title && b.lose === v.seat && style !== 'casual') {
+  if (v.canBuyRef && things.length < T.things && cash >= MT.refCost + 20 && b?.title && bookedLoss(b, v.seat) && style !== 'casual') {
     things.push({ do: 'ref' });
     cash -= MT.refCost;
   }
@@ -152,7 +153,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   const sort = style === 'mate' ? (opts.sort || 'straight') : style;
   const me = v.me;
   const b = v.myBout;
-  const opp = b ? (b.a === v.seat ? b.b : b.a) : null;
+  const opp = rival(b, v.seat);
   const lead = leaderId(v);
 
   if (style === 'idle') {
@@ -209,7 +210,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     if (k === 'work') lockWork = val || 'crowd';
     if (k === 'stay') lockFinish = 'booked';
     if (k === 'kick') lockFinish = 'kick';
-    if (k === 'lie') lockFinish = 'lie';
+    if (k === 'lie') lockFinish = lieChoice(b, e.from);
     if (k === 'vote') lockVote = val;
     if (k === 'ride') lockRide = e.from;
   }
@@ -233,9 +234,9 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   const finishes = finishOptions(v, replies);
   let finish = lockFinish || 'booked';
   if (!lockFinish && b) {
-    if (style === 'kingmaker' && b.win === v.seat && opp === opts.target && finishes.includes('lie')) {
-      finish = 'lie';
-    } else if (b.lose === v.seat) {
+    if (style === 'kingmaker' && b.win === v.seat && (b.c || opp === opts.target) && finishes.includes(lieChoice(b, opts.target))) {
+      finish = lieChoice(b, opts.target);
+    } else if (bookedLoss(b, v.seat)) {
       if (style === 'kicker' || againstRival) {
         finish = 'kick';
       } else if (b.title && style !== 'casual') {

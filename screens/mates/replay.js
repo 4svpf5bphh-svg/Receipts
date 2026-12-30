@@ -1,4 +1,5 @@
-import { tourLength } from '../../mates/table.js';
+import { tourLength, boutSeats } from '../../mates/table.js';
+import { threePage } from '../../story/mates/three.js';
 import { ownPage } from '../../story/mates/match.js';
 import { countStepInfo, coverBeats, replayPages } from '../../story/mates/replay.js';
 import { hallPlace, titlePage } from '../../story/mates/title.js';
@@ -18,7 +19,7 @@ function count(spec, hurry, ready) {
     if (!box.isConnected) return;
     if (beat >= spec.beats) {
       if (spec.stopsAtTwo) {
-        call('Kick out!', 'big');
+        call(spec.brokenUp ? 'Broken up!' : 'Kick out!', 'big');
       } else {
         call('');
         snd.bells();
@@ -41,7 +42,7 @@ function count(spec, hurry, ready) {
 
 export function playback({ v, screen, move, leave }) {
   const last = v.last;
-  const own = last.results.find(r => r.a === v.seat || r.b === v.seat);
+  const own = last.results.find(r => boutSeats(r).includes(v.seat));
   const main = last.results.find(r => r.title);
   const other = main && main !== own ? main : null;
   const pages = replayPages(v);
@@ -58,15 +59,17 @@ export function playback({ v, screen, move, leave }) {
   if (kind === 'pay') return payPage(v, next);
 
   const r = kind.startsWith('title') ? other : own;
-  const info = kind.startsWith('title') ? titlePage(v, r, kind) : ownPage(v, r, step);
+  const info = r.c ? threePage(v, r, kind) : kind.startsWith('title') ? titlePage(v, r, kind) : ownPage(v, r, step);
 
   const firstCover = pages.findIndex((entry, index) => index <= idx &&
     (kind.startsWith('title') ? entry.kind === 'title-cover' : entry.kind === 'cover'));
   const crowd = result => {
     const level = result ? r.stars : kind === 'opening' || kind === 'title' ? 1 :
       firstCover < 0 ? r.stars / 2 : Math.max(0, r.stars - 0.5);
-    return `<div class="bars">${mug(v, r.a)}<div><p class="small">The crowd ${stars(Math.round(level * 2) / 2)}</p>
-      <div class="meter"><i style="width:${level * 20}%"></i></div></div>${mug(v,r.b)}</div>`;
+    const meter = `<div><p class="small">The crowd ${stars(Math.round(level * 2) / 2)}</p>
+      <div class="meter"><i style="width:${level * 20}%"></i></div></div>`;
+    if (r.c) return `<div class="three-bars"><div>${boutSeats(r).map(id => mug(v, id)).join('')}</div>${meter}</div>`;
+    return `<div class="bars">${mug(v, r.a)}${meter}${mug(v,r.b)}</div>`;
   };
   const beats = (...lines) => `<div class="beats">${lines.map(line => p(line)).join('')}</div>`;
 
@@ -80,7 +83,7 @@ export function playback({ v, screen, move, leave }) {
       skipLink + goButton('Hurry the referee'), {
       next: () => tap?.(), skip
     }, ringArt);
-    count(spec, fn => { tap = fn; }, complete);
+    count(r.c && kind === 'cover' ? { ...spec, brokenUp: true } : spec, fn => { tap = fn; }, complete);
     return;
   }
 

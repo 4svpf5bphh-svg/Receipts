@@ -5,7 +5,7 @@ import { receipt } from '../rules/state.js';
 import { adjust, hurt } from './changes.js';
 import { SHOWS, T } from '../rules/table.js';
 import { envKey } from './choices.js';
-import { tourLength, allSeats, GOODS, hasPerk, isHuman, lostPerk, MT } from './table.js';
+import { tourLength, allSeats, boutSeats, GOODS, hasPerk, isHuman, lostPerk, MT } from './table.js';
 
 export function resolveCourt(S, eff, rng) {
   if (!S.court) return null;
@@ -110,12 +110,12 @@ export function resolvePayAndBills(S, showResults, eff) {
   const pay = {}, billsPaid = {};
   const big = SHOWS[S.show - 1].big ? T.big : 1;
   for (const id of allSeats(S)) {
-    const r = showResults.find(x => x.a === id || x.b === id);
+    const r = showResults.find(x => boutSeats(x).includes(id));
     if (!r) { if (isHuman(S, id)) pay[id] = { total: 0 }; continue; }
     const base = Math.round(T.pay[r.pos] * big);
     const starsPay = Math.round(r.stars * T.star * big);
     const champPay = S.champ === id ? T.champ : 0;
-    const dock = r.shooter === id && !r.gave ? -Math.round(base / 2) : 0;
+    const dock = (r.c ? r.events.some(e => e.k === 'kick' && e.by === id) : r.shooter === id) && !r.gave ? -Math.round(base / 2) : 0;
     let total = Math.max(0, base + starsPay + champPay + dock);
     const half = lostPerk(S, id, 'ex') ? -Math.round(total * PERK.ex.half) : 0;
     total = Math.max(0, total + half);

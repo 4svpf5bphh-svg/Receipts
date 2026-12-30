@@ -1,12 +1,12 @@
 // Explanations, costs, envelope descriptions, court charges, tin details and booking reasons for six shows.
 import { SHOWS, T } from '../../rules/table.js';
 import { tourLength, CLOSER_RULES, MT } from '../../mates/table.js';
+import { lieRecipient } from '../../mates/three-match.js';
 import { envKey } from '../../mates/choices.js';
-import { claimOf } from '../../mates/facts.js';
 import { charge } from '../court.js';
 import { PART } from '../moves.js';
-import { BURDENS, TOWNS } from '../start.js';
-import { cap, claim, name, offerText, pronoun, REF, vb, who, WORK } from './words.js';
+import { TOWNS } from '../start.js';
+import { name, offerText, pronoun, REF, vb, who, WORK } from './words.js';
 
 export const WORK_NOTE = {
   easy: '40% less wear, half a star less. Over −2, Office −2.',
@@ -22,6 +22,8 @@ export function roughNote(v, k) {
 }
 
 export function finishNote(v, k) {
+  if (lieRecipient(k)) return `Give the fall to ${name(v, lieRecipient(k))}.`;
+  if (v.myBout?.c && k === 'kick') return `${Math.round(v.kickOdds * 100)}% if the other one stays down. Out of the title picture next show.`;
   const b = v.myBout;
   if (k === 'booked') return b?.win === v.seat ? 'Take the win as booked.' : 'Stay down as booked.';
   if (k === 'kick') {
@@ -202,6 +204,11 @@ export function tinInfo(v) {
 export function bookingReasons(v) {
   const { challenger, challengerWhy, challengerDetail, winner, winnerWhy } = v.card.why;
   const out = [];
+  if (challengerWhy === 'three') {
+    return v.card.cage
+      ? ['The last places go first to people who can still catch the lead.']
+      : ['The champion goes in first. The booker looks for the people who’ve had fewest shots.'];
+  }
   if (challengerWhy === 'opener') {
     out.push('Vic defends against Silk on opening night, and Vic is booked to keep it.');
     return out;
@@ -265,30 +272,4 @@ export function replyLine(v, r) {
   return `${name(v, r.to)} said ${r.answer} to ${fav}${what}.`;
 }
 
-export function youSummary(v) {
-  const me = v.me;
-  const bills = v.bills.map(b => {
-    const label = b.who === 'burden' ? BURDENS[me.burden][3] : b.who === 'booker' ? 'The booker' : 'The man in the alley';
-    const when = b.due > 6 ? 'outstanding when the tour closes'
-      : b.due <= v.show ? 'due tonight' : `due after show ${b.due}`;
-    return `$${b.n} to ${label.replace(/^The /, 'the ')} · ${when}`;
-  });
-  const money = v.money.map(m => m.from === v.seat ? `You owe ${name(v, m.to)} $${m.n}` : `${name(v, m.from)} owes you $${m.n}`);
-  const favours = v.favours.map(f => f.from === v.seat ? `You owe ${name(v, f.to)} a favour` : `${name(v, f.from)} owes you a favour`);
-  const receipts = v.receipts.map(r => r.by === v.seat ? `You’ve got a receipt for ${name(v, r.on)}` : `${name(v, r.by)} has a receipt for you`);
-  const bag = [];
-  if (me.items.watch) bag.push('A gold watch (85% to change a finish)');
-  if (me.items.card) bag.push('A solicitor’s card (dismisses court once)');
-  if (me.items.lesson) bag.push(`A lesson (+${MT.lessonPower} in every real fight)`);
-  if (me.items.photo) bag.push(`A photograph of ${name(v, me.items.photo)} (one guaranteed yes)`);
-  if (me.coach) {
-    const when = me.coach === 'tonight' ? 'here tonight' : v.show < tourLength(v) ? 'next show' : 'unused';
-    bag.push(`A coachload of fans (${when})`);
-  }
-  const hurt = Object.keys(me.hurt || {}).filter(k => me.hurt[k]).map(k => PART[k] || k);
-  const facts = v.facts.map(f => {
-    const c = claimOf(f);
-    return c ? cap(claim(v, { ...f, ...c })) + '.' : '';
-  }).filter(Boolean);
-  return { bills, money, favours, receipts, bag, hurt, facts };
-}
+export { youSummary } from './you.js';

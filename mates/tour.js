@@ -4,7 +4,8 @@ import { debt } from '../rules/state.js';
 import { adjust, beginChanges } from './changes.js';
 import { start, T } from '../rules/table.js';
 import { LIKES, TEMPER } from '../seats/temper.js';
-import { bookCard, rankLine, repairCard } from './booker.js';
+import { bookCard, rankLine } from './booker.js';
+import { repairCard } from './repair.js';
 import { fillVisit1, fillVisit2 } from './bots.js';
 import { envelopeAsksFor, envKey, npcInstantAnswer, validateSheet } from './choices.js';
 import { applyNpcThing, applyStir, auditFakes, auditStories, markStoryTruth, resolveContested, resolveEnvelopes } from './deals.js';
@@ -12,8 +13,10 @@ import { DEFAULT_PLAN, npcPlan, runMatch } from './match.js';
 import { refEffects } from './referee.js';
 import { resolveNights } from './night.js';
 import { resolveCourt, resolvePayAndBills, resolveTin, settleEnd } from './side.js';
-import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, doctorThreshold, isHuman, MT, npcRoster, rival, rngOf, CLOSER_RULES, SORTS, tourLength, winterBills } from './table.js';
+import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, boutSeats, doctorThreshold, isHuman, MT, npcRoster, rival, rngOf, CLOSER_RULES, SORTS, tourLength, winterBills } from './table.js';
 import { publicFinish } from './public.js';
+import { lieChoice, pairKey } from './three-match.js';
+import { refusedRecently } from './three-booker.js';
 import { view } from './view.js';
 
 function drawDoors(S, hex) {
@@ -199,11 +202,22 @@ function resolveVisit2(S, sheets, roll) {
 
   const showResults = [], plansUsed = {};
   for (const b of S.card.bouts) {
+    const ids = boutSeats(b);
     const promise = [b.a, b.b].map(id => S.npcPromises[id]).find(p => p && [b.a, b.b].includes(p.from));
     const agreed = { work: agreedWorkByBout[`${b.a}|${b.b}`] || (promise?.k === 'work' ? promise.val : null) };
+    if (b.c) {
+      agreed.pairs = { ...agreedWorkByBout };
+      for (const [key, proposal] of Object.entries(S.npcPromises)) {
+        if (proposal.k === 'work' && proposal.who && ids.includes(proposal.who) && ids.includes(proposal.from)) agreed.pairs[key] = proposal.val;
+      }
+    }
     const plans = {};
-    for (const id of [b.a, b.b]) {
-      plans[id] = isHuman(S, id) ? (eff[id].plan || DEFAULT_PLAN) : npcPlan(S, id, b, rng, agreed.work, S.npcPromises[id] === promise ? promise?.k : null);
+    for (const id of ids) {
+      const deal = b.c && ids.map(other => S.npcPromises[pairKey(id, other)]).find(p => p?.who === id && p.k === 'lie');
+      const npcDeal = b.c ? (deal || S.npcPromises[pairKey(id, rival(b, id))])?.k : S.npcPromises[id] === promise ? promise?.k : null;
+      const work = b.c ? agreed.pairs[pairKey(id, rival(b, id))] : agreed.work;
+      plans[id] = isHuman(S, id) ? (eff[id].plan || DEFAULT_PLAN) : npcPlan(S, id, b, rng, work, npcDeal);
+      if (deal && plans[id].finish.startsWith('lie/')) plans[id].finish = lieChoice(b, deal.from);
       plansUsed[id] = plans[id];
     }
     const res = runMatch(S, b, plans, rng, agreed);
@@ -216,16 +230,17 @@ function resolveVisit2(S, sheets, roll) {
   if (S.show >= 2 && titleBout) {
     for (const id of S.humans) {
       const p = S.people[id];
-      const inTitle = titleBout.a === id || titleBout.b === id;
-      const inelig = p.out || p.body < 22 || (p.refusedAt && S.show - p.refusedAt <= 2) || (S.missedByShow[S.show]?.[id] >= 2);
+      const inTitle = boutSeats(titleBout).includes(id);
+      const inelig = p.out || p.body < 22 || refusedRecently(S, id) || (S.missedByShow[S.show]?.[id] >= 2);
       if (inTitle) { p.shots++; p.wait = 0; p.lastTitleShow = S.show; }
-      else if (inelig) { p.wait = 0; }
+      else if (inelig) { if (!(S.rules >= CLOSER_RULES) || !refusedRecently(S, id)) p.wait = 0; }
       else { p.wait++; }
     }
-    if (S.shotPromise && (titleBout.a === S.shotPromise.to || titleBout.b === S.shotPromise.to)) S.shotPromise = null;
+    if (S.shotPromise && boutSeats(titleBout).includes(S.shotPromise.to)) S.shotPromise = null;
     if (S.diveChamp && S.diveChamp !== S.champ) { S.diveChamp = null; S.diveLier = null; }
   }
 
+  if (titleBout?.c) for (const id of boutSeats(titleBout).filter(id => !isHuman(S, id))) S.people[id].shots++;
   const { pay, billsPaid } = resolvePayAndBills(S, showResults, eff);
   const tinRes = resolveTin(S, rng);
   const nights = resolveNights(S, eff, rides, rngOf(roll, 'cars', S.show), declinedRides);
@@ -240,7 +255,7 @@ function resolveVisit2(S, sheets, roll) {
     results: showResults, court: courtRes, tin: tinRes, pay, billsPaid, nights, replyFeed, champAfter: S.champ,
     publicReport: {
       show: S.show, town: S.card.town,
-      main: main ? { winner: main.winner, loser: main.loser, title: true, how: finish.how, gave: finish.gave } : null,
+      main: main ? { ...(main.c ? { wrestlers: boutSeats(main) } : {}), winner: main.winner, loser: main.loser, title: true, how: finish.how, gave: finish.gave } : null,
       tinPrice: tinRes?.sold ? tinRes.price : 0,
       nextCourtWho: nextCourt?.who || null,
       nights: S.humans.map(id => ({ id, name: S.people[id].name, nights: S.people[id].nights }))
