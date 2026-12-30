@@ -4,8 +4,8 @@ import { hallPlace, titlePage } from '../../story/mates/title.js';
 import { name, reckoning, vb, who } from '../../story/mates/words.js';
 import { copy, pasted } from '../copied.js';
 import { snd, still } from '../ui.js';
-import { boardPage, payPage, stars } from './paper.js';
-import { $, backButton, call, control, goButton, labels, mug, p, page, place } from './ui.js';
+import { boardPage, payPage, standings, stars } from './paper.js';
+import { $, backButton, call, control, goButton, labels, mug, p, page, place, portrait } from './ui.js';
 
 function count(spec, hurry, ready) {
   const box = $('#six-count');
@@ -103,9 +103,9 @@ export function ending({ v, start, leave }) {
     : `${winnerPub} ${vb(winnerPub, 'wins', 'win')} with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
   const sections = Object.entries({ 'The lies': r.lies, 'Court votes': r.votes, 'Sealed bids': r.bids, 'Changed finishes': r.changes, 'The account': r.stats });
   const pubSections = Object.entries({ 'The lies': pubR.lies, 'Court votes': pubR.votes, 'Sealed bids': pubR.bids, 'Changed finishes': pubR.changes, 'The account': pubR.stats });
-  page('ending', 'The six shows are over', p(lead) + sections.map(([label, lines]) =>
+  page('ending', 'The six shows are over', portrait(v, e.winner, lead) + p('Nights as champion', 'lab') + standings(v, true) + sections.map(([label, lines]) =>
     lines.length ? `<h3>${label}</h3>${labels(lines)}` : '').join('') +
-    control('copy', 'Copy the tour') + pasted + control('new', 'Play another six') + backButton('Multiplayer', 'leave'), {
+    control('copy', 'Copy the tour') + pasted + backButton('Multiplayer', 'leave') + goButton('Play another six', 'new'), {
     copy: () => copy([pubLead, ...pubSections.flatMap(([label, lines]) => lines.length ? [label, ...lines] : [])].join('\n')),
     new: start, leave
   }, 'belt-up');

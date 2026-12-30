@@ -61,8 +61,6 @@ body[data-place="lambs-table"] #pane{max-height:70dvh;padding-top:44px;backgroun
 .six .six-back { padding-inline: 4px; }
 .six-who { margin: 0; }
 .six-who > div:last-child { min-width: 0; }
-.six-list { margin: 0; padding: 0; list-style: none; }
-.six-list li { border-bottom: 1px solid #eee3; padding: 8px 0; }
 .six input, .six textarea { box-sizing: border-box; max-width: 100%; }
 
 .six hr { width: 100%; border: 0; border-top: 1px solid #eee3; margin: 0; }

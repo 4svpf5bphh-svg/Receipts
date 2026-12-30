@@ -35,8 +35,7 @@ export function aboutYou({ v, draft, back }) {
     (sum.bag.length ? `<h3>In your bag</h3>${labels(sum.bag)}` : '') +
     (sum.bills.length ? `<h3>Bills</h3>${labels(sum.bills)}` : '') +
     (owed.length ? `<h3>Who owes whom</h3>${labels(owed)}` : '') +
-    (sum.facts.length ? `<h3>What you’ve found out</h3>${labels(sum.facts)}` : '') +
-    backButton(),
+    (sum.facts.length ? `<h3>What you’ve found out</h3>${labels(sum.facts)}` : ''),
     { back },
     'mirror'
   );

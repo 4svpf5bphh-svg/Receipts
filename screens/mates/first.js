@@ -109,13 +109,6 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const option = offers(id, group).find(o => o.ask === ask);
     move('write', { who: id, group, ask, val: option.vals?.length === 1 ? option.vals[0] : null });
   };
-  if (['people', 'ask', 'npc', 'value', 'give', 'cash-offer', 'answer', 'stir-target'].includes(s.page)) {
-    const id = s.who || s.action?.who;
-    if (s.page === 'answer' && s.action?.do === 'mic') return move('mic', { action: s.action, response: s.response });
-    if (!id || !v.roster[id]) return back();
-    if (['value', 'give', 'cash-offer'].includes(s.page)) return open('write', { ask: s.ask, val: s.val });
-    return person(id, { action: s.action, response: s.response });
-  }
   if (s.page === 'person') {
     const id = s.who;
     const human = v.roster[id].human;
@@ -229,6 +222,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       about: about => move('stir-story', { who: s.who, about }), back: toPerson
     }, 'corridor');
   }
+  if (s.page !== 'stir-story') return back();
   const fact = factsFor(v, s.about);
   const truthClaim = fact && { ...fact, ...claimOf(fact) };
   const fakes = fakeStories(v, v.seat, s.who, s.about).filter(f => !truthClaim || f.k !== truthClaim.story);

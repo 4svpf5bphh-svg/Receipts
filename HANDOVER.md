@@ -9,9 +9,10 @@ BASE `442e4fc64d6327c0f69d3a38f21879f6793d853b`
 - **Finished** — Second visit room, replies in any order, court, the four-part match plan and the night page. Chromium reloaded the picks and rang the bell. 500 visits produced 104,424 valid sheets, including 83,700 changed answers.
 - **Checks so far** — 388 unit tests and solo Chromium pass at the first checkpoint. 60 Multiplayer unit tests pass at the second checkpoint.
 - **Finished** — Match and title playback, the paper and the post-show Board. The count and copy stayed in place. 18 Multiplayer finish tests and a Chromium night through the Board passed.
-- **Half done** — Old first-visit routing. Full visual coverage and save playback are pending.
-- **Not started** — Setup, the last page, complete old-save routing and full checks.
-- **Next** — Finish the remaining Multiplayer pages and route BASE saves without writing to them.
+- **Finished** — The remaining setup, About you and last pages. Old page names resolve when drawn. 22 Multiplayer tests passed and an old About you save returned to its envelope with the amount and draft preserved.
+- **Half done** — Verification. The old-save matrix and visual review are pending.
+- **Not started** — The full BASE check, solo pixel comparison, save matrix and final visual review.
+- **Next** — Update both Chromium runners for the new pages and run every check in §8.
 
 ## Six shows copy review, `codex/six`
 

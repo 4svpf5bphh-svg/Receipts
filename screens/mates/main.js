@@ -8,7 +8,8 @@ import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
 import { BURDENS, HOW, REF, TOWNS, name, visitProse, who } from '../../story/mates/words.js';
 import { season } from '../art.js';
-import { pick } from '../faces.js';
+import { faceSetup } from './face.js';
+import { screenFor } from './screen-save.js';
 import { always, snd } from '../ui.js';
 import { $, backButton, call, control, goButton, head, mug, p, page, portrait, text } from './ui.js';
 import { fees, firstVisit } from './first.js';
@@ -55,7 +56,7 @@ export function multiplayer(back, dialog = 'lobby') {
   if (dialog === 'how') return page('how', 'How it works', HOW.map(line => p(line)).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
   if (dialog === 'replace') {
     return page('replace', 'Start another six shows?', p('The six shows you’re playing will be ended.') +
-      control('new', 'Start again') + backButton(), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
+      backButton() + goButton('Start again', 'new'), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
   }
   page('lobby', 'Multiplayer', p('For now, the computer plays your mates.') +
     (v ? control('continue', v.done ? 'Read the last page' : 'Carry on', tourPosition()) : '') +
@@ -85,22 +86,24 @@ function setup(d) {
     page('number', 'How many of you?', [3, 2, 4].map(n => control('n', `${n} wrestlers`, n === 3 ? 'The usual table' : '', n)).join('') +
       backButton(), { n: n => choose('side', { count: Number(n) }), back: toLobby }, 'stagedoor');
   } else if (d.step === 'side') {
-    page('side', 'Who comes through the curtain?', control('side', 'A babyface', 'They cheer you.', 'face') +
-      control('side', 'A heel', 'They boo you.', 'heel') + backButton(), {
+    page('side', '', backButton() + '<h2>When you come through that curtain, who are you?</h2>' +
+      '<div class="side"><button data-a="side" data-v="face"><b>A babyface</b><span>They cheer you. Fight fair, or you’ll lose them.</span></button>' +
+      '<button data-a="side" data-v="heel"><b>A heel</b><span>They boo you. Dirty tricks go down very well.</span></button></div>', {
       side: side => choose('burden', { side }), back: () => choose('number')
     }, 'curtain');
   } else if (d.step === 'burden') {
-    page('burden', 'Why do you need the money?', Object.entries(BURDENS).map(([id, [label]]) =>
-      control('burden', label, id === 'business' ? 'One Office after every match.' : plan(id)[1], id)).join('') + backButton(),
+    page('burden', '', backButton() + '<h2>Why do you need the money?</h2>' +
+      Object.entries(BURDENS).map(([id, [label]]) => control('burden', label,
+        id === 'business' ? 'One Office after every match.' : plan(id)[1], id, false,
+        { end: '$' + winterBills(id).reduce((sum, [, bill]) => sum + bill, 0) })).join(''),
     { burden: burden => choose('face', { burden }), back: () => choose('side') }, 'motelroom');
   } else if (d.step === 'face') {
-    pick({ why: 'start', now: d.face, seed: parseInt(d.seed.slice(0, 6), 16), leave: [[], () => choose('burden')],
-      done: face => choose('name', { face }) });
+    faceSetup(d, face => choose('face', { face }), () => choose('burden'), face => choose('name', { face }));
   } else {
     const amount = winterBills(d.burden).reduce((n, [, bill]) => n + bill, 0);
     page('name', 'What’s it going to say on the poster?',
-      '<label>Your ring name <input id="six-name" maxlength="18" type="text" autocomplete="off" placeholder="You"></label>' +
-      control('start', 'Start six shows', `Winter bills · $${amount}`) + backButton(), {
+      backButton() + '<label>Your ring name <input id="six-name" maxlength="18" type="text" autocomplete="off" placeholder="You"></label>' +
+      goButton('Start six shows', 'start', `Winter bills · $${amount}`), {
       start: () => {
         const nickname = $('#six-name').value.trim() || 'You';
         const players = [{ name: nickname, face: d.face, side: d.side, burden: d.burden }];
@@ -126,7 +129,8 @@ export function bookingReason(v) {
 }
 function run(quiet = false) {
   clear();
-  const { view: v, draft, screen } = game.current;
+  const { view: v, draft, screen: savedScreen } = game.current;
+  const screen = screenFor(savedScreen);
   const stats = { ...statsView(v, screen) };
   if (v.visit === 1 && !['replay', 'board', 'ending'].includes(screen.page)) {
     stats.me = { ...stats.me, cash: stats.me.cash - fees(v, draft) };
@@ -140,7 +144,7 @@ function run(quiet = false) {
   const remember = fields => game.update({ ...screen, ...fields }, draft);
   const common = { v, draft, screen, move, write, seal, leave, remember, answer: action => game.answer(action) };
   if (screen.page === 'you') {
-    aboutYou({ v: stats, draft, back: () => { game.update(screen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
+    aboutYou({ v: stats, draft, back: () => { game.update(savedScreen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
   } else if (screen.page === 'company') {
     page('company', 'Who’s here', v.humans.map(id => portrait(v, id, v.roster[id].bot ? 'Played by the computer' : 'Your seat')).join('') +
       goButton('Tonight’s card'), { next: () => move('card') }, hallPlace(v));
