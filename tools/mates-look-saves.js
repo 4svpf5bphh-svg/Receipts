@@ -33,17 +33,19 @@ async function load(page, bytes) {
   await page.reload({ waitUntil: 'domcontentloaded' });
 }
 
-async function finish(page) {
-  await page.evaluate(async () => {
+async function nextVisit(page, fromSave = true) {
+  await page.evaluate(async fromSave => {
+    const save = () => JSON.parse(localStorage.getItem('receipts-tour-1'));
+    const closed = save().closed.length;
     function click(action, value) {
       const b = [...document.querySelectorAll('#pane button:not(:disabled)')].find(btn =>
         btn.dataset.a === action && (value === undefined || btn.dataset.v === value));
       if (b) b.click();
       return !!b;
     }
-    for (let tap = 0; tap < 300; tap++) {
+    for (let tap = 0; tap < 60; tap++) {
       const kind = document.querySelector('[data-six]')?.dataset.six;
-      if (kind === 'ending') return;
+      if (kind === 'ending' || (fromSave && save().closed.length > closed)) return;
       if (kind === 'night' && !click('ok')) {
         if (!document.querySelector('[data-a=bed][aria-pressed=true]')) click('bed', 'car');
         else if (!document.querySelector('[data-a=ride][aria-pressed=true]')) click('ride', '');
@@ -59,8 +61,24 @@ async function finish(page) {
       }
       await new Promise(resolve => setTimeout(resolve, 0));
     }
-    throw new Error('The saved tour did not end');
+    throw new Error('Could not carry on from the saved page');
+  }, fromSave);
+}
+
+async function finish(page) {
+  await nextVisit(page);
+  await page.evaluate(async () => {
+    const { localTour } = await import('/mates/save.js');
+    const { fillVisit1, fillVisit2 } = await import('/mates/bots.js');
+    const game = localTour();
+    while (!game.current.view.done) {
+      const { view } = game.current;
+      game.seal((view.visit === 1 ? fillVisit1 : fillVisit2)(view, 'mate'));
+    }
   });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-six]');
+  await nextVisit(page, false);
 }
 
 async function privacy(page, bytes, kind) {

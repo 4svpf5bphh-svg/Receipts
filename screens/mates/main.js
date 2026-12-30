@@ -7,7 +7,7 @@ import { statsView } from '../../story/mates/replay.js';
 import { placeInLine } from '../../story/mates/look.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
-import { BURDENS, HOW, REF, TOWNS, name, visitProse, who } from '../../story/mates/words.js';
+import { BURDENS, HOW, REF, TOWNS, visitProse, vb, who } from '../../story/mates/words.js';
 import { season } from '../art.js';
 import { faceSetup } from './face.js';
 import { screenFor } from './screen-save.js';
@@ -136,8 +136,7 @@ function run(quiet = false) {
   const seal = sheet => { game.seal(sheet); run(); };
   const leave = () => multiplayer(root);
   snd.tune(screen.page === 'replay' ? 'ring' : v.done ? 'title' : 'locker');
-  const remember = fields => game.update({ ...screen, ...fields }, draft);
-  const common = { v, draft, screen, move, write, seal, leave, remember, answer: action => game.answer(action) };
+  const common = { v, draft, screen, move, write, seal, leave, answer: action => game.answer(action) };
   if (screen.page === 'you') {
     aboutYou({ v: stats, draft, back: () => { game.update(savedScreen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
   } else if (screen.page === 'company') {
@@ -150,19 +149,20 @@ function run(quiet = false) {
     const bout = my || title;
     const opponent = my && (my.a === v.seat ? my.b : my.a);
     const pair = my ? [v.seat, opponent] : bout ? [bout.a, bout.b] : [];
-    const titleLine = title ? `${name(v, title.a)} v ${name(v, title.b)} for the belt. ${name(v, title.win)} booked to win.` : 'No title match tonight.';
+    const booked = title && who(v, title.win, true);
+    const titleLine = title ? `${who(v, title.a, true)} v ${who(v, title.b)} for the belt. ${booked} ${vb(booked, 'is', 'are')} booked to win.` : 'No title match tonight.';
     const stamp = my ? (my.win === v.seat ? 'You’re booked to win' : 'You’re booked to lose') : 'You’re off the card';
     const poster = `<div class="poster"><p class="bill">National Wrestling League presents</p>${pair.length ?
       `<div class="bout">${mug(v, pair[0])}<div><b>${text(who(v, pair[0], true))}</b><span>against</span><b>${text(who(v, pair[1], true))}</b></div>${mug(v, pair[1])}</div>` : ''}
       <p class="stamp${my?.win === v.seat ? ' win' : ''}">${stamp}</p>${p(titleLine, 'under')}</div>`;
     const notes = [placeInLine(v.me.place) + '.',
-      v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, ...bookingReasons(v)];
+      v.court && `${who(v, v.court.who, true)} ${v.court.who === v.seat ? 'are' : 'is'} up in court.`, bookingReasons(v).join(' ')];
     page('card', '', head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +
       p(REF[v.card.ref], 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
       p(visitProse(v), 'say') + backButton('Multiplayer', 'leave') + goButton('Go in'),
     { next: () => move('first'), leave }, hallPlace(v));
   } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });
-  else if (v.visit === 1) firstVisit({ ...common, screen: { ...screen, quiet } });
+  else if (v.visit === 1) firstVisit({ ...common, quiet });
   else secondVisit({ ...common, quiet });
 }

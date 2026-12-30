@@ -195,10 +195,10 @@ export function reckoning(v, pub = false) {
   return { lies, votes, bids, changes, stats };
 }
 
-export function resultLabel(v, r) {
+export function resultLabel(v, r, local = false) {
   const finish = r.how === 'chairDQ' ? 'disqualification'
     : r.how === 'booked' ? 'as booked'
     : r.how === 'lie' ? 'gave the finish'
     : r.how === 'shoot' ? 'won the fight' : 'pin against the booking';
-  return `${name(v, r.winner)} beat ${name(v, r.loser)} · ${finish} · ${r.stars} stars`;
+  return `${who(v, r.winner, true, !local)} beat ${who(v, r.loser, false, !local)} · ${finish} · ${r.stars} stars`;
 }

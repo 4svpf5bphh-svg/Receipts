@@ -1,7 +1,7 @@
 import { threatSays } from '../../story/debts.js';
 import { replyLine } from '../../story/mates/info.js';
 import { payProse } from '../../story/mates/title.js';
-import { BED, LOT, TOWNS, claim, name, report, resultLabel, who } from '../../story/mates/words.js';
+import { BED, LOT, TOWNS, claim, name, report, resultLabel, vb, who } from '../../story/mates/words.js';
 import { copy, pasted } from '../copied.js';
 import { backButton, control, goButton, head, mug, p, page, text } from './ui.js';
 
@@ -24,9 +24,10 @@ export function payPage(v, next) {
   const tender = last.tin?.sold ? [LOT[last.tin.item], `It went for $${last.tin.price}. ${last.tin.wonByMe ? 'You bought it.' : 'Not to you.'}`] : [];
   const court = last.court ? [`${name(v, last.court.who)} · ${last.court.guilty ? 'guilty' : 'dismissed'} · ${last.court.forGuilty} to ${last.court.forNot}`] : [];
   const title = last.results.find(r => r.title);
-  const headline = last.champAfter ? `${name(v, last.champAfter)} ${title?.beltChanged ? 'takes' : 'keeps'} the belt` : 'The belt is vacant';
+  const champ = who(v, last.champAfter, true);
+  const headline = last.champAfter ? `${champ} ${title?.beltChanged ? vb(champ, 'takes', 'take') : vb(champ, 'keeps', 'keep')} the belt` : 'The belt is vacant';
   const paper = `<div class="paper"><h2>${text(headline)}</h2>${last.results.map(r => {
-    const line = text(resultLabel(v, r).replace(/ · [\d.]+ stars$/, ''));
+    const line = text(resultLabel(v, r, true).replace(/ · [\d.]+ stars$/, ''));
     return `<p>${[r.a, r.b].includes(v.seat) ? `<b>${line}</b>` : line} ${stars(r.stars)}</p>`;
   }).join('')}</div>`;
   const pay = last.myPay || {};
@@ -57,7 +58,7 @@ export function boardPage(v, move, leave) {
     (title ? p(`${who(v, title.a, true)} v ${who(v, title.b)} for the belt.`) : '') + '</div>' : '';
   return page('board', 'The Board', head(TOWNS[last.town].n, `Show ${last.show} of 6`) +
     p(`Belt · ${name(v, last.champAfter)}`, 'lab') + p('Nights as champion', 'lab') + standings(v) +
-    '<h3>The results</h3>' + `<div class="six-lines">${last.results.map(r => p(resultLabel(v, r))).join('')}</div>` +
+    '<h3>The results</h3>' + `<div class="six-lines">${last.results.map(r => p(resultLabel(v, r, true))).join('')}</div>` +
     '<h3>The line</h3>' + p('Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.', 'dim small') +
     lineTable(v) + forecast + control('copy', 'Copy the show') + pasted + backButton('Multiplayer', 'leave') +
     goButton(v.done ? 'The last page' : 'Tonight’s card'), {

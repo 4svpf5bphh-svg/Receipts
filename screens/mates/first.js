@@ -22,7 +22,7 @@ export function fees(v, d) {
       (a.do === 'ref' ? MT.refCost : 0), 0);
 }
 
-export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, leave }) {
+export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, leave, quiet }) {
   const { me } = v;
   const pressed = (kind, key) => d.things.some(a => a.do === kind && (!key || key === a.k));
   const left = T.things - d.things.length;
@@ -33,7 +33,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   const action = (a, immediate) => {
     const response = immediate ? answer(a) : null;
     const sheet = { ...d, things: [...d.things, a] };
-    if (a.do === 'npc') return write(sheet, 'person', { who: a.who, action: a, response });
+    if (a.do === 'npc') return write(sheet, 'person', { who: a.who });
     if (response) return write(sheet, 'mic', { action: a, response });
     write(sheet, 'first');
   };
@@ -187,7 +187,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       give: key => move('write', { ...s, give: key }, d, true),
       send: () => action({ do: 'env', to: s.who, ask, val: val ?? null,
         give: Number(give) > 0 ? { k: 'cash', n: Number(give) } : { k: give } })
-    }, room, { quiet: !!s.quiet, keep: true });
+    }, room, { quiet, keep: true });
   }
   if (s.page === 'booker' || s.page === 'mic' || s.page === 'ref') {
     const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand']]
@@ -216,7 +216,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       by: step => move('tin', { amount: Math.max(0, Math.min(max, bid + Number(step))) }, d, true),
       next: () => write({ ...d, bid }, 'first'),
       back
-    }, 'lambs-table', { quiet: !!s.quiet, keep: true });
+    }, 'lambs-table', { quiet, keep: true });
   }
   const people = [...v.humans, ...v.npcs].filter(id => id !== v.seat);
   if (s.page === 'stir-about') {

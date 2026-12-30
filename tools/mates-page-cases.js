@@ -138,6 +138,21 @@ try {
       await checkLayout(page, kind, playerCount);
       assert.ok(await page.evaluate(() => document.querySelector('#pane').scrollWidth <= innerWidth));
       await page.screenshot({ path: join(dir, `${kind}.png`), animations: 'disabled' });
+      const picker = { write: '[data-a=give][data-v="10"]', plan: '[data-a=pick][data-v="work:allout"]',
+        night: '[data-a=bed][data-v=motel]' }[kind];
+      if (picker) {
+        const position = await page.evaluate(selector => {
+          const pane = document.querySelector('#pane');
+          pane.scrollTop = 25;
+          const before = pane.scrollTop;
+          pane.querySelector(selector).click();
+          return { before, after: pane.scrollTop, maximum: pane.scrollHeight - pane.clientHeight, quiet: pane.classList.contains('quiet') };
+        }, picker);
+        assert.ok(position.quiet, `${kind} was redrawn without a slide`);
+        assert.equal(position.after, Math.min(position.before, position.maximum), `${kind} kept its scroll position`);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForSelector(`[data-six=${kind}] ${picker}[aria-pressed=true]`);
+      }
     }
     await checkExampleNames(page, examples, 'receipts-tour-1');
     assert.deepEqual(errors, []);

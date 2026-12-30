@@ -61,7 +61,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
   const playback = new Set(['opening', 'middle', 'agreement', 'turn', 'crossing', 'kick', 'response', 'chair', 'lie',
     'cover', 'cover-final', 'result', 'title', 'title-cover', 'pay', 'board', 'ending']);
   const prose = () => page.locator('#pane p, #pane button small').evaluateAll(nodes =>
-    nodes.map(node => ({ line: node.textContent, label: node.classList.contains('lab') })));
+    nodes.map(node => ({ line: node.textContent, label: node.classList.contains('lab'), forecast: !!node.closest('.goal.next') })));
   const text = async kind => {
     if (transcriptFolder && W === 390) transcript.push(`[${kind}]\n${await page.locator('#pane').innerText()}`);
   };
@@ -78,7 +78,10 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
       const state = JSON.parse(saved);
       const show = playback.has(kind) ? state.tour.lastShow : state.tour.card;
       if (show && !['lobby', 'name', 'number', 'how', 'side', 'burden', 'face'].includes(kind)) {
-        for (const { line, label } of await prose()) checkWords(line, { ...show, context: `browser ${kind}`, label });
+        for (const { line, label, forecast } of await prose()) {
+          const night = kind === 'board' && forecast ? state.tour.card : show;
+          checkWords(line, { ...night, context: `browser ${kind}`, label });
+        }
       }
       if (state.screen.page === 'replay') {
         const me = kind === 'pay' ? state.tour.people.p1 : state.beforeMatch.me;
@@ -200,7 +203,13 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
           const max = Number(await page.getAttribute('.bid', 'data-max'));
           if (max >= 1) {
             const plus = page.locator('#pane button[data-a="by"][data-v="5"]:not(:disabled)');
-            if (await plus.count()) await click('by', '5');
+            if (await plus.count()) {
+              await click('by', '5');
+              assert.ok(await page.locator('#pane.quiet').count(), 'Picking a bid does not slide the page');
+              const value = await page.locator('#six-bid-val').textContent();
+              await mark('tin');
+              assert.equal(await page.locator('#six-bid-val').textContent(), value, 'Bid survives reload');
+            }
             await click('next');
           } else await click('back');
         } else if (draft.things.length < 2 && !draft.things.some(a => a.do === 'booker')) await click('booker');

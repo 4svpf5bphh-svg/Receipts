@@ -11,10 +11,10 @@ BASE `442e4fc64d6327c0f69d3a38f21879f6793d853b`
 - **Finished** — Match and title playback, the paper and the post-show Board. The count and copy stayed in place. 18 Multiplayer finish tests and a Chromium night through the Board passed.
 - **Finished** — The remaining setup, About you and last pages. Old page names resolve when drawn. 22 Multiplayer tests passed and an old About you save returned to its envelope with the amount and draft preserved.
 - **Finished** — Both Chromium runners use the new pages. The standalone solo comparison passed 30 pages at each size, pixel for pixel. BASE diff for `mates/`, `rules/`, `seats/` and `solo/` is empty. Publish checks passed.
-- **Half done** — Full BASE run, 2–4 player screenshots and visual review, old-save and privacy matrix, and 390×844 tour played by hand. Earlier Chromium runs timed out under shared load. The runner now checks the two sizes in sequence.
+- **Half done** — Full BASE run, 2–4 player screenshots and visual review, old-save and privacy matrix, and 390×844 tour played by hand. The Board’s forecast now checks its date against the coming show. The runner checks the two sizes in sequence. BASE produced 52 old page saves for each player count, including all 15 playback kinds.
 - **Not started** — Final report with the six tours’ tap counts.
 - **Next** — Finish and inspect the runs. `MATES_REVIEW_DIR` keeps the browser pictures and transcripts when running `node tools/check.js BASE`. Run `node tools/check.js BASE lookSaves` for the BASE save matrix and privacy views.
-- **Page files to update** — `index.html`, `screens/ui.js`, `screens/style.css`, `screens/mates/` face.js, first.js, look.css, main.js, paper.js, replay.js, room.js, screen-save.js, second-draft.js, second.js, ui.js, you.js, and `story/mates/` info.js, look.js.
+- **Page files to update** — `index.html`, `screens/ui.js`, `screens/style.css`, `screens/mates/` face.js, first.js, look.css, main.js, paper.js, replay.js, room.js, screen-save.js, second-draft.js, second.js, ui.js, you.js, and `story/mates/` info.js, look.js, words.js.
 
 ## Six shows copy review, `codex/six`
 
