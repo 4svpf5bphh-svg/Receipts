@@ -1,4 +1,5 @@
 import { tourLength, boutSeats } from '../../mates/table.js';
+import { ropePage } from '../../story/mates/rope.js';
 import { jackLines } from '../../story/mates/ringside.js';
 import { threePage } from '../../story/mates/three.js';
 import { ownPage } from '../../story/mates/match.js';
@@ -28,12 +29,13 @@ function count(spec, hurry, ready) {
       ready();
       return;
     }
-    const info = countStepInfo(beat, still);
-    box.textContent = info.word;
-    call(info.word, 'count');
+    const info = countStepInfo(spec.corners && beat === 2 ? 1 : beat, still);
+    const word = spec.corners?.[beat] || info.word;
+    box.textContent = word;
+    call(word, 'count');
     snd.hit('count');
-    if (beat === 1) place('threecount', true);
-    if (info.hush) snd.hush(true);
+    if (beat === 1 && !spec.corners) place('threecount', true);
+    if (spec.corners ? beat === 2 : info.hush) snd.hush(true);
     timer = setTimeout(step, info.delay);
     beat++;
   };
@@ -54,13 +56,14 @@ export function playback({ v, screen, move, leave }) {
   const skipLink = backButton('Skip to the pay', 'skip');
   const controls = skipLink + goButton(kind === 'result' ? 'Back through the curtain' : 'On');
   const skip = () => move('replay', { step: pages.length - 1 });
-  const ringArt = (kind.startsWith('title') ? main : own)?.kind === 'jacks' ? 'jacks' : last.show === tourLength(v) && (own?.title || kind.startsWith('title')) ? 'cage' : 'ring';
+  const boutKind = (kind.startsWith('title') ? main : own)?.kind;
+  const ringArt = boutKind === 'rope' ? 'bullrope' : boutKind === 'jacks' ? 'jacks' : last.show === tourLength(v) && (own?.title || kind.startsWith('title')) ? 'cage' : 'ring';
 
   if (screen.page === 'board') return boardPage(v, move, leave);
   if (kind === 'pay') return payPage(v, next);
 
   const r = kind.startsWith('title') ? other : own;
-  const info = r.c ? threePage(v, r, kind) : kind.startsWith('title') ? titlePage(v, r, kind) : ownPage(v, r, step);
+  const info = r.kind === 'rope' ? ropePage(v, r, kind) : r.c ? threePage(v, r, kind) : kind.startsWith('title') ? titlePage(v, r, kind) : ownPage(v, r, step);
 
   const firstCover = pages.findIndex((entry, index) => index <= idx &&
     (kind.startsWith('title') ? entry.kind === 'title-cover' : entry.kind === 'cover'));
@@ -77,7 +80,7 @@ export function playback({ v, screen, move, leave }) {
   if (kind === 'cover' || kind === 'cover-final' || kind === 'title-cover') {
     const spec = coverBeats(kind, r);
     const complete = () => page(kind, '', crowd(kind === 'title-cover') + p(info.title, 'lab') +
-      beats(info.lead, info.after) + controls, { next, skip }, r.how === 'chairDQ' ? 'chair' : 'threecount');
+      beats(info.lead, info.after) + controls, { next, skip }, r.kind === 'rope' ? 'bullrope' : r.how === 'chairDQ' ? 'chair' : 'threecount');
     if (r.how === 'chairDQ') return complete();
     let tap;
     page(kind, '', crowd(false) + p(info.title, 'lab') + beats(info.lead) + '<p id="six-count" aria-live="polite"></p>' +
@@ -88,7 +91,7 @@ export function playback({ v, screen, move, leave }) {
     return;
   }
 
-  const art = kind === 'chair' ? 'chair'
+  const art = r.kind === 'rope' ? 'bullrope' : kind === 'chair' ? 'chair'
     : kind === 'opening' || kind === 'title' ? (last.show === tourLength(v) && r.title ? 'cage' : hallPlace(v))
     : kind === 'result' ? (r.beltChanged ? 'belt-up' : 'lights')
     : ringArt;

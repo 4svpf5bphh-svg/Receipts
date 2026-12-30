@@ -3,6 +3,7 @@ import { billed } from '../../story/mates/three.js';
 import { envKey, envelopeConflicts, optionsForReply } from '../../mates/choices.js';
 import { MT, T, opponents, rival } from '../../mates/table.js';
 import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
+import { PULL, PULL_NOTE } from '../../story/mates/rope.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
 import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, visitProse, WORK, claim, name, vb, who } from '../../story/mates/words.js';
@@ -147,10 +148,11 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     if (!opponent) return back();
     const locksFinish = lock.finish?.value;
     const finishChoices = Array.from(new Set([...v.finishOpts, ...finish, ...(locksFinish ? [locksFinish] : [])]));
-    const notes = { work: k => WORK_NOTE[k], rough: k => roughNote(v, k), finish: k => finishNote(v, k), cross: k => CROSS_NOTE[k] };
+    const rope = v.myBout.kind === 'rope';
+    const notes = { work: k => WORK_NOTE[k], rough: k => rope ? PULL_NOTE[k] : roughNote(v, k), finish: k => finishNote(v, k, plan.rough), cross: k => CROSS_NOTE[k] };
     const bars = STEPS.map(k => {
       const choices = k === 'finish' ? finishChoices : Object.keys(GROUPS[k]);
-      return pickBar('pick', TITLE[k], choices.map(value => [`${k}:${value}`, lieRecipient(value) ? `For ${name(v, lieRecipient(value))}` : SHORT[value] || GROUPS[k][value],
+      return pickBar('pick', rope && k === 'rough' ? 'How do you pull?' : TITLE[k], choices.map(value => [`${k}:${value}`, rope && k === 'rough' ? PULL[value] : rope && value === 'kick' ? 'Go for the corner' : lieRecipient(value) ? `For ${name(v, lieRecipient(value))}` : SHORT[value] || GROUPS[k][value],
         (k === 'finish' && !finish.includes(value)) || (k === 'work' && lock.work && value !== plan.work)]),
       `${k}:${plan[k]}`, notes[k](plan[k]));
     }).join('');

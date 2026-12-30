@@ -205,6 +205,9 @@ export function bookCard(S, rng) {
     const main = bouts.find(b => b.title);
     if (main) main.kind = 'jacks';
   }
+  if (S.rules >= CLOSER_RULES && S.show === MT.rope.show) {
+    for (const b of bouts) if (boutSeats(b).some(id => isHuman(S, id))) b.kind = 'rope';
+  }
   return {
     show: S.show,
     town: show.town,

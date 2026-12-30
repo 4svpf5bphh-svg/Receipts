@@ -201,6 +201,10 @@ export function reckoning(v, pub = false) {
 }
 
 export function resultLabel(v, r, local = false) {
+  if (r.kind === 'rope') {
+    const winner = who(v, r.winner, true, !local);
+    return `${winner} ${vb(winner, 'gets', 'get')} the fourth corner first against ${who(v, r.loser, false, !local)} · ${r.stars} stars`;
+  }
   if (r.c) {
     const winner = who(v, r.winner, true, !local);
     const other = boutSeats(r).filter(id => id !== r.winner).map(id => who(v, id, false, !local));

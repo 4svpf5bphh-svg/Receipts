@@ -164,6 +164,7 @@ export function view(S, seat) {
     ...(S.changes ? { changes: S.changes[seat].map(item => ({ ...item })) } : {}),
     last,
     kickOdds: kickP,
+    ...(myBout?.kind === 'rope' && bookedLoss(myBout, seat) ? { ropeKickOdds: kickOdds(S, seat, myBout, myRefBonus, MT.rope.lastPower) } : {}),
     canBuyRef: S.visit === 1 && S.card.ref === MT.bribeRef && !!myBout,
     envelopeChoices,
     finishOpts,

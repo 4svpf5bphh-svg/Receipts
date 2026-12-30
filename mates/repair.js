@@ -1,9 +1,10 @@
 import { chance, shuffle } from '../rules/dice.js';
-import { allSeats, boutSeats, isHuman } from './table.js';
+import { allSeats, boutSeats, CLOSER_RULES, isHuman, MT } from './table.js';
 import { blockedThird, chooseWinner, lineScore, pairOutsideTitle, pickFrom, rankLine } from './booker.js';
 import { bookThree, threeWhy } from './three-booker.js';
 
 // Keep the surviving bookings. The title match gets first call on an available replacement.
+const isRope = (S, a, b) => S.rules >= CLOSER_RULES && S.show === MT.rope.show && (isHuman(S, a) || isHuman(S, b));
 const isFit = (S, id) => !S.people[id].out;
 
 export function repairCard(S, rng) {
@@ -53,7 +54,7 @@ export function repairCard(S, rng) {
       }
       for (const id of [a, b]) if (free.includes(id)) free.splice(free.indexOf(id), 1);
       const decided = chooseWinner(S, a, b, S.champ, S.line, rng);
-      replacements.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: title.pos, changed: true, ...(title.kind ? { kind: title.kind } : {}) });
+      replacements.push({ a, b, win: decided.win, lose: decided.lose, title: true, pos: title.pos, changed: true, ...(title.kind === 'jacks' ? { kind: 'jacks' } : isRope(S, a, b) ? { kind: 'rope' } : {}) });
       S.card.why = { challenger: b, challengerWhy: S.champ ? 'replacement' : 'vacant', winner: decided.win, winnerWhy: decided.why };
     }
   }
@@ -62,7 +63,7 @@ export function repairCard(S, rng) {
   while (order.length >= 2 && positions.length) {
     const [a, b] = order.splice(0, 2);
     const win = chance(rng, 0.5) ? a : b;
-    replacements.push({ a, b, win, lose: win === a ? b : a, title: false, pos: positions.shift(), changed: true });
+    replacements.push({ a, b, win, lose: win === a ? b : a, title: false, pos: positions.shift(), changed: true, ...(isRope(S, a, b) ? { kind: 'rope' } : {}) });
   }
   S.card.bouts = [...intact, ...replacements].sort((a, b) => a.pos - b.pos);
 }

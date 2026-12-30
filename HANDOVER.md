@@ -8,9 +8,10 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 - **Finished** — One-time stat changes, the pay breakdown, the three referees and the changed mind about a lift. All 396 tests and `node tools/ui.js 1` passed. The stat ledger added up on every visit in a 200-tour sample. The referee, the ring and the pay page passed the reload check at 390×844.
 - **Finished** — Three-way cards and finishes on shows four and six. The next title match is the only one closed to a challenger who refused to lose. All 398 tests, the phone run and the 300 legacy tour comparisons passed.
 - **Finished** — Show three’s lumberjacks, private choices, promises and public account. All 400 tests and `node tools/ui.js 1` passed.
+- **Finished** — Kettle Point’s bull ropes, the four corners and the cowbell. All 403 tests and the phone run passed.
 - **Half done** — Race balance. These figures are from 2,000 tours per table size with the same climber strategy.
-- **Not started** — Bull ropes, moves, people, road and the final checks.
-- **Next** — Add Kettle Point’s bull ropes, then rerun the race with all the new choices in use.
+- **Not started** — Moves, people, road and the final checks.
+- **Next** — Add the three pre-bell move choices, then rerun the race with all the new choices in use.
 
 | Measure | Asked for | Three-way build |
 |---|---:|---:|

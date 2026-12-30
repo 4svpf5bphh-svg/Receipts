@@ -23,6 +23,7 @@ export function kickCrossings(r) {
 // Summary track of page kinds for a bout (used by §1.4 spoiler checks).
 export function ownTrack(r) {
   if (!r) return [];
+  if (r.kind === 'rope') return ['opening', 'middle', 'turn', 'cover-final', 'result'];
   if (r.c) return ['opening', 'middle', 'turn', 'cover', 'cover-final', 'result'];
   const track = ['opening', 'middle'];
   if (r.agreedWork && r.bothKeptWork) track.push('agreement');
@@ -38,7 +39,7 @@ export function ownTrack(r) {
 // Detailed per-page playback plan: 5-6+ pages, with each crossing on its own page when it happens.
 export function ownPages(r) {
   if (!r) return [];
-  if (r.c) return ownTrack(r).map(kind => ({ kind }));
+  if (r.c || r.kind === 'rope') return ownTrack(r).map(kind => ({ kind }));
   const pages = [{ kind: 'opening' }, { kind: 'middle' }];
   if (r.agreedWork && r.bothKeptWork) pages.push({ kind: 'agreement' });
   for (const event of midCrossings(r)) pages.push({ kind: 'crossing', event });
@@ -89,6 +90,7 @@ export function countStepInfo(beat, isStill, rand = Math.random) {
 }
 
 export function coverBeats(kind, r) {
+  if (r.kind === 'rope') return { stopsAtTwo: false, beats: 4, corners: ['One corner.', 'Two corners.', 'Three corners.', 'Four corners.'] };
   if (r.c) return kind === 'cover' ? { stopsAtTwo: true, beats: 2 } : { stopsAtTwo: false, beats: 3 };
   if (kind === 'cover' && r.how === 'shoot') return { stopsAtTwo: true, beats: 2 };
   if (kind === 'cover' && r.nearFall && r.how === 'booked') return { stopsAtTwo: true, nearFall: true, beats: 2 };

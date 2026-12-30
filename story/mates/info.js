@@ -21,8 +21,10 @@ export function roughNote(v, k) {
   return `+${MT.dirty.power} in a real fight. ${over}. If ${REF[v.card.ref]} sees it, Office −${Math.abs(MT.dirty.seenOffice)}.`;
 }
 
-export function finishNote(v, k) {
+export function finishNote(v, k, rough) {
   if (lieRecipient(k)) return `Give the fall to ${name(v, lieRecipient(k))}.`;
+  if (v.myBout?.kind === 'rope' && k === 'booked') return 'Follow the booking at the last corner.';
+  if (v.myBout?.kind === 'rope' && k === 'kick') return `About ${Math.round((rough === 'stiff' ? v.ropeKickOdds : v.kickOdds) * 100)}% if they fight fair. Going for the corner costs Office and Word.`;
   if (v.myBout?.c && k === 'kick') return `${Math.round(v.kickOdds * 100)}% if the other one stays down. Out of the title picture next show.`;
   const b = v.myBout;
   if (k === 'booked') return b?.win === v.seat ? 'Take the win as booked.' : 'Stay down as booked.';

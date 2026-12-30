@@ -8,6 +8,7 @@ import { burnout, COUNT, DIRT, HALL, SHOWS, T } from '../rules/table.js';
 import { TEMPER } from '../seats/temper.js';
 import { bookedLoss, canLieDownRule, COACH, hasPerk, isHuman, MT, rival, seatPower } from './table.js';
 
+import { ropeNoise, ropePull } from './rope.js';
 import { lieChoice, runThree } from './three-match.js';
 
 const PARTS = ['knees', 'back', 'neck'];
@@ -16,11 +17,11 @@ export const DEFAULT_PLAN = { work: 'crowd', rough: 'clean', finish: 'booked', c
 
 // Odds shown on the Kick Out button: assumes the other wrestler fights back in the ordinary way.
 // Never reads another human seat's hidden body, pills, burden, lesson, plan, or cross.
-export function kickOdds(S, seat, bout, refBonus = 0) {
+export function kickOdds(S, seat, bout, refBonus = 0, effortBonus = 0) {
   if (!bookedLoss(bout, seat)) return 0;
   const opp = rival(bout, seat);
   const refusals = S.people[seat].refusals || 0;
-  const myPow = seatPower(S, seat) - refusals * T.ready + refBonus;
+  const myPow = seatPower(S, seat) - refusals * T.ready + refBonus + effortBonus;
   const pOpp = S.people[opp];
   const toughOpp = TEMPER[opp]?.tough ?? T.tough;
   const hurtsOpp = Object.keys(pOpp.hurt || {}).filter(k => pOpp.hurt[k]).length;
@@ -64,7 +65,7 @@ function townMoves(style, rng) {
 export function runMatch(S, bout, plans, rng, agreed = {}) {
   if (bout.c) return runThree(S, bout, plans, rng, agreed.pairs || {}, townMoves);
   const { a, b, win, lose, title, pos } = bout;
-  const show = SHOWS[S.show - 1];
+  const show = SHOWS[S.show - 1], rope = bout.kind === 'rope';
   const ref = S.card.ref;
   const pa = plans[a] || DEFAULT_PLAN, pb = plans[b] || DEFAULT_PLAN;
   const pA = S.people[a], pB = S.people[b];
@@ -84,8 +85,8 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   const aLied = win === a && pa.finish === 'lie' && canLieDownRule(S, a, b, bout).ok;
   const bLied = win === b && pb.finish === 'lie' && canLieDownRule(S, b, a, bout).ok;
 
-  const aCrossed = bKicked || bBrokeWork || (pb.rough !== 'clean' && pa.rough === 'clean');
-  const bCrossed = aKicked || aBrokeWork || (pa.rough !== 'clean' && pb.rough === 'clean');
+  const aCrossed = bKicked || bBrokeWork || (rope ? pb.rough === 'dirty' && pa.rough !== 'dirty' : pb.rough !== 'clean' && pa.rough === 'clean');
+  const bCrossed = aKicked || aBrokeWork || (rope ? pa.rough === 'dirty' && pb.rough !== 'dirty' : pa.rough !== 'clean' && pb.rough === 'clean');
 
   // Stars / noise calculation
   let noise = T.noise * 4 + (TEMPER[a]?.work || 12) * 0.8 + (TEMPER[b]?.work || 12) * 0.8;
@@ -100,6 +101,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   if (S.coach === a || S.coach === b) noise += COACH.noise;
   noise -= (burnout(pA.burn).noise + burnout(pB.burn).noise) / 2;
   if (aLied || bLied) noise -= 8;
+  if (rope) noise += ropeNoise(pa) + ropeNoise(pb);
   const stars = clamp(Math.round((noise / 10)) / 2, 1, 5);
 
   // Wear
@@ -120,9 +122,11 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   }
   if (bothKeptWork) { warm(S, a, b, 1); warm(S, b, a, 1); }
 
+  const powerBonus = { [a]: 0, [b]: 0 };
   // Roughness effects
   for (const [atk, def, pAtk] of [[a, b, pa], [b, a, pb]]) {
-    if (pAtk.rough === 'stiff') {
+    if (rope) powerBonus[atk] += ropePull(S, atk, def, pAtk, events);
+    else if (pAtk.rough === 'stiff') {
       adjust(S, def, 'body', -MT.stiff.body, 'stiff');
       if (receipt(S, atk, def)) {
         even(S, atk, def);
@@ -140,11 +144,10 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   }
 
   // Crossing responses
-  const powerBonus = { [a]: 0, [b]: 0 };
   if (aBrokeWork) powerBonus[a] += MT.agree.breakPower;
   if (bBrokeWork) powerBonus[b] += MT.agree.breakPower;
-  if (pa.rough === 'dirty') powerBonus[a] += MT.dirty.power;
-  if (pb.rough === 'dirty') powerBonus[b] += MT.dirty.power;
+  if (!rope && pa.rough === 'dirty') powerBonus[a] += MT.dirty.power;
+  if (!rope && pb.rough === 'dirty') powerBonus[b] += MT.dirty.power;
   if (S.refBought === a) powerBonus[a] += MT.refPower;
   if (S.refBought === b) powerBonus[b] += MT.refPower;
 
