@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fillVisit1, fillVisit2 } from '../mates/bots.js';
 import { envelopeAsksFor, validateSheet } from '../mates/choices.js';
-import { localTour } from '../mates/save.js';
+import { localTour, TOUR_KEY } from '../mates/save.js';
 import { hexRoll } from '../mates/table.js';
 import { begin } from '../mates/tour.js';
 import { view } from '../mates/view.js';
@@ -22,7 +22,8 @@ const result = {
 };
 const cases = [
   ['stay', null, /stay down/], ['lie', null, /lie down/], ['kick', null, /kick out/],
-  ['shot', null, /next shot/], ['lend', 20, /lend .*\$20/], ['vote', 'guilty', /vote guilty/],
+  ['shot', null, /next shot/], ['lend', 10, /lend .*\$10/], ['lend', 20, /lend .*\$20/],
+  ['lend', 30, /lend .*\$30/], ['vote', 'guilty', /vote guilty/], ['vote', 'not', /vote not guilty/],
   ['repay', null, /paying back the loan/], ['ride', null, /share a car/],
   ['work', 'easy', /take it easy/], ['favour', 'vote:not', /calling in a favour.*vote not guilty/]
 ];
@@ -72,14 +73,18 @@ test('belt and court sentences use lowercase you inside sentences', () => {
 test('both stats screens use the saved walk-in stats through the count and skip to the new stats at pay', () => {
   const entries = new Map();
   const storage = { getItem: k => entries.get(k) ?? null, setItem: (k, v) => entries.set(k, v) };
-  const game = localTour(storage, () => seed);
-  game.start(setup);
+  const beltSeed = hexRoll('six words', 6);
+  const game = localTour(storage, () => beltSeed);
+  game.start({ ...setup, seed: beltSeed });
+  game.seal(fillVisit1(game.current.view, 'mate'));
+  game.seal(fillVisit2(game.current.view, 'mate'));
   game.seal(fillVisit1(game.current.view, 'mate'));
   const before = game.current.view.me;
   game.seal(fillVisit2(game.current.view, 'mate'));
   const reopened = localTour(storage);
   const { view: after } = reopened.current;
   assert.notEqual(before.cash, after.me.cash);
+  assert.equal(after.me.nights, before.nights + 1, 'the fixture wins the belt');
   const pages = replayPages(after);
   assert.ok(pages.some(p => p.kind === 'cover'));
   for (const [step, { kind }] of pages.entries()) {
@@ -88,6 +93,11 @@ test('both stats screens use the saved walk-in stats through the count and skip 
     assert.deepEqual(statsView(after, screen).me, expected);
     assert.deepEqual(statsView(after, { page: 'you', prev: screen }).me, expected);
   }
+  const legacy = JSON.parse(storage.getItem(TOUR_KEY));
+  delete legacy.beforeMatch;
+  storage.setItem(TOUR_KEY, JSON.stringify(legacy));
+  const old = localTour(storage).current;
+  assert.deepEqual(statsView(old.view, old.screen).me, before);
 });
 
 test('every envelope renders for both directions, including a loan with a numeric amount', () => {

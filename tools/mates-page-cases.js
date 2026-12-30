@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { checkExampleNames } from './mates-browser-names.js';
+import { checkWords } from './mates-copy-check.js';
 import { launch, offline, ORIGIN } from './offline-browser.js';
 
 const [folder] = process.argv.slice(2);
@@ -21,8 +23,9 @@ const views = [
   ['npc-work', { group: 'hang', who: 'presidente' }],
   ['stir-target', {}],
   ['stir-about', { who: 'p2' }],
-  ['stir-story', { who: 'p2', about: 'presidente' }],
+  ['stir-story', { who: 'p2', about: 'presidente', truth: true }],
   ['reply', { reply: true }],
+  ['agreement', { replay: { kind: 'agreement' } }],
   ['crossing', { replay: { kind: 'crossing' } }],
   ['kick', { replay: { kind: 'kick' } }],
   ['chair', { replay: { kind: 'chair' } }],
@@ -46,6 +49,7 @@ try {
     await page.locator('#pane button[data-a="single"]').click();
     await page.waitForSelector('#pane button[data-a="back"]');
     await page.screenshot({ path: join(dir, 'solo-title.png'), animations: 'disabled' });
+    const examples = new Map();
     for (const [kind, scenario] of views) {
       await page.evaluate(async ({ kind, scenario }) => {
         const { localTour, TOUR_KEY } = await import('/mates/save.js');
@@ -55,6 +59,7 @@ try {
         save.screen = { ...scenario, page: ['doctor', 'funeral'].includes(kind) ? 'first' : scenario.replay ? 'replay' : kind };
         Object.assign(save.draft, scenario.draft);
         if (scenario.doctor) save.tour.people.p1.body = 16;
+        if (scenario.truth) save.tour.facts.p1.push({ k: 'short', about: 'presidente', from: 'vic', show: 1 });
         if (scenario.funeral) save.tour.people.p1.terms.funeral = 1;
         if (scenario.court) {
           save.tour.court = { who: 'p1', by: 'vic', k: 'plan', show: 0 };
@@ -63,7 +68,7 @@ try {
         }
         if (scenario.reply) {
           save.tour.visit = 2;
-          save.tour.envelopes = [{ id: 'e1', from: 'p2', to: 'p1', ask: 'kick', val: null, give: { k: 'cash', n: 20 } }];
+          save.tour.envelopes = [{ id: 'e1', from: 'p2', to: 'p1', ask: 'lend', val: 20, give: { k: 'none' } }];
           save.screen = { page: 'reply', i: 0 };
           save.draft = { visit: 2, replies: {}, plan: {} };
         }
@@ -73,12 +78,13 @@ try {
             a: 'p1', b: 'p2', win: 'p2', lose: 'p1', winner: k === 'chair' ? 'p2' : 'p1', loser: k === 'chair' ? 'p1' : 'p2',
             title: true, pos: 3, stars: 4, how: k === 'kick' ? 'shoot' : k === 'chair' ? 'chairDQ' : k === 'lie' ? 'lie' : 'booked',
             shooter: k === 'kick' || k === 'chair' ? 'p1' : null, gave: k === 'lie', chairSeen: k === 'chair',
-            beltChanged: k !== 'chair', nearFall: false, agreedWork: null, bothKeptWork: false, aBrokeWork: false, bBrokeWork: false,
+            beltChanged: k !== 'chair', nearFall: false, agreedWork: k === 'agreement' ? 'crowd' : null,
+            bothKeptWork: k === 'agreement', aBrokeWork: false, bBrokeWork: false,
             work: { p1: 'allout', p2: 'crowd' },
             events: k === 'crossing' ? [{ k: 'stiff', by: 'p2', on: 'p1' }]
               : k === 'kick' ? [{ k: 'kick', by: 'p1', won: true }]
               : k === 'chair' ? [{ k: 'chair', by: 'p1', seen: true }]
-              : [{ k: 'lied', by: 'p2', to: 'p1', spotted: true }],
+              : k === 'lie' ? [{ k: 'lied', by: 'p2', to: 'p1', spotted: true }] : [],
             injuries: [], moves: ['headlock', 'slam']
           };
           save.tour.lastShow = {
@@ -86,7 +92,7 @@ try {
             court: null, tin: null, pay: { p1: { total: 40 } }, billsPaid: { p1: [] }, nights: {}, replyFeed: { p1: [] },
             champAfter: 'p1', publicReport: { show: 3, town: 'calder', main: null, tinPrice: 0, nextCourtWho: null, nights: [] }
           };
-          save.screen = { page: 'replay', step: k === 'crossing' ? 2 : k === 'kick' ? 4 : 3 };
+          save.screen = { page: 'replay', step: ['crossing', 'agreement'].includes(k) ? 2 : k === 'kick' ? 4 : 3 };
         }
         if (scenario.ref) {
           save.tour.card.ref = 'teddy';
@@ -98,9 +104,29 @@ try {
       }, { kind, scenario });
       await page.reload({ waitUntil: 'domcontentloaded' });
       await page.waitForSelector(`[data-six="${kind}"]`);
+      const tourState = await page.evaluate(() => JSON.parse(localStorage.getItem('receipts-tour-1')).tour);
+      const show = scenario.replay ? tourState.lastShow : tourState.card;
+      for (const line of await page.locator('#pane p:not(.lab), #pane button small').allTextContents()) {
+        checkWords(line, { ...show, context: `browser case ${kind}` });
+      }
+      if (scenario.truth) {
+        const truth = page.locator('#pane button[data-a=tell][data-v=truth]');
+        assert.match(await truth.textContent(), /True\. You found this out\./);
+        const others = page.locator('#pane button[data-a=tell]:not([data-v=truth])');
+        for (const line of await others.allTextContents()) assert.doesNotMatch(line, /True\. You found this out\./);
+      }
+      if (scenario.reply) assert.match(await page.locator('#pane').textContent(), /lend .+ \$20/);
+      if (width === 390) {
+        examples.set(kind, {
+          saved: await page.evaluate(() => localStorage.getItem('receipts-tour-1')),
+          history: await page.evaluate(() => history.state),
+          printed: (await page.locator('#pane').textContent()).includes('W'.repeat(18))
+        });
+      }
       assert.ok(await page.evaluate(() => document.querySelector('#pane').scrollWidth <= innerWidth));
       await page.screenshot({ path: join(dir, `${kind}.png`), animations: 'disabled' });
     }
+    await checkExampleNames(page, examples, 'receipts-tour-1');
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     await context.close();

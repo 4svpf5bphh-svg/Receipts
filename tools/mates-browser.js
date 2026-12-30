@@ -1,16 +1,17 @@
 // Real Chromium, with the repository served by request interception in the browser.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkExampleNames, nameCheck } from './mates-browser-names.js';
+import { checkWords } from './mates-copy-check.js';
 import { launch, offline, ORIGIN } from './offline-browser.js';
 
-const [base, folder, limit] = process.argv.slice(2);
-if (!base || !folder) throw new Error('Usage: node tools/mates-browser.js BASE screenshot-folder [tours per size]');
+const [base, folder, limit, transcriptFolder] = process.argv.slice(2);
+if (!base || !folder) throw new Error('Usage: node tools/mates-browser.js BASE screenshot-folder [tours per size] [transcript-folder]');
 const archive = mkdtempSync(join(process.cwd(), '.check-'));
 const tourKey = 'receipts-tour-1', soloKey = 'receipts-belt-1';
-const nameCheck = ['<img src=x onerror=alert(1)>', '{X}', '&amp;', '🦉🚗', 'W'.repeat(18)];
 const widths = [[390, 844], [375, 667]];
 const count = Number(limit || 2);
 const act = id => `#pane button[data-a="${id}"]:not(:disabled)`;
@@ -41,20 +42,49 @@ function watch(page, errors) {
   page.on('response', r => { if (r.status() >= 400) errors.push(`Missing ${r.url()}`); });
 }
 
-async function browserTour(browser, W, H, iteration, save, shots) {
+async function browserTour(browser, W, H, iteration, save, shots, previous, examples) {
   const context = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce', hasTouch: true, serviceWorkers: 'block' });
   const errors = [], external = [], taps = Array.from({ length: 6 }, () => [0, 0]);
   await offline(context, external);
   const page = await context.newPage();
   watch(page, errors);
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
-  await page.addInitScript(({ soloKey, save }) => {
+  await page.addInitScript(({ soloKey, save, tourKey, previous }) => {
     if (!localStorage.getItem(soloKey)) localStorage.setItem(soloKey, save);
-  }, { soloKey, save });
+    if (previous && !localStorage.getItem(tourKey)) localStorage.setItem(tourKey, previous);
+  }, { soloKey, save, tourKey, previous });
+  const transcript = [];
+  const playback = new Set(['opening', 'middle', 'agreement', 'turn', 'crossing', 'kick', 'response', 'chair', 'lie',
+    'cover', 'cover-final', 'result', 'title', 'title-cover', 'pay', 'board', 'ending']);
+  const prose = () => page.locator('#pane p:not(.lab), #pane button small').allTextContents();
+  const text = async kind => {
+    if (transcriptFolder && W === 390) transcript.push(`[${kind}]\n${await page.locator('#pane').innerText()}`);
+  };
   const click = (id, value) => page.locator(act(id) + (value === undefined ? '' : `[data-v="${value}"]`)).first().click({ timeout: 7000 });
   const mark = async (kind, reload = true) => {
     if (!shots.has(kind)) await page.evaluate(() => document.fonts.ready);
     assert.equal(await current(page), kind);
+    const saved = await load(page, tourKey);
+    if (saved) {
+      const state = JSON.parse(saved);
+      const show = playback.has(kind) ? state.tour.lastShow : state.tour.card;
+      if (show && !['lobby', 'name', 'number', 'how', 'side', 'burden', 'face'].includes(kind)) {
+        for (const line of await prose()) checkWords(line, { ...show, context: `browser ${kind}` });
+      }
+      if (state.screen.page === 'replay') {
+        const me = kind === 'pay' ? state.tour.people.p1 : state.beforeMatch.me;
+        const actual = await page.locator('#top button.stats b').allTextContents();
+        const want = [me.over, me.office, me.word, me.body, me.burn, `$${me.cash}`].map(String);
+        assert.deepEqual(actual, want, `Replay stats on ${kind}`);
+      }
+      if (W === 390 && !examples.has(kind) && !['name', 'number', 'side', 'burden', 'face'].includes(kind)) {
+        examples.set(kind, {
+          saved, history: await page.evaluate(() => history.state),
+          printed: (await page.locator('#pane').textContent()).includes('W'.repeat(18))
+        });
+      }
+    }
+    await text(kind);
     const overflow = await page.evaluate(() => {
       const pane = document.querySelector('#pane');
       return [document.documentElement.scrollWidth > innerWidth, pane.scrollWidth > pane.clientWidth + 1,
@@ -100,6 +130,7 @@ async function browserTour(browser, W, H, iteration, save, shots) {
     await page.fill('#six-name', 'W'.repeat(18));
     await click('start');
     await mark('company');
+    assert.equal(JSON.parse(await load(page, tourKey)).tourNumber, iteration + 1);
     await click('next');
 
     // Open the year again with the tour in progress, then come back to the same tour page.
@@ -170,9 +201,12 @@ async function browserTour(browser, W, H, iteration, save, shots) {
         const mine = card.bouts.find(b => b.lose === 'p1');
         await click('choose', mine ? 'finish' : 'belt');
       } else if (kind === 'cover' || kind === 'cover-final' || kind === 'title-cover') {
-        for (let b = 0; b < 5 && await page.locator('#six-count').count(); b++) {
-          await page.locator(act('next')).first().click({ timeout: 7000 }).catch(() => {});
-        }
+        await page.evaluate(() => {
+          if (document.querySelector('#six-count')) document.querySelector('#pane [data-a=next]').click();
+        });
+        await page.locator('#six-count').waitFor({ state: 'detached' });
+        assert.equal(await current(page), kind, 'Hurrying the count must leave its outcome on screen');
+        await text(`${kind}, after the count`);
         await click('next');
       } else if (kind === 'board') {
         await click('copy');
@@ -190,13 +224,17 @@ async function browserTour(browser, W, H, iteration, save, shots) {
     assert.deepEqual(external, []);
     assert.ok(taps.flat().every(n => n <= 25), JSON.stringify(taps));
     assert.ok(taps.flat().filter(n => n <= 14).length >= 6, JSON.stringify(taps));
-    return taps;
+    if (transcriptFolder && W === 390) {
+      mkdirSync(transcriptFolder, { recursive: true });
+      writeFileSync(join(transcriptFolder, `tour-${iteration + 1}.txt`), transcript.join('\n\n') + '\n');
+    }
+    return { taps, saved: await load(page, tourKey) };
   } finally {
     await context.close();
   }
 }
 
-async function namesInBrowser(browser) {
+async function namesInBrowser(browser, examples) {
   const context = await browser.newContext({ viewport: { width: 375, height: 667 }, serviceWorkers: 'block' });
   const errors = [], external = [];
   await offline(context, external);
@@ -219,8 +257,10 @@ async function namesInBrowser(browser) {
         if (kind === 'company') await page.locator(act('next')).click();
       }
     }
+    await checkExampleNames(page, examples, tourKey);
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
+    console.log(`Names checked on ${examples.size} page kinds in Chromium`);
   } finally { await context.close(); }
 }
 
@@ -228,13 +268,19 @@ let browser;
 try {
   const save = await soloSave();
   browser = await launch();
-  await namesInBrowser(browser);
+  const examples = new Map();
   await Promise.all(widths.map(async ([w, h]) => {
     const shots = new Set();
     mkdirSync(join(folder, `${w}x${h}`), { recursive: true });
-    for (let i = 0; i < count; i++) console.log(`${w}×${h} tour ${i + 1}: ${JSON.stringify(await browserTour(browser, w, h, i, save, shots))}`);
+    let previous = null;
+    for (let i = 0; i < count; i++) {
+      const result = await browserTour(browser, w, h, i, save, shots, previous, examples);
+      previous = result.saved;
+      console.log(`${w}×${h} tour ${i + 1}: ${JSON.stringify(result.taps)}`);
+    }
     console.log(`${w}×${h}: ${shots.size} page kinds photographed`);
   }));
+  await namesInBrowser(browser, examples);
 } finally {
   await browser?.close();
   rmSync(archive, { recursive: true, force: true });

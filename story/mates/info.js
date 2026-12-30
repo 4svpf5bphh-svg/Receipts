@@ -71,6 +71,13 @@ export const BILL_NOTE = {
   cannot: 'First time is a warning (Burnout +6). Second time, it happens.'
 };
 
+export function billNote(v, kind) {
+  if (kind === 'booker' && v.show >= 5) {
+    return `Office −5. He pays it and you owe him $${T.owed} when the tour closes.`;
+  }
+  return BILL_NOTE[kind];
+}
+
 export function courtVoteNote(v, k) {
   const acc = v.court?.who;
   const by = v.court?.by;
@@ -257,7 +264,8 @@ export function youSummary(v) {
   const me = v.me;
   const bills = v.bills.map(b => {
     const label = b.who === 'burden' ? BURDENS[me.burden][3] : b.who === 'booker' ? 'The booker' : 'The man in the alley';
-    const when = b.due <= v.show ? 'due tonight' : `due after show ${b.due}`;
+    const when = b.due > 6 ? 'outstanding when the tour closes'
+      : b.due <= v.show ? 'due tonight' : `due after show ${b.due}`;
     return `$${b.n} to ${label.replace(/^The /, 'the ')} · ${when}`;
   });
   const money = v.money.map(m => m.from === v.seat ? `You owe ${name(v, m.to)} $${m.n}` : `${name(v, m.from)} owes you $${m.n}`);

@@ -14,6 +14,7 @@ const base = git('rev-parse', '--verify', `${revision}^{commit}`).trim();
 const source = mkdtempSync(join(process.cwd(), '.check-'));
 const importOld = file => import(pathToFileURL(join(source, file)));
 const steps = {};
+const review = process.env.MATES_REVIEW_DIR;
 function command(tool, ...args) {
   return new Promise((resolve, reject) => {
     const child = spawn(tool, args, { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -23,6 +24,7 @@ function command(tool, ...args) {
     child.on('error', reject);
     child.on('close', code => {
       if (code) return reject(new Error(output.trim().split('\n').slice(-45).join('\n') || `${tool} exited ${code}`));
+      if (['tools/mates.js', 'tools/mates-browser.js', 'tools/mates-page-cases.js'].includes(args[0])) return resolve(output.trim());
       const summary = output.trim().split('\n').find(line => /^(?:No faults|\d+ pages|\d+ saves|ℹ tests|All checks|300 tours|\d+×\d+:)/.test(line));
       resolve(summary?.replace(/^(\d+ pages).*/, '$1') || 'passed');
     });
@@ -41,7 +43,9 @@ Object.assign(steps, {
   repeats: () => passes.repeats(),
   mates: () => node('mates'),
   matesWords: () => node('mates-words'),
-  matesBrowser: () => node('mates-browser', base, join(source, 'shots')),
+  matesBrowser: () => node('mates-browser', base, review ? join(review, 'played') : join(source, 'shots'),
+    '2', ...(review ? [review] : [])),
+  matesCases: () => node('mates-page-cases', review ? join(review, 'cases') : join(source, 'cases')),
   publish,
   files() {
     console.log('Page files to update:');

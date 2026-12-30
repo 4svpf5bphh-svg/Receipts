@@ -7,6 +7,7 @@ const pick = (list, n) => list[((n % list.length) + list.length) % list.length];
 
 // The result records two moves, without naming who did which.
 const MOVE_PHRASE = {
+  german: 'a German suplex',
   rail: 'a collision with the rail',
   ear: 'a call to the crowd',
   boots: 'two boots to the chest',
@@ -270,7 +271,7 @@ export function titlePage(v, r, kind) {
   }
   const lead = fill(pick(TITLE_COVER_LEAD, base));
   const after = fill(pick(r.beltChanged ? TITLE_AFTER.changed : TITLE_AFTER.kept, base));
-  return { title: 'The count', lead, after: `${after} (${r.stars} stars.)` };
+  return { title: 'The count', lead, after: `${after} (${r.stars} stars)` };
 }
 
 export function lockerPlace(v) {

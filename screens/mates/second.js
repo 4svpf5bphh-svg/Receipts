@@ -1,6 +1,6 @@
 import { envKey, finishOptions, optionsForReply } from '../../mates/choices.js';
 import { T } from '../../mates/table.js';
-import { bedNote, BILL_NOTE, courtCharge, courtVoteNote, CROSS_NOTE, envelopeLine, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
+import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeLine, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
 import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, visitProse, WORK, claim, name, vb, who } from '../../story/mates/words.js';
@@ -105,7 +105,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
   if (s.page === 'bill') {
     const due = v.bills.filter(b => b.due <= v.show);
     return page(s.page, 'Bills due tonight', p(`Due: $${due.reduce((n, b) => n + b.n, 0)}`) +
-      Object.entries(BILL).map(([k, label]) => control('bill', label, BILL_NOTE[k], k)).join('') + backButton(), {
+      Object.entries(BILL).map(([k, label]) => control('bill', label, billNote(v, k), k)).join('') + backButton(), {
       bill: value => write({ ...d, bill: value }, 'review'), back: () => move('ride')
     }, 'collector');
   }
