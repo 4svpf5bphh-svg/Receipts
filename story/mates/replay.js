@@ -90,3 +90,11 @@ export function coverBeats(kind, r) {
   if (kind === 'title-cover' && r.nearFall && r.how === 'booked') return { stopsAtTwo: false, nearFall: true, beats: 3 };
   return { stopsAtTwo: false, nearFall: false, beats: 3 };
 }
+
+export function statsView(v, screen) {
+  const current = screen.page === 'you' ? screen.prev : screen;
+  if (current?.page !== 'replay' || !v.beforeMatch) return v;
+  const pages = replayPages(v);
+  const step = Math.min(current.step || 0, pages.length - 1);
+  return pages[step].kind === 'pay' ? v : { ...v, ...v.beforeMatch };
+}

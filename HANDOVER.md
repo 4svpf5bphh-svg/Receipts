@@ -1,5 +1,14 @@
 # Handover
 
+## Six shows copy review, `codex/six`
+
+BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.
+
+- **Finished** — `spec/24-six-words.md` §1. Eight fixes and corresponding regression tests.
+- **Half done** — None.
+- **Not started** — §§2–5 and the final fifteen checks.
+- **Next** — Correct factual claims in §2.
+
 ## Six shows with your mates — `codex/six`
 
 BASE: `2f39572825eea5f186abc0b654a5cf014eb5120f`

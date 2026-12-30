@@ -131,17 +131,18 @@ function pastClaim(v, fact, listener, pub) {
   }[k] || `${subject} had kept something back`;
 }
 
-function lieAction(ask, val) {
+function lieAction(ask, val, recipient) {
   const [k, sub] = ask === 'favour' && val ? val.split(':') : [ask, val];
   return {
     stay: 'to stay down',
     lie: 'to lie down',
     kick: 'to kick out',
-    shot: 'for a shot at the belt',
+    shot: `to give ${recipient} a shot at the belt`,
     lend: `to lend $${sub}`,
     vote: `to vote ${sub === 'guilty' ? 'guilty' : 'not guilty'}`,
+    repay: 'to pay back the loan',
     ride: 'to share a car',
-    work: `to ${(WORK[sub] || sub || 'work the match').toLowerCase()}`
+    work: `to work the match (${WORK[sub]?.toLowerCase() || 'as agreed'})`
   }[k] || `to ${k}`;
 }
 
@@ -160,7 +161,7 @@ export function reckoning(v, pub = false) {
         : `${aboutPr.He} hadn’t.`;
       return `Show ${l.show}. ${by} told ${to} that ${pastClaim(v, l, l.to, pub)}. ${deny}`;
     }
-    const act = lieAction(l.ask, l.val);
+    const act = lieAction(l.ask, l.val, pronoun(v, l.to, pub).him);
     const deal = l.cash ? `${by} took $${l.cash} from ${to} ${act}.`
       : l.ask === 'favour' ? `${by} took ${to === 'you' ? 'your' : `${to}’s`} favour ${act}.`
       : `${by} promised ${to} ${act}.`;

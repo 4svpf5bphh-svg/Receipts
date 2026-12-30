@@ -3,6 +3,7 @@ import { winterBills } from '../../mates/table.js';
 import { burnout } from '../../rules/table.js';
 import { plan } from '../../story/debts.js';
 import { BURNOUT_NAME, STATS } from '../../story/start.js';
+import { statsView } from '../../story/mates/replay.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
 import { BURDENS, HOW, REF, TOWNS, name } from '../../story/mates/words.js';
@@ -126,7 +127,8 @@ export function bookingReason(v) {
 function run() {
   clear();
   const { view: v, draft, screen } = game.current;
-  topBar(v);
+  const stats = statsView(v, screen);
+  topBar(stats);
   const move = (page, extra = {}, sheet = draft) => { game.update({ page, ...extra }, sheet); run(); };
   const write = (sheet, page = screen.page, extra = {}) => move(page, extra, sheet);
   const seal = sheet => { game.seal(sheet); run(); };
@@ -135,7 +137,7 @@ function run() {
   const remember = fields => game.update({ ...screen, ...fields }, draft);
   const common = { v, draft, screen, move, write, seal, leave, remember, answer: action => game.answer(action) };
   if (screen.page === 'you') {
-    aboutYou({ v, draft, back: () => { game.update(screen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
+    aboutYou({ v: stats, draft, back: () => { game.update(screen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
   } else if (screen.page === 'company') {
     page('company', 'Who’s here', v.humans.map(id => portrait(v, id, v.roster[id].bot ? 'Played by the computer' : 'Your seat')).join('') +
       goButton('Tonight’s card'), { next: () => move('card') }, hallPlace(v));

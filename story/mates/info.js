@@ -84,7 +84,6 @@ export function courtVoteNote(v, k) {
 
 export function courtCharge(v, c) {
   const acc = who(v, c.who, true);
-  const by = who(v, c.by, true);
   const pr = pronoun(v, c.who);
   let headline, body;
   if (c.k === 'chair') {
@@ -96,18 +95,16 @@ export function courtCharge(v, c) {
   } else {
     const soloKey = c.k === 'lie' ? 'word' : c.k;
     const raw = charge({}, { who: 'vic', by: 'ox', k: soloKey });
-    const byName = who(v, c.by);
-    const map = { 'Vic’s': c.who === v.seat ? 'You’re' : `${acc}’s`, Vic: acc, Ox: byName, himself: pr.himself };
-    const swap = s => s
-      .replace(/Vic’s|\bVic\b|\bOx\b|\bhimself\b/g, m => map[m])
-      .replace(/\bYou was\b/g, 'You were')
-      .replace(/\byou was\b/g, 'you were')
-      .replace(/\bYou is\b/g, 'You are')
-      .replace(/\bYou has\b/g, 'You have');
-    headline = swap(raw.h);
-    body = cap(swap(raw.t));
+    headline = `${acc} ${vb(acc, 'is', 'are')}${raw.h.slice('Vic’s'.length).replace('himself', pr.himself)}`;
+    body = raw.t.replace(/\b(Vic|Ox)( was| has)?\b/g, (match, person, verb, offset) => {
+      const id = person === 'Vic' ? c.who : c.by;
+      const subject = who(v, id, offset === 0 || raw.t.slice(0, offset).endsWith('. '));
+      const agreement = verb === ' was' ? vb(subject, ' was', ' were')
+        : verb === ' has' ? vb(subject, ' has', ' have') : '';
+      return subject + agreement;
+    });
   }
-  const brought = c.by === v.seat ? 'You brought the complaint.' : `Brought by ${by}.`;
+  const brought = c.by === v.seat ? 'You brought the complaint.' : `Brought by ${who(v, c.by)}.`;
   return { headline, body, brought, cost: `Guilty costs $${T.fine} and 8 Word.` };
 }
 
@@ -134,7 +131,7 @@ export function envelopeLine(v, e) {
     vote: `vote ${val === 'guilty' ? 'guilty' : 'not guilty'} on ${who(v, v.court?.who)} in court.`,
     repay: `take back the $${v.money.find(m => m.from === e.from && m.to === v.seat)?.n || ''} owed.`,
     ride: 'share a car tonight.',
-    work: `work tonight’s match together (${(WORK[val] || val || '').toLowerCase()}).`
+    work: `work tonight’s match together (${(WORK[val] || '').toLowerCase()}).`
   }[k] || `${k}.`;
   if (e.ask === 'repay') return `${from} is paying back the loan.`;
   return `${lead}${core}${e.ask === 'favour' ? '' : pay}${!pay && gift ? ` (${gift})` : ''}`;
@@ -247,7 +244,7 @@ export function replyLine(v, r) {
     shot: 'a shot at the belt',
     lend: `lending you $${val}`,
     vote: `voting ${val === 'guilty' ? 'guilty' : 'not guilty'} in court`,
-    repay: 'taking the loan back',
+    repay: 'taking back the money you owed',
     ride: 'riding together',
     work: `working the match (${WORK[val]?.toLowerCase() || val})`
   }[k] || k;

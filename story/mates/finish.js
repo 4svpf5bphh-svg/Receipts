@@ -205,13 +205,14 @@ export function resultPage(v, r) {
   const fill = (s, extra) => fillX(s, v, opp, extra);
   const winSubj = who(v, r.winner, true);
   const loseObj = who(v, r.loser);
-  const champSubj = who(v, v.last.champAfter, true);
   const howText = r.how === 'chairDQ' ? 'on a disqualification' : r.how === 'shoot' ? 'after the match turned real' : r.how === 'lie' ? 'after a quiet pin' : 'by pinfall';
-  const fillW = (tpl, subj) => tpl
-    .replace(/\{W\}/g, subj).replace(/\{C\}/g, subj).replace(/\{T\}/g, TOWNS[v.last.town].n)
-    .replace(/\{(\w+)\}/g, (_, verb) => vb(subj, verb.endsWith('s') ? verb : `${verb}s`, verb));
-  const belt = !r.title ? '' : r.how === 'chairDQ' ? fillW(pick(BELT_DQ, base), champSubj)
-    : fillW(pick(r.beltChanged ? BELT_WON : BELT_KEPT, base), winSubj);
+  const fillW = (tpl, id) => tpl.replace(/\{(\w+)\}/g, (_, key, offset) => {
+    if (key === 'W' || key === 'C') return who(v, id, offset === 0);
+    if (key === 'T') return TOWNS[v.last.town].n;
+    return vb(who(v, id), `${key}s`, key);
+  });
+  const belt = !r.title ? '' : r.how === 'chairDQ' ? fillW(pick(BELT_DQ, base), v.last.champAfter)
+    : fillW(pick(r.beltChanged ? BELT_WON : BELT_KEPT, base), r.winner);
   const band = r.stars >= 4 ? 'high' : r.stars >= 2.5 ? 'mid' : 'low';
   const myHurts = [...new Set(r.injuries.filter(x => x.who === v.seat).map(x => PART[x.part] || x.part))];
   const oppHurts = [...new Set(r.injuries.filter(x => x.who !== v.seat).map(x => PART[x.part] || x.part))];

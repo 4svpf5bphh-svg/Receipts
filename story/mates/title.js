@@ -4,6 +4,21 @@ import { name, pronoun, seatHash, TOWNS, vb } from './words.js';
 
 const pick = (list, n) => list[((n % list.length) + list.length) % list.length];
 
+// The result records two moves, without naming who did which.
+const MOVE_PHRASE = {
+  rail: 'a collision with the rail',
+  ear: 'a call to the crowd',
+  boots: 'two boots to the chest',
+  outside: 'a roll to the floor',
+  beg: 'a plea from the knees',
+  trade: 'an exchange of punches',
+  punches: 'ten punches in the corner'
+};
+
+export function titleMove(key, fallback) {
+  return MOVE_PHRASE[key] || (MOVE[key] ? `the ${MOVE[key].n.toLowerCase().replace(/^(the|a) /, '')}` : fallback);
+}
+
 const TITLE_OPEN = [
   'The announcer clears the ring early and holds the belt under the centre lamp before the bell.',
   'The main event starts with the house lights still half up and the back row climbing onto its chairs.',
@@ -22,7 +37,7 @@ const TITLE_OPEN = [
 const TITLE_MID = {
   high: [
     'They go flat out from the third minute, trading {M1} and {M2} until the balcony is stamping in time.',
-    'Neither of them gives an inch; a crisp {M1} sets up {M2} and brings half the hall onto its feet.',
+    'Neither of them gives an inch; {M1} sets up {M2} and brings half the hall onto its feet.',
     'It’s the bout of the night by a street — {M1} into {M2}, both of them gasping while the seats roar.',
     'You can hear the boards shaking from behind the curtain as {M1} and {M2} lift the roof.',
     'Every corner of the room is loud by the halfway mark, roaring through {M1} and {M2}.',
@@ -31,10 +46,10 @@ const TITLE_MID = {
   mid: [
     'They work a tidy middle stretch around {M1} and {M2}, keeping the seats warm all the way round.',
     'Solid, seasoned work from both corners — {M1}, then {M2}, and the front row leaning in.',
-    'Neither hurries the pace; a clean {M1} gives way to {M2} as the hall builds towards the finish.',
+    'Neither hurries the pace; {M1} gives way to {M2} as the hall builds towards the finish.',
     'They trade {M1} and {M2} with steady timing, saving their breath for the last two minutes.',
-    'It’s honest main-event wrestling: clear holds, a sharp {M1}, and {M2} right in front of row one.',
-    'The middle runs smooth and loud enough, built around {M1} and a crisp {M2}.'
+    'It’s honest main-event wrestling: clear holds, {M1}, and {M2} right in front of row one.',
+    'The middle runs smooth and loud enough, built around {M1} and {M2}.'
   ],
   low: [
     'The middle drags a little, even with {M1} and {M2}, and a few seats near the door start whispering.',
@@ -136,9 +151,8 @@ export function titlePage(v, r, kind) {
   const lName = name(v, r.loser);
   const wPr = pronoun(v, r.winner, true);
   const lPr = pronoun(v, r.loser, true);
-  const moveLabel = (k, fallback) => MOVE[k]?.the || (MOVE[k]?.n ? `the ${MOVE[k].n.toLowerCase()}` : fallback);
-  const m1 = moveLabel(r.moves[0], 'a heavy suplex');
-  const m2 = moveLabel(r.moves[1], 'a crisp forearm');
+  const m1 = titleMove(r.moves[0], 'a heavy suplex');
+  const m2 = titleMove(r.moves[1], 'a forearm');
   const fillWL = s => s
     .replace(/\{W\}/g, wName).replace(/\{L\}/g, lName)
     .replace(/\{his\}/g, wPr.his).replace(/\{him\}/g, lPr.him).replace(/\{himself\}/g, wPr.himself);

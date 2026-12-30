@@ -29,8 +29,25 @@ function draftFor(tour) {
   return tour.visit === 1 ? { visit: 1, things: [] } : { visit: 2, replies: {}, plan: {} };
 }
 
+function matchSnapshot({ me, money, favours, receipts, bills, facts, show }) {
+  return { me, money, favours, receipts, bills, facts, show };
+}
+
 export function localTour(storage = globalThis.localStorage, drawRoll = freshRoll) {
   let save = read(storage);
+  const page = save?.screen.prev?.page || save?.screen.page;
+  if (page === 'replay' && save.beforeMatch === undefined) {
+    // Older local saves have the closed sheets needed to rebuild the walk-in view.
+    try {
+      let previous = begin(save.setup);
+      for (const record of save.closed.slice(0, -1)) {
+        previous = close(previous, sheetsFromClosed(record), record.roll);
+      }
+      save.beforeMatch = matchSnapshot(view(previous, SEAT));
+    } catch {
+      save.beforeMatch = null;
+    }
+  }
   function keep(next) {
     const serialized = JSON.stringify(next);
     save = JSON.parse(serialized);
@@ -47,6 +64,7 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
         const fact = npcInstantAnswer(save.tour, SEAT, a).fact;
         if (fact) visible.facts.push(fact);
       }
+      if (save.beforeMatch) visible.beforeMatch = structuredClone(save.beforeMatch);
       return {
         view: visible,
         draft: structuredClone(save.draft),
@@ -83,7 +101,8 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
       }
       const record = result.closed_turn;
       const next = close(tour, sheetsFromClosed(record), record.roll);
-      keep({ ...save, tour: next, closed: [...closed, record], draft: draftFor(next),
+      const beforeMatch = tour.visit === 2 ? matchSnapshot(view(tour, SEAT)) : null;
+      keep({ ...save, beforeMatch, tour: next, closed: [...closed, record], draft: draftFor(next),
         screen: { page: tour.visit === 1 ? 'changed' : 'replay', step: 0 } });
     }
   };

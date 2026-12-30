@@ -64,7 +64,9 @@ export function envelopeAsksFor(S, seat, mate) {
   if (!vsMate && bMate && bMate.lose === mate) asks.push({ g: 'business', ask: 'kick' });
   if (S.champ === mate && !vsMate && S.show < 6) asks.push({ g: 'business', ask: 'shot' });
   asks.push({ g: 'money', ask: 'lend', vals: [10, 20, 30] });
-  if (S.court && S.court.who !== mate && S.court.by !== mate) asks.push({ g: 'money', ask: 'vote', vals: ['guilty', 'not'] });
+  if (S.court && S.court.who !== mate && S.court.by !== mate) {
+    asks.push({ g: 'money', ask: 'vote', vals: S.court.who === seat ? ['not'] : ['guilty', 'not'] });
+  }
   if (debt(S, seat, mate) > 0 && S.people[seat].cash >= debt(S, seat, mate)) asks.push({ g: 'money', ask: 'repay', n: debt(S, seat, mate) });
   asks.push({ g: 'hang', ask: 'ride' });
   if (vsMate) asks.push({ g: 'hang', ask: 'work', vals: ['easy', 'crowd', 'allout'] });

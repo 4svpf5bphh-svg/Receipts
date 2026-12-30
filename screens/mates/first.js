@@ -198,7 +198,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   const fakes = fakeStories(v, v.seat, s.who, s.about).filter(f => !truthClaim || f.k !== truthClaim.story);
   const stories = [...fakes.map(f => ({ k: f.k, label: cap(claim(v, { ...f, story: f.k, about: s.about }, s.who)) })),
     ...(truthClaim ? [{ k: 'truth', label: cap(claim(v, truthClaim, s.who)) }] : [])];
-  return page('stir-story', `Tell ${name(v, s.who)}`, stories.map(st => button('tell', st.label, '', st.k)).join('') + backButton(), {
+  return page('stir-story', `Tell ${name(v, s.who)}`, stories.map(st => button('tell', st.label, st.k === 'truth' ? 'True. You found this out.' : '', st.k)).join('') + backButton(), {
     tell: k => write({ ...d, stir: { k, who: s.who, about: s.about } }, 'first'), back: () => open('stir-about')
   }, 'corridor');
 }
