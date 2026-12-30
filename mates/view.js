@@ -1,5 +1,5 @@
 // Strict per-seat projection: everything `seat` is allowed to know, and nothing else.
-import { boutOf, canLieDownRule, doctorThreshold, MT, rival } from './table.js';
+import { boutOf, canLieDownRule, doctorThreshold, MT, rival, CLOSER_RULES, tourLength } from './table.js';
 import { publicEvents, publicFinish } from './public.js';
 import { kickOdds } from './match.js';
 import { envelopeAsksFor, replyOptions, validFinishOptions } from './choices.js';
@@ -127,10 +127,11 @@ export function view(S, seat) {
 
   const myNpcDoors = {
     lend: S.npcs.filter(npc => S.doors?.lend?.[npc] === seat),
-    shot: S.show < 6 && S.champ && S.npcs.includes(S.champ) && S.doors?.shot?.[S.champ] === seat ? S.champ : null
+    shot: S.show < tourLength(S) && S.champ && S.npcs.includes(S.champ) && S.doors?.shot?.[S.champ] === seat ? S.champ : null
   };
 
   return {
+    ...(S.rules >= CLOSER_RULES ? { rules: S.rules, length: S.length, shelf: S.shelf } : {}),
     seat,
     show: S.show,
     visit: S.visit,

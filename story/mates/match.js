@@ -1,3 +1,4 @@
+import { tourLength } from '../../mates/table.js';
 // Rich own-match playback prose for six shows, importing solo lists from story/.
 import { SHOWS } from '../../rules/table.js';
 import { MOVE } from '../moves.js';
@@ -223,7 +224,7 @@ export function ownPage(v, r, step) {
   if (step.kind === 'opening') {
     const tier = me.over < 35 ? 0 : me.over < 65 ? 1 : 2;
     const ent = pick([...ENTRANCE[me.side][tier], ...ARRIVAL[me.side][tier]], base);
-    const bell = showNum === 6 && r.title
+    const bell = showNum === tourLength(v) && r.title
       ? pick(BELL_EXTRA.cage, base)
       : r.title ? stripBell(pick([...BELL.belt, 'The announcer holds the belt high above the ropes until the hall hushes.', ...BELL_EXTRA.belt], base))
       : stripBell(pick([...BELL.new, ...BELL_EXTRA.ordinary], base));

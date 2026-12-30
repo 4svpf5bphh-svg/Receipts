@@ -4,7 +4,7 @@ import { PERK } from '../rules/debts.js';
 import { change, injure, receipt } from '../rules/state.js';
 import { SHOWS, T } from '../rules/table.js';
 import { envKey } from './choices.js';
-import { allSeats, GOODS, hasPerk, isHuman, lostPerk, MT } from './table.js';
+import { tourLength, allSeats, GOODS, hasPerk, isHuman, lostPerk, MT } from './table.js';
 
 export function resolveCourt(S, eff, rng) {
   if (!S.court) return null;
@@ -163,7 +163,7 @@ export function resolvePayAndBills(S, showResults, eff) {
               }
               if (p.burden === 'parents') {
                 change(S, seat, 'burn', 15);
-                if (S.show < 6) p.terms.funeral = 1;
+                if (S.show < tourLength(S)) p.terms.funeral = 1;
               }
               if (p.burden === 'family') change(S, seat, 'burn', 25);
               if (p.burden === 'drink') { change(S, seat, 'word', -10); change(S, seat, 'body', -10); }

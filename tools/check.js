@@ -49,9 +49,10 @@ Object.assign(steps, {
   lookReplies: () => node('mates-look-replies'),
   lookSolo: () => node('mates-look-solo', base),
   lookSaves: () => node('mates-look-saves', base),
+  legacy: () => node('mates-legacy', base),
   lookRules() {
-    assert.equal(git('diff', base, '--', 'mates', 'rules', 'seats', 'solo'), '');
-    return 'mates, rules, seats and solo match BASE';
+    assert.equal(git('diff', base, '--', 'rules', 'seats', 'solo'), '');
+    return 'rules, seats and solo match BASE';
   },
   publish,
   files() {

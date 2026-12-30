@@ -1,5 +1,5 @@
 // Local post office matching the online/ protocol limits and payload shapes.
-import { hexRoll, SHEET_MAX_BYTES, SHEET_MAX_DEPTH, TURNS } from './table.js';
+import { hexRoll, SHEET_MAX_BYTES, SHEET_MAX_DEPTH, SHOW_COUNT, tourLength } from './table.js';
 
 const encoder = new TextEncoder();
 
@@ -23,7 +23,7 @@ export function checkSheetPayload(sheet) {
   if (encoder.encode(raw).length > SHEET_MAX_BYTES) throw new Error('Sheet exceeds 4096 bytes');
 }
 
-export function createPost({ code = 'LOCAL1', seed, players, saved }) {
+export function createPost({ code = 'LOCAL1', seed, players, saved, length = SHOW_COUNT }) {
   if (saved) return structuredClone(saved);
   if (!/^[0-9a-f]{16}$/.test(seed)) throw new Error('Seed must be 16 hex characters');
   if (!players || players.length < 2 || players.length > 4) throw new Error('Need 2 to 4 players');
@@ -31,6 +31,7 @@ export function createPost({ code = 'LOCAL1', seed, players, saved }) {
     code,
     seed,
     status: 'active',
+    ...(length !== SHOW_COUNT ? { length } : {}),
     turn: 1,
     max_players: players.length,
     players: players.map((p, i) => ({
@@ -60,7 +61,7 @@ function finalizeTurn(room, closeReason, drawRoll) {
   const closedTurn = { turn, close_reason: closeReason, roll, choices };
   room.closed.push(closedTurn);
   room.pending = {};
-  if (turn >= TURNS) {
+  if (turn >= 2 * tourLength(room)) {
     room.status = 'finished';
   } else {
     room.turn = turn + 1;

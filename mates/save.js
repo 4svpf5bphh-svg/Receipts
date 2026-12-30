@@ -4,6 +4,7 @@ import { npcInstantAnswer, validateSheet } from './choices.js';
 import { createPost, postOffice, sheetsFromClosed } from './post.js';
 import { begin, close } from './tour.js';
 import { view } from './view.js';
+import { CLOSER_RULES, SHOW_COUNT } from './table.js';
 
 export const TOUR_KEY = 'receipts-tour-1';
 const VERSION = 1;
@@ -76,9 +77,11 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
       if (save) keep({ ...save, active });
     },
     start(setup) {
-      const tour = begin(setup);
       const tourNumber = save ? (save.tourNumber || 1) + 1 : 1;
-      keep({ v: VERSION, tourNumber, active: true, setup: structuredClone(setup), tour, closed: [],
+      const versioned = setup.rules >= CLOSER_RULES
+        ? { ...setup, length: setup.length ?? SHOW_COUNT, shelf: (tourNumber - 1) % 2 } : setup;
+      const tour = begin(versioned);
+      keep({ v: VERSION, tourNumber, active: true, setup: structuredClone(versioned), tour, closed: [],
         draft: draftFor(tour), screen: { page: 'company' } });
     },
     update(screen, draft = save.draft) {

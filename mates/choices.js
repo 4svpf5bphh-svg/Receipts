@@ -2,7 +2,7 @@
 import { chance } from '../rules/dice.js';
 import { ASK, burnout, T } from '../rules/table.js';
 import { debt, favour, receipt } from '../rules/state.js';
-import { boutOf, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
+import { tourLength, boutOf, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
 import { backstageFact, claimOf, fakeStories } from './facts.js';
 import { checkSheetPayload } from './post.js';
 
@@ -62,7 +62,7 @@ export function envelopeAsksFor(S, seat, mate) {
     else if (rule.why === 'leader') asks.push({ g: 'business', ask: 'lie', blocked: 'leader' });
   }
   if (!vsMate && bMate && bMate.lose === mate) asks.push({ g: 'business', ask: 'kick' });
-  if (S.champ === mate && !vsMate && S.show < 6) asks.push({ g: 'business', ask: 'shot' });
+  if (S.champ === mate && !vsMate && S.show < tourLength(S)) asks.push({ g: 'business', ask: 'shot' });
   asks.push({ g: 'money', ask: 'lend', vals: [10, 20, 30] });
   if (S.court && S.court.who !== mate && S.court.by !== mate) {
     asks.push({ g: 'money', ask: 'vote', vals: S.court.who === seat ? ['not'] : ['guilty', 'not'] });
@@ -213,7 +213,7 @@ export function validateVisit1(S, seat, sheet) {
       if (a.k === 'stay' && (!b || rival(b, seat) !== a.who || b.lose !== a.who)) throw new Error('Cannot ask npc to stay');
       if (a.k === 'lie' && !canLieDownRule(S, a.who, seat, b).ok) throw new Error('Cannot ask npc to lie');
       if (a.k === 'work' && (rival(b, seat) !== a.who || !['easy', 'crowd', 'allout'].includes(a.val))) throw new Error('Cannot ask npc for this plan');
-      if (a.k === 'shot' && (S.champ !== a.who || S.show >= 6)) throw new Error('Cannot ask npc for shot');
+      if (a.k === 'shot' && (S.champ !== a.who || S.show >= tourLength(S))) throw new Error('Cannot ask npc for shot');
       if (a.k === 'repay') {
         const d = debt(S, seat, a.who);
         if (!d || cash < d) throw new Error('Cannot repay npc');

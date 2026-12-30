@@ -3,7 +3,7 @@ import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
 import { fakeStories } from './facts.js';
-import { MT, rngOf } from './table.js';
+import { tourLength, MT, rngOf } from './table.js';
 
 function botRng(v, tag) {
   return rngOf(v.prevRoll, 'bot', v.turn, v.seat, tag);
@@ -99,7 +99,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   while (things.length < T.things && style !== 'casual') {
     const freeNpcs = v.npcs.filter(n => !usedNpc.has(`${n}:hang`));
     const npc = pick(rng, freeNpcs.length ? freeNpcs : v.npcs);
-    if (v.show < 6 && v.myNpcDoors?.shot === npc && !usedNpc.has(`${npc}:shot`)) {
+    if (v.show < tourLength(v) && v.myNpcDoors?.shot === npc && !usedNpc.has(`${npc}:shot`)) {
       things.push({ do: 'npc', who: npc, k: 'shot' });
       usedNpc.add(`${npc}:shot`);
     } else if (things.every(t => !(t.do === 'booker' && t.k === 'errand')) && me.body > 60) {

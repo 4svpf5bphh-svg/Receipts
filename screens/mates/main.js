@@ -1,5 +1,5 @@
 import { freshRoll, localTour } from '../../mates/save.js';
-import { winterBills } from '../../mates/table.js';
+import { tourLength, CLOSER_RULES, SHOW_COUNT, winterBills } from '../../mates/table.js';
 import { burnout } from '../../rules/table.js';
 import { plan } from '../../story/debts.js';
 import { BURNOUT_NAME, STATS } from '../../story/start.js';
@@ -25,7 +25,7 @@ export function tourPosition() {
   const v = game.current?.view;
   if (!v) return 'Six shows, one belt';
   if (v.done) return 'The six shows are over';
-  return `Show ${v.show} of 6 · ${TOWNS[v.card.town].n}`;
+  return `Show ${v.show} of ${tourLength(v)} · ${TOWNS[v.card.town].n}`;
 }
 const startSetup = () => setup({ step: 'number', count: 3, seed: freshRoll() });
 function clear() {
@@ -107,7 +107,7 @@ function setup(d) {
         const nickname = $('#six-name').value.trim() || 'You';
         const players = [{ name: nickname, face: d.face, side: d.side, burden: d.burden }];
         while (players.length < d.count) players.push({ bot: true });
-        game.start({ seed: d.seed, players });
+        game.start({ seed: d.seed, players, rules: CLOSER_RULES, length: SHOW_COUNT });
         globalThis.history?.replaceState?.({ receipts: 'mates' }, '');
         run();
       },

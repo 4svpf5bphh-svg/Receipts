@@ -1,3 +1,4 @@
+import { tourLength } from '../../mates/table.js';
 import { ownPage } from '../../story/mates/match.js';
 import { countStepInfo, coverBeats, replayPages } from '../../story/mates/replay.js';
 import { hallPlace, titlePage } from '../../story/mates/title.js';
@@ -51,7 +52,7 @@ export function playback({ v, screen, move, leave }) {
   const skipLink = backButton('Skip to the pay', 'skip');
   const controls = skipLink + goButton(kind === 'result' ? 'Back through the curtain' : 'On');
   const skip = () => move('replay', { step: pages.length - 1 });
-  const ringArt = last.show === 6 && (own?.title || kind.startsWith('title')) ? 'cage' : 'ring';
+  const ringArt = last.show === tourLength(v) && (own?.title || kind.startsWith('title')) ? 'cage' : 'ring';
 
   if (screen.page === 'board') return boardPage(v, move, leave);
   if (kind === 'pay') return payPage(v, next);
@@ -84,7 +85,7 @@ export function playback({ v, screen, move, leave }) {
   }
 
   const art = kind === 'chair' ? 'chair'
-    : kind === 'opening' || kind === 'title' ? (last.show === 6 && r.title ? 'cage' : hallPlace(v))
+    : kind === 'opening' || kind === 'title' ? (last.show === tourLength(v) && r.title ? 'cage' : hallPlace(v))
     : kind === 'result' ? (r.beltChanged ? 'belt-up' : 'lights')
     : ringArt;
   return page(kind, '', crowd(kind === 'result') + p(info.title, kind === 'result' ? 'wide' : 'lab') +

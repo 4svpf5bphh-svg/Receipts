@@ -1,10 +1,13 @@
+BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
+
 # Handover
 
-## Next: a closer race, and more of the solo game, `codex/closer`
+## A closer race, and more of the solo game, `codex/closer`
 
-- **Finished**: the plan, in `spec/26-six-closer.md` and `spec/27-six-people.md`. The owner played a whole tour and chose what goes in, on 30 December.
-- **Half done**: nothing. **Not started**: all of the building.
-- **Next**: make `codex/closer` from the latest `claude/project-thread-zoc9u0`, write BASE here, push, and start at section 1 of `spec/26`.
+- **Finished** — Pushed the branch at BASE. Played three shows of both modes at 390×844. Added versioned setups, tour length and alternating shelves for new tours. All 300 old tours matched BASE after each sealed turn, including every seat’s view. All 156 BASE page saves opened and finished. All 394 tests and `node tools/ui.js 1` passed.
+- **Half done** — Nothing.
+- **Not started** — The three faults, three-ways, lumberjacks, bull ropes, moves, people, road and final checks.
+- **Next** — Fix the faults in section 2 of `spec/26-six-closer.md`.
 - **After this job**: the card game, the TV studio, the belt in your bag and a secret aim for the six shows. Then playing with real mates online, when the owner says so.
 
 ## Six shows look, `codex/look`

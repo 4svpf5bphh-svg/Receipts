@@ -1,4 +1,4 @@
-import { MT, T, rival } from '../../mates/table.js';
+import { tourLength, MT, T, rival } from '../../mates/table.js';
 import { envKey } from '../../mates/choices.js';
 import { claimOf, fakeStories } from '../../mates/facts.js';
 import { FUNERAL, funeralSays } from '../../story/debts.js';
@@ -50,7 +50,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const keys = group === 'hang' ? ['hang', ...(id === opp ? ['work'] : [])]
       : group === 'business' ? [
         ...(id === opp && v.myBout.lose === id ? ['stay'] : []), ...(lies ? ['lie'] : []),
-        ...(id === v.champ && v.show < 6 ? ['shot'] : []), 'learn'
+        ...(id === v.champ && v.show < tourLength(v) ? ['shot'] : []), 'learn'
       ] : ['borrow', ...(owed ? ['repay'] : [])];
     return keys.filter(key => !exists(key));
   };

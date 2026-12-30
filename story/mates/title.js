@@ -1,3 +1,4 @@
+import { tourLength } from '../../mates/table.js';
 // Title match playback when it isn't yours (public facts only), pay-envelope prose, and room art helpers.
 import { MOVE } from '../moves.js';
 import { BELL_EXTRA } from './ring-lines.js';
@@ -221,7 +222,7 @@ export function titlePage(v, r, kind) {
   const fill = (line, values = fields) => line.replace(/\{(\w+)\}/g, (m, key) => Object.hasOwn(values, key) ? values[key] : m);
 
   if (kind === 'title') {
-    const open = pick(showNum === 6 ? BELL_EXTRA.cage : TITLE_OPEN, base);
+    const open = pick(showNum === tourLength(v) ? BELL_EXTRA.cage : TITLE_OPEN, base);
     const band = r.stars >= 4 ? 'high' : r.stars >= 2.5 ? 'mid' : 'low';
     const mid = pick(TITLE_MID[band], base).replace(/\{M1\}/g, m1).replace(/\{M2\}/g, m2);
     const pubEv = [];

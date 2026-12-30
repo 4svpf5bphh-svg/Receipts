@@ -32,3 +32,18 @@ test('a local tour resumes each draft and closed turn without touching the solo 
   assert.equal(rolls, 12);
   assert.ok(game.current.view.end.winner);
 });
+
+test('new local tours store their rules, length and alternating word shelf', () => {
+  const entries = new Map();
+  const storage = { getItem: k => entries.get(k), setItem: (k, value) => entries.set(k, value) };
+  const game = localTour(storage);
+  const setup = { rules: 2, length: 6, seed: hexRoll('shelves'), players: [{}, { bot: true }] };
+  for (const shelf of [0, 1, 0]) {
+    game.start(setup);
+    assert.equal(game.current.view.rules, 2);
+    assert.equal(game.current.view.length, 6);
+    assert.equal(game.current.view.shelf, shelf);
+    assert.equal(localTour(storage).current.view.shelf, shelf);
+    assert.deepEqual(JSON.parse(entries.get(TOUR_KEY)).setup, { ...setup, shelf });
+  }
+});

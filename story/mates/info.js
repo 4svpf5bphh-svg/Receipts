@@ -1,6 +1,6 @@
 // Explanations, costs, envelope descriptions, court charges, tin details and booking reasons for six shows.
 import { SHOWS, T } from '../../rules/table.js';
-import { MT } from '../../mates/table.js';
+import { tourLength, MT } from '../../mates/table.js';
 import { envKey } from '../../mates/choices.js';
 import { claimOf } from '../../mates/facts.js';
 import { charge } from '../court.js';
@@ -186,7 +186,7 @@ export function tinInfo(v) {
   const target = v.tin?.target ? name(v, v.tin.target) : 'a wrestler';
   return {
     watch: { title: 'The gold watch', desc: `Raises your chance of getting the booker to change a finish to ${Math.round(MT.bookerFinishWatch * 100)}%. He keeps it either way.`, pic: 'watch' },
-    coach: { title: 'A coachload of fans', desc: v.show < 6
+    coach: { title: 'A coachload of fans', desc: v.show < tourLength(v)
       ? 'Next show, Over +6 and a louder crowd in your match.' : 'The tour ends tonight. The bonus won’t be used.', pic: 'coach' },
     photo: { title: `A photograph of ${target}`, desc: `Show it to ${target} and they can’t say no to you, once.`, pic: 'photo' },
     lesson: { title: 'A lesson', desc: `+${MT.lessonPower} in every real fight for the rest of the tour.`, pic: 'lesson' },
@@ -277,7 +277,7 @@ export function youSummary(v) {
   if (me.items.lesson) bag.push(`A lesson (+${MT.lessonPower} in every real fight)`);
   if (me.items.photo) bag.push(`A photograph of ${name(v, me.items.photo)} (one guaranteed yes)`);
   if (me.coach) {
-    const when = me.coach === 'tonight' ? 'here tonight' : v.show < 6 ? 'next show' : 'unused';
+    const when = me.coach === 'tonight' ? 'here tonight' : v.show < tourLength(v) ? 'next show' : 'unused';
     bag.push(`A coachload of fans (${when})`);
   }
   const hurt = Object.keys(me.hurt || {}).filter(k => me.hurt[k]).map(k => PART[k] || k);

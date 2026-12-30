@@ -10,7 +10,7 @@ import { applyStir, auditFakes, auditStories, markStoryTruth, resolveContested, 
 import { DEFAULT_PLAN, npcPlan, runMatch } from './match.js';
 import { resolveNights } from './night.js';
 import { resolveCourt, resolvePayAndBills, resolveTin, settleEnd } from './side.js';
-import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, doctorThreshold, isHuman, MT, npcRoster, rival, rngOf, SHOW_COUNT, SORTS, winterBills } from './table.js';
+import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, doctorThreshold, isHuman, MT, npcRoster, rival, rngOf, CLOSER_RULES, SORTS, tourLength, winterBills } from './table.js';
 import { publicFinish } from './public.js';
 import { view } from './view.js';
 
@@ -74,6 +74,7 @@ export function begin(setup) {
 
   const S = {
     v: 1, seed, prevRoll: seed, show: 1, visit: 1, turn: 1, done: false,
+    ...(setup.rules >= CLOSER_RULES ? { rules: setup.rules, length: tourLength(setup), shelf: setup.shelf ?? 0 } : {}),
     humans, npcs, people, like,
     champ: 'vic', run: 0, mustDefend: null, shotPromise: null, titleHistory: [], line: [], card: null,
     envelopes: [], npcPromises: {}, court: null, charges: [],
@@ -250,7 +251,7 @@ function resolveVisit2(S, sheets, roll) {
   const nights = resolveNights(S, eff, rides, rngOf(roll, 'cars', S.show));
 
   const tonightCharges = S.charges.filter(c => c.show === S.show).sort((a, b) => b.weight - a.weight);
-  const nextCourt = S.show < SHOW_COUNT && tonightCharges[0] ? { who: tonightCharges[0].who, by: tonightCharges[0].by, k: tonightCharges[0].k, show: S.show } : null;
+  const nextCourt = S.show < tourLength(S) && tonightCharges[0] ? { who: tonightCharges[0].who, by: tonightCharges[0].by, k: tonightCharges[0].k, show: S.show } : null;
   const main = showResults.find(r => r.title);
   const finish = main && publicFinish(main);
   S.lastShow = {
@@ -266,7 +267,7 @@ function resolveVisit2(S, sheets, roll) {
   };
 
   S.envelopes = []; S.npcPromises = {}; S.bids = {}; S.prevRoll = roll;
-  if (S.show >= SHOW_COUNT) { S.line = rankLine(S, rng); settleEnd(S); return; }
+  if (S.show >= tourLength(S)) { S.line = rankLine(S, rng); settleEnd(S); return; }
   S.show++; S.visit = 1; S.turn++; S.court = nextCourt;
   S.tin = { item: S.tinOrder[(S.show - 2) % S.tinOrder.length], target: pick(rng, S.npcs) };
   S.coach = S.coachNext || null;

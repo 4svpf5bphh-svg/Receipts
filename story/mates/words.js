@@ -1,3 +1,4 @@
+import { SHOW_COUNT, tourLength } from '../../mates/table.js';
 import { cap, N, WHO } from '../people.js';
 import { FACE } from '../faces.js';
 import { TOWNS, BURDENS } from '../start.js';
@@ -25,8 +26,8 @@ export function seatHash(v) {
   return h >>> 0;
 }
 // Two banks of six. A show uses one slot throughout playback, even after a reload.
-export const tourOffset = v => ((v.tourNumber || 1) - 1) % 2 * 6;
-export const proseIndex = (v, show, offset = 0) => (seatHash(v) + show - 1 + offset) % 6 + tourOffset(v);
+export const tourOffset = v => (v.shelf ?? ((v.tourNumber || 1) - 1) % 2) * SHOW_COUNT;
+export const proseIndex = (v, show, offset = 0) => (seatHash(v) + show - 1 + offset) % SHOW_COUNT + tourOffset(v);
 export const WORK = { easy: 'Take it easy', crowd: 'Work the crowd', allout: 'Go all out' };
 export const ROUGH = { clean: 'Clean', stiff: 'Stiff', dirty: 'Something dirty' };
 export const FINISH = { booked: 'Keep the booking', kick: 'Kick out and fight for it', chair: 'Try the chair', lie: 'Lie down' };
@@ -81,7 +82,7 @@ export const VISIT = [
   ]
 ];
 
-export const visitProse = v => VISIT[v.visit - 1][v.show - 1 + tourOffset(v)];
+export const visitProse = v => VISIT[v.visit - 1][(v.show - 1) % SHOW_COUNT + tourOffset(v)];
 
 export function askText(ask, val) {
   return ask === 'lend' ? `Lend me $${val}`
@@ -120,7 +121,7 @@ export function report(v) {
   const match = r.main ? `${name(v, r.main.winner)} beat ${name(v, r.main.loser)} in the title match${r.main.how === 'booked' ? ', as booked' : ''}.` : 'No title match.';
   const tin = r.tinPrice ? `Mrs Lamb’s tin took $${r.tinPrice}.` : 'Nothing sold in the tin.';
   const nextWho = r.nextCourtWho ? name(v, r.nextCourtWho) : '';
-  const court = r.show >= 6 ? 'That’s the last of the six shows.'
+  const court = r.show === tourLength(v) ? 'That’s the last of the six shows.'
     : nextWho ? `${nextWho} ${vb(nextWho, 'is', 'are')} up in court next.`
     : 'No case was called for next time.';
   const nights = r.nights.map(p => `${p.name} ${p.nights}`).join(', ');

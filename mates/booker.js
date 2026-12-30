@@ -1,7 +1,7 @@
 // The booker for six shows: rankings, title match fairness, winner booking and real reasons.
 import { chance, clamp, shuffle } from '../rules/dice.js';
-import { LINE, SHOWS } from '../rules/table.js';
-import { allSeats, humanLeaders, isHuman, MT } from './table.js';
+import { LINE } from '../rules/table.js';
+import { allSeats, humanLeaders, isHuman, MT, showInfo, tourLength } from './table.js';
 
 export function lineScore(S, id) {
   const p = S.people[id];
@@ -167,7 +167,7 @@ function chooseWinner(S, a, b, champ, line, rng) {
 }
 
 export function bookCard(S, rng) {
-  const show = SHOWS[S.show - 1];
+  const show = showInfo(S.show);
   if (S.champ && S.people[S.champ].out) { S.champ = null; S.run = 0; }
   const line = rankLine(S, rng);
   S.line = line;
@@ -227,7 +227,7 @@ export function bookCard(S, rng) {
     town: show.town,
     date: show.date,
     ref: show.ref,
-    cage: !!show.cage,
+    cage: S.show === tourLength(S),
     bouts: bouts.sort((x, y) => x.pos - y.pos),
     why: titleWhy
   };

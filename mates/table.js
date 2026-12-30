@@ -6,7 +6,8 @@ import { COACH, GOODS } from '../rules/shop.js';
 import { TEMPER } from '../seats/temper.js';
 
 export const SHOW_COUNT = 6;
-export const TURNS = SHOW_COUNT * 2;
+export const CLOSER_RULES = 2;
+export const tourLength = tour => tour.length ?? SHOW_COUNT;
 export const SHEET_MAX_BYTES = 4096;
 export const SHEET_MAX_DEPTH = 8;
 
@@ -179,6 +180,6 @@ export function canLieDownRule(S, by, to, bout) {
   return { ok: true };
 }
 
-export const showInfo = show => SHOWS[clamp(show, 1, SHOW_COUNT) - 1];
+export const showInfo = show => SHOWS[clamp(show, 1, SHOWS.length) - 1];
 export const winterBills = burden => DEBTS[burden][0].map(([show, amount]) => [show, Math.round(amount * MT.winterBillScale)]);
 export { ASK, COACH, DIRT, GOODS, LINE, PERK, T };
