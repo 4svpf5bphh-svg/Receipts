@@ -4,10 +4,10 @@
 
 BASE `2f39572825eea5f186abc0b654a5cf014eb5120f`. Review merged and pushed at `6f77d91`.
 
-- **Finished** — `spec/24-six-words.md` §1. Eight fixes and corresponding regression tests.
+- **Finished** — `spec/24-six-words.md` §§1–2. Eight fixes with regression tests, followed by the last-night and match narration corrections.
 - **Half done** — None.
-- **Not started** — §§2–5 and the final fifteen checks.
-- **Next** — Correct factual claims in §2.
+- **Not started** — §§3–5 and the final fifteen checks.
+- **Next** — Write and verify the second tour in §3.
 
 ## Six shows with your mates — `codex/six`
 

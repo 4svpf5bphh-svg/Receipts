@@ -106,7 +106,7 @@ const BELT_WON = [
 ];
 
 const BELT_KEPT = [
-  '{W} {hang} on to the belt for another night on the tour.',
+  '{W} {keep} the belt. The referee holds the ropes open.',
   'The champion stays on top in {T} as {W} {keep} the strap.',
   '{W} {hold} the belt up once to the balcony and {head} back to the dressing room.',
   'Still champion — {W} {take} the belt back from the referee with a nod.',
@@ -126,10 +126,10 @@ const BELT_DQ = [
 const HURT_ME = [
   'Something gives in your {P} on the way down, and you keep your face still till the curtain.',
   'That’s your {P} complaining loudly as you climb through the ropes.',
-  'You test your {P} on the apron steps and wince — it’ll want strapping tomorrow.',
+  'You test your {P} on the apron steps. Once is enough.',
   'Your {P} took the worst of tonight’s boards, and it shows on the walk back.',
   'A dull ache settles into your {P} before you even reach the locker bench.',
-  'You press a palm to your {P} in the corridor; tomorrow’s drive is going to feel long.'
+  'You press a palm to your {P} in the corridor and let the others go past.'
 ];
 
 const HURT_THEM = [
@@ -145,8 +145,8 @@ const VERDICT = {
   high: [
     'The whole room stands and claps you both back to the curtain; they’ll talk about that one all week.',
     'Four-star noise follows you down the aisle, and even the caretaker puts his broom down to applaud.',
-    'People are still on their feet as the music fades; you’ll feel it tomorrow, and it was worth it.',
-    'A roar fills the hall from floor to balcony — the sort of match that sells the next town by itself.',
+    'People are still on their feet as the music fades. A few keep clapping without it.',
+    'The hall is still making a noise when you get behind the curtain.',
     'The front row bangs the apron until their palms sting; nobody in this building feels short-changed.',
     'By the time you reach the dressing-room door, the booker is already smiling.'
   ],

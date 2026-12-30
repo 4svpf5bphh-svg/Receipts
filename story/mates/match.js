@@ -11,6 +11,10 @@ import { name, seatHash } from './words.js';
 const pick = (list, n) => list[((n % list.length) + list.length) % list.length];
 const OPEN_KEYS = new Set(Object.keys(OPEN));
 const OPEN_LIST = Object.values(OPEN);
+const KEPT_EASY = KEPT.safe.map((line, i) => ({
+  3: 'You open your hands at the same time. Neither of you has to shake the feeling back into them.',
+  5: '{X} cushions your fall. When it’s your turn to take the weight, you do.'
+}[i] || line));
 const planKey = w => (w === 'easy' ? 'safe' : w === 'allout' ? 'house' : 'long');
 const stripBell = s => s.replace(/^The bell goes\.\s*/, '');
 
@@ -40,12 +44,12 @@ const LOCKUP = [
 
 const PACE_BOTH = {
   easy: [
-    'Neither of you is trying to win any medals tonight; you keep the holds long and save your knees for the drive.',
-    'It’s a Tuesday-night tempo from the first tie-up: soft corners, wide breathers, and plenty of walking round the mat.',
+    'You keep the holds long. When one of you goes down, the other keeps a hand under the shoulder.',
+    'You take your time on the first grip. There’s room for a breath before either of you pulls.',
     'You both keep it well inside the speed limit — neat wristlocks, careful bumps, and no need to trouble the ice bucket.',
     'Easy does it from bell to middle, giving the seats honest holds without asking too much of either back.',
     'You work at a comfortable trot, leaning on the ropes to buy a breath while the hall waits for a spark.',
-    'Clean, light, and unhurried — both of you know there’s another hall down the road and wrestle accordingly.'
+    'You give each other room to land. Even the referee has time to straighten his shirt.'
   ],
   crowd: [
     'You work the seats from the first rope run, pausing just long enough for row two to tell you what they think.',
@@ -58,7 +62,7 @@ const PACE_BOTH = {
   allout: [
     'Nobody’s saving a stitch tonight; you hit the ropes at full tilt and take every fall on the bare boards.',
     'The pace jumps straight into the red with hard landings, breathless chases, and sweat flying under the lamps.',
-    'You and {X} throw yourselves into every corner as if there isn’t a show tomorrow.',
+    'You and {X} hit the corners hard enough to shake the water out of the sponge.',
     'Full speed from the second minute — high drops, heavy thuds, and the ring apron rattling with every slam.',
     'Neither of you takes a breather, pulling the crowd out of its chairs while your lungs burn for air.',
     'You lay it all out on the canvas, taking the hard angles and daring {X} to match every inch.'
@@ -121,7 +125,7 @@ const TURN_PACE = {
   easy: [
     'Both of you still have wind left as the timekeeper glances at the clock.',
     'Neither pair of legs is heavy yet, and the finish comes cleanly into view.',
-    'You’ve kept enough back to make the closing stretch look brisk without hurting tomorrow.',
+    'There’s enough wind left to lift the pace. You use just enough of it.',
     'The hall leans in for the finish while both of you stay comfortably on your feet.',
     'With energy still in reserve, you both pick up the pace for the last two minutes.',
     'A quiet word in the lock-up signals it’s time to take it home.'
@@ -175,7 +179,7 @@ export function ownPage(v, r, step) {
     return { title: `${name(v, r.a)} v ${name(v, r.b)}`, lines: [fill(pace), moveLine, oppLine, crowd] };
   }
   if (step.kind === 'agreement') {
-    return { title: 'What you agreed', lines: [fill(pick(KEPT[planKey(r.agreedWork)] || KEPT.long, base)), fill(pick(KEPT_TAIL, base))] };
+    return { title: 'What you agreed', lines: [fill(pick(r.agreedWork === 'easy' ? KEPT_EASY : KEPT[planKey(r.agreedWork)], base)), fill(pick(KEPT_TAIL, base))] };
   }
   if (step.kind === 'turn') {
     const spot = pick(OPEN_LIST, base);

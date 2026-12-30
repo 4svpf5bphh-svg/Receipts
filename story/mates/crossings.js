@@ -139,13 +139,13 @@ const TOOK_YOU = [
   'You swallow it and stay in the match. You keep your hands open, let the room see you take it, and file {X}’s name away for court.',
   'You bite your tongue instead of swinging back. The locker room will hear about this before the chairs are stacked.',
   'You steady your feet and let {X} have the moment. Word travels fast behind the curtain, and you’ve got a clean receipt now.',
-  'You keep your fists down and take the bruise. If {X} wants a case to answer tomorrow night, {he}’s just built one.',
+  'You keep your fists down and take the bruise. You’ll remember who put it there.',
   'You don’t give {X} the scrap {he}’s looking for. You nod once from the corner — everybody in the back will know who started it.',
   'You hold your temper and work through the sting. Some bills are better collected in front of the whole dressing room.'
 ];
 const TOOK_THEM = [
   '{X} doesn’t swing back. {He} takes the shot, looks once at the curtain so the boys see it, and tucks your name away for court.',
-  '{X} keeps {his} hands open and lets it stand. You can tell from the set of {his} jaw you’ll be hearing about this tomorrow.',
+  '{X} keeps {his} hands open and lets it stand. Look at {his} jaw and you can see what it costs {him}.',
   '{X} swallows it cleanly and stays on script. It looks calm in the ring, which means it’ll cost you in the locker room.',
   '{X} rubs {his} jaw and gives you a long, quiet look. No brawl tonight — just a receipt with your name on it.',
   '{X} steps back without answering a single punch. The silence from {his} corner says wrestlers’ court is already booked.',

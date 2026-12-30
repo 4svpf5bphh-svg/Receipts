@@ -193,7 +193,8 @@ export function instantWords(v, slot, action, answer) {
     return voice ? pickLine(voice.quiet, v.show - 1 + base) : `${name(v, id)} has heard nothing you can use.`;
   }
   if (!voice) return `${name(v, id)} says ${answer.ok ? 'yes' : 'no'}.`;
-  const pool = answer.ok ? [...voice.yes, ...(EXTRA_YES[id] || [])] : [...voice.no, ...(EXTRA_NO[id] || [])];
+  const no = voice.no.map(line => line.replace('Ask me tomorrow.', 'I can’t help you.'));
+  const pool = answer.ok ? [...voice.yes, ...(EXTRA_YES[id] || [])] : [...no, ...(EXTRA_NO[id] || [])];
   // Spread across show, slot, and action kind so repeated visits to the same NPC never collide in a 6-show tour.
   return pickLine(pool, (v.show - 1) + slot * 3 + off);
 }

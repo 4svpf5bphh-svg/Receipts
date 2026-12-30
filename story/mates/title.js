@@ -38,10 +38,10 @@ const TITLE_MID = {
   high: [
     'They go flat out from the third minute, trading {M1} and {M2} until the balcony is stamping in time.',
     'Neither of them gives an inch; {M1} sets up {M2} and brings half the hall onto its feet.',
-    'It’s the bout of the night by a street — {M1} into {M2}, both of them gasping while the seats roar.',
+    'First {M1}, then {M2}. Both wrestlers have to stop for breath. The crowd doesn’t.',
     'You can hear the boards shaking from behind the curtain as {M1} and {M2} lift the roof.',
     'Every corner of the room is loud by the halfway mark, roaring through {M1} and {M2}.',
-    'Both wrestlers empty the tank, chaining {M1} into {M2} for the loudest reaction of the tour.'
+    'The boards shake through {M1} and {M2}. A chair tips over in the noise.'
   ],
   mid: [
     'They work a tidy middle stretch around {M1} and {M2}, keeping the seats warm all the way round.',
@@ -62,7 +62,7 @@ const TITLE_MID = {
 };
 
 const TITLE_DIRTY = [
-  'The referee catches {B} trying something dirty and nearly throws the bout out.',
+  'The referee catches {B} trying something dirty and makes them break.',
   '{B} gets caught reaching for the eyes in mid-ring and takes a loud warning.',
   'The referee steps hard between them when {B} tries a cheap trick by the ropes.',
   'A foul from {B} gets spotted straight away, drawing a roar from row one.',
@@ -115,11 +115,11 @@ const TITLE_AFTER = {
   ],
   kept: [
     '{W} keeps hold of the belt, wiping {his} brow while {L} sits against the bottom rope.',
-    'The champion hangs on for another night, tucking the strap neatly over one shoulder.',
+    'The champion tucks the strap neatly over one shoulder before leaving the ring.',
     '{W} takes the belt back from the referee with a nod to the front row.',
     'The title stays put — {W} raises one arm and leaves {L} staring at the ceiling.',
-    '{W} keeps the belt in {his} bag for the next town, none too hurried on the walk out.',
-    'Another night on the Board for {W}, who steps through the ropes with the strap secure.'
+    '{W} folds the strap without looking down. {L} waits for the ropes to stop shaking.',
+    '{W} passes the belt between the ropes first and follows it to the floor.'
   ]
 };
 

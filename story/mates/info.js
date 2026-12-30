@@ -66,7 +66,7 @@ export function doctorNote(v, k) {
 }
 
 export const BILL_NOTE = {
-  part: 'Pay what you have (needs a third). The rest goes up 20% for next show.',
+  part: 'Pay what you have (needs a third). The unpaid amount goes up 20%.',
   booker: `Office −5. He pays it; you owe him $${T.owed} in two shows.`,
   cannot: 'First time is a warning (Burnout +6). Second time, it happens.'
 };
@@ -179,7 +179,8 @@ export function tinInfo(v) {
   const target = v.tin?.target ? name(v, v.tin.target) : 'a wrestler';
   return {
     watch: { title: 'The gold watch', desc: `Raises your chance of getting the booker to change a finish to ${Math.round(MT.bookerFinishWatch * 100)}%. He keeps it either way.`, pic: 'watch' },
-    coach: { title: 'A coachload of fans', desc: 'Next show, Over +6 and a louder crowd in your match.', pic: 'coach' },
+    coach: { title: 'A coachload of fans', desc: v.show < 6
+      ? 'Next show, Over +6 and a louder crowd in your match.' : 'The tour ends tonight. The bonus won’t be used.', pic: 'coach' },
     photo: { title: `A photograph of ${target}`, desc: `Show it to ${target} and they can’t say no to you, once.`, pic: 'photo' },
     lesson: { title: 'A lesson', desc: `+${MT.lessonPower} in every real fight for the rest of the tour.`, pic: 'lesson' },
     diary: { title: 'A page out of the diary', desc: 'One true thing a mate has done and not told anybody.', pic: 'receipt' }
@@ -267,7 +268,10 @@ export function youSummary(v) {
   if (me.items.card) bag.push('A solicitor’s card (dismisses court once)');
   if (me.items.lesson) bag.push(`A lesson (+${MT.lessonPower} in every real fight)`);
   if (me.items.photo) bag.push(`A photograph of ${name(v, me.items.photo)} (one guaranteed yes)`);
-  if (me.coach) bag.push(me.coach === 'tonight' ? 'A coachload of fans (here tonight)' : 'A coachload of fans (next show)');
+  if (me.coach) {
+    const when = me.coach === 'tonight' ? 'here tonight' : v.show < 6 ? 'next show' : 'unused';
+    bag.push(`A coachload of fans (${when})`);
+  }
   const hurt = Object.keys(me.hurt || {}).filter(k => me.hurt[k]).map(k => PART[k] || k);
   const facts = v.facts.map(f => {
     const c = claimOf(f);
