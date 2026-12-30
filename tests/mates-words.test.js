@@ -12,7 +12,7 @@ import { resultPage } from '../story/mates/finish.js';
 import { courtCharge, envelopeLine, envelopeSub, replyLine } from '../story/mates/info.js';
 import { replayPages, statsView } from '../story/mates/replay.js';
 import { titlePage } from '../story/mates/title.js';
-import { reckoning } from '../story/mates/words.js';
+import { proseIndex, reckoning, visitProse } from '../story/mates/words.js';
 
 const seed = hexRoll('six words');
 const setup = { seed, players: [{ name: 'Red', face: 'you1' }, { name: 'Dora Flint', face: 'you4' }, { bot: true }] };
@@ -138,4 +138,19 @@ test('the accused cannot ask for a guilty vote, including by calling in a favour
     const sheet = { visit: 1, things: [{ do: 'env', to: 'p2', ask, val, give: { k: 'none' } }] };
     assert.throws(() => validateSheet(S, 'p1', sheet), /Bad envelope value/);
   }
+});
+
+test('starting another six moves the words by six slots and reload keeps that tour number', () => {
+  const entries = new Map();
+  const storage = { getItem: k => entries.get(k) ?? null, setItem: (k, v) => entries.set(k, v) };
+  const game = localTour(storage);
+  game.start(setup);
+  const first = game.current.view;
+  assert.equal(first.tourNumber, 1);
+  game.start(setup);
+  const second = localTour(storage).current.view;
+  assert.equal(second.tourNumber, 2);
+  assert.notEqual(visitProse(first), visitProse(second));
+  assert.equal(proseIndex(second, 1), proseIndex(first, 1) + 6);
+  assert.deepEqual(second.card, first.card);
 });

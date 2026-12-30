@@ -1,6 +1,7 @@
 // NPC voices (importing bench from story/voices.js), microphone reactions, and computer mate envelope lines.
 import { bench } from '../voices.js';
-import { cap, claim, name, seatHash } from './words.js';
+import { ANSWER, HELLO, QUIET } from './bench-lines.js';
+import { claim, name, proseIndex, tourOffset } from './words.js';
 
 const EXTRA_YES = {
   vic: [
@@ -170,6 +171,9 @@ const MATE_VOICES = [
   ]
 ];
 
+const LEADS = ['One thing', 'Come here a minute', 'This is what I heard', 'There’s a word on that',
+  'I’ve got something for you', 'You might want to hear this'];
+
 const ACTION_OFFSET = { hang: 0, work: 1, stay: 2, lie: 3, shot: 4, borrow: 5, repay: 6, learn: 7 };
 
 function pickLine(list, index) {
@@ -177,40 +181,40 @@ function pickLine(list, index) {
 }
 
 export function instantWords(v, slot, action, answer) {
-  const base = seatHash(v) % 12;
+  const base = proseIndex(v, v.show);
   if (action.do === 'mic') {
     const pool = answer.ok ? MIC_OK : MIC_FAIL;
-    return pickLine(pool, v.show - 1 + base);
+    return pickLine(pool, base);
   }
   const id = action.who;
   const voice = bench[id];
   const off = ACTION_OFFSET[action.k] || 0;
   if (action.k === 'hang') {
     if (answer.fact) {
-      const lead = voice ? pickLine(voice.lead, v.show - 1 + base) : 'Listen';
+      const lead = voice ? pickLine([...voice.lead, ...LEADS], base) : 'Listen';
       return `${name(v, id)} leans in. “${lead}: ${claim(v, answer.fact)}.”`;
     }
-    return voice ? pickLine(voice.quiet, v.show - 1 + base) : `${name(v, id)} has heard nothing you can use.`;
+    return voice ? pickLine([...voice.quiet, ...QUIET[id]], base) : `${name(v, id)} has heard nothing you can use.`;
   }
   if (!voice) return `${name(v, id)} says ${answer.ok ? 'yes' : 'no'}.`;
   const no = voice.no.map(line => line.replace('Ask me tomorrow.', 'I can’t help you.'));
   const pool = answer.ok ? [...voice.yes, ...(EXTRA_YES[id] || [])] : [...no, ...(EXTRA_NO[id] || [])];
   // Spread across show, slot, and action kind so repeated visits to the same NPC never collide in a 6-show tour.
-  return pickLine(pool, (v.show - 1) + slot * 3 + off);
+  if (!tourOffset(v)) return pickLine(pool, (v.show - 1) + slot * 3 + off);
+  return pickLine(ANSWER[id][answer.ok ? 0 : 1], (v.show - 1) + slot * 3 + off);
 }
 
 export function npcNoticeLine(v, n) {
   const voice = bench[n.who];
   const label = name(v, n.who);
   if (!voice) return `${label} nods as you pass in the corridor.`;
-  const base = seatHash(v) % voice.hello.length;
-  const line = pickLine(voice.hello, v.show - 1 + base);
+  const base = proseIndex(v, v.show);
+  const line = pickLine([...voice.hello.slice(0, 6), ...HELLO[n.who]], base);
   return line.includes(label) ? line : `${label} — ${line}`;
 }
 
 export function mateEnvelopeVoice(v, e) {
   const idx = Math.max(0, v.humans.indexOf(e.from));
   const pool = MATE_VOICES[idx % MATE_VOICES.length];
-  const base = seatHash(v) % pool.length;
-  return pickLine(pool, v.show - 1 + base);
+  return pickLine(pool, proseIndex(v, v.show));
 }

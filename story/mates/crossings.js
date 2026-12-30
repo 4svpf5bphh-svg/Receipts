@@ -1,172 +1,57 @@
 // Per-crossing match pages for six shows — distinct prose for actor and target, at the moment it happens.
+import {
+  BREAK_TAIL, STIFF_YOU, STIFF_THEM, SETTLE_YOU, SETTLE_THEM, DIRTY_YOU_SEEN, DIRTY_YOU_UNSEEN,
+  DIRTY_THEM_SEEN, DIRTY_THEM_UNSEEN, HIT_BACK_YOU, HIT_BACK_THEM, TOOK_YOU, TOOK_THEM,
+  RESP_HIT_YOU, RESP_HIT_THEM, RESP_TOOK_YOU, RESP_TOOK_THEM
+} from './crossing-lines.js';
 import { WHO } from '../people.js';
 import { HIT } from '../ring.js';
 import { THEY_BROKE, YOU_BROKE } from '../work-breaks.js';
-import { cap, name, pronoun, REF, seatHash } from './words.js';
+import { cap, name, pronoun, REF, proseIndex } from './words.js';
 
 export function fillX(template, v, opp, extra = {}) {
   const pr = pronoun(v, opp);
-  const label = name(v, opp);
-  let out = template
-    .replace(/\{X\}/g, label)
-    .replace(/\{He\}/g, pr.He).replace(/\{he\}/g, pr.he)
-    .replace(/\{Him\}/g, pr.Him || pr.him).replace(/\{him\}/g, pr.him)
-    .replace(/\{His\}/g, pr.His).replace(/\{his\}/g, pr.his);
-  if (extra.P) out = out.replace(/\{P\}/g, extra.P);
-  if (extra.F) out = out.replace(/\{F\}/g, extra.F);
-  return out;
+  const fields = {
+    X: name(v, opp), ...pr, Him: cap(pr.him), ...extra,
+    R: REF[v.last?.ref] || 'the referee',
+    Rhe: WHO[v.last?.ref]?.he || 'he'
+  };
+  fields.RHe = cap(fields.Rhe);
+  return template.replace(/\{(\w+)\}/g, (match, key) => Object.hasOwn(fields, key) ? fields[key] : match);
 }
 
 const pick = (list, n) => list[((n % list.length) + list.length) % list.length];
 const planKey = w => (w === 'easy' ? 'safe' : w === 'allout' ? 'house' : 'long');
 
-const BREAK_TAIL = {
+const FIGHT_TAIL = [
+  ...HIT.fight.slice(5, 10),
+  'Nobody at ringside blinks as the two of you circle for keeps.',
+  'There’s a little shuffling by the rail as the people nearest give you room.',
+  'The referee says something about hands. Neither of you can spare a look.',
+  'The note from the booker might as well be back in the drawer.',
+  'The ropes have stopped moving. You can hear each other across the mat.',
+  'The referee backs towards the corner. There’s room for everything but another count.',
+  'There’s no one calling this one from the curtain.'
+];
+
+const BROKE_AGREEMENT = {
   you: [
-    'The front row thinks it’s good work. {X} knows better, and won’t forget it by the bell.',
-    'From the balcony it looks like a rough patch. Between the ropes, the handshake is over.',
-    '{X} rubs {his} jaw and stops looking for the next spot you’d talked through.',
-    'Nobody in the seats heard what you agreed behind the curtain, only the thud on the boards.',
-    'You’ve traded half a star for an edge, and {X} has marked the price down.',
-    'The easy rhythm goes out of the match at once. Everything after this is earned the hard way.'
+    'You change the hold without waiting for {X} to agree. {He} knows exactly which part you left out.',
+    'You take the grip somewhere it wasn’t meant to go. {X} feels the change straight away.',
+    'You shorten the bit you promised to give {X}. {He} looks up when it stops.',
+    'You take the turn early and leave {X} on the wrong foot.',
+    'You leave out the thing you said you’d do. {X} is still waiting in the right place for it.',
+    'You make a different choice in the middle of the hold. {X}’s face tells you {he} heard it.'
   ],
   them: [
-    'So much for the handshake behind the curtain. You blink the lights clear and square up.',
-    'The crowd cheers the noise of it while you try to get your breath back against the ropes.',
-    'You catch {X}’s eye across the ring. {He} doesn’t look remotely sorry.',
-    'Whatever you agreed before the bell is dead on the canvas. You’re on your own from here.',
-    'Half the locker room could have told you not to trust {him}, and now your ribs agree.',
-    'You taste salt and steady your boots. From this corner on, nothing’s free.'
+    '{X} moves before you’ve got to the place you agreed on. There’s no catching up with it now.',
+    '{X} takes you in the opposite direction. It’s a short trip, but nowhere you planned to go.',
+    '{X} leaves you waiting for a grip {he} said you’d have.',
+    '{X} cuts off the exchange while you’re still doing your part of it.',
+    '{X} has changed {his} mind. You find out without a word being said.',
+    '{X} pulls out of the part {he} agreed to and takes you down another way.'
   ]
 };
-
-const STIFF_YOU = [
-  'You stop pulling the forearm and lay it squarely across {X}’s chest. The slap carries to the bar, and {he} blinks once to be sure you meant it.',
-  'You drive a real elbow into {X}’s collar on the lock-up. {He} staggers back into the ropes, eyes wide and narrow all at once.',
-  'You drop {X} heavy on the bare wood near the corner instead of guiding {him} flat. {He} gets up slowly and doesn’t look at the crowd.',
-  'You bury a stiff knee into {X}’s side as you come off the ropes. The front row flinches at the sound of it.',
-  'You catch {X} clean across the jaw where the padding isn’t. {He} spits once into the corner and checks {his} lip.',
-  'You lean all your weight into the forearm instead of the theatrical slap. {X} steps back, breathing hard through {his} nose.'
-];
-const STIFF_THEM = [
-  '{X} stops pulling {his} shots and lays a real forearm across your mouth. Your teeth rattle, and the hall thinks you’re selling it well.',
-  'A heavy knee lands squarely in your ribs on the break. There was nothing accidental in the angle of it.',
-  '{X} dumps you hard on the thin boards by the apron. Your wind goes out in a rush while {he} poses for row two.',
-  'That elbow caught the bridge of your nose for real. Your eyes water under the lamps while {X} watches to see what you’ll do.',
-  '{X} clubs you across the back of the neck in the corner. The front row gasps; you don’t have to act a second of it.',
-  'A stiff boot catches your collarbone on the turn. {X} gives a tight little nod that says {he} meant every ounce.'
-];
-const SETTLE_YOU = [
-  'You give {him} one back, and you mean it. {X} nods once across the canvas.',
-  'You hit {X} once, properly, right where {he} left a mark last time. The boys at the curtain look at the ceiling.',
-  'You lay a hard forearm squarely on {X}’s chin and hold {his} gaze. The old debt is paid in full.',
-  'You drop {X} squarely onto the boards with nothing spared. {He} rolls to one knee and lets it go — you’re square now.',
-  'You take your receipt out of {X}’s ribs in the far corner. Nobody in the seats knows the history, only the sound.',
-  'One real shot across the shoulder, clean and overdue. {X} takes a breath and nods: the ledger is clear.'
-];
-const SETTLE_THEM = [
-  '{X} hits you for real and doesn’t say sorry. That was a receipt.',
-  'That one wasn’t part of the show. {X} leans in for a second to be sure you remember which night it’s for.',
-  '{X} catches you square in the ribs with a heavy knee. “We’re even,” {he} mutters against the ropes.',
-  'A real forearm rocks your head back in the corner. {X} had a receipt with your name on it, and {he}’s just collected.',
-  '{X} slams you onto the bare seam of the mat without a hand behind your head. The old score is settled.',
-  'Your ears ring from a hard chop that had last week’s date on it. {X} steps back, satisfied.'
-];
-const DIRTY_YOU_SEEN = [
-  'You reach for the eyes on the blind side, only {R} isn’t blind tonight. {RHe} grabs your wrist in front of row one and shouts a warning the whole hall hears.',
-  'You dig a thumb into {X}’s collar while {he}’s tangled in the ropes. {R} steps straight between you and shakes a finger under your nose.',
-  'You slip a handful of tights on the roll-up, and {R} catches the fabric bunched in your fist. {RHe} waves it off and gives you a long look.',
-  'You rake {X}’s face coming out of the corner. {R} is right beside you, barking at you to keep it clean while the office watches from the curtain.',
-  'You lean a forearm across {X}’s throat past the count of four. {R} pries you off by the shoulder and marks it down against you.',
-  'You yank {X} down by the hair when the bell’s side turns. {R} spots it at once and reads you the riot act in mid-ring.'
-];
-const DIRTY_YOU_UNSEEN = [
-  'With {R} checking the far turnbuckle, you catch {X} low with a knee nobody in the striped shirt sees. {X} folds over gasping.',
-  'You thumb {X} across the eye while {R}’s back is turned to clear a stray coat. By the time {Rhe} spins round, your hands are wide and innocent.',
-  'You jam a boot across {X}’s throat on the bottom rope and step back on three. {R} misses the lot, and the advantage is yours.',
-  'You get a fistful of tights out of {R}’s line of sight and whip {X} hard into the exposed corner bolt.',
-  'While {R} argues with a loud man in row one, you rake {X}’s face and drop an elbow before {he} can blink.',
-  'You hook the middle rope for leverage behind {R}’s shoulder. {X} protests to deaf ears while you take over.'
-];
-const DIRTY_THEM_SEEN = [
-  '{X} goes straight for your eyes in the corner, but {R} is standing two feet away. {RHe} catches {his} wrist and warns {him} in front of the whole room.',
-  '{X} slips a low forearm in while tying you on the ropes. {R} spots it immediately and forces {him} back to the far post.',
-  '{X} grabs a handful of your tights on the turn, and {R} slaps {his} hand away with a glare that carries to the curtain.',
-  '{X} leans a knee on your throat past four. {R} hauls {him} off by the belt and points a stern finger.',
-  '{X} tries to drag you into the bare turnbuckle. {R} catches the move, steps in hard, and makes {him} break clean.',
-  '{X} rakes across your face right under {R}’s nose. The referee waves it down and gives {him} a dressing-down the front row cheers.'
-];
-const DIRTY_THEM_UNSEEN = [
-  'While {R} is busy fixing a loose rope pad, {X} catches you low with a forearm nobody in authority sees. Your breath leaves you in a rush.',
-  '{X} thumbs you across the eye on the blind side of the lock-up. By the time {R} looks back, {X} is waving politely to the gallery.',
-  'A sneaky boot finds your throat while {R} tells row one to sit down. You cough against the apron while {X} takes the centre.',
-  '{X} gets a hidden fistful of tights and sends you shoulder-first into the iron post. {R} didn’t see a thing.',
-  'With {R} checking the timekeeper’s bell, {X} rakes your face and drops you flat before your sight clears.',
-  '{X} wedges a thumb under your chin behind {R}’s shoulder. You try to point it out, and {R} only shrugs.'
-];
-const HIT_BACK_YOU = [
-  'You’ve had enough of taking it. You plant your boots and fire a real right hand straight into {X}’s mouth, and the pretence drops out of the ring.',
-  'You don’t wait for court. You meet {X} in the middle with stiff forearms that leave both of you gasping and trading for real.',
-  'You square your shoulders and hit {X} back twice as hard. The front row goes quiet as it stops looking like theatre.',
-  'No receipt tucked away for later — you club {X} across the ear on the spot and dare {him} to come forward again.',
-  'You catch {X} coming in and lay into {him} for real. Both of you feel it in the ribs, and the referee steps back a yard.',
-  'You answer in kind, knuckles first. {X} staggers off the ropes, blinking, realising you aren’t going to swallow it.'
-];
-const HIT_BACK_THEM = [
-  '{X} doesn’t swallow it. {He} plants {his} feet and comes straight back at you with real forearms that rattle your teeth.',
-  'You barely step back before {X} answers with a genuine elbow to the jaw. Both of you are breathing hard and swinging for keeps.',
-  '{X} drops the act completely and hits you back hard enough to shake the apron. The boys at the curtain stop chatting.',
-  'No waiting for wrestlers’ court from {X}. {He} storms back across the canvas and lays two real shots across your chest.',
-  '{X} catches your wrist, pulls you in, and gives you a real receipt on the spot. The room feels suddenly smaller.',
-  '{X} meets you head-on with stiff knuckles. Neither of you is selling anything now — it hurts on its own.'
-];
-const RESP_HIT_YOU = [
-  'You come off the mat swinging for real, driving {X} straight into the turnbuckle with hard, open-hand slaps.',
-  'You close the gap before {X} can reset and bury two heavy knees into {his} midsection.',
-  'With the finish broken, you stop pulling anything and trade blunt forearms with {X} in the centre.',
-  'You haul {X} up by the collar and rock {him} back with a stiff elbow that shakes the top rope.',
-  'You throw all pretence over the rail and hammer {X} across the chest until {he} backs off.',
-  'You meet {X}’s charge head-on with a real forearm that echoes off the back wall.'
-];
-const RESP_HIT_THEM = [
-  '{X} climbs straight into your chest with stiff forearms now that the booking’s dead.',
-  'Instead of stepping back, {X} fires two real elbows into your shoulder and forces you onto the ropes.',
-  '{X} answers the broken finish with blunt knuckles, leaving both of you gasping in mid-ring.',
-  '{X} grabs your hair, pulls you square, and lays a genuine forearm across your chin.',
-  'The script is gone and {X} comes forward swinging heavy, driving you back towards the corner.',
-  '{X} stops wrestling altogether and starts brawling, catching you square on the ear.'
-];
-const TOOK_YOU = [
-  'You swallow it and stay in the match. You keep your hands open, let the room see you take it, and file {X}’s name away for court.',
-  'You bite your tongue instead of swinging back. The locker room will hear about this before the chairs are stacked.',
-  'You steady your feet and let {X} have the moment. Word travels fast behind the curtain, and you’ve got a clean receipt now.',
-  'You keep your fists down and take the bruise. You’ll remember who put it there.',
-  'You don’t give {X} the scrap {he}’s looking for. You nod once from the corner — everybody in the back will know who started it.',
-  'You hold your temper and work through the sting. Some bills are better collected in front of the whole dressing room.'
-];
-const TOOK_THEM = [
-  '{X} doesn’t swing back. {He} takes the shot, looks once at the curtain so the boys see it, and tucks your name away for court.',
-  '{X} keeps {his} hands open and lets it stand. Look at {his} jaw and you can see what it costs {him}.',
-  '{X} swallows it cleanly and stays on script. It looks calm in the ring, which means it’ll cost you in the locker room.',
-  '{X} rubs {his} jaw and gives you a long, quiet look. No brawl tonight — just a receipt with your name on it.',
-  '{X} steps back without answering a single punch. The silence from {his} corner says wrestlers’ court is already booked.',
-  '{X} takes it standing and nods once towards the dressing room. You got the edge tonight, and bought a bill for later.'
-];
-const RESP_TOOK_YOU = [
-  'Even with the finish torn up, you refuse to brawl. You keep your hands clean and make sure the curtain sees every second.',
-  'You hold back from throwing a real punch, saving the whole matter for wrestlers’ court.',
-  'You let the room see who broke the booking and keep your own fists open.',
-  'You stay composed on your heels; the locker room will settle this louder than a scrap ever could.',
-  'You keep your cool while {X} fumes, making certain the dressing room remembers who stayed professional.',
-  'You refuse to turn it ugly, tucking the whole affair cleanly into your pocket for court.'
-];
-const RESP_TOOK_THEM = [
-  '{X} refuses to trade real punches after the kick-out, eyeing the curtain so nobody misses what you did.',
-  '{X} keeps {his} hands open and lets the dressing room watch you break the finish alone.',
-  'Instead of swinging, {X} gives the boys at the back a clear look — your name is going straight to court.',
-  '{X} stays calm and leaves the ugly work to you; that will cost more in the locker room than a black eye.',
-  '{X} steps back with open palms, making sure the whole hall sees who tore up the script.',
-  '{X} holds {his} fire and marks the date down for wrestlers’ court.'
-];
 
 const KICK_YOU = [
   'You were booked to stay down tonight. Your shoulder clears the boards anyway, and {X} stares down at you as the count dies at two.',
@@ -174,7 +59,13 @@ const KICK_YOU = [
   'You weren’t meant to move after two. You twist clean out from under {X}, leaving {him} holding an empty boot and a broken finish.',
   'You throw {X} off at two with everything left in your legs. The referee blinks once, then steps back because the script is gone.',
   'Two — and you’re up. {X} looks from the referee to you, realising you’ve decided to fight for the finish after all.',
-  'Your shoulder comes up hard before the third slap. The front row roars while the curtain goes dead still.'
+  'Your shoulder comes up hard before the third slap. The front row roars while the curtain goes dead still.',
+  'You leave {X} with your leg and turn everything else clear. The booking stops there.',
+  'Your shoulder lifts while there’s still a gap under the referee’s palm. You put a knee under it.',
+  'You come out of the cover hard. {X} doesn’t take it as part of the plan.',
+  'You get what you need from the canvas. {X} looks at the other corner for an explanation.',
+  'You break the pin and come up beside {X}. There’s no pretending you both expected it.',
+  'You feel the second slap through the mat. The third one was supposed to be yours. It doesn’t come.',
 ];
 
 const KICK_THEM = [
@@ -183,13 +74,29 @@ const KICK_THEM = [
   'You hook the leg for three and suddenly there’s nobody under you. {X} is up on one knee, eyes hard, ready to take it for real.',
   '{X} bridges out right under your weight at two. The referee freezes a beat before stepping clear of what comes next.',
   'You had the booking in your pocket until {X} shoved your chest off at two. The whole front row feels the room turn cold.',
-  'Two — and {X} rolls clear instead of taking the pin. The match you planned is over; now it’s a real fight.'
+  'Two — and {X} rolls clear instead of taking the pin. The match you planned is over; now it’s a real fight.',
+  '{X} gets clear on two and starts getting up. You were meant to get a bell here.',
+  'There’s a gap under {X}’s shoulders and a gap in the booking now.',
+  '{X} rolls you off sideways. You look at the referee because there’s nobody else to ask.',
+  'The referee raises two fingers. {X} has made sure he won’t need a third.',
+  '{X} kicks free with the second slap still ringing. {He}’s already turning to face you.',
+  'The leg comes loose. {X} stays close enough to make it clear why {he} got out.',
 ];
 
 const CHAIR_SEEN = {
   you: [
     'You slide under the bottom rope, snatch a folding chair from the apron, and swing it straight into {X}’s ribs. {R} sees every inch of it and calls for the bell.',
-    'You grab the steel chair from the timekeeper’s side and bring it down across {X}’s back. {R} waves both arms at once — disqualification.'
+    'You grab the steel chair from the timekeeper’s side and bring it down across {X}’s back. {R} waves both arms at once — disqualification.',
+    'You reach for a chair. {R} sees you bring it level with the ropes and calls for the bell.',
+    'You put a folding chair across {X}’s shoulders right in front of {R}. That’s the bout gone.',
+    'You bring the chair round in full view of the official. {R} signals before you’ve let it go.',
+    'You lift the chair past the middle rope. {R} points straight at it and sends you out.',
+    'You catch {X} on the arm with the chair. {R} has seen enough to stop it.',
+    'You get the chair out of its place by the bell. {R} makes sure the timekeeper has noticed.',
+    'You take steel into the ring. The official stops the match while it’s still in your hands.',
+    'You swing once with the chair. {R} holds out both arms for the bell.',
+    'You catch {X} with the back of the chair. {R} puts an end to it on the spot.',
+    'You haven’t found a way to hide what you’re holding. {R} calls for the bell.',
   ],
   them: [
     '{X} rolls out, snatches a folding chair by the steps, and cracks it squarely across your back. {R} sees the lot and rings the bell immediately.',
@@ -197,13 +104,29 @@ const CHAIR_SEEN = {
     '{X} brings a folding chair into the ring and lays it across your shoulder. {R} steps straight in and calls for the bell.',
     '{X} fetches a folding chair from the front row and swings it clean into your side. {R} grabs it away and calls for the bell.',
     'The flat of a steel chair catches your collarbone while {R} is looking straight at you. Disqualification on the spot.',
-    '{X} hauls a chair under the ropes and swings it in plain view of {R}, ending the bout at once.'
+    '{X} hauls a chair under the ropes and swings it in plain view of {R}, ending the bout at once.',
+    '{X} brings a chair past the rope. {R} can see the whole thing from the middle.',
+    '{X} catches you with the side of a chair. The official shows the bell which one did it.',
+    '{X} takes a chair off the floor and uses it in front of {R}. The bell answers.',
+    'The chair is still in {X}’s hands when the official puts an end to the bout.',
+    '{X} drops the chair too late. {R} has already signalled to the timekeeper.',
+    '{R} calls for the bell as soon as {X} swings. You get a look at the chair afterwards.',
   ]
 };
 const CHAIR_MISS = {
   you: [
     'You haul a folding chair in while {R}’s back is turned and catch {X} clean across the ribs. {R} turns round just in time to see {X} folded on the mat, and misses the steel sliding out.',
-    'You crack the chair over {X}’s shoulder on the blind side and kick it under the bottom rope. {R} never saw a thing.'
+    'You crack the chair over {X}’s shoulder on the blind side and kick it under the bottom rope. {R} never saw a thing.',
+    'You get a chair past {R}’s shoulder while {Rhe} is looking out at the rail.',
+    'You pull the chair towards you and use the far end of it. From where {R} stands, it doesn’t show.',
+    'You put the chair out under the rope as soon as you’ve used it. {R} looks round in time for the fall.',
+    'The chair comes up behind {R} and goes back down on the other side. {X} is the one who felt it.',
+    'You have a chair in one hand and the bottom rope in the other. You let go of the chair first.',
+    'You bring the chair in on the side {R} can’t see. It’s on the floor by the time {Rhe} turns.',
+    'You get the steel back behind the apron before the official comes to look.',
+    'You swing with the chair close to your body. {R} only sees {X} go down.',
+    'You turn the chair flat and send it back under the rope. {R} stays where {Rhe} is.',
+    'You take the chair from just below the apron. {X} sees it. {R} doesn’t.',
   ],
   them: [
     '{X} drags a chair under the ropes while {R}’s looking the other way and lays it straight across your ribs. The steel disappears before {R} spins back.',
@@ -211,7 +134,13 @@ const CHAIR_MISS = {
     '{X} swings a chair into your shoulder behind {R}’s back and slides it out onto the floor. Your knees give out while {R} only counts.',
     '{X} clips you across the ribs with stolen steel while {R} clears the corner pad, then boots the chair out of sight.',
     'A folding chair slams into your spine on the blind side, and {X} kicks it clear before {R} turns round.',
-    'Steel rings off your shoulder while {R} is talking to row one, leaving you flat with nobody in stripes the wiser.'
+    'Steel rings off your shoulder while {R} is talking to row one, leaving you flat with nobody in stripes the wiser.',
+    '{X} has a chair halfway through the ropes before you see the shine off it.',
+    '{X} uses the chair while {R}’s shoulders are turned. The first noise belongs to the chair, the second to you.',
+    'The steel is out of the ring by the time {R} looks down at you. {X} has put both hands up.',
+    '{X} catches you with the chair on the side away from the referee. {R} only gets the view of you going down.',
+    'There’s a chair where you thought there was a forearm. {X} sends it back under the rope out of the official’s sight.',
+    'You hear the chair being dragged feet first off the apron. {X} is already above you when {R} turns.',
   ]
 };
 const LIE_YOU = [
@@ -220,7 +149,13 @@ const LIE_YOU = [
   'You drop your hands, slip neatly onto your shoulders, and leave the whole ring open for {X}. {He} takes half a second to believe it.',
   'You let {X}’s light collar-and-elbow carry you straight to the mat and lie quite still under the lights.',
   'You fold off a gentle push from {X} and settle your shoulders square against the canvas.',
-  'You make a quiet show of stumbling back, lie down in mid-ring, and wait for {X} to take the fall.'
+  'You make a quiet show of stumbling back, lie down in mid-ring, and wait for {X} to take the fall.',
+  'You give {X} a little room, and then give {him} the whole cover.',
+  'You let the grip take you down. There isn’t going to be anything hard about this pin.',
+  'You take a short step the wrong way and end up flat. {X} can have it from here.',
+  'You go down before the hold has quite reached you and wait where you land.',
+  'You leave a leg for {X} when you settle on your back. The rest is counting.',
+  'You let go of {X}’s wrist and put both arms down. There’s nothing else booked about it.',
 ];
 const LIE_THEM = [
   '{X} slips in the middle of the ring. It’s a very careful slip. {He} shuts {his} eyes and waits to be covered.',
@@ -228,7 +163,13 @@ const LIE_THEM = [
   '{X} misses a wide swing on purpose and folds onto {his} back with both arms out. The pin is sitting there for you.',
   '{X} drops flat off a hold that wouldn’t have felled a chair and stays put under the lamps.',
   '{X} steps into your lightest tap, settles both shoulders onto the mat, and leaves the rest to you.',
-  '{X} lets go of the lock-up, falls backwards in slow motion, and waits without moving a finger.'
+  '{X} lets go of the lock-up, falls backwards in slow motion, and waits without moving a finger.',
+  '{X} sits down under a hand you hardly moved. {He} lies back and leaves you room.',
+  '{X} gives up the grip before you’ve asked for it. Both shoulders come down together.',
+  '{X} settles in the middle with a leg already bent for you.',
+  '{X} goes flat on {his} own. All you have to do is get there without looking surprised.',
+  '{X} lets the rope go and drops gently to the mat. You know what {he} is offering.',
+  '{X} leaves {his} boots where they land and keeps still. You’re meant to take the cover.',
 ];
 const LIE_SPOTTED = [
   'By the curtain, the booker lowers his clipboard and doesn’t blink. He saw every inch of that dive.',
@@ -236,7 +177,13 @@ const LIE_SPOTTED = [
   'From the entranceway, the booker shakes his head once and folds the programme in half.',
   'The booker’s pencil snaps against the rail — he clocked the dive before either shoulder touched down.',
   'At the back of the aisle, the booker folds his arms and watches the whole stunt with a stone face.',
-  'The office didn’t miss a beat; the booker marks a heavy cross against tonight’s result.'
+  'The office didn’t miss a beat; the booker marks a heavy cross against tonight’s result.',
+  'The booker watches through the gap in the curtain. He has a clear view of that one.',
+  'The booker doesn’t look down when the referee does. He’s already seen the dive.',
+  'There’s a mark on the bout sheet by the time the booker puts his pencil down.',
+  'The booker has both hands on the rail. He’s seen the fall for what it is.',
+  'The booker goes back to the office with the booking folded under his thumb. He knows what you did.',
+  'The noise doesn’t carry far. The booker saw enough without it.',
 ];
 const LIE_HIDDEN = [
   'Row three murmurs, unsure what just happened, while the booker is busy talking to the timekeeper.',
@@ -244,22 +191,30 @@ const LIE_HIDDEN = [
   'A couple of old hands by the rail squint at the ring, but the office wasn’t watching.',
   'Nobody behind the curtain was looking at the ring when the dive went down.',
   'The booker is halfway down the corridor sorting the pay envelopes and misses the whole thing.',
-  'A shout from the bar turns the booker’s head at the exact second the shoulders hit the mat.'
+  'A shout from the bar turns the booker’s head at the exact second the shoulders hit the mat.',
+  'The booker is looking down at the figures when the fall comes.',
+  'Somebody with a question stands in the booker’s way at the only moment it matters.',
+  'The office hears the bell. Nobody from there saw the quiet part.',
+  'The booker has a word with the pay clerk. By the time he looks round it’s a result.',
+  'At the curtain there’s a discussion about the door money. It takes up the whole count.',
+  'The booker gets to the curtain after the fall. As far as he knows, it was a pin.',
 ];
 
 export function crossingPage(v, r, step) {
   const opp = r.a === v.seat ? r.b : r.a;
   const e = step.event || {};
   const byMe = e.by === v.seat;
-  const base = seatHash(v) + v.last.show - 1;
-  const refName = REF[v.last.ref] || 'the referee';
-  const refHe = WHO[v.last.ref]?.he || 'he';
-  const fill = s => fillX(s, v, opp).replace(/\{R\}/g, refName).replace(/\{Rhe\}/g, refHe).replace(/\{RHe\}/g, cap(refHe));
+  const base = proseIndex(v, v.last.show);
+  const fill = line => fillX(line, v, opp);
 
   if (step.kind === 'crossing') {
     if (e.k === 'workBreak') {
       const pk = planKey(r.agreedWork);
-      return { title: 'The plan breaks', lines: [fill(pick(byMe ? YOU_BROKE[pk] : THEY_BROKE[pk], base)), fill(pick(byMe ? BREAK_TAIL.you : BREAK_TAIL.them, base))] };
+      const who = byMe ? 'you' : 'them';
+      const original = byMe ? YOU_BROKE[pk] : [...THEY_BROKE[pk], '{X} pulls you out of position before you can finish the agreed hold.'];
+      return { title: 'The plan breaks', lines: [
+        fill(pick([...original, ...BROKE_AGREEMENT[who]], base)), fill(pick(BREAK_TAIL[who], base))
+      ] };
     }
     if (e.k === 'stiffSettle') return { title: 'A receipt paid', lines: [fill(pick(byMe ? SETTLE_YOU : SETTLE_THEM, base))] };
     if (e.k === 'stiff') return { title: 'Getting stiff', lines: [fill(pick(byMe ? STIFF_YOU : STIFF_THEM, base))] };
@@ -271,8 +226,7 @@ export function crossingPage(v, r, step) {
     if (e.k === 'tookIt') return { title: 'Taking it', lines: [fill(pick(byMe ? TOOK_YOU : TOOK_THEM, base))] };
   }
   if (step.kind === 'kick') {
-    const fightKick = [...HIT.fight.slice(5, 10), 'Nobody at ringside blinks as the two of you circle for keeps.'];
-    return { title: 'The kick-out', lines: [fill(pick(byMe ? KICK_YOU : KICK_THEM, base)), fill(pick(fightKick, base))] };
+    return { title: 'The kick-out', lines: [fill(pick(byMe ? KICK_YOU : KICK_THEM, base)), fill(pick(FIGHT_TAIL, base))] };
   }
   if (step.kind === 'response') {
     if (e.k === 'hitBack') return { title: 'Hitting back', lines: [fill(pick(byMe ? RESP_HIT_YOU : RESP_HIT_THEM, base))] };

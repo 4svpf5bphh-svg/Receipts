@@ -59,6 +59,7 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
     get current() {
       if (!save) return null;
       const visible = view(save.tour, SEAT);
+      visible.tourNumber = save.tourNumber || 1;
       for (const a of save.draft.things || []) {
         if (a.do !== 'npc' || a.k !== 'hang') continue;
         const fact = npcInstantAnswer(save.tour, SEAT, a).fact;
@@ -76,7 +77,8 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
     },
     start(setup) {
       const tour = begin(setup);
-      keep({ v: VERSION, active: true, setup: structuredClone(setup), tour, closed: [],
+      const tourNumber = save ? (save.tourNumber || 1) + 1 : 1;
+      keep({ v: VERSION, tourNumber, active: true, setup: structuredClone(setup), tour, closed: [],
         draft: draftFor(tour), screen: { page: 'company' } });
     },
     update(screen, draft = save.draft) {

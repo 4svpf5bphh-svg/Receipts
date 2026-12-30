@@ -3,7 +3,7 @@ import { T } from '../../mates/table.js';
 import { bedNote, BILL_NOTE, courtCharge, courtVoteNote, CROSS_NOTE, envelopeLine, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
-import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, VISIT, WORK, claim, name, vb, who } from '../../story/mates/words.js';
+import { BED, BILL, CROSS, FINISH, REPLY, ROUGH, VOTE, visitProse, WORK, claim, name, vb, who } from '../../story/mates/words.js';
 import { backButton, control, goButton, labels, p, page, portrait, text } from './ui.js';
 
 const STEPS = ['work', 'rough', 'finish', 'cross'];
@@ -41,7 +41,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave }
       return [];
     });
     const changed = v.card.bouts.filter(b => b.changed);
-    return page(s.page, 'Before the bell', p(VISIT[1][v.show - 1]) +
+    return page(s.page, 'Before the bell', p(visitProse(v)) +
       labels([...v.card.withdrawals.map(id => { const subj = who(v, id, true); return `${subj} ${vb(subj, 'is', 'are')} out.`; }),
         ...changed.map(b => `${name(v, b.a)} v ${name(v, b.b)} · ${name(v, b.win)} to win`), ...news]) +
       goButton(incoming.length ? 'Open the envelopes' : 'On') + backButton('Multiplayer', 'leave'), { next: () => {

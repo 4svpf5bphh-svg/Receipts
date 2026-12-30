@@ -24,6 +24,9 @@ export function seatHash(v) {
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
 }
+// Two banks of six. A show uses one slot throughout playback, even after a reload.
+export const tourOffset = v => ((v.tourNumber || 1) - 1) % 2 * 6;
+export const proseIndex = (v, show, offset = 0) => (seatHash(v) + show - 1 + offset) % 6 + tourOffset(v);
 export const WORK = { easy: 'Take it easy', crowd: 'Work the crowd', allout: 'Go all out' };
 export const ROUGH = { clean: 'Clean', stiff: 'Stiff', dirty: 'Something dirty' };
 export const FINISH = { booked: 'Keep the booking', kick: 'Kick out and fight for it', chair: 'Try the chair', lie: 'Lie down' };
@@ -54,7 +57,13 @@ export const VISIT = [
     'The coat pegs are filling up and somebody’s boots are already on the radiator.',
     'The kettle trips the strip light in the corridor twice before it boils.',
     'The booker has pinned tonight’s card through a nail hole from last winter.',
-    'The cage panels are stacked four deep against the far wall.'
+    'The cage panels are stacked four deep against the far wall.',
+    'The man at the door is sorting the float into saucers. One saucer has a chip in it.',
+    'A programme has been left on the radiators. The ink has warmed up first.',
+    'The key to the dressing room is on a bit of wood too large to pocket.',
+    'The curtain is tied back with a spare bootlace while they sweep the steps.',
+    'The tea urn ticks as it warms. Nobody’s found cups for it yet.',
+    'The cage panels are laid out against the wall in the order they go up.'
   ],
   [
     'The timekeeper winds his watch and checks the bell hammer twice.',
@@ -62,9 +71,17 @@ export const VISIT = [
     'The referee lays his coat neatly over a spare folding chair.',
     'Through the brick wall you can hear the first three rows finding their seats.',
     'A stray coin rolls under the bottom step and stops against a boot.',
-    'The caretaker slides the iron bolt home on the cage door.'
+    'The caretaker slides the iron bolt home on the cage door.',
+    'The announcer tries the names without the microphone. The one he gets wrong gets a second go.',
+    'There’s a light under the pay office door, and the sound of a drawer going shut.',
+    'The dressing-room clock is fast. Tonight everybody’s going by it anyway.',
+    'The referee comes down the passage with the whistle in his coat and the coat over his arm.',
+    'Someone sets two cups down on the stairs and goes back for the others.',
+    'The man with the cage key stands beside the timekeeper and tries it in the lock.'
   ]
 ];
+
+export const visitProse = v => VISIT[v.visit - 1][v.show - 1 + tourOffset(v)];
 
 export function askText(ask, val) {
   return ask === 'lend' ? `Lend me $${val}`

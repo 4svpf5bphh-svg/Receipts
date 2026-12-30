@@ -4,7 +4,7 @@ import { FUNERAL, funeralSays } from '../../story/debts.js';
 import { askSub, bookerNote, doctorNote, GIVE_NOTE, MIC_NOTE, REF_NOTE, tinInfo, WORK_NOTE } from '../../story/mates/info.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { instantWords } from '../../story/mates/voices.js';
-import { ASK, NPC, LOT, name, askText, cap, claim, VISIT, WORK } from '../../story/mates/words.js';
+import { ASK, NPC, LOT, name, askText, cap, claim, visitProse, WORK } from '../../story/mates/words.js';
 import { item } from '../ui.js';
 import { backButton, control, goButton, p, page, portrait, text } from './ui.js';
 
@@ -79,7 +79,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
       (v.canBuyRef ? button('ref', 'The referee', REF_NOTE, '', !left || money < MT.refCost || pressed('ref')) : '') +
       (v.tin ? button('tin', 'Mrs Lamb’s tin', tinDesc) : '') + strap;
     const room = lockerPlace(v);
-    return page('first', 'Before the doors', p(VISIT[0][v.show - 1]) +
+    return page('first', 'Before the doors', p(visitProse(v)) +
       `<div class="dim">${left} of 3 things left · $${money}</div>` + add +
       goButton('That’s me', 'seal') + backButton('Multiplayer', 'leave'), {
       group: group => move('people', { group }), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
