@@ -3,6 +3,7 @@ import { boutOf, canLieDownRule, doctorThreshold, MT, rival, bookedLoss, boutSea
 import { publicEvents, publicFinish } from './public.js';
 import { knownMoves, setMoves } from './moves.js';
 import { pairKey } from './three-match.js';
+import { offerFor } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { kickOdds } from './match.js';
 import { envelopeAsksFor, replyOptions, validFinishOptions } from './choices.js';
@@ -33,7 +34,7 @@ export function view(S, seat) {
     if (!base.human) base.likeMe = S.like[id]?.[seat] || 0;
     if (id === seat) {
       Object.assign(base, {
-        ...(S.rules >= CLOSER_RULES ? { kit: [...knownMoves(p)], setMoves: setMoves(p), movesAt: p.movesAt || 0 } : {}),
+        ...(S.rules >= CLOSER_RULES ? { kit: [...knownMoves(p)], setMoves: setMoves(p), movesAt: p.movesAt || 0, doctorAt: doctorThreshold(S, seat) } : {}),
         office: p.office,
         word: p.word,
         body: p.body,
@@ -118,7 +119,7 @@ export function view(S, seat) {
     myBills: (S.lastShow.billsPaid[seat] || []).map(x => ({ ...x })),
     myNight: S.lastShow.nights[seat] ? { ...S.lastShow.nights[seat] } : null,
     myReplies: (S.lastShow.replyFeed[seat] || []).map(x => ({ ...x })),
-    ...(S.lastShow.changes ? { changes: S.lastShow.changes[seat].map(item => ({ ...item })) } : {}),
+    ...(S.lastShow.changes ? { changes: S.lastShow.changes[seat].map(item => ({ ...item })), champBefore: S.lastShow.champBefore, myVote: S.audit.votes.find(vote => vote.show === S.lastShow.show && vote.voter === seat) || null } : {}),
     champAfter: S.lastShow.champAfter,
     publicReport: structuredClone(S.lastShow.publicReport)
   } : null;
@@ -137,7 +138,7 @@ export function view(S, seat) {
   };
 
   return {
-    ...(S.rules >= CLOSER_RULES ? { rules: S.rules, length: S.length, shelf: S.shelf } : {}),
+    ...(S.rules >= CLOSER_RULES ? { offer: offerFor(S, seat), rules: S.rules, length: S.length, shelf: S.shelf } : {}),
     seat,
     show: S.show,
     visit: S.visit,

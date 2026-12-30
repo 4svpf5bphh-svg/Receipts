@@ -2,6 +2,7 @@
 import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
+import { offerOptions, projectVisit } from './offers.js';
 import { botMoves } from './moves.js';
 import { lieChoice } from './three-match.js';
 import { fakeStories } from './facts.js';
@@ -23,12 +24,14 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   if (style === 'idle') return { visit: 1, doctor: v.me.needsDoctor ? (v.me.cash >= T.pill.cost ? 'pill' : 'out') : null, things: [], stir: null, bid: 0, strap: false };
   const rng = botRng(v, style);
   const sort = style === 'mate' ? (opts.sort || 'straight') : style;
-  const me = v.me;
+  const answer = v.offer && style !== 'offerNo' && (style === 'offerYes' || chance(rng, sort === 'snake' ? 0.35 : 0.75))
+    ? offerOptions(v.offer)[0] : null;
+  const me = projectVisit(v.me, v.offer, answer);
   let cash = me.cash;
   let doctor = null;
   if (me.needsDoctor) {
     doctor = cash >= T.pill.cost ? 'pill' : 'out';
-    if (doctor === 'out') return { visit: 1, doctor };
+    if (doctor === 'out') return { visit: 1, doctor, ...(answer ? { offer: answer } : {}) };
     if (doctor === 'pill') cash -= T.pill.cost;
   }
   const strap = Object.values(me.hurt || {}).some(Boolean) && cash >= MT.strapPrice && style !== 'casual';
@@ -147,7 +150,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
       if (bid < 10) bid = 0;
     }
   }
-  return { visit: 1, doctor, things: things.slice(0, T.things), stir, bid, strap };
+  return { visit: 1, doctor, ...(answer ? { offer: answer } : {}), things: things.slice(0, T.things), stir, bid, strap };
 }
 
 export function fillVisit2(v, style = 'mate', opts = {}) {

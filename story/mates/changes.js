@@ -4,7 +4,7 @@ import { STATS } from '../start.js';
 export const signed = n => (n < 0 ? '−' : '+') + Math.abs(n);
 
 const REASONS = {
-  rope: 'dragging them round', cowbell: 'the cowbell', ringside: 'the wrestlers on the floor', match: 'the match', motel: 'the motel', bar: 'the bar', car: 'the car', carCost: 'the room and petrol',
+  offer: 'the word backstage', rope: 'dragging them round', cowbell: 'the cowbell', ringside: 'the wrestlers on the floor', match: 'the match', motel: 'the motel', bar: 'the bar', car: 'the car', carCost: 'the room and petrol',
   injury: 'the injury', stiff: 'a stiff shot', dirty: 'the dirty work', cross: 'the exchange',
   dive: 'giving the finish away', chair: 'the chair', refusal: 'refusing the finish', win: 'the win',
   loss: 'the loss', stars: 'the crowd', work: 'how you worked it', parents: 'what you came for',

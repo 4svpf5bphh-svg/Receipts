@@ -26,7 +26,8 @@ export function page(kind, title, content, actions, art = 'locker', { quiet = fa
 function faceURL(v, id) {
   const person = v.roster[id];
   if (!person) return '';
-  const feeling = person.likeMe > 1 ? 'friendly' : person.likeMe < -1 ? 'guarded' : undefined;
+  const limit = v.rules >= 2 ? 1 : 2;
+  const feeling = person.likeMe >= limit ? 'friendly' : person.likeMe <= -limit ? 'guarded' : undefined;
   return person.human ? ownArt(isFace(person.face) ? person.face : 'you1') : faceArt(person.face, feeling);
 }
 // Drawn, because a phone turns the character for an envelope into a cartoon.

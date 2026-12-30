@@ -44,6 +44,7 @@ export function fakeStories(S, seat, who, about) {
 // Turn private records into claims that can be said aloud.
 export function claimOf(fact) {
   if (!fact) return null;
+  if (fact.k === 'card') return { story: 'card', on: fact.on };
   const detail = fact.detail;
   if (!detail) return { story: fact.k, ...(fact.on ? { on: fact.on } : {}) };
   if (detail.kind === 'stir') return { story: 'told', on: detail.to, subject: detail.about, said: detail.story };

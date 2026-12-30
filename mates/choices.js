@@ -5,6 +5,7 @@ import { debt, favour, receipt } from '../rules/state.js';
 import { tourLength, CLOSER_RULES, bookedLoss, boutOf, opponents, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
 import { backstageFact, claimOf, fakeStories } from './facts.js';
 import { lieChoice } from './three-match.js';
+import { offerFor, offerOptions, projectVisit } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { refCost } from './referee.js';
 import { checkSheetPayload } from './post.js';
@@ -170,7 +171,9 @@ export function validateVisit1(S, seat, sheet) {
   if (sheet === null) return;
   checkSheetPayload(sheet);
   if (sheet.visit !== 1) throw new Error('Expected visit 1 sheet');
-  const p = S.people[seat];
+  const offer = offerFor(S, seat);
+  if (sheet.offer !== undefined && !offerOptions(offer).includes(sheet.offer)) throw new Error('Bad offer answer');
+  const p = projectVisit(S.people[seat], offer, sheet.offer);
   const needsDoc = !p.out && p.body < doctorThreshold(S, seat);
   if (p.terms.funeral ? !['go', 'stay'].includes(sheet.funeral) : sheet.funeral) throw new Error('Bad funeral choice');
   if (needsDoc && sheet.funeral !== 'go') {
@@ -226,7 +229,7 @@ export function validateVisit1(S, seat, sheet) {
       if (a.k === 'work' && (!opponents(b, seat).includes(a.who) || !['easy', 'crowd', 'allout'].includes(a.val))) throw new Error('Cannot ask npc for this plan');
       if (a.k === 'shot' && (S.champ !== a.who || S.show >= tourLength(S))) throw new Error('Cannot ask npc for shot');
       if (a.k === 'repay') {
-        const d = debt(S, seat, a.who);
+        const d = sheet.offer === 'yes' && offer?.kind === 'money' && offer.who === a.who ? 0 : debt(S, seat, a.who);
         if (!d || cash < d) throw new Error('Cannot repay npc');
         cash -= d;
       }

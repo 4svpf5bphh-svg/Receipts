@@ -1,4 +1,6 @@
 import { tourLength, CLOSER_RULES, MT, T, bookedLoss, opponents, rival } from '../../mates/table.js';
+import { greeting, remember } from '../../story/mates/people.js';
+import { offerPage } from './offer.js';
 import { refereePage } from './referee.js';
 import { signature } from '../../mates/moves.js';
 import { lessonLine } from '../../story/mates/moves.js';
@@ -50,7 +52,8 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const isLead = me.nights > 0 && v.humans.every(h => v.roster[h].nights <= me.nights);
     const isOpponent = opponents(v.myBout, v.seat).includes(id);
     const lies = isOpponent && v.myBout.win === id && !(v.show >= 4 && v.myBout.title && isLead);
-    const owed = v.money.some(m => m.from === v.seat && m.to === id && m.n <= money);
+    const paid = d.offer === 'yes' && v.offer?.kind === 'money' && v.offer.who === id;
+    const owed = !paid && v.money.some(m => m.from === v.seat && m.to === id && m.n <= money);
     const keys = group === 'hang' ? ['hang', ...(isOpponent ? ['work'] : [])]
       : group === 'business' ? [
         ...(isOpponent && bookedLoss(v.myBout, id) ? ['stay'] : []), ...(lies ? ['lie'] : []),
@@ -76,6 +79,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const tinDesc = v.tin ? (d.bid ? `Bid · $${d.bid}` : tinInfo(v)?.title || LOT[v.tin.item]) : '';
     const marks = id => {
       const sealed = d.things.some(a => a.to === id);
+      if (v.offer?.who === id && !d.offer) return { hot: true, sub: 'Wants a word' };
       return { sealed, sub: sealed ? 'You’ve written to them' : personStatus(v, id) ||
         (d.things.some(a => a.who === id) ? 'You’ve had a word' : '') };
     };
@@ -86,13 +90,14 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
         ...(v.rules >= CLOSER_RULES ? [['ref', 'Referee']] : v.canBuyRef ? [['ref', 'Referee', !left || money < MT.refCost || pressed('ref')]] : []), ['board', 'Board']]) +
         (v.tin ? button('tin', 'Mrs Lamb', tinDesc) : '') + strap) +
       goButton('That’s me', 'seal', sleeping ? '' : left ? `${thingsLeft(left)} left` : '', left > 0 && !sleeping), {
-      who: id => person(id), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
+      who: id => v.offer?.who === id && !d.offer ? move('offer') : person(id), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
       board: () => move('room-board'), tin: () => move('tin'), strap: () => write({ ...d, strap: true }),
       seal: () => seal(d), leave
     }, lockerPlace(v), { keep: true });
   }
   const room = lockerPlace(v);
   if (s.page === 'room-board') return roomBoard({ v, back });
+  if (s.page === 'offer') return offerPage(v, d, write, back, room);
   if (s.page === 'funeral-answer') {
     return page(s.page, 'The call', funeralSays(d.funeral).map(line => p(line)).join('') + goButton(), { next: back }, d.funeral === 'go' ? 'funeral' : 'phonebox');
   }
@@ -134,9 +139,12 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
         { end: !sent && left && available.length > 1 ? `${available.length} choices` : '' });
     });
     choices.splice(2, 0, button('group', 'Stir It Up', d.stir ? 'You’ve told your story for tonight.' : 'Free, once a night. Pass on a truth or a rumour.', 'stir', !!d.stir));
+    const known = human && v.rules >= CLOSER_RULES ? remember(v, id) : [];
+    const opening = v.rules >= CLOSER_RULES
+      ? (human ? '' : greeting(v, id)) : human ? MATE_GREETING : 'There’s time for a word.';
     return page('person', '', backButton('Everybody') +
       portrait(v, id, personStatus(v, id) || (human ? 'One of your mates' : 'Computer wrestler')) +
-      p(answerLine, 'say') + (!answerLine ? p(human ? MATE_GREETING : 'There’s time for a word.', 'dim small') : '') + (sent ? `<div class="rem">${p(askText(sent.ask, sent.val))}</div>` : '') +
+      p(answerLine, 'say') + (!answerLine ? p(opening, 'dim small') : '') + (known.length ? `<div class="rem">${p('You remember', 'lab')}${known.map(line => p(line)).join('')}</div>` : '') + (sent ? `<div class="rem">${p(askText(sent.ask, sent.val))}</div>` : '') +
       `<div class="four">${choices.join('')}</div>`, { back, group: group => {
         if (group === 'stir') return move('stir-about', { who: id });
         const options = menu(id, group).filter(row => !row[3]);

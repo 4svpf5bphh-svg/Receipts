@@ -80,7 +80,7 @@ export function resolveContested(S, beltReqs, refReqs, finishReqs, rng) {
     }
   }
   for (const seat of S.humans) {
-    if (!S.envelopes.some(e => e.to === seat)) {
+    if (!(S.rules >= CLOSER_RULES) && !S.envelopes.some(e => e.to === seat)) {
       const b = boutOf(S, seat);
       const speaker = b && S.npcs.includes(rival(b, seat)) ? rival(b, seat) : pick(rng, S.npcs);
       S.notices[seat].push({ k: 'npcWord', who: speaker });
@@ -135,6 +135,7 @@ export function markStoryTruth(S, source) {
     const { about, story, on, item, n } = entry;
     const p = S.people[about], before = source.people[about];
     entry.wasTrue = story === 'booker' ? !!(p.marks?.belt || p.marks?.toldBooker || p.lastBooker === S.show - 1)
+      : story === 'card' ? (rival(boutOf(source, about), about) || null) === (on || null)
       : story === 'short' ? before.cash < 15
       : story === 'hurt' ? before.body < 35
       : story === 'receipt' ? source.receipts.some(r => r.by === about && (!on || r.on === on))

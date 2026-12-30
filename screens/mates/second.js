@@ -5,6 +5,7 @@ import { CLOSER_RULES, MT, T, opponents, rival } from '../../mates/table.js';
 import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
 import { movesPage } from './moves.js';
 import { moveTitle } from '../../story/mates/moves.js';
+import { greeting, remember } from '../../story/mates/people.js';
 import { PULL, PULL_NOTE } from '../../story/mates/rope.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
@@ -107,8 +108,12 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
   }
   if (s.page === 'second-person') {
     const notice = v.notices.find(n => n.k === 'npcWord' && n.who === s.who);
+    const human = v.roster[s.who]?.human;
+    const memories = human && v.rules >= CLOSER_RULES ? remember(v, s.who) : [];
+    const line = v.rules >= CLOSER_RULES ? human ? '' : greeting(v, s.who) : human ? 'No envelope from them tonight.' : 'There’s time for a nod.';
     return page(s.page, '', backButton('Everybody') + portrait(v, s.who, personStatus(v, s.who)) +
-      p(notice ? npcNoticeLine(v, notice) : v.roster[s.who]?.human ? 'No envelope from them tonight.' : 'There’s time for a nod.', 'say'), { back }, room);
+      (memories.length ? `<div class="rem">${p('You remember', 'lab')}${memories.map(line => p(line)).join('')}</div>` : '') +
+      p(notice ? npcNoticeLine(v, notice) : line, 'say'), { back }, room);
   }
   if (s.page === 'reply') {
     const e = incoming[s.i || 0];

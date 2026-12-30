@@ -103,6 +103,7 @@ export function claim(v, fact, listener = 'you', pub = false) {
   const has = vb(subject, 'has', 'have');
   const text = {
     kick: `${subject} ${vb(subject, 'plans', 'plan')} to kick out against ${person}`,
+    card: fact.on ? `${subject} ${has} ${target} on tonight’s card` : `${subject} ${vb(subject, 'is', 'are')} off the card tonight`,
     booker: `${subject} ${has} been to the booker${fact.on ? ' about ' + target : ''}`,
     paid: `someone is paying ${subject} to beat ${person}`,
     short: `${subject} ${is} short of money`,

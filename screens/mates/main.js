@@ -1,5 +1,6 @@
 import { freshRoll, localTour } from '../../mates/save.js';
 import { tourLength, CLOSER_RULES, SHOW_COUNT, boutSeats, rival, winterBills } from '../../mates/table.js';
+import { offerChanges, projectVisit } from '../../mates/offers.js';
 import { refDraft } from '../../mates/referee.js';
 import { signed, sumChanges } from '../../story/mates/changes.js';
 import { burnout } from '../../rules/table.js';
@@ -131,15 +132,20 @@ function run(quiet = false) {
   const screen = screenFor(savedScreen);
   const stats = { ...statsView(v, screen) };
   if (v.visit === 1 && !['replay', 'board', 'ending'].includes(screen.page)) {
-    stats.me = { ...refDraft(v, draft), cash: stats.me.cash - fees(v, draft) };
+    const projected = projectVisit(stats.me, v.offer, draft.offer);
+    stats.me = { ...refDraft({ ...v, me: projected }, draft), cash: projected.cash - fees(v, draft) };
   }
   let bump;
   if (v.rules >= CLOSER_RULES) {
     if (screen.page === 'changed') {
-      const pending = v.changes.filter(({ reason, stat }) => reason !== 'ref' || stat === 'cash');
+      const pending = v.changes.filter(({ reason, stat }) => reason !== 'offer' && (reason !== 'ref' || stat === 'cash'));
       bump = game.showBumps(`changed-${v.show}`, sumChanges(pending));
     } else if (screen.page === 'replay' && replayPages(v)[screen.step]?.kind === 'pay') {
       bump = game.showBumps(`pay-${v.last.show}`, sumChanges(v.last.changes));
+    } else if (screen.page === 'offer' && draft.offer) {
+      const me = projectVisit(v.me, v.offer, draft.offer);
+      const effects = Object.fromEntries(offerChanges(v.offer, draft.offer).map(([stat]) => [stat, me[stat] - v.me[stat]]));
+      bump = game.showBumps(`offer-${v.show}`, effects);
     } else if (screen.page === 'ref' && draft.things.some(a => a.do === 'ref')) {
       const me = refDraft(v, draft);
       const effects = Object.fromEntries(ORDER.map(k => [k, me[k] - v.me[k]]));
@@ -179,6 +185,6 @@ function run(quiet = false) {
     { next: () => move('first'), leave }, hallPlace(v));
   } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });
-  else if (v.visit === 1) firstVisit({ ...common, quiet });
+  else if (v.visit === 1) firstVisit({ ...common, v: { ...v, me: projectVisit(v.me, v.offer, draft.offer) }, quiet });
   else secondVisit({ ...common, quiet });
 }

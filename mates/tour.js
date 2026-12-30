@@ -17,6 +17,7 @@ import { BURDEN_KEYS, COACH, DEFAULT_MATES, boutOf, boutSeats, doctorThreshold, 
 import { publicFinish } from './public.js';
 import { lieChoice, pairKey } from './three-match.js';
 import { refusedRecently } from './three-booker.js';
+import { applyOffer, checkBoughtVotes, offerFor } from './offers.js';
 import { resolveRingside } from './ringside.js';
 import { view } from './view.js';
 
@@ -121,8 +122,9 @@ function resolveVisit1(S, sheets, roll, source) {
       (S.missedByShow[S.show] ??= {})[seat] = (S.missedByShow[S.show]?.[seat] || 0) + 1;
       if ((S.people[seat].missedShows || 0) >= 2) sh = fillVisit1(view(S, seat), 'honest');
       else if (S.people[seat].terms.funeral) sh = { funeral: 'go' };
-      else continue;
+      else { applyOffer(S, seat, offerFor(source, seat)); continue; }
     } else S.people[seat].missedShows = 0;
+    applyOffer(S, seat, offerFor(source, seat), sh.offer);
     const p = S.people[seat];
     if (p.terms.funeral) {
       delete p.terms.funeral;
@@ -199,9 +201,10 @@ function resolveVisit2(S, sheets, roll) {
 
   const { replyFeed, agreedWorkByBout, fakeEnvs, rides, declinedRides } = resolveEnvelopes(S, eff);
   const courtRes = resolveCourt(S, eff, rng);
+  checkBoughtVotes(S, eff);
   S.court = null;
 
-  const showResults = [], plansUsed = {};
+  const showResults = [], plansUsed = {}, champBefore = S.champ;
   for (const b of S.card.bouts) {
     const ids = boutSeats(b);
     const promise = [b.a, b.b].map(id => S.npcPromises[id]).find(p => p && [b.a, b.b].includes(p.from));
@@ -246,14 +249,13 @@ function resolveVisit2(S, sheets, roll) {
   const { pay, billsPaid } = resolvePayAndBills(S, showResults, eff);
   const tinRes = resolveTin(S, rng);
   const nights = resolveNights(S, eff, rides, rngOf(roll, 'cars', S.show), declinedRides);
-
   const tonightCharges = S.charges.filter(c => c.show === S.show).sort((a, b) => b.weight - a.weight);
   const nextCourt = S.show < tourLength(S) && tonightCharges[0] ? { who: tonightCharges[0].who, by: tonightCharges[0].by, k: tonightCharges[0].k, show: S.show } : null;
   const main = showResults.find(r => r.title);
   const finish = main && publicFinish(main);
   S.lastShow = {
     show: S.show, town: S.card.town, date: S.card.date, ref: S.card.ref,
-    ...(S.changes ? { changes: S.changes } : {}),
+    ...(S.changes ? { changes: S.changes, champBefore } : {}),
     results: showResults, court: courtRes, tin: tinRes, pay, billsPaid, nights, replyFeed, champAfter: S.champ,
     publicReport: {
       show: S.show, town: S.card.town,
