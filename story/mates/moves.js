@@ -40,7 +40,7 @@ export const lessonLine = key => `${lessons[key]} You’ve learnt ${moveTitle(ke
 
 export function moveHint(v, key) {
   const move = MOVES[key];
-  const repeat = v.me.movesAt === v.show - 1 && Object.values(v.me.setMoves).includes(key);
+  const repeat = v.me.movesAt > 0 && v.me.movesAt === v.show - 1 && Object.values(v.me.setMoves).includes(key);
   const style = move.style === showInfo(v.show).style ? 'The town likes this one.' : 'Its usual noise in this town.';
   const risk = move.part ? ` It can hurt your ${move.part}.` : '';
   return style + risk + (repeat ? ` They saw it at ${TOWNS[showInfo(v.show - 1).town].n}.` : '');
@@ -55,13 +55,16 @@ export function matchMoveLines(v, bout, kind) {
     const key = bout.movePicks[id][slot];
     const action = motion[key][2 * (v.shelf || 0) + ((v.last.show + i) % 2)];
     const at = time[v.last.show - 1];
-    const move = moveTitle(key);
-    if (id === v.seat) return `You put the ${move} on ${name(v, other)} ${at}.`;
+    const move = moveTitle(key).replace(/^The /, '');
+    if (id === v.seat) {
+      const phrase = ['You get the', 'You go to the', 'You find room for the', 'You bring out the'][2 * (v.shelf || 0) + v.last.show % 2];
+      return `${phrase} ${move} with ${name(v, other)} ${at}.`;
+    }
     if (kind === 'title') {
       const set = ['work', 'spot', 'fin'].map(slot => moveTitle(bout.movePicks[id][slot]));
-      return `${name(v, id)} used ${set[0]}, then ${set[1]}, with ${set[2]} at the end.`;
+      return `${name(v, id)} used ${set[0]}, then ${set[1]}, and went to ${set[2]} ${at}${[' by the pad', ' beside the post', ' against the ropes'][i]}.`;
     }
-    if (other === v.seat) return `${name(v, id)} ${action} ${at}. You’re on the wrong end of the ${move}.`;
+    if (other === v.seat) return `In the ${move}, ${name(v, id)} ${action} ${at}${ids.length === 3 ? [' by the pad', ' beside the post', ' against the ropes'][i] : ''}.`;
     return `${who(v, id, true)} ${action} on ${name(v, other)} ${at}.`;
   });
 }

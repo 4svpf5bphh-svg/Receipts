@@ -55,5 +55,7 @@ export function threePage(v, bout, kind) {
   if (kind === 'turn') return { title: 'Round they go', lines: [turn] };
   if (kind === 'cover') return { title: 'The first cover', lead: firstCover, after: covered };
   if (kind === 'cover-final' || kind === 'title-cover') return { title: 'Shoulders down', lead: end, after: kind === 'title-cover' ? result() : '' };
-  return { title: result(), lines: [`${name(v, missed)} is still on the mat when the bell goes.`] };
+  const final = last ? (v.shelf ? 'uses the wire to get back up' : 'sits up against the base of the cage') :
+    (v.shelf ? 'takes the near rope on the way back to their feet' : 'is still on the mat when the bell goes');
+  return { title: result(), lines: [`${name(v, missed)} ${final}.`] };
 }

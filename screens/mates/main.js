@@ -1,5 +1,7 @@
 import { freshRoll, localTour } from '../../mates/save.js';
 import { tourLength, CLOSER_RULES, SHOW_COUNT, boutSeats, rival, winterBills } from '../../mates/table.js';
+import { roadOutcome } from '../../mates/road.js';
+import { roadPage } from './road.js';
 import { offerChanges, projectVisit } from '../../mates/offers.js';
 import { refDraft } from '../../mates/referee.js';
 import { signed, sumChanges } from '../../story/mates/changes.js';
@@ -60,7 +62,12 @@ export function multiplayer(back, dialog = 'lobby') {
   snd.tune('title');
   globalThis.history?.replaceState?.({ receipts: 'mates', dialog }, '');
   const v = game.current?.view;
-  if (dialog === 'how') return page('how', 'How it works', HOW.map(line => p(line)).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
+  if (dialog === 'how') return page('how', 'How it works', [...HOW, ...(!v || v.rules >= CLOSER_RULES ? [
+    'Three wrestle for the belt on shows four and six.',
+    'The Lakes has lumberjacks. Kettle Point has ropes.',
+    'Set your moves and hear what people have to say.',
+    'After the pay, something happens on the road.'
+  ] : [])].map(line => p(line)).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
   if (dialog === 'replace') {
     return page('replace', 'Start another six shows?', backButton() + p('The six shows you’re playing will be ended.') + goButton('Start again', 'new'), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
   }
@@ -131,20 +138,26 @@ function run(quiet = false) {
   const { view: v, draft, screen: savedScreen } = game.current;
   const screen = screenFor(savedScreen);
   const stats = { ...statsView(v, screen) };
+  const roadEffects = (screen.page === 'road' && draft.road === undefined) ? [] : roadOutcome(v.road, draft.road, v.prevRoll, v.seat).changes;
   if (v.visit === 1 && !['replay', 'board', 'ending'].includes(screen.page)) {
-    const projected = projectVisit(stats.me, v.offer, draft.offer);
+    const projected = projectVisit(stats.me, v.offer, draft.offer, roadEffects);
     stats.me = { ...refDraft({ ...v, me: projected }, draft), cash: projected.cash - fees(v, draft) };
   }
+  if (screen.page === 'board' && v.road && draft.road !== undefined) stats.me = projectVisit(stats.me, null, null, roadEffects);
   let bump;
   if (v.rules >= CLOSER_RULES) {
     if (screen.page === 'changed') {
-      const pending = v.changes.filter(({ reason, stat }) => reason !== 'offer' && (reason !== 'ref' || stat === 'cash'));
+      const pending = v.changes.filter(({ reason, stat }) => reason !== 'road' && reason !== 'offer' && (reason !== 'ref' || stat === 'cash'));
       bump = game.showBumps(`changed-${v.show}`, sumChanges(pending));
     } else if (screen.page === 'replay' && replayPages(v)[screen.step]?.kind === 'pay') {
       bump = game.showBumps(`pay-${v.last.show}`, sumChanges(v.last.changes));
+    } else if (screen.page === 'road' && draft.road !== undefined) {
+      const effects = Object.fromEntries(roadEffects.map(([stat]) => [stat, stats.me[stat] - v.me[stat]]));
+      bump = game.showBumps(`road-${v.show}`, effects);
     } else if (screen.page === 'offer' && draft.offer) {
-      const me = projectVisit(v.me, v.offer, draft.offer);
-      const effects = Object.fromEntries(offerChanges(v.offer, draft.offer).map(([stat]) => [stat, me[stat] - v.me[stat]]));
+      const before = projectVisit(v.me, null, null, roadEffects);
+      const me = projectVisit(before, v.offer, draft.offer);
+      const effects = Object.fromEntries(offerChanges(v.offer, draft.offer).map(([stat]) => [stat, me[stat] - before[stat]]));
       bump = game.showBumps(`offer-${v.show}`, effects);
     } else if (screen.page === 'ref' && draft.things.some(a => a.do === 'ref')) {
       const me = refDraft(v, draft);
@@ -183,8 +196,9 @@ function run(quiet = false) {
       p(`${town.hall}. ${REF[v.card.ref]} is the referee.`, 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
       p(visitProse(v), 'say') + goButton('Go in'),
     { next: () => move('first'), leave }, hallPlace(v));
-  } else if (screen.page === 'replay' || screen.page === 'board') playback(common);
+  } else if (screen.page === 'road') roadPage(v, draft, move);
+  else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });
-  else if (v.visit === 1) firstVisit({ ...common, v: { ...v, me: projectVisit(v.me, v.offer, draft.offer) }, quiet });
+  else if (v.visit === 1) firstVisit({ ...common, v: { ...v, me: projectVisit(v.me, v.offer, draft.offer, roadEffects) }, quiet });
   else secondVisit({ ...common, quiet });
 }

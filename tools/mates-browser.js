@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { namesInBrowser } from './mates-browser-names.js';
+import { newPage } from './mates-browser-new.js';
 import { checkLayout } from './mates-look-layout.js';
 import { checkWords } from './mates-copy-check.js';
 import { launch, offline, ORIGIN } from './offline-browser.js';
@@ -160,7 +161,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
 
     const counted = new Set(['card', 'first', 'person', 'talk', 'npc-work', 'write', 'booker',
       'mic', 'ref', 'stir-about', 'stir-story', 'tin', 'changed', 'second', 'reply',
-      'court', 'plan', 'night', 'doctor', 'funeral', 'funeral-answer']);
+      'court', 'plan', 'night', 'doctor', 'funeral', 'funeral-answer', 'offer', 'ringside', 'moves']);
     const choose = {
       card: 'next', changed: 'next', second: 'next', reply: 'reply', court: 'vote', plan: 'ok',
       opening: 'next', middle: 'next', agreement: 'next', turn: 'next', crossing: 'next',
@@ -169,7 +170,8 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
       booker: 'choose', mic: 'choose', talk: 'ask', 'npc-work': 'work', ref: 'choose', tin: 'next',
       'stir-about': 'about', 'stir-story': 'tell', write: 'send', you: 'back'
     };
-    let ended = false, triedTin = false, triedYou = false;
+    let ended = false, triedTin = false, triedYou = false, triedRef = false;
+    const tried = {};
     for (let i = 0; i < 450; i++) {
       const kind = await current(page);
       assert.ok(kind, `Lost the tour after page ${i}`);
@@ -184,6 +186,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
       const state = JSON.parse(await load(page, tourKey));
       const { show, visit, card } = state.tour;
       countFor = counted.has(kind) ? { show, visit } : null;
+      if (await newPage({ kind, state, have: id => have(page, id), click, tried })) continue;
       if (kind === 'first') {
         const draft = state.draft;
         if (!triedYou) {
@@ -215,7 +218,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
         } else if (draft.things.length < 2 && !draft.things.some(a => a.do === 'booker')) await click('booker');
         else if (draft.things.length < 2 && await have(page, 'mic')) await click('mic');
         else if (draft.things.length < 3 && show === 1) await click('who', 'p2');
-        else if (draft.things.length < 3 && show === 4 && await have(page, 'ref')) await click('ref');
+        else if (draft.things.length < 3 && show === 4 && !triedRef && await have(page, 'ref')) { triedRef = true; await click('ref'); }
         else await click('seal');
       } else if (kind === 'person') {
         await click('group', 'hang');

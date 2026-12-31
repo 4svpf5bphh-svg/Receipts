@@ -72,7 +72,10 @@ export function runThree(S, bout, plans, rng, agreements, movesFor) {
   if (ids.includes(S.coach)) noise += COACH.noise;
   noise -= mean(id => burnout(people[id].burn).noise);
   if (lieRecipient(plans[bout.win].finish)) noise -= 8;
-  if (chosenMoves) noise += chosenMoves.noise;
+  if (chosenMoves) {
+    noise += chosenMoves.noise;
+    if (!bigWork) noise = Math.min(noise, 74);
+  }
   const stars = clamp(Math.round(noise / 10) / 2, 1, 5);
 
   const events = [], injuries = [], crossed = {}, work = {}, bonus = {};

@@ -5,6 +5,7 @@ import { debt, favour, receipt } from '../rules/state.js';
 import { tourLength, CLOSER_RULES, bookedLoss, boutOf, opponents, canLieDownRule, doctorThreshold, isHuman, MT, rival, rngOf } from './table.js';
 import { backstageFact, claimOf, fakeStories } from './facts.js';
 import { lieChoice } from './three-match.js';
+import { roadOptions, roadOutcome } from './road.js';
 import { offerFor, offerOptions, projectVisit } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { refCost } from './referee.js';
@@ -173,7 +174,9 @@ export function validateVisit1(S, seat, sheet) {
   if (sheet.visit !== 1) throw new Error('Expected visit 1 sheet');
   const offer = offerFor(S, seat);
   if (sheet.offer !== undefined && !offerOptions(offer).includes(sheet.offer)) throw new Error('Bad offer answer');
-  const p = projectVisit(S.people[seat], offer, sheet.offer);
+  const road = S.roads?.[seat];
+  if (sheet.road !== undefined && !roadOptions(road).includes(sheet.road)) throw new Error('Bad road choice');
+  const p = projectVisit(S.people[seat], offer, sheet.offer, roadOutcome(road, sheet.road, S.prevRoll, seat).changes);
   const needsDoc = !p.out && p.body < doctorThreshold(S, seat);
   if (p.terms.funeral ? !['go', 'stay'].includes(sheet.funeral) : sheet.funeral) throw new Error('Bad funeral choice');
   if (needsDoc && sheet.funeral !== 'go') {

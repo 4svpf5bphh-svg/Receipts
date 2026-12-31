@@ -1,6 +1,7 @@
 import { chance, pick, shuffle } from '../rules/dice.js';
 import { debt, even, grudge, nextScore, owe, receipt, settle, warm } from '../rules/state.js';
 import { adjust } from './changes.js';
+import { roadOptions, roadOutcome } from './road.js';
 import { knownMoves, learnMove, signature } from './moves.js';
 import { pairKey } from './three-match.js';
 import { allSeats, boutOf, CLOSER_RULES, opponents, rngOf } from './table.js';
@@ -9,7 +10,10 @@ export function offerFor(S, seat) {
   if (!(S.rules >= CLOSER_RULES) || S.visit !== 1 || S.show < 2 || S.people[seat].out || S.people[seat].terms.funeral) return null;
   const rng = rngOf(S.prevRoll, 'offer', S.show, seat);
   if (!chance(rng, 2 / 3)) return null;
-  const p = S.people[seat];
+  const me = S.people[seat], road = S.roads?.[seat];
+  const cash = Math.min(me.cash, ...roadOptions(road).map(answer =>
+    projectVisit(me, null, null, roadOutcome(road, answer, S.prevRoll, seat).changes).cash));
+  const p = { ...me, cash };
   const past = S.offerHistory?.[seat] || [];
   const offers = [];
   const rivals = opponents(boutOf(S, seat), seat);

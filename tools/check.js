@@ -24,7 +24,7 @@ function command(tool, ...args) {
     child.on('error', reject);
     child.on('close', code => {
       if (code) return reject(new Error(output.trim().split('\n').slice(-45).join('\n') || `${tool} exited ${code}`));
-      if (['tools/mates.js', 'tools/mates-browser.js', 'tools/mates-page-cases.js'].includes(args[0]) || args[0]?.startsWith('tools/mates-look-')) return resolve(output.trim());
+      if (['tools/mates.js', 'tools/mates-closer.js', 'tools/mates-words.js', 'tools/mates-browser.js', 'tools/mates-page-cases.js'].includes(args[0]) || args[0]?.startsWith('tools/mates-look-')) return resolve(output.trim());
       const summary = output.trim().split('\n').find(line => /^(?:No faults|\d+ pages|\d+ saves|ℹ tests|All checks|300 tours|\d+×\d+:)/.test(line));
       resolve(summary?.replace(/^(\d+ pages).*/, '$1') || 'passed');
     });
@@ -42,6 +42,7 @@ Object.assign(steps, {
   favour: () => passes.favour(importOld),
   repeats: () => passes.repeats(),
   mates: () => node('mates'),
+  closerRace: () => node('mates-closer'),
   matesWords: () => node('mates-words'),
   matesBrowser: () => node('mates-browser', base, review ? join(review, 'played') : join(source, 'shots'),
     '3', ...(review ? [review] : [])),
@@ -110,9 +111,10 @@ try {
   assert.equal(unpack.status, 0, 'Unpacking old rules');
   for (const name of only) assert.ok(Object.hasOwn(steps, name), `Unknown check: ${name}`);
   const selected = only.length ? only : Object.keys(steps).filter(name => name !== 'favour');
-  const balance = selected.includes('balance') ? inspect('balance') : null;
-  for (const name of selected) if (name !== 'balance') await inspect(name);
-  await balance;
+  const parallel = new Set(['balance', 'replay', 'mates', 'closerRace', 'matesWords', 'lookSolo', 'lookSaves']);
+  const slow = selected.filter(name => parallel.has(name)).map(inspect);
+  for (const name of selected) if (!parallel.has(name)) await inspect(name);
+  await Promise.all(slow);
 } finally {
   rmSync(source, { recursive: true, force: true });
 }

@@ -26,7 +26,7 @@ export function repairCard(S, rng) {
     }
   }
   const intact = old.filter(b => !removed.includes(b));
-  const free = allSeats(S).filter(id => !S.people[id].out && !intact.some(b => b.a === id || b.b === id));
+  const free = allSeats(S).filter(id => !S.people[id].out && !intact.some(b => boutSeats(b).includes(id)));
   const title = removed.find(b => b.title);
   const replacements = [];
   if (title) {

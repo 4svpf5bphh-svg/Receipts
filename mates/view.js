@@ -138,7 +138,7 @@ export function view(S, seat) {
   };
 
   return {
-    ...(S.rules >= CLOSER_RULES ? { offer: offerFor(S, seat), rules: S.rules, length: S.length, shelf: S.shelf } : {}),
+    ...(S.rules >= CLOSER_RULES ? { road: S.visit === 1 ? structuredClone(S.roads?.[seat] || null) : null, offer: offerFor(S, seat), rules: S.rules, length: S.length, shelf: S.shelf } : {}),
     seat,
     show: S.show,
     visit: S.visit,

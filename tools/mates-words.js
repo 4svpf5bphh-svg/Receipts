@@ -14,6 +14,7 @@ import { replayPages } from '../story/mates/replay.js';
 import { payProse, titlePage } from '../story/mates/title.js';
 import { instantWords, mateEnvelopeVoice, npcNoticeLine } from '../story/mates/voices.js';
 import { claim, name, reckoning, REF, report, TOWNS, visitProse } from '../story/mates/words.js';
+import { checkCloserWords } from './mates-closer-words.js';
 import { checkWords, sentences } from './mates-copy-check.js';
 
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -159,3 +160,4 @@ for (let seed = 0; seed < 300; seed++) {
   }
 }
 console.log(`300 tours × 3 seats, twice: ${checked} lines checked, zero normalized repeats within a tour. Second-tour overlap ${shared}/${secondLines}, maximum ${(maxShare * 100).toFixed(2)}% on one seat.`);
+checkCloserWords(300);

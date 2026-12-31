@@ -5,6 +5,7 @@ import { CLOSER_RULES, MT, T, opponents, rival } from '../../mates/table.js';
 import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeSub, finishNote, roughNote, WORK_NOTE } from '../../story/mates/info.js';
 import { movesPage } from './moves.js';
 import { moveTitle } from '../../story/mates/moves.js';
+import { sharedNews } from '../../story/mates/road.js';
 import { greeting, remember } from '../../story/mates/people.js';
 import { PULL, PULL_NOTE } from '../../story/mates/rope.js';
 import { lockerPlace } from '../../story/mates/title.js';
@@ -35,6 +36,7 @@ function newsItems(v) {
         ref: () => plain(n.ok ? 'The referee took your money.' : 'The referee turned you down.'),
         finish: () => plain(n.ok ? 'The booker changed your finish.' : 'The booker kept your finish.', v.seat),
         bookerBelt: () => plain('The booker heard you out.'),
+        road: () => plain(sharedNews(v, n)),
         npcWord: () => plain(npcNoticeLine(v, n), n.who)
       };
       return items[n.k] ? [items[n.k]()] : [];

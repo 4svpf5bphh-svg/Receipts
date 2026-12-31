@@ -59,7 +59,10 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
   noise -= (burnout(pA.burn).noise + burnout(pB.burn).noise) / 2;
   if (aLied || bLied) noise -= 8;
   if (rope) noise += ropeNoise(pa) + ropeNoise(pb);
-  if (chosenMoves) noise += chosenMoves.noise;
+  if (chosenMoves) {
+    noise += chosenMoves.noise;
+    if (!bigWork) noise = Math.min(noise, 74);
+  }
   const stars = clamp(Math.round((noise / 10)) / 2, 1, 5);
 
   // Wear

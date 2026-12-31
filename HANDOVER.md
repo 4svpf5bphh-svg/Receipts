@@ -11,23 +11,23 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 - **Finished** — Kettle Point’s bull ropes, the four corners and the cowbell. All 403 tests and the phone run passed.
 - **Finished** — Pick an opening, a big spot and a finish before the bell. All 405 tests and the phone run passed.
 - **Finished** — Backstage reactions, reminders and private offers. All 405 tests and the phone run passed.
-- **Half done** — Race balance. These figures are from 2,000 tours per table size with the same climber strategy.
-- **Not started** — Road and the final checks.
-- **Next** — Add the five nights on the road, then run the full checks.
+- **Finished** — Five road scenes per tour across two shelves, including sealed shared-car choices. All 407 tests and the 390×844 phone run passed. The word audit covered 290,015 new normalized lines and all 46 scenes over 300 pairs of tours.
+- **Half done** — The full BASE check passed everything except solo screenshots (output folder creation), the tournament balance target, and a missing face on a named plan button at 375×667. Two manual tours and final visual review are still due.
+- **Not started** — Final verification after the fixes.
+- **Next** — Fix the layout and screenshot runner, investigate why players miss a title match, and rerun the outstanding checks.
 
-| Measure | Asked for | Three-way build |
+| Measure, 2,000 tours per line | Asked for | Road build |
 |---|---:|---:|
-| Three players, title match by show four | ≥99% | 94.03% |
-| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 37.2%, 35.65%, 24.35% |
-| Three players, title matches each | 3.6 | 3.30 |
-| Three players, settled before the last match | ~25%, ≤30% | 28.50% |
-| Three players, outright show-three leader wins | 45–55% | 53.98% |
-| Four players, settled before the last match | ~16% | 17.25% |
-| Four players, went without a title match | 0% | 2.88% |
-| Two players, settled before the last match | ~53% | 50.45% |
+| Three players, title match by show four | ≥99% | 94.60% raw, 98.75% after availability adjustment |
+| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 34.90%, 34.85%, 28.30% |
+| Three players, title matches each | 3.6 | 3.282 |
+| Three players, settled before the last match | ~25%, ≤30% | 22.70% |
+| Three players, outright show-three leader wins | 45–55% | 48.65% |
+| Four players, settled before the last match | ~16% | 12.85% |
+| Four players, went without a title match | 0% | 3.42% |
+| Two players, settled before the last match | ~53% | 45.05% |
 
-Settled means a lead of more than one night before the last show. The three-player winners not in the table first wrestled for the belt on show five or six.
-- **After this job**: the card game, the TV studio, the belt in your bag and a secret aim for the six shows. Then playing with real mates online, when the owner says so.
+The current run came in at 7–16 taps per visit across three complete 390×844 tours. The highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. No missing art identified. See the branch diff for the page files.
 
 ## Six shows look, `codex/look`
 
