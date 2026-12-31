@@ -93,7 +93,7 @@ export function ringNews(v, r, stage) {
       if (by !== v.seat && others++) return [`${who(v, by)} does the same.`];
       const line = NEWS[key][by === v.seat ? 'you' : 'them'][shelf][slot];
       const caught = key === 'lied' && r.events.some(e => e.k === 'lied' && e.spotted);
-      return line ? [fillX(line, v, by, { T: together(v, on) }), ...(caught ? [NEWS.spotted[shelf][slot]] : [])] : [];
+      return line ? [fillX(line, v, by, { T: together(v, on) }).replace(/([.!?] )you\b/g, '$1You'), ...(caught ? [NEWS.spotted[shelf][slot]] : [])] : [];
     });
   });
 }
@@ -103,7 +103,7 @@ export function afterwards(v, r) {
   const base = proseIndex(v, v.last.show);
   const at = list => list[base % list.length];
   const winner = who(v, r.winner);
-  const belt = r.title ? at(r.beltChanged ? BELT_WON : BELT_KEPT).replace(/\{(\w+)\}/g, (_, key, i) => key === 'W' ? who(v, r.winner, i === 0)
+  const belt = r.title ? at(r.beltChanged ? BELT_WON : BELT_KEPT).replace(/\{(\w+)\}/g, (_, key, i, text) => key === 'W' ? who(v, r.winner, i === 0 || /[.!?] $/.test(text.slice(0, i)))
     : key === 'T' ? TOWNS[v.last.town].n : vb(winner, `${key}s`, key)) : '';
   const parts = id => [...new Set(r.injuries.filter(x => x.who === id).map(x => PART[x.part] || x.part))].join(' and ');
   const hurt = [...new Set(r.injuries.map(x => x.who))].sort((a, b) => (b === v.seat) - (a === v.seat));

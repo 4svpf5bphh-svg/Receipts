@@ -16,6 +16,8 @@ export function checkWords(text, { show, date, context, label = false }) {
   assert.doesNotMatch(text, doubleArticle, message);
   assert.doesNotMatch(text, /\b1 nights\b/, message);
   assert.doesNotMatch(text, /[—–]/, message);
+  assert.doesNotMatch(text, /[a-z’][.!?] [a-z]/, message);
+  assert.doesNotMatch(text, /It’s (?:her|his) now\b/, message);
   assert.doesNotMatch(text, /\{[A-Za-z]+\}|\bundefined\b/, message);
   assert.doesNotMatch(text, /\bbout of the night\b|\bloudest reaction of the tour\b/i, message);
   if (show === 6) assert.doesNotMatch(text, impossibleLastNight, message);

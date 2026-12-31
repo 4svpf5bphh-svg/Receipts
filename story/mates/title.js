@@ -171,7 +171,7 @@ const TITLE_AFTER = {
     '{W} becomes champion in the middle of the ring. The buckle is hanging open.',
     'The referee brings the belt to {W} with both hands. {L} is already on the steps.',
     '{W} comes up with the strap where the front row can see it. It has changed hands.',
-    'The belt hangs from {W}’s hand on the way down the steps. It’s {his} now.',
+    'The belt hangs from {W}’s hand on the way down the steps. The old champion doesn’t watch it go.',
   ],
   kept: [
     '{W} keeps hold of the belt, wiping {his} brow while {L} sits against the bottom rope.',

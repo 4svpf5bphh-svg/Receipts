@@ -235,7 +235,7 @@ export function resultPage(v, r) {
   const loseObj = who(v, r.loser);
   const howText = r.how === 'chairDQ' ? 'on a disqualification' : r.how === 'shoot' ? 'after the match turned real' : r.how === 'lie' ? 'after a quiet pin' : 'by pinfall';
   const fillW = (tpl, id) => tpl.replace(/\{(\w+)\}/g, (_, key, offset) => {
-    if (key === 'W' || key === 'C') return who(v, id, offset === 0);
+    if (key === 'W' || key === 'C') return who(v, id, offset === 0 || /[.!?] $/.test(tpl.slice(0, offset)));
     if (key === 'T') return TOWNS[v.last.town].n;
     return vb(who(v, id), `${key}s`, key);
   });
