@@ -13,10 +13,10 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 - **Finished** — Backstage reactions, reminders and private offers. All 405 tests and the phone run passed.
 - **Finished** — Five road scenes per tour across two shelves, including sealed shared-car choices. All 407 tests and the 390×844 phone run passed. The word audit covered 290,015 new normalized lines and all 46 scenes over 300 pairs of tours.
 - **Half done** — The first full BASE check passed apart from the solo screenshot runner, the race, and a missing face on a plan button. The solo screenshot rerun matched all 30 pages at both sizes. Fixed the missing face, duplicate poster faces, ringside letters, bull-rope wording, and repeated match and referee prose. Three- and four-player samples hit both title access targets after bots began weighing the cost of fighting over a finish before their first shot.
-- **Finished** — Played both six-show tours by hand at 390×844. The babyface run exposed blank ringside letters, repeated summaries and a wrestler asking you to vote against himself. Those are fixed. The heel won the cage match and the tour with two nights, level with the former champion. The automated word run checked 289,819 new normalized lines and all 46 road scenes after the bot change.
+- **Finished** — Played both six-show tours by hand at 390×844. The babyface run exposed blank ringside letters, repeated summaries and a wrestler asking you to vote against himself. Those are fixed. The heel won the cage match and the tour with two nights, level with the former champion. The final word audit checked 289,809 new normalized lines and all 46 road scenes.
 - **Finished** — Reviewed the new pages at both sizes for two, three and four players, including the named finish with eighteen capital Ws. No new pictures or sounds were needed.
-- **Half done** — The original balance checks passed again. The second full BASE run and the new-rule balance checks are still running. The concurrent exact-pixel solo run showed a difference along a rotated portrait’s edge. The rerun now starts each capture from a fresh document and compares every pixel.
-- **Next** — Collect `node tools/check.js BASE` and the focused race, solo and browser results. Record the final four-player figures and tap counts.
+- **Half done** — The original balance checks passed again. The new kingmaker boost was 9.15 points, under the 10-point limit. The second full BASE run and other new-rule style checks are still running. The exact-pixel solo check passed in isolation. Under concurrent runs Chromium sometimes differs along a rotated portrait’s edge. The original exact comparison is in place.
+- **Next** — Collect `node tools/check.js BASE` and the focused race, solo and 375×667 browser results. Record the final small-phone tap counts.
 
 | Measure, 2,000 tours per line | Asked for | Road checkpoint | With the bot change |
 |---|---:|---:|---:|
@@ -29,7 +29,7 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 | Four players, went without a title match | 0% | 3.42% | 0% |
 | Two players, settled before the last match | ~53% | 45.05% | 44.90% |
 
-At the road checkpoint, three complete 390×844 phone tours took 7–16 taps per visit. The highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. Page files to update are in `mates/`, `screens/mates/`, and `story/mates/` in the branch diff.
+The 390×844 rerun took 7–16 taps per visit, with a median of 11.5 across 36 visits. At the road checkpoint, the highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. Page files to update are in `mates/`, `screens/mates/`, and `story/mates/` in the branch diff.
 
 ## Six shows look, `codex/look`
 

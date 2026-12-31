@@ -12,8 +12,8 @@ const MIME = {
 };
 const cache = new Map();
 
-export function launch(extraArgs = []) {
-  const args = ['--disable-dev-shm-usage', ...extraArgs];
+export function launch() {
+  const args = ['--disable-dev-shm-usage'];
   if (existsSync(chromium.executablePath())) return chromium.launch({ args });
   const sys = ['/usr/bin/chromium', '/usr/bin/google-chrome'].find(p => existsSync(p));
   return chromium.launch(sys ? { executablePath: sys, args } : { args });
