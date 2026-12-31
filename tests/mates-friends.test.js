@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { beginChanges } from '../mates/changes.js';
+import { canAskFavour, closeFriendVisit, favourFor, settleFavours, settleRingsideFriends } from '../mates/friends.js';
+import { FRIENDS_RULES } from '../mates/plus.js';
+import { begin, close } from '../mates/tour.js';
+import { view } from '../mates/view.js';
+
+const seed = '0123456789abcdef';
+const setup = { seed, players: [{}, {}, {}] };
+const newTour = () => begin({ ...setup, rules: FRIENDS_RULES });
+const withEmptyVisits = tour => close(tour, Object.fromEntries(tour.humans.map(seat =>
+  [seat, { visit: 1, things: [] }])), seed);
+
+test('ties keep the incumbent only when they still share the lead', () => {
+  const tour = newTour();
+  Object.assign(tour.like.vic, { p1: 2, p2: 2, p3: 1 });
+  closeFriendVisit(tour);
+  assert.equal(tour.friends.vic, null);
+  tour.like.vic.p1++;
+  closeFriendVisit(tour);
+  assert.equal(tour.friends.vic, 'p1');
+  tour.like.vic.p2++;
+  closeFriendVisit(tour);
+  assert.equal(tour.friends.vic, 'p1');
+  tour.like.vic.p3 = 4;
+  closeFriendVisit(tour);
+  assert.deepEqual(tour.friendChanges.find(change => change.who === 'vic'), { who: 'vic', was: 'p1', with: 'p3' });
+  Object.assign(tour.like.vic, { p1: 0, p2: -1, p3: -2 });
+  closeFriendVisit(tour);
+  assert.equal(tour.friends.vic, null);
+});
+
+test('a sealed word counts at the close, and the new owner is public', () => {
+  const tour = newTour();
+  const sheets = {
+    p1: { visit: 1, things: [{ do: 'npc', who: 'vic', k: 'hang' }] },
+    p2: { visit: 1, things: [] },
+    p3: { visit: 1, things: [] }
+  };
+  const next = close(tour, sheets, seed);
+  assert.equal(view(next, 'p2').friends.vic, 'p1');
+  assert.equal(tour.friends, undefined);
+  assert.equal(view(next, 'p2').friendOffers.vic, undefined);
+  const legacy = withEmptyVisits(begin({ ...setup, rules: 2 }));
+  assert.equal(legacy.friends, undefined);
+  assert.equal(view(legacy, 'p2').friends, undefined);
+});
+
+test('Vic spends a point of liking only for a valid favour and adds next-card line', () => {
+  const tour = withEmptyVisits(newTour());
+  tour.friends.vic = 'p1';
+  tour.like.vic.p1 = 2;
+  const office = tour.people.p1.office;
+  beginChanges(tour);
+  assert.equal(canAskFavour(tour, 'p1', { who: 'vic', on: 'p2' }), false);
+  assert.equal(canAskFavour(tour, 'p2', { who: 'vic', on: null }), false);
+  settleFavours(tour, { p1: { pal: { who: 'vic', on: null } } });
+  assert.equal(tour.people.p1.office, office + 3);
+  assert.equal(tour.people.p1.marks.friendLine, 18);
+  assert.equal(tour.like.vic.p1, 1);
+  assert.deepEqual(tour.changes.p1, [{ stat: 'office', amount: 3, reason: 'vicFriend' }]);
+  tour.show = 6;
+  assert.deepEqual(favourFor(tour, 'p1', 'vic'), { why: 'last' });
+});
+
+test('a rib keeps the requester out of the victim’s news and can only happen once', () => {
+  const tour = withEmptyVisits(newTour());
+  tour.friends.dutch = 'p1';
+  if (favourFor(tour, 'p1', 'dutch').why === 'opponent') {
+    tour.friends.dutch = 'p2';
+  }
+  const by = tour.friends.dutch;
+  const on = 'p3';
+  const old = { ...tour.people[on] };
+  settleFavours(tour, { [by]: { pal: { who: 'dutch', on } } });
+  assert.equal(tour.people[on].burn, old.burn + 6);
+  assert.equal(tour.people[on].over, old.over - 2);
+  assert.equal(canAskFavour(tour, by, { who: 'dutch', on }), false);
+  tour.show++;
+  assert.deepEqual(view(tour, on).myFriendNews, [{ who: 'dutch', on }]);
+});
+
+test('Ox charges each crossing wrestler once, after there is a result', () => {
+  const tour = withEmptyVisits(newTour());
+  const body = tour.people.p2.body;
+  const result = { winner: 'p1', events: [
+    { k: 'workBreak', by: 'p2', on: 'p1' },
+    { k: 'dirty', by: 'p2', on: 'p1' },
+    { k: 'dirty', by: 'p3', on: 'p2' }
+  ] };
+  settleRingsideFriends(tour, { a: 'p1', b: 'p2', c: 'p3', win: 'p1' }, result, [
+    { who: 'ox', by: 'p1', publicTimes: 0 }
+  ]);
+  assert.equal(tour.people.p2.body, body - 8);
+  assert.equal(result.winner, 'p1');
+  assert.deepEqual(result.events.at(-1), { k: 'oxAfter', by: 'p1', on: ['p2'], times: 0 });
+});

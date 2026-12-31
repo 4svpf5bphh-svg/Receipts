@@ -6,6 +6,7 @@ import { pairKey } from './three-match.js';
 import { offerFor } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { kickOdds } from './match.js';
+import { friendView } from './friends.js';
 import { envelopeAsksFor, replyOptions, validFinishOptions } from './choices.js';
 
 export function view(S, seat) {
@@ -121,6 +122,8 @@ export function view(S, seat) {
     myNight: S.lastShow.nights[seat] ? { ...S.lastShow.nights[seat] } : null,
     myReplies: (S.lastShow.replyFeed[seat] || []).map(x => ({ ...x })),
     ...(S.lastShow.changes ? { changes: S.lastShow.changes[seat].map(item => ({ ...item })), champBefore: S.lastShow.champBefore, myVote: S.audit.votes.find(vote => vote.show === S.lastShow.show && vote.voter === seat) || null } : {}),
+    ...('friendHistory' in S ? { myBirdie: S.friendHistory.find(pal => pal.who === 'birdie' &&
+      pal.by === seat && pal.show === S.lastShow.show)?.times ?? null } : {}),
     champAfter: S.lastShow.champAfter,
     publicReport: structuredClone(S.lastShow.publicReport)
   } : null;
@@ -140,6 +143,7 @@ export function view(S, seat) {
 
   return {
     ...(S.rules >= CLOSER_RULES ? { road: S.visit === 1 ? structuredClone(S.roads?.[seat] || null) : null, offer: offerFor(S, seat), rules: S.rules, length: S.length, shelf: S.shelf } : {}),
+    ...friendView(S, seat),
     seat,
     show: S.show,
     visit: S.visit,

@@ -1,4 +1,6 @@
 import { tourLength, CLOSER_RULES, MT, T, bookedLoss, opponents, rival } from '../../mates/table.js';
+import { wordWith, withFriend } from '../../story/mates/friends.js';
+import { friendNote } from './friends.js';
 import { remember } from '../../story/mates/people.js';
 import { offerPage } from './offer.js';
 import { refereePage } from './referee.js';
@@ -101,8 +103,8 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   if (s.page === 'funeral-answer') {
     return page(s.page, 'The call', funeralSays(d.funeral).map(line => p(line)).join('') + goButton(), { next: back }, d.funeral === 'go' ? 'funeral' : 'phonebox');
   }
-  const npcSub = k => ({
-    hang: 'They’ll like you more and may tell you something.', work: 'Agree how to work tonight’s match.',
+  const npcSub = (k, id) => ({
+    hang: v.friends ? wordWith(v, id) : 'They’ll like you more and may tell you something.', work: 'Agree how to work tonight’s match.',
     stay: 'They’re booked to lose to you tonight.', lie: 'They’re booked to beat you tonight.',
     shot: 'Next show, if they still have the belt.', learn: 'If they agree, Over +3.',
     borrow: 'Borrow $20. You’ll owe it back.', repay: 'Pay back what you owe them.'
@@ -110,7 +112,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   const toPerson = () => person(s.who);
   const menu = (id, group) => v.roster[id].human
     ? offers(id, group).map(o => [o.ask, ASK[o.ask], (o.blocked ? 'They can’t give the belt to somebody already in front.' : askSub(v, id, o)), !!o.blocked || o.n > money])
-    : npcOptions(id, group).map(k => [k, NPC[k], npcSub(k), false]);
+    : npcOptions(id, group).map(k => [k, NPC[k], npcSub(k, id), false]);
   // One thing behind the button says what it costs or does. More than one says what they are.
   const what = (rows, human) => rows.length > 1 || (human && rows[0][0] !== 'ride') ? canAsk(rows.map(row => row[0]))
     : human ? `${canAsk(['ride'])} ${rows[0][2]}` : rows[0][2];
@@ -143,9 +145,9 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     const opening = v.rules >= CLOSER_RULES
       ? (human ? '' : hello(id)) : human ? MATE_GREETING : 'There’s time for a word.';
     return page('person', '', backButton('Everybody') +
-      portrait(v, id, personStatus(v, id) || (human ? 'One of your mates' : 'Computer wrestler')) +
+      portrait(v, id, personStatus(v, id) || withFriend(v, id) || (human ? 'One of your mates' : 'Computer wrestler')) +
       p(answerLine, 'say') + (!answerLine ? p(opening, 'dim small') : '') + (known.length ? `<div class="rem">${p('You remember', 'lab')}${known.map(line => p(line)).join('')}</div>` : '') + (sent ? `<div class="rem">${p(askText(sent.ask, sent.val))}</div>` : '') +
-      `<div class="four">${choices.join('')}</div>`, { back, group: group => {
+      friendNote(v, id) + `<div class="four">${choices.join('')}</div>`, { back, group: group => {
         if (group === 'stir') return move('stir-about', { who: id });
         const options = menu(id, group).filter(row => !row[3]);
         if (options.length === 1) return startAsk(id, group, options[0][0]);

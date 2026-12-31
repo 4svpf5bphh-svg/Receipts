@@ -1,3 +1,4 @@
+import { birdiePay } from '../../story/mates/friends.js';
 import { changeLines } from '../../story/mates/changes.js';
 import { tourLength, boutSeats } from '../../mates/table.js';
 import { threatSays } from '../../story/debts.js';
@@ -39,7 +40,7 @@ export function payPage(v, next) {
   const sum = `<div class="sum">${wages.map(([label, value]) => money(label, value)).join('')}
     <div class="tot">${money('Your pay', pay.total || 0)}</div></div>
     <div class="goal sum">${money('In your pocket', v.me.cash)}</div>`;
-  return page('pay', '', head(`Six shows, show ${last.show}`, last.date) + paper + p(payProse(v), 'say') + sum +
+  return page('pay', '', head(`Six shows, show ${last.show}`, last.date) + paper + p(payProse(v), 'say') + p(birdiePay(v)) + sum +
     account('What it did to you', changeLines(last.changes)) +
     account('What they said', last.myReplies.map(r => replyLine(v, r))) +
     account('Wrestlers’ court', court) + account('Mrs Lamb opens the tin', tender) +

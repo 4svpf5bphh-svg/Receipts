@@ -8,6 +8,7 @@ import { envKey, npcInstantAnswer } from './choices.js';
 import { claimOf, fakeStories } from './facts.js';
 import { lieChoice, pairKey } from './three-match.js';
 import { DEFAULT_PLAN } from './match.js';
+import { FRIENDS, hasFriends } from './plus.js';
 import { learnMove, signature } from './moves.js';
 import { boutOf, boutSeats, CLOSER_RULES, isHuman, MT, opponents, rival } from './table.js';
 
@@ -24,6 +25,7 @@ export function applyStir(S, seat, st, rng, source = S) {
   if (isHuman(S, st.who)) {
     S.notices[st.who].push({ k: 'stir', from: seat, about: st.about, ...claim });
   } else if (chance(rng, truthful ? STIR.believe + STIR.truth : STIR.believe)) {
+    if (hasFriends(S)) warm(S, st.who, st.about, FRIENDS.believedStory);
     const way = TEMPER[st.who]?.way || 'ask';
     if (way === 'ask' && isHuman(S, st.about)) S.notices[st.about].push({ k: 'asked', by: st.who, from: seat });
     else if (way === 'booker') adjust(S, st.about, 'office', MT.stirBookerOffice, 'story');

@@ -1,3 +1,5 @@
+import { friendNews, withFriend } from '../../story/mates/friends.js';
+import { favourButton, favourPage, friendNote } from './friends.js';
 import { lieRecipient } from '../../mates/three-match.js';
 import { billed } from '../../story/mates/three.js';
 import { envKey, envelopeConflicts, optionsForReply } from '../../mates/choices.js';
@@ -24,6 +26,7 @@ const ANSWERS = { yes: 'You said yes', no: 'You said no', fake: 'You said yes, a
 function newsItems(v) {
   const plain = (line, id) => [id, line];
   return [
+    ...friendNews(v),
     ...v.card.withdrawals.map(id => {
       const subj = who(v, id, true);
       return plain(`${subj} ${vb(subj, 'is', 'are')} out.`, id);
@@ -113,14 +116,23 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, hello, 
       next: todo[0]?.[1] || sealSheet, leave
     }, room, { keep: true });
   }
+  if (s.page === 'favour-target' || s.page === 'favour-answer') return favourPage(v, d, s, write, move, room);
   if (s.page === 'second-person') {
     const notice = v.notices.find(n => n.k === 'npcWord' && n.who === s.who);
     const human = v.roster[s.who]?.human;
     const memories = human && v.rules >= CLOSER_RULES ? remember(v, s.who) : [];
     const line = v.rules >= CLOSER_RULES ? human ? '' : notice ? '' : hello(s.who) : human ? 'No envelope from them tonight.' : 'There’s time for a nod.';
-    return page(s.page, '', backButton('Everybody') + portrait(v, s.who, personStatus(v, s.who)) +
+    return page(s.page, '', backButton('Everybody') + portrait(v, s.who, personStatus(v, s.who) || withFriend(v, s.who)) +
       (memories.length ? `<div class="rem">${p('You remember', 'lab')}${memories.map(line => p(line)).join('')}</div>` : '') +
-      p(notice ? npcNoticeLine(v, notice) : line, 'say'), { back }, room);
+      p(notice ? npcNoticeLine(v, notice) : line, 'say') + friendNote(v, s.who) + favourButton(v, d, s.who), {
+        back,
+        favour: () => {
+          const offer = v.friendOffers?.[s.who];
+          if (!offer?.targets || d.pal) return;
+          if (offer.targets.length) return move('favour-target', { who: s.who });
+          write({ ...d, pal: { who: s.who, on: null } }, 'favour-answer', { who: s.who });
+        }
+      }, room);
   }
   if (s.page === 'reply') {
     const e = incoming[s.i || 0];

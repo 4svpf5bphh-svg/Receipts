@@ -7,6 +7,7 @@ import { bookThree, refusedRecently, threeNight, threeWhy } from './three-booker
 export function lineScore(S, id) {
   const p = S.people[id];
   let score = p.over * LINE.over + p.office * LINE.office;
+  if (p.marks?.friendLine) score += p.marks.friendLine;
   if (p.marks?.belt) score += MT.bookerBeltLine;
   if (p.marks?.called) score += MT.micCallLine;
   const recent = S.results.filter(r => boutSeats(r).includes(id)).slice(-2);

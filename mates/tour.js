@@ -19,6 +19,8 @@ import { checkBoughtVotes } from './offers.js';
 import { resolveRingside } from './ringside.js';
 import { resolveVisit1 } from './visit-one.js';
 import { view } from './view.js';
+import { hasFriends } from './plus.js';
+import { settleFavours, settleRingsideFriends } from './friends.js';
 
 function drawDoors(S, hex) {
   const rng = rngOf(hex, 'doors', S.show);
@@ -128,6 +130,7 @@ function resolveVisit2(S, sheets, roll) {
   checkBoughtVotes(S, eff);
   S.court = null;
 
+  const pals = settleFavours(S, eff);
   const showResults = [], plansUsed = {}, champBefore = S.champ;
   for (const b of S.card.bouts) {
     const ids = boutSeats(b);
@@ -150,6 +153,7 @@ function resolveVisit2(S, sheets, roll) {
     }
     if (b.kind === 'jacks') agreed.ringside = resolveRingside(S, b, eff);
     const res = runMatch(S, b, plans, rng, agreed);
+    if (pals.length) settleRingsideFriends(S, b, res, pals);
     showResults.push(res); S.results.push(res);
   }
   auditStories(S);
@@ -193,7 +197,12 @@ function resolveVisit2(S, sheets, roll) {
   };
 
   S.envelopes = []; S.npcPromises = {}; S.bids = {}; S.prevRoll = roll;
-  if (S.show >= tourLength(S)) { S.line = rankLine(S, rng); settleEnd(S); return; }
+  if (S.show >= tourLength(S)) {
+    S.line = rankLine(S, rng);
+    settleEnd(S);
+    if (hasFriends(S)) S.end.friendAudit = S.friendHistory.filter(pal => ['dutch', 'silk'].includes(pal.who));
+    return;
+  }
   S.show++; S.visit = 1; S.turn++; S.court = nextCourt;
   S.tin = { item: S.tinOrder[(S.show - 2) % S.tinOrder.length], target: pick(rng, S.npcs) };
   S.coach = S.coachNext || null;

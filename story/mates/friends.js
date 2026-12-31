@@ -1,0 +1,189 @@
+import { MT } from '../../mates/table.js';
+import { cap, name, pronoun } from './words.js';
+
+export const FRIEND_WORDS = {
+  vic: [
+    'Vic’s friends get a word put in with the booker.',
+    'Have a word with him for me', 'Up the line for the next card. Office +3'
+  ],
+  silk: [
+    'Silk’s friends get to know what’s in other people’s cases.',
+    'Have a look in somebody’s case', 'You’ll know at the next show. They won’t'
+  ],
+  ox: [
+    'Ox stands next to his friends. That’s all he does, and it’s usually enough.',
+    'Come out with me', 'Anybody who crosses you loses 8 Body afterwards'
+  ],
+  dutch: [
+    'Dutch’s friends don’t find fish in their boots. Other people do.',
+    'Do somebody a rib', 'Burnout +6, Over −2. They’ll know that it was Dutch. They won’t know who asked'
+  ],
+  presidente: [
+    'El Presidente walks out with his friends, so that people know where to look.',
+    'Walk out with me', 'Over +8, win or lose'
+  ],
+  birdie: [
+    'Birdie sees to her friends’ backs. She doesn’t ask first.',
+    'Have a look at my back', 'Body +10, and what’s hurt mends a show sooner'
+  ]
+};
+
+export function withFriend(v, who) {
+  const seat = v.friends?.[who];
+  return seat ? `With ${seat === v.seat ? 'you' : name(v, seat)}` : '';
+}
+
+export function wordWith(v, who) {
+  const person = v.friends?.[who];
+  const wrestler = name(v, who);
+  return !person ? `${wrestler}’s with nobody. A word might do it.`
+    : person === v.seat ? `${wrestler}’s with you. Keep it that way.`
+    : `${wrestler}’s with ${name(v, person)}. You’d have to like ${pronoun(v, who).him} better than ${pronoun(v, person).he} does, and show it.`;
+}
+
+export function friendDetails(v, who) {
+  if (!v.friends || !FRIEND_WORDS[who]) return [];
+  const { he, his } = pronoun(v, who);
+  return [FRIEND_WORDS[who][0],
+    ...(v.show === MT.jacks.show ? [`${cap(he)}’ll look after ${his} friends at ringside.`] : []),
+    ...(v.court && v.court.who !== who && v.court.by !== who ? [`${cap(he)}’s got a vote tonight.`] : [])];
+}
+
+export function favourUnavailable(v, who, why) {
+  const { he, him } = pronoun(v, who);
+  return {
+    opponent: `You’ve got ${him} tonight.`,
+    unfit: `${cap(he)}’s not fit.`,
+    last: 'It’s the last night.',
+    match: 'You haven’t got a match.',
+    well: 'Nothing’s wrong with you.',
+    targets: 'They’ve all been ribbed.'
+  }[why];
+}
+
+export const shelfLine = (v, lines, index) => index >= 0 && index < lines.length / 2
+  ? lines[(v.shelf || 0) * lines.length / 2 + index] : '';
+
+const ASKED = {
+  vic: [
+    '“I’ll catch him when he’s counting,” says Vic. “He’ll agree to anything if he’s got to start again.”',
+    '“Leave it with me,” says Vic. He writes your name on his hand. There are two others there already, and he licks his thumb and rubs one of them out.',
+    '“He owes me for a tyre,” says Vic. “It was 1966. He’ll remember.”',
+    '“I’ll say it as though it was his idea,” says Vic. “They’re all his ideas. He’s had some very good ones.”'
+  ],
+  silk: [
+    '“I wouldn’t dream of it,” says Silk. He’s already looking at the locks.',
+    '“Give me as long as it takes them to have a shower,” says Silk. “I’ve done it in less. I’ve done it to you.”',
+    'Silk takes a comb out, and then he does something to the end of it. “It’s a sort of a key,” he says.',
+    '“People ought to lock things,” says Silk. He sounds as if he really minds.'
+  ],
+  ox: [
+    '“Where do you want me?” says Ox. You show him. He goes and stands there now, to see how it feels.',
+    '“I’ll just stand,” says Ox. “If I do anything else, I get told off.”',
+    '“What if nobody does anything?” says Ox. You say that’s the idea. He’s quite relieved.',
+    '“I’ll wear the good shirt,” says Ox. It’s the same shirt. He’s done the top button up.'
+  ],
+  dutch: [
+    '“Say no more,” says Dutch. He asks how big their feet are.',
+    '“Is it their birthday?” says Dutch. It isn’t. “It is now.”',
+    'Dutch has been saving something in a bucket. “I’ve been waiting for somebody to deserve it,” he says.',
+    '“I never tell,” says Dutch. “It’s not honour. It’s that they all think that it was somebody else, and I like to watch.”'
+  ],
+  presidente: [
+    '“You will be seen with me,” says El Presidente. “It is a great deal to give a person. I give it.”',
+    '“Walk half a step behind,” says El Presidente. “It is not for me. It is so that they can work up to you.”',
+    '“I will say your name,” says El Presidente. “I will say it slowly. They will think that they knew it already.”',
+    '“Naturally,” says El Presidente. He has his cape on. He’d had it on before you asked.'
+  ],
+  birdie: [
+    '“Lie down,” says Birdie. It’s the floor. She puts a towel on it, and that’s the nice part over.',
+    '“When did you last stand up straight?” says Birdie. You start to tell her. “It wasn’t a question.”',
+    'Birdie finds the place with one thumb. You hadn’t told her which side.',
+    '“This’ll hurt,” says Birdie. She’s always been honest with you.'
+  ]
+};
+
+export const askedFavour = (v, who) => shelfLine(v, ASKED[who], v.friendTimes?.[who] || 0) || `You’ve asked ${name(v, who)}.`;
+
+const VIC = [
+  'The booker says that he’s been thinking about you. He says that it came to him while he was counting.',
+  'You’ve moved up. Vic’s looking the other way, and whistling.',
+  '“I’ve had an idea,” the booker tells you. It’s Vic’s. He’s even got Vic’s way of saying it.',
+  'Your name’s higher on the sheet, in a different pen.'
+];
+const RIB = [
+  'There’s a fish in your boot. It’s been in there since last night. So had the heating.',
+  'Your trunks have been sewn up at the legs. It’s nice work. You find out about it in front of eleven people.',
+  'All your left things are gone. There’s a left boot, a left sock and a left glove on the roof of the hall, and a ladder that somebody’s taken away.',
+  'Somebody’s filled your case with sand, to the top, and done it up again. “Heavy?” says Dutch.'
+];
+
+export function friendNews(v) {
+  return [...(v.friendChanges || []).map(({ who, was, with: next }) => {
+    const wrestler = name(v, who);
+    const he = cap(pronoun(v, who).he);
+    const line = next === v.seat ? `${wrestler}’s with you now.`
+      : next && was === v.seat ? `${wrestler} isn’t with you any more. ${he}’s with ${name(v, next)}.`
+      : next ? `${wrestler}’s with ${name(v, next)} now.` : `${wrestler} isn’t with anybody.`;
+    return [who, line];
+  }), ...(v.myFriendNews || []).flatMap(({ who, on, times }) => {
+    if (who === 'vic') return [[who, shelfLine(v, VIC, times) || 'Vic put in a word with the booker.']];
+    return [[who, on === v.seat
+      ? `${shelfLine(v, RIB, v.show % 2)} It was Dutch. He won’t say who asked him.`
+      : `Dutch did it. ${name(v, on)} doesn’t know that it was you.`]];
+  })];
+}
+
+export function friendEntrance(v, result) {
+  return (result.events || []).filter(e => e.k === 'friendEntrance').map(({ who, by, times }) => {
+    const x = by === v.seat ? 'you' : name(v, by);
+    const jacket = by === v.seat ? 'your' : `${x}’s`;
+    const lines = who === 'ox' ? [
+      `Ox comes out behind ${x}. He stands by the post with his arms folded. Then he unfolds them, in case it looks rude.`,
+      'Ox is at ringside. A boy in the front row asks him to move, and he does, and says sorry to the boy behind.',
+      'Ox stands in the corner with his back very straight. He waves to somebody. He puts the hand away again.',
+      `There’s a big man by the steps, holding ${jacket} jacket as if it might be sick.`
+    ] : [
+      `El Presidente comes out first, and holds the ropes for ${x}. He bows. It’s a while before anybody notices that there are two people there.`,
+      `“This one is with me,” El Presidente tells the front row. They look at ${x} as if it might be true.`,
+      `El Presidente has them all on their feet. Then he steps to one side, and they’re on their feet for ${x}.`,
+      `El Presidente points at ${x} for so long that people start to clap, to help him.`
+    ];
+    return shelfLine(v, lines, times) || `${name(v, who)} comes out with ${x}.`;
+  });
+}
+
+export function birdiePay(v) {
+  if (v.last?.myBirdie == null) return '';
+  return shelfLine(v, [
+    'You can turn your head. You keep doing it.',
+    'Something went back in. You heard it go.',
+    'You’re three-quarters of an inch taller than you were. Birdie’s measured.',
+    'It’s stopped hurting. You keep waiting for it to notice.'
+  ], v.last.myBirdie) || 'Birdie saw to your back.';
+}
+
+export function friendAudit(v) {
+  return (v.end?.friendAudit || []).map(({ who, by, on, show }) =>
+    who === 'dutch' ? `Show ${show}. ${name(v, by)} asked Dutch to do ${name(v, on)} a rib.`
+      : `Show ${show}. ${name(v, by)} asked Silk to go through ${name(v, on)}’s case.`);
+}
+
+export function friendAfter(v, result) {
+  return (result.events || []).filter(e => e.k === 'oxAfter').flatMap(({ by, on, times }) => {
+    if (on.includes(v.seat)) return [shelfLine(v, [
+      'Ox is waiting for you behind the curtain. “I said I’d stand here,” he says. “I’m sorry about this next bit.”',
+      'You’d forgotten about Ox. You remember him all at once.'
+    ], times) || 'Ox stopped you behind the curtain.'];
+    if (by !== v.seat) return [];
+    if (!on.length) return [shelfLine(v, [
+      'Nobody needed Ox. He says that he had a lovely time.',
+      'Ox asks you if it’s finished. He’s still holding the jacket.'
+    ], times) || 'Nobody needed Ox.'];
+    const target = name(v, on[0]);
+    return [shelfLine(v, [
+      `Ox doesn’t say anything to ${target} on the way out. He only shuts the door, with ${target}’s hand quite near it.`,
+      `“You shouldn’t have done that,” Ox tells ${target}. He helps ${target} up, and then he does it again.`
+    ], times) || `Ox stopped ${on.map(id => name(v, id)).join(' and ')} behind the curtain.`];
+  });
+}

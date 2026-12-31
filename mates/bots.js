@@ -1,4 +1,5 @@
 // Computer mates (straight, dealer, snake) and check bots. Every bot reads ONLY view(tour, seat).
+import { botFriend } from './friends.js';
 import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
@@ -89,6 +90,9 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     used.add(m);
   }
 
+  const friend = style === 'mate' && things.length < T.things ? botFriend(v, sort, true) : null;
+  if (friend) things.push({ do: 'npc', who: friend, k: 'hang' });
+
   // Remaining things: booker finish/belt, mic callout, ref, or NPC hang/shot.
   if (things.length < T.things && bookedLoss(b, v.seat) && (b.title || style !== 'casual') && (style !== 'kingmaker' || opp !== opts.target)) {
     things.push({ do: 'booker', k: 'finish' });
@@ -103,7 +107,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     things.push({ do: 'ref' });
     cash -= MT.refCost;
   }
-  const usedNpc = new Set();
+  const usedNpc = new Set(friend ? [`${friend}:hang`] : []);
   if (v.rules >= CLOSER_RULES && v.card.ref !== MT.bribeRef && things.length < T.things &&
       !kingmaker && style !== 'casual' && (v.card.ref === 'norris' || me.body < 75 || me.burn >= 45)) {
     things.push({ do: 'ref' });
@@ -269,5 +273,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     : due && me.cash < 15 && !me.terms.lent ? 'booker' : 'cannot';
   const moves = v.rules >= CLOSER_RULES && b ? botMoves(me, showInfo(v.show).style, rng) : null;
   const ringside = v.ringside && (lockRingside || (chance(rng, 0.5) ? 'fair' : pick(rng, v.ringside)));
-  return { visit: 2, replies, vote, plan: { work, rough, finish, cross, ...(moves ? { moves } : {}) }, bed, ride, bill, ...(ringside ? { ringside } : {}) };
+  const pal = style === 'mate' ? botFriend(v, sort) : null;
+  return { visit: 2, replies, vote, plan: { work, rough, finish, cross, ...(moves ? { moves } : {}) },
+    bed, ride, bill, ...(ringside ? { ringside } : {}), ...(pal ? { pal } : {}) };
 }

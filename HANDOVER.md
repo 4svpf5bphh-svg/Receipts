@@ -1,3 +1,15 @@
+BASE `d947bc219180dee11ca5909852bcd4981201bb36`
+
+# Six friends, `codex/friends`
+
+- **Finished** — Pushed the branch from the latest `claude/project-thread-zoc9u0`. Three baseline shows played through the local server at 390×844 using Chromium.
+- **Half done** — Friends. Ownership closes with the first visit. Rules, sealed choices, bot preferences, room and private news are wired for Vic, Ox, Dutch, El Presidente and Birdie. The branch still starts new tours at rules 2.
+- **Not started** — Aims, cards, television, the belt and the full section 7 checks.
+- **Next** — Wire Silk’s next-show news to the private aim and wallet, then check the friend pages, wording and balance. Finish the sections in spec order before enabling rules 3 in `screens/mates/main.js`.
+- **Checks at this checkpoint** — BASE `npm test` passed 412 tests. The five new friend tests, `node tools/ui.js 1`, the existing legacy, scope and asset checks, and a separate rules 2 replay of 300 tours passed. The full suite on the branch is running.
+- **Preliminary friend sample, 300 tours per strategy** — Asking won 30.7%, holding back won 27.7%. The gap is three points against the six-point minimum. A wrestler switched between mates in 38.7% of the asking tours. The 2,000-tour check is outstanding.
+- **Assets** — The three specified place images are present: `cards.jpg`, `studio.jpg` and `beltbag.jpg`. No asset changes.
+
 BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 
 # Handover

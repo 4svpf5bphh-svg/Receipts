@@ -9,6 +9,7 @@ import { repairCard } from './repair.js';
 import { applyRoad, applySharedRoad } from './road.js';
 import { boutOf, doctorThreshold, MT, rival, rngOf, T } from './table.js';
 import { view } from './view.js';
+import { closeFriendVisit } from './friends.js';
 
 export function resolveVisit1(S, sheets, roll, source) {
   const rng = rngOf(roll, 'v1', S.show);
@@ -86,5 +87,6 @@ export function resolveVisit1(S, sheets, roll, source) {
   });
   resolveContested(S, beltReqs, refReqs.filter(id => boutOf(S, id)), finishReqs, rng);
   markStoryTruth(S, source);
+  closeFriendVisit(S);
   S.visit = 2; S.turn++; S.prevRoll = roll;
 }
