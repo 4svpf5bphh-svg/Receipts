@@ -26,12 +26,12 @@ function aimProgress(S, seat, aim) {
   const withYou = Object.keys(S.friends || {}).filter(who => S.friends[who] === seat);
   const matches = S.results.filter(result => boutSeats(result).includes(seat));
   const pin = matches.find(result => result.title && result.kind !== 'rope' && result.how !== 'chairDQ' &&
-    result.winner === seat && result.loser === aim.target);
+    result.winner === seat && result.win !== seat && result.loser === aim.target);
   const made = matches.filter(r => r.stars >= AIMS.stars).length;
   const unseen = S.unseen?.[seat] || [];
   const guilty = S.guilty?.includes(seat) || false;
   switch (aim.key) {
-    case 'loudest': return { done: p.over >= top.over, n: p.over, top: top.over, who: top.id };
+    case 'loudest': return { done: p.over >= AIMS.loudest, n: p.over, top: top.over, who: top.id };
     case 'money': return { done: p.cash >= AIMS.money && !owing, n: p.cash, owing };
     case 'clean': return { done: p.word >= AIMS.word && !lies.length, word: p.word, n: lies.length, found: lies[0]?.show };
     case 'silver': return { done: lies.length >= AIMS.lies && !guilty, n: lies.length, guilty };

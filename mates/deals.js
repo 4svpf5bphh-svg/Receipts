@@ -189,7 +189,7 @@ export function applyNpcThing(S, seat, act, source) {
   const p = S.people[seat];
   const res = npcInstantAnswer(source, seat, act);
   if (act.k === 'hang') {
-    warm(S, act.who, seat, 1);
+    warm(S, act.who, seat, hasFriends(S) ? FRIENDS.word : 1);
     if (res.fact) S.facts[seat].push(res.fact);
     S.notices[seat].push({ k: 'hang', from: act.who, fact: res.fact });
   } else if (act.k === 'repay') {

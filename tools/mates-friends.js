@@ -1,11 +1,9 @@
 // Paired tours for the rules-three race and choice checks.
 import assert from 'node:assert/strict';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
-import { fillVisit1, fillVisit2 } from '../mates/bots.js';
-import { validateSheet } from '../mates/choices.js';
-import { botFriend } from '../mates/friends.js';
+import { choose } from './mates-friends-play.js';
 import { FRIENDS_RULES } from '../mates/plus.js';
-import { boutSeats, hexRoll, opponents } from '../mates/table.js';
+import { boutSeats, hexRoll } from '../mates/table.js';
 import { begin, close } from '../mates/tour.js';
 import { view } from '../mates/view.js';
 import { sumChanges } from '../story/mates/changes.js';
@@ -17,68 +15,6 @@ const names = ['vic', 'silk', 'ox', 'dutch', 'presidente', 'birdie'];
 const aims = ['loudest', 'money', 'clean', 'silver', 'friends', 'receipt', 'house', 'unseen'];
 const stakeReasons = new Set(['cards', 'bagHold', 'beltTheft']);
 const percent = (n, d = count) => +(100 * n / Math.max(1, d)).toFixed(2);
-
-function addThing(S, seat, sheet, thing) {
-  const before = sheet.things;
-  // Spend the last available thing. Preserve costs already covered in this sheet.
-  for (let keep = Math.min(before.length, 2); keep >= 0; keep--) {
-    sheet.things = [...before.slice(0, keep), thing];
-    try { validateSheet(S, seat, sheet); return; }
-    catch { sheet.things = before; }
-  }
-}
-
-function choose(S, v, strategy, target, trying) {
-  const one = S.visit === 1;
-  const fill = one ? fillVisit1 : fillVisit2;
-  const own = v.seat === target;
-  const aim = own && trying && strategy.startsWith('aim:') ? strategy.slice(4) : '';
-  const style = own && strategy === 'idle' ? 'idle'
-    : aim === 'clean' ? 'honest' : aim === 'silver' ? 'liar'
-    : !one && aim === 'house' ? 'workAllout' : 'mate';
-  const sheet = fill(v, style, { sort: S.people[v.seat].sort });
-  if (!own || ['ordinary', 'idle', 'plain'].includes(strategy)) return sheet;
-  const friend = strategy.startsWith('friend');
-  const fixed = strategy.split(':')[1];
-  const lead = v.humans.filter(id => id !== target).slice()
-    .sort((a, b) => v.roster[b].nights - v.roster[a].nights || v.roster[b].over - v.roster[a].over)[0];
-  if (one && v.aimOptions?.length && strategy.startsWith('aim:')) {
-    sheet.aim = v.aimOptions.findIndex(option => option.key === strategy.slice(4));
-  }
-  if (one && v.studio && !v.studio.forced) {
-    if (strategy === 'attack') sheet.studio = { k: 'attack', on: lead };
-    if (strategy === 'bed') sheet.studio = { k: 'bed', on: null };
-  }
-  if (!one) {
-    if ((strategy === 'take' || aim === 'unseen') && v.bagCanTake) sheet.bagTake = true;
-    if (strategy === 'friend-no-ask') delete sheet.pal;
-    else if (strategy.startsWith('friend-one')) {
-      delete sheet.pal;
-      const targets = v.friendOffers[fixed]?.targets;
-      if (targets) sheet.pal = { who: fixed, on: targets.includes(lead) ? lead : targets[0] || null };
-    } else if (friend) {
-      delete sheet.pal;
-      const pal = botFriend(v, 'dealer');
-      if (pal) sheet.pal = pal;
-    }
-    return sheet;
-  }
-  if (!sheet.things || v.me.out || sheet.doctor === 'out' || sheet.funeral === 'go') return sheet;
-  if ((friend || aim === 'friends') && !sheet.things.some(t => t.k === 'hang' && (!fixed || t.who === fixed))) {
-    const eligible = names.filter(id => v.npcs.includes(id) && !v.roster[id].out && !opponents(v.myBout, target).includes(id));
-    const who = strategy.startsWith('friend-one') ? fixed
-      : ['vic', 'presidente', 'birdie', 'dutch', 'ox', 'silk'].find(id => eligible.includes(id) && v.friends[id] !== target) || eligible[0];
-    if (eligible.includes(who)) addThing(S, target, sheet, { do: 'npc', who, k: 'hang' });
-  }
-  if ((strategy === 'cheat' || strategy === 'call' || aim === 'unseen') && v.cards && !v.cards.opponent) {
-    sheet.things = sheet.things.filter(t => t.do !== 'cards');
-    addThing(S, target, sheet, { do: 'cards', k: strategy === 'call' ? 'call' : 'cheat' });
-  }
-  if (strategy === 'hold' && v.bagOdds !== null && !sheet.things.some(t => t.k === 'bag')) {
-    addThing(S, target, sheet, { do: 'booker', k: 'bag' });
-  }
-  return sheet;
-}
 
 function sample(strategy, size, rules, trying = true) {
   let wins = 0, settled = 0, first = 0, all = 0, early = 0, leads = 0, leadWins = 0,
