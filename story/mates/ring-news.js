@@ -62,7 +62,7 @@ const STAGE = { workBreak: 'news', stiff: 'news', stiffSettle: 'news', dirty: 'n
 // When you hear about it. Somebody who answers a kick-out can't do it before the kick-out.
 function stageOf(e, events) {
   if (e.k !== 'hitBack' && e.k !== 'tookIt') return STAGE[e.k];
-  return events.some(was => was.by === e.on && was.on === e.by && STAGE[was.k] === 'news') ? 'answer' : 'kick';
+  return events.some(was => was.by === e.on && was.on === e.by && STAGE[was.k] === 'news') ? 'payback' : 'kick';
 }
 export const hasNews = (r, stage) => (r.events || []).some(e => stageOf(e, r.events) === stage);
 
@@ -83,7 +83,7 @@ export function ringNews(v, r, stage) {
     ((said[key] ??= {})[e.by] ??= []).push(e.on || e.to);
   }
   return Object.entries(said).flatMap(([key, people]) => {
-    const already = stage === 'kick' ? r.events.filter(e => e.k === key && stageOf(e, r.events) === 'answer').map(e => e.by) : [];
+    const already = stage === 'kick' ? r.events.filter(e => e.k === key && stageOf(e, r.events) === 'payback').map(e => e.by) : [];
     let others = already.some(id => id !== v.seat) ? 1 : 0;
     return Object.entries(people).sort(([a], [b]) => (b === v.seat) - (a === v.seat)).flatMap(([by, on]) => {
       if (already.includes(by)) {

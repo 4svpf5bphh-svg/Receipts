@@ -59,7 +59,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
     if (previous && !localStorage.getItem(tourKey)) localStorage.setItem(tourKey, previous);
   }, { soloKey, save, tourKey, previous });
   const transcript = [];
-  const playback = new Set(['opening', 'middle', 'agreement', 'turn', 'crossing', 'news', 'answer', 'kick', 'response', 'chair', 'lie',
+  const playback = new Set(['opening', 'middle', 'agreement', 'turn', 'crossing', 'news', 'payback', 'kick', 'response', 'chair', 'lie',
     'cover', 'cover-final', 'result', 'title', 'title-cover', 'pay', 'board', 'ending']);
   const prose = () => page.locator('#pane p, #pane button small').evaluateAll(nodes =>
     nodes.map(node => ({ line: node.textContent, label: node.classList.contains('lab'), forecast: !!node.closest('.goal.next') })));
@@ -164,7 +164,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
       'court', 'plan', 'night', 'doctor', 'funeral', 'funeral-answer', 'offer', 'ringside', 'moves']);
     const choose = {
       card: 'next', changed: 'next', second: 'next', reply: 'reply', court: 'vote', plan: 'ok',
-      opening: 'next', middle: 'next', agreement: 'next', turn: 'next', crossing: 'next',
+      opening: 'next', middle: 'next', agreement: 'next', turn: 'next', crossing: 'next', news: 'next', payback: 'next',
       kick: 'next', response: 'next', chair: 'next', lie: 'next', result: 'next', title: 'next',
       pay: 'next', board: 'next', doctor: 'doctor', funeral: 'funeral', 'funeral-answer': 'next',
       booker: 'choose', mic: 'choose', talk: 'ask', 'npc-work': 'work', ref: 'choose', tin: 'next',

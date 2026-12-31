@@ -37,7 +37,7 @@ export function ropePage(v, bout, kind) {
   if (kind === 'opening') return { title: 'On the rope', lines: [set.opening] };
   if (kind === 'middle') return { title: 'Pulling', lines: [set.middle, ...bell] };
   if (kind === 'news') return { title: 'Off the plan', lines: ringNews(v, bout, 'news') };
-  if (kind === 'answer') return { title: 'And back again', lines: ringNews(v, bout, 'answer') };
+  if (kind === 'payback') return { title: 'And back again', lines: ringNews(v, bout, 'payback') };
   if (kind === 'turn') return { title: 'Round the posts', lines: [set.turn, ...ringNews(v, bout, 'kick')] };
   if (kind === 'title-cover') return { title: 'The last corner', lead: set.watched, after: `${winner} ${vb(winner, 'reaches', 'reach')} the pad first.` };
   if (kind === 'cover-final') return { title: 'The last corner', lead: set.last, after: '' };

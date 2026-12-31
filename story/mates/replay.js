@@ -25,7 +25,7 @@ export function kickCrossings(r) {
 export function ownTrack(r) {
   if (!r) return [];
   if (r.kind === 'rope' || r.c) {
-    return ['opening', 'middle', ...['news', 'answer'].filter(stage => hasNews(r, stage)), 'turn', ...(r.c ? ['cover'] : []), 'cover-final', 'result'];
+    return ['opening', 'middle', ...['news', 'payback'].filter(stage => hasNews(r, stage)), 'turn', ...(r.c ? ['cover'] : []), 'cover-final', 'result'];
   }
   const track = ['opening', 'middle'];
   if (r.agreedWork && r.bothKeptWork) track.push('agreement');

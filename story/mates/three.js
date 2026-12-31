@@ -67,7 +67,7 @@ export function threePage(v, bout, kind) {
   }
   if (kind === 'middle') return { title: 'In the middle', lines: [set.middle] };
   if (kind === 'news') return { title: 'Off the plan', lines: ringNews(v, bout, 'news') };
-  if (kind === 'answer') return { title: 'And back again', lines: ringNews(v, bout, 'answer') };
+  if (kind === 'payback') return { title: 'And back again', lines: ringNews(v, bout, 'payback') };
   if (kind === 'turn') return { title: 'Round they go', lines: [set.turn] };
   if (kind === 'cover') return { title: 'The first cover', lead: set.firstCover, after: ringNews(v, bout, 'kick').join(' ') || set.covered };
   if (kind === 'cover-final' || kind === 'title-cover') return { title: 'Shoulders down', lead: set.end, after: kind === 'title-cover' ? result : '' };
