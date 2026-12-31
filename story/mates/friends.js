@@ -120,18 +120,18 @@ const RIB = [
 ];
 
 export function friendNews(v) {
-  return [...(v.friendChanges || []).map(({ who, was, with: next }) => {
+  return [...(v.friendChanges || []).map(({ who, was, with: next, repeated }) => {
     const wrestler = name(v, who);
     const he = cap(pronoun(v, who).he);
     const line = next === v.seat ? `${wrestler}’s with you now.`
       : next && was === v.seat ? `${wrestler} isn’t with you any more. ${he}’s with ${name(v, next)}.`
       : next ? `${wrestler}’s with ${name(v, next)} now.` : `${wrestler} isn’t with anybody.`;
-    return [who, line];
+    return [who, repeated ? `${wrestler} · With ${next === v.seat ? 'you' : next ? name(v, next) : 'nobody'}` : line];
   }), ...(v.silkNews || []).flatMap(news => silkLines(v, news).map(line => ['silk', line])), ...(v.myFriendNews || []).flatMap(({ who, on, times }) => {
     if (who === 'vic') return [[who, shelfLine(v, VIC, times) || 'Vic put in a word with the booker.']];
     return [[who, on === v.seat
       ? `${shelfLine(v, RIB, v.show % 2)} It was Dutch. He won’t say who asked him.`
-      : `Dutch did it. ${name(v, on)} doesn’t know that it was you.`]];
+      : times ? `Dutch’s rib · ${name(v, on)}` : `Dutch did it. ${name(v, on)} doesn’t know that it was you.`]];
   })];
 }
 
@@ -189,11 +189,11 @@ export function friendAfter(v, result) {
   });
 }
 
-function silkLines(v, { on, aim, cash, owing, times }) {
+function silkLines(v, { on, aim, cash, owing, times, walletTimes }) {
   const target = name(v, on);
   if (!aim) {
     return [
-      `“${target}’s got $${cash},” says Silk. “I counted it, and I put it back, and nobody’ll ever believe me about the second bit.”`,
+      walletTimes ? `${target} · Wallet $${cash}` : `“${target}’s got $${cash},” says Silk. “I counted it, and I put it back, and nobody’ll ever believe me about the second bit.”`,
       ...(owing.length ? [`${target} owes ${owing.map(({ to, n }) => `${name(v, to)} $${n}`).join(' and ')}.`] : [])
     ];
   }

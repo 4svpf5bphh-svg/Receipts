@@ -8,7 +8,8 @@ import { hexRoll } from '../mates/table.js';
 import { begin, close } from '../mates/tour.js';
 import { view } from '../mates/view.js';
 
-const [base] = process.argv.slice(2);
+const [base, ...flags] = process.argv.slice(2);
+const setupRules = flags.includes('--rules2') ? { rules: 2 } : {};
 if (!base) throw new Error('Usage: node tools/mates-legacy.js BASE');
 const dir = mkdtempSync(join(process.cwd(), '.check-'));
 const fromBase = path => import(pathToFileURL(join(dir, 'mates', path)).href);
@@ -19,7 +20,7 @@ try {
   const [legacy, legacyView, bots] = await Promise.all(['tour.js', 'view.js', 'bots.js'].map(fromBase));
   for (const count of [2, 3, 4]) {
     for (let trial = 0; trial < 100; trial++) {
-      const setup = { seed: hexRoll('legacy', count, trial), players: Array.from({ length: count }, () => ({ bot: true })) };
+      const setup = { ...setupRules, seed: hexRoll('legacy', count, trial), players: Array.from({ length: count }, () => ({ bot: true })) };
       let original = legacy.begin(setup);
       let replay = begin(setup);
       while (!original.done) {

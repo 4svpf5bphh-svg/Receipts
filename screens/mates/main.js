@@ -1,3 +1,4 @@
+import { hasFriends } from '../../mates/plus.js';
 import { freshRoll, localTour } from '../../mates/save.js';
 import { tourLength, CLOSER_RULES, SHOW_COUNT, boutSeats, rival, winterBills } from '../../mates/table.js';
 import { roadOutcome } from '../../mates/road.js';
@@ -71,6 +72,11 @@ export function multiplayer(back, dialog = 'lobby') {
     'The Lakes has lumberjacks. Kettle Point has ropes.',
     'Set your moves and hear what people have to say.',
     'After the pay, something happens on the road.'
+  ] : []), ...(v && hasFriends(v) ? [
+    'Computer wrestlers do a favour for whoever they’re with.',
+    'Keep one private aim. The belt still decides who wins.',
+    'Cards are on shows two and four, and television comes after four.',
+    'The belt can go missing from your bag.'
   ] : [])].map(line => p(line)).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
   if (dialog === 'replace') {
     return page('replace', 'Start another six shows?', backButton() + p('The six shows you’re playing will be ended.') + goButton('Start again', 'new'), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');

@@ -1,11 +1,12 @@
 import { adjust } from './changes.js';
 import { hasFriends, STUDIO } from './plus.js';
+import { isFit } from './table.js';
 
 export const isStudio = (S, show = S.show) => hasFriends(S) && show === STUDIO.show;
 
 function inBed(S, seat) {
   const p = S.people[seat];
-  return !!(p.out || p.away || p.terms.funeral || Object.values(p.hurt).some(Boolean));
+  return !!(!isFit(S, seat) || p.away || p.terms.funeral || Object.values(p.hurt).some(Boolean));
 }
 
 export function validateStudio(S, seat, choice) {

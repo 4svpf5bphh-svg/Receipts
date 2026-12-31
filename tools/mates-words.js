@@ -161,3 +161,4 @@ for (let seed = 0; seed < 300; seed++) {
 }
 console.log(`300 tours × 3 seats, twice: ${checked} lines checked, zero normalized repeats within a tour. Second-tour overlap ${shared}/${secondLines}, maximum ${(maxShare * 100).toFixed(2)}% on one seat.`);
 checkCloserWords(300);
+if (process.argv.includes('--friends')) checkCloserWords(300, true);

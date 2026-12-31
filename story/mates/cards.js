@@ -198,12 +198,13 @@ export function cardNews(v) {
   const called = caller && (news.caught.length ? news.caught.map((target, i) => {
     const slots = { C: c, T: name(v, target), he: pronoun(v, target).he };
     const words = i === 0 ? shelfLine(v, target === v.seat ? CAUGHT : CALLED, at) : '';
-    return words ? fill(words, slots) : `${slots.T} was caught as well.`;
+    return words ? fill(words, slots) : `Caught · ${slots.T}`;
   }) : [fill(shelfLine(v, FAIR_CALL, at), { C: c })]);
   return [
     ...(won ? [won] : []),
     ...(called || []),
     ...(news.gotAway ? [shelfLine(v, GOT_AWAY, at)] : []),
-    ...(news.saw ? news.saw.length ? news.saw.map(id => `You saw ${name(v, id)} do it.`) : ['Nobody was doing anything. It was just cards.'] : [])
+    ...(news.saw ? news.saw.length ? [v.show === 2 ? `You saw ${news.saw.map(id => name(v, id)).join(' and ')} do it.`
+      : `Cheating · ${news.saw.map(id => name(v, id)).join(', ')}`] : [v.show === 2 ? 'Nobody was doing anything. It was just cards.' : 'Nobody cheated.'] : [])
   ].map(cap);
 }

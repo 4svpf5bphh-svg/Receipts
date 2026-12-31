@@ -30,7 +30,7 @@ const BED = [
   "{X} was asleep. It didn’t say so on television. It said “unavoidably”.",
 ];
 
-export const studioLead = v => LEAD[v.shelf || 0];
+export const studioLead = v => v.studio?.forced ? '' : LEAD[v.shelf || 0];
 
 export const STUDIO_BUTTONS = {
   sell: ['Sell the last night', 'Over +3, Office +4'],
@@ -46,9 +46,10 @@ export function studioNews(v) {
     if (k === 'mutual' && done.has(who)) return [];
     if (k === 'mutual') done.add(on);
     const x = name(v, who), t = on && name(v, on);
-    const picked = shelfLine(v, lines[k], times[k] || 0);
+    const picked = who === v.seat && k !== 'mutual' ? '' : shelfLine(v, lines[k], times[k] || 0);
     times[k] = (times[k] || 0) + 1;
-    const plain = k === 'sell' ? `${x} sold the last night.` : k === 'bed' ? `${x} stayed in bed.`
+    const mine = k === 'sell' ? 'You sold the last night.' : k === 'bed' ? 'You stayed in bed.' : `You talked about ${t}.`;
+    const plain = who === v.seat && k !== 'mutual' ? mine : k === 'sell' ? `${x} sold the last night.` : k === 'bed' ? `${x} stayed in bed.`
       : k === 'mutual' ? `${x} and ${t} said something about each other.` : `${x} talked about ${t}.`;
     return [picked ? picked.replaceAll('{X}', x).replaceAll('{T}', t || '') : plain];
   });

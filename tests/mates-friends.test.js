@@ -178,3 +178,37 @@ test('attempts on a human belt are sealed and only one wrestler gets the bag', a
   assert.equal(tour.bagMissing.suspects.length, 2);
   assert.ok(tour.bagMissing.suspects.includes(tour.bagMissing.thief));
 });
+
+test('holding the belt quotes the actual Office scale and never changes the booking', async () => {
+  const { holdBag, holdItUp } = await import('../mates/bag.js');
+  const tour = newTour();
+  tour.champ = 'p1';
+  tour.card.bouts = [{ a: 'p1', b: 'p2', win: 'p2', lose: 'p1', title: true }];
+  const booking = structuredClone(tour.card);
+  const cases = [[0, 29], [47, 44], [50, 45], [53, 46], [100, 61]];
+  for (const [office, odds] of cases) {
+    tour.people.p1.office = office;
+    assert.equal(holdBag(tour, 'p1'), odds);
+  }
+  const before = tour.people.p1.cash;
+  holdItUp(tour, structuredClone(tour), 'p1');
+  assert.equal(tour.people.p1.cash - before, tour.bagHold.p1.paid ? 30 : 0);
+  assert.equal(tour.people.p1.office, tour.bagHold.p1.paid ? 95 : 90);
+  assert.deepEqual(tour.card, booking);
+  assert.equal(holdBag(tour, 'p1'), null);
+});
+
+test('a wrong question costs the holder while the innocent wrestler gets a receipt', async () => {
+  const { recoverBelt } = await import('../mates/bag.js');
+  const tour = newTour();
+  tour.show = 3;
+  tour.champ = 'p1';
+  tour.bagMissing = { victim: 'p1', show: 2, thief: 'p2', suspects: ['p2', 'p3'] };
+  const { word, office } = tour.people.p1;
+  recoverBelt(tour, { p1: { bagAnswer: 'p3' } });
+  assert.equal(tour.people.p1.word, word - 3);
+  assert.equal(tour.people.p1.office, office - 6);
+  assert.equal(view(tour, 'p1').bagResult.on, 'p3');
+  assert.equal(view(tour, 'p3').bagResult.k, 'accused');
+  assert.equal(view(tour, 'p3').receipts.find(r => r.on === 'p1')?.by, 'p3');
+});

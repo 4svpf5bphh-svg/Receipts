@@ -52,7 +52,7 @@ export function settleTheft(S, sheets, roll) {
 
   let thief = pick(rng, candidates);
   if (!thief && !S.npcThief && chance(rng, BAG.theft.npc)) {
-    thief = pick(rng, S.npcs.filter(id => (S.like[id][victim] || 0) < 0));
+    thief = pick(rng, S.npcs.filter(id => id !== 'presidente' && (S.like[id][victim] || 0) < 0));
     if (thief) S.npcThief = thief;
   }
   if (!thief) return;

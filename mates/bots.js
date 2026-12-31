@@ -7,7 +7,8 @@ import { roadChoice, roadOutcome } from './road.js';
 import { offerOptions, projectVisit } from './offers.js';
 import { botMoves } from './moves.js';
 import { lieChoice } from './three-match.js';
-import { fakeStories } from './facts.js';
+import { hasFriends } from './plus.js';
+import { claimOf, fakeStories } from './facts.js';
 import { tourLength, bookedLoss, CLOSER_RULES, MT, rival, rngOf, showInfo } from './table.js';
 
 function botRng(v, tag) {
@@ -131,14 +132,15 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
 
   // Stir It Up (free): snakes/liars spread false stories; honest/straight only tell truth if known.
   let stir = null;
+  const talkable = hasFriends(v) ? v.facts.find(fact => claimOf(fact)) : v.facts[0];
   const lead = leaderId(v);
   if (enemy) {
     const rivalBout = v.card.bouts.find(m => m.a === enemy || m.b === enemy);
     const listener = rivalBout && (rivalBout.a === enemy ? rivalBout.b : rivalBout.a);
     const who = listener && listener !== v.seat && listener !== opts.target ? listener : pick(rng, v.npcs);
     stir = { who, about: enemy, k: pick(rng, fakeStories(v, v.seat, who, enemy)).k };
-  } else if (v.facts.length && chance(rng, 0.5)) {
-    const f = v.facts[0];
+  } else if (talkable && chance(rng, 0.5)) {
+    const f = talkable;
     const target = pick(rng, [...v.humans, ...v.npcs].filter(id => id !== v.seat && id !== f.about));
     if (target) stir = { who: target, about: f.about, k: 'truth' };
   } else if ((sort === 'snake' || style === 'liar') && chance(rng, 0.55)) {

@@ -20,6 +20,7 @@ export function closeFriendVisit(S) {
     S.friends[who] = withSeat;
     if (was !== withSeat) S.friendChanges.push({ who, was, with: withSeat });
   }
+  (S.friendChangeHistory ??= []).push(...S.friendChanges.map(change => ({ ...change, show: S.show })));
 }
 
 export function favourFor(S, seat, who) {
@@ -102,7 +103,7 @@ export function friendView(S, seat) {
     friends: { ...S.friends },
     friendTimes: Object.fromEntries(S.npcs.map(who => [who,
       (S.friendHistory || []).filter(pal => pal.who === who && pal.by === seat).length])),
-    friendChanges: (S.friendChanges || []).map(change => ({ ...change })),
+    friendChanges: visibleFriendChanges(S, seat),
     silkNews: (S.silkNews?.[seat] || []).filter(news => news.show === S.show).map(news => structuredClone(news)),
     myFriendNews: (S.friendHistory || []).filter(pal => pal.show === S.show - 1 &&
       (pal.who === 'vic' && pal.by === seat || pal.who === 'dutch' && [pal.by, pal.on].includes(seat)))
@@ -139,8 +140,19 @@ export function tellSilkNews(S) {
     const known = ((S.silkNews ??= {})[by] ??= []);
     const seen = known.some(news => news.on === on);
     const detail = seen
-      ? { cash: S.people[on].cash, owing: S.money.filter(loan => loan.from === on).map(({ to, n }) => ({ to, n })) }
+      ? { walletTimes: known.filter(news => Object.hasOwn(news, 'cash')).length, cash: S.people[on].cash, owing: S.money.filter(loan => loan.from === on).map(({ to, n }) => ({ to, n })) }
       : { aim: { ...S.aims[on] } };
     known.push({ show: S.show, on, times, ...detail });
   }
+}
+
+function visibleFriendChanges(S, seat) {
+  const used = new Set();
+  return (S.friendChangeHistory || []).flatMap(({ show, ...change }) => {
+    const tag = change.with === seat ? 'joined' : change.was === seat && change.with ? 'left'
+      : change.with ? 'other' : 'nobody';
+    const repeated = used.has(tag);
+    used.add(tag);
+    return show === S.show ? [{ ...change, repeated }] : [];
+  });
 }

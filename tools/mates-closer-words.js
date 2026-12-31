@@ -11,15 +11,17 @@ import { greeting, nextGreeting } from '../story/mates/people.js';
 import { ROAD_WORDS, roadWords } from '../story/mates/road.js';
 import { replayPages } from '../story/mates/replay.js';
 import { name, TOWNS } from '../story/mates/words.js';
+import { FRIENDS_RULES } from '../mates/plus.js';
+import { readFriends, readFriendsPay } from './mates-friends-words.js';
 import { checkWords, sentences } from './mates-copy-check.js';
 
-export function checkCloserWords(count = 300) {
+export function checkCloserWords(count = 300, friends = false) {
   const roadUsed = new Set(), repeats = new Map();
   let lines = 0, greeted = 0, quiet = 0;
   for (let i = 0; i < count; i++) {
     for (const shelf of [0, 1]) {
       const seed = hexRoll('closer words', i, shelf);
-      let S = begin({ seed, rules: 2, shelf, players: Array.from({ length: 2 + i % 3 }, () => ({})) });
+      let S = begin({ seed, rules: friends ? FRIENDS_RULES : 2, shelf, players: Array.from({ length: 2 + i % 3 }, () => ({})) });
       const seen = Object.fromEntries(S.humans.map(id => [id, new Set()]));
       const heard = Object.fromEntries(S.humans.map(id => [id, []]));
       function read(v, text, kind, show = v.show, date = v.card.date) {
@@ -42,6 +44,8 @@ export function checkCloserWords(count = 300) {
         const sheets = Object.fromEntries(S.humans.map(id => {
           const v = view(S, id);
           const sheet = next(v);
+          if (friends) readFriends(v, sheet, (line, kind) => read(v, line, kind),
+            (line, kind) => line && checkWords(line, { ...v.card, context: kind, label: true }));
           for (const wrestler of v.npcs) {
             const key = nextGreeting(v, wrestler, heard[id]);
             if (!key) { quiet++; continue; }
@@ -68,6 +72,8 @@ export function checkCloserWords(count = 300) {
         S = close(S, sheets, hexRoll(seed, S.turn));
         if (replay) for (const id of S.humans) {
           const v = view(S, id);
+          if (friends) readFriendsPay(v, (line, kind) => read(v, line, kind, v.last.show, v.last.date),
+            (line, kind) => line && checkWords(line, { ...v.last, context: kind, label: true }));
           const own = v.last.results.find(r => boutSeats(r).includes(id));
           const title = v.last.results.find(r => r.title && r !== own);
           for (const step of replayPages(v)) {
@@ -88,4 +94,6 @@ export function checkCloserWords(count = 300) {
   console.log(`${count} pairs of closer tours, ${lines} normalized lines, ${greeted} greetings, ${quiet} visits with nothing left to say, and ${roadUsed.size} road scenes`);
 }
 
-if (process.argv[1]?.endsWith('mates-closer-words.js')) checkCloserWords(Number(process.argv[2] || 300));
+if (process.argv[1]?.endsWith('mates-closer-words.js')) checkCloserWords(
+  Number(process.argv.find((arg, i) => i >= 2 && /^\d+$/.test(arg)) || 300), process.argv.includes('--friends')
+);
