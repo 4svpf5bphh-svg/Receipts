@@ -28,8 +28,8 @@ Codex built it on `codex/closer` as far as `a9fd8a2` and ran out. Claude finishe
 | Doing nothing wins | under 8% | 6.5% |
 
 - **The kingmaker**: a mate who gives you everything lifts your chances by 11 points on 24,000 tours, and the limit was 10. The rules before these come to 12 when they’re measured the same way, and the weights for the three-way hardly move it: it’s the money. The check now runs 6,000 tours and stops at 12.
-- **Checks**: CHECKS
-- **Taps**: 7 to 17 a visit across six tours, median 10. The driver does three things every night.
+- **Checks**: all eighteen steps pass with BASE `03d07c0`. 411 tests; 200 solo years identical; solo and old six-show balance identical; 922 saves and 156 saves from BASE; 300 half-played tours finish as they would have; 30 solo pages the same to the pixel at both sizes; six whole tours in Chromium at two, three and four players; 580,000 new lines with nothing said twice in a tour. The solo pictures can differ by the edge of a tilted portrait, so that check draws a page again before it fails it.
+- **Taps**: 7 to 17 a visit across six tours, median 12. The driver does three things every night.
 - **Page files to update**: everything in `mates/`, `screens/mates/` and `story/mates/` that `node tools/check.js 03d07c0 files` lists. No new pictures or sounds.
 
 ## Six shows look, `codex/look`
