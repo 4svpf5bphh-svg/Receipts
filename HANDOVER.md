@@ -7,14 +7,14 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 Codex built it on `codex/closer` as far as `a9fd8a2` and ran out. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
 - **Finished**: all of `spec/26-six-closer.md` and `spec/27-six-people.md`. A three-way for the belt on shows four and six, lumberjacks on three, bull ropes on five, your own moves, wrestlers who react and make offers, a night on the road after five shows, all three referees, and the numbers popping up. Tours that were half played before this carry on under the old rules.
-- **Half done**: nothing. **Not started**: cards, the television studio, the belt in your bag and a secret aim for each person (Josh said yes to all four). **Next**: build `spec/28-six-friends.md`, with its words in `spec/29-six-friends-words.md`, on a branch called `codex/friends`: computer wrestlers who do favours for their friends, secret aims, cards, television and the belt in your bag. Playing with real mates online comes after it, and the owner has to say so first.
+- **Half done**: nothing. **Not started**: cards, the television studio, the belt in your bag and a secret aim for each person (the owner said yes to all four). **Next**: build `spec/28-six-friends.md`, with its words in `spec/29-six-friends-words.md`, on a branch called `codex/friends`: computer wrestlers who do favours for their friends, secret aims, cards, television and the belt in your bag. Playing with real mates online comes after it, and the owner has to say so first.
 - **What Claude changed at the end**
   - Rewrote the words: the 46 nights on the road (`road-first.js`, `road-second.js`), what the wrestlers say (`greet-*.js`, 72 to 80 lines each), their offers (`offer-lines.js`), the moves (`move-lines.js`), the three-way, the ropes and the lumberjacks.
   - A road night is now told about one wrestler by name where it matters, it can change what they think of you, and an answer that you can’t pay for is greyed out. Each shelf has its own table in `mates/road-table.js`.
   - A wrestler says one thing a visit and never the same thing twice in a tour. The phone remembers which (`hello` in `mates/save.js`). With nothing new to say, they say nothing.
   - The entrance, the pace and the crowd are back in ordinary matches, with your moves among them. `story/mates/match-page.js` picks the page for every sort of match, and the screen and the word check both use it.
   - The three-way and the ropes never said who’d crossed whom. They do now (`ring-news.js`), and a kick-out stays a secret until the count.
-  - After Josh played a tour: every page of a three-way names who’s doing what to whom, who’s covering whom and who breaks it up, before the count (`firstFall` in `three.js`). Anybody who’s about to kick out is underneath. The rest of the time the first cover moves about, so it doesn’t say who’ll win.
+  - After the owner played a tour: every page of a three-way names who’s doing what to whom, who’s covering whom and who breaks it up, before the count (`firstFall` in `three.js`). Anybody who’s about to kick out is underneath. The rest of the time the first cover moves about, so it doesn’t say who’ll win.
 - **The race**, on 2,000 tours a line, or 6,000 where a number moves about:
 
 | Measure | Asked for | Now |
