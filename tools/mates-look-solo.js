@@ -25,7 +25,7 @@ try {
   }
   assert.ok(states.size >= 30, `Only ${states.size} different solo pages`);
   // Use the same software rasterizer for the two pixel comparisons.
-  browser = await launch(['--disable-gpu', '--disable-threaded-compositing']);
+  browser = await launch(['--disable-gpu']);
   for (const [width, height] of [[390, 844], [375, 667]]) {
     const contexts = await Promise.all([source, process.cwd()].map(async root => {
       const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: 1, serviceWorkers: 'block' });
@@ -35,7 +35,11 @@ try {
       return { context, page };
     }));
     for (const [key, save] of [...states].slice(0, 30)) {
-      const shots = await Promise.all(contexts.map(async ({ page }) => {
+      const shots = [];
+      for (const { page } of contexts) {
+        await page.bringToFront();
+        // Each capture starts with a fresh document, so rotated portraits cannot reuse a painted layer.
+        await page.reload({ waitUntil: 'domcontentloaded' });
         await page.evaluate(async saved => {
           const { G } = await import('/solo/game.js');
           const { go, home, view } = await import('/screens/play.js');
@@ -48,8 +52,8 @@ try {
           await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         }, save);
         await page.waitForLoadState('networkidle');
-        return page.screenshot({ animations: 'disabled' });
-      }));
+        shots.push(await page.screenshot({ animations: 'disabled' }));
+      }
       if (!shots[0].equals(shots[1]) && process.env.MATES_REVIEW_DIR) {
         const folder = process.env.MATES_REVIEW_DIR;
         mkdirSync(folder, { recursive: true });

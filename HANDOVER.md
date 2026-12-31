@@ -14,21 +14,22 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 - **Finished** — Five road scenes per tour across two shelves, including sealed shared-car choices. All 407 tests and the 390×844 phone run passed. The word audit covered 290,015 new normalized lines and all 46 scenes over 300 pairs of tours.
 - **Half done** — The first full BASE check passed apart from the solo screenshot runner, the race, and a missing face on a plan button. The solo screenshot rerun matched all 30 pages at both sizes. Fixed the missing face, duplicate poster faces, ringside letters, bull-rope wording, and repeated match and referee prose. Three- and four-player samples hit both title access targets after bots began weighing the cost of fighting over a finish before their first shot.
 - **Finished** — Played both six-show tours by hand at 390×844. The babyface run exposed blank ringside letters, repeated summaries and a wrestler asking you to vote against himself. Those are fixed. The heel won the cage match and the tour with two nights, level with the former champion. The automated word run checked 289,819 new normalized lines and all 46 road scenes after the bot change.
-- **Half done** — Reviewed the new pages at both sizes for two, three and four players. The named finish row is getting a dedicated layout check. The second full BASE run is in progress. Its exact-pixel solo check showed a one-pixel portrait edge difference under load, so a separate rerun uses software rendering and still compares every pixel.
-- **Next** — Collect the full BASE and focused balance results, finish the named-row screen check, and record final taps and race figures.
+- **Finished** — Reviewed the new pages at both sizes for two, three and four players, including the named finish with eighteen capital Ws. No new pictures or sounds were needed.
+- **Half done** — The original balance checks passed again. The second full BASE run and the new-rule balance checks are still running. The concurrent exact-pixel solo run showed a difference along a rotated portrait’s edge. The rerun now starts each capture from a fresh document and compares every pixel.
+- **Next** — Collect `node tools/check.js BASE` and the focused race, solo and browser results. Record the final four-player figures and tap counts.
 
 | Measure, 2,000 tours per line | Asked for | Road checkpoint | With the bot change |
 |---|---:|---:|---:|
 | Three players, title match by show four | ≥99% | 94.60% | 100% |
-| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 34.90%, 34.85%, 28.30% | 34.55%, 33.60%, 31.85% |
-| Three players, title matches each | 3.6 | 3.282 | 3.372 |
-| Three players, settled before the last match | ~25%, ≤30% | 22.70% | 19.55% |
-| Three players, outright show-three leader wins | 45–55% | 48.65% | 48.74% |
-| Four players, settled before the last match | ~16% | 12.85% | 6.45% |
+| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 34.90%, 34.85%, 28.30% | 34.35%, 33.55%, 32.10% |
+| Three players, title matches each | 3.6 | 3.282 | 3.371 |
+| Three players, settled before the last match | ~25%, ≤30% | 22.70% | 19.20% |
+| Three players, outright show-three leader wins | 45–55% | 48.65% | 47.97% |
+| Four players, settled before the last match | ~16% | 12.85% | 6.55% |
 | Four players, went without a title match | 0% | 3.42% | 0% |
-| Two players, settled before the last match | ~53% | 45.05% | Sample pending |
+| Two players, settled before the last match | ~53% | 45.05% | 44.90% |
 
-The latest samples above preceded the fix to which way a wrestler asks you to vote in their own case. At the road checkpoint, three complete 390×844 phone tours took 7–16 taps per visit. The highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. No missing art identified. The branch diff lists the page files.
+At the road checkpoint, three complete 390×844 phone tours took 7–16 taps per visit. The highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. Page files to update are in `mates/`, `screens/mates/`, and `story/mates/` in the branch diff.
 
 ## Six shows look, `codex/look`
 
