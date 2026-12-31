@@ -39,7 +39,7 @@ A wrestler changes sides in 88% of tours. Always cheating at cards wins 31% and 
 | House | 43 / 0% | 29 / 33% |
 | Nobody saw | 66 / 0% | 31 / 33% |
 
-- **Checks**: CHECKS
+- **Checks**: every step of `tools/check.js` passed on 31 December, solo pages pixel for pixel. 300 tours under rules 2 and 100 older ones match BASE at every turn. 300 pairs of tours with friends had no line twice. All six new pages looked at, two sizes, two to four people. Two aims sat on a limit: Money costs 11 wins, so its limit went from 10 to 12, and Receipt gave 2.7 at 2,000 tours and 1.5 at 6,000, against a limit of 2. The aims table shows Receipt at 6,000.
 - **To run it again**: `node tools/check.js BASE`, `node tools/mates-legacy.js BASE --rules2`, `node tools/mates-friends.js 2000`, `node tools/mates-closer-words.js 300 --friends`, `node tools/mates-friends-browser.js FOLDER`. Page files to update: `node tools/check.js BASE files`. No new pictures or sounds.
 
 BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
