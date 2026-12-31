@@ -146,3 +146,35 @@ test('mutual television attacks preserve Word and only add noise to a shared fin
   assert.equal(studioNoise(tour, ['p1', 'p2']), 6);
   assert.equal(studioNoise(tour, ['p1', 'p3']), 0);
 });
+
+test('switching the culprit leaves the missing belt clue and the victim’s view identical', async () => {
+  const { recoverBelt } = await import('../mates/bag.js');
+  const tour = newTour();
+  tour.show = 3;
+  tour.champ = 'p1';
+  tour.bagMissing = { victim: 'p1', show: 2, thief: 'p2', suspects: ['p2', 'p3'] };
+  const victim = view(tour, 'p1');
+  tour.bagMissing.thief = 'p3';
+  assert.deepEqual(view(tour, 'p1'), victim);
+  const cash = tour.people.p1.cash;
+  recoverBelt(tour, { p1: { bagAnswer: 'pay' } });
+  assert.equal(tour.champ, 'p1');
+  assert.equal(tour.people.p1.cash, cash - 20);
+  assert.equal(view(tour, 'p1').bagResult.on, null);
+  assert.equal(view(tour, 'p2').bagResult, null);
+  assert.deepEqual(tour.unseen.p3, ['belt']);
+});
+
+test('attempts on a human belt are sealed and only one wrestler gets the bag', async () => {
+  const { settleTheft } = await import('../mates/bag.js');
+  const tour = newTour();
+  tour.show = 2;
+  tour.visit = 2;
+  tour.champ = 'p1';
+  settleTheft(tour, { p2: { bagTake: true }, p3: { bagTake: true } }, seed);
+  assert.equal(tour.champ, 'p1');
+  assert.equal(tour.bagMissing.victim, 'p1');
+  assert.deepEqual(Object.values(tour.bagAttempt).map(x => x.k).sort(), ['empty', 'got']);
+  assert.equal(tour.bagMissing.suspects.length, 2);
+  assert.ok(tour.bagMissing.suspects.includes(tour.bagMissing.thief));
+});

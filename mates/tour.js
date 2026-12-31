@@ -18,6 +18,7 @@ import { setRoads } from './road.js';
 import { checkBoughtVotes } from './offers.js';
 import { resolveRingside } from './ringside.js';
 import { resolveVisit1 } from './visit-one.js';
+import { settleTheft } from './bag.js';
 import { closeAims, recordAimNight } from './aims.js';
 import { view } from './view.js';
 import { hasFriends } from './plus.js';
@@ -176,7 +177,8 @@ function resolveVisit2(S, sheets, roll) {
   }
 
   if (titleBout?.c) for (const id of boutSeats(titleBout).filter(id => !isHuman(S, id))) S.people[id].shots++;
-  const { pay, billsPaid } = resolvePayAndBills(S, showResults, eff);
+  const { pay, billsPaid } = resolvePayAndBills(S, showResults, eff, plansUsed);
+  settleTheft(S, eff, roll);
   const tinRes = resolveTin(S, rng);
   const nights = resolveNights(S, eff, rides, rngOf(roll, 'cars', S.show), declinedRides);
   setRoads(S, nights, roll);
@@ -203,6 +205,7 @@ function resolveVisit2(S, sheets, roll) {
     S.line = rankLine(S, rng);
     settleEnd(S);
     closeAims(S);
+    if (hasFriends(S)) S.end.bags = S.bagAudit || [];
     if (hasFriends(S)) S.end.friendAudit = S.friendHistory.filter(pal => ['dutch', 'silk'].includes(pal.who));
     return;
   }

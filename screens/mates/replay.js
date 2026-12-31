@@ -1,6 +1,7 @@
 import { tourLength, boutSeats } from '../../mates/table.js';
 import { matchPage } from '../../story/mates/match-page.js';
 import { countStepInfo, coverBeats, replayPages } from '../../story/mates/replay.js';
+import { bagReport } from '../../story/mates/bag.js';
 import { aimResults } from '../../story/mates/aims.js';
 import { friendAudit } from '../../story/mates/friends.js';
 import { hallPlace } from '../../story/mates/title.js';
@@ -112,8 +113,8 @@ export function ending({ v, start, leave }) {
     : `${winnerScreen} ${vb(winnerScreen, 'wins', 'win')} with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
   const pubLead = e.byLine ? `${winnerPub} ${vb(winnerPub, 'wins', 'win')} on the line.`
     : `${winnerPub} ${vb(winnerPub, 'wins', 'win')} with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
-  const sections = Object.entries({ 'The lies': r.lies, 'Court votes': r.votes, 'Sealed bids': r.bids, 'Changed finishes': r.changes, 'Favours': friendAudit(v), 'The account': r.stats });
-  const pubSections = Object.entries({ 'The lies': pubR.lies, 'Court votes': pubR.votes, 'Sealed bids': pubR.bids, 'Changed finishes': pubR.changes, 'Favours': friendAudit(v), 'The account': pubR.stats });
+  const sections = Object.entries({ 'The lies': r.lies, 'Court votes': r.votes, 'Sealed bids': r.bids, 'Changed finishes': r.changes, 'Favours': friendAudit(v), 'The belt in the bag': bagReport(v), 'The account': r.stats });
+  const pubSections = Object.entries({ 'The lies': pubR.lies, 'Court votes': pubR.votes, 'Sealed bids': pubR.bids, 'Changed finishes': pubR.changes, 'Favours': friendAudit(v), 'The belt in the bag': bagReport(v), 'The account': pubR.stats });
   page('ending', 'The six shows are over', backButton('Multiplayer', 'leave') + portrait(v, e.winner, lead) + p('Nights as champion', 'lab') + standings(v, true) + aimPages + sections.map(([label, lines]) =>
     lines.length ? `<h3>${label}</h3>${labels(lines)}` : '').join('') +
     control('copy', 'Copy the tour') + pasted + goButton('Play another six', 'new'), {

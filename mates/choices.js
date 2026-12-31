@@ -9,10 +9,11 @@ import { roadOptions, roadOutcome } from './road.js';
 import { offerFor, offerOptions, projectVisit } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { refCost } from './referee.js';
+import { holdBag, validateBagAnswer } from './bag.js';
 import { validateStudio } from './studio.js';
 import { CARD_ANSWERS, cardOption } from './cards.js';
 import { aimOptions } from './aims.js';
-import { hasFriends } from './plus.js';
+import { BAG, hasFriends } from './plus.js';
 import { checkSheetPayload } from './post.js';
 
 export function envKey(env) {
@@ -179,11 +180,14 @@ export function validateVisit1(S, seat, sheet) {
   if (hasFriends(S) && sheet.aim !== undefined &&
       (!Number.isInteger(sheet.aim) || !aimOptions(S, seat)[sheet.aim])) throw new Error('Bad aim');
   validateStudio(S, seat, sheet.studio);
+  validateBagAnswer(S, seat, sheet.bagAnswer);
   const offer = offerFor(S, seat);
   if (sheet.offer !== undefined && !offerOptions(offer).includes(sheet.offer)) throw new Error('Bad offer answer');
   const road = S.roads?.[seat];
   if (sheet.road !== undefined && !roadOptions(road, S.people[seat].cash).includes(sheet.road)) throw new Error('Bad road choice');
-  const p = projectVisit(S.people[seat], offer, sheet.offer, roadOutcome(road, sheet.road, S.prevRoll, seat).changes);
+  const own = S.people[seat];
+  const before = hasFriends(S) && sheet.bagAnswer === 'pay' ? { ...own, cash: own.cash - BAG.theft.cash } : own;
+  const p = projectVisit(before, offer, sheet.offer, roadOutcome(road, sheet.road, S.prevRoll, seat).changes);
   const needsDoc = !p.out && p.body < doctorThreshold(S, seat);
   if (p.terms.funeral ? !['go', 'stay'].includes(sheet.funeral) : sheet.funeral) throw new Error('Bad funeral choice');
   if (needsDoc && sheet.funeral !== 'go') {
@@ -243,7 +247,7 @@ export function validateVisit1(S, seat, sheet) {
         cash -= d;
       }
     } else if (a.do === 'booker') {
-      if (!['belt', 'finish', 'errand'].includes(a.k) || usedBooker.has(a.k)) throw new Error('Bad booker action');
+      if (!['belt', 'finish', 'errand', ...(holdBag(S, seat) !== null ? ['bag'] : [])].includes(a.k) || usedBooker.has(a.k)) throw new Error('Bad booker action');
       usedBooker.add(a.k);
     } else if (a.do === 'mic') {
       if (!['call', 'sell'].includes(a.k) || usedMic.size) throw new Error('Bad mic action');

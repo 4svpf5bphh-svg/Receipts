@@ -30,3 +30,8 @@ export const STUDIO = {
   mutual: { over: 8, noise: 6 },
   bed: { burn: -8, office: -3 }
 };
+
+export const BAG = {
+  holding: { cash: 30, base: 45, step: 3, office: 50, min: 20, max: 80, yes: -5, no: -10, claw: -8 },
+  theft: { first: 2, last: 5, npc: 0.2, cash: 20, booker: -6, right: -5, wrong: -3 }
+};

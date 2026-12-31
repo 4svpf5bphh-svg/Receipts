@@ -163,6 +163,9 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
       if (bid < 10) bid = 0;
     }
   }
+  if (style === 'mate' && sort === 'dealer' && v.bagOdds != null && v.bagOdds >= 50 && things.length < T.things) {
+    things.push({ do: 'booker', k: 'bag' });
+  }
   const aim = style === 'mate' && v.aimOptions?.length
     ? v.aimOptions.findIndex(({ key }) => (sort === 'snake' ? ['silver', 'unseen'] : sort === 'dealer' ? ['money', 'receipt'] : ['clean', 'friends']).includes(key))
     : -1;
@@ -288,6 +291,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   const moves = v.rules >= CLOSER_RULES && b ? botMoves(me, showInfo(v.show).style, rng) : null;
   const ringside = v.ringside && (lockRingside || (chance(rng, 0.5) ? 'fair' : pick(rng, v.ringside)));
   const pal = style === 'mate' ? botFriend(v, sort) : null;
+  const bagTake = style === 'mate' && v.bagCanTake && (v.aim?.key === 'unseen' || (sort === 'snake' && chance(rng, 0.4)));
   return { visit: 2, replies, vote, plan: { work, rough, finish, cross, ...(moves ? { moves } : {}) },
-    bed, ride, bill, ...(ringside ? { ringside } : {}), ...(pal ? { pal } : {}) };
+    bed, ride, bill, ...(ringside ? { ringside } : {}), ...(pal ? { pal } : {}), ...(bagTake ? { bagTake } : {}) };
 }

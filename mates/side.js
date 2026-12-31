@@ -1,4 +1,5 @@
 // Section 8 resolvers for six shows: court, Mrs Lamb's tin, pay & bills, beds/cars, and tour end.
+import { reclaimBagMoney } from './bag.js';
 import { chance, pick, roll, shuffle } from '../rules/dice.js';
 import { PERK } from '../rules/debts.js';
 import { receipt } from '../rules/state.js';
@@ -106,7 +107,7 @@ export function resolveTin(S, rng) {
   return { item, sold: true, price: win.n, winner: win.who, diaryFact };
 }
 
-export function resolvePayAndBills(S, showResults, eff) {
+export function resolvePayAndBills(S, showResults, eff, plans = {}) {
   const pay = {}, billsPaid = {};
   const big = SHOWS[S.show - 1].big ? T.big : 1;
   for (const id of allSeats(S)) {
@@ -122,6 +123,7 @@ export function resolvePayAndBills(S, showResults, eff) {
     adjust(S, id, 'cash', total, 'pay');
     if (isHuman(S, id)) pay[id] = { base, stars: starsPay, champ: champPay, dock, half, total };
   }
+  reclaimBagMoney(S, plans);
   for (const seat of S.humans) {
     billsPaid[seat] = [];
     const p = S.people[seat];

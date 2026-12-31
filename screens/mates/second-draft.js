@@ -47,5 +47,5 @@ export function projectedPlan(v, draft) {
 export function visitSheet(v, draft) {
   const { lock, plan, ride, vote } = projectedPlan(v, draft);
   const replies = Object.fromEntries(v.incoming.map(e => [e.id, draft.replies[e.id]]));
-  return { visit: 2, replies, vote, plan, bed: draft.bed, ride: ride ?? null, bill: draft.bill || 'cannot', ...(v.ringside ? { ringside: lock.ringside?.value ?? draft.ringside ?? 'fair' } : {}), ...(v.friendOffers && draft.pal ? { pal: draft.pal } : {}) };
+  return { visit: 2, replies, vote, plan, bed: draft.bed, ride: ride ?? null, bill: draft.bill || 'cannot', ...(v.ringside ? { ringside: lock.ringside?.value ?? draft.ringside ?? 'fair' } : {}), ...(v.friendOffers && draft.pal ? { pal: draft.pal } : {}), ...(v.bagCanTake && draft.bagTake ? { bagTake: true } : {}) };
 }

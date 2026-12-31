@@ -9,6 +9,7 @@ import { repairCard } from './repair.js';
 import { applyRoad, applySharedRoad } from './road.js';
 import { boutOf, doctorThreshold, MT, rival, rngOf, T } from './table.js';
 import { view } from './view.js';
+import { holdItUp, recoverBelt } from './bag.js';
 import { settleStudio } from './studio.js';
 import { settleCards } from './cards.js';
 import { chooseAims } from './aims.js';
@@ -21,6 +22,7 @@ export function resolveVisit1(S, sheets, roll, source) {
   chooseAims(S, sheets);
   tellSilkNews(S);
   settleStudio(S, sheets);
+  recoverBelt(S, sheets);
   const decisions = {};
 
   const cardSeats = [];
@@ -67,6 +69,7 @@ export function resolveVisit1(S, sheets, roll, source) {
       } else if (act.do === 'booker') {
         if (act.k === 'errand') { adjust(S, seat, 'office', MT.bookerErrandOffice, 'errand'); adjust(S, seat, 'body', MT.bookerErrandBody, 'errand'); }
         else if (act.k === 'belt') { beltReqs.push(seat); p.marks.toldBooker = S.champ; }
+        else if (act.k === 'bag') holdItUp(S, source, seat);
         else if (act.k === 'finish') { finishReqs.push(seat); p.marks.toldBooker = rival(boutOf(S, seat), seat); p.marks.askedFinish = S.show; }
       } else if (act.do === 'cards') {
         cardSeats.push({ id: seat, action: act.k });

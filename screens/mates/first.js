@@ -1,4 +1,6 @@
 import { tourLength, CLOSER_RULES, MT, T, bookedLoss, opponents, rival } from '../../mates/table.js';
+import { BAG } from '../../mates/plus.js';
+import { bagHoldHint, bagHoldLabel } from '../../story/mates/bag.js';
 import { cardsPage } from './cards.js';
 import { wordWith, withFriend } from '../../story/mates/friends.js';
 import { friendNote } from './friends.js';
@@ -25,7 +27,7 @@ const factsFor = (v, who) => v.facts.find(f => f.about === who && claimOf(f));
 
 export function fees(v, d) {
   const owed = id => v.money.find(m => m.from === v.seat && m.to === id)?.n || 0;
-  return (d.doctor === 'pill' ? T.pill.cost : 0) + (d.strap ? MT.strapPrice : 0) + (d.bid || 0) +
+  return (d.bagAnswer === 'pay' ? BAG.theft.cash : 0) + (d.doctor === 'pill' ? T.pill.cost : 0) + (d.strap ? MT.strapPrice : 0) + (d.bid || 0) +
     d.things.reduce((n, a) => n + (a.do === 'cards' ? v.cards.stake : 0) + (a.give?.k === 'cash' ? a.give.n : 0) + (a.ask === 'repay' || a.k === 'repay' ? owed(a.to || a.who) : 0) +
       (a.do === 'ref' && (!(v.rules >= CLOSER_RULES) || v.canBuyRef) ? MT.refCost : 0), 0);
 }
@@ -217,14 +219,14 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     return refereePage(v, d, money, back, () => write({ ...d, things: [...d.things, { do: 'ref' }] }, 'ref'), room);
   }
   if (s.page === 'booker' || s.page === 'mic' || s.page === 'ref') {
-    const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand']]
+    const dials = s.page === 'booker' ? [['belt', 'A word about a shot'], ['finish', 'Ask to change the finish'], ['errand', 'Do an errand'], ...(v.bagOdds != null ? [['bag', bagHoldLabel]] : [])]
       : s.page === 'mic' ? [['call', 'Call out the champion'], ['sell', 'Talk up the match']]
       : [['pay', 'Offer $15']];
     const doable = dials.filter(([k]) => !pressed(s.page, k) && (k !== 'finish' || bookedLoss(v.myBout, v.seat)));
-    const subFor = k => s.page === 'booker' ? bookerNote(v, k) : s.page === 'mic' ? MIC_NOTE[k] : REF_NOTE;
+    const subFor = k => k === 'bag' ? bagHoldHint(v.bagOdds) : s.page === 'booker' ? bookerNote(v, k) : s.page === 'mic' ? MIC_NOTE[k] : REF_NOTE;
     const note = s.response ? instantWords(v, d.things.length - 1, s.action, s.response) : '';
     return page(s.page, { booker: 'The booker', mic: 'The microphone', ref: 'The referee' }[s.page], backButton('Everybody') + p(note || ROOM_LINES[s.page], 'say') + (note ? goButton('Back in', 'back') : doable.map(([k, label]) =>
-      button('choose', label, subFor(k), k, d.things.length >= T.things)).join('')), { choose: k => action(s.page === 'ref' ? { do: 'ref' } : { do: s.page, k }, s.page === 'mic'), back },
+      button('choose', label, subFor(k), k, d.things.length >= T.things)).join('')), { choose: k => k === 'bag' ? move('bag-hold') : action(s.page === 'ref' ? { do: 'ref' } : { do: s.page, k }, s.page === 'mic'), back },
     s.page === 'mic' ? 'microphone' : s.page === 'ref' ? room : 'office');
   }
   if (s.page === 'tin') {

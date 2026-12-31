@@ -2,6 +2,7 @@ import { validMoves } from './moves.js';
 import { CLOSER_RULES, T, boutOf, isHuman } from './table.js';
 import { ringsideFor } from './ringside.js';
 import { checkSheetPayload } from './post.js';
+import { canTakeBelt } from './bag.js';
 import { canAskFavour } from './friends.js';
 import { hasFriends } from './plus.js';
 import { lockedFromReplies, replyOptions, validFinishOptions, validateVisit1 } from './choices.js';
@@ -10,6 +11,8 @@ export function validateVisit2(S, seat, sheet) {
   if (sheet === null) return;
   checkSheetPayload(sheet);
   if (sheet.visit !== 2) throw new Error('Expected visit 2 sheet');
+  if (hasFriends(S) && sheet.bagTake !== undefined &&
+      (sheet.bagTake !== true || !canTakeBelt(S, seat))) throw new Error('Cannot take belt');
   if (hasFriends(S) && sheet.pal !== undefined && !canAskFavour(S, seat, sheet.pal)) throw new Error('Bad favour');
   const p = S.people[seat];
   const incoming = S.envelopes.filter(e => e.to === seat);

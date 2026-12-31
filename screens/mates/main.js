@@ -25,6 +25,7 @@ import { $, backButton, call, control, goButton, head, mug, p, page, portrait, t
 import { fees, firstVisit } from './first.js';
 import { secondVisit } from './second.js';
 import { playback, ending } from './replay.js';
+import { bagPage } from './bag.js';
 import { studioPage } from './studio.js';
 import { pickAim } from './aims.js';
 import { aboutYou } from './you.js';
@@ -200,8 +201,9 @@ function run(quiet = false) {
     page('card', '', backButton('Multiplayer', 'leave') + head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +
       p(`${town.hall}. ${REF[v.card.ref]} is the referee.`, 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
       p(visitProse(v), 'say') + goButton('Go in'),
-    { next: () => move(v.aimOptions?.length && draft.aim === undefined ? 'aim' : 'first'), leave }, hallPlace(v));
+    { next: () => move(v.aimOptions?.length && draft.aim === undefined ? 'aim' : v.bagClue && !draft.bagAnswer ? 'bag-missing' : 'first'), leave }, hallPlace(v));
   } else if (screen.page === 'aim') pickAim(v, draft, write, move, hallPlace(v));
+  else if (['bag-hold', 'bag-missing', 'bag-take'].includes(screen.page)) bagPage(v, draft, screen, write, move);
   else if (screen.page === 'studio' || screen.page === 'studio-target') studioPage(v, draft, screen, move, write);
   else if (screen.page === 'road') roadPage(v, draft, move);
   else if (screen.page === 'replay' || screen.page === 'board') playback(common);

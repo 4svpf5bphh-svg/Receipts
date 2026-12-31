@@ -1,3 +1,4 @@
+import { bagNews } from '../../story/mates/bag.js';
 import { studioNews } from '../../story/mates/studio.js';
 import { cardNews } from '../../story/mates/cards.js';
 import { friendNews, withFriend } from '../../story/mates/friends.js';
@@ -29,6 +30,7 @@ function newsItems(v) {
   const plain = (line, id) => [id, line];
   return [
     ...friendNews(v),
+    ...bagNews(v).map(line => plain(line)),
     ...studioNews(v).map(line => plain(line)),
     ...cardNews(v).map(line => plain(line)),
     ...v.card.withdrawals.map(id => {
@@ -108,7 +110,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, hello, 
       spots([...(eligible ? [['court', 'Court', false, vote && vote === d.vote ? 'done' : 'hot']] : []),
         ...(opponent ? [['plan', 'Your match', false, planned ? 'done' : 'hot']] : []),
         ...(v.ringside ? [['ringside', 'Ringside', false, ringside ? 'done' : 'hot']] : []),
-        ['night', 'Tonight', false, nightDone ? 'done' : 'hot'], ['board', 'Board']]) +
+        ['night', 'Tonight', false, nightDone ? 'done' : 'hot'], ['board', 'Board'], ...(v.bagCanTake ? [['bag', 'Have the belt away', !!d.bagTake]] : [])]) +
       goButton(todo[0]?.[0] || 'Ring the bell', 'next',
         todo.length > 1 ? `Then ${todo.length - 1} more` : '', !!todo.length, false, todo[0]?.[2] && mug(v, todo[0][2], 'tiny')), {
       who: id => {
@@ -116,7 +118,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, hello, 
         if (env) return ePage(env);
         move('second-person', { who: id });
       },
-      court: () => move('court'), plan: () => move('plan'), night: () => move('night'), ringside: () => move('ringside'), board: () => move('room-board'),
+      bag: () => write({ ...d, bagTake: true }, 'bag-take'), court: () => move('court'), plan: () => move('plan'), night: () => move('night'), ringside: () => move('ringside'), board: () => move('room-board'),
       next: todo[0]?.[1] || sealSheet, leave
     }, room, { keep: true });
   }
