@@ -57,7 +57,14 @@ const NEWS = {
   spotted: [['The booker saw it. He’s rolled up the bout sheet, and he’s tapping it on his leg.', 'The booker’s by the door of the cage. He isn’t clapping.'],
     ['The booker watched all of it with his arms folded. They’re still folded.', '“I’ve seen better falls in a park,” says the booker, to nobody, so that you can hear.']]
 };
-export const STAGE = { news: ['workBreak', 'stiff', 'dirty'], answer: ['hitBack', 'tookIt'], kick: ['kick'], result: ['lied'] };
+const STAGE = { workBreak: 'news', stiff: 'news', stiffSettle: 'news', dirty: 'news', kick: 'kick', lied: 'result' };
+
+// When you hear about it. Somebody who answers a kick-out can't do it before the kick-out.
+function stageOf(e, events) {
+  if (e.k !== 'hitBack' && e.k !== 'tookIt') return STAGE[e.k];
+  return events.some(was => was.by === e.on && was.on === e.by && STAGE[was.k] === 'news') ? 'answer' : 'kick';
+}
+export const hasNews = (r, stage) => (r.events || []).some(e => stageOf(e, r.events) === stage);
 
 function together(v, ids) {
   const names = ids.map(id => who(v, id)).sort((a, b) => (b === 'you') - (a === 'you'));
@@ -70,14 +77,19 @@ export function ringNews(v, r, stage) {
   const slot = r.kind === 'rope' ? 2 : Number(v.last.show === v.length);
   const said = {};
   for (const e of r.events) {
+    if (stageOf(e, r.events) !== stage) continue;
     const k = e.k === 'stiffSettle' ? 'stiff' : e.k;
-    if (!STAGE[stage].includes(k)) continue;
     const key = k === 'dirty' ? (e.seen ? 'dirtySeen' : 'dirtyUnseen') : k;
     ((said[key] ??= {})[e.by] ??= []).push(e.on || e.to);
   }
   return Object.entries(said).flatMap(([key, people]) => {
-    let others = 0;
+    const already = stage === 'kick' ? r.events.filter(e => e.k === key && stageOf(e, r.events) === 'answer').map(e => e.by) : [];
+    let others = already.some(id => id !== v.seat) ? 1 : 0;
     return Object.entries(people).sort(([a], [b]) => (b === v.seat) - (a === v.seat)).flatMap(([by, on]) => {
+      if (already.includes(by)) {
+        const [verb, how] = key === 'hitBack' ? ['hit', 'back'] : ['leave', 'alone'];
+        return [`${who(v, by, true)} ${vb(who(v, by), `${verb}s`, verb)} ${together(v, on)} ${how} as well.`];
+      }
       if (by !== v.seat && others++) return [`${who(v, by)} does the same.`];
       const line = NEWS[key][by === v.seat ? 'you' : 'them'][shelf][slot];
       const caught = key === 'lied' && r.events.some(e => e.k === 'lied' && e.spotted);

@@ -51,7 +51,8 @@ test('each set of three-way finishes pays one night and exposes the same pages b
           assert.equal(S.people.p2.burn, 39);
           assert.equal(S.people.p3.burn, 39);
           if (finish === 'booked' && b === 'booked' && c === 'booked') assert.equal(result.winner, win);
-          assert.deepEqual(ownPages(result).map(page => page.kind), ['opening', 'middle', 'turn', 'cover', 'cover-final', 'result']);
+          assert.deepEqual(ownPages(result).map(page => page.kind), ['opening', 'middle', 'turn', 'cover', 'cover-final', 'result'],
+            'nobody finds out about a kick-out, or a dive, before the count');
           assert.deepEqual(coverBeats('cover-final', result), { stopsAtTwo: false, beats: 3 });
         }
       }

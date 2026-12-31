@@ -35,7 +35,7 @@ try {
       return { context, page };
     }));
     for (const [key, save] of [...states].slice(0, 30)) {
-      let shots = await Promise.all(contexts.map(async ({ page }) => {
+      const take = () => Promise.all(contexts.map(async ({ page }) => {
         await page.evaluate(async saved => {
           const { G } = await import('/solo/game.js');
           const { go, home, view } = await import('/screens/play.js');
@@ -48,11 +48,10 @@ try {
         await page.waitForLoadState('networkidle');
         return page.screenshot({ animations: 'disabled' });
       }));
-      // A busy machine can catch one page before its picture is painted. They still have to end up the same.
-      for (let again = 0; again < 4 && !shots[0].equals(shots[1]); again++) {
-        await new Promise(resolve => setTimeout(resolve, 400));
-        shots = await Promise.all(contexts.map(({ page }) => page.screenshot({ animations: 'disabled' })));
-      }
+      // Chromium can smooth the edge of a tilted portrait two ways, even for one version drawn twice.
+      // So a page that differs is drawn again. It still has to match exactly, down to the last pixel.
+      let shots = await take();
+      for (let again = 0; again < 6 && !shots[0].equals(shots[1]); again++) shots = await take();
       if (!shots[0].equals(shots[1]) && process.env.MATES_REVIEW_DIR) {
         const folder = process.env.MATES_REVIEW_DIR;
         mkdirSync(folder, { recursive: true });

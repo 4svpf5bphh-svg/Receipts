@@ -2,7 +2,7 @@
 // Nothing here depends on the DOM so tests can verify spoiler-free pacing and uniform counts.
 
 import { boutSeats } from '../../mates/table.js';
-import { STAGE } from './ring-news.js';
+import { hasNews } from './ring-news.js';
 
 const MID_EVENT = new Set(['workBreak', 'stiff', 'stiffSettle', 'dirty']);
 
@@ -25,8 +25,7 @@ export function kickCrossings(r) {
 export function ownTrack(r) {
   if (!r) return [];
   if (r.kind === 'rope' || r.c) {
-    const had = stage => (r.events || []).some(e => STAGE[stage].includes(e.k === 'stiffSettle' ? 'stiff' : e.k));
-    return ['opening', 'middle', ...['news', 'answer'].filter(had), 'turn', ...(r.c ? ['cover'] : []), 'cover-final', 'result'];
+    return ['opening', 'middle', ...['news', 'answer'].filter(stage => hasNews(r, stage)), 'turn', ...(r.c ? ['cover'] : []), 'cover-final', 'result'];
   }
   const track = ['opening', 'middle'];
   if (r.agreedWork && r.bothKeptWork) track.push('agreement');

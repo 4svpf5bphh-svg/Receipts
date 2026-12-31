@@ -30,7 +30,7 @@ export function checkCloserWords(count = 300) {
           for (const id of Object.keys(v.roster)) normal = normal.replaceAll(name(v, id).toLowerCase(), '');
           for (const town of Object.values(TOWNS)) normal = normal.replaceAll(town.n.toLowerCase(), '');
           normal = normal.replace(/\$[\d,.]+|\p{P}/gu, '').replace(/\s+/g, ' ').trim();
-          if (normal.split(' ').length < 3 || normal === 'does the same') continue;
+          if (normal.split(' ').length < 3 || /^does the same$|^(?:you )?(?:hits?|leaves?) .*(?:back|alone) as well$|^(?:hits|leaves) (?:back|alone) as well$/.test(normal)) continue;
           if (/\bstars$|looked after$/.test(normal)) continue;
           if (seen[v.seat].has(normal)) repeats.set(normal, `pair ${i}, shelf ${shelf}, show ${show}, ${v.seat}, ${kind}: ${raw}`);
           seen[v.seat].add(normal);
