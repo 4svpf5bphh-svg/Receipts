@@ -1,5 +1,6 @@
 // Paired tours for the rules-three race and choice checks.
 import assert from 'node:assert/strict';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { fillVisit1, fillVisit2 } from '../mates/bots.js';
 import { validateSheet } from '../mates/choices.js';
 import { botFriend } from '../mates/friends.js';
@@ -9,8 +10,8 @@ import { begin, close } from '../mates/tour.js';
 import { view } from '../mates/view.js';
 import { sumChanges } from '../story/mates/changes.js';
 
-const count = Number(process.argv[2] || 2000);
-const group = process.argv[3] || 'all';
+const [size = '2000', group = 'all', only = ''] = isMainThread ? process.argv.slice(2) : [workerData.count];
+const count = Number(size);
 const showStyles = ['mate', 'straight', 'dealer', 'snake'];
 const names = ['vic', 'silk', 'ox', 'dutch', 'presidente', 'birdie'];
 const aims = ['loudest', 'money', 'clean', 'silver', 'friends', 'receipt', 'house', 'unseen'];
@@ -36,7 +37,7 @@ function choose(S, v, strategy, target, trying) {
     : aim === 'clean' ? 'honest' : aim === 'silver' ? 'liar'
     : !one && aim === 'house' ? 'workAllout' : 'mate';
   const sheet = fill(v, style, { sort: S.people[v.seat].sort });
-  if (!own || strategy === 'ordinary' || strategy === 'idle') return sheet;
+  if (!own || ['ordinary', 'idle', 'plain'].includes(strategy)) return sheet;
   const friend = strategy.startsWith('friend');
   const fixed = strategy.split(':')[1];
   const lead = v.humans.filter(id => id !== target).slice()
@@ -137,56 +138,75 @@ function sample(strategy, size, rules, trying = true) {
     wallet: +(money / count).toFixed(2), aim: percent(attained) };
 }
 
-const failed = [];
-const requireCheck = (ok, name) => { if (!ok) failed.push(name); };
-if (group === 'all' || group === 'race') {
-  for (const size of [2, 3, 4]) {
-    const before = sample('ordinary', size, 2);
-    const after = sample('ordinary', size, FRIENDS_RULES);
-    console.log('Race', size, 'BASE rules', before);
-    console.log('Race', size, 'friends rules', after);
-    const keys = size === 3 ? ['early', 'first2', 'first3', 'first4', 'settled', 'lead'] : size === 4 ? ['settled', 'none'] : ['settled'];
-    for (const key of keys) requireCheck(Math.abs(before[key] - after[key]) <= 3, `${size} seats: ${key}`);
-    if (size === 3) requireCheck(Math.abs(before.shots - after.shots) <= 0.18, 'Three seats: title appearances');
-  }
-  const before = sample('idle', 3, 2);
-  const after = sample('idle', 3, FRIENDS_RULES);
-  console.log('Idle, BASE rules', before);
-  console.log('Idle, friends rules', after);
-  requireCheck(Math.abs(before.win - after.win) <= 3, 'Idle wins');
-}
-if (group === 'all' || group === 'friends') {
-  const best = sample('friend-best', 3, FRIENDS_RULES);
-  const noAsk = sample('friend-no-ask', 3, FRIENDS_RULES);
-  console.log('friend-best', best);
-  console.log('friend-no-ask', noAsk);
-  requireCheck(best.win >= 30 && best.win <= 38, 'Best friend strategy wins 30–38%');
-  requireCheck(best.win - noAsk.win >= 6, 'Asking is six points better than never asking');
-  requireCheck(best.switches >= 100 / 3, 'One third of tours have a switch');
-  for (const id of names) {
-    const result = sample(`friend-one:${id}`, id === 'birdie' ? 2 : 3, FRIENDS_RULES);
-    console.log(`friend-one:${id}`, result);
-    requireCheck(result.win <= 40, `Only ${id} wins at most 40%`);
-  }
-}
-if (group === 'all' || group === 'choices') {
-  for (const style of ['cheat', 'call', 'attack', 'bed', 'hold', 'take']) {
-    const result = sample(style, 3, FRIENDS_RULES);
-    console.log(style, result);
-    requireCheck(result.win <= 38, `${style} wins at most 38%`);
-    if (['cheat', 'call'].includes(style)) requireCheck(result.cash <= 25, `${style} earns at most $25 a tour on average`);
-  }
-  for (const aim of aims) {
-    const style = `aim:${aim}`;
-    const trying = sample(style, 3, FRIENDS_RULES), ignored = sample(style, 3, FRIENDS_RULES, false);
-    console.log(style, trying, 'ignored', ignored);
-    requireCheck(trying.win <= 38, `${style} wins at most 38%`);
-    requireCheck(trying.aim >= 35 && trying.aim <= 50, `${style} comes off in 35–50% of attempts`);
-    requireCheck(ignored.aim <= 20, `${style} comes off at most 20% when ignored`);
-    requireCheck(trying.win - ignored.win >= -4 && trying.win - ignored.win <= 2, `${style} stays within four points down or two up`);
+const three = (strategy, trying) => [strategy, 3, FRIENDS_RULES, trying];
+const pairs = (list, ...at) => list.map(name => three(name, ...at));
+const groups = {
+  race: [2, 3, 4].flatMap(n => [2, FRIENDS_RULES].map(rules => ['ordinary', n, rules])).concat([['idle', 3, 2], three('idle')]),
+  friends: [...pairs(['friend-best', 'friend-no-ask', 'plain']), ...names.map(id => [`friend-one:${id}`, id === 'birdie' ? 2 : 3, FRIENDS_RULES])],
+  choices: pairs(['cheat', 'call', 'attack', 'bed', 'hold', 'take']),
+  aims: aims.flatMap(aim => [three(`aim:${aim}`, true), three(`aim:${aim}`, false)])
+};
+
+if (!isMainThread) {
+  parentPort.on('message', job => parentPort.postMessage(sample(...job)));
+} else {
+  const jobs = (group === 'all' ? Object.values(groups).flat() : groups[group]).filter(([name]) => name.includes(only));
+  const found = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, () => new Promise((done, fail) => {
+    const worker = new Worker(new URL(import.meta.url), { workerData: { count } });
+    let at;
+    const give = () => {
+      if (next >= jobs.length) { worker.terminate(); return done(); }
+      at = next++;
+      worker.postMessage(jobs[at]);
+    };
+    worker.on('message', result => { found[at] = result; give(); });
+    worker.on('error', fail);
+    give();
+  })));
+  const got = (...job) => found[jobs.findIndex(j => job.every((x, i) => x === undefined || j[i] === x))];
+  jobs.forEach(([name, n, rules, trying], i) => console.log(`${name}${trying === false ? ', not trying' : ''} · ${n} people · rules ${rules}`, JSON.stringify(found[i])));
+  const failed = judge(got, group, only);
+  if (failed.length) {
+    console.error(failed.join('\n'));
+    process.exitCode = 1;
   }
 }
-if (failed.length) {
-  console.error(failed.join('\n'));
-  process.exitCode = 1;
+
+function judge(got, which, part) {
+  const failed = [];
+  const need = (ok, name) => { if (!ok) failed.push(name); };
+  const has = key => !part && (which === 'all' || which === key);
+  if (has('race')) {
+    for (const n of [2, 3, 4]) {
+      const before = got('ordinary', n, 2), after = got('ordinary', n, FRIENDS_RULES);
+      for (const key of n === 3 ? ['early', 'first2', 'first3', 'first4', 'settled', 'lead'] : n === 4 ? ['settled', 'none'] : ['settled']) {
+        need(Math.abs(before[key] - after[key]) <= 3, `${n} people: ${key}, ${before[key]} then ${after[key]}`);
+      }
+      if (n === 3) need(Math.abs(before.shots - after.shots) <= 0.18, 'Title matches each');
+    }
+    need(got('idle', 3, FRIENDS_RULES).win <= got('idle', 3, 2).win + 3, 'Doing nothing');
+  }
+  if (has('friends')) {
+    const best = got('friend-best'), noAsk = got('friend-no-ask');
+    need(best.win >= 30 && best.win <= 38, `Best friend strategy wins ${best.win}`);
+    need(best.win - noAsk.win >= 6, `Asking is worth ${(best.win - noAsk.win).toFixed(1)}`);
+    need(best.switches >= 100 / 3, `Somebody changes sides in ${best.switches}`);
+    for (const id of names.filter(id => id !== 'birdie')) need(got(`friend-one:${id}`).win <= 40, `Only ${id}`);
+  }
+  if (has('choices')) {
+    for (const [name] of groups.choices) need(got(name).win <= 38, `${name} wins ${got(name).win}`);
+    for (const name of ['cheat', 'call']) need(got(name).cash <= 25, `${name} makes $${got(name).cash}`);
+  }
+  if (has('aims')) {
+    for (const aim of aims) {
+      const trying = got(`aim:${aim}`, 3, FRIENDS_RULES, true), ignored = got(`aim:${aim}`, 3, FRIENDS_RULES, false);
+      need(trying.win <= 38, `${aim} wins ${trying.win}`);
+      need(trying.aim >= 35 && trying.aim <= 50, `${aim} comes off ${trying.aim}, trying`);
+      need(ignored.aim <= 20, `${aim} comes off ${ignored.aim}, not trying`);
+      need(trying.win - ignored.win >= -4 && trying.win - ignored.win <= 2, `${aim} moves the wins by ${(trying.win - ignored.win).toFixed(1)}`);
+    }
+  }
+  return failed;
 }

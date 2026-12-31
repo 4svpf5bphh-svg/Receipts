@@ -91,8 +91,10 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     used.add(m);
   }
 
-  const friend = style === 'mate' && things.length < T.things ? botFriend(v, sort, true) : null;
-  if (friend) things.push({ do: 'npc', who: friend, k: 'hang' });
+  // A friend is worth more than a chat about work, a vote or a lift, and less than a word with the booker.
+  const friend = style === 'mate' ? botFriend(v, sort, true) : null;
+  const spare = things.findIndex(t => ['work', 'vote', 'ride'].includes(t.ask));
+  if (friend && spare >= 0) things.splice(spare, 1, { do: 'npc', who: friend, k: 'hang' });
 
   // Remaining things: booker finish/belt, mic callout, ref, or NPC hang/shot.
   if (things.length < T.things && bookedLoss(b, v.seat) && (b.title || style !== 'casual') && (style !== 'kingmaker' || opp !== opts.target)) {
@@ -108,6 +110,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     things.push({ do: 'ref' });
     cash -= MT.refCost;
   }
+  if (friend && things.length < T.things && !things.some(t => t.k === 'hang')) things.push({ do: 'npc', who: friend, k: 'hang' });
   const usedNpc = new Set(friend ? [`${friend}:hang`] : []);
   if (v.rules >= CLOSER_RULES && v.card.ref !== MT.bribeRef && things.length < T.things &&
       !kingmaker && style !== 'casual' && (v.card.ref === 'norris' || me.body < 75 || me.burn >= 45)) {
@@ -152,8 +155,12 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   if (style === 'mate' && v.cards && !v.cards.opponent && cash >= v.cards.stake &&
       (v.aim?.key === 'unseen' || chance(rng, sort === 'snake' ? 0.55 : 0.25))) {
     const k = sort === 'snake' || v.aim?.key === 'unseen' ? 'cheat' : v.cards.hand === 'poor' ? 'fold' : 'straight';
-    things.splice(T.things - 1, 1, { do: 'cards', k });
-    cash -= v.cards.stake;
+    const swap = things.length < T.things ? things.length
+      : things.findIndex(t => ['work', 'vote', 'ride'].includes(t.ask) || t.k === 'errand' || t.do === 'mic');
+    if (swap >= 0) {
+      things.splice(swap, 1, { do: 'cards', k });
+      cash -= v.cards.stake;
+    }
   }
 
   // Mrs Lamb's tin bid (from show 2)
