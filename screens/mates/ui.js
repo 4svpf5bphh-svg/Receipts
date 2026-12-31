@@ -56,6 +56,6 @@ export const faces = (v, ids, action, details = () => ({})) => ids.map(id => {
 export const spots = entries => `<div class="spots" style="--spots:${entries.length}">${entries.map(([key, label, off, state = '']) =>
   `<button data-a="${key}" class="${state}"${off ? ' disabled' : ''}>${text(label)}</button>`).join('')}</div>`;
 export const pickBar = (action, title, entries, chosen, hint) =>
-  `<div class="pick">${p(title)}<div>${entries.map(([key, label, off]) => `<button data-a="${action}" data-v="${text(key)}" aria-pressed="${String(chosen) === String(key)}"${off ? ' disabled' : ''}>${text(label)}</button>`).join('')}</div>${p(hint, 'hint')}</div>`;
+  `<div class="pick">${p(title)}<div>${entries.map(([key, label, off, pic]) => `<button data-a="${action}" data-v="${text(key)}" aria-pressed="${String(chosen) === String(key)}"${off ? ' disabled' : ''}>${pic || ''}${text(label)}</button>`).join('')}</div>${p(hint, 'hint')}</div>`;
 // The same sheet of paper for the ones that you write and the ones that you're sent.
 export const letter = (v, e) => `<div class="note">${e.from === v.seat ? p(`${name(v, e.to)},`) : ''}${letterLines(v, e).map(line => p(line)).join('')}${p(e.from === v.seat ? 'You' : name(v, e.from), 'by')}</div>`;

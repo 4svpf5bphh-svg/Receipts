@@ -5,6 +5,7 @@ import { begin } from '../mates/tour.js';
 import { hexRoll } from '../mates/table.js';
 import { view } from '../mates/view.js';
 import { canAsk, letterLines } from '../story/mates/look.js';
+import { reckoning } from '../story/mates/words.js';
 import { screenFor } from '../screens/mates/screen-save.js';
 import { projectedPlan, reviseReply } from '../screens/mates/second-draft.js';
 
@@ -45,7 +46,31 @@ test('a letter names the right opponent, the right accused and what is in the en
 test('a talking button says everything that is behind it', () => {
   assert.equal(canAsk(['kick']), 'Ask them to kick out tonight.');
   assert.equal(canAsk(['lend', 'vote', 'repay']), 'Ask for a loan, ask for a vote in court or pay back what you owe.');
+  assert.equal(canAsk(['ringside']), 'Ask them to look after you at ringside.');
   assert.doesNotMatch(canAsk(['stay', 'lie', 'kick', 'shot', 'lend', 'vote', 'repay', 'ride', 'work', 'favour', 'learn', 'borrow', 'hang']), /undefined/);
+});
+
+test('ringside letters have a request and three-way letters address the right wrestler', () => {
+  const v = view(tour(), 'p1');
+  v.card.bouts = [{ a: 'p1', b: 'p2', win: 'p1', lose: 'p2', title: true }];
+  const letter = (from, to, ask) => letterLines(v, { from, to, ask, give: none }).join(' ');
+  assert.ok(letter('p1', 'p3', 'ringside'));
+  assert.notEqual(letter('p1', 'p3', 'ringside'), letter('p2', 'p3', 'ringside'));
+  v.card.bouts[0].c = 'p3';
+  assert.equal(letter('p3', 'p1', 'lie'), 'Lie down for me tonight.');
+  assert.equal(letter('p2', 'p3', 'kick'), `Kick out on ${v.roster.p1.name} tonight.`);
+  v.card.bouts = [{ a: 'p1', b: 'p2', win: 'p1', lose: 'p2', kind: 'rope' }];
+  assert.equal(letter('p1', 'p2', 'kick'), 'Race me for the last corner.');
+});
+
+test('the new tour report groups repeated promises and keeps every show number', () => {
+  const v = view(tour(), 'p1');
+  const lie = { by: 'p2', to: 'p1', ask: 'work', val: 'crowd' };
+  v.end = { lies: [2, 3, 5].map(show => ({ ...lie, show })), votes: [], bids: [], changes: [], stats: {} };
+  const before = reckoning(v).lies;
+  assert.equal(before.length, 3);
+  v.rules = 2;
+  assert.deepEqual(reckoning(v).lies, [`Shows 2, 3 and 5. ${before[0].slice('Show 2. '.length)}`]);
 });
 
 test('a page saved before the new look opens on the nearest one', () => {

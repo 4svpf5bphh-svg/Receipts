@@ -12,22 +12,22 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 - **Finished** — Pick an opening, a big spot and a finish before the bell. All 405 tests and the phone run passed.
 - **Finished** — Backstage reactions, reminders and private offers. All 405 tests and the phone run passed.
 - **Finished** — Five road scenes per tour across two shelves, including sealed shared-car choices. All 407 tests and the 390×844 phone run passed. The word audit covered 290,015 new normalized lines and all 46 scenes over 300 pairs of tours.
-- **Half done** — The full BASE check passed everything except solo screenshots (output folder creation), the tournament balance target, and a missing face on a named plan button at 375×667. Two manual tours and final visual review are still due.
-- **Not started** — Final verification after the fixes.
-- **Next** — Fix the layout and screenshot runner, investigate why players miss a title match, and rerun the outstanding checks.
+- **Half done** — The first full BASE check passed apart from the solo screenshot runner, the race, and a missing face on a plan button. The solo screenshot rerun matched all 30 pages at both sizes. Fixed the missing face, duplicate poster faces, ringside letters, bull-rope wording, and repeated match and referee prose. Three- and four-player samples hit both title access targets after bots began weighing the cost of fighting over a finish before their first shot.
+- **Not started** — Final signoff. The babyface tour reached the last page by hand. That run exposed repeated summaries and a wrestler asking you to vote against himself. Both are fixed. The heel tour is underway. The exact-pixel solo check now waits for images to decode and paint because the concurrent run caught a partial portrait.
+- **Next** — Collect the full BASE results, finish the heel tour, inspect the final small-phone and long-name fixtures, and record the closing tap counts.
 
-| Measure, 2,000 tours per line | Asked for | Road build |
-|---|---:|---:|
-| Three players, title match by show four | ≥99% | 94.60% raw, 98.75% after availability adjustment |
-| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 34.90%, 34.85%, 28.30% |
-| Three players, title matches each | 3.6 | 3.282 |
-| Three players, settled before the last match | ~25%, ≤30% | 22.70% |
-| Three players, outright show-three leader wins | 45–55% | 48.65% |
-| Four players, settled before the last match | ~16% | 12.85% |
-| Four players, went without a title match | 0% | 3.42% |
-| Two players, settled before the last match | ~53% | 45.05% |
+| Measure, 2,000 tours per line | Asked for | Road checkpoint | With the bot change |
+|---|---:|---:|---:|
+| Three players, title match by show four | ≥99% | 94.60% | 100% |
+| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 34.90%, 34.85%, 28.30% | 34.55%, 33.60%, 31.85% |
+| Three players, title matches each | 3.6 | 3.282 | 3.372 |
+| Three players, settled before the last match | ~25%, ≤30% | 22.70% | 19.55% |
+| Three players, outright show-three leader wins | 45–55% | 48.65% | 48.74% |
+| Four players, settled before the last match | ~16% | 12.85% | 6.45% |
+| Four players, went without a title match | 0% | 3.42% | 0% |
+| Two players, settled before the last match | ~53% | 45.05% | Sample pending |
 
-The current run came in at 7–16 taps per visit across three complete 390×844 tours. The highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. No missing art identified. See the branch diff for the page files.
+The latest samples above preceded the fix to which way a wrestler asks you to vote in their own case. At the road checkpoint, three complete 390×844 phone tours took 7–16 taps per visit. The highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. No missing art identified. The branch diff lists the page files.
 
 ## Six shows look, `codex/look`
 

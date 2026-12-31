@@ -22,9 +22,29 @@ const motion = {
   splash: ['jumps from both feet and comes down across the middle', 'throws the weight forward from the corner', 'leaves the mat with both arms out and comes down flat', 'takes one bounce and drops across the ribs']
 };
 
-const time = [
-  'before either can settle', 'as the boards flex', 'with the near rope shaking',
-  'under the light by the corner', 'while the front row leans over the rail', 'a step short of the far post'
+const timing = [
+  ['with somebody still unfolding a chair', 'as somebody claps from the back', 'with the curtain still moving'],
+  ['as the boards flex', 'over a shout from the aisle', 'in front of the empty stool'],
+  ['with the near rope shaking', 'within reach of the men outside', 'before a boot clears the apron'],
+  ['under the light by the corner', 'across the middle of the boards', 'with a third pair of boots closing in'],
+  ['while the front row leans over the rail', 'with the bell at knee height', 'as the rope drags across the boards'],
+  ['a step short of the far post', 'in the shadow of the mesh', 'with a shoulder grazing the cage']
+];
+const middle = [
+  ['as the chairs scrape', 'to a shout from the back', 'in the light from the high windows'],
+  ['with dust rising out of the mat', 'near the ring steps', 'as somebody slaps the apron'],
+  ['with the men outside tight to the ring', 'in front of the far pair of lumberjacks', 'within a stride of the men on the floor'],
+  ['by the middle rope', 'as the boards groan', 'with two shadows cutting across the canvas'],
+  ['with loose rope round the boots', 'as the bell runs over the mat', 'with the far corner still open'],
+  ['as the mesh rattles', 'across from the cage door', 'under the lamp over the far turnbuckle']
+];
+const late = [
+  ['with the seats on their feet', 'to a whistle from the back', 'across the scuffed boards'],
+  ['with the front row standing', 'by the corner with the loose pad', 'as a hand comes down on the apron'],
+  ['with the men on the floor watching the referee', 'as the line of lumberjacks closes up', 'with a hand out to each side of the ropes'],
+  ['in the gap by the ropes', 'past the middle of the ring', 'with somebody getting to their feet behind'],
+  ['with the rope pulled to its length', 'past the bell lying on its side', 'between two of the corners'],
+  ['with the cage door still shut', 'with the wire moving behind', 'under the corner where the mesh bows']
 ];
 const lessons = {
   grind: 'Vic leaves his coat on and shows you where to put the weight.',
@@ -54,17 +74,18 @@ export function matchMoveLines(v, bout, kind) {
     const other = opponents(bout, id)[{ work: 0, spot: 1, fin: 2 }[slot] % (ids.length - 1)];
     const key = bout.movePicks[id][slot];
     const action = motion[key][2 * (v.shelf || 0) + ((v.last.show + i) % 2)];
-    const at = time[v.last.show - 1];
+    const at = (kind === 'opening' ? timing : kind === 'middle' ? middle : late)[v.last.show - 1][i];
     const move = moveTitle(key).replace(/^The /, '');
     if (id === v.seat) {
-      const phrase = ['You get the', 'You go to the', 'You find room for the', 'You bring out the'][2 * (v.shelf || 0) + v.last.show % 2];
-      return `${phrase} ${move} with ${name(v, other)} ${at}.`;
+      const phrases = { work: ['You open with the', 'You start with the'], spot: ['You go to the', 'You bring out the'], fin: ['You find room for the', 'You reach for the'] };
+      const phrase = phrases[slot][v.shelf || 0];
+      return `${phrase} ${move} on ${name(v, other)} ${at}.`;
     }
     if (kind === 'title') {
       const set = ['work', 'spot', 'fin'].map(slot => moveTitle(bout.movePicks[id][slot]));
-      return `${name(v, id)} used ${set[0]}, then ${set[1]}, and went to ${set[2]} ${at}${[' by the pad', ' beside the post', ' against the ropes'][i]}.`;
+      return `${name(v, id)} used ${set[0]}, then ${set[1]}, and went to ${set[2]} ${at}.`;
     }
-    if (other === v.seat) return `In the ${move}, ${name(v, id)} ${action} ${at}${ids.length === 3 ? [' by the pad', ' beside the post', ' against the ropes'][i] : ''}.`;
+    if (other === v.seat) return `In the ${move}, ${name(v, id)} ${action} ${at}.`;
     return `${who(v, id, true)} ${action} on ${name(v, other)} ${at}.`;
   });
 }

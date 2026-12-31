@@ -48,6 +48,11 @@ function promiseText(v, e) {
   const { k, val } = envKey(e);
   const words = { stay: 'stay down', kick: 'kick out', lie: 'lie down', work: WORK[val]?.toLowerCase(),
     vote: `vote ${VOTE[val]?.toLowerCase()}`, ringside: 'look after them at ringside', ride: 'share a car' };
+  if (v.myBout?.kind === 'rope') {
+    words.stay = 'leave the last corner';
+    words.kick = 'go for the last corner';
+    words.lie = 'let them have the last corner';
+  }
   return words[k] ? `You told ${name(v, e.from)} you’d ${words[k]}.` : '';
 }
 
@@ -162,9 +167,14 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     const notes = { work: k => WORK_NOTE[k], rough: k => rope ? PULL_NOTE[k] : roughNote(v, k), finish: k => finishNote(v, k, plan.rough), cross: k => CROSS_NOTE[k] };
     const bars = STEPS.map(k => {
       const choices = k === 'finish' ? finishChoices : Object.keys(GROUPS[k]);
-      return pickBar('pick', rope && k === 'rough' ? 'How do you pull?' : TITLE[k], choices.map(value => [`${k}:${value}`, rope && k === 'rough' ? PULL[value] : rope && value === 'kick' ? 'Go for the corner' : lieRecipient(value) ? `For ${name(v, lieRecipient(value))}` : SHORT[value] || GROUPS[k][value],
-        (k === 'finish' && !finish.includes(value)) || (k === 'work' && lock.work && value !== plan.work)]),
-      `${k}:${plan[k]}`, notes[k](plan[k]));
+      const entries = choices.map(value => {
+        const recipient = lieRecipient(value);
+        const label = rope && k === 'rough' ? PULL[value] : rope && value === 'kick' ? 'Go for the corner' : rope && value === 'lie' ? 'Give them the corner'
+          : recipient ? `For ${name(v, recipient)}` : SHORT[value] || GROUPS[k][value];
+        const off = k === 'finish' && !finish.includes(value) || k === 'work' && lock.work && value !== plan.work;
+        return [`${k}:${value}`, label, off, recipient && mug(v, recipient, 'tiny')];
+      });
+      return pickBar('pick', rope && k === 'rough' ? 'How do you pull?' : TITLE[k], entries, `${k}:${plan[k]}`, notes[k](plan[k]));
     }).join('');
     const booking = v.myBout.win === v.seat ? 'You’re booked to win.' : 'You’re booked to lose.';
     const portraits = v.myBout.c ? `<div class="three-plan">${opponents(v.myBout, v.seat).map(id => mug(v, id)).join('')}</div>${p(booking)}` : portrait(v, opponent, booking);

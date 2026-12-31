@@ -22,16 +22,18 @@ export function roughNote(v, k) {
 }
 
 export function finishNote(v, k, rough) {
+  const barred = v.rules >= CLOSER_RULES && v.show < tourLength(v) ? ' Out of the title picture next show.' : '';
   if (lieRecipient(k)) return `Give the fall to ${name(v, lieRecipient(k))}.`;
   if (v.myBout?.kind === 'rope' && k === 'booked') return 'Follow the booking at the last corner.';
-  if (v.myBout?.kind === 'rope' && k === 'kick') return `About ${Math.round((rough === 'stiff' ? v.ropeKickOdds : v.kickOdds) * 100)}% if they fight fair. Going for the corner costs Office and Word.`;
-  if (v.myBout?.c && k === 'kick') return `${Math.round(v.kickOdds * 100)}% if the other one stays down. Out of the title picture next show.`;
+  if (v.myBout?.kind === 'rope' && k === 'kick') return `About ${Math.round((rough === 'stiff' ? v.ropeKickOdds : v.kickOdds) * 100)}% if they fight fair. Going for the corner costs Office and Word.${barred}`;
+  if (v.myBout?.kind === 'rope' && k === 'lie') return 'Let them get to the last corner. The booker might spot it.';
+  if (v.myBout?.c && k === 'kick') return `${Math.round(v.kickOdds * 100)}% if the other one stays down.${barred}`;
   const b = v.myBout;
   if (k === 'booked') return b?.win === v.seat ? 'Take the win as booked.' : 'Stay down as booked.';
   if (k === 'kick') {
     const off = Math.abs(b?.title ? MT.kickOfficeTitle : MT.kickOfficeOther);
-    if (v.myBout?.kind === 'jacks') return `${Math.round(v.kickOdds * 100)}% if everybody’s fair. Costs ${off} Office, ${Math.abs(MT.kickWord)} Word and a case in court.`;
-    return `About ${Math.round(v.kickOdds * 100)}%, if they fight fair. Costs ${off} Office, ${Math.abs(MT.kickWord)} Word, a receipt and court.`;
+    if (v.myBout?.kind === 'jacks') return `${Math.round(v.kickOdds * 100)}% if everybody’s fair. Costs ${off} Office, ${Math.abs(MT.kickWord)} Word and a case in court.${barred}`;
+    return `About ${Math.round(v.kickOdds * 100)}%, if they fight fair. Costs ${off} Office, ${Math.abs(MT.kickWord)} Word, a receipt and court.${barred}`;
   }
   if (k === 'chair') {
     const over = v.me.side === 'face' ? `, ${Math.abs(MT.chairFaceOver)} Over` : '';
@@ -162,6 +164,7 @@ export function envelopeSub(v, e) {
   else if (e.give.k === 'favour') notes.push('A favour lets you ask them later for a finish, a shot, a vote or a ride. They won’t be able to say no.');
   else if (e.give.k === 'cash') notes.push(`You keep the $${e.give.n} if you say yes, whatever you do afterwards.`);
   if (k === 'kick') notes.push(`Starts a real fight. Costs ${Math.abs(my?.bout.title ? MT.kickOfficeTitle : MT.kickOfficeOther)} Office, ${Math.abs(MT.kickWord)} Word, a receipt and court.`);
+  if (k === 'kick' && v.rules >= CLOSER_RULES && v.show < tourLength(v)) notes.push('Fight over this finish and you’re out of the title picture next show.');
   if (k === 'lie') notes.push(`${Math.round(MT.lieCaught * 100)}% chance the booker spots it (Office −${Math.abs(MT.lieOffice)}, Over −4).`);
   if (k === 'ride') notes.push(`Motel $${MT.mateMotel}, petrol $${MT.matePetrol}, Burnout −4, and you each learn one true thing.`);
   if (k === 'work') notes.push('Keep it together for half a star more and 10% less wear.');

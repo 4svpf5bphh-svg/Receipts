@@ -34,7 +34,7 @@ export function view(S, seat) {
     if (!base.human) base.likeMe = S.like[id]?.[seat] || 0;
     if (id === seat) {
       Object.assign(base, {
-        ...(S.rules >= CLOSER_RULES ? { kit: [...knownMoves(p)], setMoves: setMoves(p), movesAt: p.movesAt || 0, doctorAt: doctorThreshold(S, seat) } : {}),
+        ...(S.rules >= CLOSER_RULES ? { kit: [...knownMoves(p)], setMoves: setMoves(p), movesAt: p.movesAt || 0, doctorAt: doctorThreshold(S, seat), shots: p.shots } : {}),
         office: p.office,
         word: p.word,
         body: p.body,

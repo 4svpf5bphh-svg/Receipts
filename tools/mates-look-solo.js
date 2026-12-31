@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, offline, ORIGIN } from './offline-browser.js';
@@ -43,12 +43,15 @@ try {
           view.seen = 0;
           await go();
           await document.fonts.ready;
+          await Promise.all(Array.from(document.querySelectorAll('#pane img'), img => img.decode()));
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         }, save);
         await page.waitForLoadState('networkidle');
         return page.screenshot({ animations: 'disabled' });
       }));
       if (!shots[0].equals(shots[1]) && process.env.MATES_REVIEW_DIR) {
         const folder = process.env.MATES_REVIEW_DIR;
+        mkdirSync(folder, { recursive: true });
         writeFileSync(join(folder, `solo-${width}-${key}-base.png`), shots[0]);
         writeFileSync(join(folder, `solo-${width}-${key}-now.png`), shots[1]);
       }

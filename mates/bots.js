@@ -178,7 +178,12 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
     const paid = e.give.k === 'cash' ? e.give.n : 0;
     const isImportant = b?.title || v.show >= 5 || e.ask === 'lie' || e.ask === 'stay';
     let pickR = 'no';
-    if (style === 'kingmaker' && e.from === opts.target) {
+    if (v.rules >= CLOSER_RULES && e.ask === 'kick' && !b?.title && !me.shots &&
+        (v.humans.length === 4 && v.show < tourLength(v) || v.humans.length === 3 && v.show >= 2 && v.show < MT.three.show) &&
+        !['kicker', 'kingmaker'].includes(style) && optsList.includes('no')) {
+      // A first shot is worth keeping the next card open, even for a paid request.
+      pickR = 'no';
+    } else if (style === 'kingmaker' && e.from === opts.target) {
       pickR = optsList.includes('yes') ? 'yes' : optsList[0];
     } else if (style === 'kingmaker') {
       pickR = optsList.includes('no') ? 'no' : optsList[0];

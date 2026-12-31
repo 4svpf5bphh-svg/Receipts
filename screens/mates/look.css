@@ -28,6 +28,7 @@
 .six .pick>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);background:#0d0a08b3}
 .six .pick button{font:19px/1 var(--g);text-align:center;padding:4px 3px;color:var(--dim)}
 .six .pick button+button{border-left:1px solid var(--line)}
+.six .pick button:has(.mug){display:grid;justify-items:center;align-content:center;gap:4px;overflow-wrap:anywhere}
 .six .pick [aria-pressed=true]{background:var(--bone);color:var(--ink)}
 .six .spots{grid-template-columns:repeat(var(--spots),minmax(0,1fr))}
 .six .spots .done{color:var(--dim)}.six .spots .done::after{content:" ✓"}

@@ -28,7 +28,10 @@ export function offerFor(S, seat) {
     if (owes && owes <= p.cash) add('money', { amount: owes });
     if (reserve && n.cash < 22 && like >= 0 && p.cash >= 30) add('borrow', { amount: 20 });
     if (rivals.includes(who) && n.body < 45) add('easy');
-    if (reserve && canVote && n.cash >= 10) add('vote', { amount: 10, vote: like > 0 ? 'not' : 'guilty' });
+    if (reserve && canVote && n.cash >= 10) {
+      const vote = S.court.who === who || S.court.by !== who && like > 0 ? 'not' : 'guilty';
+      add('vote', { amount: 10, vote });
+    }
     if (like >= 1 && move && !knownMoves(p).includes(move)) add('move', { move });
     if (like >= 1) {
       const targets = shuffle(rng, allSeats(S).filter(id => id !== seat && id !== who)).slice(0, 2);

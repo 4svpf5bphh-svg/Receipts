@@ -1,4 +1,4 @@
-import { SHOW_COUNT, boutSeats, tourLength } from '../../mates/table.js';
+import { CLOSER_RULES, SHOW_COUNT, boutSeats, tourLength } from '../../mates/table.js';
 import { cap, N, WHO } from '../people.js';
 import { FACE } from '../faces.js';
 import { TOWNS, BURDENS } from '../start.js';
@@ -169,6 +169,19 @@ function lieAction(ask, val, recipient) {
   }[k] || `to ${k}`;
 }
 
+function groupByShow(lines) {
+  const shows = new Map();
+  for (const line of lines) {
+    const cut = line.indexOf('. ');
+    const text = line.slice(cut + 2);
+    const list = shows.get(text) || [];
+    list.push(line.slice(5, cut));
+    shows.set(text, list);
+  }
+  return Array.from(shows, ([line, list]) => list.length === 1 ? `Show ${list[0]}. ${line}`
+    : `Shows ${list.slice(0, -1).join(', ')} and ${list.at(-1)}. ${line}`);
+}
+
 export function reckoning(v, pub = false) {
   const e = v.end;
   const lies = e.lies.map(l => {
@@ -198,7 +211,8 @@ export function reckoning(v, pub = false) {
     return `Show ${x.show}. ${who(v, x.by, true, pub)} got the booking changed. ${win} ${vb(win, 'was', 'were')} on to win.`;
   });
   const stats = Object.entries(e.stats).map(([id, x]) => `${name(v, id)} · ${x.lies} ${x.lies === 1 ? 'lie' : 'lies'} · ${x.kept} kept · $${x.cash} changed hands${e.sorts[id] && v.roster[id].bot ? ' · ' + e.sorts[id] : ''}`);
-  return { lies, votes, bids, changes, stats };
+  const report = lines => v.rules >= CLOSER_RULES ? groupByShow(lines) : lines;
+  return { lies: report(lies), votes: report(votes), bids: report(bids), changes: report(changes), stats };
 }
 
 export function resultLabel(v, r, local = false) {
