@@ -1,4 +1,4 @@
-// Review the rules-three pages while the normal new-tour entry point is still on rules two.
+// Photograph every page that only the friends rules have, and check that nothing spills.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';

@@ -64,6 +64,8 @@ export function settleCards(S, seats, source) {
   if (!seats.length) return;
   const game = table(source);
   const { stake, entries, tell } = game;
+  // Whole dollars only: half of $15 back is $7.
+  const back = Math.floor(stake * CARDS.foldBack);
   const humans = seats.map(({ id, action }) => ({ id, action, rank: rankOf(source, id), cheats: action === 'cheat' }));
   const all = [...entries, ...humans];
   const cheats = all.filter(p => p.cheats);
@@ -78,24 +80,24 @@ export function settleCards(S, seats, source) {
   }
   if (calls.length && cheats.length) {
     publicNews.caught = cheats.map(p => p.id);
-    const prize = stake * cheats.length * 2;
+    const prize = Math.floor(stake * cheats.length * 2 / calls.length);
     for (const p of all) {
       if (p.cheats) {
         take(S, p.id, stake, -stake);
         adjust(S, p.id, 'word', CARDS.caughtWord, 'cards');
         for (const mate of humans.filter(h => !h.cheats)) grudge(S, mate.id, p.id, 'cards');
       } else {
-        take(S, p.id, stake, stake + (p.action === 'call' ? prize / calls.length : 0));
+        take(S, p.id, stake, stake + (p.action === 'call' ? prize : 0));
       }
     }
   } else {
     for (const p of calls) adjust(S, p.id, 'word', CARDS.wrongWord, 'cards');
     const eligible = cheats.length ? cheats : all.filter(p => p.action === 'straight');
     const winner = eligible.slice().sort((a, b) => b.rank - a.rank)[0];
-    const prize = (all.length - folded.length * CARDS.foldBack) * stake;
+    const prize = all.length * stake - folded.length * back;
     if (winner) { publicNews.winner = winner.id; publicNews.prize = prize; }
     for (const p of all) {
-      take(S, p.id, stake, p === winner ? prize : p.action === 'fold' ? stake * CARDS.foldBack : 0);
+      take(S, p.id, stake, p === winner ? prize : p.action === 'fold' ? back : 0);
     }
     for (const p of humans.filter(h => h.cheats)) {
       privateNews[p.id] = { gotAway: true };
