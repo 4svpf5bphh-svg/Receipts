@@ -96,3 +96,15 @@ test('Ox charges each crossing wrestler once, after there is a result', () => {
   assert.equal(result.winner, 'p1');
   assert.deepEqual(result.events.at(-1), { k: 'oxAfter', by: 'p1', on: ['p2'], times: 0 });
 });
+
+test('dealing and keeping an aim changes only your view until the report', () => {
+  const tour = newTour();
+  const options = view(tour, 'p1').aimOptions;
+  assert.equal(options.length, 2);
+  assert.notEqual(options[0].key, options[1].key);
+  const next = close(tour, { p1: { visit: 1, aim: 1, things: [] } }, seed);
+  assert.equal(view(next, 'p1').aim.key, options[1].key);
+  const other = view(next, 'p2');
+  next.aims.p1 = { key: options[0].key };
+  assert.deepEqual(view(next, 'p2'), other);
+});

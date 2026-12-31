@@ -11,3 +11,7 @@ export const FRIENDS = {
   presidente: { over: 8 },
   birdie: { body: 10, healing: 1 }
 };
+
+export const AIMS = {
+  money: 90, word: 60, lies: 5, friends: 2, stars: 4, matches: 2, unseen: 3
+};

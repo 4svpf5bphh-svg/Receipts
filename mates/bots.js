@@ -156,7 +156,10 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
       if (bid < 10) bid = 0;
     }
   }
-  return { visit: 1, doctor, ...(answer ? { offer: answer } : {}), ...(road !== undefined ? { road } : {}), things: things.slice(0, T.things), stir, bid, strap };
+  const aim = style === 'mate' && v.aimOptions?.length
+    ? v.aimOptions.findIndex(({ key }) => (sort === 'snake' ? ['silver', 'unseen'] : sort === 'dealer' ? ['money', 'receipt'] : ['clean', 'friends']).includes(key))
+    : -1;
+  return { visit: 1, doctor, ...(aim >= 0 ? { aim } : {}), ...(answer ? { offer: answer } : {}), ...(road !== undefined ? { road } : {}), things: things.slice(0, T.things), stir, bid, strap };
 }
 
 export function fillVisit2(v, style = 'mate', opts = {}) {

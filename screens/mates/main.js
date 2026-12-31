@@ -25,6 +25,7 @@ import { $, backButton, call, control, goButton, head, mug, p, page, portrait, t
 import { fees, firstVisit } from './first.js';
 import { secondVisit } from './second.js';
 import { playback, ending } from './replay.js';
+import { pickAim } from './aims.js';
 import { aboutYou } from './you.js';
 
 const game = localTour();
@@ -136,7 +137,8 @@ function setup(d) {
 }
 function run(quiet = false) {
   clear();
-  const { view: v, draft, screen: savedScreen } = game.current;
+  const { view: visible, draft, screen: savedScreen } = game.current;
+  const v = visible.aimOptions?.[draft.aim] ? { ...visible, aim: visible.aimOptions[draft.aim] } : visible;
   const screen = screenFor(savedScreen);
   const stats = { ...statsView(v, screen) };
   const roadEffects = (screen.page === 'road' && draft.road === undefined) ? [] : roadOutcome(v.road, draft.road, v.prevRoll, v.seat).changes;
@@ -197,8 +199,9 @@ function run(quiet = false) {
     page('card', '', backButton('Multiplayer', 'leave') + head(`Six shows, show ${v.show}`, v.card.date) + `<h2>${text(town.n)}</h2>` +
       p(`${town.hall}. ${REF[v.card.ref]} is the referee.`, 'dim') + poster + `<div class="tags">${notes.filter(Boolean).map(line => `<p><span>${text(line)}</span></p>`).join('')}</div>` +
       p(visitProse(v), 'say') + goButton('Go in'),
-    { next: () => move('first'), leave }, hallPlace(v));
-  } else if (screen.page === 'road') roadPage(v, draft, move);
+    { next: () => move(v.aimOptions?.length && draft.aim === undefined ? 'aim' : 'first'), leave }, hallPlace(v));
+  } else if (screen.page === 'aim') pickAim(v, draft, write, move, hallPlace(v));
+  else if (screen.page === 'road') roadPage(v, draft, move);
   else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });
   else if (v.visit === 1) firstVisit({ ...common, v: { ...v, me: projectVisit(v.me, v.offer, draft.offer, roadEffects) }, quiet });

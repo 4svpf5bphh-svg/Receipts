@@ -9,6 +9,8 @@ import { roadOptions, roadOutcome } from './road.js';
 import { offerFor, offerOptions, projectVisit } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { refCost } from './referee.js';
+import { aimOptions } from './aims.js';
+import { hasFriends } from './plus.js';
 import { checkSheetPayload } from './post.js';
 
 export function envKey(env) {
@@ -172,6 +174,8 @@ export function validateVisit1(S, seat, sheet) {
   if (sheet === null) return;
   checkSheetPayload(sheet);
   if (sheet.visit !== 1) throw new Error('Expected visit 1 sheet');
+  if (hasFriends(S) && sheet.aim !== undefined &&
+      (!Number.isInteger(sheet.aim) || !aimOptions(S, seat)[sheet.aim])) throw new Error('Bad aim');
   const offer = offerFor(S, seat);
   if (sheet.offer !== undefined && !offerOptions(offer).includes(sheet.offer)) throw new Error('Bad offer answer');
   const road = S.roads?.[seat];

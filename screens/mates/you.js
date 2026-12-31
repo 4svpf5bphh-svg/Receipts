@@ -1,4 +1,5 @@
 // The private "About you" page for six shows: one tap from both visits, only your own numbers.
+import { aimCard } from './aims.js';
 import { burnout } from '../../rules/table.js';
 import { BURDENS, BURNOUT_NAME, STATS } from '../../story/start.js';
 import { plan } from '../../story/debts.js';
@@ -29,7 +30,7 @@ export function aboutYou({ v, draft, back }) {
     backButton() +
     portrait(v, v.seat, `${side} Champion for ${me.nights} ${me.nights === 1 ? 'night' : 'nights'}.`) +
     (level ? `<p class="lab">${text(level)}</p>` : '') +
-    hurtLine +
+    hurtLine + aimCard(v) +
     `<div class="table">${stats}</div>` +
     `<div class="goal"><p class="lab">${me.terms.lost ? 'What you’ve lost' : 'Why you need the money'}</p><b>${text(BURDENS[me.burden][0])}</b>${p(burdenPerk)}${p(burdenStatus)}</div>` +
     (sum.bag.length ? `<h3>In your bag</h3>${labels(sum.bag)}` : '') +

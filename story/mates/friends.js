@@ -1,3 +1,4 @@
+import { aimWords } from './aims.js';
 import { MT } from '../../mates/table.js';
 import { cap, name, pronoun } from './words.js';
 
@@ -126,7 +127,7 @@ export function friendNews(v) {
       : next && was === v.seat ? `${wrestler} isn’t with you any more. ${he}’s with ${name(v, next)}.`
       : next ? `${wrestler}’s with ${name(v, next)} now.` : `${wrestler} isn’t with anybody.`;
     return [who, line];
-  }), ...(v.myFriendNews || []).flatMap(({ who, on, times }) => {
+  }), ...(v.silkNews || []).flatMap(news => silkLines(v, news).map(line => ['silk', line])), ...(v.myFriendNews || []).flatMap(({ who, on, times }) => {
     if (who === 'vic') return [[who, shelfLine(v, VIC, times) || 'Vic put in a word with the booker.']];
     return [[who, on === v.seat
       ? `${shelfLine(v, RIB, v.show % 2)} It was Dutch. He won’t say who asked him.`
@@ -186,4 +187,21 @@ export function friendAfter(v, result) {
       `“You shouldn’t have done that,” Ox tells ${target}. He helps ${target} up, and then he does it again.`
     ], times) || `Ox stopped ${on.map(id => name(v, id)).join(' and ')} behind the curtain.`];
   });
+}
+
+function silkLines(v, { on, aim, cash, owing, times }) {
+  const target = name(v, on);
+  if (!aim) {
+    return [
+      `“${target}’s got $${cash},” says Silk. “I counted it, and I put it back, and nobody’ll ever believe me about the second bit.”`,
+      ...(owing.length ? [`${target} owes ${owing.map(({ to, n }) => `${name(v, to)} $${n}`).join(' and ')}.`] : [])
+    ];
+  }
+  const reason = aimWords(v, aim)[1];
+  return [shelfLine(v, [
+    `“They fold their socks,” says Silk. “And that’s not all.” ${target} is here for this: ${reason}.`,
+    `Silk tells you out of the side of his mouth. ${target}’s got a bit of paper with a plan on it: ${reason}.`,
+    `“It was in the shoe,” says Silk. “It’s always the shoe.” What ${target} wants is this: ${reason}.`,
+    `Silk found it in the lining. It’s what ${target} came here to do: ${reason}.`
+  ], times) || `${target}’s aim is ${aimWords(v, aim)[0]}.`];
 }

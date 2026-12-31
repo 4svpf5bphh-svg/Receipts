@@ -1,3 +1,4 @@
+import { aimCard } from './aims.js';
 import { birdiePay } from '../../story/mates/friends.js';
 import { changeLines } from '../../story/mates/changes.js';
 import { tourLength, boutSeats } from '../../mates/table.js';
@@ -62,7 +63,7 @@ export function boardPage(v, move, leave) {
   const forecast = next ? `<div class="goal next"><p class="lab">${text(next.date)} · ${text(TOWNS[next.town].n)}</p>` +
     (title ? p(`${billed(v, title)} for the belt.`) : '') + '</div>' : '';
   return page('board', 'The Board', backButton('Multiplayer', 'leave') + head(TOWNS[last.town].n, `Show ${last.show} of ${tourLength(v)}`) +
-    p('Nights as champion', 'lab') + standings(v) + forecast +
+    p('Nights as champion', 'lab') + standings(v) + forecast + aimCard(v) +
     '<h3>The line</h3>' + p('Over, Office, recent wins, a call out and a word with the booker decide the line. Refusing to lose drops you back for two shows.'.replace('drops you back for two shows.', v.rules >= 2 ? 'keeps you out of the next title match. It costs 24 line points for two shows.' : 'drops you back for two shows.'), 'dim small') +
     lineTable(v) + control('copy', 'Copy the show') + pasted +
     goButton(v.done ? 'The last page' : 'Tonight’s card'), {

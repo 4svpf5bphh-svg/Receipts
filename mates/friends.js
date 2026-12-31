@@ -103,6 +103,7 @@ export function friendView(S, seat) {
     friendTimes: Object.fromEntries(S.npcs.map(who => [who,
       (S.friendHistory || []).filter(pal => pal.who === who && pal.by === seat).length])),
     friendChanges: (S.friendChanges || []).map(change => ({ ...change })),
+    silkNews: (S.silkNews?.[seat] || []).filter(news => news.show === S.show).map(news => structuredClone(news)),
     myFriendNews: (S.friendHistory || []).filter(pal => pal.show === S.show - 1 &&
       (pal.who === 'vic' && pal.by === seat || pal.who === 'dutch' && [pal.by, pal.on].includes(seat)))
       .map(({ who, by, on, times }) => who === 'dutch' && on === seat ? { who, on } : { who, by, on, times }),
@@ -130,4 +131,16 @@ export function botFriend(v, sort, hang = false) {
   if (!who) return null;
   const on = v.friendOffers[who].targets.slice().sort((a, b) => v.roster[b].nights - v.roster[a].nights)[0] || null;
   return { who, on };
+}
+
+export function tellSilkNews(S) {
+  if (!hasFriends(S) || !S.aims) return;
+  for (const { by, on, times } of (S.friendHistory || []).filter(pal => pal.who === 'silk' && pal.show === S.show - 1)) {
+    const known = ((S.silkNews ??= {})[by] ??= []);
+    const seen = known.some(news => news.on === on);
+    const detail = seen
+      ? { cash: S.people[on].cash, owing: S.money.filter(loan => loan.from === on).map(({ to, n }) => ({ to, n })) }
+      : { aim: { ...S.aims[on] } };
+    known.push({ show: S.show, on, times, ...detail });
+  }
 }

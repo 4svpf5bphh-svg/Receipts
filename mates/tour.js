@@ -18,6 +18,7 @@ import { setRoads } from './road.js';
 import { checkBoughtVotes } from './offers.js';
 import { resolveRingside } from './ringside.js';
 import { resolveVisit1 } from './visit-one.js';
+import { closeAims, recordAimNight } from './aims.js';
 import { view } from './view.js';
 import { hasFriends } from './plus.js';
 import { settleFavours, settleRingsideFriends } from './friends.js';
@@ -156,6 +157,7 @@ function resolveVisit2(S, sheets, roll) {
     if (pals.length) settleRingsideFriends(S, b, res, pals);
     showResults.push(res); S.results.push(res);
   }
+  recordAimNight(S, courtRes, showResults);
   auditStories(S);
   auditFakes(S, fakeEnvs, plansUsed, eff);
 
@@ -200,6 +202,7 @@ function resolveVisit2(S, sheets, roll) {
   if (S.show >= tourLength(S)) {
     S.line = rankLine(S, rng);
     settleEnd(S);
+    closeAims(S);
     if (hasFriends(S)) S.end.friendAudit = S.friendHistory.filter(pal => ['dutch', 'silk'].includes(pal.who));
     return;
   }

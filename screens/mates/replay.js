@@ -1,6 +1,7 @@
 import { tourLength, boutSeats } from '../../mates/table.js';
 import { matchPage } from '../../story/mates/match-page.js';
 import { countStepInfo, coverBeats, replayPages } from '../../story/mates/replay.js';
+import { aimResults } from '../../story/mates/aims.js';
 import { friendAudit } from '../../story/mates/friends.js';
 import { hallPlace } from '../../story/mates/title.js';
 import { name, reckoning, vb, who } from '../../story/mates/words.js';
@@ -99,6 +100,10 @@ export function playback({ v, screen, move, leave }) {
 
 export function ending({ v, start, leave }) {
   const e = v.end;
+  const aims = aimResults(v);
+  const aimLines = aims.flatMap(({ id, title, reason, line }) => [`${name(v, id)}. ${title}.`, reason, line]);
+  const aimPages = aims.map(({ id, title, reason, line }) =>
+    `<div class="goal">${portrait(v, id, title)}${p(reason)}${p(line)}</div>`).join('');
   const r = reckoning(v);
   const pubR = reckoning(v, true);
   const winnerScreen = who(v, e.winner, true);
@@ -109,10 +114,10 @@ export function ending({ v, start, leave }) {
     : `${winnerPub} ${vb(winnerPub, 'wins', 'win')} with ${e.topNights} ${e.topNights === 1 ? 'night' : 'nights'}.`;
   const sections = Object.entries({ 'The lies': r.lies, 'Court votes': r.votes, 'Sealed bids': r.bids, 'Changed finishes': r.changes, 'Favours': friendAudit(v), 'The account': r.stats });
   const pubSections = Object.entries({ 'The lies': pubR.lies, 'Court votes': pubR.votes, 'Sealed bids': pubR.bids, 'Changed finishes': pubR.changes, 'Favours': friendAudit(v), 'The account': pubR.stats });
-  page('ending', 'The six shows are over', backButton('Multiplayer', 'leave') + portrait(v, e.winner, lead) + p('Nights as champion', 'lab') + standings(v, true) + sections.map(([label, lines]) =>
+  page('ending', 'The six shows are over', backButton('Multiplayer', 'leave') + portrait(v, e.winner, lead) + p('Nights as champion', 'lab') + standings(v, true) + aimPages + sections.map(([label, lines]) =>
     lines.length ? `<h3>${label}</h3>${labels(lines)}` : '').join('') +
     control('copy', 'Copy the tour') + pasted + goButton('Play another six', 'new'), {
-    copy: () => copy([pubLead, ...pubSections.flatMap(([label, lines]) => lines.length ? [label, ...lines] : [])].join('\n')),
+    copy: () => copy([pubLead, ...aimLines, ...pubSections.flatMap(([label, lines]) => lines.length ? [label, ...lines] : [])].join('\n')),
     new: start, leave
   }, 'belt-up');
 }

@@ -9,12 +9,15 @@ import { repairCard } from './repair.js';
 import { applyRoad, applySharedRoad } from './road.js';
 import { boutOf, doctorThreshold, MT, rival, rngOf, T } from './table.js';
 import { view } from './view.js';
-import { closeFriendVisit } from './friends.js';
+import { chooseAims } from './aims.js';
+import { closeFriendVisit, tellSilkNews } from './friends.js';
 
 export function resolveVisit1(S, sheets, roll, source) {
   const rng = rngOf(roll, 'v1', S.show);
   S.envelopes = []; S.npcPromises = {}; S.bids = {}; S.refBought = null;
   for (const id of S.humans) S.notices[id] = [];
+  chooseAims(S, sheets);
+  tellSilkNews(S);
   const decisions = {};
 
   const finishReqs = [], refReqs = [], beltReqs = [];
