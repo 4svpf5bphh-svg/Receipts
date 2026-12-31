@@ -1,11 +1,12 @@
 import { aimWords } from './aims.js';
+import { FRIENDS } from '../../mates/plus.js';
 import { MT } from '../../mates/table.js';
 import { cap, name, pronoun } from './words.js';
 
 export const FRIEND_WORDS = {
   vic: [
     'Vic’s friends get a word put in with the booker.',
-    'Have a word with him for me', 'Up the line for the next card. Office +3'
+    'Have a word with him for me', `Up the line for the next card. Office +${FRIENDS.vic.office}`
   ],
   silk: [
     'Silk’s friends get to know what’s in other people’s cases.',
@@ -13,19 +14,19 @@ export const FRIEND_WORDS = {
   ],
   ox: [
     'Ox stands next to his friends. That’s all he does, and it’s usually enough.',
-    'Come out with me', 'Anybody who crosses you loses 8 Body afterwards'
+    'Come out with me', `Anybody who crosses you loses ${-FRIENDS.ox.body} Body afterwards`
   ],
   dutch: [
     'Dutch’s friends don’t find fish in their boots. Other people do.',
-    'Do somebody a rib', 'Burnout +6, Over −2. They’ll know that it was Dutch. They won’t know who asked'
+    'Do somebody a rib', `Burnout +${FRIENDS.dutch.burn}, Over −${-FRIENDS.dutch.over}. They’ll know that it was Dutch. They won’t know who asked`
   ],
   presidente: [
     'El Presidente walks out with his friends, so that people know where to look.',
-    'Walk out with me', 'Over +8, win or lose'
+    'Walk out with me', `Over +${FRIENDS.presidente.over}, win or lose`
   ],
   birdie: [
     'Birdie sees to her friends’ backs. She doesn’t ask first.',
-    'Have a look at my back', 'Body +10, and what’s hurt mends a show sooner'
+    'Have a look at my back', `Body +${FRIENDS.birdie.body}, and what’s hurt mends a show sooner`
   ]
 };
 

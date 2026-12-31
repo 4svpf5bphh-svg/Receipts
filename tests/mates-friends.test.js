@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { beginChanges } from '../mates/changes.js';
 import { canAskFavour, closeFriendVisit, favourFor, settleFavours, settleRingsideFriends } from '../mates/friends.js';
-import { FRIENDS_RULES } from '../mates/plus.js';
+import { FRIENDS, FRIENDS_RULES } from '../mates/plus.js';
 import { begin, close } from '../mates/tour.js';
 import { view } from '../mates/view.js';
 
@@ -56,10 +56,10 @@ test('Vic spends a point of liking only for a valid favour and adds next-card li
   assert.equal(canAskFavour(tour, 'p1', { who: 'vic', on: 'p2' }), false);
   assert.equal(canAskFavour(tour, 'p2', { who: 'vic', on: null }), false);
   settleFavours(tour, { p1: { pal: { who: 'vic', on: null } } });
-  assert.equal(tour.people.p1.office, office + 3);
-  assert.equal(tour.people.p1.marks.friendLine, 18);
+  assert.equal(tour.people.p1.office, office + FRIENDS.vic.office);
+  assert.equal(tour.people.p1.marks.friendLine, FRIENDS.vic.line);
   assert.equal(tour.like.vic.p1, 1);
-  assert.deepEqual(tour.changes.p1, [{ stat: 'office', amount: 3, reason: 'vicFriend' }]);
+  assert.deepEqual(tour.changes.p1, [{ stat: 'office', amount: FRIENDS.vic.office, reason: 'vicFriend' }]);
   tour.show = 6;
   assert.deepEqual(favourFor(tour, 'p1', 'vic'), { why: 'last' });
 });
@@ -92,7 +92,7 @@ test('Ox charges each crossing wrestler once, after there is a result', () => {
   settleRingsideFriends(tour, { a: 'p1', b: 'p2', c: 'p3', win: 'p1' }, result, [
     { who: 'ox', by: 'p1', publicTimes: 0 }
   ]);
-  assert.equal(tour.people.p2.body, body - 8);
+  assert.equal(tour.people.p2.body, body + FRIENDS.ox.body);
   assert.equal(result.winner, 'p1');
   assert.deepEqual(result.events.at(-1), { k: 'oxAfter', by: 'p1', on: ['p2'], times: 0 });
 });

@@ -1,4 +1,5 @@
 import { name } from './words.js';
+import { STUDIO } from '../../mates/plus.js';
 import { shelfLine } from './friends.js';
 
 const LEAD = [
@@ -33,9 +34,9 @@ const BED = [
 export const studioLead = v => v.studio?.forced ? '' : LEAD[v.shelf || 0];
 
 export const STUDIO_BUTTONS = {
-  sell: ['Sell the last night', 'Over +3, Office +4'],
-  attack: ['Say something about somebody', 'Over +5, Word −3. It costs them, unless they’ve done the same to you'],
-  bed: ['Stay in bed', 'Burnout −8, Office −3']
+  sell: ['Sell the last night', `Over +${STUDIO.sell.over}, Office +${STUDIO.sell.office}`],
+  attack: ['Say something about somebody', `Over +${STUDIO.attack.over}, Word −${-STUDIO.attack.word}. It costs them, unless they’ve done the same to you`],
+  bed: ['Stay in bed', `Burnout −${-STUDIO.bed.burn}, Office −${-STUDIO.bed.office}`]
 };
 
 export function studioNews(v) {

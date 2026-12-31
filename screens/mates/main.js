@@ -1,4 +1,4 @@
-import { hasFriends } from '../../mates/plus.js';
+import { FRIENDS_RULES, hasFriends } from '../../mates/plus.js';
 import { freshRoll, localTour } from '../../mates/save.js';
 import { tourLength, CLOSER_RULES, SHOW_COUNT, boutSeats, rival, winterBills } from '../../mates/table.js';
 import { roadOutcome } from '../../mates/road.js';
@@ -72,11 +72,11 @@ export function multiplayer(back, dialog = 'lobby') {
     'The Lakes has lumberjacks. Kettle Point has ropes.',
     'Set your moves and hear what people have to say.',
     'After the pay, something happens on the road.'
-  ] : []), ...(v && hasFriends(v) ? [
-    'Computer wrestlers do a favour for whoever they’re with.',
-    'Keep one private aim. The belt still decides who wins.',
-    'Cards are on shows two and four, and television comes after four.',
-    'The belt can go missing from your bag.'
+  ] : []), ...(!v || hasFriends(v) ? [
+    'A wrestler who’s with you will do you a favour, one a night. It’s free.',
+    'You’ve got a reason of your own for being here. It doesn’t change who wins, only what the last page calls it.',
+    'There are cards on shows two and four, and television before show five.',
+    'Whoever’s got the belt keeps it in a bag. Bags get opened.'
   ] : [])].map(line => p(line)).join('') + backButton(), { back: () => multiplayer(root) }, 'board');
   if (dialog === 'replace') {
     return page('replace', 'Start another six shows?', backButton() + p('The six shows you’re playing will be ended.') + goButton('Start again', 'new'), { new: startSetup, back: () => multiplayer(root) }, 'stagedoor');
@@ -130,7 +130,7 @@ function setup(d) {
         const nickname = $('#six-name').value.trim() || 'You';
         const players = [{ name: nickname, face: d.face, side: d.side, burden: d.burden }];
         while (players.length < d.count) players.push({ bot: true });
-        game.start({ seed: d.seed, players, rules: CLOSER_RULES, length: SHOW_COUNT });
+        game.start({ seed: d.seed, players, rules: FRIENDS_RULES, length: SHOW_COUNT });
         globalThis.history?.replaceState?.({ receipts: 'mates' }, '');
         run();
       },

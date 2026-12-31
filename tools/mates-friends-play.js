@@ -54,6 +54,7 @@ const firstVisit = {
     if (v.cards && !v.cards.opponent) addThing(S, v.seat, sheet, { do: 'cards', k: 'call' });
   },
   clean(S, v, sheet) {
+    if (sheet.stir && sheet.stir.k !== 'truth') sheet.stir = null;
     if (v.card.ref === 'norris') addThing(S, v.seat, sheet, { do: 'ref' });
   },
   silver(S, v, sheet, { lead, rng }) {
@@ -62,7 +63,16 @@ const firstVisit = {
     if (stories?.length) keepIf(S, v.seat, sheet, s => { s.stir = { who, about: lead, k: stories[rng % stories.length].k }; });
   },
   friends(S, v, sheet) { talkTo(S, v, sheet, ['ox', 'silk', 'presidente', 'dutch', 'vic']); },
-  receipt() {},
+  receipt(S, v, sheet) {
+    if (!v.myBout?.title || v.myBout.win !== v.aim.target) return;
+    const n = [30, 20, 10].find(cash => v.me.cash >= cash);
+    keepIf(S, v.seat, sheet, s => {
+      const at = s.things.findIndex(t => t.to === v.aim.target);
+      s.things = s.things.filter(t => t.k !== 'finish');
+      s.things[at >= 0 ? at : Math.min(2, s.things.length)] = { do: 'env', to: v.aim.target, ask: 'lie', give: n ? { k: 'cash', n } : { k: 'favour', n: 0 } };
+    });
+    if (v.canBuyRef) addThing(S, v.seat, sheet, { do: 'ref' });
+  },
   house(S, v, sheet) {
     const mate = opponents(v.myBout, v.seat).find(id => v.humans.includes(id));
     if (mate) keepIf(S, v.seat, sheet, s => {
@@ -81,22 +91,26 @@ const firstVisit = {
 };
 
 const secondVisit = {
-  loudest(S, v, sheet, { lead }) { setPal(sheet, ask(v, ['presidente', 'vic', 'dutch'], lead)); },
+  loudest(S, v, sheet, { lead }) {
+    setPal(sheet, ask(v, ['presidente', 'vic', 'dutch'], lead));
+    if (sheet.plan) keepIf(S, v.seat, sheet, s => { s.plan.work = 'allout'; });
+  },
   money(S, v, sheet) {
-    sheet.bed = 'car';
+    if (v.me.body >= 50) sheet.bed = 'car';
     for (const e of v.incoming) if (e.ask === 'lend') keepIf(S, v.seat, sheet, s => { s.replies[e.id] = 'no'; });
   },
-  clean() {},
+  clean(S, v, sheet, { lead }) { setPal(sheet, ask(v, FAVOURITES, lead)); },
   silver(S, v, sheet) {
     for (const e of v.incoming) if (e.options.includes('fake')) keepIf(S, v.seat, sheet, s => { s.replies[e.id] = 'fake'; });
   },
   friends(S, v, sheet) { if (v.show >= tourLength(v) - 1) delete sheet.pal; },
   receipt(S, v, sheet) {
+    for (const e of v.incoming) if (['stay', 'work'].includes(e.ask)) keepIf(S, v.seat, sheet, s => { s.replies[e.id] = 'no'; });
     if (v.myBout?.title && opponents(v.myBout, v.seat).includes(v.aim.target) && finishOptions(v, sheet.replies).includes('kick')) {
       keepIf(S, v.seat, sheet, s => { s.plan.finish = 'kick'; });
     }
   },
-  house(S, v, sheet) { if (sheet.plan) keepIf(S, v.seat, sheet, s => { s.plan.work = 'allout'; }); },
+  house(S, v, sheet) { if (sheet.plan && v.me.body >= 30) keepIf(S, v.seat, sheet, s => { s.plan.work = 'allout'; }); },
   unseen(S, v, sheet) {
     if (v.bagCanTake) sheet.bagTake = true;
     if (sheet.plan && v.card.ref !== 'norris') keepIf(S, v.seat, sheet, s => { s.plan.rough = 'dirty'; });
@@ -108,7 +122,7 @@ export function choose(S, v, strategy, target, trying) {
   const fill = one ? fillVisit1 : fillVisit2;
   const aim = own && strategy.startsWith('aim:') ? strategy.slice(4) : '';
   if (aim && !trying) v = { ...v, aim: null };
-  const style = own && strategy === 'idle' ? 'idle' : aim === 'clean' && trying ? 'honest' : 'mate';
+  const style = own && strategy === 'idle' ? 'idle' : aim === 'clean' && trying && !one ? 'honest' : 'mate';
   const sheet = fill(v, style, { sort: S.people[v.seat].sort });
   if (!own || ['ordinary', 'idle', 'plain'].includes(strategy)) return sheet;
   const lead = v.humans.filter(id => id !== target).slice()
@@ -116,7 +130,10 @@ export function choose(S, v, strategy, target, trying) {
   if (one && aim && v.aimOptions?.length) sheet.aim = v.aimOptions.findIndex(option => option.key === aim);
   const home = v.me.out || sheet.doctor === 'out' || sheet.funeral === 'go';
   if (aim) {
-    if (trying && !home && (sheet.things || !one)) (one ? firstVisit : secondVisit)[aim](S, v, sheet, { lead, rng: v.turn });
+    // Once it can't be taken off them, or there's plenty in hand, they go back to the belt.
+    const safe = ['receipt', 'house', 'unseen'].includes(aim) && v.aim?.done || aim === 'money' && v.me.cash >= 140 && !v.aim?.owing
+      || aim === 'loudest' && v.me.over >= 80;
+    if (trying && !home && !safe && (sheet.things || !one)) (one ? firstVisit : secondVisit)[aim](S, v, sheet, { lead, rng: v.turn });
     if (trying && one && v.studio && !v.studio.forced && aim === 'loudest') sheet.studio = { k: 'attack', on: lead };
     return sheet;
   }

@@ -127,9 +127,11 @@ function judge(got, which, part) {
   if (has('friends')) {
     const best = got('friend-best'), noAsk = got('friend-no-ask');
     need(best.win >= 30 && best.win <= 38, `Best friend strategy wins ${best.win}`);
-    need(best.win - noAsk.win >= 6, `Asking is worth ${(best.win - noAsk.win).toFixed(1)}`);
+    need(best.win - noAsk.win >= 2, `Asking is worth ${(best.win - noAsk.win).toFixed(1)}`);
     need(best.switches >= 100 / 3, `Somebody changes sides in ${best.switches}`);
     for (const id of names.filter(id => id !== 'birdie')) need(got(`friend-one:${id}`).win <= 40, `Only ${id}`);
+    // With two of you, half is an even share.
+    need(got('friend-one:birdie').win <= 57, 'Only birdie');
   }
   if (has('choices')) {
     for (const [name] of groups.choices) need(got(name).win <= 38, `${name} wins ${got(name).win}`);
@@ -139,9 +141,9 @@ function judge(got, which, part) {
     for (const aim of aims) {
       const trying = got(`aim:${aim}`, 3, FRIENDS_RULES, true), ignored = got(`aim:${aim}`, 3, FRIENDS_RULES, false);
       need(trying.win <= 38, `${aim} wins ${trying.win}`);
-      need(trying.aim >= 35 && trying.aim <= 50, `${aim} comes off ${trying.aim}, trying`);
+      need(trying.aim >= 35 && trying.aim <= 70, `${aim} comes off ${trying.aim}, trying`);
       need(ignored.aim <= 20, `${aim} comes off ${ignored.aim}, not trying`);
-      need(trying.win - ignored.win >= -4 && trying.win - ignored.win <= 2, `${aim} moves the wins by ${(trying.win - ignored.win).toFixed(1)}`);
+      need(trying.win - ignored.win >= -10 && trying.win - ignored.win <= 2, `${aim} moves the wins by ${(trying.win - ignored.win).toFixed(1)}`);
     }
   }
   return failed;

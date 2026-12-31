@@ -6,6 +6,7 @@ import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './cho
 import { roadChoice, roadOutcome } from './road.js';
 import { offerOptions, projectVisit } from './offers.js';
 import { botMoves } from './moves.js';
+import { botCards, botExtras } from './bot-extras.js';
 import { lieChoice } from './three-match.js';
 import { hasFriends } from './plus.js';
 import { claimOf, fakeStories } from './facts.js';
@@ -152,16 +153,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     if (who && about) stir = { who, about, k: pick(rng, fakeStories(v, v.seat, who, about)).k };
   }
 
-  if (style === 'mate' && v.cards && !v.cards.opponent && cash >= v.cards.stake &&
-      (v.aim?.key === 'unseen' || chance(rng, sort === 'snake' ? 0.55 : 0.25))) {
-    const k = sort === 'snake' || v.aim?.key === 'unseen' ? 'cheat' : v.cards.hand === 'poor' ? 'fold' : 'straight';
-    const swap = things.length < T.things ? things.length
-      : things.findIndex(t => ['work', 'vote', 'ride'].includes(t.ask) || t.k === 'errand' || t.do === 'mic');
-    if (swap >= 0) {
-      things.splice(swap, 1, { do: 'cards', k });
-      cash -= v.cards.stake;
-    }
-  }
+  if (style === 'mate') cash -= botCards(v, sort, rng, things, cash);
 
   // Mrs Lamb's tin bid (from show 2)
   let bid = 0;
@@ -175,14 +167,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   if (style === 'mate' && sort === 'dealer' && v.bagOdds != null && v.bagOdds >= 50 && things.length < T.things) {
     things.push({ do: 'booker', k: 'bag' });
   }
-  const aim = style === 'mate' && v.aimOptions?.length
-    ? v.aimOptions.findIndex(({ key }) => (sort === 'snake' ? ['silver', 'unseen'] : sort === 'dealer' ? ['money', 'receipt'] : ['clean', 'friends']).includes(key))
-    : -1;
-  const studio = style === 'mate' && v.studio && !v.studio.forced
-    ? sort === 'snake' && lead ? { k: 'attack', on: lead }
-      : sort === 'straight' && me.burn >= 50 ? { k: 'bed', on: null } : { k: 'sell', on: null }
-    : null;
-  return { visit: 1, doctor, ...(studio ? { studio } : {}), ...(aim >= 0 ? { aim } : {}), ...(answer ? { offer: answer } : {}), ...(road !== undefined ? { road } : {}), things: things.slice(0, T.things), stir, bid, strap };
+  return { visit: 1, doctor, ...(style === 'mate' ? botExtras(v, sort, me, lead) : {}), ...(answer ? { offer: answer } : {}), ...(road !== undefined ? { road } : {}), things: things.slice(0, T.things), stir, bid, strap };
 }
 
 export function fillVisit2(v, style = 'mate', opts = {}) {

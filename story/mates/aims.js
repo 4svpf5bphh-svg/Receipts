@@ -2,14 +2,14 @@ import { AIMS } from '../../mates/plus.js';
 import { name, pronoun, TOWNS } from './words.js';
 
 const WORDS = {
-  loudest: ['The loudest', 'Be the one they shout for', 'The highest Over of anybody, at the end'],
+  loudest: ['The loudest', 'Be the one they shout for', `Over ${AIMS.loudest} at the end`],
   money: ['The money', 'Go home with something', `$${AIMS.money} in your pocket, and nothing owing`],
   clean: ['Clean hands', 'Get through it straight', `Word ${AIMS.word} at the end, and not one lie`],
-  silver: ['Silver tongue', 'Say whatever works', 'Five lies, and never found guilty'],
-  friends: ['Friends', 'Have somebody to sit with', 'Two of the wrestlers with you at the end'],
-  receipt: ['The receipt', 'Put {T} on {his} back', 'Pin {him} when it’s for the belt'],
-  house: ['The house', 'Have a match that people talk about', 'Two of them, at four stars or more'],
-  unseen: ['Nobody saw', 'Get away with it', 'Three times. The referee, a dirty trick, the cards, or the belt']
+  silver: ['Silver tongue', 'Say whatever works', 'Six lies, and never found guilty'],
+  friends: ['Friends', 'Have somebody to sit with', 'Three of the wrestlers with you at the end'],
+  receipt: ['The receipt', 'Take one off {T}', 'Beat {him} for the belt, on a night when you’re booked to lose'],
+  house: ['The house', 'Have a match that people talk about', 'Four of them, at five stars'],
+  unseen: ['Nobody saw', 'Get away with it', 'Pay the referee, pull a dirty trick, cheat at cards, and have the belt away. All four']
 };
 
 export const AIM_LEAD = [
@@ -28,31 +28,27 @@ export function aimWords(v, aim) {
 export function aimStatus(v, aim) {
   if (!aim) return [];
   const progress = {
-    loudest: `Over: ${aim.n}. Highest: ${aim.top}.`,
+    loudest: `Over: ${aim.n} of ${AIMS.loudest}.`,
     money: `$${aim.n} in your pocket. $${aim.owing} owing.`,
     clean: `Word: ${aim.word} of ${AIMS.word}. Lies: ${aim.n}.`,
     silver: `Lies: ${aim.n} of ${AIMS.lies}.${aim.guilty ? ' Found guilty.' : ''}`,
     friends: `Friends: ${aim.n} of ${AIMS.friends}.`,
-    receipt: aim.done ? `Pinned ${name(v, aim.target)} for the belt on show ${aim.show}.` : 'The receipt is still owing.',
-    house: `Four-star matches: ${aim.n} of ${AIMS.matches}.`,
+    receipt: aim.done ? `Beat ${name(v, aim.target)} for the belt on show ${aim.show}.` : 'The receipt is still owing.',
+    house: `Five-star matches: ${aim.n} of ${AIMS.matches}.`,
     unseen: `Got away with it: ${aim.n} of ${AIMS.unseen}.`
   };
   return [aimWords(v, aim)[1], progress[aim.key]];
 }
-
-const WHAT = { ref: 'the referee', trick: 'a dirty trick', cards: 'the cards', belt: 'the belt' };
 
 function resultWords(v, aim) {
   const target = aim.target && name(v, aim.target);
   const who = aim.key === 'loudest' ? name(v, aim.who) : '';
   const town = aim.show ? TOWNS[v.show === aim.show ? v.card.town : v.end?.aimTowns?.[aim.show]]?.n : '';
   const pair = aim.key === 'friends' && aim.done ? aim.who.map(id => name(v, id)) : [];
-  const unseen = aim.what?.map(what => WHAT[what]) || [];
-  const [a, b, c] = unseen;
-  const [first, second] = pair || [];
+  const [first, second, third] = pair;
   switch (aim.key) {
     case 'loudest': return aim.done ? ['They were still shouting it in the car park.', 'You could hear it from the road.']
-      : [`They shouted for ${who}.`, `It was loud. It was for ${who}.`];
+      : aim.quiet ? [`Over ${aim.n}.`, `Over ${aim.n} at the end.`] : [`They shouted for ${who}.`, `It was loud. It was for ${who}.`];
     case 'money': return aim.done ? [`$${aim.n}, and nobody’s waiting for any of it.`, `$${aim.n}, all of it folded the same way.`]
       : [`$${aim.n}. It isn’t enough to go home with.`, `$${aim.n}, and a long way back.`];
     case 'clean': return aim.done ? ['Six shows, and not one lie.', 'Everything that was said was so.']
@@ -60,13 +56,13 @@ function resultWords(v, aim) {
     case 'silver': return aim.done ? [`${aim.n} lies, and nobody ever stood up and said so.`, `${aim.n}. Every one of them was believed by somebody.`]
       : aim.guilty ? [`${aim.n} lies. They were found guilty.`, 'They got found out in the end. The first one’s always the hardest to spot.']
       : [`${aim.n} lies. It needed more, or better.`, `${aim.n} lies in six shows.`];
-    case 'friends': return aim.done ? [`${first} and ${second} have kept a seat.`, `There’s ${first} on one side and ${second} on the other.`]
+    case 'friends': return aim.done ? [`${first}, ${second} and ${third} have kept a seat.`, `There’s ${first} on one side, ${second} on the other, and ${third} leaning over.`]
       : ['There’s an empty chair.', 'Nobody’s sitting there.'];
     case 'receipt': return aim.done && town ? [`One, two, three, at ${town}. Both of them remember it.`, `It was at ${town}. It’s paid.`]
       : [`${target} was never on the right end of it.`, 'It’s still owing.'];
     case 'house': return aim.done ? [`${aim.n} of them. People have started saying that they were there.`, `${aim.n} of them, and one or two people cried.`]
       : ['It was all right. All right isn’t what people talk about.', 'They went home talking about the parking.'];
-    case 'unseen': return aim.done ? [`${a}, ${b} and ${c}. You’re the first to hear about it.`, `Three times: ${a}, ${b} and ${c}.`]
+    case 'unseen': return aim.done ? ['The referee, a trick, the cards and the belt. You’re the first to hear about it.', 'All four, and nobody saw a thing.']
       : [`${aim.n}. Somebody was always looking.`, `${aim.n} isn’t a career.`];
   }
 }
