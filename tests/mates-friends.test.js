@@ -126,3 +126,23 @@ test('the cards offer is fixed before choices and results go only to players', (
   assert.equal(view(next, seat).cards, null);
   assert.equal(view(tour, seat).me.cash - view(next, seat).me.cash, 5);
 });
+
+test('mutual television attacks preserve Word and only add noise to a shared final match', async () => {
+  const { settleStudio, studioNoise } = await import('../mates/studio.js');
+  const tour = newTour();
+  tour.show = 5;
+  for (const id of tour.humans) tour.people[id].over = 50;
+  const word = tour.people.p1.word;
+  settleStudio(tour, {
+    p1: { studio: { k: 'attack', on: 'p2' } },
+    p2: { studio: { k: 'attack', on: 'p1' } },
+    p3: { studio: { k: 'attack', on: 'p2' } }
+  });
+  assert.equal(tour.people.p1.over, 58);
+  assert.equal(tour.people.p2.over, 54);
+  assert.equal(tour.people.p1.word, word);
+  assert.equal(studioNoise(tour, ['p1', 'p2']), 0);
+  tour.show = 6;
+  assert.equal(studioNoise(tour, ['p1', 'p2']), 6);
+  assert.equal(studioNoise(tour, ['p1', 'p3']), 0);
+});

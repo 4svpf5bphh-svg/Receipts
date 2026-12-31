@@ -6,6 +6,7 @@ import { pairKey } from './three-match.js';
 import { offerFor } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { kickOdds } from './match.js';
+import { studioView } from './studio.js';
 import { cardView } from './cards.js';
 import { aimView } from './aims.js';
 import { friendView } from './friends.js';
@@ -148,6 +149,7 @@ export function view(S, seat) {
     ...friendView(S, seat),
     ...aimView(S, seat),
     ...cardView(S, seat),
+    ...studioView(S, seat),
     seat,
     show: S.show,
     visit: S.visit,

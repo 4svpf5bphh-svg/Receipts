@@ -1,3 +1,4 @@
+import { isStudio } from './studio.js';
 import { chance, pick } from '../rules/dice.js';
 import { grudge, warm } from '../rules/state.js';
 import { adjust } from './changes.js';
@@ -12,6 +13,7 @@ const sceneOf = road => ROADS[road.shelf][road.scene];
 export function setRoads(S, nights, roll) {
   if (!(S.rules >= CLOSER_RULES) || S.show === tourLength(S)) return;
   S.roads = {};
+  if (isStudio(S, S.show + 1)) return;
   S.roadUsed ??= {};
   for (const id of S.humans) {
     const group = [id, ...nights[id].company].sort();

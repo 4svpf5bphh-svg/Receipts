@@ -25,6 +25,7 @@ import { $, backButton, call, control, goButton, head, mug, p, page, portrait, t
 import { fees, firstVisit } from './first.js';
 import { secondVisit } from './second.js';
 import { playback, ending } from './replay.js';
+import { studioPage } from './studio.js';
 import { pickAim } from './aims.js';
 import { aboutYou } from './you.js';
 
@@ -201,6 +202,7 @@ function run(quiet = false) {
       p(visitProse(v), 'say') + goButton('Go in'),
     { next: () => move(v.aimOptions?.length && draft.aim === undefined ? 'aim' : 'first'), leave }, hallPlace(v));
   } else if (screen.page === 'aim') pickAim(v, draft, write, move, hallPlace(v));
+  else if (screen.page === 'studio' || screen.page === 'studio-target') studioPage(v, draft, screen, move, write);
   else if (screen.page === 'road') roadPage(v, draft, move);
   else if (screen.page === 'replay' || screen.page === 'board') playback(common);
   else if (screen.page === 'ending') ending({ ...common, start: startSetup });

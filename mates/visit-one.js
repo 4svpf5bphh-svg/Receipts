@@ -9,6 +9,7 @@ import { repairCard } from './repair.js';
 import { applyRoad, applySharedRoad } from './road.js';
 import { boutOf, doctorThreshold, MT, rival, rngOf, T } from './table.js';
 import { view } from './view.js';
+import { settleStudio } from './studio.js';
 import { settleCards } from './cards.js';
 import { chooseAims } from './aims.js';
 import { closeFriendVisit, tellSilkNews } from './friends.js';
@@ -19,6 +20,7 @@ export function resolveVisit1(S, sheets, roll, source) {
   for (const id of S.humans) S.notices[id] = [];
   chooseAims(S, sheets);
   tellSilkNews(S);
+  settleStudio(S, sheets);
   const decisions = {};
 
   const cardSeats = [];

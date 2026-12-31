@@ -3,10 +3,10 @@ BASE `d947bc219180dee11ca5909852bcd4981201bb36`
 # Six friends, `codex/friends`
 
 - **Finished** — Pushed the branch from the latest `claude/project-thread-zoc9u0`. Three baseline shows played through the local server at 390×844 using Chromium.
-- **Half done** — Friends, aims and cards. Rules 3 has friend ownership, the six sealed favours, private Silk news, an aim choice and progress for each seat, and aim grades in the ending and copied report. The two card pages share a table and seal choices before the result. New tours still start on rules 2.
-- **Not started** — Television, the belt and the full section 7 checks.
-- **Next** — Build television and the belt. Record belt thefts for Nobody saw. Verify all card answers, payouts and words. The shared table currently bars a seat if its opponent is at the table. Check aim strategy balance, story exhaustion, all pages and tour parity before enabling rules 3 in `screens/mates/main.js`.
-- **Checks so far** — BASE `npm test` passed 412 tests. The prior checkpoint passed 89 Multiplayer tests, `node tools/ui.js 1`, the existing legacy, scope and asset checks, and a separate rules 2 replay of 300 tours. Seven focused friends, aims and cards tests pass, as do 60 rules 3 smoke tours at two, three and four seats. The Dutch request page and reload passed in Chromium at both sizes with three seats.
+- **Half done** — Friends, aims, cards and television. Rules 3 has friend ownership, the six sealed favours, private Silk news, an aim choice and progress for each seat, and aim grades in the ending and copied report. The card table and television choices are sealed. The studio replaces the fourth road scene. New tours still start on rules 2.
+- **Not started** — The belt and the full section 7 checks.
+- **Next** — Build the belt. Record belt thefts for Nobody saw. Verify all card answers, payouts and words. The shared table currently bars a seat if its opponent is at the table. Check aim strategy balance, story exhaustion, all pages and tour parity before enabling rules 3 in `screens/mates/main.js`.
+- **Checks so far** — BASE `npm test` passed 412 tests. The prior checkpoint passed 89 Multiplayer tests, `node tools/ui.js 1`, the existing legacy, scope and asset checks, and a separate rules 2 replay of 300 tours. Eight focused friends, aims, cards and studio tests pass, as do 60 rules 3 smoke tours at two, three and four seats. The Dutch request page and reload passed in Chromium at both sizes with three seats.
 - **Preliminary friend sample, 300 tours per strategy** — Asking won 30.7%, holding back won 27.7%. The gap is three points against the six-point minimum. A wrestler switched between mates in 38.7% of the asking tours. This predates Silk’s aim and wallet news.
 - **Assets** — `cards.jpg`, `studio.jpg` and `beltbag.jpg` are present. No asset changes.
 

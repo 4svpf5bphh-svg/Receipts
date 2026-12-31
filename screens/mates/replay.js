@@ -51,7 +51,7 @@ export function playback({ v, screen, move, leave }) {
   const idx = Math.min(screen.step || 0, pages.length - 1);
   const step = pages[idx];
   const kind = step.kind;
-  const next = () => idx + 1 < pages.length ? move('replay', { step: idx + 1 }) : move(v.road ? 'road' : 'board');
+  const next = () => idx + 1 < pages.length ? move('replay', { step: idx + 1 }) : move(v.studio ? 'studio' : v.road ? 'road' : 'board');
   const skipLink = backButton('Skip to the pay', 'skip');
   const controls = skipLink + goButton(kind === 'result' ? 'Back through the curtain' : 'On');
   const skip = () => move('replay', { step: pages.length - 1 });

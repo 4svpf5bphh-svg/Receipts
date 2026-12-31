@@ -1,3 +1,4 @@
+import { studioNoise } from './studio.js';
 // Match resolution for planned six-show bouts, button odds, NPC plans and replay data.
 import { chance, clamp, pick } from '../rules/dice.js';
 import { PERK } from '../rules/debts.js';
@@ -63,6 +64,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     noise += chosenMoves.noise;
     if (!bigWork) noise = Math.min(noise, 74);
   }
+  noise += studioNoise(S, [a, b]);
   const stars = clamp(Math.round((noise / 10)) / 2, 1, 5);
 
   // Wear

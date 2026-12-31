@@ -22,3 +22,11 @@ export const CARDS = {
   cheat: { silk: 0.55, dutch: 0.5, birdie: 0.35, vic: 0.2 },
   call: 0.35, caughtWord: -5, wrongWord: -2, foldBack: 0.5
 };
+
+export const STUDIO = {
+  show: 5,
+  sell: { over: 3, office: 4 },
+  attack: { over: 5, word: -3, target: -4, sleeping: -6 },
+  mutual: { over: 8, noise: 6 },
+  bed: { burn: -8, office: -3 }
+};

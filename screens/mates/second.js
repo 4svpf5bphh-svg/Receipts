@@ -1,3 +1,4 @@
+import { studioNews } from '../../story/mates/studio.js';
 import { cardNews } from '../../story/mates/cards.js';
 import { friendNews, withFriend } from '../../story/mates/friends.js';
 import { favourButton, favourPage, friendNote } from './friends.js';
@@ -28,6 +29,7 @@ function newsItems(v) {
   const plain = (line, id) => [id, line];
   return [
     ...friendNews(v),
+    ...studioNews(v).map(line => plain(line)),
     ...cardNews(v).map(line => plain(line)),
     ...v.card.withdrawals.map(id => {
       const subj = who(v, id, true);

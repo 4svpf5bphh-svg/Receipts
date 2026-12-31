@@ -1,3 +1,4 @@
+import { studioNoise } from './studio.js';
 import { chance, clamp, pick, weighted } from '../rules/dice.js';
 import { DIRT, HALL, burnout } from '../rules/table.js';
 import { accuse, even, grudge, receipt, warm, odds } from '../rules/state.js';
@@ -76,6 +77,7 @@ export function runThree(S, bout, plans, rng, agreements, movesFor) {
     noise += chosenMoves.noise;
     if (!bigWork) noise = Math.min(noise, 74);
   }
+  noise += studioNoise(S, ids);
   const stars = clamp(Math.round(noise / 10) / 2, 1, 5);
 
   const events = [], injuries = [], crossed = {}, work = {}, bonus = {};
