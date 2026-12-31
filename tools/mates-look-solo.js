@@ -24,7 +24,8 @@ try {
     } });
   }
   assert.ok(states.size >= 30, `Only ${states.size} different solo pages`);
-  browser = await launch();
+  // Use the same software rasterizer for the two pixel comparisons.
+  browser = await launch(['--disable-gpu', '--disable-threaded-compositing']);
   for (const [width, height] of [[390, 844], [375, 667]]) {
     const contexts = await Promise.all([source, process.cwd()].map(async root => {
       const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: 1, serviceWorkers: 'block' });

@@ -1,6 +1,7 @@
 import { checkSealedVariants } from './mates-privacy.js';
 // Checks 4 to 8 for six shows with your mates.
 // Run: node tools/mates.js [N]  (default N = 2000 tours per line)
+// The BASE runner can execute the two sets in parallel with --legacy-only.
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
@@ -284,4 +285,5 @@ if (!isMainThread) {
 
   if (failures.length) { console.error(`\n${failures.length} check(s) failed.`); process.exit(1); }
   console.log('\nAll checks 4-8 passed!');
+  if (!process.argv.includes('--legacy-only')) await import('./mates-closer.js');
 }

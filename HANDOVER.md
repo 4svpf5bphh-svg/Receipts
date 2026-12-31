@@ -13,8 +13,9 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 - **Finished** — Backstage reactions, reminders and private offers. All 405 tests and the phone run passed.
 - **Finished** — Five road scenes per tour across two shelves, including sealed shared-car choices. All 407 tests and the 390×844 phone run passed. The word audit covered 290,015 new normalized lines and all 46 scenes over 300 pairs of tours.
 - **Half done** — The first full BASE check passed apart from the solo screenshot runner, the race, and a missing face on a plan button. The solo screenshot rerun matched all 30 pages at both sizes. Fixed the missing face, duplicate poster faces, ringside letters, bull-rope wording, and repeated match and referee prose. Three- and four-player samples hit both title access targets after bots began weighing the cost of fighting over a finish before their first shot.
-- **Not started** — Final signoff. The babyface tour reached the last page by hand. That run exposed repeated summaries and a wrestler asking you to vote against himself. Both are fixed. The heel tour is underway. The exact-pixel solo check now waits for images to decode and paint because the concurrent run caught a partial portrait.
-- **Next** — Collect the full BASE results, finish the heel tour, inspect the final small-phone and long-name fixtures, and record the closing tap counts.
+- **Finished** — Played both six-show tours by hand at 390×844. The babyface run exposed blank ringside letters, repeated summaries and a wrestler asking you to vote against himself. Those are fixed. The heel won the cage match and the tour with two nights, level with the former champion. The automated word run checked 289,819 new normalized lines and all 46 road scenes after the bot change.
+- **Half done** — Reviewed the new pages at both sizes for two, three and four players. The named finish row is getting a dedicated layout check. The second full BASE run is in progress. Its exact-pixel solo check showed a one-pixel portrait edge difference under load, so a separate rerun uses software rendering and still compares every pixel.
+- **Next** — Collect the full BASE and focused balance results, finish the named-row screen check, and record final taps and race figures.
 
 | Measure, 2,000 tours per line | Asked for | Road checkpoint | With the bot change |
 |---|---:|---:|---:|

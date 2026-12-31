@@ -41,7 +41,7 @@ Object.assign(steps, {
   balance,
   favour: () => passes.favour(importOld),
   repeats: () => passes.repeats(),
-  mates: () => node('mates'),
+  mates: () => node('mates', '2000', '--legacy-only'),
   closerRace: () => node('mates-closer'),
   matesWords: () => node('mates-words'),
   matesBrowser: () => node('mates-browser', base, review ? join(review, 'played') : join(source, 'shots'),
