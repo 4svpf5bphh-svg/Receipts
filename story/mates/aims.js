@@ -69,9 +69,10 @@ function resultWords(v, aim) {
 
 export function aimResults(v) {
   const used = new Map();
-  return (v.end?.table || []).flatMap(({ id }) => {
-    const aim = v.end?.aims?.[id];
-    if (!aim) return [];
+  const ids = (v.end?.table || []).map(({ id }) => id).filter(id => v.end.aims?.[id]);
+  // Yours is written first, so that the best line's the one about you. The order on the page stays as it was.
+  const found = Object.fromEntries([...ids].sort((a, b) => (b === v.seat) - (a === v.seat)).map(id => {
+    const aim = v.end.aims[id];
     const won = id === v.end.winner;
     const title = won ? (aim.done ? 'A major victory' : 'A victory') : (aim.done ? 'A minor victory' : 'A defeat');
     const prose = resultWords(v, aim)[v.shelf || 0];
@@ -81,6 +82,7 @@ export function aimResults(v) {
     const line = times === 0 ? prose : times === 1 ? progress
       : `${aimWords(v, aim)[0]} · ${name(v, id)} · ${aim.done ? 'Done' : 'Missed'}`;
     used.set(key, times + 1);
-    return [{ id, title, reason: aimWords(v, aim)[1], line }];
-  });
+    return [id, { id, title, reason: aimWords(v, aim)[1], line }];
+  }));
+  return ids.map(id => found[id]);
 }

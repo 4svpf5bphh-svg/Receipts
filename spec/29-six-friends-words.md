@@ -23,13 +23,13 @@ At the Lakes: *{He}’ll look after {his} friends at ringside.* A night with cou
 **The button, and what’s under it**
 - Vic: **Have a word with him for me** (*Up the line for the next card. Office +3*)
 - Silk: **Have a look in somebody’s case** (*You’ll know at the next show. They won’t*)
-- Ox: **Come out with me** (*Anybody who crosses you loses 8 Body afterwards*)
+- Ox: **Come out with me** (*Anybody who crosses you loses 14 Body afterwards*)
 - Dutch: **Do somebody a rib** (*Burnout +6, Over −2. They’ll know that it was Dutch. They won’t know who asked*)
-- El Presidente: **Walk out with me** (*Over +8, win or lose*)
+- El Presidente: **Walk out with me** (*Over +14, win or lose*)
 - Birdie: **Have a look at my back** (*Body +10, and what’s hurt mends a show sooner*)
 - Not tonight: *You’ve got {him} tonight.* *{He}’s not fit.* *You’ve asked {T} already.*
 
-**What they say when you ask**
+**What they say when you ask** (a third for each shelf, and a third for what came of it, went in afterwards: they’re in `story/mates/friends.js`)
 - **Vic**
   1. “I’ll catch him when he’s counting,” says Vic. “He’ll agree to anything if he’s got to start again.”
   2. “Leave it with me,” says Vic. He writes your name on his hand. There are two others there already, and he licks his thumb and rubs one of them out.
@@ -108,14 +108,14 @@ At the Lakes: *{He}’ll look after {his} friends at ringside.* A night with cou
 
 | | The button | Under it |
 |---|---|---|
-| The loudest | **Be the one they shout for** | *The highest Over of anybody, at the end* |
-| The money | **Go home with something** | *$90 in your pocket, and nothing owing* |
-| Clean hands | **Get through it straight** | *Word 60 at the end, and not one lie* |
-| Silver tongue | **Say whatever works** | *Five lies, and never found guilty* |
-| Friends | **Have somebody to sit with** | *Two of the wrestlers with you at the end* |
-| The receipt | **Put {T} on {his} back** | *Pin {him} when it’s for the belt* |
-| The house | **Have a match that people talk about** | *Two of them, at four stars or more* |
-| Nobody saw | **Get away with it** | *Three times. The referee, a dirty trick, the cards, or the belt* |
+| The loudest | **Be the one they shout for** | *Over 65 at the end* |
+| The money | **Go home with something** | *$120 in your pocket, and nothing owing* |
+| Clean hands | **Get through it straight** | *Word 37 at the end, and not one lie* |
+| Silver tongue | **Say whatever works** | *Six lies, and never found guilty* |
+| Friends | **Have somebody to sit with** | *Three of the wrestlers with you at the end* |
+| The receipt | **Take one off {T}** | *Beat {him} for the belt, on a night when you’re booked to lose* |
+| The house | **Have a match that people talk about** | *Four of them, at five stars* |
+| Nobody saw | **Get away with it** | *Pay the referee, pull a dirty trick, cheat at cards, and have the belt away. All four* |
 
 **On the last page.** The heading for each person is “A major victory”, “A victory”, “A minor victory” or “A defeat”. Then the reason, then one of these:
 
@@ -125,10 +125,10 @@ At the Lakes: *{He}’ll look after {his} friends at ringside.* A night with cou
 | The money | “${n}, and nobody’s waiting for any of it.” / “${n}, all of it folded the same way.” | “${n}. It isn’t enough to go home with.” / “${n}, and a long way back.” |
 | Clean hands | “Six shows, and not one lie.” / “Everything that was said was so.” | “It was going well until show {n}.” / “It takes one.” |
 | Silver tongue | “{n} lies, and nobody ever stood up and said so.” / “{n}. Every one of them was believed by somebody.” | “{n} lies. It needed more, or better.” / “They got found out in the end. The first one’s always the hardest to spot.” |
-| Friends | “{A} and {B} have kept a seat.” / “There’s {A} on one side and {B} on the other.” | “There’s an empty chair.” / “Nobody’s sitting there.” |
+| Friends | “{A}, {B} and {C} have kept a seat.” / “There’s {A} on one side, {B} on the other, and {C} leaning over.” | “There’s an empty chair.” / “Nobody’s sitting there.” |
 | The receipt | “One, two, three, at {town}. Both of them remember it.” / “It was at {town}. It’s paid.” | “{T} was never on the right end of it.” / “It’s still owing.” |
 | The house | “{n} of them. People have started saying that they were there.” / “{n} of them, and one or two people cried.” | “It was all right. All right isn’t what people talk about.” / “They went home talking about the parking.” |
-| Nobody saw | “{what}, {what} and {what}. You’re the first to hear about it.” / “Three times: {what}, {what} and {what}.” | “{n}. Somebody was always looking.” / “{n} isn’t a career.” |
+| Nobody saw | “The referee, a trick, the cards and the belt. You’re the first to hear about it.” / “All four, and nobody saw a thing.” | “{n}. Somebody was always looking.” / “{n} isn’t a career.” |
 
 The last line of “Silver tongue, didn’t”, about being found out, is only for somebody who was found guilty. The other one’s for somebody who ran out of shows.
 

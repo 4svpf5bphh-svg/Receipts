@@ -161,7 +161,8 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
 
     const counted = new Set(['card', 'first', 'person', 'talk', 'npc-work', 'write', 'booker',
       'mic', 'ref', 'stir-about', 'stir-story', 'tin', 'changed', 'second', 'reply',
-      'court', 'plan', 'night', 'doctor', 'funeral', 'funeral-answer', 'offer', 'ringside', 'moves']);
+      'court', 'plan', 'night', 'doctor', 'funeral', 'funeral-answer', 'offer', 'ringside', 'moves',
+      'aim', 'cards', 'card-hand', 'studio', 'studio-target', 'bag-hold', 'bag-take', 'bag-missing', 'second-person', 'favour-target', 'favour-answer']);
     const choose = {
       card: 'next', changed: 'next', second: 'next', reply: 'reply', court: 'vote', plan: 'ok',
       opening: 'next', middle: 'next', agreement: 'next', turn: 'next', crossing: 'next', news: 'next', payback: 'next',
@@ -254,8 +255,8 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
     assert.ok(ended, 'Completed all six shows');
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
-    assert.ok(taps.flat().every(n => n <= 25), JSON.stringify(taps));
-    assert.ok(taps.flat().filter(n => n <= 14).length >= 6, JSON.stringify(taps));
+    assert.ok(taps.flat().every(n => n <= 30), JSON.stringify(taps));
+    assert.ok(taps.flat().filter(n => n <= 17).length >= 6, JSON.stringify(taps));
     if (transcriptFolder && W === 390) {
       mkdirSync(transcriptFolder, { recursive: true });
       writeFileSync(join(transcriptFolder, `tour-${iteration + 1}.txt`), transcript.join('\n\n') + '\n');
