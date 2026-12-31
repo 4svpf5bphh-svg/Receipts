@@ -33,16 +33,22 @@ export function matchMoveLines(v, bout, kind) {
   if (!slot || !bout.movePicks) return [];
   const shelf = v.shelf || 0;
   const ids = boutSeats(bout);
-  const say = (line, id, on) => {
+  const say = (line, id, on, from = slot) => {
     if (!line) return '';
-    const move = moveTitle(bout.movePicks[id][slot]).replace(/^The /, '');
+    const move = moveTitle(bout.movePicks[id][from]).replace(/^The /, '');
     return fillX(line, v, id === v.seat ? on : id, { M: move, Y: name(v, on), ...(on === v.seat || id === v.seat ? {} : { him: pronoun(v, on).him }) });
   };
-  if (kind === 'title') return ids.slice(0, 2).map((id, i) =>
-    say(WATCHED[shelf][(v.last.show - 1) * 2 + i], id, moveTarget(bout, id, slot))).filter(Boolean);
+  if (kind === 'title') {
+    const [x, y] = ids.map(id => bout.movePicks[id].fin);
+    return ids.slice(0, 2).map((id, i) => {
+      const which = i && x === y ? 'spot' : slot;
+      return say(WATCHED[shelf][(v.last.show - 1) * 2 + i], id, moveTarget(bout, id, which), which);
+    }).filter(Boolean);
+  }
   return ids.map(id => {
     const { side: whose, on, n, again } = bout.moveTimes[`${id}:${slot}`];
     const side = { mine: 'you', theirs: 'them' }[whose] || whose;
+    if (side === 'beside' && kind === 'opening') return '';
     const line = side === 'beside' ? BESIDE[shelf][n]
       : n < 2 ? MOVE_LINES[bout.movePicks[id][slot]][side][shelf * 2 + n] : AGAIN[side][shelf][again];
     return say(line, id, on);

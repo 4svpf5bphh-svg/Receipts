@@ -9,7 +9,7 @@ const prose = [
   [
     {
       opening: 'The announcer has only got the two arms. He points at the third one with his chin.',
-      places: '{A} takes one corner, and {B} takes another. {C} gets the one with the bucket in it.',
+      places: '{A} [takes|take] one corner, and {B} [takes|take] another. {C} [gets|get] the one with the bucket in it.',
       middle: 'It’s a match for two, with somebody else in it. They take turns at being somebody else.',
       turn: 'Somebody’s holding somebody’s leg, and somebody’s holding them. The referee walks round it, looking for the front.',
       firstCover: 'There are two shoulders down. The referee has to feel along the arm to find out whose.',
@@ -31,7 +31,7 @@ const prose = [
   [
     {
       opening: 'There’s been a row at the back about who comes out last. They all come out last. It takes a while.',
-      places: '{A} looks at {B}, and {B} looks at {C}. {C} looks at the clock.',
+      places: '{A} [looks|look] at {B}, and {B} [looks|look] at {C}. {C} [looks|look] at the clock.',
       middle: 'Two of them agree about the third. It lasts for about a minute.',
       turn: 'Everybody’s had a go at everybody. They start again, the other way round.',
       firstCover: 'Somebody trips over somebody, and falls on the right one.',
@@ -41,7 +41,7 @@ const prose = [
     },
     {
       opening: 'The cage comes down on its chains, a bit crooked. A man hits it with a hammer, and everybody feels better.',
-      places: '{A} shakes the wire, and {B} shakes the door. {C} doesn’t shake anything, and looks at the two of them.',
+      places: '{A} [shakes|shake] the wire, and {B} [shakes|shake] the door. {C} [saves|save] it for later.',
       middle: 'The front row can’t see much for the wire. They can hear it, and they’ve stopped eating.',
       turn: 'Somebody gets thrown into the wire, and the wire throws them back.',
       firstCover: 'Two of them go down together. The one on top looks as surprised as the other one.',
@@ -59,11 +59,16 @@ export function threePage(v, bout, kind) {
   const winner = who(v, bout.winner, true);
   const result = `${winner} ${vb(winner, 'pins', 'pin')} ${who(v, bout.loser)}.`;
   if (kind === 'opening' || kind === 'title') {
-    const places = set.places.replace(/\{(\w)\}/g, (_, key) => name(v, ids['ABC'.indexOf(key)]));
+    const places = set.places.replace(/\{(\w)\}(?: \[(\w+)\|(\w+)\])?/g, (_, key, one, two, at) => {
+      const subject = who(v, ids['ABC'.indexOf(key)], at === 0 || set.places[at - 2] === '.');
+      return subject + (one ? ` ${vb(subject, one, two)}` : '');
+    });
     return { title: last ? 'Inside the cage' : 'Three in the ring', lines: [set.opening, places] };
   }
-  if (kind === 'middle') return { title: 'In the middle', lines: [set.middle, ...ringNews(v, bout, 'middle')] };
-  if (kind === 'turn') return { title: 'Round they go', lines: [set.turn, ...ringNews(v, bout, 'turn')] };
+  if (kind === 'middle') return { title: 'In the middle', lines: [set.middle] };
+  if (kind === 'news') return { title: 'Off the plan', lines: ringNews(v, bout, 'news') };
+  if (kind === 'answer') return { title: 'And back again', lines: ringNews(v, bout, 'answer') };
+  if (kind === 'turn') return { title: 'Round they go', lines: [set.turn] };
   if (kind === 'cover') return { title: 'The first cover', lead: set.firstCover, after: ringNews(v, bout, 'kick').join(' ') || set.covered };
   if (kind === 'cover-final' || kind === 'title-cover') return { title: 'Shoulders down', lead: set.end, after: kind === 'title-cover' ? result : '' };
   const missed = ids.find(id => id !== bout.winner && id !== bout.loser);

@@ -57,7 +57,7 @@ const NEWS = {
   spotted: [['The booker saw it. He’s rolled up the bout sheet, and he’s tapping it on his leg.', 'The booker’s by the door of the cage. He isn’t clapping.'],
     ['The booker watched all of it with his arms folded. They’re still folded.', '“I’ve seen better falls in a park,” says the booker, to nobody, so that you can hear.']]
 };
-const STAGE = { middle: ['workBreak', 'stiff', 'dirty'], turn: ['hitBack', 'tookIt'], kick: ['kick'], result: ['lied'] };
+export const STAGE = { news: ['workBreak', 'stiff', 'dirty'], answer: ['hitBack', 'tookIt'], kick: ['kick'], result: ['lied'] };
 
 function together(v, ids) {
   const names = ids.map(id => who(v, id)).sort((a, b) => (b === 'you') - (a === 'you'));
