@@ -59,7 +59,7 @@ async function browserTour(browser, W, H, iteration, save, shots, previous, exam
     if (previous && !localStorage.getItem(tourKey)) localStorage.setItem(tourKey, previous);
   }, { soloKey, save, tourKey, previous });
   const transcript = [];
-  const playback = new Set(['opening', 'middle', 'agreement', 'turn', 'crossing', 'kick', 'response', 'chair', 'lie',
+  const playback = new Set(['opening', 'middle', 'agreement', 'turn', 'crossing', 'news', 'answer', 'kick', 'response', 'chair', 'lie',
     'cover', 'cover-final', 'result', 'title', 'title-cover', 'pay', 'board', 'ending']);
   const prose = () => page.locator('#pane p, #pane button small').evaluateAll(nodes =>
     nodes.map(node => ({ line: node.textContent, label: node.classList.contains('lab'), forecast: !!node.closest('.goal.next') })));
