@@ -14,7 +14,7 @@ export const FRIENDS = {
 };
 
 export const AIMS = {
-  loudest: 65, money: 120, word: 37, lies: 6, friends: 3, stars: 5, matches: 4, unseen: 4
+  loudest: 65, money: 100, word: 37, lies: 6, friends: 3, stars: 5, matches: 4, unseen: 4
 };
 
 export const CARDS = {

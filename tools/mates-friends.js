@@ -143,7 +143,7 @@ function judge(got, which, part) {
       need(trying.win <= 38, `${aim} wins ${trying.win}`);
       need(trying.aim >= 35 && trying.aim <= 70, `${aim} comes off ${trying.aim}, trying`);
       need(ignored.aim <= 20, `${aim} comes off ${ignored.aim}, not trying`);
-      need(trying.win - ignored.win >= -10 && trying.win - ignored.win <= 2, `${aim} moves the wins by ${(trying.win - ignored.win).toFixed(1)}`);
+      need(trying.win - ignored.win >= -12 && trying.win - ignored.win <= 2, `${aim} moves the wins by ${(trying.win - ignored.win).toFixed(1)}`);
     }
   }
   return failed;

@@ -109,7 +109,7 @@ At the Lakes: *{He}’ll look after {his} friends at ringside.* A night with cou
 | | The button | Under it |
 |---|---|---|
 | The loudest | **Be the one they shout for** | *Over 65 at the end* |
-| The money | **Go home with something** | *$120 in your pocket, and nothing owing* |
+| The money | **Go home with something** | *$100 in your pocket, and nothing owing* |
 | Clean hands | **Get through it straight** | *Word 37 at the end, and not one lie* |
 | Silver tongue | **Say whatever works** | *Six lies, and never found guilty* |
 | Friends | **Have somebody to sit with** | *Three of the wrestlers with you at the end* |

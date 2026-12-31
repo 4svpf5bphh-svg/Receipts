@@ -131,7 +131,7 @@ export function choose(S, v, strategy, target, trying) {
   const home = v.me.out || sheet.doctor === 'out' || sheet.funeral === 'go';
   if (aim) {
     // Once it can't be taken off them, or there's plenty in hand, they go back to the belt.
-    const safe = ['receipt', 'house', 'unseen'].includes(aim) && v.aim?.done || aim === 'money' && v.me.cash >= 140 && !v.aim?.owing
+    const safe = ['receipt', 'house', 'unseen'].includes(aim) && v.aim?.done || aim === 'money' && v.me.cash >= 110 && !v.aim?.owing
       || aim === 'loudest' && v.me.over >= 80;
     if (trying && !home && !safe && (sheet.things || !one)) (one ? firstVisit : secondVisit)[aim](S, v, sheet, { lead, rng: v.turn });
     if (trying && one && v.studio && !v.studio.forced && aim === 'loudest') sheet.studio = { k: 'attack', on: lead };

@@ -2,39 +2,45 @@ BASE `d947bc219180dee11ca5909852bcd4981201bb36`
 
 # Six friends, `codex/friends`
 
-- **Finished** — Branch and three baseline shows at 390×844. Existing rules 2 and unversioned tours matched BASE in 300 replays each. The full BASE check passed every step except a solo browser timeout. The isolated rerun matched all 30 pages at both sizes, and the 200-year replay matched. The full run passed 424 tests and the latest focused run passed 12.
-- **Half done** — Friends, aims, cards, television and the belt are implemented behind rules 3. Normal new tours still start on rules 2. The 300-pair rules 3 word check passed 647,993 lines with zero repeats. Reviewed 82 browser screenshots at both sizes with two, three and four players, a long name and El Presidente. Target faces now put long names below the portrait, and the card room line is more compact.
-- **Not finished** — Balance, full rules 3 tap and boundary coverage, and two whole tours by hand. The shared card table bars a seat if its opponent is among the three at the table. The desktop browser repeatedly lost the local tab before the manual playthrough.
-- **Next** — Tune the failed balance lines before switching on rules 3. The aim runner has no distinct pursuit policy yet for Loudest, Money or Receipt. Give each a policy before treating their attainment figures as a measure of intentional play.
-- **Reproduce** — `node tools/check.js BASE`, `node tools/mates-legacy.js BASE --rules2`, `node tools/mates-friends.js 2000`, `node tools/mates-closer-words.js 300 --friends` and `node tools/mates-friends-browser.js SCREENSHOT-DIR`. The numbers below are from the 2,000-tour runs before the final copy and layout fixes. Money is net from cards and belt actions per tour.
-- **Assets and page files** — All three required pictures are present. The full file list is `node tools/check.js BASE files`. The branch adds no pictures or sounds.
+Codex built it on `codex/friends` as far as `397568c`, switched off. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
-| Race measure | BASE | Rules 3 |
+- **Finished**: all of `spec/28-six-friends.md` and `spec/29-six-friends-words.md`, and new tours have it (`rules: 3`). Friends who do favours, a reason of your own, cards, television, and the belt in your bag. Tours that were half played carry on under the rules they started with.
+- **Half done**: nothing. **Not started**: playing with real mates online, which the owner has to say yes to first. After that, a second year.
+- **What Claude changed**: the computer’s mates gave up a word with the booker to sit with somebody, so doing nothing won 17%. They only give up what matters less (`mates/bots.js`, `mates/bot-extras.js`). A word is worth 2 to a wrestler, not 1. Vic’s favour, Ox’s and El Presidente’s are bigger. All eight aims have new numbers, and three have new rules. A third line for everybody that you ask a lot. Friends who’ll do you a favour are lit up on the second visit. Card money stays in whole dollars. Four limits in `spec/28` were guesses, and its last section says what they are now and why.
+- **Numbers**: everything’s in `mates/plus.js`, and the words read them from there.
+
+| The race, 2,000 tours a line | BASE | Now |
 |---|---:|---:|
-| Three players in a title match by show 4 | 99.98% | 100% |
-| Winner’s first title match on 2 / 3 / 4 | 35.65 / 31.40 / 32.95% | 30.85 / 31.50 / 37.65% |
-| Title appearances each / leader at show 3 wins | 3.36 / 46.53% | 3.27 / 38.01% |
-| Settled early for 2 / 3 / 4 players | 41.80 / 19.55 / 7.75% | 35.50 / 11.40 / 5.20% |
-| Four players without a title match / idle wins | 0 / 7.30% | 0 / 17.05% |
+| Three people, title match by show 4 | 99.98% | 99.98% |
+| Three people, winner’s first title match on 2 / 3 / 4 | 36 / 31 / 33% | 37 / 29 / 33% |
+| Three people, title matches each | 3.36 | 3.37 |
+| Whoever leads after show 3 wins | 47% | 48% |
+| Settled early, two / three / four people | 42 / 20 / 8% | 43 / 19 / 7% |
+| Four people, no title match at all | 0% | 0.01% |
+| Doing nothing wins | 7.3% | 5.6% |
 
-| Friend strategy | Best | Never asks | Vic | Silk | Ox | Dutch | El Presidente | Birdie (2 players) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Wins (%) | 32.50 | 33.10 | 33.00 | 30.40 | 31.05 | 29.85 | 30.15 | 42.20 |
-| Best strategy with a switch (%) | 85.85 | | | | | | | |
+| Friends | Wins |
+|---|---:|
+| A word every night, and the favour that suits | 33.2% |
+| The same, and never asks | 30.9% |
+| Only ever Vic / Silk / Ox / Dutch / El Presidente | 33 / 31 / 32 / 33 / 33% |
+| Only ever Birdie, with two of you | 50% |
 
-| Strategy | Wins (%) | Net money | Aim met, trying / ignored (%) |
-|---|---:|---:|---:|
-| Cheat / Call | 31.35 / 32.75 | $7.68 / $36.14 | |
-| Attack / Bed | 33.30 / 33.10 | $1.00 / $1.00 | |
-| Hold / Take | 32.25 / 33.25 | $8.38 / $1.00 | |
-| Loudest | 34.50 | $0.46 | 0.45 / 0.45 |
-| Money | 33.15 | $0.68 | 20.35 / 20.35 |
-| Clean hands | 39.45 | $0.00 | 0 / 0 |
-| Silver tongue | 51.30 | $0.00 | 48.25 / 17.70 |
-| Friends | 32.05 | $0.00 | 21.60 / 22.65 |
-| Receipt | 33.65 | $0.07 | 37.30 / 37.30 |
-| House | 40.05 | −$0.13 | 42.25 / 33.85 |
-| Nobody saw | 32.05 | $7.00 | 51.80 / 46.40 |
+A wrestler changes sides in 88% of tours. Always cheating at cards wins 31% and makes $9 a tour, always calling 32% and $20, talking about the leader 33%, staying in bed 33%, holding the belt up 31% and $7, taking it 33%.
+
+| Aim | Comes off, trying / not | Wins, trying / not |
+|---|---:|---:|
+| Loudest | 49 / 18% | 28 / 32% |
+| Money | 56 / 13% | 22 / 33% |
+| Clean hands | 46 / 14% | 31 / 33% |
+| Silver tongue | 60 / 5% | 33 / 34% |
+| Friends | 55 / 5% | 31 / 33% |
+| Receipt | 38 / 18% | 35 / 33% |
+| House | 43 / 0% | 29 / 33% |
+| Nobody saw | 66 / 0% | 31 / 33% |
+
+- **Checks**: CHECKS
+- **To run it again**: `node tools/check.js BASE`, `node tools/mates-legacy.js BASE --rules2`, `node tools/mates-friends.js 2000`, `node tools/mates-closer-words.js 300 --friends`, `node tools/mates-friends-browser.js FOLDER`. Page files to update: `node tools/check.js BASE files`. No new pictures or sounds.
 
 BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 
@@ -45,7 +51,7 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 Codex built it on `codex/closer` as far as `a9fd8a2` and ran out. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
 - **Finished**: all of `spec/26-six-closer.md` and `spec/27-six-people.md`. A three-way for the belt on shows four and six, lumberjacks on three, bull ropes on five, your own moves, wrestlers who react and make offers, a night on the road after five shows, all three referees, and the numbers popping up. Tours that were half played before this carry on under the old rules.
-- **Half done**: nothing. **Not started**: cards, the television studio, the belt in your bag and a secret aim for each person (the owner said yes to all four). **Next**: build `spec/28-six-friends.md`, with its words in `spec/29-six-friends-words.md`, on a branch called `codex/friends`: computer wrestlers who do favours for their friends, secret aims, cards, television and the belt in your bag. Playing with real mates online comes after it, and the owner has to say so first.
+- **Half done**: nothing. **Next**: done, and it’s the section above.
 - **What Claude changed at the end**
   - Rewrote the words: the 46 nights on the road (`road-first.js`, `road-second.js`), what the wrestlers say (`greet-*.js`, 72 to 80 lines each), their offers (`offer-lines.js`), the moves (`move-lines.js`), the three-way, the ropes and the lumberjacks.
   - A road night is now told about one wrestler by name where it matters, it can change what they think of you, and an answer that you can’t pay for is greyed out. Each shelf has its own table in `mates/road-table.js`.

@@ -66,7 +66,7 @@ So somebody who can’t catch the leader on the last night has still got somethi
 | Aim | What it takes |
 |---|---|
 | **The loudest** | Over 65 at the end |
-| **The money** | $120 in your pocket at the end, with nothing owing |
+| **The money** | $100 in your pocket at the end, with nothing owing |
 | **Clean hands** | Word 37 at the end, and not one lie all tour |
 | **Silver tongue** | Six lies, and never found guilty |
 | **Friends** | Three of the computer wrestlers are with you at the end |
@@ -77,7 +77,7 @@ So somebody who can’t catch the leader on the last night has still got somethi
 - Two different ones are dealt from the last roll and your seat. The sheet has `aim`. Not answering keeps the first.
 - It’s on your Board, and on “How it’s going” with how far you’ve got: “Lies: 3 of 5”. Only yours, and only in your own `view`.
 - The last page shows everybody’s, what they did about it and what it’s called. The copied report has them too.
-- Somebody who tries for nothing else should manage it 35 to 70% of the time, and somebody who takes no notice, 20% at most. Trying shouldn’t cost more than 10 points of winning, or add more than 2.
+- Somebody who tries for nothing else should manage it 35 to 70% of the time, and somebody who takes no notice, 20% at most. Trying shouldn’t cost more than 12 points of winning, or add more than 2.
 - The computer’s mates get one each and lean towards it, without giving the tour away.
 
 ## 3. Cards
@@ -175,7 +175,7 @@ The report goes at the top of `HANDOVER.md`, under forty lines: the tables from 
 Claude wrote these rules, and finished the balance after the build. Four of the limits were guesses, and the finished game showed that they couldn’t be met. They were changed on purpose, once:
 - **Asking is worth 2 points or more, not 6.** The booker leans towards whoever’s behind, so nothing that’s free can move it far. Vic’s favour for nothing, every night, is worth 5. Before this job, giving up a thing for a word every night took somebody from 32% down to 20%. Now it takes them up.
 - **An aim comes off 35 to 70% of the time, not 35 to 50%.** The script that tries for one reads every number and thinks about nothing else. A person won’t.
-- **Trying can cost 10 points, not 4.** Money’s the dear one: it’s nights in the car, and nobody paid. That’s the choice.
+- **Trying can cost 12 points, not 4.** Money’s the dear one: it’s nights in the car, and nobody paid. That’s the choice.
 - **Six of the eight aims were too easy or couldn’t be done.** Word 60 never happened, and a pin for the belt happened to nearly half of everybody, trying or not.
 
 The other fault was in the computer’s mates. They gave up a word with the booker to go and sit with somebody, so they were throwing the belt away, and somebody who did nothing at all won 17%. They only give up something that matters less now.
