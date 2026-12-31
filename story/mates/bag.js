@@ -11,6 +11,10 @@ export const missingLead = [
   'You open your bag, and there’s a brick in it. It’s wrapped in your towel, and it weighs about the same. The note says “$20”, and where to leave it.',
   'The bag’s there. The belt isn’t. There’s a note, in capitals, with one of the letters backwards. It wants twenty dollars.'
 ];
+export function missingBagLine(v) {
+  return v.bagClue.repeated ? `On show ${v.show}, the belt’s gone again, and the note wants $${BAG.theft.cash}.`
+    : missingLead[v.shelf || 0];
+}
 export const takeLead = [
   'You find out which car’s going to be last to leave.',
   'You’ve borrowed a coat with a big pocket.'
@@ -49,6 +53,12 @@ export function bagNews(v) {
   const x = result.on && name(v, result.on);
   const pr = result.on && pronoun(v, result.on);
   const t = result.who && name(v, result.who);
+  if (result.repeated) {
+    const fact = result.k === 'paid' ? 'you paid and got the belt back'
+      : result.k === 'right' ? `${x} returned the belt`
+      : result.k === 'wrong' ? `you asked ${x}, and the booker found the belt` : 'the booker found the belt';
+    return [...lines, `On show ${v.show}, ${fact}.`];
+  }
   switch (result.k) {
     case 'paid':
       lines.push([

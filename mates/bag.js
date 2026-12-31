@@ -64,7 +64,10 @@ export function settleTheft(S, sheets, roll) {
 
 export function bagClue(S, seat) {
   if (!hasFriends(S) || S.visit !== 1 || S.bagMissing?.victim !== seat || S.bagMissing.show !== S.show - 1) return null;
-  return { suspects: [...S.bagMissing.suspects] };
+  return {
+    suspects: [...S.bagMissing.suspects],
+    repeated: (S.bagAudit || []).some(entry => entry.victim === seat)
+  };
 }
 
 export function validateBagAnswer(S, seat, answer) {
@@ -115,6 +118,7 @@ export function bagView(S, seat) {
     bagCanTake: canTakeBelt(S, seat),
     bagAttempt: S.bagAttempt?.[seat] ? { ...S.bagAttempt[seat] } : null,
     bagResult: last && seat === last.victim ? {
+      repeated: S.bagAudit.some(entry => entry.show < last.show && entry.victim === seat && entry.outcome === last.outcome),
       k: last.outcome, on: ['right', 'wrong'].includes(last.outcome) ? last.answer : null, amount: last.outcome === 'right' ? last.amount : null
     } : last && seat === last.thief ? {
       k: 'thief', who: last.victim, outcome: last.outcome, amount: last.outcome === 'paid' ? last.amount : null

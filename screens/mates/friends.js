@@ -21,7 +21,7 @@ export function favourPage(v, d, s, write, move, room) {
   if (s.page === 'favour-target') {
     if (!offer?.targets?.length || d.pal) return back();
     return page(s.page, FRIEND_WORDS[id][1], backButton() +
-      `<div class="mates" style="--mates:${offer.targets.length}">${faces(v, offer.targets, 'target')}</div>`, {
+      `<div class="mates${offer.targets.length === 3 ? ' three' : ''}" style="--mates:${offer.targets.length}">${faces(v, offer.targets, 'target')}</div>`, {
       back,
       target: on => write({ ...d, pal: { who: id, on } }, 'favour-answer', { who: id })
     }, room);

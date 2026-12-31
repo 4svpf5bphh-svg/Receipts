@@ -49,8 +49,8 @@ export function studioNews(v) {
     const picked = who === v.seat && k !== 'mutual' ? '' : shelfLine(v, lines[k], times[k] || 0);
     times[k] = (times[k] || 0) + 1;
     const mine = k === 'sell' ? 'You sold the last night.' : k === 'bed' ? 'You stayed in bed.' : `You talked about ${t}.`;
-    const plain = who === v.seat && k !== 'mutual' ? mine : k === 'sell' ? `${x} sold the last night.` : k === 'bed' ? `${x} stayed in bed.`
-      : k === 'mutual' ? `${x} and ${t} said something about each other.` : `${x} talked about ${t}.`;
+    const plain = who === v.seat && k !== 'mutual' ? mine : k === 'sell' ? `Sold it · ${x}` : k === 'bed' ? `In bed · ${x}`
+      : k === 'mutual' ? `${x} and ${t} said something about each other.` : `On air · ${x} about ${t}`;
     return [picked ? picked.replaceAll('{X}', x).replaceAll('{T}', t || '') : plain];
   });
 }

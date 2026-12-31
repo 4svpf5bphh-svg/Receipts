@@ -72,15 +72,19 @@ function resultWords(v, aim) {
 }
 
 export function aimResults(v) {
-  const used = new Set();
+  const used = new Map();
   return (v.end?.table || []).flatMap(({ id }) => {
     const aim = v.end?.aims?.[id];
     if (!aim) return [];
     const won = id === v.end.winner;
     const title = won ? (aim.done ? 'A major victory' : 'A victory') : (aim.done ? 'A minor victory' : 'A defeat');
     const prose = resultWords(v, aim)[v.shelf || 0];
-    const line = used.has(prose) ? (aim.done ? 'They did what they came for.' : 'They missed their aim.') : prose;
-    used.add(prose);
+    const key = `${aim.key}:${aim.done}`;
+    const times = used.get(key) || 0;
+    const [, progress] = aimStatus(v, aim);
+    const line = times === 0 ? prose : times === 1 ? progress
+      : `${aimWords(v, aim)[0]} · ${name(v, id)} · ${aim.done ? 'Done' : 'Missed'}`;
+    used.set(key, times + 1);
     return [{ id, title, reason: aimWords(v, aim)[1], line }];
   });
 }

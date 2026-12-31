@@ -2,14 +2,39 @@ BASE `d947bc219180dee11ca5909852bcd4981201bb36`
 
 # Six friends, `codex/friends`
 
-- **Finished** — Pushed the branch from the latest `claude/project-thread-zoc9u0`. Three baseline shows played through the local server at 390×844 using Chromium.
-- **Half done** — Friends, aims, cards, television and the belt. Rules 3 has friend ownership, the six sealed favours, private Silk news, an aim choice and progress for each seat, and aim grades in the ending and copied report. The card table and television choices are sealed. The studio replaces the fourth road scene. The belt can be held up, stolen and recovered without moving the championship. New tours still start on rules 2.
-- **Not started** — The two whole tours by hand. The full balance runs and visual review are in progress.
-- **Next** — Finish the section 7 checks and tune the failures before enabling rules 3. The full check timed out opening a solo page for the pixel comparison. Repeat `node tools/check.js BASE lookSolo` with the browser otherwise idle. The shared table currently bars a seat if its opponent is at the table. Check aim strategy balance, story exhaustion, all pages and tour parity before enabling rules 3 in `screens/mates/main.js`.
-- **Checks so far** — BASE `npm test` passed 412 tests. The prior checkpoint passed 89 Multiplayer tests, `node tools/ui.js 1`, the existing legacy, scope and asset checks, and a separate rules 2 replay of 300 tours. Twelve focused rules 3 tests pass, as do 60 rules 3 smoke tours at two, three and four seats. The Dutch request page and reload passed in Chromium at both sizes with three seats.
-- **Preliminary friend sample, 300 tours per strategy** — Asking won 30.7%, holding back won 27.7%. The gap is three points against the six-point minimum. A wrestler switched between mates in 38.7% of the asking tours. This predates Silk’s aim and wallet news.
-- **Run the new checks** — `node tools/mates-legacy.js BASE --rules2`, `node tools/mates-friends.js 2000`, `node tools/mates-closer-words.js 300 --friends` and `node tools/mates-friends-browser.js SCREENSHOT-DIR`. A ten-pair new-copy run passed after repeat fixes. The old closer audit passed 300 pairs. The full check replay matched 200 solo years.
-- **Assets** — `cards.jpg`, `studio.jpg` and `beltbag.jpg` are present. No asset changes.
+- **Finished** — Branch and three baseline shows at 390×844. Existing rules 2 and unversioned tours matched BASE in 300 replays each. The full BASE check passed every step except a solo browser timeout. The isolated rerun matched all 30 pages at both sizes, and the 200-year replay matched. The full run passed 424 tests and the latest focused run passed 12.
+- **Half done** — Friends, aims, cards, television and the belt are implemented behind rules 3. Normal new tours still start on rules 2. The 300-pair rules 3 word check passed 647,993 lines with zero repeats. Reviewed 82 browser screenshots at both sizes with two, three and four players, a long name and El Presidente. Target faces now put long names below the portrait, and the card room line is more compact.
+- **Not finished** — Balance, full rules 3 tap and boundary coverage, and two whole tours by hand. The shared card table bars a seat if its opponent is among the three at the table. The desktop browser repeatedly lost the local tab before the manual playthrough.
+- **Next** — Tune the failed balance lines before switching on rules 3. The aim runner has no distinct pursuit policy yet for Loudest, Money or Receipt. Give each a policy before treating their attainment figures as a measure of intentional play.
+- **Reproduce** — `node tools/check.js BASE`, `node tools/mates-legacy.js BASE --rules2`, `node tools/mates-friends.js 2000`, `node tools/mates-closer-words.js 300 --friends` and `node tools/mates-friends-browser.js SCREENSHOT-DIR`. The numbers below are from the 2,000-tour runs before the final copy and layout fixes. Money is net from cards and belt actions per tour.
+- **Assets and page files** — All three required pictures are present. The full file list is `node tools/check.js BASE files`. The branch adds no pictures or sounds.
+
+| Race measure | BASE | Rules 3 |
+|---|---:|---:|
+| Three players in a title match by show 4 | 99.98% | 100% |
+| Winner’s first title match on 2 / 3 / 4 | 35.65 / 31.40 / 32.95% | 30.85 / 31.50 / 37.65% |
+| Title appearances each / leader at show 3 wins | 3.36 / 46.53% | 3.27 / 38.01% |
+| Settled early for 2 / 3 / 4 players | 41.80 / 19.55 / 7.75% | 35.50 / 11.40 / 5.20% |
+| Four players without a title match / idle wins | 0 / 7.30% | 0 / 17.05% |
+
+| Friend strategy | Best | Never asks | Vic | Silk | Ox | Dutch | El Presidente | Birdie (2 players) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Wins (%) | 32.50 | 33.10 | 33.00 | 30.40 | 31.05 | 29.85 | 30.15 | 42.20 |
+| Best strategy with a switch (%) | 85.85 | | | | | | | |
+
+| Strategy | Wins (%) | Net money | Aim met, trying / ignored (%) |
+|---|---:|---:|---:|
+| Cheat / Call | 31.35 / 32.75 | $7.68 / $36.14 | |
+| Attack / Bed | 33.30 / 33.10 | $1.00 / $1.00 | |
+| Hold / Take | 32.25 / 33.25 | $8.38 / $1.00 | |
+| Loudest | 34.50 | $0.46 | 0.45 / 0.45 |
+| Money | 33.15 | $0.68 | 20.35 / 20.35 |
+| Clean hands | 39.45 | $0.00 | 0 / 0 |
+| Silver tongue | 51.30 | $0.00 | 48.25 / 17.70 |
+| Friends | 32.05 | $0.00 | 21.60 / 22.65 |
+| Receipt | 33.65 | $0.07 | 37.30 / 37.30 |
+| House | 40.05 | −$0.13 | 42.25 / 33.85 |
+| Nobody saw | 32.05 | $7.00 | 51.80 / 46.40 |
 
 BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 

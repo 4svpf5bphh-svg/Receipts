@@ -150,7 +150,7 @@ export function friendEntrance(v, result) {
       `El Presidente has them all on their feet. Then he steps to one side, and they’re on their feet for ${x}.`,
       `El Presidente points at ${x} for so long that people start to clap, to help him.`
     ];
-    return shelfLine(v, lines, times) || `${name(v, who)} comes out with ${x}.`;
+    return shelfLine(v, lines, times) || `With ${x} · ${name(v, who)}`;
   });
 }
 
@@ -175,17 +175,17 @@ export function friendAfter(v, result) {
     if (on.includes(v.seat)) return [shelfLine(v, [
       'Ox is waiting for you behind the curtain. “I said I’d stand here,” he says. “I’m sorry about this next bit.”',
       'You’d forgotten about Ox. You remember him all at once.'
-    ], times) || 'Ox stopped you behind the curtain.'];
+    ], times) || `On show ${v.last.show}, Ox stopped you behind the curtain.`];
     if (by !== v.seat) return [];
     if (!on.length) return [shelfLine(v, [
       'Nobody needed Ox. He says that he had a lovely time.',
       'Ox asks you if it’s finished. He’s still holding the jacket.'
-    ], times) || 'Nobody needed Ox.'];
+    ], times) || `On show ${v.last.show}, nobody needed Ox.`];
     const target = name(v, on[0]);
     return [shelfLine(v, [
       `Ox doesn’t say anything to ${target} on the way out. He only shuts the door, with ${target}’s hand quite near it.`,
       `“You shouldn’t have done that,” Ox tells ${target}. He helps ${target} up, and then he does it again.`
-    ], times) || `Ox stopped ${on.map(id => name(v, id)).join(' and ')} behind the curtain.`];
+    ], times) || `On show ${v.last.show}, Ox stopped ${on.map(id => name(v, id)).join(' and ')} behind the curtain.`];
   });
 }
 

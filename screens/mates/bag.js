@@ -1,5 +1,5 @@
 import { BAG } from '../../mates/plus.js';
-import { bagHoldHint, holdLead, missingLead, takeLead } from '../../story/mates/bag.js';
+import { bagHoldHint, holdLead, missingBagLine, takeLead } from '../../story/mates/bag.js';
 import { name } from '../../story/mates/words.js';
 import { backButton, control, goButton, mug, p, page } from './ui.js';
 
@@ -19,7 +19,7 @@ export function bagPage(v, draft, screen, write, move) {
   const { suspects } = v.bagClue;
   const [a, b] = suspects.map(id => name(v, id));
   const answer = bagAnswer => write({ ...draft, bagAnswer }, 'first');
-  return page(screen.page, 'It’s gone', p(missingLead[i], 'say') + p(`${a} and ${b} were seen by your car.`, 'dim') +
+  return page(screen.page, 'It’s gone', p(missingBagLine(v), 'say') + p(`${a} and ${b} were seen by your car.`, 'dim') +
     control('answer', 'Leave the $20', 'It comes back. You won’t know who', 'pay', v.me.cash < BAG.theft.cash) +
     suspects.map(id => control('answer', `“Was it you, ${name(v, id)}?”`, 'Right, and they pay you. Wrong, and they’ll remember it', id, false,
       { pic: mug(v, id, 'tiny') })).join('') +

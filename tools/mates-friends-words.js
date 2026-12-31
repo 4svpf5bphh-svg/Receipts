@@ -1,5 +1,5 @@
 import { aimResults, AIM_LEAD, aimWords } from '../story/mates/aims.js';
-import { bagAttempt, bagClawLine, bagNews, bagReport, holdLead, missingLead, takeLead } from '../story/mates/bag.js';
+import { bagAttempt, bagClawLine, bagNews, bagReport, holdLead, missingBagLine, takeLead } from '../story/mates/bag.js';
 import { cardHandLines, cardNews, cardTableLines } from '../story/mates/cards.js';
 import { askedFavour, birdiePay, friendAudit, friendNews } from '../story/mates/friends.js';
 import { studioLead, studioNews } from '../story/mates/studio.js';
@@ -12,7 +12,7 @@ export function readFriends(v, sheet, read, stateLine) {
       read(AIM_LEAD[shelf], 'aim');
       for (const aim of v.aimOptions) aimWords(v, aim).forEach(line => stateLine(line, 'aim option'));
     }
-    if (v.bagClue) read(missingLead[shelf], 'bag clue');
+    if (v.bagClue) read(missingBagLine(v), 'bag clue');
     if (v.studio) read(studioLead(v), 'studio');
     if (sheet.things?.some(a => a.k === 'bag')) read(holdLead[shelf], 'hold the belt');
     if (sheet.things?.some(a => a.do === 'cards')) {

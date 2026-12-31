@@ -17,7 +17,7 @@ const saveKey = 'receipts-tour-1';
 function cases(count) {
   const setup = {
     seed: hexRoll('friends screens', count), rules: FRIENDS_RULES, shelf: 0,
-    players: Array.from({ length: count }, (_, index) => ({ bot: !!index, ...(index ? {} : { name: 'W'.repeat(18) }) }))
+    players: Array.from({ length: count }, (_, index) => ({ bot: !!index, ...(index === 1 ? { name: 'W'.repeat(18) } : {}) }))
   };
   const closed = [], output = [];
   let tour = begin(setup);
@@ -48,12 +48,16 @@ function cases(count) {
       // The card lane must offer a table for the pictured seat.
       tour.card = { ...original, bouts: original.bouts.filter(b => b !== bout) };
       tour.people.p1.cash = 100;
+      add('first');
       add('cards');
       add('card-hand');
       tour.card = original;
       tour.people.p1.cash = savedCash;
     }
-    if (tour.visit === 2 && tour.show === 2) add('bag-take', {}, { bagTake: true });
+    if (tour.visit === 2 && tour.show === 2) {
+      add('second');
+      add('bag-take', {}, { bagTake: true });
+    }
     if (tour.visit === 1 && tour.show === 3) {
       const original = tour.bagMissing;
       tour.bagMissing = { show: 2, victim: 'p1', thief: 'p2', suspects: ['presidente', 'p2'] };
@@ -100,7 +104,10 @@ try {
       for (const { page: kind, saved } of states) {
         const page = await context.newPage();
         page.on('pageerror', e => errors.push(e.message));
-        await page.addInitScript(({ saveKey, saved }) => localStorage.setItem(saveKey, saved), { saveKey, saved });
+        await page.addInitScript(({ saveKey, saved }) => {
+          localStorage.setItem(saveKey, saved);
+          history.replaceState({ receipts: 'mates' }, '');
+        }, { saveKey, saved });
         await page.goto(ORIGIN, { waitUntil: 'domcontentloaded' });
         const button = id => page.locator(`#pane [data-a="${id}"]`).first();
         for (const id of ['in', 'multi', 'continue']) {

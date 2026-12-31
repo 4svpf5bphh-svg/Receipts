@@ -10,7 +10,7 @@ export function cardsPage(v, draft, screen, move, write, canSit) {
       sit: () => move('card-hand'), walk: back
     }, 'cards');
   }
-  return page('card-hand', 'Your hand', backButton('Cards') + cardHandLines(v).map(line => p(line, 'say')).join('') +
+  return page('card-hand', 'Your hand', backButton('Cards') + cardHandLines(v).map((line, index) => p(line, index === 2 ? 'dim small' : 'say')).join('') +
     Object.entries(CARD_BUTTONS).map(([key, [label, hint]]) =>
       control('play', label, key === 'call' ? hint + v.cards.stake : hint, key)).join(''), {
     back: () => move('cards'),
