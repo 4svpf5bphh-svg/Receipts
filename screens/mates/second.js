@@ -102,7 +102,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, hello, 
     const status = id => {
       const env = incoming.find(e => e.from === id);
       return env ? { sealed: !d.replies[env.id], hot: !d.replies[env.id], sub: ANSWERS[d.replies[env.id]] || 'Has written to you' }
-        : { sub: personStatus(v, id) };
+        : { sub: personStatus(v, id), hot: !d.pal && !!v.friendOffers?.[id]?.targets };
     };
     return page(s.page, '', backButton('Multiplayer', 'leave') + head('Before the bell', todo.length ? `${todo.length} to settle` : 'You’re ready') +
       (opponent ? p(`You’ve got ${opponents(v.myBout, v.seat).map(id => name(v, id)).join(' and ')}. You’re booked to ${v.myBout.win === v.seat ? 'win' : 'lose'}.`, 'small dim') : '') +
