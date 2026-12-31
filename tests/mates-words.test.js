@@ -63,7 +63,10 @@ test('belt and court sentences use lowercase you inside sentences', () => {
     v.last.show = show;
     const own = { ...result, a: 'p1', winner: 'p1' };
     for (const outcome of [{ beltChanged: true }, { beltChanged: false }, { how: 'chairDQ' }]) {
-      for (const line of resultPage(v, { ...own, ...outcome }).lines) assert.doesNotMatch(line.slice(1), /\bYou\b/);
+      for (const line of resultPage(v, { ...own, ...outcome }).lines) {
+        assert.doesNotMatch(line.slice(1), /[^.!?] You\b/);
+        assert.doesNotMatch(line, /[.!?] you\b/, 'and a new sentence starts with a capital');
+      }
     }
   }
   assert.match(courtCharge(v, { who: 'p1', by: 'vic', k: 'plan' }).body, /and you did another/);
