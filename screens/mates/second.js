@@ -6,7 +6,7 @@ import { bedNote, billNote, courtCharge, courtVoteNote, CROSS_NOTE, envelopeSub,
 import { movesPage } from './moves.js';
 import { moveTitle } from '../../story/mates/moves.js';
 import { sharedNews } from '../../story/mates/road.js';
-import { greeting, remember } from '../../story/mates/people.js';
+import { remember } from '../../story/mates/people.js';
 import { PULL, PULL_NOTE } from '../../story/mates/rope.js';
 import { lockerPlace } from '../../story/mates/title.js';
 import { mateEnvelopeVoice, npcNoticeLine } from '../../story/mates/voices.js';
@@ -56,7 +56,7 @@ function promiseText(v, e) {
   return words[k] ? `You told ${name(v, e.from)} you’d ${words[k]}.` : '';
 }
 
-export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, quiet }) {
+export function secondVisit({ v, draft: d, screen: s, move, write, seal, hello, leave, quiet }) {
   const incoming = v.incoming;
   const opponent = rival(v.myBout, v.seat);
   const eligible = v.court && v.court.by !== v.seat;
@@ -117,7 +117,7 @@ export function secondVisit({ v, draft: d, screen: s, move, write, seal, leave, 
     const notice = v.notices.find(n => n.k === 'npcWord' && n.who === s.who);
     const human = v.roster[s.who]?.human;
     const memories = human && v.rules >= CLOSER_RULES ? remember(v, s.who) : [];
-    const line = v.rules >= CLOSER_RULES ? human ? '' : greeting(v, s.who) : human ? 'No envelope from them tonight.' : 'There’s time for a nod.';
+    const line = v.rules >= CLOSER_RULES ? human ? '' : notice ? '' : hello(s.who) : human ? 'No envelope from them tonight.' : 'There’s time for a nod.';
     return page(s.page, '', backButton('Everybody') + portrait(v, s.who, personStatus(v, s.who)) +
       (memories.length ? `<div class="rem">${p('You remember', 'lab')}${memories.map(line => p(line)).join('')}</div>` : '') +
       p(notice ? npcNoticeLine(v, notice) : line, 'say'), { back }, room);

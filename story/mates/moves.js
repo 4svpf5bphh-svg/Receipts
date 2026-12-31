@@ -41,7 +41,8 @@ export function matchMoveLines(v, bout, kind) {
   if (kind === 'title') return ids.slice(0, 2).map((id, i) =>
     say(WATCHED[shelf][(v.last.show - 1) * 2 + i], id, moveTarget(bout, id, slot))).filter(Boolean);
   return ids.map(id => {
-    const { side, on, n, again } = bout.moveTimes[`${id}:${slot}`];
+    const { side: whose, on, n, again } = bout.moveTimes[`${id}:${slot}`];
+    const side = { mine: 'you', theirs: 'them' }[whose] || whose;
     const line = side === 'beside' ? BESIDE[shelf][n]
       : n < 2 ? MOVE_LINES[bout.movePicks[id][slot]][side][shelf * 2 + n] : AGAIN[side][shelf][again];
     return say(line, id, on);

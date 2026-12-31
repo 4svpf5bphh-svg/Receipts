@@ -38,7 +38,7 @@ export const firstShelf = [
     ['It’s all in the legs. He pays you in notes with flour on them. You smell of bread for days, and people keep standing next to you.', 'He looks at you through the glass for a while. In the morning there’s a roll on the bonnet, in case.']],
   ['One blanket', 'carnight', 'Vic’s heater has gone, so he’s in your back seat. There’s one blanket. He says that he isn’t cold. You can hear his teeth saying it as well.',
     ['Give him the blanket', 'Say goodnight'],
-    ['He folds it in half, and gives you half. It takes him until two to get the edges level.', 'It goes quiet. When it gets light, he’s wearing all of his capes.']],
+    ['He folds it in half, and gives you half. It takes him until two to get the edges level.', 'You don’t hear it for a while, and you drop off. When it gets light, he’s wearing all of his capes.']],
   ['Four lads', 'carnight', 'There are four lads round the car. One of them’s got his hand on the aerial. “That’s the wrestler,” says the small one. The big one hasn’t let go.',
     ['Get out, slowly', 'Wind the window down an inch', 'Keep still'],
     [['You stand up, and you keep on standing up. The big one lets go of the aerial. He asks if you’d sign it.', 'You get out. Somebody’s boot was waiting for you. They’ve gone before you find your keys.'], 'You ask the small one about his school. It’s cold, with the window open. By the end of it, the big one’s telling the others to go home.', 'They rock it for a bit. It’s almost restful. Then somebody’s mother shouts, two streets away, and they all run.']],
@@ -48,7 +48,7 @@ export const firstShelf = [
 
   ['The booker’s voice', 'drive', 'Silk can do the booker’s voice. It’s very good. There’s a phone box coming up, and he’s got a coin in his hand. “Let’s give somebody the night off,” he says.',
     ['“Ring Ox.”', 'Take the coin off him', 'Drive past'],
-    [['Ox says thank you, four times. He says that it’s the nicest the booker has ever been to him. Silk goes quiet until the bridge.', '“That’s funny,” says Ox. “He’s standing next to me.”'], 'He does your voice, all the way there. It’s very good.', 'He does it anyway, to the windscreen. He gives himself a rise.']],
+    [['Ox says thank you, four times. He says that it’s the nicest the booker has ever been to him. Silk goes quiet until the bridge.', '“That’s funny,” says Ox. “He’s standing next to me.”'], 'He does your voice, all the way there. He’s even got the sniff.', 'He does it anyway, to the windscreen. He gives himself a rise.']],
   ['The toy shop', 'town', 'Ox asks you to stop at a toy shop. It’s shut. He stands there with his forehead on the glass. “It’s her birthday,” he says. He doesn’t say whose. You didn’t know that he had one.',
     ['Knock until somebody comes', 'Give him a minute'],
     ['The man comes down in his slippers. Ox wants the bear. He hasn’t got quite enough, so you have. He posts it without putting his name on it.', 'He gets back in. “She’ll be nineteen,” says Ox. He puts the radio on for you.']],

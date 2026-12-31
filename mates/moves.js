@@ -81,7 +81,7 @@ export function moveTimes(results, seat, now) {
     if (!r.movePicks || r.show > now.show || !boutSeats(r).includes(seat)) continue;
     for (const slot of MOVE_SLOTS) for (const id of boutSeats(r)) {
       const on = moveTarget(r, id, slot);
-      const side = id === seat ? 'you' : on === seat ? 'them' : 'beside';
+      const side = id === seat ? 'mine' : on === seat ? 'theirs' : 'beside';
       const n = side === 'beside' ? next(side) : next(`${side}:${r.movePicks[id][slot]}`);
       const again = side !== 'beside' && n >= 2 ? next(`${side}:again`) : 0;
       if (r.show === now.show) times[`${id}:${slot}`] = { side, on, n, again };

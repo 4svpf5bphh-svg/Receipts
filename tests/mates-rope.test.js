@@ -34,8 +34,9 @@ test('dragging, following and the bell use the stated effects', () => {
 });
 
 test('rope result has four corners, no result hint in the lead and no pin words', () => {
-  const v = view(start(), 'p1');
-  const bout = { a: 'p1', b: 'p2', kind: 'rope', events: [] };
+  const v = { ...view(start(), 'p1'), last: { show: 5, town: 'kettle' } };
+  const crossed = ['workBreak', 'hitBack', 'tookIt', 'cowbell', 'kick'].flatMap(k => [{ k, by: 'p1', on: 'p2' }, { k, by: 'p2', on: 'p1' }]);
+  const bout = { a: 'p1', b: 'p2', kind: 'rope', events: crossed, injuries: [{ who: 'p2', part: 'neck' }], title: true, beltChanged: true };
   const lead = [];
   for (const winner of ['p1', 'p2']) {
     const r = { ...bout, winner };

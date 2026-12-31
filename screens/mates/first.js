@@ -1,5 +1,5 @@
 import { tourLength, CLOSER_RULES, MT, T, bookedLoss, opponents, rival } from '../../mates/table.js';
-import { greeting, remember } from '../../story/mates/people.js';
+import { remember } from '../../story/mates/people.js';
 import { offerPage } from './offer.js';
 import { refereePage } from './referee.js';
 import { signature } from '../../mates/moves.js';
@@ -27,7 +27,7 @@ export function fees(v, d) {
       (a.do === 'ref' && (!(v.rules >= CLOSER_RULES) || v.canBuyRef) ? MT.refCost : 0), 0);
 }
 
-export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, leave, quiet }) {
+export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, hello, leave, quiet }) {
   const { me } = v;
   const pressed = (kind, key) => d.things.some(a => a.do === kind && (!key || key === a.k));
   const left = T.things - d.things.length;
@@ -141,7 +141,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     choices.splice(2, 0, button('group', 'Stir It Up', d.stir ? 'You’ve told your story for tonight.' : 'Free, once a night. Pass on a truth or a rumour.', 'stir', !!d.stir));
     const known = human && v.rules >= CLOSER_RULES ? remember(v, id) : [];
     const opening = v.rules >= CLOSER_RULES
-      ? (human ? '' : greeting(v, id)) : human ? MATE_GREETING : 'There’s time for a word.';
+      ? (human ? '' : hello(id)) : human ? MATE_GREETING : 'There’s time for a word.';
     return page('person', '', backButton('Everybody') +
       portrait(v, id, personStatus(v, id) || (human ? 'One of your mates' : 'Computer wrestler')) +
       p(answerLine, 'say') + (!answerLine ? p(opening, 'dim small') : '') + (known.length ? `<div class="rem">${p('You remember', 'lab')}${known.map(line => p(line)).join('')}</div>` : '') + (sent ? `<div class="rem">${p(askText(sent.ask, sent.val))}</div>` : '') +

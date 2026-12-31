@@ -12,6 +12,7 @@ import { replayPages, statsView } from '../../story/mates/replay.js';
 import { placeInLine } from '../../story/mates/look.js';
 import { ropeRule } from '../../story/mates/rope.js';
 import { jacksRule } from '../../story/mates/ringside.js';
+import { greeting, nextGreeting } from '../../story/mates/people.js';
 import { billed } from '../../story/mates/three.js';
 import { bookingReasons } from '../../story/mates/info.js';
 import { hallPlace } from '../../story/mates/title.js';
@@ -171,7 +172,8 @@ function run(quiet = false) {
   const seal = sheet => { game.seal(sheet); run(); };
   const leave = () => multiplayer(root);
   snd.tune(screen.page === 'replay' ? 'ring' : v.done ? 'title' : 'locker');
-  const common = { v, draft, screen, move, write, seal, leave, answer: action => game.answer(action) };
+  const common = { v, draft, screen, move, write, seal, leave, answer: action => game.answer(action),
+    hello: id => greeting(game.hello(id, heard => nextGreeting(v, id, heard))) };
   if (screen.page === 'you') {
     aboutYou({ v: stats, draft, back: () => { game.update(savedScreen.prev || { page: v.visit === 1 ? 'first' : 'changed' }, draft); run(); } });
   } else if (screen.page === 'company') {

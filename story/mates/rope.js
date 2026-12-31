@@ -1,42 +1,41 @@
+import { afterwards, ringNews } from './ring-news.js';
 import { name, who, vb } from './words.js';
 
 export const ropeRule = 'Bull ropes. Four corners in order. Break the run and you both start again.';
 
-const lines = [
-  [
-    'The man with the rope coils what’s left around his arm. The cowbell pulls it straight again.',
-    'The rope goes tight enough to lift off the boards. Both pairs of boots stop.',
-    'The first run gets as far as three. The return gets three as well.',
-    'There’s one corner left. The rope is stretched from the far side, just clear of the mat.'
-  ],
-  [
-    'The cowbell dips into the slack between them. They take the slack out before it can ring.',
-    'The rope catches the light above the boards. Somebody’s pulled it taut from the other side.',
-    'They go round three pads one way and three back. Neither can keep a hand on the last one.',
-    'The last pad is shaking. There’s a yard of rope left between them.'
-  ]
+const prose = [
+  {
+    opening: 'It’s a cow’s rope, and there’s still some cow on it. There’s one end each.',
+    middle: 'It’s hard to get away from somebody when you’re tied to them. In the front row, a few of the wives look at a few of the husbands.',
+    turn: 'One, and two, and three. Then the rope goes tight, and it’s back to the beginning.',
+    last: 'There’s one corner left. There are two of you reaching for it, and there’s only the one rope.',
+    ends: '{A} has got one end of a rope, and {B} has got the other. Neither of them asked for it.',
+    watched: 'They’ve got three corners each. They’re both lying down, and they’re both still pulling.'
+  },
+  {
+    opening: 'The referee ties the knots, and then looks at them as if somebody else had.',
+    middle: 'The bell in the middle goes every time that somebody moves. Out behind the hall, something with horns looks up.',
+    turn: 'It’s like watching two people walk one dog. They get as far as the third post, and the dog changes its mind.',
+    last: 'It’s the last corner. You can see the stitching on the pad.',
+    ends: 'They tie one end to {A}, and the other end to {B}. It’s a bit like a wedding.',
+    watched: 'There’s one pad left. The whole hall’s leaning towards it.'
+  }
 ];
 
 export function ropePage(v, bout, kind) {
-  const [opening, middle, turn, last] = lines[v.shelf || 0];
+  const set = prose[v.shelf || 0];
   const bell = bout.events.filter(e => e.k === 'cowbell').map(e => {
-    const nameOf = who(v, e.by, true);
-    return `${nameOf} ${vb(nameOf, 'swings', 'swing')} the cowbell into ${who(v, e.on)}.`;
+    const swinger = who(v, e.by, true);
+    return `${swinger} ${vb(swinger, 'swings', 'swing')} the cowbell into ${who(v, e.on)}.`;
   });
   const winner = who(v, bout.winner, true);
-  const ending = `${winner} ${vb(winner, 'touches', 'touch')} the fourth corner.`;
-  if (kind === 'opening' || kind === 'title') {
-    const watch = kind === 'title' ? `The referee ties one end to ${name(v, bout.a)} and the other to ${name(v, bout.b)}.` : opening;
-    return { title: 'On the rope', lines: [watch] };
-  }
-  if (kind === 'middle') return { title: 'Pulling', lines: [middle, ...bell] };
-  if (kind === 'turn') return { title: 'Round the posts', lines: [turn] };
-  if (kind === 'title-cover') {
-    const lead = v.shelf ? 'They have one pad left to find. Nobody in the front row is sitting back.' : 'The referee stands between two posts and looks along the rope towards the last one.';
-    return { title: 'The last corner', lead, after: `${winner} ${vb(winner, 'reaches', 'reach')} the pad first.` };
-  }
-  if (kind === 'cover-final') return { title: 'The last corner', lead: last, after: '' };
-  return { title: ending, lines: [] };
+  if (kind === 'title') return { title: 'On the rope', lines: [set.ends.replace('{A}', name(v, bout.a)).replace('{B}', name(v, bout.b))] };
+  if (kind === 'opening') return { title: 'On the rope', lines: [set.opening] };
+  if (kind === 'middle') return { title: 'Pulling', lines: [set.middle, ...ringNews(v, bout, 'middle'), ...bell] };
+  if (kind === 'turn') return { title: 'Round the posts', lines: [set.turn, ...ringNews(v, bout, 'turn'), ...ringNews(v, bout, 'kick')] };
+  if (kind === 'title-cover') return { title: 'The last corner', lead: set.watched, after: `${winner} ${vb(winner, 'reaches', 'reach')} the pad first.` };
+  if (kind === 'cover-final') return { title: 'The last corner', lead: set.last, after: '' };
+  return { title: `${winner} ${vb(winner, 'touches', 'touch')} the fourth corner.`, lines: [...ringNews(v, bout, 'result'), ...afterwards(v, bout)] };
 }
 
 export const PULL = { clean: 'Drag them round', stiff: 'Let them drag you', dirty: 'Use the cowbell' };

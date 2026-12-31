@@ -92,6 +92,13 @@ export function localTour(storage = globalThis.localStorage, drawRoll = freshRol
       keep({ ...save, shownStats: { ...save.shownStats, [key]: true } });
       return amounts;
     },
+    // A wrestler says one thing a visit, and never the same thing twice on a tour.
+    hello(id, choose) {
+      const key = `${save.tour.turn}:${id}`;
+      const said = save.hello || {};
+      if (said[key] === undefined) keep({ ...save, hello: { ...said, [key]: choose(Object.values(said)) } });
+      return save.hello[key];
+    },
     answer(action) {
       return npcInstantAnswer(save.tour, SEAT, action);
     },
