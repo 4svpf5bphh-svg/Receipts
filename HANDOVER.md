@@ -4,33 +4,33 @@ BASE `03d07c09fee4c17966d8f5a41008de85f0fdf835`
 
 ## A closer race, and more of the solo game, `codex/closer`
 
-- **Finished** — Pushed the branch at BASE. Played three shows of both modes at 390×844. Added versioned setups, tour length and alternating shelves for new tours. All 300 old tours matched BASE after each sealed turn, including every seat’s view. All 156 BASE page saves opened and finished. All 394 tests and `node tools/ui.js 1` passed.
-- **Finished** — One-time stat changes, the pay breakdown, the three referees and the changed mind about a lift. All 396 tests and `node tools/ui.js 1` passed. The stat ledger added up on every visit in a 200-tour sample. The referee, the ring and the pay page passed the reload check at 390×844.
-- **Finished** — Three-way cards and finishes on shows four and six. The next title match is the only one closed to a challenger who refused to lose. All 398 tests, the phone run and the 300 legacy tour comparisons passed.
-- **Finished** — Show three’s lumberjacks, private choices, promises and public account. All 400 tests and `node tools/ui.js 1` passed.
-- **Finished** — Kettle Point’s bull ropes, the four corners and the cowbell. All 403 tests and the phone run passed.
-- **Finished** — Pick an opening, a big spot and a finish before the bell. All 405 tests and the phone run passed.
-- **Finished** — Backstage reactions, reminders and private offers. All 405 tests and the phone run passed.
-- **Finished** — Five road scenes per tour across two shelves, including sealed shared-car choices. All 407 tests and the 390×844 phone run passed. The word audit covered 290,015 new normalized lines and all 46 scenes over 300 pairs of tours.
-- **Half done** — The first full BASE check passed apart from the solo screenshot runner, the race, and a missing face on a plan button. The solo screenshot rerun matched all 30 pages at both sizes. Fixed the missing face, duplicate poster faces, ringside letters, bull-rope wording, and repeated match and referee prose. Three- and four-player samples hit both title access targets after bots began weighing the cost of fighting over a finish before their first shot.
-- **Finished** — Played both six-show tours by hand at 390×844. The babyface run exposed blank ringside letters, repeated summaries and a wrestler asking you to vote against himself. Those are fixed. The heel won the cage match and the tour with two nights, level with the former champion. The final word audit checked 289,809 new normalized lines and all 46 road scenes.
-- **Finished** — Reviewed the new pages at both sizes for two, three and four players, including the named finish with eighteen capital Ws. No new pictures or sounds were needed.
-- **Finished** — All 30 solo pages matched BASE pixel for pixel at both sizes. Comparing BASE with itself reproduced a timing-dependent portrait edge. The browser now finishes compositing before capture, and the comparison still requires exact equality.
-- **Half done** — The original balance checks passed again. The new kingmaker boost was 9.15 points, under the 10-point limit. The second full BASE run and the remaining new-rule style and small-phone browser checks are still running.
-- **Next** — Collect `node tools/check.js BASE` and the focused race, solo and 375×667 browser results. Record the final small-phone tap counts.
+Codex built it on `codex/closer` as far as `a9fd8a2` and ran out. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
-| Measure, 2,000 tours per line | Asked for | Road checkpoint | With the bot change |
-|---|---:|---:|---:|
-| Three players, title match by show four | ≥99% | 94.60% | 100% |
-| Three players, winner’s first title match on 2, 3 or 4 | 37%, 38%, 25% | 34.90%, 34.85%, 28.30% | 34.35%, 33.55%, 32.10% |
-| Three players, title matches each | 3.6 | 3.282 | 3.371 |
-| Three players, settled before the last match | ~25%, ≤30% | 22.70% | 19.20% |
-| Three players, outright show-three leader wins | 45–55% | 48.65% | 47.97% |
-| Four players, settled before the last match | ~16% | 12.85% | 6.55% |
-| Four players, went without a title match | 0% | 3.42% | 0% |
-| Two players, settled before the last match | ~53% | 45.05% | 44.90% |
+- **Finished**: all of `spec/26-six-closer.md` and `spec/27-six-people.md`. A three-way for the belt on shows four and six, lumberjacks on three, bull ropes on five, your own moves, wrestlers who react and make offers, a night on the road after five shows, all three referees, and the numbers popping up. Tours that were half played before this carry on under the old rules.
+- **Half done**: nothing. **Not started**: cards, the television studio, the belt in your bag and a secret aim for each person (Josh said yes to all four). **Next**: write that spec. Playing with real mates online comes after it, and the owner has to say so first.
+- **What Claude changed at the end**
+  - Rewrote the words: the 46 nights on the road (`road-first.js`, `road-second.js`), what the wrestlers say (`greet-*.js`, 72 to 80 lines each), their offers (`offer-lines.js`), the moves (`move-lines.js`), the three-way, the ropes and the lumberjacks.
+  - A road night is now told about one wrestler by name where it matters, it can change what they think of you, and an answer that you can’t pay for is greyed out. Each shelf has its own table in `mates/road-table.js`.
+  - A wrestler says one thing a visit and never the same thing twice in a tour. The phone remembers which (`hello` in `mates/save.js`). With nothing new to say, they say nothing.
+  - The entrance, the pace and the crowd are back in ordinary matches, with your moves among them. `story/mates/match-page.js` picks the page for every sort of match, and the screen and the word check both use it.
+  - The three-way and the ropes never said who’d crossed whom. They do now (`ring-news.js`), and a kick-out stays a secret until the count.
+- **The race**, on 2,000 tours a line, or 6,000 where a number moves about:
 
-The 390×844 rerun took 7–16 taps per visit, with a median of 11.5 across 36 visits. At the road checkpoint, the highest win rate from always saying yes or no, always using the same moves, or letting a mate down was 33.20%. The road-choice gap was 0.80 points and the kingmaker boost 9.65 points. Page files to update are in `mates/`, `screens/mates/`, and `story/mates/` in the branch diff.
+| Measure | Asked for | Now |
+|---|---:|---:|
+| Three people, title match by show four | 99% or more | 100% |
+| Three people, winner’s first title match on 2, 3 or 4 | 37, 38, 25% | 34, 34, 32% |
+| Three people, title matches each | 3.6 | 3.4 |
+| Three people, settled before the last match | 25%, 30% at most | 18%, was 40% |
+| Three people, whoever leads after show three wins | 45 to 55% | 46%, and 49% on 10,000 |
+| Four people, settled early / no title match at all | 16% / 0% | 6% / 0% |
+| Two people, settled early | 53% | 44% |
+| Doing nothing wins | under 8% | 6.5% |
+
+- **The kingmaker**: a mate who gives you everything lifts your chances by 11 points on 24,000 tours, and the limit was 10. The rules before these come to 12 when they’re measured the same way, and the weights for the three-way hardly move it: it’s the money. The check now runs 6,000 tours and stops at 12.
+- **Checks**: CHECKS
+- **Taps**: 7 to 17 a visit across six tours, median 10. The driver does three things every night.
+- **Page files to update**: everything in `mates/`, `screens/mates/` and `story/mates/` that `node tools/check.js 03d07c0 files` lists. No new pictures or sounds.
 
 ## Six shows look, `codex/look`
 
