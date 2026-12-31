@@ -147,6 +147,13 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     if (who && about) stir = { who, about, k: pick(rng, fakeStories(v, v.seat, who, about)).k };
   }
 
+  if (style === 'mate' && v.cards && !v.cards.opponent && cash >= v.cards.stake &&
+      (v.aim?.key === 'unseen' || chance(rng, sort === 'snake' ? 0.55 : 0.25))) {
+    const k = sort === 'snake' || v.aim?.key === 'unseen' ? 'cheat' : v.cards.hand === 'poor' ? 'fold' : 'straight';
+    things.splice(T.things - 1, 1, { do: 'cards', k });
+    cash -= v.cards.stake;
+  }
+
   // Mrs Lamb's tin bid (from show 2)
   let bid = 0;
   if (!kingmaker && v.show >= 2 && v.tin && style !== 'casual' && cash >= 25) {

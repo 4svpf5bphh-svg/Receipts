@@ -9,6 +9,7 @@ import { roadOptions, roadOutcome } from './road.js';
 import { offerFor, offerOptions, projectVisit } from './offers.js';
 import { ringsideFor } from './ringside.js';
 import { refCost } from './referee.js';
+import { CARD_ANSWERS, cardOption } from './cards.js';
 import { aimOptions } from './aims.js';
 import { hasFriends } from './plus.js';
 import { checkSheetPayload } from './post.js';
@@ -202,7 +203,7 @@ export function validateVisit1(S, seat, sheet) {
   const things = sheet.things || [];
   if (!Array.isArray(things) || things.length > T.things) throw new Error('Too many backstage things');
   const sentTo = new Set(), usedMic = new Set(), usedBooker = new Set(), usedNpc = new Set();
-  let usedRef = false;
+  let usedRef = false, usedCards = false;
   for (const a of things) {
     if (!a || typeof a !== 'object') throw new Error('Bad thing');
     if (a.do === 'env') {
@@ -245,6 +246,11 @@ export function validateVisit1(S, seat, sheet) {
     } else if (a.do === 'mic') {
       if (!['call', 'sell'].includes(a.k) || usedMic.size) throw new Error('Bad mic action');
       usedMic.add(a.k);
+    } else if (a.do === 'cards') {
+      const table = cardOption(S, seat);
+      if (usedCards || !table || table.opponent || cash < table.stake || !CARD_ANSWERS.includes(a.k)) throw new Error('Bad card choice');
+      usedCards = true;
+      cash -= table.stake;
     } else if (a.do === 'ref') {
       const cost = refCost(S, seat);
       if (usedRef || (!(S.rules >= CLOSER_RULES) && !cost) || cash < cost) throw new Error('Bad ref action');

@@ -64,7 +64,7 @@ export function resolveCourt(S, eff, rng) {
 }
 
 function shareableLie(lie) {
-  return lie.kind !== 'env' || envKey(lie).k !== 'vote';
+  return lie.kind !== 'cards' && (lie.kind !== 'env' || envKey(lie).k !== 'vote');
 }
 
 export function resolveTin(S, rng) {

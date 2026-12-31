@@ -102,6 +102,7 @@ export function claim(v, fact, listener = 'you', pub = false) {
   const is = vb(subject, 'is', 'are');
   const has = vb(subject, 'has', 'have');
   const text = {
+    cards: `${subject} cheated at cards`,
     kick: `${subject} ${vb(subject, 'plans', 'plan')} to kick out against ${person}`,
     card: fact.on ? `${subject} ${has} ${target} on tonight’s card` : `${subject} ${vb(subject, 'is', 'are')} off the card tonight`,
     booker: `${subject} ${has} been to the booker${fact.on ? ' about ' + target : ''}`,
@@ -188,6 +189,7 @@ export function reckoning(v, pub = false) {
     const by = who(v, l.by, true, pub);
     const to = who(v, l.to, false, pub);
     const pr = pronoun(v, l.by, pub);
+    if (l.kind === 'cards') return `Show ${l.show}. ${by} cheated at cards and got away with it.`;
     if (l.kind === 'stir') {
       const aboutPr = pronoun(v, l.about, pub);
       const k = l.story || l.k;

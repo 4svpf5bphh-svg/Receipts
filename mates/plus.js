@@ -15,3 +15,10 @@ export const FRIENDS = {
 export const AIMS = {
   money: 90, word: 60, lies: 5, friends: 2, stars: 4, matches: 2, unseen: 3
 };
+
+export const CARDS = {
+  stakes: { 2: 10, 4: 15 },
+  poor: 0.35, fair: 0.75,
+  cheat: { silk: 0.55, dutch: 0.5, birdie: 0.35, vic: 0.2 },
+  call: 0.35, caughtWord: -5, wrongWord: -2, foldBack: 0.5
+};

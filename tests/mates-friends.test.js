@@ -108,3 +108,21 @@ test('dealing and keeping an aim changes only your view until the report', () =>
   next.aims.p1 = { key: options[0].key };
   assert.deepEqual(view(next, 'p2'), other);
 });
+
+test('the cards offer is fixed before choices and results go only to players', () => {
+  let tour = newTour();
+  tour = withEmptyVisits(tour);
+  tour = close(tour, {}, seed);
+  assert.equal(tour.show, 2);
+  const seat = tour.humans.find(id => !view(tour, id).cards.opponent);
+  assert.ok(seat);
+  const other = tour.humans.find(id => id !== seat);
+  const before = view(tour, other);
+  const choices = { [seat]: { visit: 1, things: [{ do: 'cards', k: 'fold' }] } };
+  assert.deepEqual(view(tour, other), before);
+  const next = close(tour, choices, seed);
+  assert.ok(Array.isArray(view(next, seat).cardNews.saw));
+  assert.equal(view(next, other).cardNews, null);
+  assert.equal(view(next, seat).cards, null);
+  assert.equal(view(tour, seat).me.cash - view(next, seat).me.cash, 5);
+});

@@ -9,6 +9,7 @@ import { repairCard } from './repair.js';
 import { applyRoad, applySharedRoad } from './road.js';
 import { boutOf, doctorThreshold, MT, rival, rngOf, T } from './table.js';
 import { view } from './view.js';
+import { settleCards } from './cards.js';
 import { chooseAims } from './aims.js';
 import { closeFriendVisit, tellSilkNews } from './friends.js';
 
@@ -20,6 +21,7 @@ export function resolveVisit1(S, sheets, roll, source) {
   tellSilkNews(S);
   const decisions = {};
 
+  const cardSeats = [];
   const finishReqs = [], refReqs = [], beltReqs = [];
   for (const seat of S.humans) {
     let sh = sheets[seat];
@@ -64,6 +66,8 @@ export function resolveVisit1(S, sheets, roll, source) {
         if (act.k === 'errand') { adjust(S, seat, 'office', MT.bookerErrandOffice, 'errand'); adjust(S, seat, 'body', MT.bookerErrandBody, 'errand'); }
         else if (act.k === 'belt') { beltReqs.push(seat); p.marks.toldBooker = S.champ; }
         else if (act.k === 'finish') { finishReqs.push(seat); p.marks.toldBooker = rival(boutOf(S, seat), seat); p.marks.askedFinish = S.show; }
+      } else if (act.do === 'cards') {
+        cardSeats.push({ id: seat, action: act.k });
       } else if (act.do === 'ref') {
         if (S.card.ref === MT.bribeRef) refReqs.push(seat);
         else for (const [stat, amount] of Object.entries(refEffects(S.card.ref))) adjust(S, seat, stat, amount, 'ref');
@@ -78,6 +82,7 @@ export function resolveVisit1(S, sheets, roll, source) {
     const story = sheets[seat]?.stir;
     if (!S.people[seat].out && story) applyStir(S, seat, story, rng, source);
   }
+  settleCards(S, cardSeats, source);
   applySharedRoad(S, decisions);
   repairCard(S, rng);
   S.envelopes = S.envelopes.filter(e => {

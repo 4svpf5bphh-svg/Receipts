@@ -1,4 +1,5 @@
 import { tourLength, CLOSER_RULES, MT, T, bookedLoss, opponents, rival } from '../../mates/table.js';
+import { cardsPage } from './cards.js';
 import { wordWith, withFriend } from '../../story/mates/friends.js';
 import { friendNote } from './friends.js';
 import { remember } from '../../story/mates/people.js';
@@ -25,7 +26,7 @@ const factsFor = (v, who) => v.facts.find(f => f.about === who && claimOf(f));
 export function fees(v, d) {
   const owed = id => v.money.find(m => m.from === v.seat && m.to === id)?.n || 0;
   return (d.doctor === 'pill' ? T.pill.cost : 0) + (d.strap ? MT.strapPrice : 0) + (d.bid || 0) +
-    d.things.reduce((n, a) => n + (a.give?.k === 'cash' ? a.give.n : 0) + (a.ask === 'repay' || a.k === 'repay' ? owed(a.to || a.who) : 0) +
+    d.things.reduce((n, a) => n + (a.do === 'cards' ? v.cards.stake : 0) + (a.give?.k === 'cash' ? a.give.n : 0) + (a.ask === 'repay' || a.k === 'repay' ? owed(a.to || a.who) : 0) +
       (a.do === 'ref' && (!(v.rules >= CLOSER_RULES) || v.canBuyRef) ? MT.refCost : 0), 0);
 }
 
@@ -34,6 +35,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
   const pressed = (kind, key) => d.things.some(a => a.do === kind && (!key || key === a.k));
   const left = T.things - d.things.length;
   const money = me.cash - fees(v, d);
+  const canSit = v.cards && !v.cards.opponent && left > 0 && money >= v.cards.stake && !pressed('cards');
   const sleeping = me.out || d.doctor === 'out' || d.funeral === 'go';
   const back = () => move('first');
   const person = (who, extra = {}) => move('person', { who, ...extra });
@@ -64,6 +66,7 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     return keys.filter(key => !exists(key) && !(key === 'learn' && me.kit?.includes(signature(id))));
   };
 
+  if (s.page === 'cards' || s.page === 'card-hand') return cardsPage(v, d, s, move, write, canSit && !sleeping);
   if (s.page === 'first') {
     if (me.terms.funeral && !d.funeral) {
       return page('funeral', FUNERAL.h, p(FUNERAL.t) + ['go', 'stay'].map(x => button('funeral', ...FUNERAL[x], x)).join(''), {
@@ -89,11 +92,12 @@ export function firstVisit({ v, draft: d, screen: s, move, write, seal, answer, 
     return page('first', '', backButton('Multiplayer', 'leave') + head('Backstage', placeInLine(me.place)) +
       `<div class="head"><span>${left ? thingsLeft(left) + ' before the doors' : 'No time left'}</span>${time}</div>` + roomFaces(v, marks, sleeping, id => !v.roster[id].out) +
       (sleeping ? '' : spots([['booker', 'Booker', !left], ['mic', 'Microphone', !left || pressed('mic')],
-        ...(v.rules >= CLOSER_RULES ? [['ref', 'Referee']] : v.canBuyRef ? [['ref', 'Referee', !left || money < MT.refCost || pressed('ref')]] : []), ['board', 'Board']]) +
+        ...(v.rules >= CLOSER_RULES ? [['ref', 'Referee']] : v.canBuyRef ? [['ref', 'Referee', !left || money < MT.refCost || pressed('ref')]] : []), ['board', 'Board'], ...(v.cards && !v.cards.opponent ? [['cards', 'Cards', !canSit]] : [])]) +
+        (pressed('cards') ? p('You’ve put your money in. You’ll hear.', 'dim small') : '') +
         (v.tin ? button('tin', 'Mrs Lamb', tinDesc) : '') + strap) +
       goButton('That’s me', 'seal', sleeping ? '' : left ? `${thingsLeft(left)} left` : '', left > 0 && !sleeping), {
       who: id => v.offer?.who === id && !d.offer ? move('offer') : person(id), booker: () => move('booker'), mic: () => move('mic'), ref: () => move('ref'),
-      board: () => move('room-board'), tin: () => move('tin'), strap: () => write({ ...d, strap: true }),
+      cards: () => move('cards'), board: () => move('room-board'), tin: () => move('tin'), strap: () => write({ ...d, strap: true }),
       seal: () => seal(d), leave
     }, lockerPlace(v), { keep: true });
   }
