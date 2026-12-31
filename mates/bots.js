@@ -2,7 +2,7 @@
 import { chance, pick } from '../rules/dice.js';
 import { T } from '../rules/table.js';
 import { envelopeConflicts, envKey, finishOptions, optionsForReply } from './choices.js';
-import { roadOutcome } from './road.js';
+import { roadChoice, roadOutcome } from './road.js';
 import { offerOptions, projectVisit } from './offers.js';
 import { botMoves } from './moves.js';
 import { lieChoice } from './three-match.js';
@@ -27,8 +27,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   const sort = style === 'mate' ? (opts.sort || 'straight') : style;
   const answer = v.offer && style !== 'offerNo' && (style === 'offerYes' || chance(rng, sort === 'snake' ? 0.35 : 0.75))
     ? offerOptions(v.offer)[0] : null;
-  const road = v.road ? v.road.group ? (style === 'roadBetray' || sort === 'snake' ? 'leave' : style === 'roadQuiet' ? 'leave' : 'stand')
-    : style === 'roadQuiet' ? 1 : style === 'roadBest' || chance(rng, 0.38) ? 0 : 1 : undefined;
+  const road = roadChoice(v.road, v.me.cash, style, sort, rng);
   const me = projectVisit(v.me, v.offer, answer, roadOutcome(v.road, road, v.prevRoll, v.seat).changes);
   let cash = me.cash;
   let doctor = null;

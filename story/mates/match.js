@@ -8,6 +8,7 @@ import { BELL, ENTRANCE, LIKED, THEIRS } from '../ring.js';
 import { KEPT } from '../work-lines.js';
 import { crossingPage, fillX } from './crossings.js';
 import { coverPage, resultPage } from './finish.js';
+import { matchMoveLines } from './moves.js';
 import { name, proseIndex } from './words.js';
 
 const pick = (list, n) => list[((n % list.length) + list.length) % list.length];
@@ -228,7 +229,7 @@ export function ownPage(v, r, step) {
       ? pick(BELL_EXTRA.cage, base)
       : r.title ? stripBell(pick([...BELL.belt, 'The announcer holds the belt high above the ropes until the hall hushes.', ...BELL_EXTRA.belt], base))
       : stripBell(pick([...BELL.new, ...BELL_EXTRA.ordinary], base));
-    return { title: `${name(v, r.a)} v ${name(v, r.b)}`, lines: [ent, fill(bell), fill(pick(LOCKUP, base))] };
+    return { title: `${name(v, r.a)} v ${name(v, r.b)}`, lines: [ent, fill(bell), ...(r.movePicks ? matchMoveLines(v, r, 'opening') : [fill(pick(LOCKUP, base))])] };
   }
   if (step.kind === 'middle') {
     const myW = r.work?.[v.seat] || 'crowd';
@@ -236,6 +237,8 @@ export function ownPage(v, r, step) {
     const order = { easy: 0, crowd: 1, allout: 2 };
     const pace = myW === oppW ? pick(PACE_BOTH[myW], base)
       : order[myW] > order[oppW] ? pick(PACE_SPLIT.harder, base) : pick(PACE_SPLIT.softer, base);
+    if (r.movePicks) return { title: `${name(v, r.a)} v ${name(v, r.b)}`, lines: [fill(pace), ...matchMoveLines(v, r, 'middle'),
+      pick([...LIKED[show.style], ...HALL_EXTRA[show.style]], base)] };
     const goodMove = r.moves.find(k => HOLD_EXTRA[k]);
     const moveLine = goodMove ? fill(pick([...MOVE[goodMove].hit, ...HOLD_EXTRA[goodMove]], base)) : fill(pick(HOLD_FALLBACK, base));
     const oppPool = THEIRS[opp] ? [...THEIRS[opp], EXTRA_THEIRS[opp], ...OPPONENT_EXTRA[opp]] : MATE_RING;
@@ -249,6 +252,7 @@ export function ownPage(v, r, step) {
   if (step.kind === 'turn') {
     const spot = pick(OPEN_LIST, base);
     const myW = r.work?.[v.seat] || 'crowd';
+    if (r.movePicks) return { title: 'The stretch', lines: [fill(pick(TURN_PACE[myW], base)), ...matchMoveLines(v, r, 'turn')] };
     return { title: 'The stretch', lines: [fill(spot.t), fill(spot.hit[0]), fill(pick(TURN_PACE[myW], base))] };
   }
   if (step.kind === 'cover' || step.kind === 'cover-final') return coverPage(v, r, step.kind);

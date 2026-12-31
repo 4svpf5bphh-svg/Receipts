@@ -67,14 +67,36 @@ export function prepareMoves(S, bout, plans) {
   return { picks, noise: noise / ids.length, risk, rng };
 }
 
+// Who a wrestler does it to. In a three-way they take turns.
+export const moveTarget = (bout, id, slot) => {
+  const others = opponents(bout, id);
+  return others[MOVE_SLOTS.indexOf(slot) % others.length];
+};
+
+// How often this seat has seen each move before, so that the words don't come round again.
+export function moveTimes(results, seat, now) {
+  const times = {}, count = {};
+  const next = key => { count[key] = (count[key] || 0) + 1; return count[key] - 1; };
+  for (const r of results) {
+    if (!r.movePicks || r.show > now.show || !boutSeats(r).includes(seat)) continue;
+    for (const slot of MOVE_SLOTS) for (const id of boutSeats(r)) {
+      const on = moveTarget(r, id, slot);
+      const side = id === seat ? 'you' : on === seat ? 'them' : 'beside';
+      const n = side === 'beside' ? next(side) : next(`${side}:${r.movePicks[id][slot]}`);
+      const again = side !== 'beside' && n >= 2 ? next(`${side}:again`) : 0;
+      if (r.show === now.show) times[`${id}:${slot}`] = { side, on, n, again };
+    }
+  }
+  return times;
+}
+
 export function playMoves(S, bout, prepared, injuries) {
   if (!prepared) return;
   const { picks, risk, rng } = prepared;
   for (const id of boutSeats(bout)) {
-    const other = opponents(bout, id);
-    for (const [index, slot] of MOVE_SLOTS.entries()) {
+    for (const slot of MOVE_SLOTS) {
       const move = MOVES[picks[id][slot]];
-      const target = other[index % other.length];
+      const target = moveTarget(bout, id, slot);
       const injured = (who, chanceOf) => {
         if (!chanceOf || !chance(rng, chanceOf)) return;
         hurt(S, who, move.part, 2);

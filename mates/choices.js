@@ -175,7 +175,7 @@ export function validateVisit1(S, seat, sheet) {
   const offer = offerFor(S, seat);
   if (sheet.offer !== undefined && !offerOptions(offer).includes(sheet.offer)) throw new Error('Bad offer answer');
   const road = S.roads?.[seat];
-  if (sheet.road !== undefined && !roadOptions(road).includes(sheet.road)) throw new Error('Bad road choice');
+  if (sheet.road !== undefined && !roadOptions(road, S.people[seat].cash).includes(sheet.road)) throw new Error('Bad road choice');
   const p = projectVisit(S.people[seat], offer, sheet.offer, roadOutcome(road, sheet.road, S.prevRoll, seat).changes);
   const needsDoc = !p.out && p.body < doctorThreshold(S, seat);
   if (p.terms.funeral ? !['go', 'stay'].includes(sheet.funeral) : sheet.funeral) throw new Error('Bad funeral choice');
@@ -227,8 +227,7 @@ export function validateVisit1(S, seat, sheet) {
       usedNpc.add(nk);
       const b = boutOf(S, seat);
       if (a.k === 'stay' && (!b || !opponents(b, seat).includes(a.who) || !bookedLoss(b, a.who))) throw new Error('Cannot ask npc to stay');
-      if (a.k === 'ringside' && b.k === 'ringside' && envA.from !== envB.from) return true;
-  if (a.k === 'lie' && !canLieDownRule(S, a.who, seat, b).ok) throw new Error('Cannot ask npc to lie');
+      if (a.k === 'lie' && !canLieDownRule(S, a.who, seat, b).ok) throw new Error('Cannot ask npc to lie');
       if (a.k === 'work' && (!opponents(b, seat).includes(a.who) || !['easy', 'crowd', 'allout'].includes(a.val))) throw new Error('Cannot ask npc for this plan');
       if (a.k === 'shot' && (S.champ !== a.who || S.show >= tourLength(S))) throw new Error('Cannot ask npc for shot');
       if (a.k === 'repay') {

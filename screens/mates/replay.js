@@ -1,11 +1,7 @@
 import { tourLength, boutSeats } from '../../mates/table.js';
-import { matchMoveLines } from '../../story/mates/moves.js';
-import { ropePage } from '../../story/mates/rope.js';
-import { jackLines } from '../../story/mates/ringside.js';
-import { threePage } from '../../story/mates/three.js';
-import { ownPage } from '../../story/mates/match.js';
+import { matchPage } from '../../story/mates/match-page.js';
 import { countStepInfo, coverBeats, replayPages } from '../../story/mates/replay.js';
-import { hallPlace, titlePage } from '../../story/mates/title.js';
+import { hallPlace } from '../../story/mates/title.js';
 import { name, reckoning, vb, who } from '../../story/mates/words.js';
 import { copy, pasted } from '../copied.js';
 import { snd, still } from '../ui.js';
@@ -64,7 +60,7 @@ export function playback({ v, screen, move, leave }) {
   if (kind === 'pay') return payPage(v, next);
 
   const r = kind.startsWith('title') ? other : own;
-  const info = r.kind === 'rope' ? ropePage(v, r, kind) : r.c ? threePage(v, r, kind) : kind.startsWith('title') ? titlePage(v, r, kind) : ownPage(v, r, step);
+  const info = matchPage(v, r, step);
 
   const firstCover = pages.findIndex((entry, index) => index <= idx &&
     (kind.startsWith('title') ? entry.kind === 'title-cover' : entry.kind === 'cover'));
@@ -92,13 +88,12 @@ export function playback({ v, screen, move, leave }) {
     return;
   }
 
-  const moveLines = matchMoveLines(v, r, kind);
   const art = r.kind === 'rope' ? 'bullrope' : kind === 'chair' ? 'chair'
     : kind === 'opening' || kind === 'title' ? (last.show === tourLength(v) && r.title ? 'cage' : hallPlace(v))
     : kind === 'result' ? (r.beltChanged ? 'belt-up' : 'lights')
     : ringArt;
   return page(kind, '', crowd(kind === 'result') + p(info.title, kind === 'result' ? 'wide' : 'lab') +
-    beats(...(moveLines.length && !r.c && !r.kind ? [] : info.lines), ...moveLines, ...((kind === 'middle' || kind === 'title') && r.kind === 'jacks' ? jackLines(v, r) : [])) + controls, { next, skip }, art);
+    beats(...info.lines) + controls, { next, skip }, art);
 }
 
 export function ending({ v, start, leave }) {

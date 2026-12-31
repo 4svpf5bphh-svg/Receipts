@@ -9,7 +9,7 @@ export function roadPage(v, draft, move) {
   const { title, story, art, choices, result } = roadWords(v, answer, outcome);
   return page('road', title, p(story, 'say') + (answer !== undefined ?
     '<div class="goal">' + p(result) + '</div>' + goButton('The Board') :
-    choices.map(([key, label, hint]) => control('road-answer', label, hint, key)).join('')), {
+    choices.map(([key, label, hint, off]) => control('road-answer', label, hint, key, off)).join('')), {
     'road-answer': key => move('road', {}, { ...draft, road: v.road.group ? key : Number(key) }),
     next: () => move('board')
   }, art, { keep: true });

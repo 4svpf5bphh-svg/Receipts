@@ -1,6 +1,7 @@
 import { tourLength } from '../../mates/table.js';
 // Title match playback when it isn't yours (public facts only), pay-envelope prose, and room art helpers.
 import { MOVE } from '../moves.js';
+import { matchMoveLines } from './moves.js';
 import { BELL_EXTRA } from './ring-lines.js';
 import { name, pronoun, proseIndex, TOWNS, vb } from './words.js';
 
@@ -234,7 +235,7 @@ export function titlePage(v, r, kind) {
     if (r.events.some(e => e.k === 'stiff' || e.k === 'stiffSettle')) pubEv.push(pick(TITLE_STIFF, base));
     if (r.how === 'shoot') pubEv.push(fill(pick(TITLE_SHOOT, base), { S: name(v, r.shooter) }));
     if (r.how === 'lie' && r.gave) pubEv.push(fill(pick(TITLE_LIE, base)));
-    return { title: `For the belt · ${name(v, r.a)} v ${name(v, r.b)}`, lines: [open, mid, ...pubEv] };
+    return { title: `For the belt · ${name(v, r.a)} v ${name(v, r.b)}`, lines: [open, mid, ...matchMoveLines(v, r, 'title'), ...pubEv] };
   }
 
   if (r.how === 'chairDQ') {

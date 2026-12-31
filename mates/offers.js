@@ -11,7 +11,7 @@ export function offerFor(S, seat) {
   const rng = rngOf(S.prevRoll, 'offer', S.show, seat);
   if (!chance(rng, 2 / 3)) return null;
   const me = S.people[seat], road = S.roads?.[seat];
-  const cash = Math.min(me.cash, ...roadOptions(road).map(answer =>
+  const cash = Math.min(me.cash, ...roadOptions(road, me.cash).map(answer =>
     projectVisit(me, null, null, roadOutcome(road, answer, S.prevRoll, seat).changes).cash));
   const p = { ...me, cash };
   const past = S.offerHistory?.[seat] || [];

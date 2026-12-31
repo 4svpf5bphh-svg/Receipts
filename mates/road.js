@@ -4,7 +4,10 @@ import { adjust } from './changes.js';
 import { ROADS, SHARED } from './road-table.js';
 import { CLOSER_RULES, rngOf, tourLength } from './table.js';
 
-const pool = (story, used) => ROADS.flatMap(([kind], i) => kind === story && !used.includes(i) ? [i] : []);
+// A scene about somebody who isn't on this tour can't happen.
+const pool = (S, story, used) => ROADS[S.shelf || 0].flatMap(([kind, who], i) =>
+  kind === story && !used.includes(i) && (!who || who === 'x' || S.npcs.includes(who)) ? [i] : []);
+const sceneOf = road => ROADS[road.shelf][road.scene];
 
 export function setRoads(S, nights, roll) {
   if (!(S.rules >= CLOSER_RULES) || S.show === tourLength(S)) return;
@@ -14,10 +17,10 @@ export function setRoads(S, nights, roll) {
     const group = [id, ...nights[id].company].sort();
     if (group.length < 2 || id !== group[0] || S.sharedRoad ||
         !chance(rngOf(roll, 'shared road', S.show, id), 0.4)) continue;
-    const scene = pick(rngOf(roll, 'shared scene', S.show, id), pool('shared', []));
+    const scene = pick(rngOf(roll, 'shared scene', S.show, id), pool(S, 'shared', []));
     S.sharedRoad = S.show;
     for (const mate of group) {
-      S.roads[mate] = { scene, group, show: S.show };
+      S.roads[mate] = { scene, group, shelf: S.shelf || 0, show: S.show };
       (S.roadUsed[mate] ??= []).push(scene);
     }
   }
@@ -27,33 +30,37 @@ export function setRoads(S, nights, roll) {
     const night = nights[id];
     const used = (S.roadUsed[id] ??= []);
     const category = night.company.length || chance(rng, 0.22) ? 'drive' : night.bed;
-    const matching = pool(category, used);
-    const scene = pick(rng, matching.length ? matching : pool('drive', used));
-    const who = ROADS[scene][1] ? pick(rng, S.npcs) : null;
-    S.roads[id] = { scene, who, show: S.show };
+    const matching = pool(S, category, used);
+    const scene = pick(rng, matching.length ? matching : pool(S, 'drive', used));
+    const cast = ROADS[S.shelf || 0][scene][1];
+    const who = cast === 'x' ? pick(rng, S.npcs) : cast || null;
+    S.roads[id] = { scene, who, shelf: S.shelf || 0, show: S.show };
     used.push(scene);
   }
 }
 
-export function roadOptions(road) {
+const price = option => Math.max(0, -(option.ok.cash || 0), -(option.fail?.cash || 0));
+
+// The answers you can afford. The last one is always free.
+export function roadOptions(road, cash = Infinity) {
   if (!road) return [];
-  return road.group ? ['stand', 'leave'] : ROADS[road.scene][2].map((_, i) => i);
+  return road.group ? ['stand', 'leave'] : sceneOf(road)[2].flatMap((option, i) => price(option) <= cash ? [i] : []);
 }
 
 export function roadOutcome(road, answer, roll, seat) {
   if (!road || road.group) return { changes: [], passed: true };
-  const options = ROADS[road.scene][2];
+  const options = sceneOf(road)[2];
   const index = answer ?? options.length - 1;
   const option = options[index] || options.at(-1);
   const passed = !option.chance || chance(rngOf(roll, 'road choice', road.show, seat, index), option.chance);
-  return { changes: Object.entries(passed ? option.ok : option.fail), passed };
+  return { changes: Object.entries(passed ? option.ok : option.fail), passed, like: option.like };
 }
 
 export function applyRoad(S, seat, answer, roll) {
   const road = S.roads?.[seat];
-  const { changes, passed } = roadOutcome(road, answer, roll, seat);
+  const { changes, like } = roadOutcome(road, answer, roll, seat);
   for (const [stat, amount] of changes) adjust(S, seat, stat, amount, 'road');
-  if (road?.who && answer === 0) warm(S, road.who, seat, passed ? 1 : -1);
+  if (road?.who && like) warm(S, road.who, seat, like);
 }
 
 export function applySharedRoad(S, sheets) {
@@ -68,4 +75,18 @@ export function applySharedRoad(S, sheets) {
     S.notices[id].push({ k: 'road', outcome, stood: stood.filter(mate => mate !== id), left: left.filter(mate => mate !== id) });
   }
   for (const by of stood) for (const on of left) grudge(S, by, on, 'road');
+}
+
+// How the computer's mates answer. The two at the ends are there to be measured.
+const WORTH = { over: 1.6, word: 0.8, office: 1.4, body: 0.6, burn: -0.6, cash: 0.5 };
+const worth = changes => Object.entries(changes || {}).reduce((sum, [k, n]) => sum + WORTH[k] * n, 0);
+const expected = o => o.chance ? o.chance * worth(o.ok) + (1 - o.chance) * worth(o.fail) : worth(o.ok);
+
+export function roadChoice(road, cash, style, sort, rng) {
+  if (!road) return undefined;
+  if (road.group) return style === 'roadBetray' || style === 'roadQuiet' || sort === 'snake' ? 'leave' : 'stand';
+  const answers = roadOptions(road, cash);
+  if (style === 'roadQuiet') return answers.at(-1);
+  if (style === 'roadBest') return answers.sort((a, b) => expected(sceneOf(road)[2][b]) - expected(sceneOf(road)[2][a]))[0];
+  return pick(rng, answers);
 }

@@ -249,7 +249,7 @@ export function runMatch(S, bout, plans, rng, agreed = {}) {
     S.titleHistory.push([a, b]);
   }
 
-  const moves = chosenMoves ? Object.values(chosenMoves.picks[a]).slice(0, 2) : townMoves(show.style, rng);
+  const moves = chosenMoves ? [chosenMoves.picks[a].work, chosenMoves.picks[b].spot] : townMoves(show.style, rng);
   return {
     ...(bout.kind ? { kind: bout.kind } : {}), show: S.show, a, b, win, lose, winner, loser, title, pos, stars,
     how, shooter, gave, chairSeen, beltChanged, nearFall,

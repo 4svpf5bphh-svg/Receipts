@@ -1,7 +1,7 @@
 // Strict per-seat projection: everything `seat` is allowed to know, and nothing else.
 import { boutOf, canLieDownRule, doctorThreshold, MT, rival, bookedLoss, boutSeats, opponents, CLOSER_RULES, tourLength } from './table.js';
 import { publicEvents, publicFinish } from './public.js';
-import { knownMoves, setMoves } from './moves.js';
+import { knownMoves, moveTimes, setMoves } from './moves.js';
 import { pairKey } from './three-match.js';
 import { offerFor } from './offers.js';
 import { ringsideFor } from './ringside.js';
@@ -104,7 +104,8 @@ export function view(S, seat) {
         events: mine ? r.events.map(e => ({ ...e })) : publicEvents(r.events),
         injuries: r.injuries.map(i => ({ ...i })),
         moves: [...r.moves],
-        ...(r.movePicks ? { movePicks: structuredClone(r.movePicks) } : {})
+        ...(r.movePicks ? { movePicks: structuredClone(r.movePicks) } : {}),
+        ...(r.movePicks && mine ? { moveTimes: moveTimes(S.results, seat, r) } : {})
       };
     }),
     court: S.lastShow.court ? { ...S.lastShow.court } : null,

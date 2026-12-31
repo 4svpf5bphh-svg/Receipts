@@ -179,7 +179,7 @@ export function runThree(S, bout, plans, rng, agreements, movesFor) {
     beltChanged, nearFall: true, stars, agreedWork: bothKeptWork ? work[winner] : null, bothKeptWork,
     aBrokeWork: events.some(e => e.k === 'workBreak' && e.by === bout.a),
     bBrokeWork: events.some(e => e.k === 'workBreak' && e.by === bout.b),
-    events, injuries, moves: chosenMoves ? Object.values(chosenMoves.picks[bout.a]).slice(0, 2) : movesFor(showInfo(S.show).style, rng),
+    events, injuries, moves: chosenMoves ? [chosenMoves.picks[bout.a].work, chosenMoves.picks[bout.b].spot] : movesFor(showInfo(S.show).style, rng),
     ...(chosenMoves ? { movePicks: chosenMoves.picks } : {}), bigWork, work, crossed
   };
 }
