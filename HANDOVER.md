@@ -14,6 +14,7 @@ Codex built it on `codex/closer` as far as `a9fd8a2` and ran out. Claude finishe
   - A wrestler says one thing a visit and never the same thing twice in a tour. The phone remembers which (`hello` in `mates/save.js`). With nothing new to say, they say nothing.
   - The entrance, the pace and the crowd are back in ordinary matches, with your moves among them. `story/mates/match-page.js` picks the page for every sort of match, and the screen and the word check both use it.
   - The three-way and the ropes never said who’d crossed whom. They do now (`ring-news.js`), and a kick-out stays a secret until the count.
+  - After Josh played a tour: every page of a three-way names who’s doing what to whom, who’s covering whom and who breaks it up, before the count (`firstFall` in `three.js`). Anybody who’s about to kick out is underneath. The rest of the time the first cover moves about, so it doesn’t say who’ll win.
 - **The race**, on 2,000 tours a line, or 6,000 where a number moves about:
 
 | Measure | Asked for | Now |

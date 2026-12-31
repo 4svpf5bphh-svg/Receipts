@@ -6,6 +6,7 @@ import { repairCard } from '../mates/repair.js';
 import { DEFAULT_PLAN, runMatch } from '../mates/match.js';
 import { boutOf, boutSeats, hexRoll, rngOf } from '../mates/table.js';
 import { ownPages, coverBeats } from '../story/mates/replay.js';
+import { firstFall, threePage } from '../story/mates/three.js';
 
 const start = (count = 4) => begin({ seed: hexRoll('triple-test'), rules: 2, players: Array.from({ length: count }, () => ({})) });
 
@@ -55,6 +56,35 @@ test('each set of three-way finishes pays one night and exposes the same pages b
             'nobody finds out about a kick-out, or a dive, before the count');
           assert.deepEqual(coverBeats('cover-final', result), { stopsAtTwo: false, beats: 3 });
         }
+      }
+    }
+  }
+});
+
+test('the words say who has got whom, and who wins, before the count of three', () => {
+  const ids = ['p1', 'p2', 'p3'];
+  const names = { p1: 'Ash', p2: 'Bo', p3: 'Cy' };
+  const roster = Object.fromEntries(ids.map(id => [id, { human: true, name: names[id], face: 1 }]));
+  const bout = { a: 'p1', b: 'p2', c: 'p3', win: 'p1', lose: 'p2', injuries: [] };
+  const kick = by => ({ k: 'kick', by });
+  for (const seat of [...ids, 'p4']) for (const shelf of [0, 1]) for (const show of [4, 6]) for (const stars of [2.5, 3, 3.5, 4]) {
+    const v = { seat, shelf, roster, length: 6, show, last: { show, date: 'Sat 4 Feb' } };
+    const called = id => id === seat ? 'you' : names[id];
+    const says = (text, id) => new RegExp(`\\b${called(id)}\\b`, 'i').test(text);
+    for (const [winner, loser, events] of [['p1', 'p2', []], ['p1', 'p3', []], ['p2', 'p1', [kick('p2')]], ['p3', 'p1', [kick('p2'), kick('p3')]]]) {
+      const r = { ...bout, stars, winner, loser, events };
+      for (const kind of ['title', 'middle', 'turn']) for (const id of ids) assert.ok(says(threePage(v, r, kind).lines.join(' '), id), `${kind} leaves ${id} out`);
+      const fall = firstFall(v, r);
+      const first = threePage(v, r, 'cover');
+      assert.deepEqual(fall, firstFall({ ...v, seat: 'p1' }, r), 'everybody saw the same thing');
+      for (const id of [fall.P, fall.Q].flat()) assert.ok(says(first.title, id) && says(first.lead, id));
+      if (events.length) assert.deepEqual(fall.Q, events.map(e => e.by), 'you can only get up if you were down');
+      else assert.ok(says(first.after, fall.K) && !says(first.lead, fall.K));
+      const last = threePage(v, r, 'cover-final');
+      assert.match(last.title, new RegExp(`^${called(winner)} covers? ${called(loser)}$`, 'i'));
+      for (const id of ids) assert.ok(says(last.lead, id));
+      for (const text of [first.title, first.lead, first.after, last.title, last.lead]) {
+        assert.doesNotMatch(text, /[{}]|undefined|(^|[.!?] )you\b|[a-z,] You\b|\b[Yy]ou (is|has|goes|lands|covers|puts)\b/);
       }
     }
   }

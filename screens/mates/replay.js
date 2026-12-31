@@ -84,7 +84,7 @@ export function playback({ v, screen, move, leave }) {
       skipLink + goButton('Hurry the referee'), {
       next: () => tap?.(), skip
     }, ringArt);
-    count(r.c && kind === 'cover' ? { ...spec, brokenUp: true } : spec, fn => { tap = fn; }, complete);
+    count(r.c && kind === 'cover' ? { ...spec, brokenUp: !r.events.some(e => e.k === 'kick') } : spec, fn => { tap = fn; }, complete);
     return;
   }
 

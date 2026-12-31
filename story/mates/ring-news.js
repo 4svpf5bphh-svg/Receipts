@@ -66,7 +66,7 @@ function stageOf(e, events) {
 }
 export const hasNews = (r, stage) => (r.events || []).some(e => stageOf(e, r.events) === stage);
 
-function together(v, ids) {
+export function together(v, ids) {
   const names = ids.map(id => who(v, id)).sort((a, b) => (b === 'you') - (a === 'you'));
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] || '';
 }
