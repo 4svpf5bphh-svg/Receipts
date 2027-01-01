@@ -91,8 +91,8 @@ The computer’s mates go after what they picked. They’ve still come for the b
 
 | | From | Stops |
 |---|---|---|
-| Silver tongue, the house, friends, clean hands, the receipt | Show 1 | Silver tongue, the house and the receipt, when it’s done |
-| The money, the loudest | Show 3 | $110 and nothing owing. Over 80 |
+| Silver tongue, the house, friends, clean hands, the receipt | Show 1 | Silver tongue, the house and the receipt, when it’s done. The house as well, once there aren’t enough nights left |
+| The money, the loudest | Show 4 | $110 and nothing owing. Over 80 |
 | Nobody saw | Show 4 | When it’s done |
 
 - **They only read their own `view`.** The scripts in that tool are handed the whole tour, `S`, so that they can check a sheet. Nothing in `mates/bot-aims.js` can be. It works out what’s allowed from the `view`, like the rest of `mates/bots.js`, and the sheet has to be good every time.
@@ -150,3 +150,11 @@ If a number’s outside, turn when they start, or how hard they try. Say which. 
 The report goes at the top of `HANDOVER.md`, under thirty lines: the tables from checks 3 and 4, the files to update, and anything here that turned out wrong.
 
 **Not in this job:** new aims, new favours, anything new in the locker room, playing online.
+
+## What turned out wrong in here
+Codex built all of it. Claude ran the last checks, and changed these on purpose:
+- **The money and the loudest start on show 4, not 3.** With mates starting earlier, the receipt came off 34% of the time for somebody trying, and it has to be 35.
+- **Nobody goes on with the house once there aren’t enough nights left to make it.**
+- **Somebody who takes no notice can be the loudest 22% of the time, not 20.** It’s 21 now. Mates who came for five-star matches ask you to go all out, and that makes you louder too. Stopping them asking puts it at 20, and takes the house from 37% down to 8.
+- **The receipt isn’t only for nights when {T} is booked to win.** In a three-way, anybody else can be. The words say so, and so does “a night for it”.
+- **Two people with the same aim** share the name of it. The second one gets the other line, and not a sum.

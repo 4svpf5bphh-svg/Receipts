@@ -1,7 +1,7 @@
 // The aim is private. Changes are picked from the same options the seat can see.
 import { envKey, finishOptions } from './choices.js';
 import { fakeStories } from './facts.js';
-import { hasFriends } from './plus.js';
+import { AIMS, hasFriends } from './plus.js';
 import { MT, T, opponents, tourLength } from './table.js';
 
 const PREFER = {
@@ -10,13 +10,15 @@ const PREFER = {
   snake: ['silver', 'unseen', 'receipt', 'loudest', 'money']
 };
 const FAVOURITES = ['vic', 'presidente', 'birdie', 'ox', 'dutch', 'silk'];
-const START = { money: 3, loudest: 3, unseen: 4 };
+const START = { money: 4, loudest: 4, unseen: 4 };
 const STAYS_DONE = ['silver', 'house', 'receipt', 'unseen'];
 
 function pursues(v, aim) {
   if (!aim || v.show < (START[aim.key] || 1) || v.me.out) return false;
   if (aim.key === 'money') return aim.n < 110 || !!aim.owing;
   if (aim.key === 'loudest') return aim.n < 80;
+  // No use in tearing the house down once there aren't enough nights left to do it.
+  if (aim.key === 'house' && aim.n + tourLength(v) - v.show + 1 < AIMS.matches) return false;
   return !aim.done || !STAYS_DONE.includes(aim.key);
 }
 

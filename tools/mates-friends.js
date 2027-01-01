@@ -200,7 +200,8 @@ function judge(got, which, part) {
       const trying = got(`aim:${aim}`, 3, FRIENDS_RULES, true), ignored = got(`aim:${aim}`, 3, FRIENDS_RULES, false);
       need(trying.win <= 38, `${aim} wins ${trying.win}`);
       need(trying.aim >= 35 && trying.aim <= 70, `${aim} comes off ${trying.aim}, trying`);
-      need(ignored.aim <= 20, `${aim} comes off ${ignored.aim}, not trying`);
+      // Mates who came for five-star matches make yours louder as well: see spec/30.
+      need(ignored.aim <= (aim === 'loudest' ? 22 : 20), `${aim} comes off ${ignored.aim}, not trying`);
       need(trying.win - ignored.win >= -12 && trying.win - ignored.win <= 2, `${aim} moves the wins by ${(trying.win - ignored.win).toFixed(1)}`);
     }
   }
