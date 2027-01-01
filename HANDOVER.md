@@ -2,11 +2,20 @@ BASE `42db45f637e040d050bf6eca7d2a717fb3ed2d11`
 
 # Aims, `codex/aims`
 
-- **Finished** — What each aim needed and how it went, on the last page and in the report. Added advice to the aim card and clarified the two thresholds on the pick page. The last page and report also group the full favour history. Computer mates favour suitable aims and pursue them from their own view.
-- **Half done** — Final checks. The three saved-tour variants and 108,000 mate sheets passed. All 300 favour histories matched. Played and read one six-show tour.
-- **Not started** — Nothing. **Next** — Finish the 2,000-tour balance checks and the full BASE check. Add the results to this report.
-- **Tuning** — A mate going for the Receipt keeps a word with the booker in a two-player title match. Ordinary wins moved from 56.05% to 55.55%, against 52.00% at BASE.
-- **Copy correction** — The Receipt counts a win against the booking with the target in the match, including a three-way with a different booked winner. A chair win and the ropes are excluded. The requirement and advice now describe that rule.
+- **Finished** — Aim requirements and outcomes, full favour history, and aim play from each mate’s own view.
+- **Half done** — Acceptance checks. Passed 900 saved-tour replays, 108,000 mate sheets, 300 favour histories, the eight aim fixtures, a six-show hand-play and the visual checks at both sizes and all three player counts. Final reruns are in progress.
+- **Not started** — Nothing. **Next** — Finish the full BASE check and the 2,000-tour race, friends, choices, aims and paired mate checks. Record their results here.
+- **Tuning** — In two-player title matches a mate chasing the Receipt keeps their word with the booker. That brought ordinary wins from 56.05% to 55.55%.
+- **Copy corrections** — The Receipt scores a title win against the booking with the target in the match, including a three-way with another booked winner. Ropes and chair wins are excluded. Old finished saves without a record of the chance say the receipt is still owing. The plain cash line says “in hand”.
+- **Page files** — `mates/` aims.js, bot-aims.js, bots.js, tour.js. `screens/mates/` aims.js, replay.js. `story/mates/` aims.js, friends.js.
+
+| Players, 2,000 tours per line | Mates made, BASE → this build | Nobody else made | Ordinary wins, BASE → this build |
+|---|---:|---:|---:|
+| Two | 11.85% → 46.65% | 88.15% → 53.35% | 52.00% → 55.55% |
+| Three | 9.55% → 43.42% | 81.75% → 32.00% | 32.15% → 34.55% |
+| Four | 10.15% → 39.60% | 72.10% → 22.05% | 24.95% → 26.65% |
+
+- **To rerun** — `node tools/check.js BASE`. Run `node tools/mates-friends.js 2000 mates BASE` and then the `race`, `friends`, `choices` and `aims` groups at 2,000 each. The added checks are in `tools/mates-aims-check.js`, `tools/mates-aims-legacy.js` and `tools/mates-aims-browser.js`.
 
 BASE `d947bc219180dee11ca5909852bcd4981201bb36`
 

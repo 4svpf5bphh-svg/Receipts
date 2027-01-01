@@ -1,5 +1,9 @@
 // Paired tours for the rules-three race and choice checks.
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { choose } from './mates-friends-play.js';
 import { FRIENDS_RULES } from '../mates/plus.js';
@@ -10,16 +14,20 @@ import { sumChanges } from '../story/mates/changes.js';
 
 const [size = '2000', group = 'all', only = ''] = isMainThread ? process.argv.slice(2) : [workerData.count];
 const count = Number(size);
+const baseBots = !isMainThread && workerData.baseDir
+  ? await import(pathToFileURL(join(workerData.baseDir, 'mates', 'bots.js'))) : null;
 const showStyles = ['mate', 'straight', 'dealer', 'snake'];
 const names = ['vic', 'silk', 'ox', 'dutch', 'presidente', 'birdie'];
 const aims = ['loudest', 'money', 'clean', 'silver', 'friends', 'receipt', 'house', 'unseen'];
 const stakeReasons = new Set(['cards', 'bagHold', 'beltTheft']);
 const percent = (n, d = count) => +(100 * n / Math.max(1, d)).toFixed(2);
 
-function sample(strategy, size, rules, trying = true) {
+function sample(strategy, size, rules, trying = true, base = false) {
   let wins = 0, settled = 0, first = 0, all = 0, early = 0, leads = 0, leadWins = 0,
     shots = 0, none = 0, changes = 0, cash = 0, attained = 0, money = 0, trials = 0;
   const firstWin = [0, 0, 0, 0, 0, 0, 0];
+  const counts = Object.fromEntries(aims.map(aim => [aim, { attempts: 0, made: 0 }]));
+  let made = 0, nobody = 0;
   while (trials < count) {
     const seed = hexRoll('friends checks', size, first++);
     const players = Array.from({ length: size }, (_, seat) => ({
@@ -31,14 +39,16 @@ function sample(strategy, size, rules, trying = true) {
     trials++;
     const firstTitle = {};
     let leader, switched = false;
+    let views = S.humans.map(seat => view(S, seat));
     while (!S.done) {
       if (S.visit === 2) {
         for (const id of boutSeats(S.card.bouts.find(b => b.title))) firstTitle[id] ??= S.show;
       }
-      const sheets = Object.fromEntries(S.humans.map(seat => [seat, choose(S, view(S, seat), strategy, target, trying)]));
+      const sheets = Object.fromEntries(views.map(v => [v.seat, choose(S, v, strategy, target, trying, base ? baseBots : null)]));
       const next = close(S, sheets, hexRoll(seed, S.turn));
-      for (const seat of S.humans) {
-        const delta = sumChanges(view(next, seat).changes);
+      views = S.humans.map(seat => view(next, seat));
+      for (const { seat, changes } of views) {
+        const delta = sumChanges(changes);
         for (const stat of ['over', 'office', 'word', 'body', 'burn', 'cash']) {
           const error = (delta[stat] || 0) - (next.people[seat][stat] - S.people[seat][stat]);
           assert.ok(Math.abs(error) < 1e-8, `${seed} show ${S.show} visit ${S.visit}, ${seat}: ${stat}`);
@@ -66,8 +76,23 @@ function sample(strategy, size, rules, trying = true) {
     changes += switched;
     money += S.people[target].cash;
     attained += S.end.aims?.[target]?.done || false;
+    if (strategy === 'mates') {
+      const mates = S.humans.filter(id => id !== target).map(id => S.end.aims[id]);
+      for (const aim of mates) {
+        counts[aim.key].attempts++;
+        counts[aim.key].made += aim.done;
+      }
+      made += mates.filter(aim => aim.done).length;
+      nobody += mates.every(aim => !aim.done);
+    }
   }
-  return { win: percent(wins), early: percent(early, count * size), all: percent(all),
+  const mateRates = strategy === 'mates' ? {
+    mates: percent(made, count * (size - 1)),
+    nobody: percent(nobody),
+    byAim: Object.fromEntries(aims.map(aim => [aim, percent(counts[aim].made, counts[aim].attempts)])),
+    attempts: Object.fromEntries(aims.map(aim => [aim, counts[aim].attempts]))
+  } : {};
+  return { ...mateRates, win: percent(wins), early: percent(early, count * size), all: percent(all),
     first2: percent(firstWin[2]), first3: percent(firstWin[3]), first4: percent(firstWin[4]),
     shots: +(shots / (count * size)).toFixed(2), settled: percent(settled), lead: percent(leadWins, leads),
     none: percent(none, count * size), switches: percent(changes), cash: +(cash / count).toFixed(2),
@@ -85,25 +110,58 @@ const groups = {
 
 if (!isMainThread) {
   parentPort.on('message', job => parentPort.postMessage(sample(...job)));
+} else if (group === 'mates') {
+  assert.ok(only, 'Usage: node tools/mates-friends.js 2000 mates BASE');
+  const dir = mkdtempSync(join(process.cwd(), '.check-'));
+  try {
+    const archive = execFileSync('git', ['archive', only, 'package.json', 'mates', 'rules', 'story', 'seats'], { maxBuffer: 16 * 1024 * 1024 });
+    assert.equal(spawnSync('tar', ['-x', '-C', dir], { input: archive }).status, 0);
+    const jobs = [2, 3, 4].flatMap(n => [true, false].map(base => ['mates', n, FRIENDS_RULES, true, base]));
+    const got = await run(jobs, dir);
+    const after = got('mates', 3, FRIENDS_RULES, true, false);
+    const failed = [];
+    if (after.mates < 35 || after.mates > 50 || after.nobody > 45) failed.push('Three-player aim rates');
+    for (const [aim, rate] of Object.entries(after.byAim)) {
+      if (rate < 25 || rate > 65) failed.push(`${aim} comes off ${rate}%`);
+    }
+    for (const n of [2, 3, 4]) {
+      const base = got('mates', n, FRIENDS_RULES, true, true);
+      const now = got('mates', n, FRIENDS_RULES, true, false);
+      if (Math.abs(base.win - now.win) > 4) failed.push(`${n} players: win rate ${base.win}% then ${now.win}%`);
+    }
+    report(failed);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 } else {
   const jobs = (group === 'all' ? Object.values(groups).flat() : groups[group]).filter(([name]) => name.includes(only));
+  report(judge(await run(jobs), group, only));
+}
+
+async function run(jobs, baseDir) {
   const found = [];
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(4, jobs.length) }, () => new Promise((done, fail) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: { count } });
+    const worker = new Worker(new URL(import.meta.url), { workerData: { count, baseDir } });
     let at;
     const give = () => {
       if (next >= jobs.length) { worker.terminate(); return done(); }
       at = next++;
       worker.postMessage(jobs[at]);
     };
-    worker.on('message', result => { found[at] = result; give(); });
+    worker.on('message', result => {
+      found[at] = result;
+      const [name, n, rules, trying, base] = jobs[at];
+      console.log(`${name}${trying === false ? ', not trying' : ''} · ${n} people · rules ${rules}${base ? ' · BASE' : ''}`, JSON.stringify(result));
+      give();
+    });
     worker.on('error', fail);
     give();
   })));
-  const got = (...job) => found[jobs.findIndex(j => job.every((x, i) => x === undefined || j[i] === x))];
-  jobs.forEach(([name, n, rules, trying], i) => console.log(`${name}${trying === false ? ', not trying' : ''} · ${n} people · rules ${rules}`, JSON.stringify(found[i])));
-  const failed = judge(got, group, only);
+  return (...job) => found[jobs.findIndex(j => job.every((x, i) => x === undefined || j[i] === x))];
+}
+
+function report(failed) {
   if (failed.length) {
     console.error(failed.join('\n'));
     process.exitCode = 1;

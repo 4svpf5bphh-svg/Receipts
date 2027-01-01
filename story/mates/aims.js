@@ -54,7 +54,7 @@ function missed(v, aim) {
   switch (aim.key) {
     case 'loudest': {
       const who = name(v, aim.who);
-      return aim.quiet ? [`Over ${n}. Nobody was louder. It was that sort of tour.`, `Over ${n}. It was the most of anybody, and it wasn’t a lot.`]
+      return aim.quiet || v.roster[aim.who]?.over <= n ? [`Over ${n}. Nobody was louder. It was that sort of tour.`, `Over ${n}. It was the most of anybody, and it wasn’t a lot.`]
         : [`Over ${n}. They shouted for ${who}.`, `Over ${n}. It was loud. It was for ${who}.`];
     }
     case 'money': return !owing ? [`$${n}. It isn’t enough to go home with.`, `$${n}, and a long way back.`]
@@ -71,9 +71,12 @@ function missed(v, aim) {
         : a ? [`${a}’s kept a seat. The other two are empty.`, `It’s ${a}, and two empty chairs.`]
         : ['Three empty chairs.', 'There’s nobody on either side.'];
     }
-    case 'receipt': return chance ? [`There was a night for it, on show ${chance}. It went by.`, `It’s still owing. Show ${chance} was the night for it.`]
+    case 'receipt': {
+      if (!Object.hasOwn(aim, 'chance')) return ['It’s still owing.', 'It’s still owing.'];
+      return chance ? [`There was a night for it, on show ${chance}. It went by.`, `It’s still owing. Show ${chance} was the night for it.`]
       : [`${name(v, aim.target)} was never on the right end of it.`,
-        Object.hasOwn(aim, 'chance') ? 'It’s still owing. There was never a night for it.' : 'It’s still owing.'];
+        'It’s still owing. There was never a night for it.'];
+    }
     case 'house': return [`${n ? n + ' of them' : 'None of them'}. All right isn’t what people talk about.`,
       `${n ? n + ' of them' : 'None of them'}. They went home talking about the parking.`];
     case 'unseen': {
@@ -132,6 +135,7 @@ export function aimResults(v) {
   const used = new Map();
   const previous = new Map();
   const lines = new Set();
+  const reasons = new Set();
   const ids = (v.end?.table || []).map(({ id }) => id).filter(id => v.end.aims?.[id]);
   // Give the viewer first claim on the story line, then put the rows back in standings order.
   const found = Object.fromEntries([...ids].sort((a, b) => (b === v.seat) - (a === v.seat)).map(id => {
@@ -141,7 +145,8 @@ export function aimResults(v) {
     const [label, reason] = aimWords(v, aim);
     const key = `${aim.key}:${aim.done}`;
     const times = used.get(key) || 0;
-    const [, progress] = aimStatus(v, aim);
+    const [, status] = aimStatus(v, aim);
+    const progress = aim.key === 'money' ? `$${aim.n} in hand. $${aim.owing} owing.` : status;
     const prose = resultWords(v, aim)[v.shelf || 0];
     const summary = `${label} · ${name(v, id)} · ${aim.done ? 'Done' : 'Missed'}`;
     const candidates = times === 0 ? [prose, progress] : times === 1 ? [progress, prose] : [];
@@ -155,8 +160,11 @@ export function aimResults(v) {
     const key = aim.target ? `${aim.key}:${aim.target}` : aim.key;
     const above = previous.get(key);
     const needed = above ? `It needed the same as ${name(v, above)}’s.`
-      : NEED[aim.key].replace('{T}', name(v, aim.target));
+      : NEED[aim.key].replace('{T}', () => name(v, aim.target));
     previous.set(key, id);
-    return { ...found[id], needed };
+    const row = found[id];
+    const reason = reasons.has(row.reason) ? `${name(v, id)} · ${row.reason}` : row.reason;
+    reasons.add(row.reason);
+    return { ...row, reason, needed };
   });
 }

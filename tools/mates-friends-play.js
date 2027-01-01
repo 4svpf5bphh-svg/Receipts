@@ -117,14 +117,14 @@ const secondVisit = {
   }
 };
 
-export function choose(S, v, strategy, target, trying) {
+export function choose(S, v, strategy, target, trying, baseBots) {
   const one = S.visit === 1, own = v.seat === target;
-  const fill = one ? fillVisit1 : fillVisit2;
+  const fill = one ? baseBots?.fillVisit1 ?? fillVisit1 : baseBots?.fillVisit2 ?? fillVisit2;
   const aim = own && strategy.startsWith('aim:') ? strategy.slice(4) : '';
-  if (aim && !trying) v = { ...v, aim: null };
+  if (own && (!aim || !trying)) v = { ...v, aim: null };
   const style = own && strategy === 'idle' ? 'idle' : aim === 'clean' && trying && !one ? 'honest' : 'mate';
-  const sheet = fill(v, style, { sort: S.people[v.seat].sort });
-  if (!own || ['ordinary', 'idle', 'plain'].includes(strategy)) return sheet;
+  const sheet = fill(v, style, { sort: S.people[v.seat].sort, pursue: !own });
+  if (!own || ['ordinary', 'idle', 'plain', 'mates'].includes(strategy)) return sheet;
   const lead = v.humans.filter(id => id !== target).slice()
     .sort((a, b) => v.roster[b].nights - v.roster[a].nights || v.roster[b].over - v.roster[a].over)[0];
   if (one && aim && v.aimOptions?.length) sheet.aim = v.aimOptions.findIndex(option => option.key === aim);
