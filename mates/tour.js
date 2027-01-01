@@ -206,7 +206,7 @@ function resolveVisit2(S, sheets, roll) {
     settleEnd(S);
     closeAims(S);
     if (hasFriends(S)) S.end.bags = S.bagAudit || [];
-    if (hasFriends(S)) S.end.friendAudit = S.friendHistory.filter(pal => ['dutch', 'silk'].includes(pal.who));
+    if (hasFriends(S)) S.end.friendAudit = S.friendHistory;
     return;
   }
   S.show++; S.visit = 1; S.turn++; S.court = nextCourt;

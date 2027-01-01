@@ -185,10 +185,31 @@ export function birdiePay(v) {
   ], v.last.myBirdie) || `Birdie’s seen to your back ${v.last.myBirdie + 1} times.`;
 }
 
+function favourRequest(v, who, on, by) {
+  switch (who) {
+    case 'vic': return 'Vic to have a word with the booker.';
+    case 'ox': return 'Ox to stand by the ring.';
+    case 'presidente': return 'El Presidente to do the introductions.';
+    case 'birdie': return `Birdie to see to ${pronoun(v, by, true).his} back.`;
+    case 'dutch': return `Dutch to do ${name(v, on)} a rib.`;
+    case 'silk': return `Silk to go through ${name(v, on)}’s case.`;
+  }
+}
+
 export function friendAudit(v) {
-  return (v.end?.friendAudit || []).map(({ who, by, on, show }) =>
-    who === 'dutch' ? `Show ${show}. ${name(v, by)} asked Dutch to do ${name(v, on)} a rib.`
-      : `Show ${show}. ${name(v, by)} asked Silk to go through ${name(v, on)}’s case.`);
+  const groups = new Map();
+  for (const { who, by, on, show } of v.end?.friendAudit || []) {
+    const key = `${by}:${who}:${on || ''}`;
+    if (!groups.has(key)) groups.set(key, { who, by, on, shows: [] });
+    groups.get(key).shows.push(show);
+  }
+  const rows = [...groups.values()];
+  for (const { shows } of rows) shows.sort((a, b) => a - b);
+  rows.sort((a, b) => a.shows[0] - b.shows[0] || v.humans.indexOf(a.by) - v.humans.indexOf(b.by));
+  return rows.map(({ who, by, on, shows }) => {
+    const when = shows.length === 1 ? `Show ${shows[0]}` : `Shows ${shows.slice(0, -1).join(', ')} and ${shows.at(-1)}`;
+    return `${when}. ${name(v, by)} asked ${favourRequest(v, who, on, by)}`;
+  });
 }
 
 export function friendAfter(v, result) {

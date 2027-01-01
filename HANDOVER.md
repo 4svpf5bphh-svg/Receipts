@@ -2,9 +2,9 @@ BASE `42db45f637e040d050bf6eca7d2a717fb3ed2d11`
 
 # Aims, `codex/aims`
 
-- **Finished** — What each aim needed and how it went, on the last page and in the report. Added advice to the aim card and clarified the two thresholds on the pick page.
+- **Finished** — What each aim needed and how it went, on the last page and in the report. Added advice to the aim card and clarified the two thresholds on the pick page. The last page and report also group the full favour history.
 - **Half done** — Nothing.
-- **Not started** — Favours, computer mates and final checks. **Next** — Group the full favour history on the last page and in the report.
+- **Not started** — Computer mates and final checks. **Next** — Teach computer mates to pursue their own aim.
 - **Copy correction** — The Receipt counts a win against the booking with the target in the match, including a three-way with a different booked winner. A chair win and the ropes are excluded. The requirement and advice now describe that rule.
 
 BASE `d947bc219180dee11ca5909852bcd4981201bb36`
