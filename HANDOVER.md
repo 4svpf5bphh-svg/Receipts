@@ -31,7 +31,7 @@ With three, mates make: loudest 49%, money 42%, clean hands 46%, silver tongue 5
 | House, nobody saw | 45 / 0%, 61 / 0% | 34 / 38%, 35 / 36% |
 
 - **On the line**: the receipt came off 34.4% at 2,000 tours and 35.3% at 4,000, and it has to be 35. The table has the 4,000.
-- **Checks**: CHECKS
+- **Checks**: every step of `tools/check.js` passed on 1 January, solo pages pixel for pixel. 300 tours under rules 2, 300 older ones and 300 saved rules-three tours match BASE. 108,000 mates’ sheets, none refused. 300 favour lists add up. 300 pairs of tours had no line twice, once two people with the same aim stopped sharing half a line. Changed pages looked at, two sizes, two to four people.
 - **To run it again**: `node tools/check.js BASE`, `node tools/mates-friends.js 4000 mates BASE`, `node tools/mates-aims-check.js 1000`, `node tools/mates-aims-legacy.js BASE`, `node tools/mates-aims-browser.js FOLDER`. Page files: `node tools/check.js BASE files`.
 
 BASE `d947bc219180dee11ca5909852bcd4981201bb36`
