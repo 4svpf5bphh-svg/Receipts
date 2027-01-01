@@ -55,9 +55,11 @@ test('every missed aim has an explanation on both shelves, with the numbers from
     check('receipt', S => { S.results = [match(2, { title: false }), match(5, { kind: 'rope' })]; },
       shelf ? 'never a night' : 'was never on the right end');
     check('receipt', S => { S.results = [match(2), match(4), match(5, { kind: 'rope' })]; }, shelf ? 'Show 4' : 'show 4');
+    // Somebody else booked to win a three-way is still a night for it.
+    check('receipt', S => { S.results = [match(4, { b: 'p3', c: 'p2', win: 'p3', winner: 'p3' })]; }, shelf ? 'Show 4' : 'show 4');
     check('house', () => {}, 'None of them');
-    check('house', S => { S.results = [match(2, { stars: AIMS.stars }), match(4, { stars: AIMS.stars })]; }, '2 of them');
-    check('unseen', S => { S.unseen = { p1: ['belt', 'ref'] }; }, '2 of the four', shelf ? 'The referee and the belt' : 'a trick and the cards');
+    check('house', S => { S.results = [match(2, { stars: AIMS.stars }), match(4, { stars: AIMS.stars })]; }, 'Two of them');
+    check('unseen', S => { S.unseen = { p1: ['belt', 'ref'] }; }, 'Two of the four', shelf ? 'The referee and the belt' : 'a trick and the cards');
     check('unseen', () => {}, 'None of the four');
   }
 });
@@ -93,7 +95,9 @@ test('identical aims refer to the previous row and keep the explanations distinc
     v.end.aims = Object.fromEntries(S.humans.slice(0, count).map(id => [id, aim]));
     const rows = aimResults(v);
     assert.equal(rows.length, count);
-    for (const key of ['reason', 'needed', 'line']) assert.equal(new Set(rows.map(row => row[key])).size, count, key);
+    // The reason's the name of what they came for, so two people who want the same thing share it.
+    assert.equal(new Set(rows.map(row => row.reason)).size, 1);
+    for (const key of ['needed', 'line']) assert.equal(new Set(rows.map(row => row[key])).size, count, key);
     for (let i = 1; i < count; i++) assert.equal(rows[i].needed, `It needed the same as ${name(v, rows[i - 1].id)}’s.`);
   }
 });

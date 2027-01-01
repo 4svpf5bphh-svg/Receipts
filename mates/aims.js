@@ -28,7 +28,7 @@ function aimProgress(S, seat, aim) {
   const beat = matches.find(result => result.title && result.kind !== 'rope' && result.how !== 'chairDQ' &&
     result.winner === seat && result.win !== seat && boutSeats(result).includes(aim.target));
   const chance = aim.key === 'receipt' ? matches.findLast(result =>
-    result.title && result.kind !== 'rope' && result.win === aim.target) : null;
+    result.title && result.kind !== 'rope' && result.win !== seat && boutSeats(result).includes(aim.target)) : null;
   const made = matches.filter(r => r.stars >= AIMS.stars).length;
   const unseen = [...new Set(S.unseen?.[seat])];
   const guilty = S.guilty?.includes(seat) || false;

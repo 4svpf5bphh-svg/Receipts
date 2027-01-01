@@ -56,7 +56,7 @@ Every number comes from `AIMS`. If two people came for the same thing, the secon
 - One lie is “One lie”. No five-star matches is “None of them”.
 - “A night for it” is a match for the belt with {T} in it, {T} booked to win, and not on the ropes. If there were two, give the last one. That comes from `S.results`, and it’s worked out in `aimProgress`.
 - The four are “the referee”, “a trick”, “the cards” and “the belt”, in that order, with “and” before the last.
-- The second person with the same aim gets the plain progress line, as now, and the third “Clean hands · {name} · Missed”, as now.
+- The second person with the same aim gets the other line, and the third gets the plain progress line. After that it’s “Clean hands · {name} · Missed”.
 
 **When you pick one,** two of the buttons are changed underneath. “Over 65 at the end” reads as more than 65, and it’s 65 or more:
 - The loudest: *An Over of 65 or more at the end*
@@ -136,7 +136,7 @@ You run these, look at the pictures, and fix what’s wrong before you say that 
 3. **The mates.** Add a group called `mates` to `tools/mates-friends.js`: one ordinary player who takes no notice of their aim, and the rest run by the computer. Two, three and four people, 2,000 tours each. With three, mates make 35 to 50% of their aims, and nobody else’s comes off in 45% of tours at most. Each of the eight comes off 25 to 65% of the time with three. The ordinary player is within 4 points of what they are at BASE, at every size.
 4. **The player who’s being measured** never chases an aim by accident. Everywhere in that tool, unless the line is about an aim, theirs is hidden from the script that plays for them, the way `aim:…, not trying` does it now. Then run `race`, `friends`, `choices` and `aims` again, 2,000 a line. Every limit that’s in there now still holds. “Nobody saw” and the others were measured against mates who didn’t try, so watch those.
 5. **No bad sheets.** 1,000 tours at each size, and no sheet from a mate refused.
-6. **The words are true.** For each of the eight, done and missed, and every row in the table in section 1: make the tour that gets there, and read the line. The number in it is the number in the tour. Two and three people with the same aim on one page, with no line twice.
+6. **The words are true.** For each of the eight, done and missed, and every row in the table in section 1: make the tour that gets there, and read the line. The number in it is the number in the tour. Two and three people with the same aim on one page, with no line twice except the name of it.
 7. **Favours.** The lines on the last page add up to exactly what’s in `friendHistory`, in 300 tours.
 8. **Nobody’s secrets.** Change a mate’s aim, and nobody else’s `view` or page moves before the last one.
 9. **Repeats.** `node tools/mates-closer-words.js 300 --friends`. Nothing twice in a tour.

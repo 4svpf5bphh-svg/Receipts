@@ -1,5 +1,5 @@
 import { AIMS, FRIENDS } from '../../mates/plus.js';
-import { name, pronoun, TOWNS } from './words.js';
+import { cap, name, pronoun, TOWNS } from './words.js';
 
 const WORDS = {
   loudest: ['The loudest', 'Be the one they shout for', `An Over of ${AIMS.loudest} or more at the end`],
@@ -12,14 +12,13 @@ const WORDS = {
   unseen: ['Nobody saw', 'Get away with it', 'Pay the referee, pull a dirty trick, cheat at cards, and have the belt away. All four']
 };
 
-
 const NEED = {
   loudest: `It needed an Over of ${AIMS.loudest} at the end.`,
   money: `It needed $${AIMS.money} in hand, and nothing owing.`,
   clean: `It needed a Word of ${AIMS.word} at the end, and not one lie.`,
   silver: `It needed ${numberWord(AIMS.lies)} lies, and never to be found guilty.`,
   friends: `It needed ${numberWord(AIMS.friends)} friends among the wrestlers at the end.`,
-  receipt: 'It needed a win for the belt against the booking, with {T} in the match. Ropes and chair wins didn’t count.',
+  receipt: 'It needed {T} beaten for the belt, on a night booked for somebody else. Not on the ropes, and not by a chair.',
   house: `It needed ${numberWord(AIMS.matches)} matches of ${numberWord(AIMS.stars)} stars.`,
   unseen: `It needed all ${numberWord(AIMS.unseen)}: the referee paid, a trick that nobody saw, a cheat at cards, and the belt out of a bag.`
 };
@@ -77,11 +76,11 @@ function missed(v, aim) {
       : [`${name(v, aim.target)} was never on the right end of it.`,
         'It’s still owing. There was never a night for it.'];
     }
-    case 'house': return [`${n ? n + ' of them' : 'None of them'}. All right isn’t what people talk about.`,
-      `${n ? n + ' of them' : 'None of them'}. They went home talking about the parking.`];
+    case 'house': return [`${n ? cap(numberWord(n)) + ' of them' : 'None of them'}. All right isn’t what people talk about.`,
+      `${n ? cap(numberWord(n)) + ' of them' : 'None of them'}. They went home talking about the parking.`];
     case 'unseen': {
       const did = tricks(aim, true);
-      return n ? [`${n} of the four. That leaves ${tricks(aim, false)}.`, `${did[0].toUpperCase() + did.slice(1)}. ${n} of the four isn’t a career.`]
+      return n ? [`${cap(numberWord(n))} of the four. That leaves ${tricks(aim, false)}.`, `${cap(did)}. ${cap(numberWord(n))} of the four isn’t a career.`]
         : ['None of the four. It’s a clean record, by accident.', 'None of the four. It isn’t a career.'];
     }
   }
@@ -104,7 +103,7 @@ export function aimStatus(v, aim) {
   if (!aim) return [];
   const progress = {
     loudest: `Over: ${aim.n} of ${AIMS.loudest}.`,
-    money: `$${aim.n} in your pocket. $${aim.owing} owing.`,
+    money: `$${aim.n} in hand.$${aim.owing} owing.`,
     clean: `Word: ${aim.word} of ${AIMS.word}. Lies: ${aim.n}.`,
     silver: `Lies: ${aim.n} of ${AIMS.lies}.${aim.guilty ? ' Found guilty.' : ''}`,
     friends: `Friends: ${aim.n} of ${AIMS.friends}.`,
@@ -126,7 +125,7 @@ function resultWords(v, aim) {
     case 'silver': return [`${aim.n} lies, and nobody ever stood up and said so.`, `${aim.n}. Every one of them was believed by somebody.`];
     case 'friends': return [`${first}, ${second} and ${third} have kept a seat.`, `There’s ${first} on one side, ${second} on the other, and ${third} leaning over.`];
     case 'receipt': return [`One, two, three, at ${town}. Both of them remember it.`, `It was at ${town}. It’s paid.`];
-    case 'house': return [`${aim.n} of them. People have started saying that they were there.`, `${aim.n} of them, and one or two people cried.`];
+    case 'house': return [`${cap(numberWord(aim.n))} of them. People have started saying that they were there.`, `${cap(numberWord(aim.n))} of them, and one or two people cried.`];
     case 'unseen': return ['The referee, a trick, the cards and the belt. You’re the first to hear about it.', 'All four, and nobody saw a thing.'];
   }
 }
@@ -135,7 +134,6 @@ export function aimResults(v) {
   const used = new Map();
   const previous = new Map();
   const lines = new Set();
-  const reasons = new Set();
   const ids = (v.end?.table || []).map(({ id }) => id).filter(id => v.end.aims?.[id]);
   // Give the viewer first claim on the story line, then put the rows back in standings order.
   const found = Object.fromEntries([...ids].sort((a, b) => (b === v.seat) - (a === v.seat)).map(id => {
@@ -145,12 +143,12 @@ export function aimResults(v) {
     const [label, reason] = aimWords(v, aim);
     const key = `${aim.key}:${aim.done}`;
     const times = used.get(key) || 0;
-    const [, status] = aimStatus(v, aim);
-    const progress = aim.key === 'money' ? `$${aim.n} in hand. $${aim.owing} owing.` : status;
-    const prose = resultWords(v, aim)[v.shelf || 0];
-    const summary = `${label} · ${name(v, id)} · ${aim.done ? 'Done' : 'Missed'}`;
-    const candidates = times === 0 ? [prose, progress] : times === 1 ? [progress, prose] : [];
-    const line = candidates.find(candidate => !lines.has(candidate)) || summary;
+    const shelf = v.shelf || 0;
+    const prose = resultWords(v, aim);
+    // The second person gets the other line, and the third gets the plain sum.
+    const choices = [prose[shelf], prose[1 - shelf], aim.done ? '' : aimStatus(v, aim)[1]].slice(times);
+    const line = choices.find(words => words && !lines.has(words))
+      || `${label} · ${name(v, id)} · ${aim.done ? 'Done' : 'Missed'}`;
     used.set(key, times + 1);
     lines.add(line);
     return [id, { id, title, reason, line }];
@@ -162,9 +160,6 @@ export function aimResults(v) {
     const needed = above ? `It needed the same as ${name(v, above)}’s.`
       : NEED[aim.key].replace('{T}', () => name(v, aim.target));
     previous.set(key, id);
-    const row = found[id];
-    const reason = reasons.has(row.reason) ? `${name(v, id)} · ${row.reason}` : row.reason;
-    reasons.add(row.reason);
-    return { ...row, reason, needed };
+    return { ...found[id], needed };
   });
 }
