@@ -1,0 +1,8 @@
+.DS_Store
+.env*
+.play.json
+dist/
+node_modules/
+art/sounds/*.mp3
+
+.check-*/
