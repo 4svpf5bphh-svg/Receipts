@@ -5,7 +5,7 @@ BASE `d947bc219180dee11ca5909852bcd4981201bb36`
 Codex built it on `codex/friends` as far as `397568c`, switched off. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
 - **Finished**: all of `spec/28-six-friends.md` and `spec/29-six-friends-words.md`, and new tours have it (`rules: 3`). Friends who do favours, a reason of your own, cards, television, and the belt in your bag. Tours that were half played carry on under the rules they started with.
-- **Half done**: nothing. **Not started**: playing with real mates online, which the owner has to say yes to first. After that, a second year.
+- **Half done**: nothing. **Not started**: three faults from the owner’s tour on 1 January, held for the next builder’s job. The last page never says what an aim needed (“Word 30.”, when it wanted 37). Computer mates hardly go after their aims, so 10% come off, and in 73% of tours nobody makes one. “Favours” on the last page only has Dutch’s and Silk’s. Then playing with real mates online, which the owner has to say yes to first. After that, a second year.
 - **What Claude changed**: the computer’s mates gave up a word with the booker to sit with somebody, so doing nothing won 17%. They only give up what matters less (`mates/bots.js`, `mates/bot-extras.js`). A word is worth 2 to a wrestler, not 1. Vic’s favour, Ox’s and El Presidente’s are bigger. All eight aims have new numbers, and three have new rules. A third line for everybody that you ask a lot. Friends who’ll do you a favour are lit up on the second visit. Card money stays in whole dollars. Four limits in `spec/28` were guesses, and its last section says what they are now and why.
 - **Numbers**: everything’s in `mates/plus.js`, and the words read them from there.
 
