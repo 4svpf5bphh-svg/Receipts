@@ -10,7 +10,7 @@ const PREFER = {
   snake: ['silver', 'unseen', 'receipt', 'loudest', 'money']
 };
 const FAVOURITES = ['vic', 'presidente', 'birdie', 'ox', 'dutch', 'silk'];
-const START = { money: 4, loudest: 4, unseen: 4 };
+const START = { loudest: 3, money: 4, unseen: 4 };
 const STAYS_DONE = ['silver', 'house', 'receipt', 'unseen'];
 
 function pursues(v, aim) {

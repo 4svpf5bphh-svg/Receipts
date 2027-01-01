@@ -92,8 +92,8 @@ The computer’s mates go after what they picked. They’ve still come for the b
 | | From | Stops |
 |---|---|---|
 | Silver tongue, the house, friends, clean hands, the receipt | Show 1 | Silver tongue, the house and the receipt, when it’s done. The house as well, once there aren’t enough nights left |
-| The money, the loudest | Show 4 | $110 and nothing owing. Over 80 |
-| Nobody saw | Show 4 | When it’s done |
+| The loudest | Show 3 | Over 80 |
+| The money, nobody saw | Show 4 | $110 and nothing owing. When it’s done |
 
 - **They only read their own `view`.** The scripts in that tool are handed the whole tour, `S`, so that they can check a sheet. Nothing in `mates/bot-aims.js` can be. It works out what’s allowed from the `view`, like the rest of `mates/bots.js`, and the sheet has to be good every time.
 - Three things a night, as for anybody. It goes in an empty place first, and then in place of whatever matters least, picked the way `addThing` in that tool picks it. Mates who gave up a word with the booker too easily were a fault in the last job: somebody who did nothing at all won 17%. Watch that line.
@@ -153,7 +153,7 @@ The report goes at the top of `HANDOVER.md`, under thirty lines: the tables from
 
 ## What turned out wrong in here
 Codex built all of it. Claude ran the last checks, and changed these on purpose:
-- **The money and the loudest start on show 4, not 3.** With mates starting earlier, the receipt came off 34% of the time for somebody trying, and it has to be 35.
+- **The money starts on show 4, not 3.** Somebody trying for the receipt made it 34.7% of the time with show 3, over 4,000 tours, and it has to be 35. Moving the loudest to show 4 as well put the ordinary player’s wins up by 4.2, and that has to be 4.
 - **Nobody goes on with the house once there aren’t enough nights left to make it.**
 - **Somebody who takes no notice can be the loudest 22% of the time, not 20.** It’s 21 now. Mates who came for five-star matches ask you to go all out, and that makes you louder too. Stopping them asking puts it at 20, and takes the house from 37% down to 8.
 - **The receipt isn’t only for nights when {T} is booked to win.** In a three-way, anybody else can be. The words say so, and so does “a night for it”.
