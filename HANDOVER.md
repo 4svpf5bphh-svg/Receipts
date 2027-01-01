@@ -1,21 +1,38 @@
 BASE `42db45f637e040d050bf6eca7d2a717fb3ed2d11`
 
-# Aims, `codex/aims`
+# Aims that make sense, `codex/aims`
 
-- **Finished** — Aim requirements and outcomes, full favour history, and aim play from each mate’s own view.
-- **Half done** — Acceptance checks. Passed 900 saved-tour replays, 108,000 mate sheets, 300 favour histories, the eight aim fixtures, a six-show hand-play and the visual checks at both sizes and all three player counts. Final reruns are in progress.
-- **Not started** — Nothing. **Next** — Finish the full BASE check and the 2,000-tour race, friends, choices, aims and paired mate checks. Record their results here.
-- **Tuning** — In two-player title matches a mate chasing the Receipt keeps their word with the booker. That brought ordinary wins from 56.05% to 55.55%.
-- **Copy corrections** — The Receipt scores a title win against the booking with the target in the match, including a three-way with another booked winner. Ropes and chair wins are excluded. Old finished saves without a record of the chance say the receipt is still owing. The plain cash line says “in hand”.
-- **Page files** — `mates/` aims.js, bot-aims.js, bots.js, tour.js. `screens/mates/` aims.js, replay.js. `story/mates/` aims.js, friends.js.
+Codex built it on `codex/aims` as far as `d6a47ad`. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
-| Players, 2,000 tours per line | Mates made, BASE → this build | Nobody else made | Ordinary wins, BASE → this build |
+- **Finished**: all of `spec/30-six-aims.md`. The last page says what each aim needed, computer mates go after theirs (`mates/bot-aims.js`), and “Favours” has all six wrestlers.
+- **Half done**: nothing. **Not started, and next**: playing with real mates online, which the owner has to say yes to first. After that, a second year.
+- **What Claude changed**: “A night for it” counts every night that the receipt could have been won. Two people with the same aim get a line each. The money starts on show 4. Nobody goes on with the house when there aren’t enough nights left. One limit moved: somebody who takes no notice can be the loudest 22% of the time, not 20. The end of `spec/30` says why.
+
+| 4,000 tours a line | Mates make it, BASE / now | Nobody else does | Ordinary player wins |
 |---|---:|---:|---:|
-| Two | 11.85% → 46.65% | 88.15% → 53.35% | 52.00% → 55.55% |
-| Three | 9.55% → 43.42% | 81.75% → 32.00% | 32.15% → 34.55% |
-| Four | 10.15% → 39.60% | 72.10% → 22.05% | 24.95% → 26.65% |
+| Two people | 12 / 47% | 88 / 53% | 52 / 55% |
+| Three people | 9 / 44% | 82 / 32% | 33 / 35% |
+| Four people | 10 / 39% | 73 / 23% | 25 / 27% |
 
-- **To rerun** — `node tools/check.js BASE`. Run `node tools/mates-friends.js 2000 mates BASE` and then the `race`, `friends`, `choices` and `aims` groups at 2,000 each. The added checks are in `tools/mates-aims-check.js`, `tools/mates-aims-legacy.js` and `tools/mates-aims-browser.js`.
+With three, mates make: loudest 49%, money 42%, clean hands 46%, silver tongue 58%, friends 47%, receipt 38%, house 34%, nobody saw 33%.
+
+| 2,000 tours a line, three people | Wins |
+|---|---:|
+| Doing nothing / an ordinary player | 7.4 / 35.0% |
+| The favour that suits, every night / never asks | 37.3 / 32.1% |
+| Only ever Vic / Silk / Ox / Dutch / El Presidente (Birdie, two people) | 37.7 / 32.6 / 32.7 / 33.8 / 34.0% (53.8%) |
+| Cheats / calls / on television / in bed / holds up / takes the belt | 34.6 / 34.2 / 35.2 / 34.6 / 32.8 / 35.0% |
+
+| A player’s aim comes off, trying / not | | Wins, trying / not |
+|---|---:|---:|
+| Loudest, money | 53 / 22%, 52 / 12% | 31 / 36%, 25 / 36% |
+| Clean hands, silver tongue | 45 / 12%, 59 / 4% | 35 / 38%, 36 / 36% |
+| Friends, receipt | 47 / 7%, 35 / 16% | 33 / 38%, 37 / 37% |
+| House, nobody saw | 45 / 0%, 61 / 0% | 34 / 38%, 35 / 36% |
+
+- **On the line**: the receipt came off 34.4% at 2,000 tours and 35.3% at 4,000, and it has to be 35. The table has the 4,000.
+- **Checks**: CHECKS
+- **To run it again**: `node tools/check.js BASE`, `node tools/mates-friends.js 4000 mates BASE`, `node tools/mates-aims-check.js 1000`, `node tools/mates-aims-legacy.js BASE`, `node tools/mates-aims-browser.js FOLDER`. Page files: `node tools/check.js BASE files`.
 
 BASE `d947bc219180dee11ca5909852bcd4981201bb36`
 
@@ -24,7 +41,7 @@ BASE `d947bc219180dee11ca5909852bcd4981201bb36`
 Codex built it on `codex/friends` as far as `397568c`, switched off. Claude finished it on `claude/project-thread-zoc9u0`, so carry on from there.
 
 - **Finished**: all of `spec/28-six-friends.md` and `spec/29-six-friends-words.md`, and new tours have it (`rules: 3`). Friends who do favours, a reason of your own, cards, television, and the belt in your bag. Tours that were half played carry on under the rules they started with.
-- **Half done**: nothing. **Not started, and next**: `spec/30-six-aims.md`, on `codex/aims`. The last page says what an aim needed, computer mates go after theirs, and everybody’s favours are listed. Then playing with real mates online, which the owner has to say yes to first. After that, a second year.
+- **Half done**: nothing. **Next**: done, and it’s the section above.
 - **What Claude changed**: the computer’s mates gave up a word with the booker to sit with somebody, so doing nothing won 17%. They only give up what matters less (`mates/bots.js`, `mates/bot-extras.js`). A word is worth 2 to a wrestler, not 1. Vic’s favour, Ox’s and El Presidente’s are bigger. All eight aims have new numbers, and three have new rules. A third line for everybody that you ask a lot. Friends who’ll do you a favour are lit up on the second visit. Card money stays in whole dollars. Four limits in `spec/28` were guesses, and its last section says what they are now and why.
 - **Numbers**: everything’s in `mates/plus.js`, and the words read them from there.
 

@@ -130,10 +130,12 @@ function resultWords(v, aim) {
   }
 }
 
+const sentences = line => line.split(/(?<=\.) /);
+
 export function aimResults(v) {
   const used = new Map();
   const previous = new Map();
-  const lines = new Set();
+  const said = new Set();
   const ids = (v.end?.table || []).map(({ id }) => id).filter(id => v.end.aims?.[id]);
   // Give the viewer first claim on the story line, then put the rows back in standings order.
   const found = Object.fromEntries([...ids].sort((a, b) => (b === v.seat) - (a === v.seat)).map(id => {
@@ -147,10 +149,10 @@ export function aimResults(v) {
     const prose = resultWords(v, aim);
     // The second person gets the other line, and the third gets the plain sum.
     const choices = [prose[shelf], prose[1 - shelf], aim.done ? '' : aimStatus(v, aim)[1]].slice(times);
-    const line = choices.find(words => words && !lines.has(words))
+    const line = choices.find(words => words && !sentences(words).some(part => said.has(part)))
       || `${label} · ${name(v, id)} · ${aim.done ? 'Done' : 'Missed'}`;
     used.set(key, times + 1);
-    lines.add(line);
+    sentences(line).forEach(part => said.add(part));
     return [id, { id, title, reason, line }];
   }));
   return ids.map(id => {
