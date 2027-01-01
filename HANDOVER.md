@@ -2,9 +2,10 @@ BASE `42db45f637e040d050bf6eca7d2a717fb3ed2d11`
 
 # Aims, `codex/aims`
 
-- **Finished** — What each aim needed and how it went, on the last page and in the report. Added advice to the aim card and clarified the two thresholds on the pick page. The last page and report also group the full favour history.
-- **Half done** — Nothing.
-- **Not started** — Computer mates and final checks. **Next** — Teach computer mates to pursue their own aim.
+- **Finished** — What each aim needed and how it went, on the last page and in the report. Added advice to the aim card and clarified the two thresholds on the pick page. The last page and report also group the full favour history. Computer mates favour suitable aims and pursue them from their own view.
+- **Half done** — Final checks. The three saved-tour variants and 108,000 mate sheets passed. All 300 favour histories matched. Played and read one six-show tour.
+- **Not started** — Nothing. **Next** — Finish the 2,000-tour balance checks and the full BASE check. Add the results to this report.
+- **Tuning** — A mate going for the Receipt keeps a word with the booker in a two-player title match. Ordinary wins moved from 56.05% to 55.55%, against 52.00% at BASE.
 - **Copy correction** — The Receipt counts a win against the booking with the target in the match, including a three-way with a different booked winner. A chair win and the ropes are excluded. The requirement and advice now describe that rule.
 
 BASE `d947bc219180dee11ca5909852bcd4981201bb36`

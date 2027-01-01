@@ -7,6 +7,7 @@ import { roadChoice, roadOutcome } from './road.js';
 import { offerOptions, projectVisit } from './offers.js';
 import { botMoves } from './moves.js';
 import { botCards, botExtras } from './bot-extras.js';
+import { firstAim, secondAim } from './bot-aims.js';
 import { lieChoice } from './three-match.js';
 import { hasFriends } from './plus.js';
 import { claimOf, fakeStories } from './facts.js';
@@ -153,7 +154,7 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
     if (who && about) stir = { who, about, k: pick(rng, fakeStories(v, v.seat, who, about)).k };
   }
 
-  if (style === 'mate') cash -= botCards(v, sort, rng, things, cash);
+  if (style === 'mate') cash -= botCards({ ...v, aim: null }, sort, rng, things, cash);
 
   // Mrs Lamb's tin bid (from show 2)
   let bid = 0;
@@ -167,10 +168,17 @@ export function fillVisit1(v, style = 'mate', opts = {}) {
   if (style === 'mate' && sort === 'dealer' && v.bagOdds != null && v.bagOdds >= 50 && things.length < T.things) {
     things.push({ do: 'booker', k: 'bag' });
   }
-  return { visit: 1, doctor, ...(style === 'mate' ? botExtras(v, sort, me, lead) : {}), ...(answer ? { offer: answer } : {}), ...(road !== undefined ? { road } : {}), things: things.slice(0, T.things), stir, bid, strap };
+  return firstAim(v, { visit: 1, doctor, ...(style === 'mate' ? botExtras(v, sort, me, lead) : {}),
+    ...(answer ? { offer: answer } : {}), ...(road !== undefined ? { road } : {}), things, stir, bid, strap
+  }, sort, me, style === 'mate' && opts.pursue !== false);
 }
 
 export function fillVisit2(v, style = 'mate', opts = {}) {
+  const pursue = style === 'mate' && opts.pursue !== false;
+  return secondAim(v, secondSheet(v, pursue && v.aim?.key === 'clean' && !v.me.out ? 'honest' : style, opts), pursue);
+}
+
+function secondSheet(v, style, opts) {
   const rng = botRng(v, style + '2');
   const sort = style === 'mate' ? (opts.sort || 'straight') : style;
   const me = v.me;
@@ -285,7 +293,7 @@ export function fillVisit2(v, style = 'mate', opts = {}) {
   const moves = v.rules >= CLOSER_RULES && b ? botMoves(me, showInfo(v.show).style, rng) : null;
   const ringside = v.ringside && (lockRingside || (chance(rng, 0.5) ? 'fair' : pick(rng, v.ringside)));
   const pal = style === 'mate' ? botFriend(v, sort) : null;
-  const bagTake = style === 'mate' && v.bagCanTake && (v.aim?.key === 'unseen' || (sort === 'snake' && chance(rng, 0.4)));
+  const bagTake = style === 'mate' && v.bagCanTake && sort === 'snake' && chance(rng, 0.4);
   return { visit: 2, replies, vote, plan: { work, rough, finish, cross, ...(moves ? { moves } : {}) },
     bed, ride, bill, ...(ringside ? { ringside } : {}), ...(pal ? { pal } : {}), ...(bagTake ? { bagTake } : {}) };
 }
