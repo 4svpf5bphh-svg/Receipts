@@ -1,4 +1,4 @@
-import { AIM_HINT, AIM_LEAD, aimStatus, aimWords } from '../../story/mates/aims.js';
+import { AIM_HINT, AIM_LEAD, aimAdvice, aimStatus, aimWords } from '../../story/mates/aims.js';
 import { backButton, control, mug, p, page, text } from './ui.js';
 
 export function pickAim(v, draft, write, move, place) {
@@ -14,5 +14,6 @@ export function pickAim(v, draft, write, move, place) {
 
 export function aimCard(v) {
   const [title, progress] = aimStatus(v, v.aim);
-  return title ? `<div class="goal"><p class="lab">What you’re here for</p><b>${text(title)}</b>${p(progress)}</div>` : '';
+  const advice = aimAdvice(v, v.aim);
+  return title ? `<div class="goal"><p class="lab">What you’re here for</p><b>${text(title)}</b>${p(progress)}${advice ? p(advice, 'small dim') : ''}</div>` : '';
 }

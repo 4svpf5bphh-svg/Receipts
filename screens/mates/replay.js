@@ -102,9 +102,9 @@ export function playback({ v, screen, move, leave }) {
 export function ending({ v, start, leave }) {
   const e = v.end;
   const aims = aimResults(v);
-  const aimLines = aims.flatMap(({ id, title, reason, line }) => [`${name(v, id)}. ${title}.`, reason, line]);
-  const aimPages = aims.map(({ id, title, reason, line }) =>
-    `<div class="goal">${portrait(v, id, title)}${p(reason)}${p(line)}</div>`).join('');
+  const aimLines = aims.flatMap(({ id, title, reason, needed, line }) => [`${name(v, id)}. ${title}.`, reason, needed, line]);
+  const aimPages = aims.map(({ id, title, reason, needed, line }) =>
+    `<div class="goal">${portrait(v, id, title)}${p(reason)}${p(needed)}${p(line)}</div>`).join('');
   const r = reckoning(v);
   const pubR = reckoning(v, true);
   const winnerScreen = who(v, e.winner, true);

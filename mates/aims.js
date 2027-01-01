@@ -27,16 +27,18 @@ function aimProgress(S, seat, aim) {
   const matches = S.results.filter(result => boutSeats(result).includes(seat));
   const beat = matches.find(result => result.title && result.kind !== 'rope' && result.how !== 'chairDQ' &&
     result.winner === seat && result.win !== seat && boutSeats(result).includes(aim.target));
+  const chance = aim.key === 'receipt' ? matches.findLast(result =>
+    result.title && result.kind !== 'rope' && result.win === aim.target) : null;
   const made = matches.filter(r => r.stars >= AIMS.stars).length;
   const unseen = [...new Set(S.unseen?.[seat])];
   const guilty = S.guilty?.includes(seat) || false;
   switch (aim.key) {
-    case 'loudest': return { done: p.over >= AIMS.loudest, n: p.over, who: top.id, quiet: top.id === seat };
+    case 'loudest': return { done: p.over >= AIMS.loudest, n: p.over, who: top.id, quiet: top.over <= p.over };
     case 'money': return { done: p.cash >= AIMS.money && !owing, n: p.cash, owing };
     case 'clean': return { done: p.word >= AIMS.word && !lies.length, word: p.word, n: lies.length, found: lies[0]?.show };
     case 'silver': return { done: lies.length >= AIMS.lies && !guilty, n: lies.length, guilty };
     case 'friends': return { done: withYou.length >= AIMS.friends, n: withYou.length, who: withYou };
-    case 'receipt': return { done: !!beat, show: beat?.show };
+    case 'receipt': return { done: !!beat, show: beat?.show, chance: chance?.show ?? null };
     case 'house': return { done: made >= AIMS.matches, n: made };
     case 'unseen': return { done: unseen.length >= AIMS.unseen, n: unseen.length, what: unseen };
   }

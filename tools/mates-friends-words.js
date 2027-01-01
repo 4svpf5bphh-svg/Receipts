@@ -37,8 +37,9 @@ export function readFriendsPay(v, read, stateLine) {
   stateLine(bagAttempt(v), 'belt after the match');
   read(bagClawLine(v), 'belt money reclaimed');
   if (v.done) {
-    for (const { reason, line } of aimResults(v)) {
+    for (const { reason, needed, line } of aimResults(v)) {
       stateLine(reason, 'aim result');
+      stateLine(needed, 'aim requirement');
       read(line, 'aim result');
     }
     for (const line of [...friendAudit(v), ...bagReport(v)]) stateLine(line, 'last page report');
